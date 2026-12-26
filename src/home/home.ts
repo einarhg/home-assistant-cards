@@ -136,7 +136,8 @@ const NAMES: Record<Exclude<Kind, 'person' | 'cover' | 'appliance'>, Word> = {
   other: 'Device',
 };
 const APPLIANCES = { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' } as const satisfies Record<string, Word>;
-function usualName(d: DeviceSettings[Kind]) {
+/** What a device is, in words. Nothing for a person and a cover. */
+export function usualName(d: DeviceSettings[Kind]) {
   if (d.kind === 'person' || d.kind === 'cover') return '';
   if (d.kind === 'appliance') return say(APPLIANCES[d.type]);
   return say(d.kind === 'heater' && d.entity.startsWith('water_heater.') ? 'Water heater' : NAMES[d.kind]);

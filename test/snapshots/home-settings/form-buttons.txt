@@ -61,7 +61,7 @@
 <ha-icon icon="mdi:door-open"></ha-icon><span>Open downstairs door<small>Open downstairs door · script.demo_open_downstairs_door</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
 <button class="add" data-do="add">Add a button</button></div>
-<div class="check" role="status">No mistakes</div>
+<div class="check" role="status">The format has no mistakes</div>
 <nav>
 <button data-a="cancel">Cancel</button>
 <button class="primary" data-a="save" disabled="">Save</button></nav></article></main>

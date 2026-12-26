@@ -1104,6 +1104,26 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'below a warning Home health never says that all is well, and what only needs a look says so',
+    scenario: 'alerts',
+    async check(page) {
+      const show = (states: Record<string, unknown>) => page.evaluate((states) => {
+        const { card } = window.testCard();
+        card.hass = { ...card.hass, states: { 'sun.sun': card.hass.states['sun.sun']!, 'binary_sensor.demo_smoke_detector_smoke': { state: 'on', attributes: {} }, ...states } } as typeof card.hass;
+      }, states);
+      await show({ 'automation.lights': { state: 'off', attributes: { friendly_name: 'Lights' } } });
+      await page.evaluate(() => window.changeHome({ 'home.pages': { health: '/house/health' } }));
+      await page.locator('#alc').click({ timeout: 3000 });
+      const dialog = page.locator('dialog[open]'), health = dialog.locator('home-health-card');
+      await health.locator('h3', { hasText: 'Review' }).waitFor({ timeout: 3000 });
+      assert.match(await dialog.locator('.warning-list').textContent() ?? '', /Smoke/);
+      assert.match(await health.locator('header').textContent() ?? '', /No urgent maintenance/);
+      // Nothing to maintain is nothing to say.
+      await show({});
+      await health.locator('header').waitFor({ state: 'detached', timeout: 3000 });
+    },
+  },
+  {
     name: 'warnings open the selected room or laundry without toggling devices',
     scenario: 'alerts',
     async check(page) {

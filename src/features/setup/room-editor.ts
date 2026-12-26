@@ -9,9 +9,10 @@ import type { RoomSettings, Settings } from '../../home/settings.ts';
 import { html, live, nothing } from '../../ui/html.ts';
 import { idFrom, roomForArea } from './draft.ts';
 import { describeEntity, entityName, entitySelect, searchHtml } from './entities.ts';
-import type { SetupForm } from './form.ts';
+import type { Keep, SetupForm } from './form.ts';
 import type { SetupHass } from './inventory.ts';
-import { same } from './merge.ts';
+import { merge, same } from './merge.ts';
+import type { Conflict } from './merge.ts';
 import { apartWith, lampsOfRoom, powerLightsHtml } from './power-lights.ts';
 
 const entities = ['light', 'climate', 'temperature', 'humidity'] as const;
@@ -22,6 +23,7 @@ const labels = () => ({
   area: say('Area in Home Assistant'), name: say('Room name'), light: say('Light or switch'), climate: say('Thermostat'),
   temperature: say('Temperature'), humidity: say('Humidity'),
 });
+const withoutApart = ({ lights_apart: _, ...room }: RoomSettings): RoomSettings => room;
 /** Which sensors of an area Home Assistant itself knows. */
 const OF_AREA = { temperature: 'temperature_entity_id', humidity: 'humidity_entity_id' } as const;
 
@@ -33,6 +35,8 @@ export class RoomEditor implements SetupForm {
   private original: RoomSettings;
   private room: RoomSettings;
   private source: Settings;
+  /** What somebody has chosen, also that there is none. The rest of a new room follows its area. */
+  private readonly picked = new Set<string>();
   private readonly choices: Record<Entity, string[]>;
   private readonly hass: SetupHass;
 
@@ -68,7 +72,8 @@ export class RoomEditor implements SetupForm {
     if (!field || field === 'area' && value && !this.hass.areas?.[value]) return;
     if (value) this.room[field] = value;
     else delete this.room[field];
-    if (field === 'area' && value && !this.id) this.suggest(value);
+    if (field !== 'area') this.picked.add(field);
+    else if (!this.id) this.suggest(value);
   }
 
   /** Takes a lamp out of what the room's power button switches, or puts it back. */
@@ -89,17 +94,32 @@ export class RoomEditor implements SetupForm {
 
   private get lamps() { return this.room.light || this.room.more_lights || this.id ? lampsOfRoom(this.hass, this.settings(), this.savedId) : undefined; }
 
-  /** A new room gets what its area has, where nobody has picked anything. It shows among the changes, like whatever is picked by hand. */
+  /**
+   * A new room gets what its area has, where nobody has picked anything, and nothing stays of the area that was chosen before. It shows
+   * among the changes, like whatever is picked by hand.
+   */
   private suggest(area: string) {
-    const guess = roomForArea(this.hass, area);
-    for (const key of entities) if (!this.room[key] && guess?.[key]) this.room[key] = guess[key];
+    const guess = roomForArea(this.hass, area), { light } = this.room;
+    for (const key of entities) {
+      if (this.picked.has(key)) continue;
+      if (guess?.[key]) this.room[key] = guess[key];
+      else delete this.room[key];
+    }
+    // Its ticks were for the lamps of the other light.
+    if (this.room.light !== light) delete this.room.lights_apart;
   }
 
   private get fields() {
     return FIELDS.filter((k) => this.room[k] !== this.original[k]);
   }
 
-  get lacks() { return this.room.area || this.room.name?.trim() ? '' : say('Enter a room name to save.'); }
+  /** Somebody else took the room out of the settings, and nothing here is to bring it back. */
+  private get gone() { return !!this.id && !this.source.rooms[this.id] && !this.changed; }
+
+  get lacks() {
+    if (this.gone) return say('This room is no longer in the settings.');
+    return this.room.area || this.room.name?.trim() ? '' : say('Enter a room name to save.');
+  }
 
   get changed() { return this.fields.length > 0 || !same(this.room.lights_apart, this.original.lights_apart); }
 
@@ -107,20 +127,27 @@ export class RoomEditor implements SetupForm {
   get savedId() { return this.id || idFrom(this.room.name ?? this.hass.areas?.[this.room.area ?? '']?.name ?? '', new Set(Object.keys(this.source.rooms))); }
 
   settings() {
+    if (this.gone) return this.source;
     return { ...this.source, rooms: { ...this.source.rooms, [this.savedId]: { ...this.room } } };
   }
 
-  /** Somebody else saved meanwhile: what was changed here goes on top of what there is now. */
-  startFrom(source: Settings) {
-    const changes = this.fields.map((key) => [key, this.room[key]] as const);
-    const [had = [], has = []] = [this.original.lights_apart, this.room.lights_apart];
-    this.source = source;
-    this.original = source.rooms[this.id] ?? {};
-    this.room = { ...this.original };
-    for (const [key, value] of changes) {
-      if (value === undefined) delete this.room[key];
-      else this.room[key] = value;
+  startFrom(source: Settings, keep?: Keep): Conflict[] {
+    const { id, original, room } = this, theirs = source.rooms[id], path = `rooms.${id}`;
+    if (id) {
+      const { settings, conflicts } = theirs ? merge(withoutApart(original), withoutApart(room), withoutApart(theirs), keep, path)
+        : { settings: keep === 'mine' ? room : {}, conflicts: this.changed ? [{ path, mine: room, theirs }] : [] };
+      if (conflicts.length && !keep) return conflicts;
+      this.original = theirs ?? {};
+      this.room = { ...settings as RoomSettings };
+      if (theirs) this.tickAgain(theirs.lights_apart, original.lights_apart, room.lights_apart);
     }
+    this.source = source;
+    return [];
+  }
+
+  /** The ticks that were changed here, on top of the ones there are now. Each light is a choice of its own. */
+  private tickAgain(now: string[] | undefined, had: string[] = [], has: string[] = []) {
+    if (now) this.room.lights_apart = now;
     this.goes(had.filter((id) => !has.includes(id)), true);
     this.goes(has.filter((id) => !had.includes(id)), false);
   }
@@ -148,8 +175,14 @@ export class RoomEditor implements SetupForm {
     return parts.filter(([, ids]) => ids.length);
   }
 
-  private entitySelect(key: Entity) {
-    return entitySelect(this.hass, { name: key, value: this.room[key], empty: this.empty(key), groups: this.groups(key), query: this.query });
+  /** One field for an entity. A note says when Home Assistant has it in another area: right for an open plan, a mistake anywhere else. */
+  private entityHtml(key: Entity, name: string) {
+    const { hass, room, room: { [key]: value } } = this;
+    const area = value ? areaOf(hass, value) : undefined;
+    const elsewhere = room.area && area && area !== room.area ? hass.areas?.[area]?.name : '';
+    return html`<label>${name}${
+      entitySelect(hass, { name: key, value, empty: this.empty(key), groups: this.groups(key), query: this.query })}</label>${
+      elsewhere ? html`<p class="note">${say('In Home Assistant this is in another area: {area}.', { area: elsewhere })}</p>` : ''}`;
   }
 
   /** Two rooms may share a light. That is right for an open plan, and a surprise anywhere else. */
@@ -179,7 +212,7 @@ export class RoomEditor implements SetupForm {
       <label>${names.name}<input name="name" .value=${live(room.name ?? '')}
         placeholder=${room.area ? this.empty('name') : nothing} ?required=${!room.area}></label>
       ${searchHtml(this.query, Math.max(...entities.map((key) => this.choices[key].length)))}
-      ${entities.filter((key) => this.choices[key].length).map((key) => html`<label>${names[key]}${this.entitySelect(key)}</label>`)}
+      ${entities.filter((key) => this.choices[key].length).map((key) => this.entityHtml(key, names[key]))}
       ${shared ? html`<p class="note">${say('The same light as {rooms}: a tap on one switches the other too.', { rooms: shared })}</p>` : ''}
       ${lamps ? powerLightsHtml(this.hass, lamps) : ''}
       <div role="status">${this.changed ? this.changesHtml(names) : ''}</div>

@@ -19,7 +19,12 @@
 <li>Fancy music</li>
 <li>Lights panel</li>
 <li>Heating by room</li></ul>
+<p>It won’t show Hallway, Laundry, Balcony: the small cards need a light or a thermostat. A floor plan shows sensors too.</p>
 <p>You can move the cards and add others there, like on any dashboard.</p>
+<p>Everybody with an account in this Home Assistant sees it, unless you tick this.</p>
+<div class="room">
+<label class="tick">
+<input name="admin" type="checkbox"><span>Only administrators see it, to try it first</span></label></div>
 <nav>
 <button data-a="cancel">Cancel</button>
 <button class="primary" data-a="make">Make the dashboard</button></nav></article></main>

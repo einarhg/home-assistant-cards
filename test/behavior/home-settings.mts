@@ -121,7 +121,7 @@ export const homeSettings: Behavior[] = [
       await page.locator('.refused', { hasText: 'Somebody else changed' }).waitFor({ timeout: 2000 });
       assert.ok(await save.isDisabled(), 'trying again can’t work');
       await page.locator('[data-a=merge]').click();
-      assert.match(await page.locator('.refused').textContent() ?? '', /rooms\.kitchen\.name\s+yours: Galley, theirs: Scullery/);
+      assert.match(await page.locator('.refused').textContent() ?? '', /rooms\.kitchen\.name\s+Yours: Galley\s*Theirs: Scullery/);
       await page.locator(`[data-keep=${keep}]`).click();
       assert.equal(await page.locator('.refused').count(), 0);
       await save.click();
@@ -140,11 +140,64 @@ export const homeSettings: Behavior[] = [
       await theySave(page, 'settings.rooms.kitchen.name = "Scullery"; settings.rooms.office.name = "Study";');
       await page.locator('[data-a=save]').click();
       await page.locator('[data-a=merge]').click({ timeout: 2000 });
+      assert.match(await page.locator('.refused').textContent() ?? '', /rooms\.kitchen\.name\s+Yours: Galley\s*Theirs: Scullery/);
+      assert.ok(await page.locator('[data-a=save]').isDisabled(), 'first somebody decides');
+      await page.locator('[data-keep=mine]').click();
       assert.match(await page.locator('.room [role=status]').textContent() ?? '', /Scullery → Galley/);
       await page.locator('[data-a=save]').click();
       await page.locator('.saved').waitFor({ timeout: 2000 });
       const { rooms } = await page.evaluate(() => window.settings as Rooms);
       assert.deepEqual([rooms.kitchen!.name, rooms.office!.name], ['Galley', 'Study']);
+    },
+  },
+  {
+    name: 'a button gets another name while somebody else gives another one a second tap, and both stay', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      type Buttons = { actions: { name: string; confirm?: boolean }[] };
+      const buttons = async () => (await page.evaluate(() => window.settings as Buttons)).actions.map(({ name, confirm }) => [name, !!confirm]);
+      await page.locator('[data-a=buttons]').click();
+      const rename = async (name: string) => {
+        await page.locator('[data-do=open]').first().click();
+        await page.locator('[name=name]').fill(name);
+      };
+      const before = await buttons();
+      await rename('Wind down');
+      await theySave(page, 'settings.actions[1].confirm = true; settings.rooms.office.name = "Study";');
+      await page.locator('[data-a=save]').click();
+      await page.locator('[data-a=merge]').click({ timeout: 2000 });
+      assert.equal(await page.locator('[data-keep]').count(), 0, 'nothing has to be decided');
+      await page.locator('[data-a=save]').click();
+      await page.locator('.saved').waitFor({ timeout: 2000 });
+      assert.deepEqual(await buttons(), [['Wind down', before[0]![1]], [before[1]![0], true], ...before.slice(2)]);
+      // Now both change the same one, and somebody saves once more before it is decided.
+      await page.locator('[data-a=buttons]').click();
+      await rename('Sleep');
+      await theySave(page, 'settings.actions[0].name = "Dark";');
+      await page.locator('[data-a=save]').click();
+      await page.locator('[data-a=merge]').click({ timeout: 2000 });
+      assert.match(await page.locator('.refused').textContent() ?? '', /actions\.\S+\.name\s+Yours: Sleep\s*Theirs: Dark/);
+      await page.locator('[data-keep=theirs]').click();
+      assert.equal(await page.locator('.refused').count(), 0);
+      assert.match(await page.locator('.listed').textContent() ?? '', /Dark/);
+    },
+  },
+  {
+    name: 'what goes is open in the review at once, and a long value opens to all of it', scenario: 'fine',
+    async check(page) {
+      await page.locator('[data-a=edit]').click();
+      const editor = page.locator('textarea');
+      const settings = JSON.parse(await editor.inputValue()) as Rooms & { films?: unknown };
+      const name = 'A name that is much longer than any that a review has room for on its one line';
+      settings.rooms.kitchen!.name = name;
+      await editor.fill(JSON.stringify(settings));
+      assert.equal(await page.locator('.changes').getAttribute('open'), null);
+      delete settings.rooms.office;
+      await editor.fill(JSON.stringify(settings));
+      assert.notEqual(await page.locator('.changes').getAttribute('open'), null);
+      assert.match(await page.locator('.changes li').first().textContent() ?? '', /rooms\.office/);
+      await page.locator('.changes .value summary', { hasText: 'A name that' }).click();
+      assert.ok(await page.locator('.changes pre', { hasText: name }).isVisible());
     },
   },
   {
@@ -186,6 +239,8 @@ export const homeSettings: Behavior[] = [
       await saved.waitFor({ timeout: 2000 });
       assert.match(await saved.textContent() ?? '', says);
       assert.equal(await saved.locator('.preview').count(), tag ? 1 : 0);
+      assert.equal(await saved.locator('[data-a=undo]').count(), 0, 'there was nothing before');
+      assert.match(await saved.textContent() ?? '', /nothing to undo/);
       if (!tag) return;
       assert.equal(await saved.locator('code').textContent(), `type: custom:${tag}`);
       const preview = page.locator(`.preview ${tag}`);
@@ -290,7 +345,7 @@ export const homeSettings: Behavior[] = [
       assert.match(await page.locator('.check').textContent() ?? '', /rooms\.kitchen\.name expected some text, got 5/);
       assert.ok(await page.locator('[data-a=save]').isDisabled());
       await editor.fill(text.replace('"Kitchen"', '"Galley"'));
-      assert.equal(await page.locator('.check').textContent(), 'No mistakes');
+      assert.equal(await page.locator('.check').textContent(), 'The format has no mistakes');
       await page.locator('[data-a=save]').click();
       await page.locator('.toast.on').waitFor({ timeout: 2000 });
       const [saved, ...more] = await page.evaluate(() => window.calls.map((call) => JSON.parse(call)));
@@ -319,8 +374,8 @@ export const homeSettings: Behavior[] = [
       assert.equal(await code.count(), 0);
       await page.locator('.new input').fill('my-robot');
       await page.locator('[data-a=module]').click();
-      await page.locator('summary', { hasText: 'my-robot' }).click();
-      assert.equal(await page.locator('.check').textContent(), 'No mistakes', 'what a new one starts as');
+      await page.locator('summary', { hasText: 'Module my-robot' }).click();
+      assert.equal(await page.locator('.check').textContent(), 'The format has no mistakes', 'what a new one starts as');
       await code.fill('const a = 1;');
       assert.match(await page.locator('.check').textContent() ?? '', /modules\.my-robot expected the code of a device module/);
       await code.fill('export default () => ({');
@@ -333,7 +388,7 @@ export const homeSettings: Behavior[] = [
       assert.ok(await page.getByText('my-robot: no device asks for it').isVisible());
       await page.locator('[data-a=edit]').click();
       assert.doesNotMatch(await page.locator('textarea').first().inputValue(), /my-robot/);
-      await page.locator('summary', { hasText: 'my-robot' }).click();
+      await page.locator('summary', { hasText: 'Module my-robot' }).click();
       await code.fill('');
       await save(/Saved/);
       assert.equal(await modules(), undefined);

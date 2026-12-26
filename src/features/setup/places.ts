@@ -2,6 +2,7 @@
 
 import { say } from '../../core/say.ts';
 import type { HassRegistry } from '../../core/ha.ts';
+import { settings as rules } from '../../home/settings.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions } from '../../home/used.ts';
 import { isRecord } from '../../home/rules.ts';
@@ -19,8 +20,8 @@ export function placeOf(settings: Settings, path: string, areas: HassRegistry['a
   const [first = '', ...keys] = path.split(/[.[\]]+/).filter(Boolean);
   const named = keys.filter((one) => !/^\d+$/.test(one)), [key] = named.slice(-1);
   if (first === 'rooms') {
-    const [room = '', setting = ''] = keys, what = WHAT()[setting];
-    return { where: roomName(room), room, ...(what ? { what } : { key: setting }) };
+    const [room = '', ...inside] = named, what = inside.length === 1 ? WHAT()[inside[0]!] : undefined;
+    return { where: roomName(room), room, ...(what ? { what } : { key: inside.join('.').replace(/\.entity$/, '') }) };
   }
   if (first === 'devices') {
     const device = settings.devices?.[Number(keys[0])];
@@ -41,25 +42,46 @@ export const placeHtml = ({ where, what, key }: Place) => html`${where}${what ? 
 /** Every place in the settings that names an entity. */
 export const pathsOf = (settings: unknown, entity: string) => mentions(settings).filter((one) => one.entity === entity).map(({ path }) => path);
 
-/** Without these a thing in the settings is nothing: a device without its entity, a button that runs nothing, a lamp without lights. */
-const NEEDED = new Set(['entity', 'run', 'lights', 'time', 'active']);
-/** Has nothing to do with entities, whatever is in it. */
-const NOT = new Set(['modules', 'texts']);
+/** What Home health ignores of an entity: every kind of problem, or only one (`light.lamp#offline`). It is about the entity, and needs it for nothing. */
+export const ignoredOf = (settings: Settings, entity: string) => (settings.home?.ignored_findings ?? []).filter((key) => key.split('#')[0] === entity);
 
-/** The settings with another entity in the place of one, everywhere, or with nothing in its place. */
-export function replaceEntity(settings: Settings, entity: string, by?: string): Settings {
-  const put = (value: unknown): unknown => {
-    if (value === entity) return by;
+/** What the rules say about a part of the settings (home/rules.ts), as far as it matters here. */
+interface Shape {
+  required?: string[];
+  properties?: Record<string, Shape>;
+  additionalProperties?: Shape | false;
+  items?: Shape;
+  oneOf?: Shape[];
+  enum?: unknown[];
+}
+
+/**
+ * The settings with another entity in the place of one, everywhere that it stands for something, or with nothing in its place. Then what
+ * is nothing without it goes too: `gone` has the place of each, such as a lamp without lights. The rules say what a thing needs, so an
+ * alarm keeps its times when only the helper for its lights goes.
+ */
+export function withReplaced(settings: Settings, entity: string, by?: string): { settings: Settings; gone: string[] } {
+  const paths = new Set(pathsOf(settings, entity));
+  let gone: string[] = [];
+  const put = (value: unknown, path: string, rule?: Shape): unknown => {
+    if (paths.has(path)) return by;
     if (Array.isArray(value)) {
-      const list = value.map(put).filter((item) => item !== undefined);
+      const list = value.map((item, i) => put(item, `${path}[${i}]`, rule?.items)).filter((item) => item !== undefined);
       // A lamp has each of its lights once.
       const once = list.filter((item, i) => item !== by || list.indexOf(item) === i);
       return once.length || !value.length ? once : undefined;
     }
     if (!isRecord(value)) return value;
-    const entries = Object.entries(value).map(([key, item]) => [key, NOT.has(key) ? item : put(item)] as const);
-    if (entries.some(([key, item]) => item === undefined && NEEDED.has(key))) return undefined;
+    const shape = rule?.oneOf?.find(({ properties }) => properties?.kind?.enum?.includes(value.kind)) ?? rule;
+    const entries = Object.entries(value).map(([key, item]) =>
+      [key, put(item, path ? `${path}.${key}` : key, shape?.properties?.[key] ?? (shape?.additionalProperties || undefined))] as const);
+    if (entries.some(([key, item]) => item === undefined && shape?.required?.includes(key))) {
+      // What was in it goes with it.
+      gone = [...gone.filter((inside) => !inside.startsWith(path)), path];
+      return undefined;
+    }
     return Object.fromEntries(entries.filter(([, item]) => item !== undefined));
   };
-  return put(settings) as Settings;
+  return { settings: put(settings, '', rules.schema) as Settings, gone };
 }
+export const replaceEntity = (settings: Settings, entity: string, by?: string) => withReplaced(settings, entity, by).settings;

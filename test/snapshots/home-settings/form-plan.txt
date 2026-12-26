@@ -28,99 +28,143 @@
 <text font-size="35.44615384615385" x="165" y="222">Laundry</text>
 <path class="" d="M300 780L1240 780L1240 920L300 920Z"></path>
 <text font-size="35.44615384615385" x="770" y="882">Balcony</text>
+<circle class="reach" aria-hidden="true" cx="98" cy="312" data-device="" data-do="pick" data-lamp="0" data-room="kitchen" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="272" cy="312" data-device="" data-do="pick" data-lamp="1" data-room="kitchen" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="388" cy="442" data-device="" data-do="pick" data-lamp="0" data-room="living" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="562" cy="442" data-device="" data-do="pick" data-lamp="1" data-room="living" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="388" cy="530" data-device="" data-do="pick" data-lamp="2" data-room="living" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="562" cy="530" data-device="" data-do="pick" data-lamp="3" data-room="living" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="388" cy="618" data-device="" data-do="pick" data-lamp="4" data-room="living" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="562" cy="618" data-device="" data-do="pick" data-lamp="5" data-room="living" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="388" cy="312" data-device="" data-do="pick" data-lamp="0" data-room="hallway" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="348" cy="92" data-device="" data-do="pick" data-lamp="0" data-room="entry" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="684" cy="147" data-device="" data-do="pick" data-lamp="0" data-room="bathroom" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="752" cy="92" data-device="" data-do="pick" data-lamp="1" data-room="bathroom" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="678" cy="442" data-device="" data-do="pick" data-lamp="0" data-room="office" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="842" cy="442" data-device="" data-do="pick" data-lamp="1" data-room="office" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="842" cy="618" data-device="" data-do="pick" data-lamp="2" data-room="office" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="842" cy="530" data-device="" data-do="pick" data-lamp="3" data-room="office" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="958" cy="312" data-device="" data-do="pick" data-lamp="0" data-room="bedroom" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="1182" cy="312" data-device="" data-do="pick" data-lamp="1" data-room="bedroom" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="958" cy="400" data-device="" data-do="pick" data-lamp="2" data-room="bedroom" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="1182" cy="400" data-device="" data-do="pick" data-lamp="3" data-room="bedroom" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="358" cy="832" data-device="" data-do="pick" data-lamp="0" data-room="balcony" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="1182" cy="832" data-device="" data-do="pick" data-lamp="1" data-room="balcony" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="350" cy="239" data-device="robot" data-do="pick" data-lamp="" data-room="" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="105" cy="152" data-device="washer" data-do="pick" data-lamp="" data-room="" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="548" cy="515" data-device="lounge-speaker" data-do="pick" data-lamp="" data-room="" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="388" cy="618" data-device="tv" data-do="pick" data-lamp="" data-room="" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="456" cy="89" data-device="front-lock" data-do="pick" data-lamp="" data-room="" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="728" cy="319" data-device="smoke" data-do="pick" data-lamp="" data-room="" r="54.15384615384616"></circle>
+<circle class="reach" aria-hidden="true" cx="1024" cy="865" data-device="hot-tub" data-do="pick" data-lamp="" data-room="" r="54.15384615384616"></circle>
 <g class="mark lamp" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-lamp="0" data-room="kitchen" role="button" tabindex="0">
-<circle class="reach" cx="98" cy="312" r="54.15384615384616"></circle>
 <circle cx="98" cy="312" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Table" aria-pressed="false" data-device="" data-do="pick" data-lamp="1" data-room="kitchen" role="button" tabindex="0">
-<circle class="reach" cx="272" cy="312" r="54.15384615384616"></circle>
 <circle cx="272" cy="312" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-lamp="0" data-room="living" role="button" tabindex="0">
-<circle class="reach" cx="388" cy="442" r="54.15384615384616"></circle>
 <circle cx="388" cy="442" r="22.646153846153847"></circle></g>
 <g class="mark lamp on" aria-label="Tri" aria-pressed="true" data-device="" data-do="pick" data-lamp="1" data-room="living" role="button" tabindex="0">
-<circle class="reach" cx="562" cy="442" r="54.15384615384616"></circle>
 <circle cx="562" cy="442" r="30.523076923076925"></circle></g>
 <g class="mark lamp" aria-label="Globe" aria-pressed="false" data-device="" data-do="pick" data-lamp="2" data-room="living" role="button" tabindex="0">
-<circle class="reach" cx="388" cy="530" r="54.15384615384616"></circle>
 <circle cx="388" cy="530" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Floor lamp" aria-pressed="false" data-device="" data-do="pick" data-lamp="3" data-room="living" role="button" tabindex="0">
-<circle class="reach" cx="562" cy="530" r="54.15384615384616"></circle>
 <circle cx="562" cy="530" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="TV backlight" aria-pressed="false" data-device="" data-do="pick" data-lamp="4" data-room="living" role="button" tabindex="0">
-<circle class="reach" cx="388" cy="618" r="54.15384615384616"></circle>
 <circle cx="388" cy="618" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Lava lamp" aria-pressed="false" data-device="" data-do="pick" data-lamp="5" data-room="living" role="button" tabindex="0">
-<circle class="reach" cx="562" cy="618" r="54.15384615384616"></circle>
 <circle cx="562" cy="618" r="22.646153846153847"></circle></g>
 <g class="mark lamp na" aria-label="Hallway" aria-pressed="false" data-device="" data-do="pick" data-lamp="0" data-room="hallway" role="button" tabindex="0">
-<circle class="reach" cx="388" cy="312" r="54.15384615384616"></circle>
 <circle cx="388" cy="312" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-lamp="0" data-room="entry" role="button" tabindex="0">
-<circle class="reach" cx="348" cy="92" r="54.15384615384616"></circle>
 <circle cx="348" cy="92" r="22.646153846153847"></circle></g>
 <g class="mark lamp na" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-lamp="0" data-room="bathroom" role="button" tabindex="0">
-<circle class="reach" cx="684" cy="147" r="54.15384615384616"></circle>
 <circle cx="684" cy="147" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Mirror" aria-pressed="false" data-device="" data-do="pick" data-lamp="1" data-room="bathroom" role="button" tabindex="0">
-<circle class="reach" cx="752" cy="92" r="54.15384615384616"></circle>
 <circle cx="752" cy="92" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-lamp="0" data-room="office" role="button" tabindex="0">
-<circle class="reach" cx="678" cy="442" r="54.15384615384616"></circle>
 <circle cx="678" cy="442" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Monitor" aria-pressed="false" data-device="" data-do="pick" data-lamp="1" data-room="office" role="button" tabindex="0">
-<circle class="reach" cx="842" cy="442" r="54.15384615384616"></circle>
 <circle cx="842" cy="442" r="22.646153846153847"></circle></g>
 <g class="mark lamp na" aria-label="Desk strip" aria-pressed="false" data-device="" data-do="pick" data-lamp="2" data-room="office" role="button" tabindex="0">
-<circle class="reach" cx="842" cy="618" r="54.15384615384616"></circle>
 <circle cx="842" cy="618" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Lamp" aria-pressed="false" data-device="" data-do="pick" data-lamp="3" data-room="office" role="button" tabindex="0">
-<circle class="reach" cx="842" cy="530" r="54.15384615384616"></circle>
 <circle cx="842" cy="530" r="22.646153846153847"></circle></g>
 <g class="mark lamp na" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-lamp="0" data-room="bedroom" role="button" tabindex="0">
-<circle class="reach" cx="958" cy="312" r="54.15384615384616"></circle>
 <circle cx="958" cy="312" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Wall" aria-pressed="false" data-device="" data-do="pick" data-lamp="1" data-room="bedroom" role="button" tabindex="0">
-<circle class="reach" cx="1182" cy="312" r="54.15384615384616"></circle>
 <circle cx="1182" cy="312" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Bed 1" aria-pressed="false" data-device="" data-do="pick" data-lamp="2" data-room="bedroom" role="button" tabindex="0">
-<circle class="reach" cx="958" cy="400" r="54.15384615384616"></circle>
 <circle cx="958" cy="400" r="22.646153846153847"></circle></g>
 <g class="mark lamp" aria-label="Bed 2" aria-pressed="false" data-device="" data-do="pick" data-lamp="3" data-room="bedroom" role="button" tabindex="0">
-<circle class="reach" cx="1182" cy="400" r="54.15384615384616"></circle>
 <circle cx="1182" cy="400" r="22.646153846153847"></circle></g>
 <g class="mark lamp na" aria-label="String lights" aria-pressed="false" data-device="" data-do="pick" data-lamp="0" data-room="balcony" role="button" tabindex="0">
-<circle class="reach" cx="358" cy="832" r="54.15384615384616"></circle>
 <circle cx="358" cy="832" r="22.646153846153847"></circle></g>
 <g class="mark lamp na" aria-label="Christmas" aria-pressed="false" data-device="" data-do="pick" data-lamp="1" data-room="balcony" role="button" tabindex="0">
-<circle class="reach" cx="1182" cy="832" r="54.15384615384616"></circle>
 <circle cx="1182" cy="832" r="22.646153846153847"></circle></g>
 <g class="mark device" aria-label="Robot vacuum" aria-pressed="false" data-device="robot" data-do="pick" data-lamp="" data-room="" role="button" tabindex="0">
-<circle class="reach" cx="350" cy="239" r="54.15384615384616"></circle>
 <circle cx="350" cy="239" r="22.646153846153847"></circle></g>
 <g class="mark device" aria-label="Washer" aria-pressed="false" data-device="washer" data-do="pick" data-lamp="" data-room="" role="button" tabindex="0">
-<circle class="reach" cx="105" cy="152" r="54.15384615384616"></circle>
 <circle cx="105" cy="152" r="22.646153846153847"></circle></g>
 <g class="mark device" aria-label="Lounge" aria-pressed="false" data-device="lounge-speaker" data-do="pick" data-lamp="" data-room="" role="button" tabindex="0">
-<circle class="reach" cx="548" cy="515" r="54.15384615384616"></circle>
 <circle cx="548" cy="515" r="22.646153846153847"></circle></g>
 <g class="mark device" aria-label="TV" aria-pressed="false" data-device="tv" data-do="pick" data-lamp="" data-room="" role="button" tabindex="0">
-<circle class="reach" cx="388" cy="618" r="54.15384615384616"></circle>
 <circle cx="388" cy="618" r="22.646153846153847"></circle></g>
 <g class="mark device" aria-label="Front door" aria-pressed="false" data-device="front-lock" data-do="pick" data-lamp="" data-room="" role="button" tabindex="0">
-<circle class="reach" cx="456" cy="89" r="54.15384615384616"></circle>
 <circle cx="456" cy="89" r="22.646153846153847"></circle></g>
 <g class="mark device" aria-label="Smoke detector" aria-pressed="false" data-device="smoke" data-do="pick" data-lamp="" data-room="" role="button" tabindex="0">
-<circle class="reach" cx="728" cy="319" r="54.15384615384616"></circle>
 <circle cx="728" cy="319" r="22.646153846153847"></circle></g>
 <g class="mark device" aria-label="Hot tub" aria-pressed="false" data-device="hot-tub" data-do="pick" data-lamp="" data-room="" role="button" tabindex="0">
-<circle class="reach" cx="1024" cy="865" r="54.15384615384616"></circle>
 <circle cx="1024" cy="865" r="22.646153846153847"></circle></g></svg>
+<div class="room">
+<label>Find a lamp or device
+<input autocomplete="off" name="find" placeholder="Name, kind or room" type="search" value=""></label>
+<label>Or pick it from the list
+<select name="pick">
+<option value="">Choose one</option>
+<optgroup label="Kitchen">
+<option value="lamp kitchen 0">Ceiling · Lamp</option>
+<option value="lamp kitchen 1">Table · Lamp</option></optgroup>
+<optgroup label="Living room">
+<option value="lamp living 0">Ceiling · Lamp</option>
+<option selected="" value="lamp living 1">Tri · Lamp</option>
+<option value="lamp living 2">Globe · Lamp</option>
+<option value="lamp living 3">Floor lamp · Lamp</option>
+<option value="lamp living 4">TV backlight · Lamp</option>
+<option value="lamp living 5">Lava lamp · Lamp</option>
+<option value="device lounge-speaker">Lounge · Speaker</option>
+<option value="device tv">TV</option></optgroup>
+<optgroup label="Hallway">
+<option value="lamp hallway 0">Hallway · Lamp</option>
+<option value="device smoke">Smoke detector</option></optgroup>
+<optgroup label="Entry">
+<option value="lamp entry 0">Ceiling · Lamp</option>
+<option value="device robot">Robot vacuum</option>
+<option value="device front-lock">Front door · Lock</option></optgroup>
+<optgroup label="Bathroom">
+<option value="lamp bathroom 0">Ceiling · Lamp</option>
+<option value="lamp bathroom 1">Mirror · Lamp</option></optgroup>
+<optgroup label="Office">
+<option value="lamp office 0">Ceiling · Lamp</option>
+<option value="lamp office 1">Monitor · Lamp</option>
+<option value="lamp office 2">Desk strip · Lamp</option>
+<option value="lamp office 3">Lamp · Lamp</option></optgroup>
+<optgroup label="Bedroom">
+<option value="lamp bedroom 0">Ceiling · Lamp</option>
+<option value="lamp bedroom 1">Wall · Lamp</option>
+<option value="lamp bedroom 2">Bed 1 · Lamp</option>
+<option value="lamp bedroom 3">Bed 2 · Lamp</option></optgroup>
+<optgroup label="Balcony">
+<option value="lamp balcony 0">String lights · Lamp</option>
+<option value="lamp balcony 1">Christmas · Lamp</option>
+<option value="device hot-tub">Hot tub</option></optgroup>
+<optgroup label="Laundry">
+<option value="device washer">Washer</option></optgroup></select></label></div>
 <section aria-live="polite">
+<p><b>Tri</b> · Lamp · Living room</p>
 <div class="room">
 <label>Name
 <input autocomplete="off" name="name"></label>
-<p>Room: Living room
-<br>It goes with the room’s power button.
+<p>It goes with the room’s power button.
 <br>In the groups Living room</p></div>
 <ul class="entities">
 <li><span>light.demo_extended_color_light_5_2 · On</span>
@@ -134,7 +178,7 @@
 <p><b>Lights:</b> light.demo_extended_color_light_4_2, light.demo_extended_color_light_3_2, light.demo_extended_color_light_2_2, light.demo_color_temperature_light_2_2, light.demo_color_temperature_light_1_2</p>
 <p><b>Devices:</b> Study, TV</p>
 <p>An LLM can place them with you: it asks where they are, and measures.</p></details>
-<div class="check" role="status">No mistakes</div>
+<div class="check" role="status">The format has no mistakes</div>
 <nav>
 <button data-a="cancel">Cancel</button>
 <button class="primary" data-a="save" disabled="">Save</button></nav></article></main>

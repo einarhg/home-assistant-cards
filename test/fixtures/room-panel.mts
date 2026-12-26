@@ -355,5 +355,18 @@ export default {
       about: 'The panel in the bedroom of another home, in °F, with one blind. The garage door has its button only downstairs.',
       base: 'townhouse', viewport: 'panel', config: { page: 'home', room: 'bedroom' }, states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z', actions: [],
     },
+    {
+      name: 'home-apart',
+      about: 'Every light of the room has only a button of its own: no switch for all of them, and the way to each lamp.',
+      viewport: 'panel',
+      config: HOME,
+      states: base,
+      hass: HASS,
+      actions: [],
+      home: (set) => {
+        const room = set.rooms.living!;
+        room.lights_apart = [room.light!, ...(room.more_lights ?? []), ...(set.plan!.floors[0]!.rooms.living!.lamps ?? []).flatMap(({ lights }) => lights)];
+      },
+    },
   ],
 } satisfies Fixture;

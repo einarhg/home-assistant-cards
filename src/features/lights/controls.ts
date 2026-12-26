@@ -22,14 +22,14 @@ export type LightHost = Pick<CardHost, 'home' | 'hass' | 'call' | 'report' | 'to
 };
 type Lights = Pick<HomeLamp, 'name' | 'lights'>;
 
-/** Anything on turns the room off, else every lamp that answers goes on. */
+/** Anything on turns the room off, else every lamp that answers goes on. The home may have taken every lamp out of that: then none is offline. */
 export function toggleRoom(card: LightHost, row: Pick<LightRow, 'name' | 'lamps' | 'groups'>) {
   const { name } = row;
   const { anyOn, ids, off } = roomLights(card.hass, row);
   if (ids.length) {
     void card.report(card.call(...(anyOn ? switchLights('turn_off', off) : switchLights('turn_on', ids))),
       say(anyOn ? '{name} lights off' : '{name} lights on', { name }));
-  } else card.toast(say('{name} lights are offline', { name }));
+  } else card.toast(say(row.lamps.length ? '{name} lights are offline' : 'The lights of {name} each have a button of their own', { name }));
 }
 
 export function toggleLamp(card: LightHost, lamp: Lights) {

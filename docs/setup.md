@@ -18,7 +18,8 @@ For a first look, or without an LLM. It needs no floor plan, token or JSON. An L
 5. On the settings page there is [a form for each small change](cards.md#home-settings). **Make a first version** makes all rooms and devices from your
    areas at once instead.
 
-**Undo** takes back the last save, and **Cancel** a draft. To remove everything, delete the cards from your dashboards and the dashboard **Home cards**
+**Undo** takes back the last save, while the page that you saved on is open and nobody has saved since. The first save has nothing to go back to: **Change the
+room** opens it again. **Cancel** drops a draft. To remove everything, delete the cards from your dashboards and the dashboard **Home cards**
 under **Settings → Dashboards**, and then the cards in the Marketplace.
 
 ## Set up the whole home

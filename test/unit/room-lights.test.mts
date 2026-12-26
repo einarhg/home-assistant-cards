@@ -5,6 +5,7 @@ import test from 'node:test';
 import type { HassState } from '../../src/core/ha.ts';
 import { lampTarget, lightTargets, roomLights } from '../../src/devices/light/lamps.ts';
 import { allLightsOff, lampsIn, lampsOf, lightRow, lightRows, namedLamps } from '../../src/devices/light/room-lights.ts';
+import { toggleRoom } from '../../src/features/lights/controls.ts';
 import { roomTile } from '../../src/features/lights/tile.ts';
 import type { HomeLamp } from '../../src/home/home.ts';
 import { exampleHome } from '../example.mts';
@@ -54,6 +55,23 @@ test('a light that the home takes out keeps a button of its own, and nothing for
   states['light.arc'] = state({}, 'off');
   assert.deepEqual(roomLights({ states }, row()), { anyOn: false, ids: ['light.arc', 'light.shelf'], off: [] });
   assert.match(textOf(roomTile({ states }, home, { ...room, light: 'light.group' }, {})), /0\/2 on/, 'the tree is still on');
+});
+
+test('a room whose lights are all taken out is not offline, and a tap says why nothing happens', () => {
+  const { states, home, room } = livingRoom(['light.arc', 'light.shelf', 'light.spot_1', 'light.spot_2', 'switch.tree']);
+  const tile = () => textOf(roomTile({ states }, home, { ...room, light: 'light.group' }, {}));
+  const said: string[] = [];
+  const tap = (row = lightRow({ states }, home, room)) => toggleRoom({
+    home, hass: { states } as never, toast: (text: string) => { said.push(text); }, report: async () => {}, call: () => { throw new Error('nothing is sent'); },
+  } as never, row);
+  assert.match(tile(), /Each light on its own/);
+  assert.doesNotMatch(tile(), /Offline|role="?button/);
+  tap();
+  assert.match(said.pop()!, /button of their own/);
+  // Really offline is still said.
+  const whole = livingRoom();
+  for (const id of Object.keys(whole.states)) whole.states[id] = { ...whole.states[id]!, state: 'unavailable' };
+  assert.match(textOf(roomTile({ states: whole.states }, whole.home, { ...whole.room, light: 'light.group' }, {})), /Offline/);
 });
 
 test('every light of the home goes off together, also the ones that a room leaves alone', () => {

@@ -56,6 +56,15 @@ export class HealthCard extends BaseCard<Config, Hass> {
   private filter: Category = 'attention';
   private expanded = new Set<string>();
   private rows: Finding[] = [];
+  private below = false;
+
+  /** Warnings are shown above it. Then it is there only when it has something to say, and nobody reads it as an all-clear. */
+  get belowWarnings() { return this.below; }
+  set belowWarnings(below: boolean) {
+    if (below === this.below) return;
+    this.below = below;
+    if (this.isConnected) this.redraw();
+  }
 
   override start() {
     this.watch.connect(this.hass, this.home);
@@ -140,11 +149,18 @@ export class HealthCard extends BaseCard<Config, Hass> {
     const { rows, filter, config: { path } } = this;
     const now = Date.now();
     const count = (category: string) => rows.filter((g) => g.category === category).length;
-    if (path) { // the short one, for a dashboard
-      const all = say('View all ({n})', { n: rows.length - count('ignored') });
+    if (path) { // the short one, for a dashboard and below the warnings
+      const known = rows.length - count('ignored');
+      if (this.belowWarnings && !known) return html``;
+      const all = say('View all ({n})', { n: known });
+      const first = rows.filter((g) => !g.power && g.category !== 'ignored').slice(0, 4);
+      const under = (category: Category) => {
+        const some = first.filter((g) => g.category === category);
+        return some.length ? html`<h3>${say(labels[category])}</h3>${this.list(some, now)}` : '';
+      };
       return html`<main><article><header><h2>${say('Home health')}</h2><small>${
-        count('attention') ? say('{n} need attention', { n: count('attention') }) : say('Nothing needs attention')}</small></header>
-        ${this.list(rows.filter((g) => !g.power && g.category !== 'ignored').slice(0, 4), now)}
+        count('attention') ? say('{n} need attention', { n: count('attention') }) : say('No urgent maintenance')}</small></header>
+        ${first.length ? [under('attention'), under('review')] : this.list(first, now)}
         <button class="link" data-a="nav" data-path=${path}>${all} ${haIcon('mdi:arrow-right')}</button>
         </article></main>`;
     }
@@ -178,6 +194,7 @@ export class HealthCard extends BaseCard<Config, Hass> {
     .row ha-icon,.status{color:var(--tone);--mdc-icon-size:21px}
     .status{font-size:14px;text-align:right}
     small{display:block;margin-top:3px;font-weight:400;font-size:13px}
+    h3{margin:14px 0 0;font-size:14px;font-weight:600;color:#b4c1da}
     .detail{background:#070e213d;padding:12px;border-radius:16px;margin-bottom:10px}
     .detail button,.link{color:#aadaff;min-height:44px;text-align:left;font-size:14px}
     .do{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}

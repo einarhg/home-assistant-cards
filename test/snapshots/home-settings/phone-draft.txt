@@ -23,7 +23,7 @@
 <p class="new">
 <input aria-label="Name of a new device module" autocapitalize="none" autocomplete="off" placeholder="my-robot" spellcheck="false">
 <button data-a="module">Add a module</button></p>
-<div class="check" role="status">No mistakes</div>
+<div class="check" role="status">The format has no mistakes</div>
 <nav>
 <button data-a="cancel">Cancel</button>
 <button data-a="copy">Copy</button>

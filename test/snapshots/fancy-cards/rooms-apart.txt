@@ -1,0 +1,116 @@
+# fancy-cards / rooms-apart
+# The kitchen’s lights each have only a button of their own, so its tile switches nothing.
+
+## HTML
+<style></style>
+<ha-card style="background:none;box-shadow:none;border:none">
+<div class="grid">
+<div class="rt on" aria-label="Toggle Living room lights (22.4°, 39%, 9/9 on)" aria-pressed="true" data-act="toggle" data-id="living" role="button" style="--g:rgb(255,182,74)" tabindex="0">
+<div class="pw">
+<ha-icon icon="mdi:power"></ha-icon></div>
+<div class="ic">
+<ha-icon icon="mdi:sofa"></ha-icon></div>
+<svg class="bulb" viewBox="0 0 64 64">
+<circle class="shine" cx="32" cy="27" fill="rgb(255,182,74)" opacity="0.28" r="27"></circle>
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" opacity="1" stroke="currentColor" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgb(255,182,74))"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
+<div class="rn">Living room</div>
+<div class="rm"><span>22.4°</span><span>39%</span><span>9/9 on</span></div></div>
+<div class="rt apart" style="--g:rgb(255,200,97)">
+<div class="ic">
+<ha-icon icon="mdi:silverware-fork-knife"></ha-icon></div>
+<svg class="bulb" viewBox="0 0 64 64">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="currentColor" stroke-width="2.4"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
+<div class="rn">Kitchen</div>
+<div class="rm"><span>23.4°</span><span>33%</span><span>Each light on its own</span></div></div>
+<div class="rt" aria-label="Toggle Bedroom lights (19.7°, 42%, 0/4 on)" aria-pressed="false" data-act="toggle" data-id="bedroom" role="button" style="--g:rgb(255,200,97)" tabindex="0">
+<div class="pw">
+<ha-icon icon="mdi:power"></ha-icon></div>
+<div class="ic">
+<ha-icon icon="mdi:bed"></ha-icon></div>
+<svg class="bulb" viewBox="0 0 64 64">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="currentColor" stroke-width="2.4"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
+<div class="rn">Bedroom</div>
+<div class="rm"><span>19.7°</span><span>42%</span><span>0/4 on</span></div></div>
+<div class="rt" aria-label="Toggle Office lights (21.8°, 34%, 0/4 on)" aria-pressed="false" data-act="toggle" data-id="office" role="button" style="--g:rgb(255,200,97)" tabindex="0">
+<div class="pw">
+<ha-icon icon="mdi:power"></ha-icon></div>
+<div class="ic">
+<ha-icon icon="mdi:desk"></ha-icon></div>
+<svg class="bulb" viewBox="0 0 64 64">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="currentColor" stroke-width="2.4"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
+<div class="rn">Office</div>
+<div class="rm"><span>21.8°</span><span>34%</span><span>0/4 on</span></div></div>
+<div class="rt" aria-label="Toggle Bathroom lights (23.8°, 57%, 0/4 on)" aria-pressed="false" data-act="toggle" data-id="bathroom" role="button" style="--g:rgb(255,200,97)" tabindex="0">
+<div class="pw">
+<ha-icon icon="mdi:power"></ha-icon></div>
+<div class="ic">
+<ha-icon icon="mdi:shower"></ha-icon></div>
+<svg class="bulb" viewBox="0 0 64 64">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="currentColor" stroke-width="2.4"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
+<div class="rn">Bathroom</div>
+<div class="rm"><span>23.8°</span><span>57%</span><span>0/4 on</span></div></div>
+<div class="rt" aria-label="Toggle Entry lights (Off)" aria-pressed="false" data-act="toggle" data-id="entry" role="button" style="--g:rgb(255,200,97)" tabindex="0">
+<div class="pw">
+<ha-icon icon="mdi:power"></ha-icon></div>
+<div class="ic">
+<ha-icon icon="mdi:door"></ha-icon></div>
+<svg class="bulb" viewBox="0 0 64 64">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="currentColor" stroke-width="2.4"></path>
+<rect fill="currentColor" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="currentColor" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg>
+<div class="rn">Entry</div>
+<div class="rm"><span>Off</span></div></div></div></ha-card>
+<div class="toast" role="status"></div>
+
+## Buttons
+
+
+## CSS
+:host{display:block}
+*{box-sizing:border-box}
+.card{position:relative;overflow:hidden;border-radius:24px;color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+ha-icon{--mdc-icon-size:20px}
+@keyframes spin{to{transform:rotate(360deg)}
+}
+@keyframes drift{from{transform:translateX(-120px)}
+to{transform:translateX(920px)}
+}
+@keyframes fall{from{transform:translateY(-30px)}
+to{transform:translateY(290px)}
+}
+@keyframes twinkle{0%,100%{opacity:.25}
+50%{opacity:1}
+}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}
+50%{opacity:.7;transform:scale(1.04)}
+}
+@keyframes flicker{0%,100%{opacity:1}
+50%{opacity:.75}
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.rt{position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:12px 8px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--primary-text-color,#fff) 5%,transparent);border:1px solid color-mix(in srgb,var(--primary-text-color,#fff) 10%,transparent);transition:transform .15s,box-shadow .25s}
+.rt.on{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 24%,transparent),color-mix(in srgb,var(--g) 5%,transparent));border-color:color-mix(in srgb,var(--g) 45%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--g) 20%,transparent)}
+.rt.na .bulb{opacity:.35}
+.rt.apart{cursor:default}
+.rt:not(.apart):hover{transform:translateY(-2px)}
+.rt:not(.apart):active{transform:scale(.97)}
+.ic,.pw{position:absolute;top:10px;left:12px;opacity:.55}
+.pw{left:auto;right:12px}
+.bulb{width:58px;height:58px;margin:6px auto 0;display:block}
+.shine{animation:pulse 3s ease-in-out infinite;transform-origin:32px 27px;transform-box:view-box}
+.rn{font-size:14px;font-weight:600;margin-top:4px}
+.rm{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;opacity:.78}
+.toast{position:fixed;left:50%;bottom:calc(calc(var(--u,7px)*4) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--u,7px)*3));z-index:30;width:max-content;max-width:calc(100vw - 16px);padding:calc(var(--u,7px)*1.4) calc(var(--u,7px)*2.8);border-radius:calc(var(--u,7px)*2.8);background:rgba(10,16,36,.9);color:#fff;border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u,7px)*2.2);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u,7px)*1) calc(var(--u,7px)*4) rgba(0,0,0,.4)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
+}

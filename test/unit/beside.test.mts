@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cardPlaces, makeDashboard, planDashboard, removeDashboard } from '../../src/features/setup/dashboards.ts';
+import { cardPlaces, isUntouched, makeDashboard, planDashboard, removeDashboard } from '../../src/features/setup/dashboards.ts';
 import { checkExtras, notSetUp } from '../../src/features/setup/extras.ts';
 import { exampleHome } from '../example.mts';
 
@@ -32,13 +32,44 @@ test('it is made at an address of its own, and nothing is left of one that could
     return message.type === 'lovelace/dashboards/create' ? { id: 'made' } : null;
   };
   const made = await makeDashboard(ask, planDashboard(exampleHome()));
-  assert.deepEqual(made, { id: 'made', path: '/home-map-3/home' });
+  assert.deepEqual([made.id, made.path], ['made', '/home-map-3/home']);
   assert.deepEqual(sent.map(({ type, url_path: path }) => [type, path]), [['lovelace/dashboards/list', undefined], ['lovelace/dashboards/create', 'home-map-3'], ['lovelace/config/save', 'home-map-3']]);
-  await removeDashboard(ask, made);
-  assert.deepEqual(sent.pop(), { type: 'lovelace/dashboards/delete', dashboard_id: 'made' });
   refuse = true;
   await assert.rejects(makeDashboard(ask, planDashboard(exampleHome())));
   assert.equal(sent.pop()!.type, 'lovelace/dashboards/delete');
+});
+
+test('only a dashboard that is still as it was made can be taken away again', async () => {
+  const plan = planDashboard(exampleHome());
+  /** Home Assistant after `change`, and what it is asked to delete. */
+  const after = async (change: (page: Record<string, unknown>, config: { views: unknown[] }) => unknown) => {
+    const pages: Record<string, unknown>[] = [], deleted: unknown[] = [];
+    let config: { views: unknown[] } = { views: [] }, silent = false;
+    const ask = async (message: Message) => {
+      if (message.type === 'lovelace/dashboards/create') pages.push({ ...message, id: 'made' });
+      if (message.type === 'lovelace/config/save') config = structuredClone(message.config as typeof config);
+      if (message.type === 'lovelace/dashboards/delete') deleted.push(message.dashboard_id);
+      if (message.type === 'lovelace/config' && silent) throw new Error('no');
+      return message.type === 'lovelace/dashboards/list' ? pages : message.type === 'lovelace/config' ? config : { id: 'made' };
+    };
+    const made = await makeDashboard(ask, plan, true);
+    assert.equal(pages[0]!.require_admin, true, 'only for administrators, as asked');
+    silent = change(pages[0]!, config) === 'silent';
+    assert.equal(await isUntouched(ask, made), await removeDashboard(ask, made));
+    return deleted;
+  };
+  assert.deepEqual(await after(() => {}), ['made']);
+  assert.deepEqual(await after((_, config) => { config.views.push({ title: 'Mine' }); }), [], 'somebody added a view');
+  assert.deepEqual(await after((page) => { page.title = 'Ours'; }), [], 'renamed');
+  assert.deepEqual(await after((page) => { page.id = 'another'; }), [], 'another one at its address');
+  assert.deepEqual(await after(() => 'silent'), [], 'it can’t be read');
+});
+
+test('a dashboard of small cards says which rooms none of them shows', () => {
+  const home = flat(), [room] = home.rooms;
+  const { missing } = planDashboard({ ...home, rooms: [{ ...room!, name: 'Cellar', light: undefined, climate: undefined }, room!] });
+  assert.deepEqual(missing, ['Cellar']);
+  assert.equal(planDashboard(exampleHome()).missing, undefined, 'the map shows them all');
 });
 
 test('it finds the cards inside others, in sections and on the first dashboard, and no dashboard that can’t be read stops it', async () => {

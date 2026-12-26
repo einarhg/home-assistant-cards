@@ -1,6 +1,7 @@
 // How the forms look: their fields, the list of the buttons, and the floor plan to pick from.
 
 import { TRAY } from '../../ui/panel.ts';
+import { marksCss } from './plan-marks.ts';
 import { powerLightsCss } from './power-lights.ts';
 
 export const formCss = `
@@ -15,6 +16,7 @@ export const formCss = `
   .room nav{margin:0}
   .room nav button{background:none}
   .room .note{margin:0;font-size:14px;color:#f8cf9c}
+  .room .gone{padding:12px 14px;border:1px solid #f5b66e8c;border-radius:12px;background:#3a241080}
   ${powerLightsCss}
   .listed{display:grid;gap:8px;margin-top:16px}
   .listed .row{width:100%;min-height:56px;padding:6px 14px;border-radius:14px;background:${TRAY};text-align:left}
@@ -26,12 +28,7 @@ export const formCss = `
   .plan path{fill:#ffffff0a;stroke:#b1d7ff8c;stroke-width:2;vector-effect:non-scaling-stroke}
   .plan path.on{fill:#7dd3fc2e;stroke:#7dd3fc}
   .plan text{fill:#dce8ff;text-anchor:middle;pointer-events:none}
-  .mark{cursor:pointer;outline:none}
-  .mark circle{fill:#ffc861;stroke:#0b1226;stroke-width:2;vector-effect:non-scaling-stroke}
-  .mark.device circle{fill:#9fb4d8}
-  .mark.na circle:last-child{fill:none;stroke:#ffb347;stroke-dasharray:3 2}
-  .mark .reach.reach{fill:transparent;stroke:none}
-  .mark.on circle:last-child,.mark:focus-visible circle:last-child{stroke:#fff;stroke-width:3}
+  ${marksCss}
   .entities{list-style:none;padding:0}
   .entities li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid #ffffff1c}
   .entities li>small{grid-column:1}

@@ -32,7 +32,7 @@ export default {
       prep: [{ click: '[data-a=replace][data-entity="light.demo_christmas_light"]' }] },
     { name: 'form-buttons', about: 'The buttons, one of them open.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=buttons]' }, { click: '[data-do=open]' }] },
     { name: 'form-plan', about: 'The floor plan with a lamp picked: its room, its groups and its lights.', states, hass: HASS,
-      prep: [{ click: '[data-a=plan]' }, { click: '[data-room=living][data-lamp="1"]' }] },
+      prep: [{ click: '[data-a=plan]' }, { click: '.mark[data-room=living][data-lamp="1"]' }] },
     { name: 'form-ignored', about: 'What Home health ignores, and what of it.', viewport: 'phone', states, hass: HASS,
       home: (set) => { set.home!.ignored_findings = ['light.demo_christmas_light', 'sensor.demo_robot_status#stale']; }, prep: [{ click: '[data-a=ignored]' }] },
     { name: 'form-dashboard', about: 'What a ready-made dashboard would have, in a home without a floor plan.', viewport: 'phone', states, hass: HASS,

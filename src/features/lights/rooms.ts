@@ -27,6 +27,14 @@ export function roomBarHtml(hass: HassStates | undefined, row: LightRow, i: numb
   const { name } = row;
   const tap = say(level ? '{name} lights off [tap]' : '{name} lights on [tap]', { name });
   const lamps = all.flatMap((lamp, n) => (states[n]!.na && lamp.hideOffline ? [] : [lampButton(lamp, states[n]!, i, n)]));
+  // The home has taken every lamp out of the room's button: each has only its own.
+  if (!row.lamps.length && all.length) {
+    return levelBarHtml({
+      disabled: true, level: 0, name, value: say('On its own'), belowHtml: html`${lamps}`, cls: shown ? 'sel' : '',
+      attrs: { 'data-rooms': 'bar', 'data-i': i },
+      iconHtml: html`<span class="lvb-i">${haIcon(row.icon || 'mdi:lightbulb')}</span>`,
+    });
+  }
   return levelBarHtml({
     level, on: level > 0, name, label: say('{name} brightness', { name }), value: level ? `${level}%` : say('Off'),
     ...(lamps.length && { belowHtml: html`${lamps}` }), ...(rgb && { rgb }), cls: shown ? 'sel' : '', attrs: { 'data-rooms': 'bar', 'data-i': i },

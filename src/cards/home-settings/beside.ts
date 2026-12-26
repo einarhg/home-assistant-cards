@@ -3,13 +3,13 @@
 
 import type { HassStates } from '../../core/ha.ts';
 import { say, sayParts } from '../../core/say.ts';
-import { cardPlaces, makeDashboard, planDashboard, removeDashboard } from '../../features/setup/dashboards.ts';
+import { cardPlaces, isUntouched, makeDashboard, planDashboard, removeDashboard } from '../../features/setup/dashboards.ts';
 import type { CardPlace, MadeDashboard } from '../../features/setup/dashboards.ts';
 import { checkExtras, notSetUp } from '../../features/setup/extras.ts';
 import type { Extra } from '../../features/setup/extras.ts';
 import type { Home } from '../../home/home.ts';
 import type { Ask } from '../../home/store.ts';
-import { html } from '../../ui/html.ts';
+import { html, live } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { TRAY } from '../../ui/panel.ts';
 import { GUIDE, PROJECT, VERSION } from '../../ui/trouble.ts';
@@ -28,6 +28,10 @@ export class Beside {
   /** The ready-made dashboard: what it would be, and that it was made. */
   planning = false;
   private made: MadeDashboard | undefined;
+  /** Only administrators are to see it. */
+  private adminOnly = false;
+  /** Taking it away again: it waits for a yes, or it stays because somebody has changed it or nobody can tell. */
+  private leaving: 'asked' | 'changed' | undefined;
 
   /** Reads it once for each home. `then` draws the page again. */
   load(ask: Ask, hass: HassStates, home: Home, then: () => void) {
@@ -41,15 +45,37 @@ export class Beside {
     });
   }
 
-  async make(ask: Ask, home: Home) {
-    this.made = await makeDashboard(ask, planDashboard(home));
+  /** Makes the ready-made dashboard, or takes it away again: that is asked first, and done after a yes. */
+  async act(what: 'make' | 'unmake' | 'unmake-yes' | 'unmake-no', ask: Ask, home: Home) {
+    if (what === 'make') await this.make(ask, home);
+    else if (what === 'unmake') await this.askToRemove(ask);
+    else if (what === 'unmake-yes') await this.remove(ask);
+    else this.leaving = undefined;
+  }
+
+  private async make(ask: Ask, home: Home) {
+    this.made = await makeDashboard(ask, planDashboard(home), this.adminOnly);
+    this.leaving = undefined;
     this.planning = false;
     this.read = undefined;
   }
 
-  async remove(ask: Ask) {
-    if (this.made) await removeDashboard(ask, this.made);
-    this.made = this.read = undefined;
+  /** The page of the ready-made dashboard is opened, or something on it was chosen. */
+  plan() {
+    this.planning = true;
+    this.adminOnly = false;
+  }
+  input({ name, checked }: HTMLInputElement) { if (name === 'admin') this.adminOnly = checked; }
+
+  /** Looks whether it can go, and asks. Nothing goes yet. */
+  private async askToRemove(ask: Ask) {
+    if (this.made) this.leaving = await isUntouched(ask, this.made) ? 'asked' : 'changed';
+  }
+  /** After a yes. Somebody may have changed it since the question, so it looks again. */
+  private async remove(ask: Ask) {
+    if (!this.made || this.leaving !== 'asked') return;
+    if (!await removeDashboard(ask, this.made)) this.leaving = 'changed';
+    else this.made = this.read = this.leaving = undefined;
   }
 
   /** On which dashboards a card is. */
@@ -60,19 +86,37 @@ export class Beside {
 
   /** The page of the ready-made dashboard: what it will have, before anything is made. */
   planHtml(home: Home) {
-    const { title, cards } = planDashboard(home);
+    const { title, cards, missing = [] } = planDashboard(home);
     return html`<p>${say('This makes a new dashboard, “{title}”, in the sidebar. No dashboard that you have is changed.', { title })}</p>
       <ul>${cards.map((card) => html`<li>${say(card)}</li>`)}</ul>
+      ${missing.length ? html`<p>${say('It won’t show {rooms}: the small cards need a light or a thermostat. A floor plan shows sensors too.',
+        { rooms: missing.join(', ') })}</p>` : ''}
       <p>${say(home.floors.length ? 'The map fills the whole of it.' : 'You can move the cards and add others there, like on any dashboard.')}</p>
+      <p>${say('Everybody with an account in this Home Assistant sees it, unless you tick this.')}</p>
+      <div class="room"><label class="tick"><input type="checkbox" name="admin" .checked=${live(this.adminOnly)}><span>${
+        say('Only administrators see it, to try it first')}</span></label></div>
       <nav><button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="make">${say('Make the dashboard')}</button></nav>`;
+  }
+
+  /** The dashboard that was made: the way to it, and back. */
+  private madeHtml({ path, about: { title, url_path: address } }: MadeDashboard) {
+    const at = { title, path: `/${address}` };
+    if (this.leaving === 'asked') return html`<section class="saved" role="alert"><p><b>${say('Delete the dashboard “{title}” at {path}?', at)}</b>
+      ${say('It is as it was made, so “Make a dashboard” makes the same one again.')}</p>
+      <nav><button data-a="unmake-no">${say('Keep it')}</button><button data-a="unmake-yes">${say('Delete it')}</button></nav></section>`;
+    const open = html`<a href=${path}>${say('Open it')}</a>`;
+    if (!this.leaving) return html`<section class="saved"><p><b>${say('The dashboard is made.')}</b></p>
+      <nav>${open}<button data-a="unmake">${say('Take it away again')}</button></nav></section>`;
+    return html`<section class="saved" role="alert"><p>${
+      say('“{title}” at {path} stays: it was changed since, or that can’t be checked. Home Assistant’s list can delete it.', at)}</p>
+      <nav>${open}<a href="/config/lovelace/dashboards">${say('All dashboards')}</a></nav></section>`;
   }
 
   html(home: Home) {
     const { extras, made, places } = this;
     const other = notSetUp(home);
     const icon = { works: 'check-circle-outline', broken: 'alert-circle-outline', unknown: 'help-circle-outline' };
-    return html`${made ? html`<section class="saved"><p><b>${say('The dashboard is made.')}</b></p>
-        <nav><a href=${made.path}>${say('Open it')}</a><button data-a="unmake">${say('Take it away again')}</button></nav></section>` : ''}
+    return html`${made ? this.madeHtml(made) : ''}
       ${places && !places.length && !made ? html`<section class="nowhere"><p>${say('No dashboard shows your home yet.')}</p>
         <nav><button data-a="dashboard">${say('Make a dashboard')}</button></nav></section>` : ''}
       ${extras.length ? html`<h3>${say('What automations do for the cards')}</h3><ul class="extras">${extras.map(({ name, state, about }) =>

@@ -7,6 +7,7 @@ import { backCss } from './back.ts';
 import { besideCss } from './beside.ts';
 import { llmCss } from './llm.ts';
 import { outcomeCss } from './outcome.ts';
+import { reviewCss } from './review.ts';
 import { statusCss } from './status.ts';
 import { tasksCss } from './tasks.ts';
 
@@ -40,4 +41,5 @@ export const CSS = `${panelCss}
   ${backCss}
   ${besideCss}
   ${statusCss}
+  ${reviewCss}
   ${outcomeCss}`;

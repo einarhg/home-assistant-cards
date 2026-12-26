@@ -12,19 +12,21 @@ type Fields = Record<string, unknown>;
 export const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const keysOf = (...all: Fields[]) => [...new Set(all.flatMap((one) => Object.keys(one)))];
 
-/** A list whose items have IDs, such as the devices, by those. Any other list counts as one value. */
-function byId(value: unknown): Fields | undefined {
-  if (!Array.isArray(value) || !value.length || !value.every((item) => isRecord(item) && typeof item.id === 'string')) return undefined;
-  const items = Object.fromEntries((value as { id: string }[]).map((item) => [item.id, item]));
+/** What tells the items of a list apart: the ID of a device, or what a button runs. */
+const KEYS = ['id', 'run'] as const;
+/** The items of a list by one of those. Nothing when two items share it: then nobody can say which is which. */
+function byKey(value: unknown, key: string): Fields | undefined {
+  if (!Array.isArray(value) || !value.length || !value.every((item) => isRecord(item) && typeof item[key] === 'string')) return undefined;
+  const items = Object.fromEntries((value as Record<string, string>[]).map((item) => [item[key], item]));
   return Object.keys(items).length === value.length ? items : undefined;
 }
-/** What is inside a value and can differ on its own, and whether it is a list. */
+/** What is inside a value and can differ on its own, and whether it is a list. A list whose items can't be told apart counts as one value. */
 function inside(values: readonly unknown[]): { parts: Fields[]; list: boolean } | undefined {
   const there = values.filter((value) => value !== undefined);
   if (!there.length) return undefined;
   if (there.every(isRecord)) return { parts: values.map((value) => (isRecord(value) ? value : {})), list: false };
-  const lists = there.map(byId);
-  return lists.every((one) => one) ? { parts: values.map((value) => byId(value) ?? {}), list: true } : undefined;
+  const key = KEYS.find((key) => there.every((value) => byKey(value, key)));
+  return key && { parts: values.map((value) => byKey(value, key) ?? {}), list: true };
 }
 const join = (path: string, key: string) => (path ? `${path}.${key}` : key);
 
@@ -44,8 +46,20 @@ export function differences(before: unknown, after: unknown, path = ''): Differe
   return found.length ? found : [{ path, before, after }]; // only their order is another one
 }
 
+/** The items that two people have, in the order of whoever moved some. `clash`: both did, each in another way. */
+function inOrder(base: string[], mine: string[], theirs: string[], prefer: 'mine' | 'theirs') {
+  const shared = (some: string[], others: string[]) => some.filter((key) => others.includes(key));
+  const differ = (one: string[], other: string[]) => !same(shared(one, other), shared(other, one));
+  const clash = differ(mine, base) && differ(theirs, base) && differ(mine, theirs);
+  const [lead, follow] = (clash ? prefer === 'theirs' : differ(theirs, base)) ? [theirs, mine] : [mine, theirs];
+  const keys = [...lead];
+  // What only the other one has goes where it stood there.
+  follow.forEach((key, i) => { if (!keys.includes(key)) keys.splice(i ? keys.indexOf(follow[i - 1]!) + 1 : 0, 0, key); });
+  return { keys, clash };
+}
+
 /** What came out of `base` twice, in one. Where both changed the same, `prefer` decides, and it is among the conflicts. */
-export function merge(base: unknown, mine: unknown, theirs: unknown, prefer: 'mine' | 'theirs' = 'mine') {
+export function merge(base: unknown, mine: unknown, theirs: unknown, prefer: 'mine' | 'theirs' = 'mine', at = '') {
   const conflicts: Conflict[] = [];
   const both = (base: unknown, mine: unknown, theirs: unknown, path: string): unknown => {
     if (same(mine, theirs) || same(theirs, base)) return mine;
@@ -56,11 +70,15 @@ export function merge(base: unknown, mine: unknown, theirs: unknown, prefer: 'mi
       return prefer === 'mine' ? mine : theirs;
     }
     const [from, own, other] = all.parts as [Fields, Fields, Fields];
-    const merged = Object.fromEntries(keysOf(own, other).map((key) => [key, both(from[key], own[key], other[key], join(path, key))])
+    // The order of a list is on the screen, and so is that of the rooms. In any other part it says nothing.
+    const { keys, clash } = all.list || path === 'rooms' ? inOrder(Object.keys(from), Object.keys(own), Object.keys(other), prefer)
+      : { keys: keysOf(own, other), clash: false };
+    if (clash) conflicts.push({ path, mine: Object.keys(own), theirs: Object.keys(other) });
+    const merged = Object.fromEntries(keys.map((key) => [key, both(from[key], own[key], other[key], join(path, key))])
       .filter(([, value]) => value !== undefined));
     return all.list ? Object.values(merged) : merged;
   };
-  return { settings: both(base, mine, theirs, ''), conflicts };
+  return { settings: both(base, mine, theirs, at), conflicts };
 }
 
 /** A value in a few words, for a list of changes. */

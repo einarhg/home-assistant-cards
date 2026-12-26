@@ -71,6 +71,7 @@ export class HeaderPart {
       dialog.close();
       return false;
     }
+    if (status) status.belowWarnings = items.length > 0;
     draw(html`<header><span id="warning-title">${items.length ? `${say('Warnings')} · ${items.length}` : say('System status')}</span>${closeButton()}</header>
       <div class="warning-list">${items.map(warningHtml)}</div>${status}`, dialog);
     return true;

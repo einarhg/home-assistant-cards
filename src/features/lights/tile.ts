@@ -23,11 +23,14 @@ type LitRoom = Home['lit'][number];
  * and for a room with several lights how many of them are on.
  */
 function readRoom(hass: HassStates | undefined, home: Home, room: LitRoom) {
-  const lamps = lampsShown(hass, lightRow(hass, home, room).lamps);
+  const row = lightRow(hass, home, room);
+  const lamps = lampsShown(hass, row.lamps);
   const { lit, level, rgb = WARM_RGB } = together(hass, lamps);
   return {
     on: lit > 0,
-    offline: lamps.every((lamp) => lampState(hass, lamp).na),
+    offline: row.lamps.length > 0 && lamps.every((lamp) => lampState(hass, lamp).na),
+    /** Nothing goes with a tap on the room: the home has taken each lamp out of that. */
+    apart: !row.lamps.length,
     glow: `rgb(${rgb.join(',')})`,
     level: clamp(level / 100, 0.25, 1),
     ...roomReadings(hass, room),
@@ -41,10 +44,13 @@ export function roomTile(hass: HassStates | undefined, home: Home, room: LitRoom
   const r = readRoom(hass, home, room);
   const facts = [
     r.temp != null && `${oneDecimal(r.temp)}°`, r.humidity != null && `${Math.round(r.humidity)}%`,
-    r.offline ? say('Offline') : r.all > 1 ? say('{n}/{all} on', { n: r.lit, all: r.all }) : say(r.on ? 'On' : 'Off'),
+    r.apart ? say('Each light on its own') : r.offline ? say('Offline') : r.all > 1 ? say('{n}/{all} on', { n: r.lit, all: r.all }) : say(r.on ? 'On' : 'Off'),
   ].filter(Boolean);
-  return html`<div class="rt${r.on ? ' on' : r.offline ? ' na' : ''}" style="--g:${r.glow}" ${attributes(tap)} role="button" tabindex="0" aria-pressed=${r.on}>
-    <div class="ic">${haIcon(room.icon || 'mdi:home')}</div>
+  // What a tap does, and what the tile says: read aloud, a name alone sounds like the way to the room.
+  const name = `${say('Toggle {name} lights', { name: room.name })} (${facts.join(', ')})`;
+  const button: Attributes = r.apart ? {} : { ...tap, role: 'button', tabindex: 0, 'aria-pressed': r.on, 'aria-label': name };
+  return html`<div class="rt${r.apart ? ' apart' : r.on ? ' on' : r.offline ? ' na' : ''}" style="--g:${r.glow}" ${attributes(button)}>
+    ${r.apart ? '' : html`<div class="pw">${haIcon('mdi:power')}</div>`}<div class="ic">${haIcon(room.icon || 'mdi:home')}</div>
     ${bulbSvg(r.on ? r.glow : null, { shine: 0.15 + 0.25 * r.level, ...(ink && { ink }) })}
     <div class="rn">${room.name}</div><div class="rm">${facts.map((fact) => html`<span>${fact}</span>`)}</div></div>`;
 }

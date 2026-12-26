@@ -3,6 +3,7 @@
 
 import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
+import type { Settings } from '../../home/settings.ts';
 import { html } from '../../ui/html.ts';
 import { describeEntity, entityName } from './entities.ts';
 import { DraftForm } from './form.ts';
@@ -13,15 +14,17 @@ const KINDS: Readonly<Record<string, Word>> = {
   all: 'Every kind of problem', none: 'Nothing: show its problems again',
 };
 
+const kindOf = (finding: string) => finding.split('#')[1] ?? 'all';
+/** What a finding hides, in words. */
+export const hides = (finding: string) => say(KINDS[kindOf(finding)] ?? 'Every kind of problem');
+const rowsOf = (settings: Settings) => (settings.home?.ignored_findings ?? []).map((key) => ({ entity: key.split('#')[0]!, kind: kindOf(key) }));
+
 export class IgnoredForm extends DraftForm {
   readonly title = say('What Home health ignores');
   /** As the page found them. They keep their places while somebody changes them. */
-  private rows = (this.source.home?.ignored_findings ?? []).map((key) => ({ entity: key.split('#')[0]!, kind: key.split('#')[1] ?? 'all' }));
+  private rows = rowsOf(this.source);
 
-  override startFrom(source: typeof this.source) {
-    super.startFrom(source);
-    this.rows = (this.draft.home?.ignored_findings ?? []).map((key) => ({ entity: key.split('#')[0]!, kind: key.split('#')[1] ?? 'all' }));
-  }
+  protected override restarted() { this.rows = rowsOf(this.draft); }
 
   input({ name, value }: HTMLInputElement | HTMLSelectElement) {
     const row = this.rows[Number(name)];

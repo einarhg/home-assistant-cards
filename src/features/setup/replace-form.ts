@@ -6,11 +6,13 @@ import { say, sayCount } from '../../core/say.ts';
 import type { Settings } from '../../home/settings.ts';
 import { usedEntities } from '../../home/used.ts';
 import { html } from '../../ui/html.ts';
+import { optionHtml } from '../../ui/option.ts';
 import { byEntityName, describeEntity, entitySelect, found, searchHtml } from './entities.ts';
 import type { EntityGroup } from './entities.ts';
 import { DraftForm } from './form.ts';
 import type { SetupHass } from './inventory.ts';
-import { pathsOf, placeHtml, placeOf, replaceEntity } from './places.ts';
+import { hides } from './ignored-form.ts';
+import { ignoredOf, pathsOf, placeHtml, placeOf, withReplaced } from './places.ts';
 
 /** Nothing in its place. */
 const NONE = '-';
@@ -45,6 +47,10 @@ export class ReplaceForm extends DraftForm {
   private entity: string;
   private by = '';
   private query = '';
+  /** What becomes of what Home health ignores of the old one. Each stays with it unless somebody says otherwise. */
+  private readonly ignored = new Map<string, string>();
+  /** What goes from the settings altogether. */
+  private gone: string[] = [];
 
   constructor(source: Settings, hass: SetupHass, entity = '') {
     super(source, hass);
@@ -52,17 +58,34 @@ export class ReplaceForm extends DraftForm {
   }
 
   private apply() {
-    this.draft = this.entity && this.by ? replaceEntity(this.source, this.entity, this.by === NONE ? undefined : this.by) : this.source;
+    this.gone = [];
+    this.draft = this.source;
+    const { source, entity, ignored } = this, by = this.by === NONE ? undefined : this.by;
+    if (!entity || !this.by) return;
+    const { settings, gone } = withReplaced(source, entity, by);
+    const about = new Set(ignoredOf(source, entity));
+    const findings = (source.home?.ignored_findings ?? []).flatMap((key) => {
+      const what = about.has(key) ? ignored.get(key) : undefined;
+      return what === 'drop' ? [] : what === 'move' && by ? [key.replace(entity, by)] : [key];
+    });
+    const { ignored_findings: before, ...home } = settings.home ?? {};
+    this.gone = gone;
+    this.draft = before ? { ...settings, home: findings.length ? { ...home, ignored_findings: [...new Set(findings)] } : home } : settings;
   }
 
+  /** What was chosen here is done again with what there is now, so nothing that somebody else changed is lost. */
   override startFrom(source: Settings) {
     this.source = source;
     this.apply();
+    return [];
   }
 
   input({ name, value }: HTMLInputElement | HTMLSelectElement) {
     if (name === 'query') this.query = value;
-    else if (name === 'entity') [this.entity, this.by] = [value, ''];
+    else if (name === 'entity') {
+      [this.entity, this.by] = [value, ''];
+      this.ignored.clear();
+    } else if (name.startsWith('ignored ')) this.ignored.set(name.slice('ignored '.length), value);
     else if (name === 'by') this.by = value;
     this.apply();
   }
@@ -74,6 +97,24 @@ export class ReplaceForm extends DraftForm {
     const gone = all.filter((id) => !stateObj(hass, id)), away = all.filter((id) => stateObj(hass, id)?.state === 'unavailable');
     const others = all.filter((id) => !gone.includes(id) && !away.includes(id));
     return [[say('Not in Home Assistant'), gone], [say('Offline now'), away], [say('The others'), others]];
+  }
+
+  /** Nothing about an old device is held against a new one, or hidden for it, unless somebody says so. */
+  private ignoredHtml() {
+    const { source, entity, by, ignored } = this;
+    const all = ignoredOf(source, entity);
+    if (!all.length || !by) return '';
+    const choices: [string, string][] = [['', say('Leave it with the old one')], ['drop', say('Hide it no more')]];
+    if (by !== NONE) choices.splice(1, 0, ['move', say('Hide it for the new one instead')]);
+    return html`<div><strong>${say('What Home health ignores')}</strong></div>${all.map((key) =>
+      html`<label>${hides(key)}<select name=${`ignored ${key}`}>${choices.map(([value, text]) =>
+        optionHtml(value, text, value === (ignored.get(key) ?? '')))}</select></label>`)}`;
+  }
+
+  private goneHtml() {
+    const { hass, source, gone } = this;
+    return gone.length ? html`<div class="gone"><strong>${say('This goes from the cards too, because it can’t be without it:')}</strong>
+      <ul>${gone.map((path) => html`<li>${placeHtml(placeOf(source, path, hass.areas))}</li>`)}</ul></div>` : '';
   }
 
   html() {
@@ -93,7 +134,7 @@ export class ReplaceForm extends DraftForm {
           groups: [[say('Most like it'), likely], [say('The others'), others]],
         })}</label>
         ${matches ? html`<p class="note">${say('Nothing like it has that name.')}</p>` : ''}
-        ${by === NONE ? html`<p class="note">${say('What is nothing without it goes too, such as a lamp without a light.')}</p>` : ''}
+        ${this.goneHtml()}${this.ignoredHtml()}
         ${by && by !== NONE ? html`<p>${describeEntity(hass, entity)} → ${describeEntity(hass, by)}</p>` : ''}` : ''}
     </div>`;
   }

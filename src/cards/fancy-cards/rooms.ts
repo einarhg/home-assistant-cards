@@ -34,8 +34,10 @@ class RoomsCard extends FancyCard {
           border-color:color-mix(in srgb,var(--g) 45%,transparent);
           box-shadow:0 0 20px color-mix(in srgb,var(--g) 20%,transparent)}
         .rt.na .bulb{opacity:.35}
-        .rt:hover{transform:translateY(-2px)}.rt:active{transform:scale(.97)}
-        .ic{position:absolute;top:10px;left:12px;opacity:.55}
+        .rt.apart{cursor:default}
+        .rt:not(.apart):hover{transform:translateY(-2px)}.rt:not(.apart):active{transform:scale(.97)}
+        .ic,.pw{position:absolute;top:10px;left:12px;opacity:.55}
+        .pw{left:auto;right:12px}
         .bulb{width:58px;height:58px;margin:6px auto 0;display:block}
         .shine{animation:pulse 3s ease-in-out infinite;transform-origin:32px 27px;transform-box:view-box}
         .rn{font-size:14px;font-weight:600;margin-top:4px}

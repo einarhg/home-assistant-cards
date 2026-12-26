@@ -70,10 +70,12 @@ function scenesHtml(scenes: readonly RoomScene[], first = scenes.length) {
 }
 
 /** The open room's name, what its lamps are at, and its switch. */
-export function roomHeadHtml(hass: HassStates | undefined, { name, icon, lamps: all }: LightRow) {
+export function roomHeadHtml(hass: HassStates | undefined, row: LightRow) {
+  const { name, icon, lamps: all } = row;
   const lamps = lampsShown(hass, all);
   const { lit, level, rgb } = together(hass, lamps);
-  const count = lit ? `${say('{n} of {all} on', { n: lit, all: lamps.length })} · ${level}%` : sayCount(lamps.length, '{n} light · off|{n} lights · off');
+  const count = !all.length && row.apart.length ? say('Each light on its own')
+    : lit ? `${say('{n} of {all} on', { n: lit, all: lamps.length })} · ${level}%` : sayCount(lamps.length, '{n} light · off|{n} lights · off');
   const power = () => html`<button class="pw${lit ? ' on' : ''}" ${attrs('switch', 'all', say('Toggle {name} lights', { name }))}>
     ${haIcon('mdi:power')}</button>`;
   return html`<div class="rh" style=${rgb ? `--g:rgb(${rgb.join(',')})` : nothing}><div class="ri${lit ? ' on' : ''}">${haIcon(icon || 'mdi:home')}</div>

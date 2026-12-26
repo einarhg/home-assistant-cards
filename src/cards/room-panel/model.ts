@@ -123,7 +123,9 @@ export function homePage(
     chips: chips(hass, home, alarm, armed),
     climate: room.climate,
     thermostat: readThermostat(hass, room.climate, home, pending),
-    hasLight: row.lamps.length > 0,
+    hasLight: lampsIn(row).length > 0,
+    /** The home has taken every lamp out of the room's button, so there is none. */
+    allApart: !row.lamps.length,
     light: light(hass, row),
     lamps: readLamps(hass, row),
     scenes: room.favourites,

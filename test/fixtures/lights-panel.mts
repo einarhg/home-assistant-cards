@@ -157,6 +157,8 @@ export default {
       controls: '#s-room button[data-light]',
       actions: [{ sel: '#s-room [data-light=bar]', how: 'slide' }],
     },
+    { name: 'room-apart', about: 'The kitchen’s lights each have only a button of their own: its row and its head have no switch.', states: base, actions: [],
+      home: (set) => { set.rooms.kitchen!.lights_apart = [set.rooms.kitchen!.light!, ...(set.plan!.floors[0]!.rooms.kitchen!.lamps ?? []).flatMap(({ lights }) => lights)]; }, prep: [{ click: '.rooms [data-i="0"].lvb' }] },
     { name: 'phone', about: 'Phone (portrait).', viewport: 'phone', states: base, actions: [] },
     {
       name: 'phone-room',

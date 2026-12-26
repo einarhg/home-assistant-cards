@@ -29,7 +29,7 @@
 <option value="failed">A failed run</option>
 <option value="all">Every kind of problem</option>
 <option value="none">Nothing: show its problems again</option></select></label></div>
-<div class="check" role="status">No mistakes</div>
+<div class="check" role="status">The format has no mistakes</div>
 <nav>
 <button data-a="cancel">Cancel</button>
 <button class="primary" data-a="save" disabled="">Save</button></nav></article></main>

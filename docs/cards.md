@@ -179,7 +179,7 @@ there, unless `home.separate_lights` has their name.
 `more_lights` and its lamps on the plan. They also move with the room's bar and count in "3 of 5 on". To take one out, such as an aquarium or a
 Christmas tree, tell your LLM, or open the room on the page `/home-cards` and switch it off under
 [Lights that go with its power button](#home-settings). It stays in the room's list with a button of its own, marked
-**On its own**. In the settings it is [`lights_apart`](settings.md#roomsroom).
+**On its own**. In the settings it is [`lights_apart`](settings.md#roomsroom). A room with none left has no power button, and says that each light is on its own.
 
 A lamp that is drawn in another room and is in this room's group goes with both. Where rooms share one `light`, each lamp goes with the
 room that it is drawn in.
@@ -379,7 +379,8 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 
 Lists what is offline, low on battery or silent, by device. Put the card in a panel view, [not on the map's
 dashboard](#home-map), and the view's address in `home.pages.health`, for example `/house/health`. The Home Map's heart
-has the number of findings that need attention, and shows the first four below any immediate alerts. Expand a row for
+has the number of findings that need attention, and shows the first four below any immediate alerts, what needs attention
+and what only needs a look under headings of their own. Below an alert it leaves itself out when there is nothing to maintain. Expand a row for
 help and the entity's history.
 
 - **Needs attention:** complete outages of 15 minutes or more, low batteries (20% or a low flag), room temperature or
@@ -429,11 +430,11 @@ you want, and give it to an LLM that can reach your Home Assistant.
 
 | Form | What it does |
 |---|---|
-| **Rooms** | The area, name, light, thermostat and sensors of a room, and which lights go with its power button. Pick the area first: a new room gets the area's light and thermostat, and those of the area come first in the lists. Clear a sensor to get the area's own again, which the list names. Renaming keeps the room's ID and its place on the plan |
-| **Buttons** | What each button says and runs, on which screens, whether it needs a second tap, and their order |
-| **Floor plan** | The plan with its lamps and devices to tap: the room, the groups and the entities of each. A lamp can get another light or name. What isn't on the plan is listed below. Nothing can be moved: [the plan is measured](floor-plan.md) |
-| **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. What is gone or offline has the button **Replace** in the lists above, too |
-| **Make a dashboard** | A new dashboard with the map, or without a floor plan with the small cards for what the home has. It shows what will be on it first, changes no other dashboard, and can take it away again |
+| **Rooms** | The area, name, light, thermostat and sensors of a room, and which lights go with its power button. Pick the area first: a new room gets the area's light and thermostat, and gets others when you change the area, except for what you picked yourself. What is in the area comes first in the lists, and a note says when something you picked is in another one. Clear a sensor to get the area's own again, which the list names. Renaming keeps the room's ID and its place on the plan |
+| **Buttons** | What each button says and runs, on which screens, whether it needs a second tap, and their order. One that is only on the panels of [some rooms](settings.md#actions) or is hidden everywhere says so |
+| **Floor plan** | The plan with its lamps and devices to tap, or to pick from a list: the room, the groups and the entities of each. What is too close to another one for a finger is offered beside it. A lamp can get another light or name. What isn't on the plan is listed below. Nothing can be moved: [the plan is measured](floor-plan.md) |
+| **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. With nothing in its place, only what can't be without it goes too, and the form names each of those: an alarm keeps its times without the helper for its lights. What Home health ignores stays with the old one unless you say otherwise. What is gone or offline has the button **Replace** in the lists above, too |
+| **Make a dashboard** | A new dashboard with the map, or without a floor plan with the small cards for what the home has. It shows what will be on it first, and which rooms won't be, and changes no other dashboard. Everybody sees it, or only administrators. It can take it away again after a question, as long as nobody has changed it |
 | **What Home health ignores** | Which kind of problem is hidden for each entity |
 | **Texts** | Every text of the cards |
 | **All settings** | The full settings as JSON |
@@ -442,11 +443,13 @@ you want, and give it to an LLM that can reach your Home Assistant.
 
 - **Back**, the arrow at the top or the browser's, goes one page back: from a room to the list of rooms, and from there to the first page. With something
   changed that isn't saved it asks for a second time first. **Cancel** drops it at once.
-- **Before saving** the page lists what changes, place by place.
+- **Before saving** the page lists what changes, place by place. The list is open already when something goes, or when a button's second tap changes. A long
+  value opens to all of it. That the format has no mistakes says nothing about whether it is the right lamp.
 - **When a save is refused** the reason stays there, and so does what you changed. If somebody else saved meanwhile, **Take in their changes** puts both
-  together, and asks only about places that you both changed.
+  together, in the forms too, and asks only about places that you both changed. Buttons are told apart by what they run. If two run the same, the whole
+  list counts as one place.
 - **After saving** a room it shows the card for it, and says on which dashboards that is already or how to add it. **Undo** puts the settings back as they were, but never over
-  what somebody else has saved since.
+  what somebody else has saved since. It is there until you leave the page or save again. The first save of all has none: change the room again instead.
 
 **What automations do for the cards** lists the reminder of a finished load, the films and the wake-up alarm: whether their helpers are there, and
 whether an automation that is on uses them, as far as Home Assistant can tell. The version of the cards is at the end of the page.
@@ -470,7 +473,7 @@ These work on any dashboard.
 | `custom:fancy-hero-card` | The sky, weather and a greeting, with chips for what goes on | |
 | `custom:fancy-washer-card` | An appliance, with its controls | `device`: which one, by its ID |
 | `custom:fancy-climate-card` | Thermostat dials | |
-| `custom:fancy-rooms-card` | Room tiles with their lights | |
+| `custom:fancy-rooms-card` | Room tiles with their lights. A tap switches the lights that go with the room's power button | |
 | `custom:fancy-vacuum-card` | A robot: start, or stop and go home | `device` |
 | `custom:fancy-music-card` | A player, with the music library | `device`, `name` |
 

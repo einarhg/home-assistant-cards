@@ -131,6 +131,38 @@ export const setupForms: Behavior[] = [
       assert.deepEqual(lamps.map(({ at, name }) => [at, name]), before.map(({ at, name }) => [at, name]));
     },
   },
+  ...[375, 1200].map((width): Behavior => ({
+    name: `every lamp and device on the plan can be picked by a tap on its middle, or right beside that, at ${width} pixels`, scenario: 'fine',
+    async check(page) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator('[data-a=plan]').click();
+      const marks = page.locator('.mark'), about = page.locator('section[aria-live]');
+      const count = await marks.count();
+      assert.ok(count > 20);
+      let shared = 0;
+      for (let n = 0; n < count; n++) {
+        const mark = marks.nth(n), name = await mark.getAttribute('aria-label') ?? '';
+        const picked = () => mark.getAttribute('aria-pressed');
+        await mark.scrollIntoViewIfNeeded();
+        const box = (await mark.boundingBox())!;
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        if (await picked() !== 'true') {
+          shared++;
+          await about.locator('.close-by button', { hasText: name }).first().click({ timeout: 2000 });
+        }
+        assert.equal(await picked(), 'true', name);
+        assert.ok((await about.locator('p').first().textContent() ?? '').startsWith(name), 'what is picked is named before anything can be changed');
+        await mark.focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await picked(), 'false', `${name} by key`);
+      }
+      assert.ok(shared <= 2, `${shared} are below others`);
+      await page.locator('[name=find]').fill('backlight');
+      const [, option] = await page.locator('[name=pick] option').evaluateAll((all) => all.map((one) => (one as HTMLOptionElement).value));
+      await page.locator('[name=pick]').selectOption(option!);
+      assert.match(await about.textContent() ?? '', /backlight.*Lamp/is);
+    },
+  })),
   {
     name: 'a light is taken out of its room’s power button with one tick', scenario: 'fine',
     async check(page) {
@@ -146,15 +178,22 @@ export const setupForms: Behavior[] = [
     },
   },
   {
-    name: 'a home without a dashboard gets one after it has seen what will be on it, and can take it away again', scenario: 'beside',
+    name: 'a home without a dashboard gets one after it has seen what will be on it, and can take it away again as long as it is untouched', scenario: 'beside',
     async check(page) {
       await page.evaluate(() => {
         const { hass } = window.testCard().card, ask = hass.callWS;
         window.calls = [];
-        hass.callWS = (message) => {
-          if (/create|save|delete/.test(message.type)) window.calls.push(`${message.type} ${String((message as { url_path?: string }).url_path ?? '')}`);
-          return message.type === 'lovelace/dashboards/create' ? Promise.resolve({ id: 'made' }) : ask(message);
+        let page: Record<string, unknown> | undefined, config: unknown;
+        hass.callWS = async (message) => {
+          const { type, url_path: path } = message as { type: string; url_path?: string };
+          if (/create|save|delete/.test(type)) window.calls.push(`${type} ${String(path ?? '')}`);
+          if (type === 'lovelace/dashboards/create') return page = { ...message, id: 'made' };
+          if (type === 'lovelace/config/save') config = (message as unknown as { config: unknown }).config;
+          if (type === 'lovelace/config' && path === page?.url_path) return config;
+          const answer = await ask(message);
+          return type === 'lovelace/dashboards/list' && page ? [...answer as unknown[], page] : answer;
         };
+        (window as unknown as { rename(title: string): void }).rename = (title) => { page!.title = title; };
       });
       await enterOnButton(page.locator('.nowhere [data-a=dashboard]'));
       assert.match(await page.locator('article').textContent() ?? '', /No dashboard that you have is changed.*Home Map/s);
@@ -164,9 +203,19 @@ export const setupForms: Behavior[] = [
       await open.waitFor({ timeout: 3000 });
       assert.equal(await open.getAttribute('href'), '/home-map-2/home', 'the address home-map is taken');
       assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), ['lovelace/dashboards/create home-map-2', 'lovelace/config/save home-map-2']);
-      await page.locator('[data-a=unmake]').click();
-      await open.waitFor({ state: 'detached', timeout: 3000 });
-      assert.deepEqual(await page.evaluate(() => window.calls), ['lovelace/dashboards/delete ']);
+      const rename = (title: string) => page.evaluate((title) => (window as unknown as { rename(title: string): void }).rename(title), title);
+      const [take, yes, no] = ['unmake', 'unmake-yes', 'unmake-no'].map((what) => page.locator(`[data-a=${what}]`));
+      await take!.click();
+      await yes!.waitFor({ timeout: 3000 });
+      assert.match(await page.locator('.saved').textContent() ?? '', /Delete the dashboard “Home” at \/home-map-2\?/);
+      await no!.click();
+      await take!.click();
+      await yes!.waitFor({ timeout: 3000 });
+      // Somebody changes it while the question is there.
+      await rename('Ours');
+      await yes!.click();
+      await page.locator('.saved a', { hasText: 'All dashboards' }).waitFor({ timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), [], 'nothing was deleted');
     },
   },
   {

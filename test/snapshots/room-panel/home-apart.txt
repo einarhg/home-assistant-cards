@@ -1,0 +1,87 @@
+# room-panel / home-apart
+# Every light of the room has only a button of its own: no switch for all of them, and the way to each lamp.
+
+## HTML
+<style></style>
+<div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
+<div class="shade"></div>
+<div class="glow" style="background:none"></div>
+<div class="root">
+<div class="head">
+<div class="when">
+<div class="h1 clk">00:45</div>
+<div class="h2 dt">Thursday 17 December</div></div>
+<div class="chips">
+<div class="chip">
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div></div></div>
+<div class="card therm">
+<div class="dial">
+<svg viewBox="-12 -12 224 204">
+<circle class="halo" cx="100" cy="100" fill="rgb(255,200,99)" opacity=".2" r="92"></circle>
+<path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" opacity=".14" stroke="#fff" stroke-linecap="round" stroke-width="13"></path>
+<path d="M26.46 161.71 A96 96 0 0 1 149.73 17.89" fill="none" stroke="rgb(255,200,99)" stroke-linecap="round" stroke-width="13" style="filter:drop-shadow(0 0 6px rgb(255,200,99))"></path>
+<line opacity=".35" stroke="#fff" stroke-width="2.2" x1="34.1" x2="43.3" y1="155.3" y2="147.6"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="16.6" x2="23.3" y1="120.8" y2="119.1"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="15.9" x2="22.7" y1="82.1" y2="83.6"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="32.2" x2="37.7" y1="47.1" y2="51.4"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="62.3" x2="65.4" y1="22.7" y2="29.0"></line>
+<line opacity=".35" stroke="#fff" stroke-width="2.2" x1="100.0" x2="100.0" y1="14.0" y2="26.0"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="137.7" x2="134.6" y1="22.7" y2="29.0"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="167.8" x2="162.3" y1="47.1" y2="51.4"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="184.1" x2="177.3" y1="82.1" y2="83.6"></line>
+<line opacity=".35" stroke="#fff" stroke-width="1.3" x1="183.4" x2="176.7" y1="120.8" y2="119.1"></line>
+<line opacity=".35" stroke="#fff" stroke-width="2.2" x1="165.9" x2="156.7" y1="155.3" y2="147.6"></line>
+<circle class="mk" cx="142.1" cy="13.7" fill="#fff" r="8" stroke="rgb(255,200,99)" stroke-width="4"></circle>
+<text fill="#fff" font-size="50" font-weight="200" text-anchor="middle" x="100" y="112">22.4
+<tspan dy="-17" font-size="20">°</tspan></text>
+<text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 22.0°</text>
+<path class="hit" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" data-e="climate.demo_living_room_thermostat" fill="none" pointer-events="stroke" stroke="transparent" stroke-linecap="round" stroke-width="36"></path></svg></div>
+<div class="ctl">
+<button class="rb" aria-label="Lower" data-act="minus">
+<ha-icon icon="mdi:minus"></ha-icon></button>
+<button class="rb" aria-label="Raise" data-act="plus">
+<ha-icon icon="mdi:plus"></ha-icon></button>
+<div class="modes">
+<button class="mode on live" aria-label="Heat" aria-pressed="true" data-act="mode" data-mode="heat" style="--mc:#ff7a3d">
+<ha-icon icon="mdi:fire"></ha-icon></button>
+<button class="mode" aria-label="Off" aria-pressed="false" data-act="mode" data-mode="off" style="--mc:#8a94ad">
+<ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
+<div class="card light">
+<div id="lsl" class="lvb tall long" style="--lc:255,200,97;--lp:0%"><b></b><span class="lvb-i">
+<svg class="bulb" viewBox="-6 -9 76 76">
+<path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="none" opacity="0.45" stroke="#fff" stroke-width="2.4"></path>
+<rect fill="#fff" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
+<rect fill="#fff" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg></span><span class="lvb-n">Living room</span><span class="lvb-v">Each light on its own</span></div>
+<button class="lamps" aria-label="Each lamp" data-act="nav" data-path="lights"><span class="lamp on" style="--lc:255,182,74">
+<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
+<ha-icon icon="mdi:track-light"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
+<ha-icon icon="mdi:globe-light"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
+<ha-icon icon="mdi:floor-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
+<ha-icon icon="mdi:television-ambient-light"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
+<ha-icon icon="mdi:lava-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
+<ha-icon icon="mdi:lightbulb"></ha-icon></span>
+<ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>
+<div class="scenes">
+<button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
+<ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
+<button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_energize">
+<ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
+<div class="act">
+<button class="abtn " data-act="cleanup" data-id="robot">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Vacuum this room</span><small>Charged</small></button>
+<button class="abtn " data-act="action" data-id="script.demo_goodnight">
+<ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
+<div class="card low">
+<div class="pl strip" data-ent="media_player.demo_lounge_audio">
+<button class="pl-art pic" aria-label="Open the player" data-act="nav" data-path="music" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
+<ha-icon icon="mdi:music"></ha-icon></button>
+<div class="pl-tt" data-act="nav" data-path="music">
+<div class="pl-t">Play That Funky Music</div>
+<div class="pl-s">Wild Cherry · Wild Cherry</div></div>
+<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
+<path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button></div></div></div>
+<div class="toast" role="status"></div>
+
+## Buttons
+

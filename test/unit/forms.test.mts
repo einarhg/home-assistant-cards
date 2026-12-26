@@ -7,7 +7,7 @@ import { ButtonsForm } from '../../src/features/setup/buttons-form.ts';
 import type { SetupForm } from '../../src/features/setup/form.ts';
 import { IgnoredForm } from '../../src/features/setup/ignored-form.ts';
 import { PlanForm } from '../../src/features/setup/plan-form.ts';
-import { pathsOf, placeOf, placeHtml, replaceEntity } from '../../src/features/setup/places.ts';
+import { pathsOf, placeOf, placeHtml, replaceEntity, withReplaced } from '../../src/features/setup/places.ts';
 import { ReplaceForm, candidates } from '../../src/features/setup/replace-form.ts';
 import { readHome } from '../../src/home/home.ts';
 import type { Settings } from '../../src/home/settings.ts';
@@ -45,6 +45,52 @@ test('another entity takes the place of one everywhere, and what is nothing with
   const without = replaceEntity(set, robot.entity);
   assert.ok(!without.devices!.some(({ id }) => id === robot.id));
   assert.deepEqual(readHome(without).problems, [], 'and what is left can be saved');
+});
+
+/** A room with a wake-up alarm for weekdays and weekends. */
+const wakeUp = () => {
+  const set = example();
+  const alarm = {
+    time: 'input_datetime.up', active: 'input_boolean.up', weekend: { time: 'input_datetime.late', active: 'input_boolean.late' },
+    covers: 'input_boolean.curtains', lights: 'input_boolean.lights',
+  };
+  set.rooms.living!.alarm = alarm;
+  return { set, alarm };
+};
+
+test('only what can’t be without an entity goes with it, and each of those is named', () => {
+  const { set, alarm } = wakeUp();
+  const without = (entity: string) => {
+    const { settings, gone } = withReplaced(set, entity);
+    assert.deepEqual(readHome(settings).problems, [], 'what is left can be saved');
+    return [settings.rooms.living!.alarm, gone];
+  };
+  const { lights: _, ...dark } = alarm, { weekend: __, ...daily } = alarm;
+  assert.deepEqual(without('input_boolean.lights'), [dark, []]);
+  assert.deepEqual(without('input_datetime.late'), [daily, ['rooms.living.alarm.weekend']]);
+  assert.deepEqual(without('input_datetime.up'), [undefined, ['rooms.living.alarm']]);
+  const form = new ReplaceForm(set, {}, 'input_datetime.up');
+  fill(form, 'by', '-');
+  assert.match(textOf(form.html()), /This goes from the cards too.*Living room · <code>alarm<\/code>/is);
+  // The last group of lamps of the films, and with it the films.
+  const films = { lamps: [{ id: 'sofa', name: 'Sofa', lights: ['light.sofa'], film: 5, intermission: 30 }], script: 'script.film', saved: 'scene.film' };
+  assert.deepEqual(withReplaced({ ...set, films }, 'script.film').gone, ['films']);
+  assert.deepEqual(withReplaced({ ...set, films }, 'light.sofa').gone, ['films']);
+});
+
+test('what is ignored of an old device stays with it, unless somebody takes it over, and a name is never replaced', () => {
+  const set = example(), [light] = lamp().lights;
+  set.home = { ...set.home, ignored_findings: [light!, `${light}#offline`, 'sensor.cell'] };
+  set.rooms.living!.name = light!;
+  const form = new ReplaceForm(set, { states: { 'light.new': state('New lamp') } }, light!);
+  fill(form, 'by', 'light.new');
+  const ignored = () => form.settings().home!.ignored_findings;
+  assert.deepEqual(ignored(), set.home.ignored_findings);
+  assert.equal(form.settings().rooms.living!.name, light);
+  assert.match(textOf(form.html()), /Every kind of problem.*While it is offline/s);
+  fill(form, `ignored ${light}`, 'drop');
+  fill(form, `ignored ${light}#offline`, 'move');
+  assert.deepEqual(ignored(), ['light.new#offline', 'sensor.cell']);
 });
 
 test('what could replace a sensor measures the same, and the most likely ones are first', () => {
@@ -103,6 +149,27 @@ test('a button gets a name, a script and a place among the others, without touch
   assert.ok(!('actions' in form.settings()));
 });
 
+test('the buttons say where one doesn’t show, and take in what somebody else changed on another one', () => {
+  const set = example();
+  set.actions = [{ name: 'Night', run: 'script.night' }, { name: 'Read', run: 'script.read', rooms: ['living', 'kitchen'] }];
+  const form = new ButtonsForm(set, {});
+  assert.match(textOf(form.html()), /Only the panels of living room, kitchen/i);
+  form.act({ do: 'open', n: '0' });
+  fill(form, 'name', 'Wind down');
+  fill(form, 'show', 'map', false);
+  fill(form, 'show', 'room-panel', false);
+  assert.match(textOf(form.html()), /Hidden everywhere/);
+  const theirs = structuredClone(set);
+  theirs.actions![1]!.confirm = true;
+  assert.deepEqual(form.startFrom(theirs), []);
+  assert.deepEqual(form.settings().actions, [{ name: 'Wind down', run: 'script.night', show: [] }, { ...set.actions[1]!, confirm: true }]);
+  const later = structuredClone(theirs);
+  later.actions![0]!.name = 'Sleep';
+  assert.deepEqual(form.startFrom(later).map(({ path }) => path), ['actions.script.night.name']);
+  form.startFrom(later, 'theirs');
+  assert.equal(form.settings().actions![0]!.name, 'Sleep');
+});
+
 test('what is ignored of an entity can be made less, or nothing', () => {
   const set = example();
   set.home = { ...set.home, ignored_findings: ['light.tree', 'sensor.cell#battery'] };
@@ -132,4 +199,25 @@ test('the plan says what stands for a lamp, gives it another light, and moves no
   fill(form, 'name', ' ');
   assert.ok(form.lacks);
   assert.match(textOf(form.html()), /Living room/, 'a name that is still being typed takes nothing off the screen');
+});
+
+test('two marks in one place are both offered, and a list has every lamp and device of every floor', () => {
+  const set = example(), { lamps } = set.plan!.floors[0]!.rooms.living!, tv = set.devices!.find(({ kind }) => kind === 'tv')!;
+  Object.assign(tv, { room: 'living', at: lamps![0]!.at });
+  const form = new PlanForm(set, { states: {} });
+  form.act({ do: 'pick', device: tv.id });
+  assert.match(textOf(form.html()), new RegExp(`Also in this place:.*${lamps![0]!.name}.*Lamp`, 's'));
+  form.act({ do: 'pick', device: '', room: 'living', lamp: '0' });
+  assert.equal((form.settings().plan!.floors[0]!.rooms.living!.lamps!)[0]!.name, lamps![0]!.name);
+  fill(form, 'pick', `device ${tv.id}`);
+  assert.match(textOf(form.html()), new RegExp(`<b>${tv.name ?? 'TV'}</b>`));
+  // What somebody else saves meanwhile isn't undone by the next choice.
+  form.act({ do: 'pick', device: '', room: 'living', lamp: '0' });
+  form.act({ do: 'change', entity: lamps![0]!.lights[0]! });
+  fill(form, 'by', 'light.new');
+  const theirs = structuredClone(set);
+  theirs.rooms.kitchen!.name = 'Galley';
+  assert.deepEqual(form.startFrom(theirs), []);
+  assert.equal(form.settings().rooms.kitchen!.name, 'Galley');
+  assert.ok(JSON.stringify(form.settings()).includes('light.new'));
 });

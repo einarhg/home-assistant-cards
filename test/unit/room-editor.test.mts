@@ -93,7 +93,61 @@ test('each choice says what it is now, so that two with one name, one that is of
 test('what somebody else saved meanwhile is taken in, and what was changed here stays on top', () => {
   const editor = new RoomEditor({ version: 2, rooms: { den: { name: 'Den', light: 'light.lamp' } } }, 'den', HOUSE);
   editor.set('name', 'Study');
-  editor.startFrom({ version: 2, rooms: { den: { name: 'Library', light: 'switch.fan' }, attic: { name: 'Attic' } } });
+  const theirs: Settings = { version: 2, rooms: { den: { name: 'Library', light: 'switch.fan' }, attic: { name: 'Attic' } } };
+  assert.deepEqual(editor.startFrom(theirs), [{ path: 'rooms.den.name', mine: 'Study', theirs: 'Library' }]);
+  assert.deepEqual(editor.settings().rooms, { den: { name: 'Study', light: 'light.lamp' } }, 'nothing happens until somebody decides');
+  assert.deepEqual(editor.startFrom(theirs, 'mine'), []);
   assert.deepEqual(editor.settings().rooms, { den: { name: 'Study', light: 'switch.fan' }, attic: { name: 'Attic' } });
   assert.match(textOf(editor.html()), /Room name · Library → Study/);
+});
+
+test('a room that somebody else took out comes back only when somebody says so', () => {
+  const without: Settings = { version: 2, rooms: { attic: { name: 'Attic' } } };
+  const open = () => {
+    const editor = new RoomEditor({ version: 2, rooms: { den: { name: 'Den' }, ...without.rooms } }, 'den', HOUSE);
+    editor.set('name', 'Study');
+    assert.deepEqual(editor.startFrom(without).map(({ path }) => path), ['rooms.den']);
+    return editor;
+  };
+  const kept = open(), left = open();
+  kept.startFrom(without, 'mine');
+  assert.deepEqual(kept.settings().rooms.den, { name: 'Study' });
+  left.startFrom(without, 'theirs');
+  assert.deepEqual(left.settings(), without);
+  assert.ok(left.lacks);
+});
+
+test('a new room follows its area until somebody picks something, and nothing stays of the area before', () => {
+  const lit = (name: string) => ({ state: 'on', attributes: { friendly_name: name } });
+  const hass = {
+    states: { 'light.den': lit('Den lamp'), 'climate.den': lit('Den heating'), 'light.loft': lit('Loft lamp'), 'climate.loft': lit('Loft heating') },
+    entities: { 'light.den': { area_id: 'den' }, 'climate.den': { area_id: 'den' }, 'light.loft': { area_id: 'loft' }, 'climate.loft': { area_id: 'loft' } },
+    areas: { den: { name: 'Den' }, loft: { name: 'Loft' }, attic: { name: 'Attic' } },
+  };
+  const editor = new RoomEditor({ version: 2, rooms: {} }, '', hass);
+  const after = (area: string) => {
+    editor.set('area', area);
+    return Object.values(editor.settings().rooms)[0];
+  };
+  const den = { area: 'den', light: 'light.den', climate: 'climate.den' }, loft = { area: 'loft', light: 'light.loft', climate: 'climate.loft' };
+  assert.deepEqual(after('den'), den);
+  assert.deepEqual(after('loft'), loft);
+  assert.deepEqual(after('attic'), { area: 'attic' });
+  assert.deepEqual(after('den'), den);
+  assert.doesNotMatch(textOf(editor.html()), /another area/);
+  // Picked by hand it stays, and the form says where it is.
+  editor.set('climate', 'climate.loft');
+  assert.deepEqual(after('attic'), { area: 'attic', climate: 'climate.loft' });
+  assert.match(textOf(editor.html()), /this is in another area: Loft/);
+  editor.set('climate', '');
+  assert.deepEqual(after('den'), { area: 'den', light: 'light.den' }, 'none is a choice too');
+});
+
+test('a room whose only light is taken out of its button can have it back', () => {
+  const editor = new RoomEditor({ version: 2, rooms: { den: { name: 'Den', light: 'light.lamp' } } }, 'den', HOUSE);
+  assert.doesNotMatch(textOf(editor.html()), /Lights that go with its power button/);
+  editor.goes(['light.lamp'], false);
+  assert.match(textOf(editor.html()), /Lights that go with its power button.*the room has no power button/s);
+  editor.goes(['light.lamp'], true);
+  assert.ok(!editor.changed);
 });

@@ -63,13 +63,14 @@ const pageHtml = (m: Pick<HomeModel, 'background' | 'danger'>, body: Html) => ht
  */
 function lightTile(h: HomeModel, short: boolean) {
   const l = h.light, name = String(l.name);
-  const value = l.offline ? say('Offline') : !l.on ? say('Off') : l.dimmable ? `${l.pct}%` : say('On');
+  const value = h.allApart ? say('Each light on its own') : l.offline ? say('Offline') : !l.on ? say('Off') : l.dimmable ? `${l.pct}%` : say('On');
   const bulb = bulbSvg(l.on ? l.color : null, { box: '-6 -9 76 76' });
   const dimmer = levelBarHtml({
     disabled: l.offline || !l.dimmable,
     level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, name, label: say('{name} brightness', { name }), value, attrs: { id: 'lsl' },
     cls: `tall${value.length > 8 ? ' long' : ''}`,
-    iconHtml: html`<button class="lvb-i" data-act="light" aria-label=${say(l.on ? 'Turn off' : 'Turn on')}>${bulb}</button>`,
+    iconHtml: h.allApart ? html`<span class="lvb-i">${bulb}</span>`
+      : html`<button class="lvb-i" data-act="light" aria-label=${say(l.on ? 'Turn off' : 'Turn on')}>${bulb}</button>`,
   });
   const lamps = h.lamps.map(({ on, na, rgb, icon }) =>
     html`<span class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}">${haIcon(icon)}</span>`);
@@ -190,7 +191,8 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
     cls: m.warmth ? 'warm' : 'warm dis', attrs: { id: 'warm' },
   });
   return pageHtml(m, html`<div class="lights"><div class="lh"><b>${say('{name} lights', { name: m.name })}</b>
-        <span>${m.lamps.some((lamp) => lamp.on) ? say('{n} of {all} on', { n: on, all: together.length }) : say('All off')}</span></div>
+        <span>${m.lamps.some((lamp) => lamp.on) ? together.length ? say('{n} of {all} on', { n: on, all: together.length })
+          : say('Each light on its own') : say('All off')}</span></div>
       <div class="lgrid">${lamps}${together.length ? all() : ''}</div>
       <div class="lside">${warmth}
         <div class="lsc" style=${columns > 2 ? `grid-template:none/repeat(${columns},minmax(0,1fr))` : nothing}>${scenes}</div></div></div>`);

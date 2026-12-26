@@ -39,10 +39,48 @@ test('what one deleted stays deleted, unless the other changed it', () => {
   assert.deepEqual(conflicts, [{ path: 'rooms.hall', mine: undefined, theirs: { name: 'Entry' } }]);
 });
 
-test('a list without IDs counts as one value, and nothing is lost without a word', () => {
-  const mine = changed((s) => { s.actions.push({ name: 'Mine', run: 'script.mine' }); });
-  const theirs = changed((s) => { s.actions.push({ name: 'Theirs', run: 'script.theirs' }); });
-  assert.deepEqual(merge(base, mine, theirs).conflicts.map(({ path }) => path), ['actions']);
+type Button = { name: string; run: string; confirm?: boolean };
+const buttons: Button[] = [{ name: 'Night', run: 'script.night' }, { name: 'Read', run: 'script.read' }, { name: 'Off', run: 'lights-off' }];
+const press = (change: (all: Button[]) => Button[] | void) => {
+  const actions = structuredClone(buttons);
+  return { actions: change(actions) ?? actions };
+};
+
+test('buttons are told apart by what they run, so a new name for one takes nothing from another', () => {
+  const mine = press((all) => { all[0]!.name = 'Wind down'; });
+  const theirs = press((all) => { all[1]!.confirm = true; all[2]!.name = 'Dark'; });
+  assert.deepEqual(merge({ actions: buttons }, mine, theirs), { conflicts: [], settings: { actions: [
+    { name: 'Wind down', run: 'script.night' }, { name: 'Read', run: 'script.read', confirm: true }, { name: 'Dark', run: 'lights-off' },
+  ] } });
+  assert.deepEqual(differences({ actions: buttons }, press((all) => { all.splice(1, 1); })), [{ path: 'actions.script.read', before: buttons[1], after: undefined }]);
+  // Both added one.
+  const added = merge({ actions: buttons }, press((all) => [...all, { name: 'Mine', run: 'script.mine' }]), press((all) => [...all, { name: 'Theirs', run: 'script.theirs' }]));
+  assert.deepEqual([added.conflicts, (added.settings as { actions: Button[] }).actions.length], [[], 5]);
+});
+
+test('another order stays when somebody else changed one of the things, and two orders are to be decided', () => {
+  const runs = (settings: unknown) => (settings as { actions: Button[] }).actions.map(({ run }) => run);
+  const turned = press((all) => all.reverse());
+  const named = press((all) => { all[0]!.name = 'Wind down'; });
+  for (const { settings, conflicts } of [merge({ actions: buttons }, turned, named), merge({ actions: buttons }, named, turned)]) {
+    assert.deepEqual([conflicts, runs(settings)], [[], ['lights-off', 'script.read', 'script.night']]);
+    assert.equal((settings as { actions: Button[] }).actions[2]!.name, 'Wind down');
+  }
+  const other = press(([night, read, off]) => [read!, night!, off!]);
+  assert.deepEqual(merge({ actions: buttons }, turned, other).conflicts.map(({ path }) => path), ['actions']);
+  assert.deepEqual(runs(merge({ actions: buttons }, turned, other, 'theirs').settings), ['script.read', 'script.night', 'lights-off']);
+  // One that somebody deleted meanwhile, and one that was changed here before it was.
+  const less = press((all) => all.slice(1));
+  assert.deepEqual(runs(merge({ actions: buttons }, turned, less).settings), ['lights-off', 'script.read']);
+  assert.deepEqual(merge({ actions: buttons }, named, less).conflicts.map(({ path }) => path), ['actions.script.night']);
+});
+
+test('a list whose items can’t be told apart counts as one value, and nothing is lost without a word', () => {
+  const twice = [...buttons, { name: 'Night again', run: 'script.night' }];
+  const mine = structuredClone(twice), theirs = structuredClone(twice);
+  mine[0]!.name = 'Wind down';
+  theirs[1]!.confirm = true;
+  assert.deepEqual(merge({ actions: twice }, { actions: mine }, { actions: theirs }).conflicts, [{ path: 'actions', mine, theirs }]);
 });
 
 test('a save names the places that change, and nothing else', () => {

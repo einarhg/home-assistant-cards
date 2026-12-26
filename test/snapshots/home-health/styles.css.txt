@@ -34,6 +34,7 @@ section{--tone:#a7d5ff;border-bottom:1px solid #ffffff17}
 .row ha-icon,.status{color:var(--tone);--mdc-icon-size:21px}
 .status{font-size:14px;text-align:right}
 small{display:block;margin-top:3px;font-weight:400;font-size:13px}
+h3{margin:14px 0 0;font-size:14px;font-weight:600;color:#b4c1da}
 .detail{background:#070e213d;padding:12px;border-radius:16px;margin-bottom:10px}
 .detail button,.link{color:#aadaff;min-height:44px;text-align:left;font-size:14px}
 .do{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}

@@ -7,6 +7,7 @@ import type { Home } from '../../home/home.ts';
 import { isRecord } from '../../home/rules.ts';
 import { SETTINGS_PAGE } from '../../home/store.ts';
 import type { Ask } from '../../home/store.ts';
+import { same } from './merge.ts';
 
 /** Where a card is: the names of its dashboard and view, and their address. */
 export interface CardPlace { card: string; title: string; path: string }
@@ -35,7 +36,8 @@ export async function cardPlaces(ask: Ask, tags: readonly string[]): Promise<Car
   return found.flat();
 }
 
-export interface PlannedDashboard { title: string; icon: string; path: string; views: Record<string, unknown>[]; cards: Word[] }
+/** `missing`: the rooms that none of its cards shows. */
+export interface PlannedDashboard { title: string; icon: string; path: string; views: Record<string, unknown>[]; cards: Word[]; missing?: string[] }
 
 /** A dashboard with what this home has: the map in a view of its own, or without a floor plan the small cards. */
 export function planDashboard(home: Home): PlannedDashboard {
@@ -56,7 +58,7 @@ export function planDashboard(home: Home): PlannedDashboard {
     ...each('player', 'fancy-music-card', 'Fancy music'),
   ];
   return {
-    ...about, path: 'home-cards-view',
+    ...about, path: 'home-cards-view', missing: home.rooms.filter(({ light, climate }) => !light && !climate).map(({ name }) => name),
     views: [
       {
         title: about.title, path: 'home', icon: 'mdi:home', type: 'sections', max_columns: 3,
@@ -71,25 +73,47 @@ export function planDashboard(home: Home): PlannedDashboard {
   };
 }
 
-/** A dashboard that was made here, for the way to it and to take it away again. */
-export interface MadeDashboard { id: string; path: string }
+/** What Home Assistant knows about a dashboard itself. */
+interface About { url_path: string; title: string; icon: string; show_in_sidebar: boolean; require_admin: boolean }
+/** A dashboard that was made here, for the way to it and to take it away again: also what it was like then. */
+export interface MadeDashboard { id: string; path: string; about: About; views: unknown }
 
-/** Makes it, at an address that nothing has yet. No dashboard that is there already is touched. */
-export async function makeDashboard(ask: Ask, { title, icon, path, views }: PlannedDashboard): Promise<MadeDashboard> {
+const deleteDashboard = (ask: Ask, id: string) => ask({ type: 'lovelace/dashboards/delete', dashboard_id: id });
+
+/** Makes it, at an address that nothing has yet. No dashboard that is there already is touched. `adminOnly`: nobody else sees it. */
+export async function makeDashboard(ask: Ask, { title, icon, path, views }: PlannedDashboard, adminOnly = false): Promise<MadeDashboard> {
   const pages = await ask({ type: 'lovelace/dashboards/list' });
   if (!Array.isArray(pages)) throw new Error(say('Home Assistant didn’t answer.'));
   const taken = new Set(pages.filter(isRecord).map((page) => page.url_path));
   let free = path;
   for (let n = 2; taken.has(free); n++) free = `${path}-${n}`;
-  const made = await ask({ type: 'lovelace/dashboards/create', url_path: free, title, icon, show_in_sidebar: true, require_admin: false, mode: 'storage' });
+  const about: About = { url_path: free, title, icon, show_in_sidebar: true, require_admin: adminOnly };
+  const made = await ask({ type: 'lovelace/dashboards/create', ...about, mode: 'storage' });
   const id = isRecord(made) && typeof made.id === 'string' ? made.id : free.replace(/-/g, '_');
   try {
     await ask({ type: 'lovelace/config/save', url_path: free, config: { views } });
   } catch (error) {
-    await removeDashboard(ask, { id });
+    await deleteDashboard(ask, id);
     throw error;
   }
-  return { id, path: `/${free}/home` };
+  return { id, path: `/${free}/home`, about, views };
 }
 
-export const removeDashboard = (ask: Ask, { id }: Pick<MadeDashboard, 'id'>) => ask({ type: 'lovelace/dashboards/delete', dashboard_id: id });
+/** Whether nobody has changed a dashboard since it was made here. False also when Home Assistant doesn't say. */
+export async function isUntouched(ask: Ask, { id, about, views }: MadeDashboard) {
+  try {
+    const pages = await ask({ type: 'lovelace/dashboards/list' });
+    const config = await ask({ type: 'lovelace/config', url_path: about.url_path, force: true });
+    const now = Array.isArray(pages) ? pages.filter(isRecord).find((page) => page.id === id) : undefined;
+    return !!now && Object.entries(about).every(([key, value]) => now[key] === value) && same(config, { views });
+  } catch {
+    return false;
+  }
+}
+
+/** Takes it away for good, but only as it was made: then nothing is lost, because it can be made again. False when it stays. */
+export async function removeDashboard(ask: Ask, made: MadeDashboard) {
+  if (!await isUntouched(ask, made)) return false;
+  await deleteDashboard(ask, made.id);
+  return true;
+}

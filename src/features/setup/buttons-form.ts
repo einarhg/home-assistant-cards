@@ -17,6 +17,8 @@ export class ButtonsForm extends DraftForm {
   private open: number | undefined;
   private query = '';
 
+  protected override restarted() { this.open = undefined; }
+
   private get list() { return this.draft.actions ?? []; }
   private set list(actions: ActionSettings[]) {
     if (actions.length) this.draft.actions = actions;
@@ -67,13 +69,22 @@ export class ButtonsForm extends DraftForm {
     this.query = '';
   }
 
+  /** Where a button is not on every screen that it could be on, in words. */
+  private where({ show, rooms }: ActionSettings) {
+    if (show && !SCREENS.some((screen) => show.includes(screen))) return say('Hidden everywhere');
+    return rooms && (show ?? SCREENS).includes('room-panel') ? say('Only the panels of {rooms}', { rooms: rooms.map((id) => {
+      const { name, area } = this.draft.rooms[id] ?? {};
+      return name ?? this.hass.areas?.[area ?? '']?.name ?? id;
+    }).join(', ') }) : '';
+  }
+
   private fields(button: ActionSettings, n: number) {
     const { hass, query } = this;
     const all = byEntityName(hass, Object.keys(hass.states ?? {}).filter((id) => RUNS.test(id)));
     const known = button.run && button.run !== ALL_OFF && !all.includes(button.run) ? [button.run, ...all] : all;
     const tick = (name: string, value: string, checked: boolean, text: string) =>
       html`<label class="tick"><input type="checkbox" name=${name} value=${value} .checked=${live(checked)}><span>${text}</span></label>`;
-    const shows = button.show ?? SCREENS;
+    const shows = button.show ?? SCREENS, where = this.where(button);
     return html`<div class="room">
       <label>${say('Name')}<input name="name" .value=${live(button.name)} autocomplete="off"></label>
       <label>${say('Shorter name for the map')}<input name="short" .value=${live(button.short ?? '')} placeholder=${button.name} autocomplete="off"></label>
@@ -87,6 +98,7 @@ export class ButtonsForm extends DraftForm {
       ${tick('confirm', '', !!button.confirm, say('Needs a second tap'))}
       ${tick('show', 'map', shows.includes('map'), say('On the map'))}
       ${tick('show', 'room-panel', shows.includes('room-panel'), say('On the room panels'))}
+      ${where ? html`<p class="note">${where}</p>` : ''}
       <nav><button data-do="up" data-n=${n} ?disabled=${!n}>${say('Earlier')}</button>
         <button data-do="down" data-n=${n} ?disabled=${n === this.list.length - 1}>${say('Later')}</button>
         <button data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
@@ -94,9 +106,10 @@ export class ButtonsForm extends DraftForm {
 
   html() {
     const { hass, list, open } = this;
+    const about = (button: ActionSettings) =>
+      [button.run === ALL_OFF ? say('Every light off') : button.run && describeEntity(hass, button.run), this.where(button)].filter(Boolean).join(' · ');
     return html`<div class="listed">${list.map((button, n) => html`<section><button class="row" data-do="open" data-n=${n} aria-expanded=${open === n}>
-        ${haIcon(button.icon ?? 'mdi:gesture-tap-button')}<span>${button.name || say('New button')}<small>${
-          button.run === ALL_OFF ? say('Every light off') : button.run && describeEntity(hass, button.run)}</small></span>
+        ${haIcon(button.icon ?? 'mdi:gesture-tap-button')}<span>${button.name || say('New button')}<small>${about(button)}</small></span>
         ${haIcon(`mdi:chevron-${open === n ? 'up' : 'down'}`)}</button>${open === n ? this.fields(button, n) : ''}</section>`)}
       <button class="add" data-do="add">${say('Add a button')}</button></div>`;
   }

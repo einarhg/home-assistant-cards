@@ -24,16 +24,17 @@ export function apartWith(hass: HassStates, apart: readonly string[], lights: re
   return goes ? others : [...others, ...lights];
 }
 
-/** A tick for each lamp. A room with one lamp has nothing to choose. */
+/** A tick for each lamp. A room with one lamp has nothing to choose, unless it is taken out and may come back. */
 export function powerLightsHtml(hass: HassStates, { lamps, apart }: LightRow) {
   const all = lampsIn({ lamps, apart });
-  if (all.length < 2) return '';
+  if (all.length < 2 && !apart.length) return '';
   return html`<fieldset class="goes"><legend>${say('Lights that go with its power button')}</legend>
     ${all.map((lamp) => {
       const { on, na } = lampState(hass, lamp);
       return html`<label><input type="checkbox" name="goes" value=${lamp.lights.join()} .checked=${live(!apart.includes(lamp))}>
         <span>${lamp.name}</span><small>${say(na ? 'Offline' : on ? 'On' : 'Off')}</small></label>`;
     })}
+    ${lamps.length ? '' : html`<p class="note">${say('No light goes with it now, so the room has no power button. Each light has its own.')}</p>`}
     <p>${say('One that you switch off here keeps a button of its own, such as an aquarium or a Christmas tree.')}</p></fieldset>`;
 }
 

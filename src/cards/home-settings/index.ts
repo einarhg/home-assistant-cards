@@ -5,7 +5,6 @@
 import type { HassRegistry, HassStates, HassServices } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
 import { differences, merge, same } from '../../features/setup/merge.ts';
-import type { Conflict } from '../../features/setup/merge.ts';
 import type { SetupForm } from '../../features/setup/form.ts';
 import type { Settings } from '../../home/settings.ts';
 import { draft } from '../../features/setup/draft.ts';
@@ -26,8 +25,9 @@ import { setupRequest } from './llm.ts';
 import { NEW_MODULE, modulesHtml } from './modules.ts';
 import { CSS } from './styles.ts';
 import { formFor, tasksHtml } from './tasks.ts';
-import { changesHtml, refusedHtml, Saved } from './outcome.ts';
+import { Saved } from './outcome.ts';
 import { apart, together } from './read.ts';
+import { changesHtml, Refusal } from './review.ts';
 import { linesHtml, problemsHtml, requestFor, statusHtml } from './status.ts';
 
 type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: { is_admin?: boolean } };
@@ -60,9 +60,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     },
   });
   /** Why the last save was refused, until the next one. */
-  private refused = '';
-  /** What somebody else changed to something else than is in the editor. */
-  private conflicts: Conflict[] = [];
+  private refusal = new Refusal();
   /** The last save here. */
   private saved: Saved | null = null;
   /** What there is in Home Assistant beside the settings: dashboards and automations. */
@@ -73,6 +71,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     this.shadowRoot.addEventListener('input', ({ target }) => {
       if (this.saving) return;
       this.back.stay();
+      this.refusal.outdated();
       const { texts } = this;
       if (this.opened && (target instanceof HTMLSelectElement || target instanceof HTMLInputElement)) this.opened.input(target);
       else if (target instanceof HTMLTextAreaElement) {
@@ -80,7 +79,8 @@ class HomeSettings extends BaseCard<object, Hass> {
         if (texts) texts.type(text!, form!, target.value);
         else if (module) this.codes[module] = target.value;
         else this.text = target.value;
-      } else if (target instanceof HTMLInputElement && !texts) this.newModule = target.value;
+      } else if (target instanceof HTMLInputElement && this.beside.planning) this.beside.input(target);
+      else if (target instanceof HTMLInputElement && !texts) this.newModule = target.value;
       else if (texts && (target instanceof HTMLSelectElement || target instanceof HTMLInputElement)) {
         texts[target instanceof HTMLSelectElement ? 'language' : 'query'] = target.value;
         texts.opened.clear();
@@ -91,6 +91,7 @@ class HomeSettings extends BaseCard<object, Hass> {
     this.shadowRoot.addEventListener('click', ({ target }) => {
       const button = target instanceof Element ? target.closest<HTMLElement | SVGElement>('[data-do]') : null;
       if (!button || this.saving || !this.opened?.act) return;
+      this.refusal.outdated();
       this.opened.act(button.dataset);
       this.redraw();
     });
@@ -154,8 +155,7 @@ class HomeSettings extends BaseCard<object, Hass> {
   }
 
   private close() {
-    this.refused = '';
-    this.conflicts = [];
+    this.refusal.clear();
     this.form = null;
     this.fromRooms = false;
     this.texts = null;
@@ -176,9 +176,10 @@ class HomeSettings extends BaseCard<object, Hass> {
     const { texts, opened } = this;
     if (opened?.lacks) return { canSave: false, box: html`<div class="check" role="status">${opened.lacks}</div>` };
     const { problems } = texts ?? this.read(this.text ?? '');
+    const fine = () => (texts ? '' : say('The format has no mistakes'));
     return {
       canSave: !this.saving && !this.stale && !problems.length && texts?.changed !== false && opened?.changed !== false,
-      box: html`<div class="check" role="status">${problems.length ? problemsHtml(problems.slice(0, 12)) : texts ? '' : say('No mistakes')}</div>`,
+      box: html`<div class="check" role="status">${problems.length ? problemsHtml(problems.slice(0, 12)) : fine()}</div>`,
     };
   }
 
@@ -187,10 +188,10 @@ class HomeSettings extends BaseCard<object, Hass> {
     const { texts, opened } = this;
     const [before, room] = [homeStore.settings, opened?.savedId];
     let warning: string | undefined;
-    this.refused = '';
+    this.refusal.clear();
     const done = await this.during(async () => {
       warning = texts ? await homeStore.change((settings) => texts.putIn(settings)) : await this.saveEditor();
-    }, (why) => { this.refused = why; });
+    }, (why) => { this.refusal.why = why; });
     if (!done) return homeStore.load(); // somebody else may have been first
     this.close();
     this.saved = new Saved(before, homeStore.settings, room);
@@ -233,19 +234,20 @@ class HomeSettings extends BaseCard<object, Hass> {
 
   /** Takes in what somebody else saved meanwhile. Where both changed the same, `keep` decides, and without it the page asks. */
   private takeIn(keep?: string) {
-    const { opened } = this, theirs = homeStore.settings;
-    this.refused = '';
+    const { opened, refusal } = this, theirs = homeStore.settings;
+    const side = refusal.chosen(keep, theirs);
+    refusal.clear();
     if (opened) {
-      // Its list of changes says what is there now, and what it becomes.
-      opened.startFrom((theirs ?? { version: 2, rooms: {} }) as Settings);
-      this.from = theirs;
+      const conflicts = opened.startFrom((theirs ?? { version: 2, rooms: {} }) as Settings, side);
+      if (conflicts.length) refusal.ask(conflicts, theirs);
+      else this.from = theirs;
       return;
     }
     const { settings: mine } = this.read(this.text ?? '');
     if (mine === undefined) return this.toast(say('First mend what isn’t JSON'));
-    const { settings, conflicts } = merge(this.from, mine, theirs, keep === 'theirs' ? 'theirs' : 'mine');
-    this.conflicts = keep ? [] : conflicts;
-    if (!this.conflicts.length) this.edit(settings);
+    const { settings, conflicts } = merge(this.from, mine, theirs, side);
+    if (conflicts.length && !side) refusal.ask(conflicts, theirs);
+    else this.edit(settings);
   }
 
   private async saveEditor() {
@@ -275,13 +277,15 @@ class HomeSettings extends BaseCard<object, Hass> {
       case 'ask': return this.copy(homeStore.trouble.kind === 'missing' ? setupRequest() : requestFor(this.hass ?? {}),
         'Copied. Give it to an LLM that can reach your Home Assistant');
       case 'dashboard':
-        this.beside.planning = true;
+        this.beside.plan();
         break;
       case 'make':
-      case 'unmake': {
-        const { home } = homeStore, { beside } = this;
-        if (!this.mayEdit || !home || !this.hass?.callWS) return;
-        return void await this.during(() => (a === 'make' ? beside.make(this.ask, home) : beside.remove(this.ask)));
+      case 'unmake':
+      case 'unmake-yes':
+      case 'unmake-no': {
+        if (!this.mayEdit || !homeStore.home || !this.hass?.callWS) return;
+        await this.during(() => this.beside.act(a, this.ask, homeStore.home!));
+        return this.shadowRoot.querySelector<HTMLElement>('[data-a=unmake-no]')?.focus();
       }
       case 'copy-card': return this.copy(`type: custom:${this.saved?.card?.tag ?? ''}`);
       case 'rooms':
@@ -334,23 +338,19 @@ class HomeSettings extends BaseCard<object, Hass> {
   }
 
   private editorHtml() {
-    const { box, canSave } = this.checked();
+    const { box, canSave } = this.checked(), { settings = this.from } = this.read(this.text ?? '');
     const ask = () => html`<p>${say('This is a first version. Look at these before you save, or later:')}</p>${linesHtml(this.questions)}`;
     return html`${this.questions.length ? ask() : ''}
       <textarea spellcheck="false" autocomplete="off" aria-label=${say('Settings as JSON')}>${this.text}</textarea>
       ${modulesHtml(this.codes, this.newModule)}
-      ${box}${this.from === undefined ? '' : changesHtml(differences(this.from, this.read(this.text ?? '').settings ?? this.from))}${this.refusedHtml()}
+      ${box}${this.from === undefined ? '' : changesHtml(differences(this.from, settings))}${this.refusal.html(this.stale)}
       <nav><button data-a="cancel">${say('Cancel')}</button><button data-a="copy">${say('Copy')}</button>
         <button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
   }
 
-  private refusedHtml() {
-    return refusedHtml({ why: this.refused, stale: this.stale, conflicts: this.conflicts });
-  }
-
   private textsPage(texts: HomeTexts) {
     const { box, canSave } = this.checked();
-    return html`${textsHtml(texts, this.listed)}<div class="save">${this.refusedHtml()}${box}<nav>
+    return html`${textsHtml(texts, this.listed)}<div class="save">${this.refusal.html(this.stale)}${box}<nav>
       <button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav></div>`;
   }
 
@@ -360,8 +360,8 @@ class HomeSettings extends BaseCard<object, Hass> {
     if (form === 'rooms') return html`<div class="room"><button data-a="room">${say('Add room')}</button>
       ${homeStore.home?.rooms.map(({ id, name }) => html`<button data-a="room" data-room=${id}>${name}</button>`)}</div>
       <nav>${cancel}</nav>`;
-    const { box, canSave } = this.checked();
-    return html`${form.html()}${box}${form.reviews || this.from === undefined ? '' : changesHtml(differences(this.from, form.settings()))}${this.refusedHtml()}
+    const { box, canSave } = this.checked(), listed = !form.reviews && this.from !== undefined;
+    return html`${form.html()}${box}${listed ? changesHtml(differences(this.from, form.settings())) : ''}${this.refusal.html(this.stale)}
       <nav>${cancel}<button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
   }
 
