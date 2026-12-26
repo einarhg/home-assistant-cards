@@ -103,6 +103,8 @@ export function geometry(floor: FloorSettings) {
     windows,
     /** The posts between the panes of the windows. */
     posts: openings.filter((o) => o.type === 'window').flatMap((o) => o.posts ?? []),
+    /** Where one can walk through a wall. */
+    doorways: openings.filter((o) => o.type !== 'window').map((o): Line => [o.from, o.to]),
     railing: pieces(railing),
     paths: { outer: path(outer), inner: path(inner), windows: path(windows), railing: path(railing) },
     doors: openings.filter((o) => o.type === 'door').map(door),

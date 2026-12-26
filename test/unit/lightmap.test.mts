@@ -277,3 +277,25 @@ test('a high sun draws the posts of a window on the floor, and a low one is too 
   assert.ok(Math.abs(open - same) < 0.02, 'no post, no shadow');
   assert.deepEqual(at(divided, 10), at(plain, 10));
 });
+
+test('the sun comes in through a balcony door from the threshold on, and as far as through the window beside it', () => {
+  const kitchen = [[0, 0], [600, 0], [600, 400], [0, 400]] as const, balcony = [[0, 400], [600, 400], [600, 600], [0, 600]] as const;
+  const set = {
+    id: 'one', view: [0, 0, 600, 600] as const, rooms: {},
+    walls: { outer: [[[0, 400], [0, 0], [600, 0], [600, 400]]], inner: [[[0, 400], [600, 400]]], railing: [[[0, 400], [0, 600], [600, 600], [600, 400]]] },
+    openings: [{ type: 'window', from: [80, 400], to: [240, 400] }, { type: 'door', from: [340, 400], to: [420, 400] }],
+  };
+  const rooms = [{ outline: kitchen, windowless: false, outdoor: false }, { outline: balcony, windowless: false, outdoor: true }];
+  const grid = lightGrid({ ...geometry(set as never), cell: 8, unitsPerMetre: 85, rooms });
+  for (const height of [20, 35, 49]) {
+    const light = sunlight(grid, sky(180, height));
+    /** Between how many units from the wall there is sun. */
+    const lit = (x: number) => {
+      const from = Array.from({ length: 50 }, (_, j) => j).filter((j) => light[j * grid.w + Math.floor(x / 8)]! > 0.2).map((j) => 400 - (j + 0.5) * 8);
+      return { near: Math.min(...from), far: Math.max(...from) };
+    };
+    const [window, door] = [lit(160), lit(380)];
+    assert.ok(Math.abs(window.far - door.far) <= 16, `${height}°: ${window.far} and ${door.far} far in`);
+    assert.ok(door.near < 12 && window.near > door.near + 8, `${height}°: from ${window.near} and ${door.near}`);
+  }
+});

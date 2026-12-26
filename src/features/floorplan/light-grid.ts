@@ -9,8 +9,9 @@ import type { Line, Point } from '../../home/plan.ts';
 export type Segment = { v: boolean; c: number; a: number; b: number } | { p: Point; q: Point };
 type GridRoom = Pick<MapRoom, 'outline' | 'windowless' | 'outdoor'>;
 /** What the light needs of a floor. */
-export type LitFloor = Pick<Floor, 'view' | 'cell' | 'unitsPerMetre' | 'walls' | 'windows' | 'posts' | 'railing'> & { rooms: readonly GridRoom[] };
-interface Opening { s: Segment; nx: number; ny: number; outdoor: boolean }
+export type LitFloor = Pick<Floor, 'view' | 'cell' | 'unitsPerMetre' | 'walls' | 'windows' | 'posts' | 'doorways' | 'railing'> & { rooms: readonly GridRoom[] };
+/** `outdoor`: the open side of a balcony. `door`: a door to one, of glass down to the floor. */
+interface Opening { s: Segment; nx: number; ny: number; outdoor: boolean; door: boolean }
 interface Links { right: Uint8Array; down: Uint8Array; cnt: Float32Array }
 export type LampCell = [cell: number, distance: number, visible: number, pathLength: number, transmission: number];
 export interface LightGrid {
@@ -138,8 +139,8 @@ export function lightGrid(floor: LitFloor): LightGrid {
     }
   // The normal of an opening points away from the room the light falls into.
   const at = (x: number, y: number) => rooms.find((r) => !r.windowless && inside([x, y], r.outline));
-  const openings = [...floor.windows, ...floor.railing];
-  g.openings = segments(openings, 0).map((s, i) => {
+  const openings = [...floor.windows, ...floor.railing, ...floor.doorways], doors = floor.windows.length + floor.railing.length;
+  g.openings = segments(openings, 0).flatMap((s, i) => {
     const [[x1, y1], [x2, y2]] = openings[i]!;
     const length = Math.hypot(x2 - x1, y2 - y1);
     const mx = (x1 + x2) / 2;
@@ -148,13 +149,16 @@ export function lightGrid(floor: LitFloor): LightGrid {
     let ny = (Math.abs(x2 - x1) / length) * ((x2 - x1) * (y2 - y1) > 0 ? -1 : 1);
     const a = at(mx + nx * 8, my + ny * 8);
     const b = at(mx - nx * 8, my - ny * 8);
+    const door = i >= doors;
+    // Only a door between inside and outside lets the sky in
+    if (door && (!a || !b || a.outdoor === b.outdoor)) return [];
     let room = b;
     if ((a && !a.outdoor) || !b) {
       room = a;
       nx = -nx;
       ny = -ny;
     }
-    return { s, nx, ny, outdoor: !!room?.outdoor };
+    return [{ s, nx, ny, outdoor: !!room?.outdoor, door }];
   });
   grids.set(floor, g);
   return g;

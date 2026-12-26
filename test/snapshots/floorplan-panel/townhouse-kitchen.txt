@@ -77,7 +77,7 @@
 <polygon id="fl-4" class="floor" data-room="4" points="40,805 635,805 635,975 40,975"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="1000" opacity="0" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image>
-<image id="lm1" class="lm" height="1000" href="data:image/png c11389ce" opacity="1" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image></g>
+<image id="lm1" class="lm" height="1000" href="data:image/png a1ef0bb4" opacity="1" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image></g>
 <defs>
 <clipPath id="tvfront">
 <rect height="200" width="140" x="-70" y="3"></rect></clipPath>

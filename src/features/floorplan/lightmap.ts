@@ -8,7 +8,8 @@
 // on). A change of a lamp only adds up prepared numbers (about 1 ms); a new sun position is traced again
 // (several ms).
 //
-// Outdoor rooms get sunlight over their open sides rather than through windows; windowless rooms get no sun or moon.
+// Outdoor rooms get sunlight over their open sides rather than through windows; windowless rooms get no sun or moon. A door to an outdoor
+// room is of glass: light falls in from the threshold on, and as far as through a window.
 
 import { centre, cross, hitBefore, hitBesides, through } from './light-grid.ts';
 import type { LampCell, LightGrid } from './light-grid.ts';
@@ -204,11 +205,12 @@ export function sunlight(g: LightGrid, sun: Sun) {
     const bal = g.openings[o]!.outdoor;
     const L1 = bal ? 0 : L1w;
     const L2 = bal ? L2b : L2w;
-    if (t < L1 || t > L2) continue;
+    // Below its sill a window is wall, and a door is glass
+    if ((t < L1 && !g.openings[o]!.door) || t > L2) continue;
     // anything in the way: a wall (also beyond the opening, e.g. the balcony's side wall in front of a
     // window onto it), or from the balcony a window
     if (hitBesides(g.walls, px, py, qx, qy, tOpen) || (outside && hitBefore(g.windows, px, py, qx, qy, tOpen))) continue;
-    const s = (t - L1) / (L2 - L1 || 1);
+    const s = Math.max(0, t - L1) / (L2 - L1 || 1);
     if (sharp) direct[k] = strength[o]! * (onPost(g, px + sun.sx * t, py + sun.sy * t) ? 0.35 : 1);
     else direct[k] = strength[o]! * (s < 0.55 ? 1 - (0.4 * s) / 0.55 : 0.6 * (1 - (s - 0.55) / 0.45));
   }
