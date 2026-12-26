@@ -196,8 +196,8 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `entity` * | `cover.…` |  |
 | `line` | 4 numbers | Where it hangs on the plan: [x, y, dx, dy], from its fixed end to where it ends when closed |
-| `colour` | colour, like `#fb923c` | The colour of its cloth on the plan. Light purple unless set |
-| `travel_seconds` | number above 0 | How many seconds it takes from closed to open, for one that doesn't say where it is on the way. Then the plan shows it moving |
+| `colour` | colour, like `#fb923c` | The colour of its cloth on the plan. Light purple unless set. New in 2.8.0 |
+| `travel_seconds` | number above 0 | How many seconds it takes from closed to open, for one that doesn't say where it is on the way. Then the plan shows it moving. New in 2.8.0 |
 
 ### Kind `heater`
 

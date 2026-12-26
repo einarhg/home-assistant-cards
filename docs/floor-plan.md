@@ -54,6 +54,11 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
 8. **Devices.** `at` in each device, inside its room. For a robot it is the dock. A TV with `turn` is drawn there, `width` wide, and
    lights the floor in front of it while it is on. 0 faces down the plan, 90 to the left, 180 up and 270 to the right, and one
    across a corner is between two of them.
+
+   A curtain or a blind has a `line` instead: `[x, y, dx, dy]`, from the wall where it stays to where it ends when closed, about 20 units
+   off the window's wall. Of two that meet, each has its own line, and they needn't meet in the middle: ask. Check which motor
+   hangs on which side by moving one. When its history in Home Assistant has nothing between "opening" and "open", say with
+   `travel_seconds` how long that takes. `colour` is the colour of its cloth.
 9. **Furniture.** Begin with what helps to recognise the room: bed, sofa, table, kitchen counter, bath.
    [The symbols](settings.md#symbols-for-furniture) are drawn round their middle, with their back at the top. `turn` is
    clockwise: 90 puts the back to the right, 180 to the bottom, 270 to the left. `mirror` swaps left and right before that.

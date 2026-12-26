@@ -106,9 +106,9 @@ const devices = {
   cover: object({
     ...device, kind: oneOf('cover'), entity: entity('cover'),
     line: maybe(about('Where it hangs on the plan: [x, y, dx, dy], from its fixed end to where it ends when closed', line)),
-    colour: maybe(about('The colour of its cloth on the plan. Light purple unless set', colour)),
+    colour: maybe(about('The colour of its cloth on the plan. Light purple unless set. New in 2.8.0', colour)),
     travel_seconds: maybe(about('How many seconds it takes from closed to open, for one that doesn\'t say where it is on the way. Then the plan'
-      + ' shows it moving', positive)),
+      + ' shows it moving. New in 2.8.0', positive)),
   }),
   heater: object({
     ...device, kind: oneOf('heater'), entity: about('A hot tub or another heater', entity('switch', 'climate', 'water_heater')),
