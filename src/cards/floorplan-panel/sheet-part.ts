@@ -71,7 +71,8 @@ export class SheetPart {
     for (const button of sr.querySelectorAll<HTMLElement>('#plan [tabindex], #plan button')) {
       if (button.tabIndex !== order) button.tabIndex = order;
     }
-    if (changed && room && sr.activeElement?.matches('[data-room]:focus-visible')) {
+    // Not only with :focus-visible: after a click, Firefox doesn’t say that for a key either.
+    if (changed && room && sr.activeElement?.matches('[data-room]')) {
       sheet.querySelector<HTMLElement>('[data-act=close]')?.focus({ preventScroll: true });
     }
   }

@@ -10,6 +10,10 @@ export const mapActions: Behavior[] = [
       await page.setViewportSize({ width: 360, height: 740 });
       await page.locator('.compact.isport').first().waitFor();
       const room = page.locator('.rchip', { hasText: 'Living room' }).first();
+      // After a mouse too: Firefox then says of no key press that its focus shows.
+      await room.click();
+      await page.locator('#sheet [data-act=close]:focus').waitFor();
+      await page.keyboard.press('Escape');
       await room.press('Enter');
       await page.locator('#sheet [data-act=close]:focus').waitFor();
       assert.equal(await page.locator('#plan [tabindex="0"]').count(), 0);
