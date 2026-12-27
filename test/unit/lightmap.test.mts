@@ -287,7 +287,7 @@ test('the light of the sky is brightest at the windows, and gets around walls in
 });
 
 /** Two rooms side by side with an open door between them. The left one has a window in the south, 1.9 m wide, and a balcony outside it if that is wanted. */
-function twoRooms(balcony?: { roofed?: boolean; railingHeight?: number }) {
+function twoRooms(balcony?: { roofed?: boolean; railingHeight?: number }, furniture: typeof floor.furniture = []) {
   const [left, right, out] = [[[0, 0], [600, 0], [600, 600], [0, 600]], [[600, 0], [1000, 0], [1000, 600], [600, 600]], [[0, 600], [600, 600], [600, 760], [0, 760]]] as const;
   const set = {
     id: 'one', view: [0, 0, 1000, 760] as const, rooms: {},
@@ -295,7 +295,7 @@ function twoRooms(balcony?: { roofed?: boolean; railingHeight?: number }) {
     openings: [{ type: 'window', from: [220, 600], to: [380, 600] }, { type: 'gap', from: [600, 260], to: [600, 340] }],
   };
   const rooms = [left, right].map((outline) => ({ outline, windowless: false, outdoor: false }));
-  return lightGrid({ ...geometry(set as never), cell: 8, unitsPerMetre: 85, rooms: [...rooms, ...(balcony ? [{ outline: out, windowless: false, outdoor: true, ...balcony }] : [])] as never });
+  return lightGrid({ ...geometry(set as never), cell: 8, unitsPerMetre: 85, furniture, rooms: [...rooms, ...(balcony ? [{ outline: out, windowless: false, outdoor: true, ...balcony }] : [])] as never });
 }
 /** What a light gives a place in them. */
 const reading = (grid: typeof g, light: Float32Array) => (x: number, y: number) => light[Math.floor(y / 8) * grid.w + Math.floor(x / 8)]!;
@@ -343,6 +343,25 @@ test('a low sun passes over the floor behind a railing, and the wall at the back
   // The wall lights the whole room a little, evenly, and the next one less
   const [corner, next] = [low(30, 560), low(900, 560)];
   assert.ok(corner > 0.02 && corner < 0.4 * low(300, 30) && next > 0 && next < 0.9 * corner, `${corner} in a far corner, ${next} in the next room`);
+});
+
+test('a closet stops the sun, the sky and a lamp, and throws light back from its sunny side', () => {
+  // In the way of the sun from the window, turned a quarter: 100 wide and 200 deep on the plan
+  const closet = { symbol: 'wardrobe', at: [300, 330], size: [200, 100], turn: 90 } as const, balcony = { roofed: true, railingHeight: 1.1 };
+  const [empty, full] = [twoRooms(balcony), twoRooms(balcony, [closet])], low = twoRooms(balcony, [{ ...closet, symbol: 'cabinet' }]);
+  const all = (grid: typeof g) => ({
+    sun: reading(grid, sunlight(grid, sky(180, 6, 1))), sky: reading(grid, daylight(grid)),
+    lamp: reading(grid, Float32Array.from(paintLight(grid, [{ cells: lampReach(grid, 'one', { r: 400, line: [[[300, 500], [300, 500]]] }), r: 400, op: 1, rgb: [255, 255, 255] }], [],
+      new Uint8ClampedArray(grid.w * grid.h * 4)).filter((_, n) => n % 4 === 3), (v) => v / 255)),
+  });
+  const [before, after] = [all(empty), all(full)];
+  // Of the light of the sky most comes from the walls by then, and gets around it
+  for (const [light, left] of [['sun', 0.8], ['sky', 0.93], ['lamp', 0.8]] as const) assert.ok(after[light](300, 200) < left * before[light](300, 200), `${light} behind it: ${after[light](300, 200)}, not ${before[light](300, 200)}`);
+  assert.ok(after.sun(300, 450) > 2 * before.sun(300, 450), `${after.sun(300, 450)} in front of its sunny side`);
+  assert.ok(after.sky(300, 330) < 0.85 * before.sky(300, 330), `${after.sky(300, 330)}, not ${before.sky(300, 330)}: no light of the window on top of it`);
+  assert.ok(after.lamp(300, 340) > 0.9 * before.lamp(300, 340), 'a lamp shines on top of it');
+  assert.deepEqual(sunlight(low, sky(180, 6, 1)), sunlight(empty, sky(180, 6, 1)), 'low furniture changes nothing');
+  assert.equal(crossesWall({ ...floor, furniture: [closet] }, [300, 60], [300, 340]), crossesWall(floor, [300, 60], [300, 340]), 'it is no wall for the robot’s track');
 });
 
 test('a slanted edge of the sun has no steps: its cells are partly in the sun', () => {

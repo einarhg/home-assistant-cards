@@ -25,7 +25,7 @@ const twins = new WeakMap<LightGrid, Int32Array>();
 
 /**
  * Light this soft is worked out for one cell of a block of four, which saves most of the time. For each cell the one that it has its light from, with
- * no wall between them, or -1 for a cell that gets none: outdoors, outside the home and in a room without windows.
+ * no wall between them, or -1 for a cell that gets none: outdoors, outside the home, in a room without windows and on top of a closet.
  */
 function twinsOf(g: LightGrid) {
   const known = twins.get(g);
@@ -34,7 +34,7 @@ function twinsOf(g: LightGrid) {
   const block = (cell: number) => (cell % g.w >> 1) + (Math.floor(cell / g.w) >> 1) * g.w;
   for (let cell = 0; cell < twin.length; cell++) {
     const room = g.room[cell]!;
-    if (room < 0 || g.outdoor[room] || g.dark[room]) continue;
+    if (room < 0 || g.outdoor[room] || g.dark[room] || g.closet[cell]! >= 0) continue;
     twin[cell] = cell;
     neighbours(g, cell, (other, pass) => {
       if (pass === 1 && other < twin[cell]! && twin[other] === other && block(other) === block(cell)) twin[cell] = other;
@@ -72,6 +72,8 @@ export function litBy(
   const cells = (middle: number, start: number, count: number) =>
     [Math.max(0, Math.floor((middle - far - start) / g.cell)), Math.min(count - 1, Math.ceil((middle + far - start) / g.cell))] as const;
   const [i0, i1] = cells(mx, g.x, g.w), [j0, j1] = cells(my, g.y, g.h);
+  // The piece itself may be a side of what stands there
+  const before = (at: number) => at >= 0 && at < 0.999;
   let blind: Segment | undefined;
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
     const cell = j * g.w + i;
@@ -84,9 +86,9 @@ export function litBy(
     // So much of the way around the cell is this piece
     const much = ((below(to) - below(from)) * Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by))) / Math.PI;
     if (much < least) continue;
-    // The wall that stands before one cell probably stands before the next one too
-    if (blind && cross(x, y, mx, my, blind) >= 0) continue;
-    blind = g.walls.find((s) => cross(x, y, mx, my, s) >= 0);
+    // What stands before one cell probably stands before the next one too
+    if (blind && before(cross(x, y, mx, my, blind))) continue;
+    blind = g.solid.find((s) => before(cross(x, y, mx, my, s)));
     if (!blind && !hitBefore(g.windows, x, y, mx, my, 0.999)) lit.push([cell, (much - least) * strong]);
   }
   return lit;

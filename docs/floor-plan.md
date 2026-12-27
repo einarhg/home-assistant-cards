@@ -71,6 +71,7 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
 9. **Furniture.** Begin with what helps to recognise the room: bed, sofa, table, kitchen counter, bath.
    [The symbols](settings.md#symbols-for-furniture) are drawn round their middle, with their back at the top. `turn` is
    clockwise: 90 puts the back to the right, 180 to the bottom, 270 to the left. `mirror` swaps left and right before that.
+   A `wardrobe` is as high as a door, so it stops light like a wall and throws it back. Place it where the closet really stands.
 
    Each is drawn for its `size`: a wide sofa has more cushions, and no corner is squeezed. When somebody knows the model, look it up: one
    centimetre on the maker's page is 0.85 units. A model never gets a symbol of its own. When something is missing, add a symbol that other

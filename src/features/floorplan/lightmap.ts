@@ -10,7 +10,7 @@ import { beamAway, beamLight } from './beam.ts';
 import { centre, hitBefore, through } from './light-grid.ts';
 import type { LampCell, LightGrid, Segment } from './light-grid.ts';
 import { shortestWays } from './ways.ts';
-import { distance } from '../../home/plan.ts';
+import { distance, inside } from '../../home/plan.ts';
 import type { Line, Point } from '../../home/plan.ts';
 
 const BEND = 0.35; // share of lamp light that bends around corners
@@ -72,15 +72,18 @@ export function lampReach(g: LightGrid, key: string, { r: R, line, to }: LampSha
     from.set(start, away(centre(g, si, sj)));
   }
   const way = shortestWays(g, from, R);
+  /** Whether a closet stands in between. The one that the place is on top of doesn't, nor one that the lamp hangs over. */
+  const behind = (lamp: Point, place: Point, closet: number) =>
+    g.closets.some(({ corners, sides }, n) => n !== closet && hitBefore(sides, ...lamp, ...place, 1) && !inside(lamp, corners));
   /** How much of the lamp a place sees. Of a line, what is near counts most: its far end adds little light. */
-  const visible = (cx: number, cy: number) => {
+  const visible = (cx: number, cy: number, closet: number) => {
     let all = 0;
     let seen = 0;
     for (const [x, y] of samples) {
       const weight = length ? fall(Math.hypot(cx - x, cy - y) / R) : 1;
       if (!weight) continue;
       all += weight;
-      seen += weight * through(g, x, y, cx, cy);
+      seen += behind([x, y], [cx, cy], closet) ? 0 : weight * through(g, x, y, cx, cy);
     }
     return all && seen / all;
   };
@@ -93,7 +96,7 @@ export function lampReach(g: LightGrid, key: string, { r: R, line, to }: LampSha
       const reached = way.length[k]! < Infinity;
       if (d >= R && !reached) continue;
       const { straight, round } = beam?.(at) ?? { straight: 1, round: 1 };
-      const seen = d < R && straight ? straight * visible(...at) : 0;
+      const seen = d < R && straight ? straight * visible(...at, g.closet[k]!) : 0;
       if (seen || reached) cells.push([k, beam ? beamAway(d, R) : d, seen, reached ? way.length[k]! : R, reached ? round * way.through[k]! : 0]);
     }
   g.lamps.set(key, cells);
@@ -108,7 +111,7 @@ export function behindCloths(g: LightGrid, cells: LampCell[], { line }: LampShap
 }
 
 /**
- * Which cells light spreads between (right and down neighbours on floor, no wall between), and how many
+ * Which cells light spreads between (right and down neighbours on floor, no wall and no side of a closet between), and how many
  * each cell averages over (itself included): once per grid.
  */
 function spreadLinks(g: LightGrid) {
@@ -119,12 +122,14 @@ function spreadLinks(g: LightGrid) {
   const cnt = new Float32Array(N).fill(1);
   for (let k = 0; k < N; k++) {
     if (g.room[k]! < 0) continue;
-    if ((k + 1) % g.w && g.pass[k * 4] && g.room[k + 1]! >= 0) {
+    // The top of a closet and the floor beside it are far apart
+    const level = (other: number) => g.room[other]! >= 0 && g.closet[other] === g.closet[k];
+    if ((k + 1) % g.w && g.pass[k * 4] && level(k + 1)) {
       right[k] = 1;
       cnt[k]!++;
       cnt[k + 1]!++;
     }
-    if (k + g.w < N && g.pass[k * 4 + 1] && g.room[k + g.w]! >= 0) {
+    if (k + g.w < N && g.pass[k * 4 + 1] && level(k + g.w)) {
       down[k] = 1;
       cnt[k]!++;
       cnt[k + g.w]!++;

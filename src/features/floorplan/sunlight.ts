@@ -62,24 +62,24 @@ function raysOf(g: LightGrid, sun: Sun, cloths: Segment[]) {
     return [o, nearest] as const;
   };
   /**
-   * Whether a curtain is in the way, or a wall (also beyond the opening, e.g. the balcony's side wall in front of a window onto it), or from the
+   * Whether a curtain is in the way, or a wall or a closet (also beyond the opening, e.g. the balcony's side wall in front of a window onto it), or from the
    * balcony a window.
    */
   const stopped = ([px, py]: Point, at: number, outside: boolean) => {
     const [qx, qy] = towards([px, py]);
-    return hitBefore(cloths, px, py, qx, qy, at) || hitBesides(g.walls, px, py, qx, qy, at) || (outside && hitBefore(g.windows, px, py, qx, qy, at));
+    return hitBefore(cloths, px, py, qx, qy, at) || hitBesides(g.solid, px, py, qx, qy, at) || (outside && hitBefore(g.windows, px, py, qx, qy, at));
   };
   return { strength, reach, towards, opening, stopped, edges: g.openings.filter(({ rail, roofed }) => rail || roofed) };
 }
 
 /**
- * What the walls that the sun shines on throw back, onto the floor and all around. On its way in the sun sinks: a wall has it between the shadow of
+ * What the walls and closets that the sun shines on throw back, onto the floor and all around. On its way in the sun sinks: a wall has it between the shadow of
  * the window's sill or of a railing, and that of the top of the window or of a roof.
  */
 function fromWalls(g: LightGrid, sun: Sun, { strength, reach, towards, opening, stopped, edges }: ReturnType<typeof raysOf>) {
   const light = new Float32Array(g.w * g.h), inSun = Array.from(g.outdoor, () => 0);
   const flat = Math.cos((sun.el * Math.PI) / 180), sinks = Math.tan((Math.max(sun.el, 1) * Math.PI) / 180);
-  for (const wall of g.walls) for (const { a, b } of inPieces(wall, g.unitsPerMetre)) {
+  for (const side of g.solid) for (const { a, b } of inPieces(side, g.unitsPerMetre)) {
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     let [nx, ny] = [(b[1] - a[1]) / length, (a[0] - b[0]) / length];
     // Of its two sides the one that the sun is on
@@ -159,7 +159,7 @@ export function sunlight(g: LightGrid, sun: Sun, cloths: Segment[] = []) {
     if (sharp) return strength[o]! * (onPost(g, px + sun.sx * t, py + sun.sy * t) ? 0.35 : 1);
     return strength[o]! * (s < 0.55 ? 1 - (0.4 * s) / 0.55 : 0.6 * (1 - (s - 0.55) / 0.45));
   };
-  const sunny = (k: number) => g.room[k]! >= 0 && !g.dark[g.room[k]!];
+  const sunny = (k: number) => g.room[k]! >= 0 && !g.dark[g.room[k]!] && g.closet[k]! < 0;
   const middles = new Float32Array(N);
   for (let k = 0; k < N; k++) if (sunny(k)) middles[k] = at(k);
   // A cell at the edge of the sun is partly in it. A few spots in it say how much, so that no steps show along a slanted edge

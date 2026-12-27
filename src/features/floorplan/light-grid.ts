@@ -4,12 +4,14 @@
 import type { Floor, MapRoom } from '../../home/home.ts';
 import { inside } from '../../home/plan.ts';
 import type { Line, Point } from '../../home/plan.ts';
+import { tallPieces } from './furniture/index.ts';
 
 /** A straight piece: vertical (v) or horizontal at c from a to b, or at any other angle from p to q. */
 export type Segment = { v: boolean; c: number; a: number; b: number } | { p: Point; q: Point };
 type GridRoom = Pick<MapRoom, 'outline' | 'windowless' | 'outdoor'> & Partial<Pick<MapRoom, 'roofed' | 'railingHeight'>>;
 /** What the light needs of a floor. */
-export type LitFloor = Pick<Floor, 'view' | 'cell' | 'unitsPerMetre' | 'walls' | 'windows' | 'posts' | 'doorways' | 'railing'> & { rooms: readonly GridRoom[] };
+export type LitFloor = Pick<Floor, 'view' | 'cell' | 'unitsPerMetre' | 'walls' | 'windows' | 'posts' | 'doorways' | 'railing'>
+  & Partial<Pick<Floor, 'furniture'>> & { rooms: readonly GridRoom[] };
 /**
  * `outdoor`: the open side of a balcony, `roofed` if there is a roof above it, `rail` how high its railing is in metres.
  * `door`: a door to one, of glass down to the floor.
@@ -27,9 +29,14 @@ export interface LightGrid {
   unitsPerMetre: number;
   walls: Segment[];
   windows: Segment[];
+  /** Closets, and all that stands in the way of light: their sides and the walls. */
+  closets: { corners: readonly Point[]; sides: Segment[] }[];
+  solid: Segment[];
   posts: readonly Point[];
   lamps: Map<string, LampCell[]>;
   room: Int16Array;
+  /** The closet that stands on each cell, or -1. */
+  closet: Int16Array;
   pass: Float32Array;
   openings: Opening[];
   outdoor: Uint8Array;
@@ -129,10 +136,15 @@ export function lightGrid(floor: LitFloor): LightGrid {
   const { view, cell, unitsPerMetre, rooms } = floor;
   const w = Math.ceil(view.w / cell);
   const h = Math.ceil(view.h / cell);
+  const closets = tallPieces(floor.furniture ?? [], unitsPerMetre).map((corners) => {
+    const sides = corners.map((corner, n): Line => [corner, corners[(n + 1) % corners.length]!]);
+    return { corners, sides: segments(sides, 0) };
+  });
+  const walls = segments(floor.walls, 5);
   const g: LightGrid = {
     x: view.x + .5, y: view.y + .5, w, h, cell, unitsPerMetre,
-    walls: segments(floor.walls, 5), windows: segments(floor.windows, 0), posts: floor.posts, lamps: new Map(),
-    room: new Int16Array(w * h).fill(-1), pass: new Float32Array(w * h * 4), openings: [],
+    walls, windows: segments(floor.windows, 0), closets, solid: [...walls, ...closets.flatMap(({ sides }) => sides)], posts: floor.posts, lamps: new Map(),
+    room: new Int16Array(w * h).fill(-1), closet: new Int16Array(w * h).fill(-1), pass: new Float32Array(w * h * 4), openings: [],
     outdoor: Uint8Array.from(rooms, (r) => (r.outdoor ? 1 : 0)),
     roofed: Uint8Array.from(rooms, (r) => (r.outdoor && r.roofed ? 1 : 0)),
     dark: Uint8Array.from(rooms, (r) => (r.windowless ? 1 : 0)),
@@ -141,6 +153,7 @@ export function lightGrid(floor: LitFloor): LightGrid {
     for (let i = 0; i < w; i++) {
       const p = centre(g, i, j);
       g.room[j * w + i] = rooms.findIndex((r) => inside(p, r.outline));
+      g.closet[j * w + i] = closets.findIndex(({ corners }) => inside(p, corners));
       MOVES.forEach(([di, dj], m) => {
         if (i + di < 0 || i + di >= w || j + dj >= h) return;
         g.pass[(j * w + i) * 4 + m] = through(g, p[0], p[1], p[0] + di * cell, p[1] + dj * cell);

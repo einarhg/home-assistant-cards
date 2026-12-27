@@ -77,7 +77,7 @@
 <polygon id="fl-4" class="floor no" data-room="4" points="40,805 635,805 635,975 40,975"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="1000" opacity="0" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image>
-<image id="lm1" class="lm" height="1000" href="data:image/png 99a35820" opacity="1" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image></g>
+<image id="lm1" class="lm" height="1000" href="data:image/png 8b53b093" opacity="1" preserveAspectRatio="none" width="944" x="0.5" y="0.5"></image></g>
 <defs>
 <clipPath id="tvfront">
 <rect height="200" width="140" x="-70" y="3"></rect></clipPath>
@@ -522,7 +522,7 @@
     - <div id="rc1" class="rchip chosen" aria-pressed="true" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
     + <div id="rc1" class="rchip" aria-pressed="false" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: status ""; html -306 +220 033a453f
+  tap 1: status ""; html -306 +220 32e86e7f
     - <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(…
     - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">

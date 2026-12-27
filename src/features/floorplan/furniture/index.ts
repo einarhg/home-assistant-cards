@@ -1,6 +1,7 @@
 // Furniture on the plan: which symbols there are, and how they lie on, under and beside each other.
 
 import type { Floor } from '../../../home/home.ts';
+import type { Point } from '../../../home/plan.ts';
 import { bath, cornerShower, shower, toilet } from './bathroom.ts';
 import { bed, nightstand, wardrobe } from './bedroom.ts';
 import { christmasTree } from './christmas-tree.ts';
@@ -21,6 +22,8 @@ interface Furniture {
   draw: Draw;
   /** `OVER` unless set. */
   level?: typeof RUG | typeof UNDER;
+  /** As high as a door: light doesn't get through it, and it throws light back like a wall. */
+  tall?: true;
   /** What is on which side of it, for whoever places it. */
   about?: string;
 }
@@ -29,7 +32,7 @@ export const SYMBOLS: Readonly<Record<string, Furniture>> = {
   bed: { size: [1.6, 2], draw: bed, about: 'The pillows are at its back' },
   'single-bed': { size: [0.9, 2], draw: bed },
   nightstand: { size: [0.45, 0.4], draw: nightstand },
-  wardrobe: { size: [1.8, 0.6], draw: wardrobe },
+  wardrobe: { size: [1.8, 0.6], draw: wardrobe, tall: true },
   sofa: { size: [2.2, 0.9], draw: sofa, about: 'A wider one has more cushions' },
   'chaise-sofa': { size: [2.8, 1.6], draw: chaiseSofa, about: 'Its chaise longue is on the right, seen from the front. `mirror` puts it on the left' },
   armchair: { size: [0.9, 0.9], draw: armchair },
@@ -72,6 +75,18 @@ const piecesOf = (items: Floor['furniture'], unitsPerMetre: number) => items.fla
   const place = `translate(${at[0]} ${at[1]})${turn ? ` rotate(${turn})` : ''}${mirror ? ' scale(-1 1)' : ''}`;
   const { level = OVER } = known, look = level === RUG ? 'rug' : 'base';
   return [{ level, body: `<${body} transform="${place}"/>`, whole: `<g transform="${place}">${draw(look, body)}${parts}</g>` }];
+});
+
+/** The corners of each piece as high as a door, where it stands. */
+export const tallPieces = (items: Floor['furniture'], unitsPerMetre: number) => items.flatMap(({ symbol, at: [x, y], size, turn = 0 }) => {
+  const known = SYMBOLS[symbol];
+  if (!known?.tall) return [];
+  const [w, h] = size ?? [known.size[0] * unitsPerMetre, known.size[1] * unitsPerMetre];
+  const [across, down] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)], round = (v: number) => Math.round(v * 100) / 100;
+  return [[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([right, back]): Point => {
+    const [a, b] = [(right! * w) / 2, (back! * h) / 2];
+    return [round(x + a * across - b * down), round(y + a * down + b * across)];
+  })];
 });
 
 /** One symbol for itself, to choose from, as the inside of an <svg>. */
