@@ -40,6 +40,14 @@ export class HomeTexts {
   /** By box: what somebody typed. */
   private readonly typed = new Map<string, { language: string; text: string; words: string }>();
 
+  /** A group was opened or closed on the page. False when that is known already. */
+  toggle(group: string | undefined, open: boolean) {
+    if (group === undefined || open === this.opened.has(group)) return false;
+    if (open) this.opened.add(group);
+    else this.opened.delete(group);
+    return true;
+  }
+
   /** `settings`: the home's, as they are now. */
   constructor(settings: () => unknown) {
     this.settings = settings;

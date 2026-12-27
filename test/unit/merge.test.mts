@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { brief, differences, merge } from '../../src/features/setup/merge.ts';
+import { brief, differences as found, merge } from '../../src/features/setup/merge.ts';
 
+/** Without the parts of each path: they say the same as the path. */
+const differences = (before: unknown, after: unknown) => found(before, after).map(({ steps: _, ...one }) => one);
 const base = {
   version: 2, rooms: { den: { name: 'Den', light: 'light.den' }, hall: { name: 'Hall' } },
   devices: [{ id: 'robot', kind: 'vacuum', name: 'Robot' }, { id: 'lock', kind: 'lock' }], actions: [{ name: 'Off', run: 'lights-off' }],
@@ -93,4 +95,11 @@ test('a save names the places that change, and nothing else', () => {
   const lamps = (light: string) => ({ lamps: [{ name: 'One', lights: ['light.a'] }, { name: 'Two', lights: ['light.b', light] }] });
   assert.deepEqual(differences(lamps('light.c'), lamps('light.d')), [{ path: 'lamps[1].lights[1]', before: 'light.c', after: 'light.d' }], 'the one lamp of a list');
   assert.equal(brief('x'.repeat(99)).length, 58);
+});
+
+test('the parts of a path are apart, also where one of them has dots in it', () => {
+  const before = { actions: [{ name: 'Off', run: 'script.off' }], list: [{ a: 1 }, { a: 2 }] }, after = structuredClone(before);
+  after.actions[0]!.name = 'Night';
+  after.list[1]!.a = 3;
+  assert.deepEqual(found(before, after).map(({ path, steps }) => [path, steps]), [['actions.script.off.name', ['actions', 'script.off', 'name']], ['list[1].a', ['list', '1', 'a']]]);
 });

@@ -10,6 +10,7 @@ import { optionHtml } from '../../ui/option.ts';
 import { byEntityName, describeEntity, entitySelect, found, searchHtml } from './entities.ts';
 import type { EntityGroup } from './entities.ts';
 import { DraftForm } from './form.ts';
+import type { FormField } from './form.ts';
 import type { SetupHass } from './inventory.ts';
 import { hides } from './ignored-form.ts';
 import { ignoredOf, pathsOf, placeHtml, placeOf, withReplaced } from './places.ts';
@@ -80,7 +81,7 @@ export class ReplaceForm extends DraftForm {
     return [];
   }
 
-  input({ name, value }: HTMLInputElement | HTMLSelectElement) {
+  override input({ name, value }: FormField) {
     if (name === 'query') this.query = value;
     else if (name === 'entity') {
       [this.entity, this.by] = [value, ''];

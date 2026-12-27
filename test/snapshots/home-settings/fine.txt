@@ -208,6 +208,42 @@
 <div><span>Christmas on the plan 
 <code>light.demo_christmas_light</code></span>
 <button class="btn" aria-label="Replace light.demo_christmas_light" data-a="replace" data-entity="light.demo_christmas_light">Replace</button></div></li></ul></details>
+<section class="nowhere">
+<p>No dashboard shows your home yet.</p>
+<nav class="btns">
+<button class="btn" data-a="dashboard">Make a dashboard</button></nav></section>
+<nav class="btns">
+<button class="btn go" data-a="ask">Ask an LLM</button></nav>
+<h3>By hand</h3>
+<div class="tasks">
+<button class="btn wide" data-a="rooms">
+<ha-icon icon="mdi:sofa"></ha-icon><span>Rooms<small>Lights, heating, sensors, an alarm</small></span></button>
+<button class="btn wide" data-a="devices">
+<ha-icon icon="mdi:devices"></ha-icon><span>Devices<small>Add, change and take out</small></span></button>
+<button class="btn wide" data-a="plan">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Floor plan<small>Drag things where they are</small></span></button>
+<button class="btn wide" data-a="buttons">
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Buttons<small>Scripts and scenes for a tap</small></span></button></div>
+<h3>How it looks and what it says</h3>
+<div class="tasks">
+<button class="btn wide" data-a="home">
+<ha-icon icon="mdi:home-cog-outline"></ha-icon><span>General<small>Language, clock, weather, tabs</small></span></button>
+<button class="btn wide" data-a="background">
+<ha-icon icon="mdi:palette-outline"></ha-icon><span>Background style<small>The sky behind the cards</small></span></button>
+<button class="btn wide" data-a="films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Movie night<small>Lights for films</small></span></button>
+<button class="btn wide" data-a="texts">
+<ha-icon icon="mdi:translate"></ha-icon><span>Texts<small>Every word on the screen</small></span></button></div>
+<h3>Now and then</h3>
+<div class="tasks">
+<button class="btn wide" data-a="replace">
+<ha-icon icon="mdi:swap-horizontal"></ha-icon><span>Replace an entity<small>A new sensor or lamp for an old one</small></span></button>
+<button class="btn wide" data-a="dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard<small>With the map or the small cards</small></span></button>
+<button class="btn wide" data-a="edit">
+<ha-icon icon="mdi:code-json"></ha-icon><span>All settings<small>As text, for whoever knows JSON</small></span></button>
+<button class="btn wide" data-a="copy">
+<ha-icon icon="mdi:content-copy"></ha-icon><span>Copy all settings<small>To keep, or for an LLM</small></span></button></div>
 <h3 class="away">Offline now</h3>
 <details>
 <summary>Unavailable right now <b>6</b></summary>
@@ -245,7 +281,9 @@
 <li>light.demo_extended_color_light_3_2</li>
 <li>light.demo_extended_color_light_2_2</li>
 <li>light.demo_color_temperature_light_2_2</li>
-<li>light.demo_color_temperature_light_1_2</li></ul></details>
+<li>light.demo_color_temperature_light_1_2</li></ul>
+<nav class="btns">
+<button class="btn" data-a="plan">Put them there</button></nav></details>
 <details>
 <summary>Works with the basics. A module would bring the rest <b>2</b></summary>
 <ul>
@@ -253,18 +291,18 @@
 <li>Xiaomi Robot Vacuum 5 Pro Robot Cleaner</li></ul></details>
 <details>
 <summary>Could be added <b>2</b></summary>
-<ul>
-<li>Back door lock: {"kind":"lock","entity":"lock.demo_back"}</li>
-<li>Mower (Example Grass 5): {"kind":"other","entity":"lawn_mower.demo_mower"}</li></ul></details>
+<ul class="places">
+<li>
+<div><span>Back door lock</span>
+<button class="btn" aria-label="Add Back door lock" data-a="devices" data-entity="lock.demo_back">Add</button></div></li>
+<li>
+<div><span>Mower (Example Grass 5)</span>
+<button class="btn" aria-label="Add Mower (Example Grass 5)" data-a="devices" data-entity="lawn_mower.demo_mower">Add</button></div></li></ul></details>
 <details>
 <summary>Switches on no screen. One can be a button in actions, or a light of a room <b>2</b></summary>
 <ul>
 <li>switch.demo_coffee_machine</li>
 <li>switch.demo_office_fan</li></ul></details>
-<section class="nowhere">
-<p>No dashboard shows your home yet.</p>
-<nav class="btns">
-<button class="btn" data-a="dashboard">Make a dashboard</button></nav></section>
 <h3>What automations do for the cards</h3>
 <ul class="extras">
 <li class="unknown">
@@ -272,28 +310,6 @@
 <li class="unknown">
 <ha-icon icon="mdi:help-circle-outline"></ha-icon><span><b>Bedroom: wake-up alarm</b><small>Its helpers are there. Home Assistant doesn’t say whether an automation uses them.</small></span></li></ul>
 <p>Your home could also have lights for films. An LLM can set it up with you.</p>
-<nav class="btns">
-<button class="btn go" data-a="ask">Ask an LLM</button></nav>
-<h3>By hand</h3>
-<div class="tasks">
-<button class="btn" data-a="rooms">
-<ha-icon icon="mdi:floor-plan"></ha-icon>Rooms</button>
-<button class="btn" data-a="buttons">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Buttons</button>
-<button class="btn" data-a="plan">
-<ha-icon icon="mdi:map-search-outline"></ha-icon>Floor plan</button>
-<button class="btn" data-a="replace">
-<ha-icon icon="mdi:swap-horizontal"></ha-icon>Replace an entity</button>
-<button class="btn" data-a="dashboard">
-<ha-icon icon="mdi:view-dashboard-outline"></ha-icon>Make a dashboard</button>
-<button class="btn" data-a="background">
-<ha-icon icon="mdi:palette-outline"></ha-icon>Background style</button>
-<button class="btn" data-a="texts">
-<ha-icon icon="mdi:translate"></ha-icon>Texts</button>
-<button class="btn" data-a="edit">
-<ha-icon icon="mdi:code-json"></ha-icon>All settings</button>
-<button class="btn" data-a="copy">
-<ha-icon icon="mdi:content-copy"></ha-icon>Copy all settings</button></div>
 <footer class="version">Version 
 <a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 
 <a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></article></main>
@@ -396,29 +412,43 @@
   tap 1: only the screen changed
 [47] data-a=replace data-entity=light.demo_christmas_light "Replace"
   tap 1: only the screen changed
-[48] data-a=replace data-entity=sensor.demo_washing_machine_program_progress "Replace"
+[48] data-a=dashboard "Make a dashboard"
   tap 1: only the screen changed
-[49] data-a=replace data-entity=sensor.demo_washing_machine_remaining_program_time "Replace"
+[49] data-a=rooms "RoomsLights, heating, sensors, an alarm"
   tap 1: only the screen changed
-[50] data-a=replace data-entity=button.demo_washing_machine_start "Replace"
+[50] data-a=devices "DevicesAdd, change and take out"
   tap 1: only the screen changed
-[51] data-a=replace data-entity=button.demo_washing_machine_pause "Replace"
+[51] data-a=plan "Floor planDrag things where they are"
   tap 1: only the screen changed
-[52] data-a=replace data-entity=button.demo_washing_machine_abort "Replace"
+[52] data-a=buttons "ButtonsScripts and scenes for a tap"
   tap 1: only the screen changed
-[53] data-a=replace data-entity=light.demo_hue_lightstrip_plus_1 "Replace"
+[53] data-a=home "GeneralLanguage, clock, weather, tabs"
   tap 1: only the screen changed
-[54] data-a=dashboard "Make a dashboard"
+[54] data-a=background "Background styleThe sky behind the cards"
   tap 1: only the screen changed
-[55] data-a=rooms "Rooms"
+[55] data-a=films "Movie nightLights for films"
   tap 1: only the screen changed
-[56] data-a=buttons "Buttons"
+[56] data-a=texts "TextsEvery word on the screen"
   tap 1: only the screen changed
-[57] data-a=plan "Floor plan"
+[57] data-a=replace "Replace an entityA new sensor or lamp for an old one"
   tap 1: only the screen changed
-[58] data-a=replace "Replace an entity"
+[58] data-a=dashboard "Make a dashboardWith the map or the small cards"
   tap 1: only the screen changed
-[59] data-a=background "Background style"
+[59] data-a=replace data-entity=sensor.demo_washing_machine_program_progress "Replace"
   tap 1: only the screen changed
-[60] data-a=texts "Texts"
+[60] data-a=replace data-entity=sensor.demo_washing_machine_remaining_program_time "Replace"
+  tap 1: only the screen changed
+[61] data-a=replace data-entity=button.demo_washing_machine_start "Replace"
+  tap 1: only the screen changed
+[62] data-a=replace data-entity=button.demo_washing_machine_pause "Replace"
+  tap 1: only the screen changed
+[63] data-a=replace data-entity=button.demo_washing_machine_abort "Replace"
+  tap 1: only the screen changed
+[64] data-a=replace data-entity=light.demo_hue_lightstrip_plus_1 "Replace"
+  tap 1: only the screen changed
+[65] data-a=plan "Put them there"
+  tap 1: only the screen changed
+[66] data-a=devices data-entity=lock.demo_back "Add"
+  tap 1: only the screen changed
+[67] data-a=devices data-entity=lawn_mower.demo_mower "Add"
   tap 1: only the screen changed

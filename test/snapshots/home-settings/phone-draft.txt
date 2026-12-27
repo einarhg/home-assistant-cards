@@ -40,4 +40,4 @@
 [3] data-a=copy "Copy"
   tap 1: toast "Copied"
 [4] data-a=save "Save"
-  tap 1: toast "Saved. Every dashboard shows it now"; button text "Buttons"; button class "btn"
+  tap 1: toast "Saved. Every dashboard shows it now"; button text "DevicesAdd, change and take out"; button class "btn wide"

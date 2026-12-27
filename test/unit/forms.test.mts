@@ -14,7 +14,9 @@ import type { Settings } from '../../src/home/settings.ts';
 import { textOf } from './text-of.mts';
 
 const example = () => structuredClone(readSettings('example')) as Settings;
-const fill = (form: SetupForm, name: string, value: string, checked = false) => form.input({ name, value, checked } as unknown as HTMLInputElement);
+const fill = (form: SetupForm, name: string, value: string, checked = false) => form.input({ name, value, checked, dataset: {} } as unknown as HTMLInputElement);
+/** A tick in a list of choices. */
+const tick = (form: SetupForm, name: string, value: string, checked: boolean) => form.input({ name, value: 'on', checked, dataset: { value } } as unknown as HTMLInputElement);
 const state = (name: string, is = 'on', attributes: Record<string, unknown> = {}) => ({ state: is, attributes: { friendly_name: name, ...attributes } });
 const lamp = () => example().plan!.floors[0]!.rooms.living!.lamps![0]!;
 
@@ -131,18 +133,18 @@ test('a button gets a name, a script and a place among the others, without touch
   set.actions = [{ name: 'Goodnight', run: 'script.night', message: 'Sleep well', rooms: ['living'] }, { name: 'Gate', run: 'script.gate' }];
   const form = new ButtonsForm(set, { states: { 'script.new': state('New', 'off') } });
   form.act({ do: 'open', n: '0' });
-  fill(form, 'name', 'Night');
-  fill(form, 'confirm', '', true);
-  fill(form, 'show', 'map', false);
+  fill(form, 'actions/0/name', 'Night');
+  fill(form, 'actions/0/confirm', 'on', true);
+  tick(form, 'actions/0/show', 'map', false);
   assert.deepEqual(form.settings().actions![0], { name: 'Night', run: 'script.night', message: 'Sleep well', rooms: ['living'], confirm: true, show: ['room-panel'] });
-  fill(form, 'show', 'map', true);
+  tick(form, 'actions/0/show', 'map', true);
   assert.ok(!('show' in form.settings().actions![0]!), 'on every screen is what it is without saying so');
   form.act({ do: 'down', n: '0' });
   assert.deepEqual(form.settings().actions!.map(({ name }) => name), ['Gate', 'Night']);
   form.act({ do: 'add' });
   assert.ok(form.lacks);
-  fill(form, 'name', 'New');
-  fill(form, 'run', 'script.new');
+  fill(form, 'actions/2/name', 'New');
+  form.act({ do: 'f-choose', at: 'actions/2/run', value: 'script.new' });
   assert.ok(!form.lacks);
   assert.deepEqual(readHome(form.settings()).problems, []);
   for (const n of ['2', '1', '0']) form.act({ do: 'delete', n });
@@ -155,9 +157,9 @@ test('the buttons say where one doesn’t show, and take in what somebody else c
   const form = new ButtonsForm(set, {});
   assert.match(textOf(form.html()), /Only the panels of living room, kitchen/i);
   form.act({ do: 'open', n: '0' });
-  fill(form, 'name', 'Wind down');
-  fill(form, 'show', 'map', false);
-  fill(form, 'show', 'room-panel', false);
+  fill(form, 'actions/0/name', 'Wind down');
+  tick(form, 'actions/0/show', 'map', false);
+  tick(form, 'actions/0/show', 'room-panel', false);
   assert.match(textOf(form.html()), /Hidden everywhere/);
   const theirs = structuredClone(set);
   theirs.actions![1]!.confirm = true;
@@ -183,7 +185,7 @@ test('what is ignored of an entity can be made less, or nothing', () => {
   assert.match(textOf(form.html()), /light\.tree/, 'its row stays until it is saved');
 });
 
-test('the plan says what stands for a lamp, gives it another light, and moves nothing', () => {
+test('the plan says what stands for a lamp, and another light for it moves nothing', () => {
   const set = example(), { name, lights, at } = lamp();
   const states = Object.fromEntries([...lights, 'light.new'].map((id) => [id, state(id)]));
   const form = new PlanForm(set, { states: { ...states, 'light.everything': state('Everything', 'on', { entity_id: lights }) } });
@@ -192,11 +194,11 @@ test('the plan says what stands for a lamp, gives it another light, and moves no
   for (const word of ['Living room', 'Everything', 'power button', lights[0]!]) assert.match(text, new RegExp(word, 'i'));
   form.act({ do: 'change', entity: lights[0]! });
   fill(form, 'by', 'light.new');
-  fill(form, 'name', 'Reading lamp');
+  fill(form, 'plan/floors/0/rooms/living/lamps/0/name', 'Reading lamp');
   const after = form.settings().plan!.floors[0]!.rooms.living!.lamps![0]!;
   assert.deepEqual([after.name, after.lights[0], after.at], ['Reading lamp', 'light.new', at]);
   assert.notEqual(name, after.name);
-  fill(form, 'name', ' ');
+  fill(form, 'plan/floors/0/rooms/living/lamps/0/name', ' ');
   assert.ok(form.lacks);
   assert.match(textOf(form.html()), /Living room/, 'a name that is still being typed takes nothing off the screen');
 });

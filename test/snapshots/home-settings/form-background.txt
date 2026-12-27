@@ -66,10 +66,11 @@
 <path d="M-10 592C235 333 460 832 777 486Q903 349 1050 416V660H-10Z" fill="url(#sky-dusk)"></path></g>
 <path d="M0 0H1000V640H0Z" fill="#030b24" fill-opacity=".19"></path></svg></span><span class="tick">
 <input name="background_style" type="radio" value="ribbons">Ribbons</span></label></div>
-<div class="check" role="status">The format has no mistakes</div>
+<div class="save">
+<div class="check" role="status"></div>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
-<button class="btn go" data-a="save" disabled="">Save</button></nav></article></main>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

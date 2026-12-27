@@ -74,6 +74,12 @@ const piecesOf = (items: Floor['furniture'], unitsPerMetre: number) => items.fla
   return [{ level, body: `<${body} transform="${place}"/>`, whole: `<g transform="${place}">${draw(look, body)}${parts}</g>` }];
 });
 
+/** One symbol for itself, to choose from, as the inside of an <svg>. */
+export const symbolSvg = (symbol: string, unitsPerMetre: number) => {
+  const { size: [w, h], draw: shape, level } = SYMBOLS[symbol]!, { body, parts } = shape(w * unitsPerMetre, h * unitsPerMetre, unitsPerMetre / 100);
+  return draw(level === RUG ? 'rug' : 'base', body) + parts;
+};
+
 /** The outlines of all pieces, rugs too: where no floor shows. */
 export const outlinesSvg = (items: Floor['furniture'], unitsPerMetre: number) => piecesOf(items, unitsPerMetre).map(({ body }) => body).join('');
 

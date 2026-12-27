@@ -1,0 +1,216 @@
+# home-settings / form-room
+# Everything that a bedroom can have, with the lights to pick from open.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Settings</h2><span>Rooms</span></header>
+<div class="room">
+<label>Area in Home Assistant
+<select name="area">
+<option selected="" value="">None</option>
+<option value="kitchen">Kitchen</option></select></label>
+<label>Room name
+<input name="name" required=""></label>
+<div class="field">
+<div aria-label="Icon" role="group"><span>Icon</span>
+<div class="picker icon">
+<div>
+<ha-icon icon="mdi:bed"></ha-icon>
+<label><span class="sr">Icon</span>
+<input autocomplete="off" name="rooms/bedroom/icon" placeholder="mdi:…"></label>
+<button class="btn" aria-expanded="false" data-at="rooms/bedroom/icon" data-do="f-open">Choose</button></div></div></div></div>
+<h3>Lights</h3>
+<div class="field">
+<div aria-label="Light or switch" role="group"><span>Light or switch</span>
+<div class="picker">
+<button class="btn" aria-expanded="true" aria-label="Light or switch: Bedroom" data-at="rooms/bedroom/light" data-do="f-open"><span>Bedroom<small>Off · light.demo_bedroom</small></span>
+<ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<div class="choices">
+<input aria-label="Search" autocomplete="off" name="f-find" placeholder="Name, room or entity ID" type="search">
+<div class="options">
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value=""><span>None</span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_bathroom"><span>Bathroom<small>Off · light.demo_bathroom</small></span></button>
+<button class="row" aria-pressed="true" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_bedroom"><span>Bedroom<small>Off · light.demo_bedroom</small></span>
+<ha-icon icon="mdi:check"></ha-icon></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_entry"><span>Entry<small>Off · light.demo_entry</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_kitchen"><span>Kitchen<small>On · light.demo_kitchen</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_color_temperature_light_1_2"><span>light.demo_color_temperature_light_1_2<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_color_temperature_light_2_2"><span>light.demo_color_temperature_light_2_2<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_dimmable_light_1"><span>light.demo_dimmable_light_1<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_1_2"><span>light.demo_extended_color_light_1_2<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_1_3"><span>light.demo_extended_color_light_1_3<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_2_2"><span>light.demo_extended_color_light_2_2<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_2_3"><span>light.demo_extended_color_light_2_3<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_3_2"><span>light.demo_extended_color_light_3_2<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_3_3"><span>light.demo_extended_color_light_3_3<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_4_2"><span>light.demo_extended_color_light_4_2<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_5"><span>light.demo_extended_color_light_5<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_5_2"><span>light.demo_extended_color_light_5_2<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_6"><span>light.demo_extended_color_light_6<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_6_2"><span>light.demo_extended_color_light_6_2<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_7"><span>light.demo_extended_color_light_7<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_extended_color_light_8"><span>light.demo_extended_color_light_8<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_color_lamp_1"><span>light.demo_hue_color_lamp_1<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_color_lamp_2"><span>light.demo_hue_color_lamp_2<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_color_lamp_3"><span>light.demo_hue_color_lamp_3<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_color_lamp_3_2"><span>light.demo_hue_color_lamp_3_2<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_color_lamp_4"><span>light.demo_hue_color_lamp_4<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_color_spot_1"><span>light.demo_hue_color_spot_1<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_color_spot_2"><span>light.demo_hue_color_spot_2<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_filament_bulb_1"><span>light.demo_hue_filament_bulb_1<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_filament_bulb_2"><span>light.demo_hue_filament_bulb_2<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_filament_bulb_3"><span>light.demo_hue_filament_bulb_3<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_lightstrip_plus_1"><span>light.demo_hue_lightstrip_plus_1<small>Offline</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_play_1"><span>light.demo_hue_play_1<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_hue_smart_plug_1"><span>light.demo_hue_smart_plug_1<small>Off</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_kitchen_kitchen_ceiling_1"><span>light.demo_kitchen_kitchen_ceiling_1<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_kitchen_kitchen_ceiling_2"><span>light.demo_kitchen_kitchen_ceiling_2<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_kitchen_kitchen_ceiling_3"><span>light.demo_kitchen_kitchen_ceiling_3<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_kitchen_kitchen_ceiling_4"><span>light.demo_kitchen_kitchen_ceiling_4<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_lava_lamp"><span>light.demo_lava_lamp<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_tv_backlight"><span>light.demo_tv_backlight<small>On</small></span></button>
+<button class="row" aria-pressed="false" data-at="rooms/bedroom/light" data-do="f-choose" data-value="light.demo_living_room"><span>Living room<small>On · light.demo_living_room</small></span></button>
+<p>And 4 more.</p></div></div></div></div>
+<p id="hint-rooms/bedroom/light" class="hint">A group with all lights of the room works best.</p></div>
+<div class="field">
+<div aria-label="More lights" role="group"><span>More lights</span>
+<div class="rows">
+<div>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="More lights: light.demo_bedroom_ceiling" data-at="rooms/bedroom/more_lights/0" data-do="f-open"><span>light.demo_bedroom_ceiling<small>Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<button class="btn round" aria-label="Take out light.demo_bedroom_ceiling" data-at="rooms/bedroom/more_lights/0" data-do="f-drop">
+<ha-icon icon="mdi:close"></ha-icon></button></div></div>
+<div class="picker">
+<button class="btn none" aria-expanded="false" aria-label="More lights: Add a light" data-at="rooms/bedroom/more_lights" data-do="f-open"><span>Add a light</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/bedroom/more_lights" class="hint">Lights in the room that are not in that group.</p></div>
+<fieldset class="goes">
+<legend>Lights that go with its power button</legend>
+<label>
+<input name="goes" type="checkbox" value="light.demo_bedroom_ceiling"><span>Ceiling</span><small>Offline</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_dimmable_light_1"><span>Wall</span><small>Off</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_hue_color_spot_1"><span>Bed 1</span><small>Off</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_hue_color_spot_2"><span>Bed 2</span><small>Off</small></label>
+<p>One that you switch off here keeps a button of its own, such as an aquarium or a Christmas tree.</p></fieldset>
+<div class="field">
+<div aria-label="Scenes to show first" role="group"><span>Scenes to show first</span>
+<button class="btn" data-at="rooms/bedroom/favourite_scenes" data-do="f-add">
+<ha-icon icon="mdi:plus"></ha-icon>Add a scene</button></div></div>
+<details>
+<summary>More</summary>
+<div class="field">
+<label><span>How the IDs of its scenes start</span>
+<input aria-describedby="hint-rooms/bedroom/scenes" autocomplete="off" name="rooms/bedroom/scenes"></label>
+<p id="hint-rooms/bedroom/scenes" class="hint">Without “scene.”. Needed only when they don’t start like the light.</p></div></details>
+<h3>Climate</h3>
+<div class="field">
+<div aria-label="Thermostat" role="group"><span>Thermostat</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Thermostat: Bedroom thermostat" data-at="rooms/bedroom/climate" data-do="f-open"><span>Bedroom thermostat<small>19.7° · climate.demo_bedroom_thermostat</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<div aria-label="Temperature" role="group"><span>Temperature</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Temperature: sensor.demo_bedroom_air_temperature" data-at="rooms/bedroom/temperature" data-do="f-open"><span>sensor.demo_bedroom_air_temperature<small>19.71 °C</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<div aria-label="Humidity" role="group"><span>Humidity</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Humidity: sensor.demo_bedroom_air_humidity" data-at="rooms/bedroom/humidity" data-do="f-open"><span>sensor.demo_bedroom_air_humidity<small>41.86 %</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<details>
+<summary>More</summary>
+<div class="field">
+<div aria-label="How far the radiator is open" role="group"><span>How far the radiator is open</span>
+<div class="picker">
+<button class="btn none" aria-expanded="false" aria-label="How far the radiator is open: None" data-at="rooms/bedroom/valve" data-do="f-open"><span>None</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/bedroom/valve" class="hint">A sensor in percent.</p></div></details>
+<h3>The room itself</h3>
+<div class="field">
+<div aria-label="Sensors that notice people" role="group"><span>Sensors that notice people</span>
+<div class="rows"></div>
+<div class="picker">
+<button class="btn none" aria-expanded="false" aria-label="Sensors that notice people: Add a sensor" data-at="rooms/bedroom/presence" data-do="f-open"><span>Add a sensor</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/bedroom/presence" class="hint">Somebody is in the room while any of them is on.</p></div>
+<div class="field">
+<label class="tick">
+<input name="rooms/bedroom/outdoor" type="checkbox"><span>It is a balcony, terrace or garden</span></label></div>
+<div class="field">
+<label class="tick">
+<input name="rooms/bedroom/shower" type="checkbox"><span>Show steam while somebody showers<small>It goes by the humidity.</small></span></label></div>
+<fieldset>
+<legend>Wake-up alarm</legend>
+<p class="hint">It shows on the room’s own panel. It needs helpers and an automation in Home Assistant, which a blueprint makes.</p>
+<div class="field">
+<div aria-label="Its time" role="group"><span>Its time</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Its time: Wake-up time" data-at="rooms/bedroom/alarm/time" data-do="f-open"><span>Wake-up time<small>07:00:00 · input_datetime.demo_wake_up</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/bedroom/alarm/time" class="hint">A helper that keeps a time, without a date.</p></div>
+<div class="field">
+<div aria-label="On and off" role="group"><span>On and off</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="On and off: Wake-up alarm" data-at="rooms/bedroom/alarm/active" data-do="f-open"><span>Wake-up alarm<small>Off · input_boolean.demo_wake_up</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/bedroom/alarm/active" class="hint">A helper that is on while the alarm is set.</p></div>
+<fieldset>
+<legend>Another time at the weekend</legend>
+<div class="field">
+<div aria-label="Its time" role="group"><span>Its time</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Its time: Wake-up time at the weekend" data-at="rooms/bedroom/alarm/weekend/time" data-do="f-open"><span>Wake-up time at the weekend<small>09:30:00 · input_datetime.demo_wake_up_weekend</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/bedroom/alarm/weekend/time" class="hint">A helper that keeps a time, without a date.</p></div>
+<div class="field">
+<div aria-label="On and off" role="group"><span>On and off</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="On and off: Wake-up alarm at the weekend" data-at="rooms/bedroom/alarm/weekend/active" data-do="f-open"><span>Wake-up alarm at the weekend<small>Off · input_boolean.demo_wake_up_weekend</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/bedroom/alarm/weekend/active" class="hint">A helper that is on while the alarm is set.</p></div>
+<nav class="btns">
+<button class="btn" data-at="rooms/bedroom/alarm/weekend" data-do="f-clear">Take it out</button></nav></fieldset>
+<div class="field">
+<div aria-label="Whether it opens the curtains" role="group"><span>Whether it opens the curtains</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Whether it opens the curtains: Wake up with the curtains" data-at="rooms/bedroom/alarm/covers" data-do="f-open"><span>Wake up with the curtains<small>On · input_boolean.demo_wake_up_curtains</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/bedroom/alarm/covers" class="hint">Each of these is a helper, for what can be changed on the room’s panel.</p></div>
+<div class="field">
+<div aria-label="Whether it raises the lights" role="group"><span>Whether it raises the lights</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Whether it raises the lights: Wake up with the lights" data-at="rooms/bedroom/alarm/lights" data-do="f-open"><span>Wake up with the lights<small>On · input_boolean.demo_wake_up_lights</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<div aria-label="How bright they get" role="group"><span>How bright they get</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="How bright they get: Wake-up brightness" data-at="rooms/bedroom/alarm/brightness" data-do="f-open"><span>Wake-up brightness<small>80.0 · input_number.demo_wake_up_brightness</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<div aria-label="How many minutes that takes" role="group"><span>How many minutes that takes</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="How many minutes that takes: Wake-up duration" data-at="rooms/bedroom/alarm/minutes" data-do="f-open"><span>Wake-up duration<small>15.0 · input_number.demo_wake_up_minutes</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<nav class="btns">
+<button class="btn" data-at="rooms/bedroom/alarm" data-do="f-clear">Take it out</button></nav></fieldset>
+<div role="status"></div>
+<button class="btn" data-do="leave">Take the room out</button></div>
+<div class="save">
+<div class="check" role="status"></div>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+

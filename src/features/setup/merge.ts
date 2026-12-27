@@ -3,8 +3,8 @@
 
 import { isRecord } from '../../home/rules.ts';
 
-/** One place in the settings where two versions differ. `undefined`: it isn't there. */
-export interface Difference { path: string; before: unknown; after: unknown }
+/** One place in the settings where two versions differ. `undefined`: it isn't there. `steps`: the parts of its path, which may have dots in them. */
+export interface Difference { path: string; steps: readonly string[]; before: unknown; after: unknown }
 export interface Conflict { path: string; mine: unknown; theirs: unknown }
 
 type Fields = Record<string, unknown>;
@@ -30,7 +30,7 @@ function inside(values: readonly unknown[]): { parts: Fields[]; list: boolean } 
 }
 const join = (path: string, key: string) => (path ? `${path}.${key}` : key);
 
-export function differences(before: unknown, after: unknown, path = ''): Difference[] {
+export function differences(before: unknown, after: unknown, path = '', steps: readonly string[] = []): Difference[] {
   if (same(before, after)) return [];
   const both = before !== undefined && after !== undefined ? inside([before, after]) : undefined;
   if (!both) {
@@ -39,11 +39,11 @@ export function differences(before: unknown, after: unknown, path = ''): Differe
     const items = (list: unknown[]) => list.map((item) => JSON.stringify(item)).sort();
     const alike = Array.isArray(old) && Array.isArray(now) && old.length === now.length && !same(items(old), items(now))
       && old.every((item) => isRecord(item) || typeof item === 'string');
-    return alike ? old.flatMap((item, i) => differences(item, now[i], `${path}[${i}]`)) : [{ path, before, after }];
+    return alike ? old.flatMap((item, i) => differences(item, now[i], `${path}[${i}]`, [...steps, String(i)])) : [{ path, steps, before, after }];
   }
   const [old, now] = both.parts as [Fields, Fields];
-  const found = keysOf(old, now).flatMap((key) => differences(old[key], now[key], join(path, key)));
-  return found.length ? found : [{ path, before, after }]; // only their order is another one
+  const found = keysOf(old, now).flatMap((key) => differences(old[key], now[key], join(path, key), [...steps, key]));
+  return found.length ? found : [{ path, steps, before, after }]; // only their order is another one
 }
 
 /** The items that two people have, in the order of whoever moved some. `clash`: both did, each in another way. */

@@ -1,0 +1,352 @@
+# home-settings / plan-walls
+# A door that is picked, on a phone.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Settings</h2><span>Floor plan</span></header>
+<nav class="pick modes" aria-label="What to change">
+<button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
+<button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
+<button aria-pressed="false" data-do="mode" data-mode="rooms">Rooms</button>
+<button aria-pressed="true" data-do="mode" data-mode="walls">Walls and doors</button>
+<button aria-pressed="false" data-do="mode" data-mode="floor">Floors</button></nav>
+<div class="plan-tools">
+<button class="btn round" aria-label="Undo the last step" data-do="undo" disabled="" title="Undo the last step">
+<ha-icon icon="mdi:undo"></ha-icon></button>
+<button class="btn round" aria-label="Look from further away" data-do="further" disabled="" title="Look from further away">
+<ha-icon icon="mdi:magnify-minus-outline"></ha-icon></button>
+<button class="btn round" aria-label="Look closer" data-do="closer" title="Look closer">
+<ha-icon icon="mdi:magnify-plus-outline"></ha-icon></button></div>
+<div class="plan-box" style="--shape:1.3333">
+<svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 1280 960">
+<defs>
+<pattern id="metres" height="85" patternUnits="userSpaceOnUse" width="85">
+<path class="metre" d="M85 0H0V85"></path></pattern></defs>
+<rect fill="url(#metres)" height="960" width="1280" x="0" y="0"></rect>
+<path class="floor" d="M40 260L330 260L330 780L40 780Z" data-do="" data-key="kitchen"></path>
+<text font-size="38.4" x="185" y="742">Kitchen</text>
+<path class="floor" d="M330 390L620 390L620 780L330 780Z" data-do="" data-key="living"></path>
+<text font-size="38.4" x="475" y="742">Living room</text>
+<path class="floor" d="M330 260L900 260L900 390L330 390Z" data-do="" data-key="hallway"></path>
+<text font-size="38.4" x="615" y="352">Hallway</text>
+<path class="floor" d="M290 40L550 40L550 260L290 260Z" data-do="" data-key="entry"></path>
+<text font-size="38.4" x="420" y="222">Entry</text>
+<path class="floor" d="M550 40L810 40L810 260L550 260Z" data-do="" data-key="bathroom"></path>
+<text font-size="38.4" x="680" y="222">Bathroom</text>
+<path class="floor" d="M620 390L900 390L900 780L620 780Z" data-do="" data-key="office"></path>
+<text font-size="38.4" x="760" y="742">Office</text>
+<path class="floor" d="M900 260L1240 260L1240 780L900 780Z" data-do="" data-key="bedroom"></path>
+<text font-size="38.4" x="1070" y="742">Bedroom</text>
+<path class="floor" d="M40 40L290 40L290 260L40 260Z" data-do="" data-key="laundry"></path>
+<text font-size="38.4" x="165" y="222">Laundry</text>
+<path class="floor" d="M300 780L1240 780L1240 920L300 920Z" data-do="" data-key="balcony"></path>
+<text font-size="38.4" x="770" y="882">Balcony</text>
+<g class="drawn">
+<defs>
+<radialGradient id="furniture-soft">
+<stop stop-color="#e1ebff" stop-opacity=".2"></stop>
+<stop offset="1" stop-color="#e1ebff" stop-opacity=".07"></stop></radialGradient></defs>
+<defs>
+<g id="furniture-1">
+<rect height="52" rx="1.7" transform="translate(68 420) rotate(270)" width="210" x="-105" y="-26"></rect>
+<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(800 620) rotate(270)"></path></g>
+<g id="furniture-2">
+<rect height="42.5" rx="4.3" transform="translate(68 360) rotate(270)" width="51" x="-25.5" y="-21.3"></rect>
+<rect height="51" rx="2.5" transform="translate(68 470) rotate(270)" width="51" x="-25.5" y="-25.5"></rect>
+<circle cx="0" cy="0" r="46.8" transform="translate(205 555)"></circle>
+<rect height="76.5" rx="7.6" transform="translate(500 690) rotate(180)" width="187" x="-93.5" y="-38.3"></rect>
+<rect height="170" rx="5.1" transform="translate(1070 560)" width="136" x="-68" y="-85"></rect>
+<rect height="51" rx="1.7" transform="translate(1205 640) rotate(90)" width="153" x="-76.5" y="-25.5"></rect>
+<rect height="59.5" rx="2.5" transform="translate(865 620) rotate(90)" width="119" x="-59.5" y="-29.7"></rect>
+<rect height="51" rx="3.4" transform="translate(105 152)" width="51" x="-25.5" y="-25.5"></rect>
+<path d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z" transform="translate(585 80)"></path>
+<rect height="76.5" rx="1.7" transform="translate(770 210)" width="76.5" x="-38.3" y="-38.3"></rect></g>
+<mask id="furniture-floor" height="150%" width="150%" x="-25%" y="-25%">
+<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
+<use href="#furniture-1"></use>
+<use href="#furniture-2"></use></mask>
+<mask id="furniture-free" height="150%" width="150%" x="-25%" y="-25%">
+<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
+<use href="#furniture-2"></use></mask></defs>
+<g mask="url(#furniture-floor)">
+<g transform="translate(470 600)">
+<rect class="f rug" height="119" rx="1.7" width="170" x="-85" y="-59.5"></rect>
+<path class="f fringe" d="M-85 -57.8V57.8M85 -57.8V57.8"></path>
+<rect class="f fine" height="105.4" rx="1.7" width="156.4" x="-78.2" y="-52.7"></rect>
+<rect class="f fine" height="98.6" rx="1.7" width="149.6" x="-74.8" y="-49.3"></rect>
+<rect class="f fine" height="78.2" rx="1.7" width="129.2" x="-64.6" y="-39.1"></rect></g>
+<g class="shade" transform="translate(0 4)">
+<use href="#furniture-1"></use>
+<use href="#furniture-2"></use></g></g>
+<g mask="url(#furniture-free)">
+<g transform="translate(68 420) rotate(270)">
+<rect class="f base" height="52" rx="1.7" width="210" x="-105" y="-26"></rect>
+<rect class="f top" height="49.5" rx="1.7" width="210" x="-105" y="-26"></rect>
+<path class="f thin" d="M-105 -23.4H105M-52.5 20.1V26M0 20.1V26M52.5 20.1V26"></path></g>
+<g transform="translate(800 620) rotate(270)">
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></g></g>
+<g transform="translate(68 360) rotate(270)">
+<rect class="f base" height="42.5" rx="4.3" width="51" x="-25.5" y="-21.3"></rect>
+<rect class="f top" height="42.5" rx="4.3" width="51" x="-25.5" y="-21.3"></rect>
+<rect class="f hollow" height="30.6" rx="6" width="44.2" x="-22.1" y="-12.8"></rect>
+<circle class="f thin" cx="0" cy="4.3" r="2.2"></circle>
+<path class="f rod" d="M0 -16.6v12.8"></path>
+<circle class="f knob" cx="0" cy="-16.6" r="2.2"></circle></g>
+<g transform="translate(68 470) rotate(270)">
+<rect class="f base" height="51" rx="2.5" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="f hollow" height="47.6" rx="2.5" width="47.6" x="-23.8" y="-23.8"></rect>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="8.7"></circle>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="4.8"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="6.6"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="3.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="6.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="3.6"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="8.7"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="4.8"></circle>
+<path class="f thin" d="M-9.2 20.9H9.2"></path></g>
+<g transform="translate(205 555)">
+<circle class="f base" cx="0" cy="0" r="46.8"></circle>
+<circle class="f wood" cx="0" cy="0" r="46.8"></circle>
+<path class="f thin" d="M0 0L0 -46.8M0 0L40.5 23.4M0 0L-40.5 23.4"></path></g>
+<g transform="translate(500 690) rotate(180)">
+<rect class="f base" height="76.5" rx="7.6" width="187" x="-93.5" y="-38.3"></rect>
+<rect class="f pad" height="76.5" rx="6.8" width="17" x="-93.5" y="-38.3"></rect>
+<rect class="f pad" height="76.5" rx="6.8" width="17" x="76.5" y="-38.3"></rect>
+<rect class="f soft" height="49" rx="6" width="76.1" x="-76.5" y="-12.4"></rect>
+<rect class="f soft" height="49" rx="6" width="76.1" x="0.4" y="-12.4"></rect>
+<rect class="f soft" height="20.7" rx="7.6" width="74.4" x="-75.7" y="-31.4"></rect>
+<rect class="f soft" height="20.7" rx="7.6" width="74.4" x="1.3" y="-31.4"></rect></g>
+<g transform="translate(1070 560)">
+<rect class="f base" height="170" rx="5.1" width="136" x="-68" y="-85"></rect>
+<rect class="f pad" height="6.8" rx="2.5" width="136" x="-68" y="-85"></rect>
+<rect class="f soft" height="34" rx="9.3" width="60.4" x="-62.9" y="-74.8"></rect>
+<rect class="f soft" height="34" rx="9.3" width="60.4" x="2.6" y="-74.8"></rect>
+<rect class="f soft" height="122.4" rx="7.6" width="132.6" x="-66.3" y="-39.1"></rect>
+<path class="f fine" d="M-54.4 77.3q6 -23.8 0 -46.8M13.6 77.3q-7.6 -23.8 0 -46.8M55.3 77.3q-6.8 -23.8 0 -46.8"></path>
+<path class="f pad" d="M-66.3 -34.9Q-66.3 -39.1 -62 -39.1L62 -39.1Q66.3 -39.1 66.3 -34.9L66.3 -26.4Q66.3 -22.1 62.1 -21.9L43.3 -21.3Q20.4 -20.4 -22.9 -21.7L-62.1 -22.8Q-66.3 -23 -66.3 -27.2Z"></path></g>
+<g transform="translate(1205 640) rotate(90)">
+<rect class="f base" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
+<rect class="f top" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
+<path class="f fine" d="M-68.4 -19.4L-68.4 13.3M-63.8 -19.4L-61.1 13.3M-57 -19.4L-56 13.3M-49.6 -19.4L-51.6 13.3M-45.3 -19.4L-43.9 13.3M-38.3 -19.4L-39 13.3M-34.3 -19.4L-31.2 13.3M-26.8 -19.4L-26.8 13.3M-22.2 -19.4L-19.5 13.3M-15.4 -19.4L-14.4 13.3M-7.9 -19.4L-9.9 13.3M-3.7 -19.4L-2.3 13.3M3.3 -19.4L2.6 13.3M7.4 -19.4L10.5 13.3M14.9 -19.4L14.9 13.3M19.5 -19.4L22.2 13.3M26.3 -19.4L27.3 13.3M33.7 -19.4L31.7 13.3M38 -19.4L39.4 13.3M45 -19.4L44.3 13.3M49 -19.4L52.1 13.3M56.5 -19.4L56.5 13.3M61.1 -19.4L63.8 13.3M67.9 -19.4L68.9 13.3"></path>
+<path class="f thin" d="M-73.1 -3.1H73.1"></path>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="-76.5" y="21.3"></rect>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="-25.5" y="21.3"></rect>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="25.5" y="21.3"></rect></g>
+<g transform="translate(865 620) rotate(90)">
+<rect class="f base" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
+<rect class="f wood" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
+<path class="f fine" d="M-56.1 -23.8H22.4M-28 -11.9H56.1M-50.5 0H42.1M-16.8 11.9H56.1M-56.1 23.8H33.7"></path>
+<rect class="f thin" height="11" rx="2.5" width="20.4" x="-10.2" y="-22.1"></rect>
+<rect class="f pad" height="4.3" rx="1.7" width="52.7" x="-26.3" y="-21.2"></rect>
+<g transform="translate(-3.4 11.9) rotate(0)">
+<rect class="f pad" height="11" rx="1.7" width="35.7" x="-17.8" y="-5.5"></rect>
+<rect class="f pad" height="8.5" rx="2.5" width="5.1" x="22.1" y="-4.3"></rect>
+<path class="f fine" d="M-15.3 -2.1h30.6m0 3.4h-30.6"></path></g></g>
+<g transform="translate(105 152)">
+<rect class="f base" height="51" rx="3.4" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="f top" height="51" rx="3.4" width="51" x="-25.5" y="-25.5"></rect>
+<path class="f thin" d="M-25.5 -16.1H25.5"></path>
+<rect class="f thin" height="4.3" rx="0.8" width="15.3" x="-22.9" y="-22.9"></rect>
+<circle class="f knob" cx="16.3" cy="-20.8" r="2"></circle>
+<circle class="f pad" cx="0" cy="4.1" r="15.3"></circle>
+<circle class="f hollow" cx="0" cy="4.1" r="11.6"></circle>
+<path class="f fine" d="M0 -1.3L0 -6M4.6 6.8L8.7 9.1M-4.6 6.8L-8.7 9.1"></path></g>
+<g transform="translate(585 80)">
+<path class="f base" d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z"></path>
+<ellipse class="f soft" cx="0" cy="7.2" rx="15.6" ry="20.4"></ellipse>
+<ellipse class="f hollow" cx="0" cy="8.9" rx="10" ry="13.5"></ellipse>
+<rect class="f pad" height="15.5" rx="2.5" width="34" x="-17" y="-27.6"></rect>
+<circle class="f thin" cx="0" cy="-19.9" r="2"></circle></g>
+<g transform="translate(770 210)">
+<rect class="f base" height="76.5" rx="1.7" width="76.5" x="-38.3" y="-38.3"></rect>
+<rect class="f thin" height="68" rx="3.4" width="68" x="-34" y="-34"></rect>
+<path class="f rod" d="M0 -38.3V0"></path>
+<circle class="f pad" cx="0" cy="0" r="9.3"></circle>
+<circle class="f thin" cx="0" cy="0" r="5.1"></circle>
+<path class="f glass" d="M-38.3 38.3H38.3"></path></g>
+<path class="windows" d="M125 780H235 M380 780H590 M640 780H860 M940 780H1180"></path>
+<path class="outer" d="M1240 780V260H810V40H450 M370 40H40V780"></path>
+<path class="inner" d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H810 M290 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810"></path>
+<path class="railing" d="M300 920H1240V780"></path>
+<path class="door" d="M450 40H370M370 40A80 80 0 0 0 450 120"></path></g>
+<path class="opening on" d="M450 40L370 40" data-do="grip" data-handle="opening 0" data-key="opening 0"></path>
+<path class="opening" d="M125 780L235 780" data-do="grip" data-handle="opening 1" data-key="opening 1"></path>
+<path class="opening" d="M380 780L590 780" data-do="grip" data-handle="opening 2" data-key="opening 2"></path>
+<path class="opening" d="M640 780L860 780" data-do="grip" data-handle="opening 3" data-key="opening 3"></path>
+<path class="opening" d="M940 780L1180 780" data-do="grip" data-handle="opening 4" data-key="opening 4"></path>
+<path class="opening" d="M120 260L190 260" data-do="grip" data-handle="opening 5" data-key="opening 5"></path>
+<path class="opening" d="M645 260L720 260" data-do="grip" data-handle="opening 6" data-key="opening 6"></path>
+<path class="opening" d="M742 390L812 390" data-do="grip" data-handle="opening 7" data-key="opening 7"></path>
+<path class="opening" d="M900 330L900 390" data-do="grip" data-handle="opening 8" data-key="opening 8"></path>
+<g class="grip corner" aria-label="Outer wall 1.1" aria-pressed="false" data-do="grip" data-handle="corner outer 0 0" data-key="corner outer 0 0" role="button" tabindex="0">
+<circle class="reach" cx="1240" cy="780" r="42.66666666666667"></circle>
+<circle cx="1240" cy="780" r="16"></circle></g>
+<g class="grip corner" aria-label="Outer wall 1.2" aria-pressed="false" data-do="grip" data-handle="corner outer 0 1" data-key="corner outer 0 1" role="button" tabindex="0">
+<circle class="reach" cx="1240" cy="260" r="42.66666666666667"></circle>
+<circle cx="1240" cy="260" r="16"></circle></g>
+<g class="grip corner" aria-label="Outer wall 1.3" aria-pressed="false" data-do="grip" data-handle="corner outer 0 2" data-key="corner outer 0 2" role="button" tabindex="0">
+<circle class="reach" cx="810" cy="260" r="42.66666666666667"></circle>
+<circle cx="810" cy="260" r="16"></circle></g>
+<g class="grip corner" aria-label="Outer wall 1.4" aria-pressed="false" data-do="grip" data-handle="corner outer 0 3" data-key="corner outer 0 3" role="button" tabindex="0">
+<circle class="reach" cx="810" cy="40" r="42.66666666666667"></circle>
+<circle cx="810" cy="40" r="16"></circle></g>
+<g class="grip corner" aria-label="Outer wall 1.5" aria-pressed="false" data-do="grip" data-handle="corner outer 0 4" data-key="corner outer 0 4" role="button" tabindex="0">
+<circle class="reach" cx="40" cy="40" r="42.66666666666667"></circle>
+<circle cx="40" cy="40" r="16"></circle></g>
+<g class="grip corner" aria-label="Outer wall 1.6" aria-pressed="false" data-do="grip" data-handle="corner outer 0 5" data-key="corner outer 0 5" role="button" tabindex="0">
+<circle class="reach" cx="40" cy="780" r="42.66666666666667"></circle>
+<circle cx="40" cy="780" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 1.1" aria-pressed="false" data-do="grip" data-handle="corner inner 0 0" data-key="corner inner 0 0" role="button" tabindex="0">
+<circle class="reach" cx="40" cy="260" r="42.66666666666667"></circle>
+<circle cx="40" cy="260" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 1.2" aria-pressed="false" data-do="grip" data-handle="corner inner 0 1" data-key="corner inner 0 1" role="button" tabindex="0">
+<circle class="reach" cx="370" cy="260" r="42.66666666666667"></circle>
+<circle cx="370" cy="260" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 2.1" aria-pressed="false" data-do="grip" data-handle="corner inner 1 0" data-key="corner inner 1 0" role="button" tabindex="0">
+<circle class="reach" cx="550" cy="40" r="42.66666666666667"></circle>
+<circle cx="550" cy="40" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 2.2" aria-pressed="false" data-do="grip" data-handle="corner inner 1 1" data-key="corner inner 1 1" role="button" tabindex="0">
+<circle class="reach" cx="550" cy="260" r="42.66666666666667"></circle>
+<circle cx="550" cy="260" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 3.1" aria-pressed="false" data-do="grip" data-handle="corner inner 2 0" data-key="corner inner 2 0" role="button" tabindex="0">
+<circle class="reach" cx="290" cy="40" r="42.66666666666667"></circle>
+<circle cx="290" cy="40" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 3.2" aria-pressed="false" data-do="grip" data-handle="corner inner 2 1" data-key="corner inner 2 1" role="button" tabindex="0">
+<circle class="reach" cx="290" cy="260" r="42.66666666666667"></circle>
+<circle cx="290" cy="260" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 4.1" aria-pressed="false" data-do="grip" data-handle="corner inner 3 0" data-key="corner inner 3 0" role="button" tabindex="0">
+<circle class="reach" cx="330" cy="355" r="42.66666666666667"></circle>
+<circle cx="330" cy="355" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 4.2" aria-pressed="false" data-do="grip" data-handle="corner inner 3 1" data-key="corner inner 3 1" role="button" tabindex="0">
+<circle class="reach" cx="330" cy="780" r="42.66666666666667"></circle>
+<circle cx="330" cy="780" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 5.1" aria-pressed="false" data-do="grip" data-handle="corner inner 4 0" data-key="corner inner 4 0" role="button" tabindex="0">
+<circle class="reach" cx="620" cy="780" r="42.66666666666667"></circle>
+<circle cx="620" cy="780" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 5.2" aria-pressed="false" data-do="grip" data-handle="corner inner 4 1" data-key="corner inner 4 1" role="button" tabindex="0">
+<circle class="reach" cx="620" cy="390" r="42.66666666666667"></circle>
+<circle cx="620" cy="390" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 5.3" aria-pressed="false" data-do="grip" data-handle="corner inner 4 2" data-key="corner inner 4 2" role="button" tabindex="0">
+<circle class="reach" cx="900" cy="390" r="42.66666666666667"></circle>
+<circle cx="900" cy="390" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 6.1" aria-pressed="false" data-do="grip" data-handle="corner inner 5 0" data-key="corner inner 5 0" role="button" tabindex="0">
+<circle class="reach" cx="900" cy="260" r="42.66666666666667"></circle>
+<circle cx="900" cy="260" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 6.2" aria-pressed="false" data-do="grip" data-handle="corner inner 5 1" data-key="corner inner 5 1" role="button" tabindex="0">
+<circle class="reach" cx="900" cy="780" r="42.66666666666667"></circle>
+<circle cx="900" cy="780" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 8.1" aria-pressed="false" data-do="grip" data-handle="corner inner 7 0" data-key="corner inner 7 0" role="button" tabindex="0">
+<circle class="reach" cx="300" cy="780" r="42.66666666666667"></circle>
+<circle cx="300" cy="780" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 8.2" aria-pressed="false" data-do="grip" data-handle="corner inner 7 1" data-key="corner inner 7 1" role="button" tabindex="0">
+<circle class="reach" cx="300" cy="802" r="42.66666666666667"></circle>
+<circle cx="300" cy="802" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 9.1" aria-pressed="false" data-do="grip" data-handle="corner inner 8 0" data-key="corner inner 8 0" role="button" tabindex="0">
+<circle class="reach" cx="100" cy="780" r="42.66666666666667"></circle>
+<circle cx="100" cy="780" r="16"></circle></g>
+<g class="grip corner" aria-label="Wall between rooms 9.2" aria-pressed="false" data-do="grip" data-handle="corner inner 8 1" data-key="corner inner 8 1" role="button" tabindex="0">
+<circle class="reach" cx="100" cy="810" r="42.66666666666667"></circle>
+<circle cx="100" cy="810" r="16"></circle></g>
+<g class="grip corner" aria-label="Railing 1.1" aria-pressed="false" data-do="grip" data-handle="corner railing 0 0" data-key="corner railing 0 0" role="button" tabindex="0">
+<circle class="reach" cx="300" cy="920" r="42.66666666666667"></circle>
+<circle cx="300" cy="920" r="16"></circle></g>
+<g class="grip corner" aria-label="Railing 1.2" aria-pressed="false" data-do="grip" data-handle="corner railing 0 1" data-key="corner railing 0 1" role="button" tabindex="0">
+<circle class="reach" cx="1240" cy="920" r="42.66666666666667"></circle>
+<circle cx="1240" cy="920" r="16"></circle></g>
+<g class="grip opening on" aria-label="Door" aria-pressed="true" data-do="grip" data-handle="opening 0" data-key="opening 0" role="button" tabindex="0">
+<circle class="reach" cx="410" cy="40" r="42.66666666666667"></circle>
+<circle cx="410" cy="40" r="16"></circle></g>
+<g class="grip opening" aria-label="Window" aria-pressed="false" data-do="grip" data-handle="opening 1" data-key="opening 1" role="button" tabindex="0">
+<circle class="reach" cx="180" cy="780" r="42.66666666666667"></circle>
+<circle cx="180" cy="780" r="16"></circle></g>
+<g class="grip opening" aria-label="Window" aria-pressed="false" data-do="grip" data-handle="opening 2" data-key="opening 2" role="button" tabindex="0">
+<circle class="reach" cx="485" cy="780" r="42.66666666666667"></circle>
+<circle cx="485" cy="780" r="16"></circle></g>
+<g class="grip opening" aria-label="Window" aria-pressed="false" data-do="grip" data-handle="opening 3" data-key="opening 3" role="button" tabindex="0">
+<circle class="reach" cx="750" cy="780" r="42.66666666666667"></circle>
+<circle cx="750" cy="780" r="16"></circle></g>
+<g class="grip opening" aria-label="Window" aria-pressed="false" data-do="grip" data-handle="opening 4" data-key="opening 4" role="button" tabindex="0">
+<circle class="reach" cx="1060" cy="780" r="42.66666666666667"></circle>
+<circle cx="1060" cy="780" r="16"></circle></g>
+<g class="grip opening" aria-label="Doorway without a door" aria-pressed="false" data-do="grip" data-handle="opening 5" data-key="opening 5" role="button" tabindex="0">
+<circle class="reach" cx="155" cy="260" r="42.66666666666667"></circle>
+<circle cx="155" cy="260" r="16"></circle></g>
+<g class="grip opening" aria-label="Doorway without a door" aria-pressed="false" data-do="grip" data-handle="opening 6" data-key="opening 6" role="button" tabindex="0">
+<circle class="reach" cx="682.5" cy="260" r="42.66666666666667"></circle>
+<circle cx="682.5" cy="260" r="16"></circle></g>
+<g class="grip opening" aria-label="Doorway without a door" aria-pressed="false" data-do="grip" data-handle="opening 7" data-key="opening 7" role="button" tabindex="0">
+<circle class="reach" cx="777" cy="390" r="42.66666666666667"></circle>
+<circle cx="777" cy="390" r="16"></circle></g>
+<g class="grip opening" aria-label="Doorway without a door" aria-pressed="false" data-do="grip" data-handle="opening 8" data-key="opening 8" role="button" tabindex="0">
+<circle class="reach" cx="900" cy="360" r="42.66666666666667"></circle>
+<circle cx="900" cy="360" r="16"></circle></g></svg></div>
+<section aria-live="polite">
+<p><b>Door</b> · front</p>
+<div class="nudge" aria-label="Move it a little" role="group">
+<button class="btn round" aria-label="To the left" data-do="nudge" data-key="opening 0" data-way="-1,0" title="To the left">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<button class="btn round" aria-label="Up" data-do="nudge" data-key="opening 0" data-way="0,-1" title="Up">
+<ha-icon icon="mdi:arrow-up"></ha-icon></button>
+<button class="btn round" aria-label="Down" data-do="nudge" data-key="opening 0" data-way="0,1" title="Down">
+<ha-icon icon="mdi:arrow-down"></ha-icon></button>
+<button class="btn round" aria-label="To the right" data-do="nudge" data-key="opening 0" data-way="1,0" title="To the right">
+<ha-icon icon="mdi:arrow-right"></ha-icon></button><span>6 cm with each tap</span></div>
+<div class="room">
+<label>Width<span class="unit">
+<input autocomplete="off" inputmode="decimal" name="wide"><span>m</span></span></label>
+<div class="field">
+<label><span>What it is</span>
+<select name="plan/floors/0/openings/0/type">
+<option selected="" value="door">Door</option>
+<option value="window">Window</option>
+<option value="gap">Doorway without a door</option></select></label></div>
+<div class="field">
+<label><span>Hinges</span>
+<select name="plan/floors/0/openings/0/hinge">
+<option selected="" value="">At its first end</option>
+<option value="from">At its first end</option>
+<option value="to">At its other end</option></select></label></div>
+<div class="field">
+<label><span>It opens</span>
+<select name="plan/floors/0/openings/0/swing">
+<option selected="" value="">To the left</option>
+<option value="left">To the left</option>
+<option value="right">To the right</option></select></label></div>
+<div class="field">
+<label><span>It is drawn</span>
+<select name="plan/floors/0/openings/0/leaf">
+<option selected="" value="">Closed</option>
+<option value="open">Open</option>
+<option value="closed">Closed</option></select></label></div>
+<label>Sensor that says whether it is open
+<select name="sensor">
+<option value="">None</option>
+<option selected="" value="front-door">Front door</option></select></label>
+<nav class="btns">
+<button class="btn" data-do="drop-opening">Take it away</button></nav></div></section>
+<h3>Add a door or a window</h3>
+<nav class="btns">
+<button class="btn" data-do="new-opening" data-kind="door">Door</button>
+<button class="btn" data-do="new-opening" data-kind="window">Window</button>
+<button class="btn" data-do="new-opening" data-kind="gap">Doorway without a door</button></nav>
+<h3>Add a wall</h3>
+<nav class="btns">
+<button class="btn" data-do="new-wall" data-kind="outer">Outer wall</button>
+<button class="btn" data-do="new-wall" data-kind="inner">Wall between rooms</button>
+<button class="btn" data-do="new-wall" data-kind="railing">Railing</button></nav>
+<div class="save">
+<div class="check" role="status"></div>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+

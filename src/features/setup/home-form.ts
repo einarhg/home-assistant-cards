@@ -1,0 +1,71 @@
+// The forms for the home as a whole: its languages, weather and tabs, the order of its rooms, and the lights for films.
+
+import { say } from '../../core/say.ts';
+import type { Settings } from '../../home/settings.ts';
+import { html } from '../../ui/html.ts';
+import { haIcon } from '../../ui/icon.ts';
+import { GUIDE } from '../../ui/trouble.ts';
+import { idFrom } from './draft.ts';
+import { DraftForm } from './form.ts';
+import { roomNames } from './fields/words.ts';
+
+export class HomeForm extends DraftForm {
+  readonly title = say('General');
+  html() { return html`<div class="room">${this.fields.html('home')}</div>`; }
+}
+
+export class OrderForm extends DraftForm {
+  readonly title = say('Order of the rooms');
+
+  override act({ do: what, n }: DOMStringMap) {
+    if (what !== 'up' && what !== 'down') return;
+    const rooms = Object.entries(this.draft.rooms), from = Number(n);
+    rooms.splice(from + (what === 'up' ? -1 : 1), 0, ...rooms.splice(from, 1));
+    this.draft = { ...this.draft, rooms: Object.fromEntries(rooms) };
+  }
+
+  html() {
+    const rooms = roomNames(this.draft, this.hass.areas);
+    return html`<p>${say('In this order the rooms are in every list.')}</p><div class="room"><div class="rows order">${rooms.map(({ name }, n) => html`<div>
+      <span>${name}</span><button class="btn round" data-do="up" data-n=${n} ?disabled=${!n} aria-label=${say('{name}: earlier', { name })}>${
+        haIcon('mdi:arrow-up')}</button>
+      <button class="btn round" data-do="down" data-n=${n} ?disabled=${n === rooms.length - 1} aria-label=${say('{name}: later', { name })}>${
+        haIcon('mdi:arrow-down')}</button></div>`)}</div></div>`;
+  }
+}
+
+export class FilmsForm extends DraftForm {
+  readonly title = say('Movie night');
+
+  override act(data: DOMStringMap) {
+    if (data.do === 'start') this.draft = { ...this.draft, films: { lamps: [] } as unknown as NonNullable<Settings['films']> };
+    else if (data.do === 'end') {
+      const { films: _, ...others } = this.draft;
+      this.draft = others;
+    } else super.act(data);
+  }
+
+  /** A group gets its ID from its name, and keeps it: the levels that somebody changed are kept by it. */
+  override settings() {
+    const { films } = this.draft;
+    if (!films) return this.draft;
+    const taken = new Set(films.lamps.flatMap(({ id }) => id ?? []));
+    const lamps = films.lamps.map((lamp) => {
+      if (lamp.id || !lamp.name) return lamp;
+      const id = idFrom(lamp.name, taken);
+      taken.add(id);
+      return { ...lamp, id };
+    });
+    return { ...this.draft, films: { ...films, lamps } };
+  }
+
+  html() {
+    const guide = GUIDE.replace('docs/setup.md', 'home-assistant/README.md');
+    const about = html`<p>${say('A menu for films: it dims the lights, raises them in a break, and brings them back.')}
+      ${say('A script in Home Assistant does that. A blueprint makes it:')} <a href=${guide} target="_blank" rel="noreferrer">${
+        say('the blueprints')}</a>.</p>`;
+    if (!this.draft.films) return html`${about}<nav class="btns"><button class="btn" data-do="start">${say('Set it up')}</button></nav>`;
+    return html`${about}<div class="room">${this.fields.html('films')}<nav class="btns"><button class="btn" data-do="end">${
+      say('Take the films out')}</button></nav></div>`;
+  }
+}

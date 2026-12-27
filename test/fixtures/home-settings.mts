@@ -1,5 +1,5 @@
 import type { Fixture } from '../fixture-types.mts';
-import { house, registry, s } from '../states.mts';
+import { house, registry, s, withFilms } from '../states.mts';
 // The page of the home's settings: none yet, a mistake, and all in order with a few things to look at.
 
 const HASS = {
@@ -41,5 +41,24 @@ export default {
       states: { 'light.demo_kitchen': s('on'), 'climate.demo': s('heat') }, hass: HASS, prep: [{ click: '[data-a=room]' }] },
     { name: 'form-background', about: 'The four skies on a phone, with the classic one selected by default.', viewport: 'phone', states, hass: HASS,
       prep: [{ click: '[data-a=background]' }] },
+    { name: 'rooms', about: 'The rooms to pick one from, on a phone.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=rooms]' }] },
+    { name: 'form-room', about: 'Everything that a bedroom can have, with the lights to pick from open.', viewport: 'phone', states, hass: HASS,
+      prep: [{ click: '[data-a=rooms]' }, { click: '[data-room=bedroom]' }, { click: '[data-do=f-open][data-at="rooms/bedroom/light"]' }] },
+    { name: 'form-devices', about: 'The devices, with the fields of the washer.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }] },
+    { name: 'form-devices-add', about: 'What Home Assistant has and the settings don’t, and every kind of device.', states, hass: HASS, prep: [{ click: '[data-a=devices]' }, { click: '[data-do=add]' }] },
+    { name: 'form-home', about: 'The language, the weather, the tabs and the other settings of the home as a whole.', states, hass: HASS, prep: [{ click: '[data-a=home]' }] },
+    { name: 'form-films', about: 'Movie night by hand, with one group of lamps open.', viewport: 'phone', states, hass: HASS,
+      home: withFilms, prep: [{ click: '[data-a=films]' }, { click: '[data-do=f-item]' }] },
+    { name: 'plan-furniture', about: 'Furniture to choose from, and a bed that is picked.', states, hass: HASS,
+      prep: [{ click: '[data-a=plan]' }, { click: '[data-mode=furniture]' }, { click: '.piece' }, { click: '[data-do=new-piece]' }] },
+    { name: 'plan-rooms', about: 'The walls and corners of a room to drag, and what else there is to say about it.', states, hass: HASS,
+      prep: [{ click: '[data-a=plan]' }, { click: '[data-mode=rooms]' }, { click: '.floor[data-key=living]' }] },
+    { name: 'plan-walls', about: 'A door that is picked, on a phone.', viewport: 'phone', states, hass: HASS,
+      prep: [{ click: '[data-a=plan]' }, { click: '[data-mode=walls]' }, { click: '.grip.opening' }] },
+    { name: 'plan-floors', about: 'The floor and the whole plan, in a home with two floors.', base: 'townhouse', states, hass: HASS,
+      home: (set) => { for (const [id, room] of Object.entries(set.rooms)) room.name ??= id; },
+      prep: [{ click: '[data-a=plan]' }, { click: '[data-mode=floor]' }, { click: '[data-do=floor][data-floor="1"]' }] },
+    { name: 'plan-start', about: 'A home without a floor plan: an LLM first, or the outer walls by hand.', viewport: 'phone', states, hass: HASS,
+      home: (set) => { delete set.plan; for (const device of set.devices!) if (device.kind === 'door') delete device.opening; }, prep: [{ click: '[data-a=plan]' }] },
   ],
 } satisfies Fixture;

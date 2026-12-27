@@ -7,6 +7,7 @@ import type { Settings } from '../../home/settings.ts';
 import { html } from '../../ui/html.ts';
 import { describeEntity, entityName } from './entities.ts';
 import { DraftForm } from './form.ts';
+import type { FormField } from './form.ts';
 
 /** `all`: one without a kind. `none`: it isn't ignored any more. */
 const KINDS: Readonly<Record<string, Word>> = {
@@ -26,7 +27,7 @@ export class IgnoredForm extends DraftForm {
 
   protected override restarted() { this.rows = rowsOf(this.draft); }
 
-  input({ name, value }: HTMLInputElement | HTMLSelectElement) {
+  override input({ name, value }: FormField) {
     const row = this.rows[Number(name)];
     if (!row) return;
     row.kind = value;

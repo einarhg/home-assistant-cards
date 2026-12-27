@@ -1,0 +1,89 @@
+// A form for a list in the settings, such as the buttons or the devices: a row for each, and the fields of the one that is open.
+
+import { say } from '../../core/say.ts';
+import { html } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
+import { haIcon } from '../../ui/icon.ts';
+import type { FormField } from './form.ts';
+import { DraftForm } from './form.ts';
+
+/** So many are found without a search. */
+const MANY = 10;
+
+export abstract class ListForm<T extends object> extends DraftForm {
+  /** Its name in the settings. */
+  protected abstract readonly key: 'actions' | 'devices';
+  protected open: number | undefined;
+  private find = '';
+
+  protected override restarted() { this.open = undefined; }
+
+  protected get list() { return (this.draft[this.key] ?? []) as unknown as T[]; }
+  protected set list(items: T[]) {
+    const { [this.key]: _, ...others } = this.draft;
+    // Its place in the settings stays the same.
+    this.draft = items.length ? { ...this.draft, [this.key]: items } : others;
+  }
+
+  /** What a row says: the icon, the name, and what it is in small letters. */
+  protected abstract row(item: T): { icon: string; name: string; about: string };
+  /** What makes a new one, below the list. */
+  protected abstract addHtml(): Html;
+  /** What there is to say about the open one, besides its fields. */
+  protected notes(_item: T): Html | '' { return ''; }
+  /** One is taken out. */
+  protected remove(n: number) { this.list = this.list.filter((_, at) => at !== n); }
+
+  protected put(item: T) {
+    this.list = [...this.list, item];
+    this.find = '';
+    this.show(this.list.length - 1);
+  }
+  protected show(n: number | undefined) {
+    this.open = n;
+    this.fields.clear();
+  }
+  private move(from: number, to: number) {
+    const moved = this.list.slice();
+    moved.splice(to, 0, ...moved.splice(from, 1));
+    this.list = moved;
+    this.show(this.open === from ? to : undefined);
+  }
+
+  override input(field: FormField) {
+    if (field.name === 'find') this.find = field.value;
+    else super.input(field);
+  }
+
+  override act(data: DOMStringMap) {
+    const n = Number(data.n);
+    switch (data.do) {
+      case 'open': return this.show(this.open === n ? undefined : n);
+      case 'up': return this.move(n, n - 1);
+      case 'down': return this.move(n, n + 1);
+      case 'delete':
+        this.remove(n);
+        return this.show(undefined);
+      default: super.act(data);
+    }
+  }
+
+  private openHtml(item: T, n: number) {
+    return html`<div class="room">${this.notes(item)}${this.fields.html(`${this.key}/${n}`)}
+      <nav class="btns"><button class="btn" data-do="up" data-n=${n} ?disabled=${!n}>${say('Earlier')}</button>
+        <button class="btn" data-do="down" data-n=${n} ?disabled=${n === this.list.length - 1}>${say('Later')}</button>
+        <button class="btn" data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
+  }
+
+  html() {
+    const { list, open, find } = this, words = find.toLowerCase().split(/\s+/);
+    const rows = list.map((item, n) => ({ item, n, ...this.row(item) }))
+      .filter(({ n, name, about }) => n === open || words.every((word) => `${name} ${about}`.toLowerCase().includes(word)));
+    return html`${list.length > MANY ? html`<div class="room"><label>${say('Search')}<input type="search" name="find" .value=${find} autocomplete="off"
+        placeholder=${say('Name, kind or room')}></label></div>` : ''}
+      <div class="listed">${rows.map(({ item, n, icon, name, about }) => html`<section><button class="btn wide" data-do="open" data-n=${n} aria-expanded=${
+        open === n}>
+        ${haIcon(icon)}<span>${name}<small>${about}</small></span>${haIcon(`mdi:chevron-${open === n ? 'up' : 'down'}`)}</button>${
+        open === n ? this.openHtml(item, n) : ''}</section>`)}${rows.length || !find ? '' : html`<p>${say('Nothing found')}</p>`}${this.addHtml()}</div>`;
+  }
+}

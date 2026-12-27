@@ -1,0 +1,30 @@
+# home-settings / plan-start
+# A home without a floor plan: an LLM first, or the outer walls by hand.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Settings</h2><span>Floor plan</span></header>
+<p>This home has no floor plan. An LLM can draw one with you from a picture, and measures as it goes.</p>
+<p>Or draw it by hand: how large is the home, from outer wall to outer wall?</p>
+<div class="room">
+<div class="two">
+<label>Width<span class="unit">
+<input autocomplete="off" inputmode="decimal" name="wide"><span>m</span></span></label>
+<label>Depth<span class="unit">
+<input autocomplete="off" inputmode="decimal" name="deep"><span>m</span></span></label></div>
+<nav class="btns">
+<button class="btn go" data-do="new-floor">Draw the outer walls</button></nav></div>
+<div class="save">
+<div class="check" role="status"></div>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+

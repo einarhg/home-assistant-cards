@@ -80,10 +80,14 @@ test('a new room takes what its area has, and says so among the changes', () => 
 
 test('each choice says what it is now, so that two with one name, one that is offline and one that is gone look different', () => {
   const editor = new RoomEditor({ version: 2, rooms: { den: { area: 'den', light: 'light.gone' }, attic: { name: 'Attic', light: 'light.lamp' } } }, 'den', HOUSE);
+  assert.match(textOf(editor.html()), /light\.gone<small>Not in Home Assistant/);
+  editor.act({ do: 'f-open', at: 'rooms/den/light' });
   const text = textOf(editor.html());
-  for (const says of ['Lamp · On · light.lamp', 'Lamp · Offline · light.lamp_2', 'light.gone · Not in Home Assistant', 'Fan · Off · switch.fan', 'Den heating · 20.5°']) {
+  for (const says of ['Lamp<small>On · light.lamp<', 'Lamp<small>Offline · light.lamp_2<', 'Fan<small>Off · switch.fan<']) {
     assert.ok(text.includes(says), `${says} isn’t in ${text}`);
   }
+  editor.act({ do: 'f-open', at: 'rooms/den/climate' });
+  assert.match(textOf(editor.html()), /Den heating<small>20\.5° · climate\.den/);
   assert.ok(text.indexOf('light.lamp') < text.indexOf('light.lamp_2'), 'what is in the area comes first');
   assert.doesNotMatch(text, /The same light as/);
   editor.set('light', 'light.lamp');

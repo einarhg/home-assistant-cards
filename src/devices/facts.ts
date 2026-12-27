@@ -1,5 +1,7 @@
 // What the setup and the device report know about a device, and how a module finds its entities among them.
 
+import type { Word } from '../core/languages.ts';
+
 /** One entity as Home Assistant's registries and states describe it. */
 export interface EntityFacts {
   id: string;
@@ -27,8 +29,8 @@ export interface Role {
   ends: RegExp;
   /** Or any sensor of this device class. */
   deviceClass?: string;
-  /** What it is for, in the report. */
-  about: string;
+  /** What it is for, in the reference and on the page of the settings. */
+  about: Word;
 }
 
 /** How well a module suits a device: not at all, any device of this kind, or this integration. */

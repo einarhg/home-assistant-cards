@@ -22,7 +22,9 @@ const general: FilmModule = { kind: 'film', id: 'general', name: 'the film' sati
 /** A disconnected Plex client can keep its last playing state indefinitely, so the TV has to show Plex too. */
 const plex: FilmModule = { kind: 'film', id: 'plex', name: 'Plex', icon: 'mdi:plex', shows: (source) => source === 'Plex' };
 
-const find = moduleFinder('film', [plex], general);
+/** The project's modules. A new app is a line here. */
+export const filmModules: readonly FilmModule[] = [plex];
+const find = moduleFinder('film', filmModules, general);
 export interface FilmSetup { player?: string | undefined; module?: string | undefined; tv?: string | undefined }
 export function filmModule(setup: FilmSetup): FilmModule {
   const module = find(setup.module);

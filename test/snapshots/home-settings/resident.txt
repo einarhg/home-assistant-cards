@@ -160,6 +160,7 @@
 <code>light.demo_outdoor_stringlight</code></span></div>
 <div><span>Christmas on the plan 
 <code>light.demo_christmas_light</code></span></div></li></ul></details>
+<p>An administrator can change them.</p>
 <h3 class="away">Offline now</h3>
 <details>
 <summary>Unavailable right now <b>6</b></summary>
@@ -207,7 +208,6 @@
 <ul>
 <li>switch.demo_coffee_machine</li>
 <li>switch.demo_office_fan</li></ul></details>
-<p>An administrator can change them.</p>
 <footer class="version">Version 
 <a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 
 <a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></article></main>

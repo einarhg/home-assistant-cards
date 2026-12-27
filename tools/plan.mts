@@ -94,7 +94,9 @@ async function main() {
       if (n.length !== 4 || !n.every(Number.isFinite)) throw new Error(`"${pair}" should be x,y=x,y: on the robot's map, then on the plan`);
       return [[n[0]!, n[1]!], [n[2]!, n[3]!]];
     });
-    const { matrix, off } = fitMatrix(pairs);
+    const fit = fitMatrix(pairs);
+    if (!fit) throw new Error('three places are needed, not on one line');
+    const { matrix, off } = fit;
     console.log(`"matrix": [${matrix.join(', ')}]`);
     if (Math.max(...off) > 1) console.log(`The places are off by ${off.map((n) => n.toFixed(0)).join(', ')} plan units. Over 40 for one of them: that place is probably wrong`);
     return;

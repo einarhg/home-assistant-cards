@@ -78,13 +78,13 @@ test('a map that can’t be drawn is refused, not left out, and its name says no
 test('three places line up a robot’s map, turned, mirrored and scaled, and a fourth shows a mistake', () => {
   const place = ([x, y]: [number, number]): [number, number] => [0.1 * y + 350, -0.1 * x + 240];
   const robot: [number, number][] = [[0, 0], [2000, 500], [-1000, 3000]];
-  const { matrix, off } = fitMatrix(robot.map((p) => [p, place(p)] as const));
+  const { matrix, off } = fitMatrix(robot.map((p) => [p, place(p)] as const))!;
   assert.deepEqual(matrix.map((n) => Number(n.toFixed(6)) + 0), [0, 0.1, 350, -0.1, 0, 240]);
   assert.ok(Math.max(...off) < 0.001);
-  const wrong = fitMatrix([...robot.map((p) => [p, place(p)] as const), [[1000, 1000], [900, 900]]]);
+  const wrong = fitMatrix([...robot.map((p) => [p, place(p)] as const), [[1000, 1000], [900, 900]]])!;
   assert.ok(Math.max(...wrong.off) > 40);
-  assert.throws(() => fitMatrix([[[0, 0], [0, 0]], [[1, 1], [1, 1]]]), /three places/);
-  assert.throws(() => fitMatrix([[[0, 0], [0, 0]], [[1, 1], [1, 1]], [[2, 2], [2, 2]]]), /on one line/);
+  assert.equal(fitMatrix([[[0, 0], [0, 0]], [[1, 1], [1, 1]]]), undefined, 'two are too few');
+  assert.equal(fitMatrix([[[0, 0], [0, 0]], [[1, 1], [1, 1]], [[2, 2], [2, 2]]]), undefined, 'and so are three on one line');
 });
 
 test('a plan’s walls block, its windows and railings don’t', () => {

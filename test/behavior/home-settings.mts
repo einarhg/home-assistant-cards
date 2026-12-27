@@ -17,6 +17,12 @@ export const keepSaved = (page: Page) => page.evaluate(() => {
     return message.type === 'lovelace/dashboards/list' ? Promise.resolve([{ url_path: 'home-cards' }]) : callWS(message);
   };
 });
+/** Picks an entity in the field at the end of this path, such as "light" or "actions/0/run". */
+export async function pickEntity(page: Page, field: string, id: string) {
+  await page.locator(`[data-do=f-open][data-at$="/${field}"]`).click();
+  await page.locator('.choices input[type=search]').fill(id);
+  await page.locator(`[data-do=f-choose][data-value="${id}"]`).click();
+}
 const ownTexts = (page: Page) => page.evaluate(() => (window.settings as { texts?: Record<string, Record<string, unknown>> }).texts);
 
 /** Somebody else saves from now on: `change` gets the settings there are. */
@@ -159,7 +165,7 @@ export const homeSettings: Behavior[] = [
       await page.locator('[data-a=buttons]').click();
       const rename = async (name: string) => {
         await page.locator('[data-do=open]').first().click();
-        await page.locator('[name=name]').fill(name);
+        await page.locator('[name$="/name"]').fill(name);
       };
       const before = await buttons();
       await rename('Wind down');
@@ -233,7 +239,7 @@ export const homeSettings: Behavior[] = [
     async check(page) {
       await keepSaved(page);
       await page.locator('input[name=name]').fill('Nook');
-      for (const [field, id] of Object.entries(picks)) await page.locator(`select[name=${field}]`).selectOption(id);
+      for (const [field, id] of Object.entries(picks)) await pickEntity(page, field, id);
       await page.locator('[data-a=save]').click();
       const saved = page.locator('.saved');
       await saved.waitFor({ timeout: 2000 });
@@ -253,7 +259,7 @@ export const homeSettings: Behavior[] = [
     async check(page) {
       await keepSaved(page);
       await page.locator('[data-a=rooms]').click();
-      await page.locator('[data-a=room]').first().click();
+      await page.locator('[data-a=room]:not([data-room])').click();
       await page.locator('input[name=name]').fill('Nook');
       await page.locator('[data-a=save]').click();
       await page.locator('.saved', { hasText: 'not on the map yet' }).waitFor({ timeout: 2000 });
@@ -270,7 +276,12 @@ export const homeSettings: Behavior[] = [
       const save = page.getByRole('button', { name: 'Save', exact: true });
       assert.ok(await save.isDisabled());
       await name.fill('Reading nook');
-      await page.getByRole('combobox', { name: 'Light or switch' }).selectOption('light.demo_kitchen');
+      await enterOnButton(page.getByRole('button', { name: 'Light or switch: None' }));
+      const search = page.getByRole('searchbox', { name: 'Search' });
+      assert.ok(await search.evaluate((el) => el.matches(':focus')), 'the search has the keyboard');
+      await search.fill('demo_kitchen');
+      await enterOnButton(page.locator('[data-do=f-choose][data-value="light.demo_kitchen"]'));
+      assert.ok(await page.getByRole('button', { name: /^Light or switch: (?!None)/ }).evaluate((el) => el.matches(':focus')), 'and then its field again');
       assert.match(await page.locator('.room').ariaSnapshot(), /Changes to review[\s\S]*light\.demo_kitchen/);
       assert.ok(await page.locator('article').evaluate((el) => el.scrollWidth <= el.clientWidth));
       await enterOnButton(save);

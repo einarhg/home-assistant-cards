@@ -1,0 +1,561 @@
+# home-settings / plan-furniture
+# Furniture to choose from, and a bed that is picked.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Settings</h2><span>Floor plan</span></header>
+<nav class="pick modes" aria-label="What to change">
+<button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
+<button aria-pressed="true" data-do="mode" data-mode="furniture">Furniture</button>
+<button aria-pressed="false" data-do="mode" data-mode="rooms">Rooms</button>
+<button aria-pressed="false" data-do="mode" data-mode="walls">Walls and doors</button>
+<button aria-pressed="false" data-do="mode" data-mode="floor">Floors</button></nav>
+<div class="plan-tools">
+<button class="btn round" aria-label="Undo the last step" data-do="undo" disabled="" title="Undo the last step">
+<ha-icon icon="mdi:undo"></ha-icon></button>
+<button class="btn round" aria-label="Look from further away" data-do="further" disabled="" title="Look from further away">
+<ha-icon icon="mdi:magnify-minus-outline"></ha-icon></button>
+<button class="btn round" aria-label="Look closer" data-do="closer" title="Look closer">
+<ha-icon icon="mdi:magnify-plus-outline"></ha-icon></button></div>
+<div class="plan-box" style="--shape:1.3333">
+<svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 1280 960">
+<defs>
+<pattern id="metres" height="85" patternUnits="userSpaceOnUse" width="85">
+<path class="metre" d="M85 0H0V85"></path></pattern></defs>
+<rect fill="url(#metres)" height="960" width="1280" x="0" y="0"></rect>
+<path class="floor" d="M40 260L330 260L330 780L40 780Z" data-do="" data-key="kitchen"></path>
+<text font-size="38.4" x="185" y="742">Kitchen</text>
+<path class="floor" d="M330 390L620 390L620 780L330 780Z" data-do="" data-key="living"></path>
+<text font-size="38.4" x="475" y="742">Living room</text>
+<path class="floor" d="M330 260L900 260L900 390L330 390Z" data-do="" data-key="hallway"></path>
+<text font-size="38.4" x="615" y="352">Hallway</text>
+<path class="floor" d="M290 40L550 40L550 260L290 260Z" data-do="" data-key="entry"></path>
+<text font-size="38.4" x="420" y="222">Entry</text>
+<path class="floor" d="M550 40L810 40L810 260L550 260Z" data-do="" data-key="bathroom"></path>
+<text font-size="38.4" x="680" y="222">Bathroom</text>
+<path class="floor" d="M620 390L900 390L900 780L620 780Z" data-do="" data-key="office"></path>
+<text font-size="38.4" x="760" y="742">Office</text>
+<path class="floor" d="M900 260L1240 260L1240 780L900 780Z" data-do="" data-key="bedroom"></path>
+<text font-size="38.4" x="1070" y="742">Bedroom</text>
+<path class="floor" d="M40 40L290 40L290 260L40 260Z" data-do="" data-key="laundry"></path>
+<text font-size="38.4" x="165" y="222">Laundry</text>
+<path class="floor" d="M300 780L1240 780L1240 920L300 920Z" data-do="" data-key="balcony"></path>
+<text font-size="38.4" x="770" y="882">Balcony</text>
+<g class="drawn">
+<defs>
+<radialGradient id="furniture-soft">
+<stop stop-color="#e1ebff" stop-opacity=".2"></stop>
+<stop offset="1" stop-color="#e1ebff" stop-opacity=".07"></stop></radialGradient></defs>
+<defs>
+<g id="furniture-1">
+<rect height="52" rx="1.7" transform="translate(68 420) rotate(270)" width="210" x="-105" y="-26"></rect>
+<path d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z" transform="translate(800 620) rotate(270)"></path></g>
+<g id="furniture-2">
+<rect height="42.5" rx="4.3" transform="translate(68 360) rotate(270)" width="51" x="-25.5" y="-21.3"></rect>
+<rect height="51" rx="2.5" transform="translate(68 470) rotate(270)" width="51" x="-25.5" y="-25.5"></rect>
+<circle cx="0" cy="0" r="46.8" transform="translate(205 555)"></circle>
+<rect height="76.5" rx="7.6" transform="translate(500 690) rotate(180)" width="187" x="-93.5" y="-38.3"></rect>
+<rect height="170" rx="5.1" transform="translate(1070 560)" width="136" x="-68" y="-85"></rect>
+<rect height="51" rx="1.7" transform="translate(1205 640) rotate(90)" width="153" x="-76.5" y="-25.5"></rect>
+<rect height="59.5" rx="2.5" transform="translate(865 620) rotate(90)" width="119" x="-59.5" y="-29.7"></rect>
+<rect height="51" rx="3.4" transform="translate(105 152)" width="51" x="-25.5" y="-25.5"></rect>
+<path d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z" transform="translate(585 80)"></path>
+<rect height="76.5" rx="1.7" transform="translate(770 210)" width="76.5" x="-38.3" y="-38.3"></rect></g>
+<mask id="furniture-floor" height="150%" width="150%" x="-25%" y="-25%">
+<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
+<use href="#furniture-1"></use>
+<use href="#furniture-2"></use></mask>
+<mask id="furniture-free" height="150%" width="150%" x="-25%" y="-25%">
+<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
+<use href="#furniture-2"></use></mask></defs>
+<g mask="url(#furniture-floor)">
+<g transform="translate(470 600)">
+<rect class="f rug" height="119" rx="1.7" width="170" x="-85" y="-59.5"></rect>
+<path class="f fringe" d="M-85 -57.8V57.8M85 -57.8V57.8"></path>
+<rect class="f fine" height="105.4" rx="1.7" width="156.4" x="-78.2" y="-52.7"></rect>
+<rect class="f fine" height="98.6" rx="1.7" width="149.6" x="-74.8" y="-49.3"></rect>
+<rect class="f fine" height="78.2" rx="1.7" width="129.2" x="-64.6" y="-39.1"></rect></g>
+<g class="shade" transform="translate(0 4)">
+<use href="#furniture-1"></use>
+<use href="#furniture-2"></use></g></g>
+<g mask="url(#furniture-free)">
+<g transform="translate(68 420) rotate(270)">
+<rect class="f base" height="52" rx="1.7" width="210" x="-105" y="-26"></rect>
+<rect class="f top" height="49.5" rx="1.7" width="210" x="-105" y="-26"></rect>
+<path class="f thin" d="M-105 -23.4H105M-52.5 20.1V26M0 20.1V26M52.5 20.1V26"></path></g>
+<g transform="translate(800 620) rotate(270)">
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></g></g>
+<g transform="translate(68 360) rotate(270)">
+<rect class="f base" height="42.5" rx="4.3" width="51" x="-25.5" y="-21.3"></rect>
+<rect class="f top" height="42.5" rx="4.3" width="51" x="-25.5" y="-21.3"></rect>
+<rect class="f hollow" height="30.6" rx="6" width="44.2" x="-22.1" y="-12.8"></rect>
+<circle class="f thin" cx="0" cy="4.3" r="2.2"></circle>
+<path class="f rod" d="M0 -16.6v12.8"></path>
+<circle class="f knob" cx="0" cy="-16.6" r="2.2"></circle></g>
+<g transform="translate(68 470) rotate(270)">
+<rect class="f base" height="51" rx="2.5" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="f hollow" height="47.6" rx="2.5" width="47.6" x="-23.8" y="-23.8"></rect>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="8.7"></circle>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="4.8"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="6.6"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="3.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="6.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="3.6"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="8.7"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="4.8"></circle>
+<path class="f thin" d="M-9.2 20.9H9.2"></path></g>
+<g transform="translate(205 555)">
+<circle class="f base" cx="0" cy="0" r="46.8"></circle>
+<circle class="f wood" cx="0" cy="0" r="46.8"></circle>
+<path class="f thin" d="M0 0L0 -46.8M0 0L40.5 23.4M0 0L-40.5 23.4"></path></g>
+<g transform="translate(500 690) rotate(180)">
+<rect class="f base" height="76.5" rx="7.6" width="187" x="-93.5" y="-38.3"></rect>
+<rect class="f pad" height="76.5" rx="6.8" width="17" x="-93.5" y="-38.3"></rect>
+<rect class="f pad" height="76.5" rx="6.8" width="17" x="76.5" y="-38.3"></rect>
+<rect class="f soft" height="49" rx="6" width="76.1" x="-76.5" y="-12.4"></rect>
+<rect class="f soft" height="49" rx="6" width="76.1" x="0.4" y="-12.4"></rect>
+<rect class="f soft" height="20.7" rx="7.6" width="74.4" x="-75.7" y="-31.4"></rect>
+<rect class="f soft" height="20.7" rx="7.6" width="74.4" x="1.3" y="-31.4"></rect></g>
+<g transform="translate(1070 560)">
+<rect class="f base" height="170" rx="5.1" width="136" x="-68" y="-85"></rect>
+<rect class="f pad" height="6.8" rx="2.5" width="136" x="-68" y="-85"></rect>
+<rect class="f soft" height="34" rx="9.3" width="60.4" x="-62.9" y="-74.8"></rect>
+<rect class="f soft" height="34" rx="9.3" width="60.4" x="2.6" y="-74.8"></rect>
+<rect class="f soft" height="122.4" rx="7.6" width="132.6" x="-66.3" y="-39.1"></rect>
+<path class="f fine" d="M-54.4 77.3q6 -23.8 0 -46.8M13.6 77.3q-7.6 -23.8 0 -46.8M55.3 77.3q-6.8 -23.8 0 -46.8"></path>
+<path class="f pad" d="M-66.3 -34.9Q-66.3 -39.1 -62 -39.1L62 -39.1Q66.3 -39.1 66.3 -34.9L66.3 -26.4Q66.3 -22.1 62.1 -21.9L43.3 -21.3Q20.4 -20.4 -22.9 -21.7L-62.1 -22.8Q-66.3 -23 -66.3 -27.2Z"></path></g>
+<g transform="translate(1205 640) rotate(90)">
+<rect class="f base" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
+<rect class="f top" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
+<path class="f fine" d="M-68.4 -19.4L-68.4 13.3M-63.8 -19.4L-61.1 13.3M-57 -19.4L-56 13.3M-49.6 -19.4L-51.6 13.3M-45.3 -19.4L-43.9 13.3M-38.3 -19.4L-39 13.3M-34.3 -19.4L-31.2 13.3M-26.8 -19.4L-26.8 13.3M-22.2 -19.4L-19.5 13.3M-15.4 -19.4L-14.4 13.3M-7.9 -19.4L-9.9 13.3M-3.7 -19.4L-2.3 13.3M3.3 -19.4L2.6 13.3M7.4 -19.4L10.5 13.3M14.9 -19.4L14.9 13.3M19.5 -19.4L22.2 13.3M26.3 -19.4L27.3 13.3M33.7 -19.4L31.7 13.3M38 -19.4L39.4 13.3M45 -19.4L44.3 13.3M49 -19.4L52.1 13.3M56.5 -19.4L56.5 13.3M61.1 -19.4L63.8 13.3M67.9 -19.4L68.9 13.3"></path>
+<path class="f thin" d="M-73.1 -3.1H73.1"></path>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="-76.5" y="21.3"></rect>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="-25.5" y="21.3"></rect>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="25.5" y="21.3"></rect></g>
+<g transform="translate(865 620) rotate(90)">
+<rect class="f base" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
+<rect class="f wood" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
+<path class="f fine" d="M-56.1 -23.8H22.4M-28 -11.9H56.1M-50.5 0H42.1M-16.8 11.9H56.1M-56.1 23.8H33.7"></path>
+<rect class="f thin" height="11" rx="2.5" width="20.4" x="-10.2" y="-22.1"></rect>
+<rect class="f pad" height="4.3" rx="1.7" width="52.7" x="-26.3" y="-21.2"></rect>
+<g transform="translate(-3.4 11.9) rotate(0)">
+<rect class="f pad" height="11" rx="1.7" width="35.7" x="-17.8" y="-5.5"></rect>
+<rect class="f pad" height="8.5" rx="2.5" width="5.1" x="22.1" y="-4.3"></rect>
+<path class="f fine" d="M-15.3 -2.1h30.6m0 3.4h-30.6"></path></g></g>
+<g transform="translate(105 152)">
+<rect class="f base" height="51" rx="3.4" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="f top" height="51" rx="3.4" width="51" x="-25.5" y="-25.5"></rect>
+<path class="f thin" d="M-25.5 -16.1H25.5"></path>
+<rect class="f thin" height="4.3" rx="0.8" width="15.3" x="-22.9" y="-22.9"></rect>
+<circle class="f knob" cx="16.3" cy="-20.8" r="2"></circle>
+<circle class="f pad" cx="0" cy="4.1" r="15.3"></circle>
+<circle class="f hollow" cx="0" cy="4.1" r="11.6"></circle>
+<path class="f fine" d="M0 -1.3L0 -6M4.6 6.8L8.7 9.1M-4.6 6.8L-8.7 9.1"></path></g>
+<g transform="translate(585 80)">
+<path class="f base" d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z"></path>
+<ellipse class="f soft" cx="0" cy="7.2" rx="15.6" ry="20.4"></ellipse>
+<ellipse class="f hollow" cx="0" cy="8.9" rx="10" ry="13.5"></ellipse>
+<rect class="f pad" height="15.5" rx="2.5" width="34" x="-17" y="-27.6"></rect>
+<circle class="f thin" cx="0" cy="-19.9" r="2"></circle></g>
+<g transform="translate(770 210)">
+<rect class="f base" height="76.5" rx="1.7" width="76.5" x="-38.3" y="-38.3"></rect>
+<rect class="f thin" height="68" rx="3.4" width="68" x="-34" y="-34"></rect>
+<path class="f rod" d="M0 -38.3V0"></path>
+<circle class="f pad" cx="0" cy="0" r="9.3"></circle>
+<circle class="f thin" cx="0" cy="0" r="5.1"></circle>
+<path class="f glass" d="M-38.3 38.3H38.3"></path></g>
+<path class="windows" d="M125 780H235 M380 780H590 M640 780H860 M940 780H1180"></path>
+<path class="outer" d="M1240 780V260H810V40H450 M370 40H40V780"></path>
+<path class="inner" d="M40 260H120 M190 260H370 M550 40V260H645 M720 260H810 M290 40V260 M330 355V780 M620 780V390H742 M812 390H900 M900 260V330 M900 390V780 M40 780H125 M235 780H380 M590 780H640 M860 780H940 M1180 780H1240 M300 780V802 M100 780V810"></path>
+<path class="railing" d="M300 920H1240V780"></path>
+<path class="door" d="M450 40H370M370 40A80 80 0 0 0 450 120"></path></g>
+<rect class="piece on" aria-label="Worktop" aria-pressed="true" data-do="piece" data-handle="piece 0" data-key="piece 0" height="52" role="button" rx="6" tabindex="0" transform="translate(68 420) rotate(270)" width="210" x="-105" y="-26"></rect>
+<rect class="piece" aria-label="Sink" aria-pressed="false" data-do="piece" data-handle="piece 1" data-key="piece 1" height="43" role="button" rx="6" tabindex="0" transform="translate(68 360) rotate(270)" width="51" x="-25.5" y="-21.5"></rect>
+<rect class="piece" aria-label="Stove" aria-pressed="false" data-do="piece" data-handle="piece 2" data-key="piece 2" height="51" role="button" rx="6" tabindex="0" transform="translate(68 470) rotate(270)" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="piece" aria-label="Round table" aria-pressed="false" data-do="piece" data-handle="piece 3" data-key="piece 3" height="94" role="button" rx="6" tabindex="0" transform="translate(205 555) rotate(0)" width="94" x="-47" y="-47"></rect>
+<rect class="piece" aria-label="Sofa" aria-pressed="false" data-do="piece" data-handle="piece 4" data-key="piece 4" height="77" role="button" rx="6" tabindex="0" transform="translate(500 690) rotate(180)" width="187" x="-93.5" y="-38.5"></rect>
+<rect class="piece" aria-label="Rug" aria-pressed="false" data-do="piece" data-handle="piece 5" data-key="piece 5" height="119" role="button" rx="6" tabindex="0" transform="translate(470 600) rotate(0)" width="170" x="-85" y="-59.5"></rect>
+<rect class="piece" aria-label="Double bed" aria-pressed="false" data-do="piece" data-handle="piece 6" data-key="piece 6" height="170" role="button" rx="6" tabindex="0" transform="translate(1070 560) rotate(0)" width="136" x="-68" y="-85"></rect>
+<rect class="piece" aria-label="Wardrobe" aria-pressed="false" data-do="piece" data-handle="piece 7" data-key="piece 7" height="51" role="button" rx="6" tabindex="0" transform="translate(1205 640) rotate(90)" width="153" x="-76.5" y="-25.5"></rect>
+<rect class="piece" aria-label="Desk" aria-pressed="false" data-do="piece" data-handle="piece 8" data-key="piece 8" height="59" role="button" rx="6" tabindex="0" transform="translate(865 620) rotate(90)" width="119" x="-59.5" y="-29.5"></rect>
+<rect class="piece" aria-label="Chair" aria-pressed="false" data-do="piece" data-handle="piece 9" data-key="piece 9" height="38" role="button" rx="6" tabindex="0" transform="translate(800 620) rotate(270)" width="38" x="-19" y="-19"></rect>
+<rect class="piece" aria-label="Washing machine" aria-pressed="false" data-do="piece" data-handle="piece 10" data-key="piece 10" height="51" role="button" rx="6" tabindex="0" transform="translate(105 152) rotate(0)" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="piece" aria-label="Toilet" aria-pressed="false" data-do="piece" data-handle="piece 11" data-key="piece 11" height="55" role="button" rx="6" tabindex="0" transform="translate(585 80) rotate(0)" width="34" x="-17" y="-27.5"></rect>
+<rect class="piece" aria-label="Shower" aria-pressed="false" data-do="piece" data-handle="piece 12" data-key="piece 12" height="77" role="button" rx="6" tabindex="0" transform="translate(770 210) rotate(0)" width="77" x="-38.5" y="-38.5"></rect></svg></div>
+<section aria-live="polite">
+<p><b>Worktop</b></p>
+<div class="nudge" aria-label="Move it a little" role="group">
+<button class="btn round" aria-label="To the left" data-do="nudge" data-key="piece 0" data-way="-1,0" title="To the left">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<button class="btn round" aria-label="Up" data-do="nudge" data-key="piece 0" data-way="0,-1" title="Up">
+<ha-icon icon="mdi:arrow-up"></ha-icon></button>
+<button class="btn round" aria-label="Down" data-do="nudge" data-key="piece 0" data-way="0,1" title="Down">
+<ha-icon icon="mdi:arrow-down"></ha-icon></button>
+<button class="btn round" aria-label="To the right" data-do="nudge" data-key="piece 0" data-way="1,0" title="To the right">
+<ha-icon icon="mdi:arrow-right"></ha-icon></button><span>6 cm with each tap</span></div>
+<div class="room">
+<label>What it is
+<select name="symbol">
+<option value="bed">Double bed</option>
+<option value="single-bed">Single bed</option>
+<option value="nightstand">Bedside table</option>
+<option value="wardrobe">Wardrobe</option>
+<option value="sofa">Sofa</option>
+<option value="chaise-sofa">Sofa with a chaise longue</option>
+<option value="armchair">Armchair</option>
+<option value="chair">Chair</option>
+<option value="stool">Stool</option>
+<option value="table">Table</option>
+<option value="round-table">Round table</option>
+<option value="coffee-table">Coffee table</option>
+<option value="desk">Desk</option>
+<option value="corner-desk">Corner desk</option>
+<option value="office-chair">Office chair</option>
+<option value="shelf">Shelf</option>
+<option value="cabinet">Sideboard</option>
+<option selected="" value="counter">Worktop</option>
+<option value="stove">Stove</option>
+<option value="sink">Sink</option>
+<option value="fridge">Fridge</option>
+<option value="washing-machine">Washing machine</option>
+<option value="toilet">Toilet</option>
+<option value="basin">Washbasin</option>
+<option value="shower">Shower</option>
+<option value="corner-shower">Round shower</option>
+<option value="bath">Bath</option>
+<option value="tv">TV</option>
+<option value="speaker">Speaker</option>
+<option value="stairs">Stairs</option>
+<option value="plant">Plant</option>
+<option value="christmas-tree">Christmas tree</option>
+<option value="rug">Rug</option>
+<option value="round-rug">Round rug</option>
+<option value="grill">Grill</option></select></label>
+<div class="two">
+<label>Width<span class="unit">
+<input autocomplete="off" inputmode="decimal" name="wide"><span>m</span></span></label>
+<label>Depth<span class="unit">
+<input autocomplete="off" inputmode="decimal" name="deep"><span>m</span></span></label></div>
+<nav class="btns">
+<button class="btn" data-by="-90" data-do="turn">
+<ha-icon icon="mdi:rotate-left"></ha-icon>Turn left</button>
+<button class="btn" data-by="90" data-do="turn">
+<ha-icon icon="mdi:rotate-right"></ha-icon>Turn right</button></nav>
+<div class="field">
+<label><span>Turned by</span><span class="unit">
+<input aria-describedby="hint-plan/floors/0/furniture/0/turn" autocomplete="off" inputmode="decimal" name="plan/floors/0/furniture/0/turn"><span>°</span></span></label>
+<p id="hint-plan/floors/0/furniture/0/turn" class="hint">90 puts its back to the right.</p></div>
+<div class="field">
+<label class="tick">
+<input name="plan/floors/0/furniture/0/mirror" type="checkbox"><span>Swap its left and right</span></label></div>
+<nav class="btns">
+<button class="btn" data-do="copy-piece">One more like it</button>
+<button class="btn" data-do="drop-piece">Take it away</button></nav></div></section>
+<div class="room">
+<button class="btn" aria-expanded="true" data-do="new-piece">
+<ha-icon icon="mdi:plus"></ha-icon>Add furniture</button>
+<div class="symbols">
+<button class="btn tile" data-do="put-piece" data-symbol="bed">
+<svg aria-hidden="true" viewBox="-93.50000000000001 -93.50000000000001 187.00000000000003 187.00000000000003">
+<rect class="f base" height="170" rx="5.1" width="136" x="-68" y="-85"></rect>
+<rect class="f pad" height="6.8" rx="2.5" width="136" x="-68" y="-85"></rect>
+<rect class="f soft" height="34" rx="9.3" width="60.4" x="-62.9" y="-74.8"></rect>
+<rect class="f soft" height="34" rx="9.3" width="60.4" x="2.6" y="-74.8"></rect>
+<rect class="f soft" height="122.4" rx="7.6" width="132.6" x="-66.3" y="-39.1"></rect>
+<path class="f fine" d="M-54.4 77.3q6 -23.8 0 -46.8M13.6 77.3q-7.6 -23.8 0 -46.8M55.3 77.3q-6.8 -23.8 0 -46.8"></path>
+<path class="f pad" d="M-66.3 -34.9Q-66.3 -39.1 -62 -39.1L62 -39.1Q66.3 -39.1 66.3 -34.9L66.3 -26.4Q66.3 -22.1 62.1 -21.9L43.3 -21.3Q20.4 -20.4 -22.9 -21.7L-62.1 -22.8Q-66.3 -23 -66.3 -27.2Z"></path></svg><span>Double bed</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="single-bed">
+<svg aria-hidden="true" viewBox="-93.50000000000001 -93.50000000000001 187.00000000000003 187.00000000000003">
+<rect class="f base" height="170" rx="5.1" width="76.5" x="-38.3" y="-85"></rect>
+<rect class="f pad" height="6.8" rx="2.5" width="76.5" x="-38.3" y="-85"></rect>
+<rect class="f soft" height="34" rx="9.3" width="66.3" x="-33.1" y="-74.8"></rect>
+<rect class="f soft" height="122.4" rx="7.6" width="73.1" x="-36.5" y="-39.1"></rect>
+<path class="f fine" d="M-24.6 77.3q6 -23.8 0 -46.8M7.7 77.3q-7.6 -23.8 0 -46.8M25.5 77.3q-6.8 -23.8 0 -46.8"></path>
+<path class="f pad" d="M-36.5 -34.9Q-36.5 -39.1 -32.3 -39.1L32.3 -39.1Q36.5 -39.1 36.5 -34.9L36.5 -26.4Q36.5 -22.1 32.3 -21.8L24 -21.3Q11.5 -20.4 -12.5 -21.7L-32.3 -22.7Q-36.5 -23 -36.5 -27.2Z"></path></svg><span>Single bed</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="nightstand">
+<svg aria-hidden="true" viewBox="-21.0375 -21.0375 42.075 42.075">
+<rect class="f base" height="34" rx="2.5" width="38.3" x="-19.1" y="-17"></rect>
+<rect class="f wood" height="34" rx="2.5" width="38.3" x="-19.1" y="-17"></rect>
+<path class="f fine" d="M-15.7 -12H6.3M-7.9 -2.1H15.7M-14.2 7.8H11.8"></path>
+<path class="f thin" d="M-17.4 12.8H17.4"></path>
+<circle class="f knob" cx="0" cy="14.9" r="1"></circle></svg><span>Bedside table</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="wardrobe">
+<svg aria-hidden="true" viewBox="-84.15 -84.15 168.3 168.3">
+<rect class="f base" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
+<rect class="f top" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
+<path class="f fine" d="M-68.4 -19.4L-68.4 13.3M-63.8 -19.4L-61.1 13.3M-57 -19.4L-56 13.3M-49.6 -19.4L-51.6 13.3M-45.3 -19.4L-43.9 13.3M-38.3 -19.4L-39 13.3M-34.3 -19.4L-31.2 13.3M-26.8 -19.4L-26.8 13.3M-22.2 -19.4L-19.5 13.3M-15.4 -19.4L-14.4 13.3M-7.9 -19.4L-9.9 13.3M-3.7 -19.4L-2.3 13.3M3.3 -19.4L2.6 13.3M7.4 -19.4L10.5 13.3M14.9 -19.4L14.9 13.3M19.5 -19.4L22.2 13.3M26.3 -19.4L27.3 13.3M33.7 -19.4L31.7 13.3M38 -19.4L39.4 13.3M45 -19.4L44.3 13.3M49 -19.4L52.1 13.3M56.5 -19.4L56.5 13.3M61.1 -19.4L63.8 13.3M67.9 -19.4L68.9 13.3"></path>
+<path class="f thin" d="M-73.1 -3.1H73.1"></path>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="-76.5" y="21.3"></rect>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="-25.5" y="21.3"></rect>
+<rect class="f pad" height="4.3" rx="0.8" width="51" x="25.5" y="21.3"></rect></svg><span>Wardrobe</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="sofa">
+<svg aria-hidden="true" viewBox="-102.85000000000002 -102.85000000000002 205.70000000000005 205.70000000000005">
+<rect class="f base" height="76.5" rx="7.6" width="187" x="-93.5" y="-38.3"></rect>
+<rect class="f pad" height="76.5" rx="6.8" width="17" x="-93.5" y="-38.3"></rect>
+<rect class="f pad" height="76.5" rx="6.8" width="17" x="76.5" y="-38.3"></rect>
+<rect class="f soft" height="49" rx="6" width="76.1" x="-76.5" y="-12.4"></rect>
+<rect class="f soft" height="49" rx="6" width="76.1" x="0.4" y="-12.4"></rect>
+<rect class="f soft" height="20.7" rx="7.6" width="74.4" x="-75.7" y="-31.4"></rect>
+<rect class="f soft" height="20.7" rx="7.6" width="74.4" x="1.3" y="-31.4"></rect></svg><span>Sofa</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="chaise-sofa">
+<svg aria-hidden="true" viewBox="-130.9 -130.9 261.8 261.8">
+<path class="f base" d="M-119 -61.2Q-119 -68 -112.2 -68L112.2 -68Q119 -68 119 -61.2L119 61.2Q119 68 112.2 68L34 68Q27.2 68 27.2 61.2L27.2 17.2Q27.2 16.3 26.3 16.3L-112.2 16.3Q-119 16.3 -119 9.5Z"></path>
+<rect class="f pad" height="84.3" rx="6.8" width="21.3" x="-119" y="-68"></rect>
+<rect class="f pad" height="84.3" rx="6.8" width="21.3" x="97.7" y="-68"></rect>
+<rect class="f soft" height="57.1" rx="6" width="62" x="-97.7" y="-41.7"></rect>
+<rect class="f soft" height="57.1" rx="6" width="62" x="-34.8" y="-41.7"></rect>
+<path class="f soft" d="M28 -34.9Q28 -41.7 34.8 -41.7L90.1 -41.7Q96.9 -41.7 96.9 -34.9L96.9 14.6Q96.9 17.2 99.4 17.2L111.3 17.2Q118.1 17.2 118.1 24L118.1 60.4Q118.1 67.2 111.3 67.2L34.8 67.2Q28 67.2 28 60.4Z"></path>
+<rect class="f soft" height="21.3" rx="7.6" width="60.3" x="-96.9" y="-61.2"></rect>
+<rect class="f soft" height="21.3" rx="7.6" width="60.3" x="-34" y="-61.2"></rect>
+<rect class="f soft" height="21.3" rx="7.6" width="68" x="28.9" y="-61.2"></rect></svg><span>Sofa with a chaise longue</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="armchair">
+<svg aria-hidden="true" viewBox="-42.075 -42.075 84.15 84.15">
+<rect class="f base" height="76.5" rx="13.8" width="76.5" x="-38.3" y="-38.3"></rect>
+<rect class="f soft" height="57.3" rx="6.8" width="47.6" x="-23.8" y="-19.9"></rect>
+<path class="f pad" d="M-31.4 34.9Q-38.3 34.9 -38.3 28.1L-38.3 -22.9Q-38.3 -38.3 -22.9 -38.3L22.9 -38.3Q38.3 -38.3 38.3 -22.9L38.3 28.1Q38.3 34.9 31.4 34.9L31.4 34.9Q24.6 34.9 24.6 28.1L24.6 -14.8Q24.6 -19.9 19.5 -19.9L-19.5 -19.9Q-24.6 -19.9 -24.6 -14.8L-24.6 28.1Q-24.6 34.9 -31.4 34.9Z"></path></svg><span>Armchair</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="chair">
+<svg aria-hidden="true" viewBox="-21.0375 -21.0375 42.075 42.075">
+<path class="f base" d="M-16.7 -6.9Q-16.1 -13.8 -9.2 -13.8L9.2 -13.8Q16.1 -13.8 16.7 -6.9L18.5 12.3Q19.1 19.1 12.2 19.1L-12.2 19.1Q-19.1 19.1 -18.5 12.3Z"></path>
+<path class="f soft" d="M-13 -5.4Q-12.5 -10.7 -7.2 -10.7L7.2 -10.7Q12.5 -10.7 13 -5.4L14.4 9.6Q14.9 14.9 9.5 14.9L-9.5 14.9Q-14.9 14.9 -14.4 9.6Z"></path>
+<path class="f rod" d="M-16.1 -13.8Q0 -22.2 16.1 -13.8"></path></svg><span>Chair</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="stool">
+<svg aria-hidden="true" viewBox="-16.3625 -16.3625 32.725 32.725">
+<circle class="f base" cx="0" cy="0" r="14.9"></circle>
+<circle class="f soft" cx="0" cy="0" r="11.9"></circle></svg><span>Stool</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="table">
+<svg aria-hidden="true" viewBox="-74.80000000000001 -74.80000000000001 149.60000000000002 149.60000000000002">
+<rect class="f base" height="76.5" rx="4.3" width="136" x="-68" y="-38.3"></rect>
+<rect class="f wood" height="76.5" rx="4.3" width="136" x="-68" y="-38.3"></rect>
+<path class="f fine" d="M-64.6 -31.9H25.8M-32.3 -19.1H64.6M-58.1 -6.4H48.4M-19.4 6.4H64.6M-64.6 19.1H38.8M-45.2 31.9H61.4"></path></svg><span>Table</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="round-table">
+<svg aria-hidden="true" viewBox="-51.42500000000001 -51.42500000000001 102.85000000000002 102.85000000000002">
+<circle class="f base" cx="0" cy="0" r="46.8"></circle>
+<circle class="f wood" cx="0" cy="0" r="46.8"></circle>
+<path class="f thin" d="M0 0L0 -46.8M0 0L40.5 23.4M0 0L-40.5 23.4"></path></svg><span>Round table</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="coffee-table">
+<svg aria-hidden="true" viewBox="-51.42500000000001 -51.42500000000001 102.85000000000002 102.85000000000002">
+<rect class="f base" height="51" rx="8.5" width="93.5" x="-46.8" y="-25.5"></rect>
+<rect class="f wood" height="51" rx="8.5" width="93.5" x="-46.8" y="-25.5"></rect>
+<path class="f fine" d="M-43.4 -19.1H17.3M-21.7 -6.4H43.4M-39 6.4H32.5M-13 19.1H43.4"></path>
+<g transform="translate(-18.7 2) rotate(14)">
+<rect class="f pad" height="25.5" rx="0.8" width="18.7" x="-9.3" y="-12.8"></rect>
+<path class="f thin" d="M-6 -7.6h11.9m0 4.3h-11.9"></path></g>
+<circle class="f pad" cx="22.4" cy="-4.1" r="11"></circle>
+<circle class="f knob" cx="19.9" cy="-2.4" r="3.4"></circle>
+<circle class="f knob" cx="26.7" cy="-6.6" r="2.2"></circle></svg><span>Coffee table</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="desk">
+<svg aria-hidden="true" viewBox="-65.45 -65.45 130.9 130.9">
+<rect class="f base" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
+<rect class="f wood" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
+<path class="f fine" d="M-56.1 -23.8H22.4M-28 -11.9H56.1M-50.5 0H42.1M-16.8 11.9H56.1M-56.1 23.8H33.7"></path>
+<rect class="f thin" height="11" rx="2.5" width="20.4" x="-10.2" y="-22.1"></rect>
+<rect class="f pad" height="4.3" rx="1.7" width="52.7" x="-26.3" y="-21.2"></rect>
+<g transform="translate(-3.4 11.9) rotate(0)">
+<rect class="f pad" height="11" rx="1.7" width="35.7" x="-17.8" y="-5.5"></rect>
+<rect class="f pad" height="8.5" rx="2.5" width="5.1" x="22.1" y="-4.3"></rect>
+<path class="f fine" d="M-15.3 -2.1h30.6m0 3.4h-30.6"></path></g></svg><span>Desk</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="corner-desk">
+<svg aria-hidden="true" viewBox="-84.15 -84.15 168.3 168.3">
+<path class="f base" d="M-76.5 -56.9Q-76.5 -59.5 -74 -59.5L74 -59.5Q76.5 -59.5 76.5 -56.9L76.5 56.9Q76.5 59.5 74 59.5L13.6 59.5Q11 59.5 11 56.9L11 17Q11 14.5 9.2 12.6L4.4 7.8Q2.5 6 0 6L-74 6Q-76.5 6 -76.5 3.4Z"></path>
+<path class="f wood" d="M-76.5 -56.9Q-76.5 -59.5 -74 -59.5L74 -59.5Q76.5 -59.5 76.5 -56.9L76.5 56.9Q76.5 59.5 74 59.5L13.6 59.5Q11 59.5 11 56.9L11 17Q11 14.5 9.2 12.6L4.4 7.8Q2.5 6 0 6L-74 6Q-76.5 6 -76.5 3.4Z"></path>
+<path class="f fine" d="M-73.1 -54H-16.6M-52.9 -43.1H7.6M-69.1 -32.2H-2.4M-44.8 -21.3H7.6M-73.1 -10.4H-8.5M-61 0.5H5.6"></path>
+<path class="f fine" d="M14.4 12.6H55.5M29.1 26H73.1M17.4 39.4H65.8M35 52.8H73.1"></path>
+<g transform="translate(14.4 2.6) rotate(45)">
+<rect class="f pad" height="11" rx="1.7" width="35.7" x="-17.8" y="-5.5"></rect>
+<rect class="f pad" height="8.5" rx="2.5" width="5.1" x="22.1" y="-4.3"></rect>
+<path class="f fine" d="M-15.3 -2.1h30.6m0 3.4h-30.6"></path></g></svg><span>Corner desk</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="office-chair">
+<svg aria-hidden="true" viewBox="-32.725 -32.725 65.45 65.45">
+<rect class="f base" height="35.7" rx="10.9" width="35.7" x="-17.8" y="-17.8"></rect>
+<path class="f thin" d="M9.9 -13.6L14 -19.3M16 5.2L22.6 7.4M0 16.9L0 23.8M-16 5.2L-22.6 7.4M-9.9 -13.6L-14 -19.3"></path>
+<circle class="f thin" cx="15.7" cy="-21.7" r="3"></circle>
+<circle class="f thin" cx="25.5" cy="8.3" r="3"></circle>
+<circle class="f thin" cx="0" cy="26.8" r="3"></circle>
+<circle class="f thin" cx="-25.5" cy="8.3" r="3"></circle>
+<circle class="f thin" cx="-15.7" cy="-21.7" r="3"></circle>
+<rect class="f soft" height="27.8" rx="9.9" width="29.7" x="-14.9" y="-10.9"></rect>
+<rect class="f pad" height="20.8" rx="3" width="5.9" x="-21.8" y="-8.9"></rect>
+<rect class="f pad" height="20.8" rx="3" width="5.9" x="15.9" y="-8.9"></rect>
+<path class="f pad" d="M-16.9 -12.9Q0 -26.8 16.9 -12.9Q17.8 -8.9 13.9 -8.9Q0 -17.8 -13.9 -8.9 Q-17.8 -8.9 -16.9 -12.9Z"></path></svg><span>Office chair</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="shelf">
+<svg aria-hidden="true" viewBox="-46.75000000000001 -46.75000000000001 93.50000000000001 93.50000000000001">
+<rect class="f base" height="25.5" rx="1.3" width="85" x="-42.5" y="-12.8"></rect>
+<rect class="f wood" height="25.5" rx="1.3" width="85" x="-42.5" y="-12.8"></rect>
+<path class="f fine" d="M-40.8 -11.1h4.3v15.8h-4.3ZM-36.5 -11.1h4.3v18.9h-4.3ZM-32.2 -11.1h4.3v17.8h-4.3ZM-27.9 -11.1h4.3v16.8h-4.3ZM-23.6 -11.1h4.3v14h-4.3ZM-19.3 -11.1h4.3v17.8h-4.3ZM-15 -11.1h4.3v15.8h-4.3ZM-6.4 -11.1h4.3v18.9h-4.3ZM-2.1 -11.1h4.3v15.8h-4.3ZM2.1 -11.1h4.3v18.9h-4.3ZM6.4 -11.1h4.3v17.8h-4.3ZM10.7 -11.1h4.3v16.8h-4.3ZM15 -11.1h4.3v14h-4.3ZM19.3 -11.1h4.3v17.8h-4.3ZM23.6 -11.1h4.3v15.8h-4.3ZM32.2 -11.1h4.3v18.9h-4.3ZM36.5 -11.1h4.3v15.8h-4.3Z"></path></svg><span>Shelf</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="cabinet">
+<svg aria-hidden="true" viewBox="-74.80000000000001 -74.80000000000001 149.60000000000002 149.60000000000002">
+<rect class="f base" height="34" rx="1.7" width="136" x="-68" y="-17"></rect>
+<rect class="f wood" height="34" rx="1.7" width="136" x="-68" y="-17"></rect>
+<path class="f fine" d="M-64.6 -11.9H25.8M-32.3 -1.7H64.6M-58.1 8.5H48.4"></path>
+<path class="f thin" d="M-68 13.6H68M-22.7 13.6V17M22.7 13.6V17"></path></svg><span>Sideboard</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="counter">
+<svg aria-hidden="true" viewBox="-112.2 -112.2 224.4 224.4">
+<rect class="f base" height="51" rx="1.7" width="204" x="-102" y="-25.5"></rect>
+<rect class="f top" height="48.5" rx="1.7" width="204" x="-102" y="-25.5"></rect>
+<path class="f thin" d="M-102 -22.9H102M-51 19.6V25.5M0 19.6V25.5M51 19.6V25.5"></path></svg><span>Worktop</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="stove">
+<svg aria-hidden="true" viewBox="-28.05 -28.05 56.1 56.1">
+<rect class="f base" height="51" rx="2.5" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="f hollow" height="47.6" rx="2.5" width="47.6" x="-23.8" y="-23.8"></rect>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="8.7"></circle>
+<circle class="f thin" cx="-11.7" cy="-12.8" r="4.8"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="6.6"></circle>
+<circle class="f thin" cx="11.7" cy="-12.8" r="3.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="6.6"></circle>
+<circle class="f thin" cx="-11.7" cy="8.7" r="3.6"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="8.7"></circle>
+<circle class="f thin" cx="11.7" cy="8.7" r="4.8"></circle>
+<path class="f thin" d="M-9.2 20.9H9.2"></path></svg><span>Stove</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="sink">
+<svg aria-hidden="true" viewBox="-28.05 -28.05 56.1 56.1">
+<rect class="f base" height="42.5" rx="4.3" width="51" x="-25.5" y="-21.3"></rect>
+<rect class="f top" height="42.5" rx="4.3" width="51" x="-25.5" y="-21.3"></rect>
+<rect class="f hollow" height="30.6" rx="6" width="44.2" x="-22.1" y="-12.8"></rect>
+<circle class="f thin" cx="0" cy="4.3" r="2.2"></circle>
+<path class="f rod" d="M0 -16.6v12.8"></path>
+<circle class="f knob" cx="0" cy="-16.6" r="2.2"></circle></svg><span>Sink</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="fridge">
+<svg aria-hidden="true" viewBox="-30.387500000000003 -30.387500000000003 60.775000000000006 60.775000000000006">
+<rect class="f base" height="55.3" rx="2.5" width="51" x="-25.5" y="-27.6"></rect>
+<rect class="f top" height="49.3" rx="1.7" width="51" x="-25.5" y="-27.6"></rect>
+<path class="f fine" d="M-15.3 -23.4H15.3m0 2.5H-15.3"></path>
+<rect class="f pad" height="6" rx="2.1" width="51" x="-25.5" y="21.7"></rect>
+<path class="f rod" d="M9.2 28.5H20.4"></path></svg><span>Fridge</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="washing-machine">
+<svg aria-hidden="true" viewBox="-28.05 -28.05 56.1 56.1">
+<rect class="f base" height="51" rx="3.4" width="51" x="-25.5" y="-25.5"></rect>
+<rect class="f top" height="51" rx="3.4" width="51" x="-25.5" y="-25.5"></rect>
+<path class="f thin" d="M-25.5 -16.1H25.5"></path>
+<rect class="f thin" height="4.3" rx="0.8" width="15.3" x="-22.9" y="-22.9"></rect>
+<circle class="f knob" cx="16.3" cy="-20.8" r="2"></circle>
+<circle class="f pad" cx="0" cy="4.1" r="15.3"></circle>
+<circle class="f hollow" cx="0" cy="4.1" r="11.6"></circle>
+<path class="f fine" d="M0 -1.3L0 -6M4.6 6.8L8.7 9.1M-4.6 6.8L-8.7 9.1"></path></svg><span>Washing machine</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="toilet">
+<svg aria-hidden="true" viewBox="-30.387500000000003 -30.387500000000003 60.775000000000006 60.775000000000006">
+<path class="f base" d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z"></path>
+<ellipse class="f soft" cx="0" cy="7.2" rx="15.6" ry="20.4"></ellipse>
+<ellipse class="f hollow" cx="0" cy="8.9" rx="10" ry="13.5"></ellipse>
+<rect class="f pad" height="15.5" rx="2.5" width="34" x="-17" y="-27.6"></rect>
+<circle class="f thin" cx="0" cy="-19.9" r="2"></circle></svg><span>Toilet</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="basin">
+<svg aria-hidden="true" viewBox="-37.400000000000006 -37.400000000000006 74.80000000000001 74.80000000000001">
+<rect class="f base" height="40.8" rx="2.5" width="68" x="-34" y="-20.4"></rect>
+<rect class="f top" height="40.8" rx="2.5" width="68" x="-34" y="-20.4"></rect>
+<ellipse class="f hollow" cx="0" cy="3.3" rx="22.9" ry="12.6"></ellipse>
+<circle class="f thin" cx="0" cy="4.1" r="2.2"></circle>
+<path class="f rod" d="M0 -16.1v9.8"></path>
+<circle class="f knob" cx="0" cy="-16.1" r="2.2"></circle></svg><span>Washbasin</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="shower">
+<svg aria-hidden="true" viewBox="-42.075 -42.075 84.15 84.15">
+<rect class="f base" height="76.5" rx="1.7" width="76.5" x="-38.3" y="-38.3"></rect>
+<rect class="f thin" height="68" rx="3.4" width="68" x="-34" y="-34"></rect>
+<path class="f rod" d="M0 -38.3V0"></path>
+<circle class="f pad" cx="0" cy="0" r="9.3"></circle>
+<circle class="f thin" cx="0" cy="0" r="5.1"></circle>
+<path class="f glass" d="M-38.3 38.3H38.3"></path></svg><span>Shower</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="corner-shower">
+<svg aria-hidden="true" viewBox="-42.075 -42.075 84.15 84.15">
+<path class="f base" d="M-38.3 -38.3H38.3V0A38.3 38.3 0 0 1 0 38.3H-38.3Z"></path>
+<path class="f thin" d="M-34 -34H34V0A34 34 0 0 1 0 34H-34Z"></path>
+<path class="f rod" d="M0 -38.3V0"></path>
+<circle class="f pad" cx="0" cy="0" r="9.3"></circle>
+<circle class="f thin" cx="0" cy="0" r="5.1"></circle>
+<path class="f glass" d="M-38.3 38.3H0A38.3 38.3 0 0 0 38.3 0V-38.3"></path></svg><span>Round shower</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="bath">
+<svg aria-hidden="true" viewBox="-79.47500000000001 -79.47500000000001 158.95000000000002 158.95000000000002">
+<rect class="f base" height="63.8" rx="4.3" width="144.5" x="-72.3" y="-31.9"></rect>
+<rect class="f top" height="63.8" rx="4.3" width="144.5" x="-72.3" y="-31.9"></rect>
+<path class="f hollow" d="M-63.8 -20Q-63.8 -26.8 -57 -26.8L41.7 -26.8Q67.2 -26.8 67.2 -1.3L67.2 1.3Q67.2 26.8 41.7 26.8L-57 26.8Q-63.8 26.8 -63.8 20Z"></path>
+<circle class="f thin" cx="-50.2" cy="0" r="2.5"></circle>
+<path class="f rod" d="M-68 0h10.2"></path>
+<circle class="f knob" cx="-68" cy="-6.8" r="1.7"></circle>
+<circle class="f knob" cx="-68" cy="6.8" r="1.7"></circle></svg><span>Bath</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="tv">
+<svg aria-hidden="true" viewBox="-60.775000000000006 -60.775000000000006 121.55000000000001 121.55000000000001">
+<rect class="f base" height="8.5" rx="1.7" width="110.5" x="-55.3" y="-4.3"></rect>
+<rect class="f hollow" height="2.5" rx="0.8" width="108.8" x="-54.4" y="0.9"></rect></svg><span>TV</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="speaker">
+<svg aria-hidden="true" viewBox="-16.3625 -16.3625 32.725 32.725">
+<rect class="f base" height="29.7" rx="2.5" width="25.5" x="-12.8" y="-14.9"></rect>
+<rect class="f pad" height="29.7" rx="2.5" width="25.5" x="-12.8" y="-14.9"></rect>
+<circle class="f thin" cx="0" cy="-1.8" r="6.9"></circle>
+<rect class="f hollow" height="3" width="20.4" x="-10.2" y="10.1"></rect></svg><span>Speaker</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="stairs">
+<svg aria-hidden="true" viewBox="-130.9 -130.9 261.8 261.8">
+<rect class="f base" height="238" width="85" x="-42.5" y="-119"></rect>
+<path class="f thin" d="M-42.5 -97.4H42.5M-42.5 -75.7H42.5M-42.5 -54.1H42.5M-42.5 -32.5H42.5M-42.5 -10.8H42.5M-42.5 10.8H42.5M-42.5 32.5H42.5M-42.5 54.1H42.5M-42.5 75.7H42.5M-42.5 97.4H42.5M-38.3 -119V119M38.3 -119V119"></path>
+<path class="f" d="M0 104.7V-104.7M-10.2 -92.8L0 -104.7L10.2 -92.8"></path></svg><span>Stairs</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="plant">
+<svg aria-hidden="true" viewBox="-23.375000000000004 -23.375000000000004 46.75000000000001 46.75000000000001">
+<circle class="f base" cx="0" cy="0" r="10"></circle>
+<circle class="f soil" cx="0" cy="0" r="7.5"></circle>
+<path class="f lf" d="M1 -0.7Q9.6 0 12.6 -9.2Q3 -9.1 1 -0.7Z"></path>
+<path class="f lf" d="M0.9 0.9Q1.7 9.5 11.2 10.9Q9.5 1.4 0.9 0.9Z"></path>
+<path class="f lf" d="M-0.7 1Q-9 3.3 -8.7 13Q0.3 9.6 -0.7 1Z"></path>
+<path class="f lf" d="M-1.1 -0.5Q-4.8 -8.3 -14.3 -6.4Q-9.4 2 -1.1 -0.5Z"></path>
+<path class="f lf" d="M0 -1.3Q5.6 -10.6 0 -21.3Q-5.6 -10.6 0 -1.3Z"></path>
+<path class="f lf" d="M1.2 -0.2Q11.1 3.7 20.3 -3.6Q9.2 -7.3 1.2 -0.2Z"></path>
+<path class="f lf" d="M0.4 1.2Q-1.7 11.9 7.3 20Q8.9 8.1 0.4 1.2Z"></path>
+<path class="f lf" d="M-1.1 0.6Q-11.7 0.3 -17.9 10.3Q-6.1 10 -1.1 0.6Z"></path>
+<path class="f lf" d="M-0.8 -1Q-2.5 -11.8 -13.7 -16.3Q-11.1 -4.5 -0.8 -1Z"></path>
+<path class="f vn" d="M2 -1.5L10.7 -7.8M1.8 1.7L9.6 9.2M-1.4 2.1L-7.4 11M-2.3 -1L-12.1 -5.4M0 -2.5L0 -18.1M2.5 -0.4L17.3 -3M0.9 2.3L6.2 17M-2.2 1.3L-15.2 8.8M-1.6 -1.9L-11.6 -13.8"></path></svg><span>Plant</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="christmas-tree">
+<svg aria-hidden="true" viewBox="-51.42500000000001 -51.42500000000001 102.85000000000002 102.85000000000002">
+<path class="f base" d="M0.0 -43.9L7.3 -31.9L19.1 -39.6L20.4 -25.6L34.4 -27.4L29.5 -14.2L42.8 -9.8L32.7 -0.0L42.8 9.8L29.5 14.2L34.4 27.4L20.4 25.6L19.1 39.6L7.3 31.9L0.0 43.9L-7.3 31.9L-19.1 39.6L-20.4 25.6L-34.4 27.4L-29.5 14.2L-42.8 9.8L-32.7 0.0L-42.8 -9.8L-29.5 -14.2L-34.4 -27.4L-20.4 -25.6L-19.1 -39.6L-7.3 -31.9Z"></path>
+<g transform="scale(0.935)">
+<g transform="translate(-37 36) rotate(20)">
+<path d="M-11 -9h22v18h-22Z" fill="#c2413b99" stroke="#c2413b" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0 -9v18M-11 0h22" fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></g>
+<g transform="translate(38 35) rotate(-28)">
+<path d="M-9 -11h18v22h-18Z" fill="#4f7fc499" stroke="#4f7fc4" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0 -11v22M-9 0h18" fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></g>
+<g transform="translate(41 -33) rotate(12)">
+<path d="M-8.5 -8.5h17v17h-17Z" fill="#c99a3a99" stroke="#c99a3a" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0 -8.5v17M-8.5 0h17" fill="none" stroke="#fff4d6" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></g>
+<path d="M0.0 -47.0L7.8 -34.1L20.4 -42.3L21.8 -27.4L36.7 -29.3L31.5 -15.2L45.8 -10.5L35.0 -0.0L45.8 10.5L31.5 15.2L36.7 29.3L21.8 27.4L20.4 42.3L7.8 34.1L0.0 47.0L-7.8 34.1L-20.4 42.3L-21.8 27.4L-36.7 29.3L-31.5 15.2L-45.8 10.5L-35.0 0.0L-45.8 -10.5L-31.5 -15.2L-36.7 -29.3L-21.8 -27.4L-20.4 -42.3L-7.8 -34.1Z" fill="#1f5a3ce6" stroke="#5fae7d" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M5.2 -32.6L9.4 -21.0L20.8 -25.6L18.6 -13.5L30.8 -11.8L22.9 -2.4L32.6 5.2L21.0 9.4L25.6 20.8L13.5 18.6L11.8 30.8L2.4 22.9L-5.2 32.6L-9.4 21.0L-20.8 25.6L-18.6 13.5L-30.8 11.8L-22.9 2.4L-32.6 -5.2L-21.0 -9.4L-25.6 -20.8L-13.5 -18.6L-11.8 -30.8L-2.4 -22.9Z" fill="#2a7048e6" stroke="#74c290" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0.0 -20.0L4.0 -12.4L11.8 -16.2L10.5 -7.6L19.0 -6.2L13.0 -0.0L19.0 6.2L10.5 7.6L11.8 16.2L4.0 12.4L0.0 20.0L-4.0 12.4L-11.8 16.2L-10.5 7.6L-19.0 6.2L-13.0 0.0L-19.0 -6.2L-10.5 -7.6L-11.8 -16.2L-4.0 -12.4Z" fill="#378857e6" stroke="#8fd6a6" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path>
+<path d="M0.0 -11.0L2.7 -3.7L10.5 -3.4L4.4 1.4L6.5 8.9L0.0 4.6L-6.5 8.9L-4.4 1.4L-10.5 -3.4L-2.7 -3.7Z" fill="#ffd76a" stroke="#fff1bf" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></g></svg><span>Christmas tree</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="rug">
+<svg aria-hidden="true" viewBox="-93.50000000000001 -93.50000000000001 187.00000000000003 187.00000000000003">
+<rect class="f rug" height="119" rx="1.7" width="170" x="-85" y="-59.5"></rect>
+<path class="f fringe" d="M-85 -57.8V57.8M85 -57.8V57.8"></path>
+<rect class="f fine" height="105.4" rx="1.7" width="156.4" x="-78.2" y="-52.7"></rect>
+<rect class="f fine" height="98.6" rx="1.7" width="149.6" x="-74.8" y="-49.3"></rect>
+<rect class="f fine" height="78.2" rx="1.7" width="129.2" x="-64.6" y="-39.1"></rect></svg><span>Rug</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="round-rug">
+<svg aria-hidden="true" viewBox="-74.80000000000001 -74.80000000000001 149.60000000000002 149.60000000000002">
+<circle class="f rug" cx="0" cy="0" r="68"></circle>
+<circle class="f fine" cx="0" cy="0" r="62.9"></circle>
+<circle class="f fine" cx="0" cy="0" r="59.5"></circle>
+<circle class="f fine" cx="0" cy="0" r="44.2"></circle></svg><span>Round rug</span></button>
+<button class="btn tile" data-do="put-piece" data-symbol="grill">
+<svg aria-hidden="true" viewBox="-65.45 -65.45 130.9 130.9">
+<path class="f base" d="M-33.3 -23.4Q-33.3 -27.6 -29.1 -27.6L29.1 -27.6Q33.3 -27.6 33.3 -23.4L33.3 23.4Q33.3 27.6 29.1 27.6L-29.1 27.6Q-33.3 27.6 -33.3 23.4ZM-59.5 -14Q-59.5 -16.6 -56.9 -16.6L-35.9 -16.6Q-33.3 -16.6 -33.3 -14L-33.3 14Q-33.3 16.6 -35.9 16.6L-56.9 16.6Q-59.5 16.6 -59.5 14ZM33.3 -14Q33.3 -16.6 35.9 -16.6L56.9 -16.6Q59.5 -16.6 59.5 -14L59.5 14Q59.5 16.6 56.9 16.6L35.9 16.6Q33.3 16.6 33.3 14Z"></path>
+<rect class="f top" height="33.1" rx="2.5" width="26.2" x="-59.5" y="-16.6"></rect>
+<rect class="f top" height="33.1" rx="2.5" width="26.2" x="33.3" y="-16.6"></rect>
+<path class="f thin" d="M-51.6 -11.1V11.1M-46.4 -11.1V11.1M-41.2 -11.1V11.1M41.2 -11.1V11.1M46.4 -11.1V11.1M51.6 -11.1V11.1"></path>
+<rect class="f soft" height="43.4" rx="4.3" width="66.6" x="-33.3" y="-27.6"></rect>
+<circle class="f thin" cx="0" cy="-6.6" r="3.4"></circle>
+<path class="f rod" d="M-21.3 10.6H21.3"></path>
+<rect class="f pad" height="11" rx="3.4" width="66.6" x="-33.3" y="16.6"></rect>
+<circle class="f knob" cx="-18.7" cy="22.1" r="3.4"></circle>
+<circle class="f knob" cx="0" cy="22.1" r="3.4"></circle>
+<circle class="f knob" cx="18.7" cy="22.1" r="3.4"></circle></svg><span>Grill</span></button></div></div>
+<div class="save">
+<div class="check" role="status"></div>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+

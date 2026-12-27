@@ -14,6 +14,12 @@ export const numberOr = (value: unknown, other: number) => {
   return Number.isFinite(v) ? v : other;
 };
 
+/** What somebody typed as a number, with a point or a comma. Nothing when it is none. */
+export function decimalNumber(text: string) {
+  const n = Number(text.trim().replace(',', '.'));
+  return text.trim() && Number.isFinite(n) ? n : undefined;
+}
+
 /** 0 up to `from`, 1 from `to` on, and in between without a corner. */
 export function smooth(from: number, to: number, v: number) {
   const t = clamp((v - from) / (to - from), 0, 1);

@@ -24,8 +24,9 @@ const OPEN = 8;
 
 export const linesHtml = (items: readonly (Html | string)[], look = '') =>
   html`<ul class=${look || nothing}>${items.map((item) => html`<li>${item}</li>`)}</ul>`;
-export const problemsHtml = (problems: readonly Problem[]) =>
-  linesHtml(problems.map(({ path, message }) => html`<code>${path || say('settings')}</code> ${message}`), 'wrong');
+/** `nameOf`: what a place is called in a form, instead of its path. */
+export const problemsHtml = (problems: readonly Problem[], nameOf?: (path: string) => string) => linesHtml(problems.map(({ path, message }) =>
+  html`${nameOf ? html`<b>${nameOf(path)}</b>` : html`<code>${path || say('settings')}</code>`} ${message}`), 'wrong');
 
 function found(hass: SetupHass) {
   const { home, settings } = homeStore;
@@ -54,26 +55,40 @@ function placesHtml(hass: SetupHass, named: readonly { entity: string; path: str
     html`<div><span>${what ? `${what} ` : ''}${key ? html`<code>${key}</code> ` : ''}<code>${entity}</code></span>${replace(entity)}</div>`)}</li>`)}</ul>`;
 }
 
+const detailsHtml = (hass: SetupHass, mayEdit: boolean) => ({ title, matter, lines, entities, remedy }: Found) => {
+  const add = (devices: readonly { entity: string; name: string }[]) => html`<ul class="places">${devices.map(({ entity, name }) =>
+    html`<li><div><span>${name}</span>
+    <button class="btn" data-a="devices" data-entity=${entity} aria-label=${say('Add {name}', { name })}>${say('Add')}</button></div></li>`)}</ul>`;
+  const inside = entities ? placesHtml(hass, entities, mayEdit) : mayEdit && remedy && 'devices' in remedy ? add(remedy.devices) : linesHtml(lines);
+  return html`<details ?open=${matter === 'repair' && lines.length <= OPEN}><summary>${title} <b>${lines.length}</b></summary>${inside}${
+    mayEdit && remedy && 'form' in remedy ? html`<nav class="btns"><button class="btn" data-a=${remedy.form}>${say('Put them there')}</button></nav>`
+      : ''}</details>`;
+};
+const partsHtml = (hass: SetupHass, mayEdit: boolean, ones: readonly Found[], matters: readonly Matter[]) => MATTERS.filter(([matter]) =>
+  matters.includes(matter))
+  .map(([matter, name]) => ({ matter, name, some: ones.filter((one) => one.matter === matter) })).filter(({ some }) => some.length)
+  .map(({ matter, name, some }) => html`<h3 class=${matter}>${say(name)}</h3>${some.map(detailsHtml(hass, mayEdit))}`);
+const isRead = () => !!homeStore.home && !['wrong', 'unreachable'].includes(homeStore.trouble.kind);
+
+/** What the home has, and what in its settings has to be repaired. */
 function foundHtml(hass: SetupHass, mayEdit: boolean) {
   const { rooms, devices, floors } = homeStore.home!;
   const has = [
     sayCount(rooms.length, '{n} room|{n} rooms'), sayCount(devices.length, '{n} device|{n} devices'),
     floors.length ? sayCount(floors.length, '{n} floor|{n} floors') : say('no floor plan'),
   ].join(', ');
-  const all = found(hass);
-  const parts = MATTERS.map(([matter, name]) => ({ matter, name, ones: all.filter((one) => one.matter === matter) })).filter(({ ones }) => ones.length);
-  const state = parts[0]?.matter === 'repair' ? say('The settings can be read, but some of what they name has to be repaired.')
-    : say('The settings have no mistakes.');
-  const detailsHtml = ({ title, matter, lines, entities }: Found) => html`<details ?open=${matter === 'repair' && lines.length <= OPEN}>
-    <summary>${title} <b>${lines.length}</b></summary>${entities ? placesHtml(hass, entities, mayEdit) : linesHtml(lines)}</details>`;
-  return html`<p>${has}. ${state}</p>${parts.map(({ matter, name, ones }) => html`<h3 class=${matter}>${say(name)}</h3>${ones.map(detailsHtml)}`)}
-    ${parts.length ? '' : html`<p>${say('Everything in them is in Home Assistant. Nothing was found that is on no screen, apart from plain sensors.')}</p>`}`;
+  const all = found(hass), repair = partsHtml(hass, mayEdit, all, ['repair']);
+  const state = repair.length ? say('The settings can be read, but some of what they name has to be repaired.') : say('The settings have no mistakes.');
+  return html`<p>${has}. ${state}</p>${repair}
+    ${all.length ? '' : html`<p>${say('Everything in them is in Home Assistant. Nothing was found that is on no screen, apart from plain sensors.')}</p>`}`;
 }
+/** What works, and what is only away: it can wait until somebody has found what they came for. */
+export const restHtml = (hass: SetupHass, mayEdit: boolean) => (isRead() ? partsHtml(hass, mayEdit, found(hass), ['away', 'more']) : '');
 
 export function statusHtml(hass: SetupHass, mayEdit: boolean) {
   const { home, trouble } = homeStore;
   if (home && trouble.kind === 'unreachable') return html`<p>${say('Home Assistant didn’t answer. Showing the last working settings.')}</p>`;
-  if (home && trouble.kind !== 'wrong') return foundHtml(hass, mayEdit);
+  if (isRead()) return foundHtml(hass, mayEdit);
   if (trouble.kind === 'wrong') {
     const meanwhile = say(home ? 'Until this is right, open pages show the home as it was before:' : 'The cards wait until this is right:');
     return html`<p>${meanwhile}</p>${problemsHtml(trouble.problems)}`;

@@ -9,6 +9,7 @@ import { ribbons } from '../../ui/ribbons.ts';
 import { downwards, halo, skyColours, subtleSky } from '../../ui/sky.ts';
 import { CORNER, EDGE, px, TINT } from '../../ui/styles.ts';
 import { DraftForm } from './form.ts';
+import type { FormField } from './form.ts';
 
 const NAMES: Record<BackgroundStyle, Word> = {
   classic: 'Classic', abstract: 'Abstract weather', subtle: 'Subtle weather', ribbons: 'Ribbons',
@@ -25,7 +26,7 @@ const previews = {
 export class BackgroundForm extends DraftForm {
   readonly title = say('Background style');
 
-  input({ value }: HTMLInputElement | HTMLSelectElement) {
+  override input({ value }: FormField) {
     const style = BACKGROUND_STYLES.find((one) => one === value);
     if (!style) return;
     // Choosing the original style again leaves even a home without a home section as it was.

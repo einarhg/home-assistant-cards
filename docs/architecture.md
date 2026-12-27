@@ -181,10 +181,15 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Command a robot | `VacuumControl` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
-| Make a form for a part of the settings | `DraftForm` in `features/setup/form.ts`, with `entitySelect` and `searchHtml` in `entities.ts` there, and a line in `page/tasks.ts` |
+| Make a form for a part of the settings | `DraftForm` in `features/setup/form.ts`, or `ListForm` in `list-form.ts` for a list, and a line in `page/tasks.ts`. Its `fields.html('rooms/kitchen')` draws a field for each setting there, from the rules in `home/settings.ts` and the labels in `features/setup/fields/` |
+| Let somebody pick an entity or an icon | `Fields.entity` in `features/setup/fields/fields.ts`, `picker.ts` there |
+| Read or change one place in the settings by its path, or say in words what it is | `valueAt`, `withValue`, `withoutItem`, `knownAt` in `features/setup/fields/paths.ts`, `placeName`, `changedPlaces` in `words.ts` |
+| Take a room out of the settings, with all that names it | `withoutRoom` in `features/setup/take-out.ts` |
 | Say where in the settings an entity is, or put another in its place | `placeOf`, `pathsOf`, `replaceEntity`, `ignoredOf`, and `withReplaced` for what goes with it, in `features/setup/places.ts`, `candidates` in `replace-form.ts` |
 | Find or make dashboards with the cards, or see whether an automation uses a helper | `cardPlaces`, `makeDashboard`, `removeDashboard` in `features/setup/dashboards.ts`, `checkExtras` in `extras.ts` |
 | Pick a lamp or device on a small plan, or from a list | `marksOf`, `marksSvg`, `markListHtml`, `closeTo` in `features/setup/plan/marks.ts` |
+| Let somebody drag something on the plan in the settings | A `Handle` in a `Mode` (`features/setup/plan/`), with what moves along in `shapes.ts` |
+| Work out how a robot's map lies on the plan | `fitMatrix` in `devices/vacuum/fit.ts` |
 | Say what is about to be saved, and why it wasn't | `changesHtml`, `Refusal` in `features/setup/page/review.ts` |
 | Compare two versions of the settings, or put together what two people changed | `differences`, `merge` in `features/setup/merge.ts` |
 | Run one of the home's buttons, or lock a door | `runAction`, `lockDoor` in `features/actions/` |
@@ -254,9 +259,11 @@ when a part looks different from the others on its screen, and `readable` in `re
    check, the type, the reference and the schema all come from there. Say which version it is new in: people read these guides
    from `main`, and older cards take a setting that they don't know for a mistake.
 3. Give it to the cards through `src/home/home.ts`. If it names a room or a device, check there that it exists.
-4. `npm run reference`.
-5. Set it in one of the example homes, not in `config/studio/`, which proves that it is optional.
-6. Test a right and a wrong value in `test/unit/settings.test.mts`, if it has a rule of its own.
+4. Say what it is called on the page of the settings, in the tables of `src/features/setup/fields/`. The rules make its field, and TypeScript
+   refuses a setting that isn't there. `elsewhere` is for what is dragged on the plan or has a form of its own.
+5. `npm run reference`.
+6. Set it in one of the example homes, not in `config/studio/`, which proves that it is optional.
+7. Test a right and a wrong value in `test/unit/settings.test.mts`, if it has a rule of its own.
 
 ### A text or a language
 
@@ -277,7 +284,8 @@ Hide it when the home has nothing for it. Add a scenario with it.
 2. Draw it in the file of `features/floorplan/furniture/` where it belongs, for any width and depth, with what is fixed in centimetres. Use
    the [looks](floor-plan.md#your-own-drawing) that are there: they let the light and the colour of the room through.
 3. Add it to `SYMBOLS` with its usual size. `about` says what is on which side, if it matters.
-4. `npm run reference`, and a place for it in an example home. The tests draw every symbol, and compare it with its size.
+4. Give it a name to pick it by, in `features/setup/plan/symbols.ts`.
+5. `npm run reference`, and a place for it in an example home. The tests draw every symbol, and compare it with its size.
 
 ### The Security tab
 

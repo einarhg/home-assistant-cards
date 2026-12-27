@@ -374,7 +374,7 @@ The names for `entities`. `npm run report -- --draft` and the settings page find
 
 | Name | Domain | What for |
 |---|---|---|
-| `status` | `sensor` | What it is doing, in Xiaomi's words |
+| `status` | `sensor` | What it is doing, in Xiaomi’s words |
 | `battery` | `sensor` | Battery in percent |
 | `charging` | `sensor` | Whether it charges |
 | `area` | `sensor` | Area cleaned |
@@ -404,7 +404,7 @@ The names for `entities`. `npm run report -- --draft` and the settings page find
 | `side_brush` | `sensor` | What is left of the side brush |
 | `side_brush_time` | `sensor` | Hours left for the side brush |
 | `position` | `sensor` | Its place on its map |
-| `dock_position` | `sensor` | The dock's place on its map |
+| `dock_position` | `sensor` | The dock’s place on its map |
 | `room` | `sensor` | The room it is in |
 | `mopping` | `input_boolean` | A helper that is on during the mopping part of a job that vacuums first |
 
@@ -434,7 +434,7 @@ The names for `entities`. `npm run report -- --draft` and the settings page find
 | `stop` | `button` | Stops it |
 | `cycles` | `sensor` | How often it has run |
 
-**`home-connect-cloud`: Home Connect through Home Assistant's own integration**
+**`home-connect-cloud`: Home Connect through Home Assistant’s own integration**
 
 | Name | Domain | What for |
 |---|---|---|

@@ -2,14 +2,14 @@
 // (store.ts), and homes for tests are folders in config/. docs/settings.md is made from this file.
 
 import {
-  about, areaId, box, byName, code, colour, drawing, entity, flag, formerly, icon, id, line, list, matrix, maybe, number, object, oneOf, page, percent,
+  about, areaId, box, byName, code, colour, drawing, entity, flag, formerly, icon, id, idOf, line, list, matrix, maybe, number, object, oneOf, page, percent,
   point, positive, text, variants, written,
 } from './rules.ts';
 import type { Of, Rule } from './rules.ts';
 import { LANGUAGES } from '../core/languages.ts';
 import { ownWords } from './own-words.ts';
 
-const roomId = about('A room, by its ID in `rooms`', id);
+const roomId = about('A room, by its ID in `rooms`', idOf('room'));
 
 const favourite = object({
   entity: entity('scene'),
@@ -61,7 +61,7 @@ const device = {
   at: maybe(about('Where it is on the plan. For a robot: its dock', point)),
   at_portrait: maybe(about('Another place when the plan is turned a quarter', point)),
 };
-const moduleName = maybe(about('The device module that knows this brand or integration. Without it the basics work', id));
+const moduleName = maybe(about('The device module that knows this brand or integration. Without it the basics work', idOf('module')));
 const entities = maybe(about('The device\'s other entities, by what they are for. The names are at the end of docs/settings.md', byName(entity())));
 
 const detector = <K extends string>(kind: K) => object({ ...device, kind: oneOf(kind), entity: about('On in danger', entity('binary_sensor')) });
@@ -100,7 +100,7 @@ const devices = {
   lock: object({ ...device, kind: oneOf('lock'), entity: entity('lock') }),
   door: object({
     ...device, kind: oneOf('door'), entity: about('On while the door is open', entity('binary_sensor')),
-    opening: maybe(about('Which door on the plan it is, by the opening\'s ID', id)),
+    opening: maybe(about('Which door on the plan it is, by the opening\'s ID', idOf('opening'))),
     inside: maybe(about('A door between rooms or of a closet: that it is open is no warning', flag)),
   }),
   smoke: detector('smoke'),
@@ -133,6 +133,7 @@ const SCREENS = ['map', 'room-panel'] as const;
 const target = entity('script', 'scene', 'button', 'input_button', 'switch', 'input_boolean');
 const runnable: Rule<string> = {
   schema: { type: 'string' },
+  sort: target.sort,
   check(value, path, problems) {
     if (value !== 'lights-off') target.check(value, path, problems);
   },
@@ -225,7 +226,7 @@ const plan = object({
 const films = object({
   name: maybe(about('What the menu is called. "Movie night" unless set', text)),
   room: maybe(roomId),
-  tv: maybe(about('The TV, by its device ID', id)),
+  tv: maybe(about('The TV, by its device ID', idOf('tv'))),
   player: maybe(about('What plays the film: a player with its own progress, or the TV itself', entity('media_player'))),
   module: moduleName,
   lamps: about('The groups of lamps, in the order they are shown', list(object({

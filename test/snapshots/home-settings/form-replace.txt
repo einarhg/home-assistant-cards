@@ -215,10 +215,11 @@
 <option value="switch.demo_coffee_machine">switch.demo_coffee_machine · On</option>
 <option value="switch.demo_office_fan">switch.demo_office_fan · Off</option>
 <option value="switch.demo_washing_machine_power">switch.demo_washing_machine_power · Off</option></optgroup></select></label></div>
-<div class="check" role="status">The format has no mistakes</div>
+<div class="save">
+<div class="check" role="status"></div>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
-<button class="btn go" data-a="save" disabled="">Save</button></nav></article></main>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

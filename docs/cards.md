@@ -442,8 +442,8 @@ map and for when the map can't draw. [The settings are kept there](../config/REA
 
 The home's settings, in three parts. **Needs repair** has what leads nowhere: what is no longer in Home Assistant, or a robot's map that no longer fits.
 **Offline now** has what doesn't answer at the moment. The rest works, and could do more: lights that are missing on the plan or in no room, rooms that
-share a light, and devices that could be added, that only have the basics, or that no card shows. Mistakes in the settings come before all of it, with
-their place. Whatever is on no screen is named here, apart from:
+share a light, and devices that could be added, that only have the basics, or that no card shows. An administrator adds them there with a tap. The first
+part is above the forms and the others are below them. Mistakes in the settings come before all of it, with their place. Whatever is on no screen is named here, apart from:
 
 - plain sensors, and whatever is hidden in Home Assistant
 - the options of a device: the switches of a lamp, a thermostat, a sensor that notices people or a hub
@@ -457,26 +457,47 @@ what somebody else saved meanwhile.
 **Ask an LLM** is the recommended way to change anything. It copies a request with what the page found that needs repair, and where the guide is. Add what
 you want, and give it to an LLM that can reach your Home Assistant.
 
-**By hand** there is a form for each small change. Where a list is long, a search finds an entity by its name, room or ID.
+**By hand** there is a form for everything that a home can have in its settings, so nobody needs to know their format. An entity is picked from what fits: what is
+in the same room comes first, and a search finds it by its name, room or ID. What few homes need is under **More**. The bar with **Save** stays in
+sight, and says in words what changes and what is wrong.
 
 | Form | What it does |
 |---|---|
-| **Rooms** | The area, name, light, thermostat and sensors of a room, and which lights go with its power button. Pick the area first: a new room gets the area's light and thermostat, and gets others when you change the area, except for what you picked yourself. What is in the area comes first in the lists, and a note says when something you picked is in another one. Clear a sensor to get the area's own again, which the list names. Renaming keeps the room's ID and its place on the plan |
-| **Buttons** | What each button says and runs, on which screens, whether it needs a second tap, and their order. One that is only on the panels of [some rooms](settings.md#actions) or is hidden everywhere says so |
-| **Floor plan** | The plan with its lamps and devices to tap, or to pick from a list: the room, the groups and the entities of each. What is too close to another one for a finger is offered beside it. A lamp can get another light or name. What isn't on the plan is listed below. Nothing can be moved: [the plan is measured](floor-plan.md) |
+| **Rooms** | Everything about a room: its area, name and icon, its lights and which of them go with its power button, its thermostat and sensors, its scenes and its [wake-up alarm](#room-panel). Pick the area first: a new room gets the area's light and thermostat, and gets others when you change the area, except for what you picked yourself. A note says when something you picked is in another area. Clear a sensor to get the area's own again. Renaming keeps the room's ID and its place on the plan. **Take the room out** also takes out what names it: its place on the plan with its lamps, and its place in buttons and robots. **Order of the rooms** is for every list |
+| **Devices** | Each device with all that its kind can have. **Add a device** lists what Home Assistant has and the settings don't, with its room, module and entities filled in, and every kind to start from nothing. **Fill in what Home Assistant has** finds the other entities of a device later |
+| **Floor plan** | [The plan to drag things on](#the-floor-plan-by-hand) |
+| **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |
+| **General** | The language and the clock, the main room and the one with the outside reading, the weather, the tabs of the Home Map and their order, the modes of the thermostats, and the rest of [`home`](settings.md#home) |
 | **Background style** | [Choose a sky](#background-style) for the whole home |
-| **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. With nothing in its place, only what can't be without it goes too, and the form names each of those: an alarm keeps its times without the helper for its lights. What Home health ignores stays with the old one unless you say otherwise. What is gone or offline has the button **Replace** in the lists above, too |
-| **Make a dashboard** | A new dashboard with the map, or without a floor plan with the small cards for what the home has. It shows what will be on it first, and which rooms won't be, and changes no other dashboard. Everybody sees it, or only administrators. It can take it away again after a question, as long as nobody has changed it |
-| **What Home health ignores** | Which kind of problem is hidden for each entity |
+| **Movie night** | The menu for films: its script, its groups of lamps and how bright each is. [The blueprints](../home-assistant/README.md) make the script and the helpers |
 | **Texts** | Every text of the cards |
-| **All settings** | The full settings as JSON |
+| **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. With nothing in its place, only what can't be without it goes too, and the form names each of those: an alarm keeps its times without the helper for its lights. What Home health ignores stays with the old one unless you say otherwise. What is gone or offline has the button **Replace** in the lists above, too |
+| **What Home health ignores** | Which kind of problem is hidden for each entity |
+| **Make a dashboard** | A new dashboard with the map, or without a floor plan with the small cards for what the home has. It shows what will be on it first, and which rooms won't be, and changes no other dashboard. Everybody sees it, or only administrators. It can take it away again after a question, as long as nobody has changed it |
+| **All settings** | The full settings as JSON, and [private modules](devices.md#writing-a-private-module) |
+
+### The floor plan by hand
+
+The plan has its walls and its furniture, and what is on it can be dragged with a finger or a mouse. The arrow keys, and the buttons with an arrow, move what
+is picked by 6 cm. **Look closer** enlarges the plan round what is picked, and then a finger on the floor moves the plan. **Undo** takes back a step
+at a time. Nothing counts until it is saved.
+
+| Part | What can be done there |
+|---|---|
+| **Lamps and devices** | Drag each to its place, or pick it on the plan or from the list for its name, its entities and all else. What is too close to another one for a finger is offered beside it. One that stands in another room than its own can be given to that room. **Not on the plan** puts the others there, in their room. A lamp can have bulbs in several places or be a light strip, a curtain has two ends, and a device may have another place for when the plan is turned. A door's sensor is where its door is. A robot that says where it is can be [lined up with the plan](floor-plan.md#a-robot-that-says-where-it-is) |
+| **Furniture** | Add a piece, drag it, turn it, and give it its real width and depth |
+| **Rooms** | Draw a room, drag its corners or a whole wall, and its name. A wall takes along the rooms on both sides, the walls that end at it, and its doors and windows, unless you untick that. The size is there in metres |
+| **Walls and doors** | Add and drag walls, railings, doors, windows and doorways. A door or a window stays on a wall wherever it is dragged |
+| **Floors** | Names, symbols, colours, which way is north, and more floors |
+
+A home without a plan starts with how large it is, and gets its outer walls. [An LLM is still better at a whole plan](floor-plan.md): it measures in a picture.
 
 [Start with one room](setup.md#by-hand-start-with-one-room) is the way in for a home without settings.
 
 - **Back**, the arrow at the top or the browser's, goes one page back: from a room to the list of rooms, and from there to the first page. With something
   changed that isn't saved it asks for a second time first, and so does ✕ over the map. **Cancel** drops it at once.
 - **Before saving** the page lists what changes, place by place. The list is open already when something goes, or when a button's second tap changes. A long
-  value opens to all of it. That the format has no mistakes says nothing about whether it is the right lamp.
+  value opens to all of it.
 - **When a save is refused** the reason stays there, and so does what you changed. If somebody else saved meanwhile, **Take in their changes** puts both
   together, in the forms too, and asks only about places that you both changed. Buttons are told apart by what they run. If two run the same, the whole
   list counts as one place.

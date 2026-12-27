@@ -38,6 +38,7 @@ function flawsIn(wording: unknown, text: string, language: string, path: string)
 
 /** A text that the cards don't have is no mistake: an older version had it, or a device says it. */
 export const ownWords = (language: string): Rule<OwnWords> => ({
+  sort: { is: 'words' },
   schema: {
     type: 'object',
     additionalProperties: { anyOf: [{ type: 'string', minLength: 1 }, { type: 'object', additionalProperties: { type: 'string', minLength: 1 } }] },

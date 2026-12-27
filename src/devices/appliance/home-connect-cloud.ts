@@ -2,17 +2,18 @@
 // same words as Home Connect Direct, and has other names for its programs and buttons. The names were read from the
 // integration's source, not from a machine. It has no button that starts a program, only one that goes on after a pause.
 
+import type { Word } from '../../core/languages.ts';
 import { usesPlatform } from '../facts.ts';
 import type { Role } from '../facts.ts';
 import { homeConnect } from './home-connect.ts';
 import type { ApplianceModule } from './types.ts';
 
-const role = (domain: string, ends: RegExp, about: string): Role => ({ domain, ends, about });
+const role = (domain: string, ends: RegExp, about: Word): Role => ({ domain, ends, about });
 
 export const homeConnectCloud: ApplianceModule = {
   ...homeConnect,
   id: 'home-connect-cloud',
-  name: 'Home Connect through Home Assistant\'s own integration',
+  name: 'Home Connect through Home Assistant’s own integration',
   roles: {
     power: role('switch', /_power$/, 'Turns it on and off'),
     active_program: role('select', /_active_program$/, 'The program that runs'),

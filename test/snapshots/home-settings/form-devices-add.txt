@@ -1,0 +1,117 @@
+# home-settings / form-devices-add
+# What Home Assistant has and the settings don’t, and every kind of device.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Settings</h2><span>Devices</span></header>
+<div class="room">
+<label>Search
+<input autocomplete="off" name="find" placeholder="Name, kind or room" type="search"></label></div>
+<div class="listed">
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="0">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Robot vacuum<small>Robot vacuum · Entry · Docked</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="1">
+<ha-icon icon="mdi:washing-machine"></ha-icon><span>Washer<small>Washer · Laundry · Inactive</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="2">
+<ha-icon icon="mdi:speaker"></ha-icon><span>Lounge<small>Speaker · Living room · Idle</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="3">
+<ha-icon icon="mdi:speaker"></ha-icon><span>Study<small>Speaker · Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="4">
+<ha-icon icon="mdi:television"></ha-icon><span>TV<small>Speaker · Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="5">
+<ha-icon icon="mdi:television"></ha-icon><span>TV<small>TV · Living room · Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="6">
+<ha-icon icon="mdi:lock"></ha-icon><span>Front door<small>Lock · Entry · Unlocked</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="7">
+<ha-icon icon="mdi:door"></ha-icon><span>Front door<small>Sensor of a door · Entry · Off</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="8">
+<ha-icon icon="mdi:smoke-detector"></ha-icon><span>Smoke detector<small>Smoke detector · Hallway · Off</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="9">
+<ha-icon icon="mdi:curtains"></ha-icon><span>Left curtain<small>Curtain or blind · Bedroom · Open</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="10">
+<ha-icon icon="mdi:curtains"></ha-icon><span>Right curtain<small>Curtain or blind · Bedroom · Open</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="11">
+<ha-icon icon="mdi:hot-tub"></ha-icon><span>Hot tub<small>Hot tub or water heater · Balcony · Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section>
+<button class="btn wide" aria-expanded="false" data-do="open" data-n="12">
+<ha-icon icon="mdi:account"></ha-icon><span>person<small>Person · Home</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<button class="btn" aria-expanded="true" data-do="add">
+<ha-icon icon="mdi:plus"></ha-icon>Add a device</button>
+<div class="room adding">
+<h3>Found in Home Assistant</h3>
+<div class="listed">
+<button class="btn wide" data-do="found" data-entity="lock.demo_back" data-kind="lock">
+<ha-icon icon="mdi:lock"></ha-icon><span>Back door lock<small>Lock · Kitchen · Locked</small></span>
+<ha-icon icon="mdi:plus"></ha-icon></button>
+<button class="btn wide" data-do="found" data-entity="lawn_mower.demo_mower" data-kind="other">
+<ha-icon icon="mdi:devices"></ha-icon><span>Mower<small>Anything else · Docked</small></span>
+<ha-icon icon="mdi:plus"></ha-icon></button></div>
+<h3>Or choose what it is</h3>
+<div class="tasks">
+<button class="btn" data-do="kind" data-kind="vacuum">
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Robot vacuum</button>
+<button class="btn" data-do="kind" data-kind="appliance">
+<ha-icon icon="mdi:washing-machine"></ha-icon>Washer, dryer or dishwasher</button>
+<button class="btn" data-do="kind" data-kind="player">
+<ha-icon icon="mdi:speaker"></ha-icon>Speaker</button>
+<button class="btn" data-do="kind" data-kind="tv">
+<ha-icon icon="mdi:television"></ha-icon>TV</button>
+<button class="btn" data-do="kind" data-kind="lock">
+<ha-icon icon="mdi:lock"></ha-icon>Lock</button>
+<button class="btn" data-do="kind" data-kind="door">
+<ha-icon icon="mdi:door"></ha-icon>Sensor of a door</button>
+<button class="btn" data-do="kind" data-kind="cover">
+<ha-icon icon="mdi:curtains"></ha-icon>Curtain or blind</button>
+<button class="btn" data-do="kind" data-kind="heater">
+<ha-icon icon="mdi:hot-tub"></ha-icon>Hot tub or water heater</button>
+<button class="btn" data-do="kind" data-kind="smoke">
+<ha-icon icon="mdi:smoke-detector"></ha-icon>Smoke detector</button>
+<button class="btn" data-do="kind" data-kind="carbon-monoxide">
+<ha-icon icon="mdi:molecule-co"></ha-icon>Carbon monoxide detector</button>
+<button class="btn" data-do="kind" data-kind="gas">
+<ha-icon icon="mdi:gas-cylinder"></ha-icon>Gas detector</button>
+<button class="btn" data-do="kind" data-kind="leak">
+<ha-icon icon="mdi:water-alert"></ha-icon>Leak detector</button>
+<button class="btn" data-do="kind" data-kind="person">
+<ha-icon icon="mdi:account"></ha-icon>Person</button>
+<button class="btn" data-do="kind" data-kind="other">
+<ha-icon icon="mdi:devices"></ha-icon>Anything else</button></div></div></div>
+<div class="save">
+<div class="check" role="status"></div>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+

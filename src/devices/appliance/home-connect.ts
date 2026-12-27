@@ -9,7 +9,7 @@ import type { Role } from '../facts.ts';
 import { progressOf, secondsLeft } from './general.ts';
 import type { ApplianceModule, Hass } from './types.ts';
 
-const role = (domain: string, ends: RegExp, about: string): Role => ({ domain, ends, about });
+const role = (domain: string, ends: RegExp, about: Word): Role => ({ domain, ends, about });
 
 const PROGRAM_NAMES: Record<string, Word | undefined> = {
   automatic30_auto30_auto30: 'Auto 30°',

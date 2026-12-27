@@ -1,0 +1,70 @@
+# home-settings / rooms
+# The rooms to pick one from, on a phone.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Settings</h2><span>Rooms</span></header>
+<div class="listed">
+<button class="btn wide" data-a="room" data-room="living">
+<ha-icon icon="mdi:sofa"></ha-icon><span>Living room<small>light · thermostat</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="btn wide" data-a="room" data-room="kitchen">
+<ha-icon icon="mdi:silverware-fork-knife"></ha-icon><span>Kitchen<small>light</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="btn wide" data-a="room" data-room="bedroom">
+<ha-icon icon="mdi:bed"></ha-icon><span>Bedroom<small>light · thermostat</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="btn wide" data-a="room" data-room="office">
+<ha-icon icon="mdi:desk"></ha-icon><span>Office<small>light · thermostat</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="btn wide" data-a="room" data-room="bathroom">
+<ha-icon icon="mdi:shower"></ha-icon><span>Bathroom<small>light · thermostat</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="btn wide" data-a="room" data-room="entry">
+<ha-icon icon="mdi:door"></ha-icon><span>Entry<small>light</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="btn wide" data-a="room" data-room="hallway">
+<ha-icon icon="mdi:shoe-print"></ha-icon><span>Hallway<small></small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="btn wide" data-a="room" data-room="laundry">
+<ha-icon icon="mdi:washing-machine"></ha-icon><span>Laundry<small></small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="btn wide" data-a="room" data-room="balcony">
+<ha-icon icon="mdi:balcony"></ha-icon><span>Balcony<small></small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="btn" data-a="room">
+<ha-icon icon="mdi:plus"></ha-icon>Add room</button>
+<button class="btn" data-a="order">
+<ha-icon icon="mdi:swap-vertical"></ha-icon>Order of the rooms</button></div>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button></nav></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+[0] data-a=room data-room=living "Living roomlight · thermostat"
+  tap 1: button text "Cancel"; button class "btn"
+[1] data-a=room data-room=kitchen "Kitchenlight"
+  tap 1: button text "Save"; button class "btn go"
+[2] data-a=room data-room=bedroom "Bedroomlight · thermostat"
+  tap 1: only the screen changed
+[3] data-a=room data-room=office "Officelight · thermostat"
+  tap 1: only the screen changed
+[4] data-a=room data-room=bathroom "Bathroomlight · thermostat"
+  tap 1: only the screen changed
+[5] data-a=room data-room=entry "Entrylight"
+  tap 1: only the screen changed
+[6] data-a=room data-room=hallway "Hallway"
+  tap 1: only the screen changed
+[7] data-a=room data-room=laundry "Laundry"
+  tap 1: only the screen changed
+[8] data-a=room data-room=balcony "Balcony"
+  tap 1: only the screen changed
+[9] data-a=room "Add room"
+  tap 1: only the screen changed
+[10] data-a=order "Order of the rooms"
+  tap 1: only the screen changed

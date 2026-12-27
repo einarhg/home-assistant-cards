@@ -2,7 +2,8 @@
 
 import { EDGE, px, SKY, TYPE, WARN, WELL } from '../../ui/styles.ts';
 import { backgroundFormCss } from './background-form.ts';
-import { marksCss } from './plan/marks.ts';
+import { widgetsCss } from './fields/widgets.ts';
+import { planCss } from './plan/plan-css.ts';
 import { powerLightsCss } from './power-lights.ts';
 
 export const formCss = `
@@ -10,7 +11,8 @@ export const formCss = `
   .room label{display:grid;gap:${px(4)};min-width:0;grid-template-columns:minmax(0,1fr)}
   .room input{min-width:0;width:100%;height:${px(46)};padding:0 ${px(12)};color:inherit;color-scheme:dark;
     font:inherit;font-size:${TYPE.words};background:${WELL};border:1px solid #ffffff66;border-radius:${px(12)}}
-  .room select{height:${px(46)}}
+  /* In Safari a long choice would make the page wider. */
+  .room select{height:${px(46)};overflow:hidden;text-overflow:ellipsis}
   .room .tick{display:flex;align-items:center;gap:${px(12)};min-height:${px(44)};cursor:pointer}
   .room .tick input{flex:none;width:22px;height:22px;accent-color:${SKY}}
   .room :is(p,ul){margin:0;font-size:${TYPE.words}}
@@ -23,14 +25,16 @@ export const formCss = `
   .listed .btn.wide{width:100%}
   .listed .btn.wide>span{flex:1}
   .listed .room{margin:${px(10)} 0 ${px(16)}}
-  .plan{display:block;width:100%;max-height:min(62vh,560px);margin:${px(14)} 0 ${px(8)};border-radius:${px(12)};background:${WELL};touch-action:manipulation}
-  .plan path{fill:#ffffff0a;stroke:#b1d7ff8c;stroke-width:2;vector-effect:non-scaling-stroke}
-  .plan path.on{fill:${SKY}2e;stroke:${SKY}}
-  .plan text{fill:#dce8ff;text-anchor:middle;pointer-events:none}
-  ${marksCss}
+  .order>div{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+  .adding .listed{margin:0}
+  /* It stays in sight, and never covers the form. */
+  .save :is(.changes,.check){max-height:min(30vh,300px);overflow-y:auto;margin:0 14px}
+  ${widgetsCss}
+  ${planCss}
   .entities{list-style:none;padding:0}
   .entities li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px ${px(12)};align-items:center;padding:${px(8)} 0;border-top:1px solid ${EDGE}}
   .entities li>small{grid-column:1}
-  .entities li>.btn{grid-area:1/2}
+  .entities li>:is(.btn,div:not(.room)){grid-area:1/2}
+  .entities li>div:not(.room){display:flex;gap:6px}
   .entities li>.room{grid-column:1/-1;margin:4px 0 0}
 `;

@@ -10,6 +10,8 @@ module for it.
 | Decision | Why |
 |---|---|
 | An LLM comes first for setting up and changing a home, in the guides and on the page of the settings. Doing it by hand is the second way, and has to work well too | Rooms, devices, a floor plan and helpers are much work by hand, and an LLM asks for what it needs to know. Somebody without one still wants to start, and to mend something |
+| Everything in the settings can be changed by hand, in forms made from [the rules](architecture.md#a-setting) of the settings. TypeScript and a test refuse a setting without a field | A setting that only JSON can change is out of reach for most people who live with the cards. Made from the rules, a new setting has its field at once |
+| The floor plan can be drawn and dragged by hand too, on a grid of 6 cm, where walls keep their rooms and doors | Moving one lamp shouldn't need an LLM. It wasn't there at first, because a plan drawn by finger is wrong by half a metre: so an LLM stays the first way to draw a whole one, and the sizes are there in metres while somebody drags |
 | A home's settings live in its Home Assistant, in the configuration of a hidden dashboard | People can edit them there, and an LLM with ha-mcp alone can. A change needs no build. Only people who can log in see the floor plan, which files in `www` don't guarantee. No integration in Python is needed for it |
 | Home health and the settings open over the Home Map, and have no dashboard that people have to know | A page beside the map has no way back where Home Assistant's bar is hidden, and somebody had to make it first. The hidden dashboard still shows the settings: without a map, or when a mistake in them keeps it from drawing, there is no other way in |
 | Anybody may use it, companies too, but whoever passes it on shares the source: AGPL-3.0, after 2.10.0 | With MIT a company could sell a version of its own and keep the changes to itself. A licence that forbids commercial use isn't open source, which the Marketplace's default list asks for |
@@ -48,7 +50,7 @@ module for it.
 - Languages that are written from right to left. The layout would need work, and nobody has asked for one.
 - A colour for a piece of furniture. It was tried. On the plan, colours say what the lamps do and how warm a room is.
   Only a curtain or a blind can have one: it is something to tap, and stood out in a colour already.
-- Several homes in one dashboard, and a visual editor for the floor plan. The page of the settings shows the plan, and gives a lamp another light or name.
-  Walls and places are measured with an LLM: drawn by finger they are wrong by half a metre.
+- Several homes in one dashboard.
+- A picture of the home below the plan that somebody draws by hand. Whoever has one gets a better plan from an LLM, which measures in it.
 - An integration in Python that does the work of the helpers and blueprints. It would be a second language and a second
   thing to install. Think again if the Home Assistant side outgrows blueprints.

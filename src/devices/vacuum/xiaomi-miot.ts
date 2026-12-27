@@ -11,9 +11,9 @@ import type { Role } from '../facts.ts';
 import type { Hass, Place, Vacuum, VacuumModule } from './types.ts';
 import { WORDS } from './words.ts';
 
-const role = (domain: string, ends: RegExp, about: string): Role => ({ domain, ends, about });
+const role = (domain: string, ends: RegExp, about: Word): Role => ({ domain, ends, about });
 const roles = {
-  status: role('sensor', /_status$/, 'What it is doing, in Xiaomi\'s words'),
+  status: role('sensor', /_status$/, 'What it is doing, in Xiaomi’s words'),
   battery: role('sensor', /_battery_level$/, 'Battery in percent'),
   charging: role('sensor', /_charging_state$/, 'Whether it charges'),
   area: role('sensor', /_cleaning_area$/, 'Area cleaned'),
@@ -43,7 +43,7 @@ const roles = {
   side_brush: role('sensor', /_brush_life_level_2$/, 'What is left of the side brush'),
   side_brush_time: role('sensor', /_brush_left_time_2$/, 'Hours left for the side brush'),
   position: role('sensor', /_vacuum_position$/, 'Its place on its map'),
-  dock_position: role('sensor', /_charger_position$/, 'The dock\'s place on its map'),
+  dock_position: role('sensor', /_charger_position$/, 'The dock’s place on its map'),
   room: role('sensor', /_room_name$/, 'The room it is in'),
   mopping: role('input_boolean', /mop_phase$/, 'A helper that is on during the mopping part of a job that vacuums first'),
 };

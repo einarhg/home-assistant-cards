@@ -1,0 +1,141 @@
+# home-settings / form-films
+# Movie night by hand, with one group of lamps open.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Settings</h2><span>Movie night</span></header>
+<p>A menu for films: it dims the lights, raises them in a break, and brings them back. A script in Home Assistant does that. A blueprint makes it: 
+<a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md" rel="noreferrer" target="_blank">the blueprints</a>.</p>
+<div class="room">
+<div class="field">
+<label><span>What the menu is called</span>
+<input autocomplete="off" name="films/name" placeholder="Movie night"></label></div>
+<div class="field">
+<div aria-label="Script that sets the lights" role="group"><span>Script that sets the lights</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Script that sets the lights: script.demo_movie" data-at="films/script" data-do="f-open"><span>script.demo_movie<small>Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-films/script" class="hint">A blueprint makes it, with the other helpers for films.</p></div>
+<div class="field">
+<div aria-label="Scene that keeps the lights as they were" role="group"><span>Scene that keeps the lights as they were</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Scene that keeps the lights as they were: scene.demo_movie_before" data-at="films/saved" data-do="f-open"><span>scene.demo_movie_before<small>Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-films/saved" class="hint">The script makes it when a film starts, so it may not be there now.</p></div>
+<div class="field">
+<div aria-label="Groups of lamps" role="group"><span>Groups of lamps</span>
+<div class="item">
+<button class="btn" aria-expanded="true" data-at="films/lamps/0" data-do="f-item"><span>Backlight</span>
+<ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<div class="field">
+<label><span>Name</span>
+<input autocomplete="off" name="films/lamps/0/name"></label></div>
+<div class="field">
+<div aria-label="Icon" role="group"><span>Icon</span>
+<div class="picker icon">
+<div>
+<ha-icon icon="mdi:shape-outline"></ha-icon>
+<label><span class="sr">Icon</span>
+<input autocomplete="off" name="films/lamps/0/icon" placeholder="mdi:…"></label>
+<button class="btn" aria-expanded="false" data-at="films/lamps/0/icon" data-do="f-open">Choose</button></div></div></div></div>
+<div class="field">
+<div aria-label="Lights" role="group"><span>Lights</span>
+<div class="rows">
+<div>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Lights: light.demo_tv_backlight" data-at="films/lamps/0/lights/0" data-do="f-open"><span>light.demo_tv_backlight<small>On</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<button class="btn round" aria-label="Take out light.demo_tv_backlight" data-at="films/lamps/0/lights/0" data-do="f-drop">
+<ha-icon icon="mdi:close"></ha-icon></button></div></div>
+<div class="picker">
+<button class="btn none" aria-expanded="false" aria-label="Lights: Add a light" data-at="films/lamps/0/lights" data-do="f-open"><span>Add a light</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<label><span>Brightness during the film</span><span class="unit">
+<input aria-describedby="hint-films/lamps/0/film" autocomplete="off" inputmode="decimal" name="films/lamps/0/film"><span>%</span></span></label>
+<p id="hint-films/lamps/0/film" class="hint">0 is off.</p></div>
+<div class="field">
+<label><span>Brightness in the break</span><span class="unit">
+<input autocomplete="off" inputmode="decimal" name="films/lamps/0/intermission"><span>%</span></span></label></div>
+<nav class="btns">
+<button class="btn" data-at="films/lamps/0" data-do="f-up" disabled="">Earlier</button>
+<button class="btn" data-at="films/lamps/0" data-do="f-down">Later</button>
+<button class="btn" data-at="films/lamps/0" data-do="f-drop">Delete</button></nav></div>
+<div class="item">
+<button class="btn" aria-expanded="false" data-at="films/lamps/1" data-do="f-item"><span>Floor</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<div class="item">
+<button class="btn" aria-expanded="false" data-at="films/lamps/2" data-do="f-item"><span>Globes</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<div class="item">
+<button class="btn" aria-expanded="false" data-at="films/lamps/3" data-do="f-item"><span>Lava</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<div class="item">
+<button class="btn" aria-expanded="false" data-at="films/lamps/4" data-do="f-item"><span>Hallway</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<button class="btn" data-at="films/lamps" data-do="f-add">
+<ha-icon icon="mdi:plus"></ha-icon>Add a group</button></div>
+<p id="hint-films/lamps" class="hint">In the order they are shown.</p></div>
+<div class="field">
+<label><span>Room</span>
+<select name="films/room">
+<option value="">None</option>
+<option selected="" value="living">Living room</option>
+<option value="kitchen">Kitchen</option>
+<option value="bedroom">Bedroom</option>
+<option value="office">Office</option>
+<option value="bathroom">Bathroom</option>
+<option value="entry">Entry</option>
+<option value="hallway">Hallway</option>
+<option value="laundry">Laundry</option>
+<option value="balcony">Balcony</option></select></label></div>
+<div class="field">
+<label><span>TV</span>
+<select name="films/tv">
+<option value="">The first TV</option>
+<option selected="" value="tv">TV</option></select></label></div>
+<div class="field">
+<div aria-label="What plays the film" role="group"><span>What plays the film</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="What plays the film: media_player.demo_plex" data-at="films/player" data-do="f-open"><span>media_player.demo_plex<small>Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-films/player" class="hint">A player with its own progress, or the TV itself.</p></div>
+<details open="">
+<summary>More</summary>
+<div class="field">
+<label><span>Module of that player</span>
+<select name="films/module">
+<option value="">The basics</option>
+<option selected="" value="plex">Plex</option></select></label></div>
+<div class="field">
+<div aria-label="Where changed levels are kept" role="group"><span>Where changed levels are kept</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Where changed levels are kept: input_text.demo_movie_levels" data-at="films/levels" data-do="f-open"><span>input_text.demo_movie_levels<small>Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-films/levels" class="hint">A text helper.</p></div>
+<div class="field">
+<div aria-label="What is going on" role="group"><span>What is going on</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="What is going on: input_select.demo_movie_mode" data-at="films/mode" data-do="f-open"><span>input_select.demo_movie_mode<small>Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-films/mode" class="hint">A drop-down helper: a film, a break or nothing.</p></div>
+<div class="field">
+<label><span>Your own drawing</span>
+<textarea aria-describedby="hint-films/artwork" autocomplete="off" name="films/artwork" rows="6" spellcheck="false"></textarea></label>
+<p id="hint-films/artwork" class="hint">An SVG of the room. Without it the menu shows bars.</p></div></details>
+<nav class="btns">
+<button class="btn" data-do="end">Take the films out</button></nav></div>
+<div class="save">
+<div class="check" role="status"></div>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+

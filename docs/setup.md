@@ -15,8 +15,8 @@ For a first look, or without an LLM. It needs no floor plan, token or JSON. An L
 4. The page shows the card that has something for this room, such as **Fancy room tiles** for a light or **Fancy climate dials** for a thermostat.
    **Make a dashboard** puts it, and a card for everything else in the settings, on a new dashboard in the sidebar. Or add the card to one that you have:
    the page says how. A room with only sensors needs a floor plan to show.
-5. On the settings page there is [a form for each small change](cards.md#home-settings). **Make a first version** makes all rooms and devices from your
-   areas at once instead.
+5. On the settings page there is [a form for everything else](cards.md#home-settings): more rooms, devices, buttons, and [a floor plan to
+   draw](cards.md#the-floor-plan-by-hand). **Make a first version** makes all rooms and devices from your areas at once instead.
 
 **Undo** takes back the last save, while the page that you saved on is open and nobody has saved since. The first save has nothing to go back to: **Change the
 room** opens it again. **Cancel** drops a draft. To remove everything, delete the cards from your dashboards and the dashboard `/home-cards`

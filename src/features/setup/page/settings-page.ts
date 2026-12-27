@@ -7,6 +7,7 @@ import { say, sayCount } from '../../../core/say.ts';
 import { loadModules } from '../../../home/modules.ts';
 import { print } from '../../../home/print.ts';
 import { isRecord } from '../../../home/rules.ts';
+import type { Home } from '../../../home/home.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { homeStore, saveSettings } from '../../../home/store.ts';
 import type { Ask, SettingsHass } from '../../../home/store.ts';
@@ -14,28 +15,39 @@ import { BaseCard } from '../../../ui/base-card.ts';
 import { copyText } from '../../../ui/clipboard.ts';
 import { html } from '../../../ui/html.ts';
 import { draft } from '../draft.ts';
-import type { SetupForm } from '../form.ts';
+import { changesInWords, placeName } from '../fields/words.ts';
+import { pathOf } from '../fields/paths.ts';
+import type { FormField, SetupForm } from '../form.ts';
 import { differences, merge, same } from '../merge.ts';
+import type { PlanPictures } from '../plan/mode.ts';
 import { textsHtml } from '../texts-view.ts';
 import { HomeTexts } from '../texts.ts';
 import { Back } from './back.ts';
 import type { Within } from './back.ts';
 import { Beside, versionHtml } from './beside.ts';
 import { Editor } from './editor.ts';
+import { listen } from './hands.ts';
 import { setupRequest } from './llm.ts';
 import { Saved } from './outcome.ts';
 import { together } from './read.ts';
-import { changesHtml, Refusal } from './review.ts';
-import { problemsHtml, requestFor, statusHtml } from './status.ts';
+import { Refresh } from './refresh.ts';
+import { changesHtml, Refusal, saveHtml } from './review.ts';
+import { roomsHtml } from './rooms-page.ts';
+import { problemsHtml, requestFor, restHtml, statusHtml } from './status.ts';
 import { CSS } from './styles.ts';
 import { formFor, tasksHtml } from './tasks.ts';
 
 type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: { is_admin?: boolean } };
 
+/** What gets the keyboard when a form opens. */
+const FIRST = ':is(.room,.listed,.plan,.entities,.modes) :is(select,input,button,[role=button])';
+
 export class HomeSettings extends BaseCard<object, Hass> {
   static override worksWithoutHome = true;
   /** The window that it is in, over another page. */
   within: Within | undefined;
+  /** How furniture is drawn: the card knows it from the floor plan. */
+  pictures: PlanPictures | undefined;
   private editor = new Editor();
   /** The settings there were when it or a form was opened. */
   private from: unknown;
@@ -64,43 +76,48 @@ export class HomeSettings extends BaseCard<object, Hass> {
 
   constructor() {
     super();
-    this.shadowRoot.addEventListener('input', ({ target }) => {
-      if (this.saving) return;
-      this.back.stay();
-      this.refusal.outdated();
-      const { texts } = this;
-      if (this.opened && (target instanceof HTMLSelectElement || target instanceof HTMLInputElement)) this.opened.input(target);
-      else if (target instanceof HTMLTextAreaElement) {
-        const { text, form } = target.dataset;
-        if (texts) texts.type(text!, form!, target.value);
-        else this.editor.type(target);
-      } else if (target instanceof HTMLInputElement && this.beside.planning) this.beside.input(target);
-      else if (target instanceof HTMLInputElement && !texts) this.editor.typeName(target.value);
-      else if (texts && (target instanceof HTMLSelectElement || target instanceof HTMLInputElement)) {
-        texts[target instanceof HTMLSelectElement ? 'language' : 'query'] = target.value;
-        texts.opened.clear();
-        this.listed++;
-      }
-      this.redraw();
-    });
-    this.shadowRoot.addEventListener('click', ({ target }) => {
-      const button = target instanceof Element ? target.closest<HTMLElement | SVGElement>('[data-do]') : null;
-      if (!button || this.saving || !this.opened?.act) return;
-      this.refusal.outdated();
-      this.opened.act(button.dataset);
-      this.redraw();
-    });
-    // A group of texts is filled when it opens. That event doesn't bubble.
-    this.shadowRoot.addEventListener('toggle', ({ target }) => {
-      const { texts } = this;
-      if (!texts || !(target instanceof HTMLDetailsElement)) return;
-      const group = target.dataset.group!;
-      if (target.open === texts.opened.has(group)) return;
-      if (target.open) texts.opened.add(group);
-      else texts.opened.delete(group);
+    listen(this);
+  }
+
+  get drags() { return this.saving ? undefined : this.opened?.drags; }
+  dragged() {
+    this.back.stay();
+    this.refusal.outdated();
+    this.redraw();
+  }
+
+  typed(field: FormField) {
+    if (this.saving) return;
+    this.back.stay();
+    this.refusal.outdated();
+    const { texts, opened, editor, beside } = this, { value } = field;
+    if (opened) opened.input(field);
+    else if (field instanceof HTMLTextAreaElement) {
+      if (texts) texts.type(field.dataset.text!, field.dataset.form!, value);
+      else editor.type(field);
+    } else if (beside.planning) beside.input(field as HTMLInputElement);
+    else if (texts) {
+      texts[field instanceof HTMLSelectElement ? 'language' : 'query'] = value;
+      texts.opened.clear();
       this.listed++;
-      this.redraw();
-    }, true);
+    } else editor.typeName(value);
+    this.redraw();
+  }
+
+  pressed(data: DOMStringMap) {
+    const { opened } = this;
+    if (this.saving || !opened?.act) return;
+    this.refusal.outdated();
+    opened.act(data);
+    this.redraw();
+    const next = opened.takeFocus?.();
+    if (next) this.shadowRoot.querySelector<HTMLElement>(next)?.focus();
+  }
+
+  toggled(details: HTMLDetailsElement) {
+    if (!this.texts?.toggle(details.dataset.group, details.open)) return;
+    this.listed++;
+    this.redraw();
   }
 
   protected override get defaults() { return {}; }
@@ -115,16 +132,9 @@ export class HomeSettings extends BaseCard<object, Hass> {
   /** Only administrators may change dashboards, and the settings are in one. */
   private get mayEdit() { return !!this.hass?.user?.is_admin; }
 
-  // Refresh the inventory after a burst of changes, leaving a draft and its focus alone.
-  private refresh: ReturnType<typeof setTimeout> | undefined;
-
-  override quietUpdate() {
-    if (this.unsaved || this.refresh || !this.isConnected) return;
-    this.refresh = setTimeout(() => {
-      this.refresh = undefined;
-      if (!this.unsaved && this.isConnected) this.redraw();
-    }, 750);
-  }
+  /** A draft and its focus are left alone. */
+  private idle = new Refresh(() => { if (!this.unsaved && this.isConnected) this.redraw(); });
+  override quietUpdate() { if (!this.unsaved && this.isConnected) this.idle.soon(); }
 
   /** For its window: a step back within the page. False on the first one, where the way back is out of it. */
   stepBack() {
@@ -141,8 +151,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
 
   override stop() {
     this.back.stop();
-    clearTimeout(this.refresh);
-    this.refresh = undefined;
+    this.idle.stop();
   }
 
   override signature(hass: Hass | undefined) {
@@ -179,10 +188,12 @@ export class HomeSettings extends BaseCard<object, Hass> {
     const { texts, opened } = this;
     if (opened?.lacks) return { canSave: false, box: html`<div class="check" role="status">${opened.lacks}</div>` };
     const { problems } = texts ?? this.read();
-    const fine = () => (texts ? '' : say('The format has no mistakes'));
+    // Only whoever sees the settings themselves wants to hear about their format.
+    const fine = () => (texts || opened ? '' : say('The format has no mistakes'));
+    const nameOf = opened ? (path: string) => placeName(opened.settings(), this.hass?.areas, pathOf(path)) : undefined;
     return {
       canSave: !this.saving && !this.stale && !problems.length && texts?.changed !== false && opened?.changed !== false,
-      box: html`<div class="check" role="status">${problems.length ? problemsHtml(problems.slice(0, 12)) : fine()}</div>`,
+      box: html`<div class="check" role="status">${problems.length ? problemsHtml(problems.slice(0, 12), nameOf) : fine()}</div>`,
     };
   }
 
@@ -265,7 +276,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
   override async onAction(data: DOMStringMap) {
     const { a, keep } = data;
     if (this.saving) return;
-    const form = formFor(a, (homeStore.settings ?? { version: 2, rooms: {} }) as Settings, this.hass ?? {}, data);
+    const form = formFor(a, (homeStore.settings ?? { version: 2, rooms: {} }) as Settings, this.hass ?? {}, data, this.pictures);
     if (form) {
       this.from = homeStore.settings;
       this.fromRooms = this.form === 'rooms';
@@ -273,9 +284,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
     }
     if (form || a && ['rooms', 'draft', 'edit', 'texts', 'done'].includes(a)) this.saved = null;
     switch (a) {
-      case 'merge':
-        this.takeIn(keep);
-        break;
+      case 'merge': this.takeIn(keep); break;
       case 'undo': return this.mayEdit ? this.undo() : undefined;
       case 'ask': return this.copy(homeStore.trouble.kind === 'missing' ? setupRequest() : requestFor(this.hass ?? {}),
         'Copied. Give it to an LLM that can reach your Home Assistant');
@@ -291,17 +300,13 @@ export class HomeSettings extends BaseCard<object, Hass> {
         return this.shadowRoot.querySelector<HTMLElement>('[data-a=unmake-no]')?.focus();
       }
       case 'copy-card': return this.copy(`type: custom:${this.saved?.card?.tag ?? ''}`);
-      case 'rooms':
-        this.form = 'rooms';
-        break;
+      case 'rooms': this.form = 'rooms'; break;
       case 'draft': {
         const { settings, questions } = draft(this.hass ?? {});
         this.edit(settings, questions);
         break;
       }
-      case 'edit':
-        this.edit(homeStore.settings);
-        break;
+      case 'edit': this.edit(homeStore.settings); break;
       case 'texts':
         this.texts = new HomeTexts(() => homeStore.settings);
         break;
@@ -314,9 +319,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
         break;
       case 'back': return void (this.within ? this.within.back() : this.back.goTo());
       case 'shut': return this.within?.close();
-      case 'cancel':
-        this.close();
-        break;
+      case 'cancel': this.close(); break;
       case 'copy': {
         const { text } = this.editor, { settings = text } = text === null ? homeStore : this.read();
         return this.copy(typeof settings === 'string' ? settings : print(settings));
@@ -327,7 +330,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
       default:
     }
     this.redraw();
-    if (form || a === 'rooms') this.shadowRoot.querySelector<HTMLElement>(':is(.room,.listed,.plan,.entities) :is(select,input,button,[role=button])')?.focus();
+    if (form || a === 'rooms') this.shadowRoot.querySelector<HTMLElement>(FIRST)?.focus();
   }
 
   private async copy(text: string, done: 'Copied' | 'Copied. Give it to an LLM that can reach your Home Assistant' = 'Copied') {
@@ -337,27 +340,21 @@ export class HomeSettings extends BaseCard<object, Hass> {
   private editorHtml() {
     const { box, canSave } = this.checked(), { settings = this.from } = this.read();
     return html`${this.editor.html()}
-      ${box}${this.from === undefined ? '' : changesHtml(differences(this.from, settings))}${this.refusal.html(this.stale)}
-      <nav class="btns"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn" data-a="copy">${say('Copy')}</button>
-        <button class="btn go" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
+      ${box}${this.from === undefined ? '' : changesHtml(differences(this.from, settings))}${
+        this.refusal.html(this.stale)}${saveHtml(canSave, { copy: true })}`;
   }
 
   private textsPage(texts: HomeTexts) {
     const { box, canSave } = this.checked();
-    return html`${textsHtml(texts, this.listed)}<div class="save">${this.refusal.html(this.stale)}${box}<nav class="btns">
-      <button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="save"
-          ?disabled=${!canSave}>${say('Save')}</button></nav></div>`;
+    return html`${textsHtml(texts, this.listed)}<div class="save">${this.refusal.html(this.stale)}${box}${saveHtml(canSave)}</div>`;
   }
 
   /** The rooms to pick one from, or the open form with what it changes. */
   private formPage(form: SetupForm | 'rooms') {
-    const cancel = html`<button class="btn" data-a="cancel">${say('Cancel')}</button>`;
-    if (form === 'rooms') return html`<div class="room"><button class="btn" data-a="room">${say('Add room')}</button>
-      ${homeStore.home?.rooms.map(({ id, name }) => html`<button class="btn" data-a="room" data-room=${id}>${name}</button>`)}</div>
-      <nav class="btns">${cancel}</nav>`;
-    const { box, canSave } = this.checked(), listed = !form.reviews && this.from !== undefined;
-    return html`${form.html()}${box}${listed ? changesHtml(differences(this.from, form.settings())) : ''}${this.refusal.html(this.stale)}
-      <nav class="btns">${cancel}<button class="btn go" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
+    if (form === 'rooms') return roomsHtml(homeStore.home);
+    const { box, canSave } = this.checked(), settings = form.settings(), from = this.from as Settings | undefined;
+    const changes = form.reviews || !from ? '' : changesHtml(differences(from, settings), changesInWords(from, settings, this.hass ?? {}));
+    return html`${form.html()}<div class="save">${box}${changes}${this.refusal.html(this.stale)}${saveHtml(canSave)}</div>`;
   }
 
   private buttonsHtml() {
@@ -370,15 +367,20 @@ export class HomeSettings extends BaseCard<object, Hass> {
 
   override render() {
     const { home, trouble } = homeStore;
-    const lock = (homeStore.settings as Settings | undefined)?.home?.settings_lock;
     const title = this.saving ? say('Saving…') : this.form ? this.opened?.title ?? say('Rooms') : this.beside.planning ? say('Make a dashboard')
       : this.texts ? say('Texts') : '';
     const state = trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Set up') : '';
     return html`<main><article ?inert=${this.saving}>${this.back.headerHtml(title || state)}
       ${this.form ? this.formPage(this.form) : this.texts ? this.textsPage(this.texts)
         : this.editor.text !== null ? this.editorHtml() : this.beside.planning && home ? this.beside.planHtml(home)
-          : [this.saved?.html(this.hass, this.mayEdit, this.beside), statusHtml(this.hass ?? {}, this.mayEdit),
-            this.mayEdit && home ? this.beside.html(home) : '', this.buttonsHtml(), versionHtml(lock)]}</article></main>`;
+          : this.firstPage(home)}</article></main>`;
+  }
+
+  /** What has to be repaired comes first, then what can be changed, and what can wait at the end. */
+  private firstPage(home: Home | undefined) {
+    const { hass = {}, mayEdit, beside, saved } = this, lock = (homeStore.settings as Settings | undefined)?.home?.settings_lock;
+    return html`${saved?.html(this.hass, mayEdit, beside)}${statusHtml(hass, mayEdit)}${mayEdit && home ? beside.html() : ''}${this.buttonsHtml()}${
+      restHtml(hass, mayEdit)}${mayEdit && home ? beside.extrasHtml(home) : ''}${versionHtml(lock)}`;
   }
 
   override afterRender() {

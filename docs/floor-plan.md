@@ -3,6 +3,9 @@
 How to turn a picture of a home into `plan` in its [settings](settings.md#plan). The
 [townhouse](../config/townhouse/settings.json) is an example with two floors.
 
+To move a lamp, a device, a wall or furniture afterwards, nobody has to come back here: [the settings have the plan to drag things
+on](cards.md#the-floor-plan-by-hand), and can also draw a whole one.
+
 ## Coordinates
 
 x goes right and y goes down, like in a picture. **One metre is 85 units**, unless `units_per_metre` says otherwise.
@@ -81,7 +84,10 @@ Show the preview to the person before you go on. They see at once what you can't
 
 ## A robot that says where it is
 
-Some modules read the robot's place on its own map. To line it up with the plan, take three or more places that you know
+By hand, pick the robot on [the plan in the settings](cards.md#the-floor-plan-by-hand), and press **Line it up**: drag the green circle to where the
+robot stands, press the button, and do the same with the robot in two or more other places.
+
+With this repository: some modules read the robot's place on its own map. To line it up with the plan, take three or more places that you know
 on both, not on one line: the dock, and the robot standing in two far corners. Then:
 
 ```sh

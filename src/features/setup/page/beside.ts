@@ -81,7 +81,7 @@ export class Beside {
   /** On which dashboards a card is. */
   placesHtml(card: string) {
     const on = (this.places ?? []).filter((place) => place.card === card);
-    return on.map(({ title, path }, n) => html`${n ? ', ' : ''}<a href=${path}>${title}</a>`);
+    return on.map(({ title, path }, n) => html`${n ? ', ' : ''}<a class="btn" href=${path}>${title}</a>`);
   }
 
   /** The page of the ready-made dashboard: what it will have, before anything is made. */
@@ -95,8 +95,8 @@ export class Beside {
       <p>${say('Everybody with an account in this Home Assistant sees it, unless you tick this.')}</p>
       <div class="room"><label class="tick"><input type="checkbox" name="admin" .checked=${live(this.adminOnly)}><span>${
         say('Only administrators see it, to try it first')}</span></label></div>
-      <nav class="btns"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go"
-          data-a="make">${say('Make the dashboard')}</button></nav>`;
+      <nav class="btns"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="make">${
+        say('Make the dashboard')}</button></nav>`;
   }
 
   /** The dashboard that was made: the way to it, and back. */
@@ -104,8 +104,8 @@ export class Beside {
     const at = { title, path: `/${address}` };
     if (this.leaving === 'asked') return html`<section class="saved" role="alert"><p><b>${say('Delete the dashboard “{title}” at {path}?', at)}</b>
       ${say('It is as it was made, so “Make a dashboard” makes the same one again.')}</p>
-      <nav class="btns"><button class="btn" data-a="unmake-no">${say('Keep it')}</button><button class="btn"
-          data-a="unmake-yes">${say('Delete it')}</button></nav></section>`;
+      <nav class="btns"><button class="btn" data-a="unmake-no">${say('Keep it')}</button><button class="btn" data-a="unmake-yes">${
+        say('Delete it')}</button></nav></section>`;
     const open = html`<a class="btn" href=${path}>${say('Open it')}</a>`;
     if (!this.leaving) return html`<section class="saved"><p><b>${say('The dashboard is made.')}</b></p>
       <nav class="btns">${open}<button class="btn" data-a="unmake">${say('Take it away again')}</button></nav></section>`;
@@ -114,14 +114,18 @@ export class Beside {
       <nav class="btns">${open}<a class="btn" href="/config/lovelace/dashboards">${say('All dashboards')}</a></nav></section>`;
   }
 
-  html(home: Home) {
-    const { extras, made, places } = this;
-    const other = notSetUp(home);
-    const icon = { works: 'check-circle-outline', broken: 'alert-circle-outline', unknown: 'help-circle-outline' };
+  /** That no dashboard shows the home, or the one that was made. */
+  html() {
+    const { made, places } = this;
     return html`${made ? this.madeHtml(made) : ''}
       ${places && !places.length && !made ? html`<section class="nowhere"><p>${say('No dashboard shows your home yet.')}</p>
-        <nav class="btns"><button class="btn" data-a="dashboard">${say('Make a dashboard')}</button></nav></section>` : ''}
-      ${extras.length ? html`<h3>${say('What automations do for the cards')}</h3><ul class="extras">${extras.map(({ name, state, about }) =>
+        <nav class="btns"><button class="btn" data-a="dashboard">${say('Make a dashboard')}</button></nav></section>` : ''}`;
+  }
+
+  extrasHtml(home: Home) {
+    const { extras } = this, other = notSetUp(home);
+    const icon = { works: 'check-circle-outline', broken: 'alert-circle-outline', unknown: 'help-circle-outline' };
+    return html`${extras.length ? html`<h3>${say('What automations do for the cards')}</h3><ul class="extras">${extras.map(({ name, state, about }) =>
         html`<li class=${state}>${haIcon(`mdi:${icon[state]}`)}<span><b>${name}</b><small>${about}</small></span></li>`)}</ul>` : ''}
       ${extras.length && other.length
         ? html`<p>${say('Your home could also have {list}. An LLM can set it up with you.', { list: other.join(', ') })}</p>` : ''}`;

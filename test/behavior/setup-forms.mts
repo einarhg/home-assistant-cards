@@ -1,7 +1,7 @@
 // The page of the settings: the forms for small changes, the plan to look at, and a dashboard that is ready.
 import assert from 'node:assert/strict';
-import type { Page } from 'playwright';
-import { enterOnButton } from './common.mts';
+import type { Locator, Page } from 'playwright';
+import { enterOnButton, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 import { keepSaved } from './home-settings.mts';
 
@@ -12,12 +12,19 @@ const save = async (page: Page) => {
   await page.locator('.saved').waitFor({ timeout: 3000 });
 };
 
+/** The middle of something on the screen. */
+async function middleOf(one: Locator) {
+  await one.scrollIntoViewIfNeeded();
+  const { x, y, width, height } = (await one.boundingBox())!;
+  return { x: x + width / 2, y: y + height / 2 };
+}
+
 export const setupForms: Behavior[] = [
   {
     name: 'Back goes one page back, asks before it drops a change, and leaves only from the first page', scenario: 'fine',
     async check(page) {
       const title = () => page.locator('header span').textContent();
-      const [button, rooms, tasks] = [page.locator('[data-a=back]'), page.locator('[data-room=living]'), page.locator('.tasks')];
+      const [button, rooms, tasks] = [page.locator('[data-a=back]'), page.locator('[data-room=living]'), page.locator('.tasks').first()];
       const back = () => page.evaluate(() => history.back());
       const step = (hash: string) => page.waitForFunction((hash) => location.hash === hash, hash, { timeout: 3000 });
       await page.evaluate(() => {
@@ -55,7 +62,7 @@ export const setupForms: Behavior[] = [
       await rooms.waitFor({ timeout: 3000 });
       // Each of the others is one step from the page.
       await button.click();
-      for (const task of ['buttons', 'plan', 'replace', 'dashboard', 'texts', 'edit']) {
+      for (const task of ['devices', 'buttons', 'plan', 'home', 'films', 'replace', 'dashboard', 'texts', 'edit']) {
         await page.locator(`.tasks [data-a=${task}]`).click();
         await back();
         await tasks.waitFor({ timeout: 3000 });
@@ -98,9 +105,11 @@ export const setupForms: Behavior[] = [
       const before = await saved(page);
       await page.locator('[data-a=buttons]').click();
       await page.locator('[data-do=open]').nth(1).click();
-      await page.locator('[name=name]').fill('');
+      const name = page.locator('[name="actions/1/name"]');
+      await name.fill('');
       assert.match(await page.locator('.check').textContent() ?? '', /needs a name/);
-      await page.locator('[name=name]').fill('Lights out');
+      await name.fill('');
+      await name.pressSequentially('Lights out');
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(wide, false);
       await save(page);
@@ -114,12 +123,12 @@ export const setupForms: Behavior[] = [
     name: 'the plan shows what stands for a lamp, with keys too, and another light for it moves nothing', scenario: 'fine',
     async check(page) {
       await keepSaved(page);
-      await page.locator('[data-a=plan]').click();
+      await page.locator('.tasks [data-a=plan]').click();
       const lamp = page.locator('.mark[data-room=living][data-lamp="0"]');
       await lamp.focus();
       await page.keyboard.press('Enter');
       assert.equal(await lamp.getAttribute('aria-pressed'), 'true');
-      assert.equal(await page.locator('.plan path.on').count(), 1, 'its room');
+      assert.equal(await page.locator('.plan .floor.on').count(), 1, 'its room');
       assert.match(await page.locator('section[aria-live]').textContent() ?? '', /Living room.*power button/s);
       await page.locator('[data-do=change]').first().click();
       await page.locator('[name=by]').selectOption('light.demo_lava_lamp');
@@ -135,7 +144,7 @@ export const setupForms: Behavior[] = [
     name: `every lamp and device on the plan can be picked by a tap on its middle, or right beside that, at ${width} pixels`, scenario: 'fine',
     async check(page) {
       await page.setViewportSize({ width, height: 900 });
-      await page.locator('[data-a=plan]').click();
+      await page.locator('.tasks [data-a=plan]').click();
       const marks = page.locator('.mark'), about = page.locator('section[aria-live]');
       const count = await marks.count();
       assert.ok(count > 20);
@@ -225,4 +234,121 @@ export const setupForms: Behavior[] = [
       assert.match(await page.locator('.version').textContent() ?? '', /^Version \S+ of the cards/);
     },
   },
+  {
+    name: 'a lamp is dragged to another place with the mouse, the click after that picks nothing else, and only its place is saved', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      const before = await saved(page);
+      await page.locator('.tasks [data-a=plan]').click();
+      const lamp = page.locator('.mark[data-room=living][data-lamp="0"]'), from = await middleOf(lamp);
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 30, from.y + 10, { steps: 4 });
+      await page.mouse.move(from.x + 60, from.y + 24, { steps: 4 });
+      await page.mouse.up();
+      const to = await middleOf(lamp);
+      assert.ok(Math.abs(to.x - from.x - 60) < 2 && Math.abs(to.y - from.y - 24) < 2, `it is under the mouse: ${to.x - from.x}, ${to.y - from.y}`);
+      assert.equal(await lamp.getAttribute('aria-pressed'), 'true', 'and picked');
+      await page.locator('.changes summary').click();
+      assert.match(await page.locator('.changes').textContent() ?? '', /Living room.*moved/s);
+      await save(page);
+      const after = await saved(page), lamps = after.plan.floors[0]!.rooms.living!.lamps, old = before.plan.floors[0]!.rooms.living!.lamps;
+      assert.notDeepEqual(lamps[0]!.at, old[0]!.at);
+      lamps[0]!.at = old[0]!.at;
+      assert.deepEqual(after, before);
+    },
+  },
+  {
+    name: 'on the plan the arrow keys move what has the keyboard, and Undo takes each step back', scenario: 'fine',
+    async check(page) {
+      await page.locator('.tasks [data-a=plan]').click();
+      const lamp = page.locator('.mark[data-room=living][data-lamp="0"] circle');
+      const at = async () => Number(await lamp.getAttribute('cx'));
+      const start = await at();
+      await page.locator('.mark[data-room=living][data-lamp="0"]').focus();
+      for (const key of ['ArrowRight', 'ArrowRight', 'Shift+ArrowLeft']) await page.keyboard.press(key);
+      assert.equal(await at(), start + 10 - 25);
+      await page.locator('[data-do=undo]').click();
+      assert.equal(await at(), start + 10);
+      await page.locator('[data-do=undo]').click();
+      await page.locator('[data-do=undo]').click();
+      assert.equal(await at(), start);
+      assert.ok(await page.locator('[data-do=undo]').isDisabled() && await page.locator('[data-a=save]').isDisabled());
+    },
+  },
+  {
+    name: 'a finger drags a device on a phone without scrolling the page, also when somebody looks closer, and scrolls beside it', scenario: 'fine', finger: true,
+    async check(page) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('.tasks [data-a=plan]').click();
+      const washer = '.mark[data-device=washer]';
+      const move = async (dx: number, dy: number) => {
+        const from = await middleOf(page.locator(washer)), top = await page.evaluate(() => scrollY);
+        const { width, height } = (await page.locator(washer).boundingBox())!;
+        await swipe(page, washer, [0.5, 0.5], [0.5 + dx / width, 0.5 + dy / height]);
+        const to = await middleOf(page.locator(washer));
+        return { x: to.x - from.x, y: to.y - from.y, scrolled: await page.evaluate(() => scrollY) - top };
+      };
+      const first = await move(20, 40);
+      assert.ok(Math.abs(first.x - 20) < 3 && Math.abs(first.y - 40) < 3 && first.scrolled === 0, JSON.stringify(first));
+      await page.locator('[data-do=closer]').click();
+      const closer = await move(-15, -30);
+      assert.ok(Math.abs(closer.x + 15) < 3 && Math.abs(closer.y + 30) < 3 && closer.scrolled === 0, JSON.stringify(closer));
+    },
+  },
+  {
+    name: 'a wall is dragged with the rooms on both sides, a room can’t be saved half-typed, and each part of the plan has its own things to drag', scenario: 'fine',
+    async check(page) {
+      await page.locator('.tasks [data-a=plan]').click();
+      for (const [mode, sel] of [['furniture', '.piece'], ['walls', '.grip.opening'], ['rooms', '.grip.label']] as const) {
+        await page.locator(`[data-mode=${mode}]`).click();
+        assert.ok(await page.locator(sel).count() > 3, mode);
+      }
+      await page.locator('.floor[data-key=living]').click({ position: { x: 20, y: 20 } });
+      const outline = (room: string) => page.locator(`.floor[data-key=${room}]`).getAttribute('d');
+      const before = [await outline('living'), await outline('office'), await outline('kitchen')];
+      const grip = await middleOf(page.locator('[data-handle="side 1"]'));
+      await page.mouse.move(grip.x, grip.y);
+      await page.mouse.down();
+      await page.mouse.move(grip.x + 40, grip.y + 30, { steps: 5 });
+      await page.mouse.up();
+      assert.notEqual(await outline('living'), before[0]);
+      assert.notEqual(await outline('office'), before[1]);
+      assert.equal(await outline('kitchen'), before[2]);
+    },
+  },
+  {
+    name: 'a device that Home Assistant has is added from the list of what could be, and shows its fields at once', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('summary', { hasText: 'Could be added' }).click();
+      await page.locator('[data-a=devices][data-entity="lock.demo_back"]').click();
+      assert.equal(await page.locator('header span').textContent(), 'Devices');
+      await page.locator('[name$="/name"]').fill('Back door');
+      await save(page);
+      const { devices } = await saved(page) as unknown as { devices: Record<string, string>[] };
+      assert.deepEqual(devices[devices.length - 1], { id: 'back-door-lock', name: 'Back door', kind: 'lock', entity: 'lock.demo_back' });
+    },
+  },
+  ...['devices', 'home', 'films', 'plan', 'room'].map((task): Behavior => ({
+    name: `the form for ${task} fits a narrow phone, with nothing too small for a finger`, scenario: 'fine',
+    async check(page) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      if (task === 'room') await page.locator('.tasks [data-a=rooms]').click();
+      await page.locator(task === 'room' ? '[data-room=bedroom]' : `.tasks [data-a=${task}]`).click();
+      if (task === 'devices') await page.locator('[data-do=open]').nth(1).click();
+      if (task === 'films') await page.locator('[data-do=start]').click();
+      const wrong = await page.evaluate(() => {
+        const { root } = window.testCard(), found: string[] = [];
+        if (document.documentElement.scrollWidth > innerWidth) found.push(`the page is ${document.documentElement.scrollWidth} wide`);
+        for (const el of root.querySelectorAll<HTMLElement>('article button,article input:not([type=checkbox],[type=color]),article select')) {
+          const { width, height, right } = el.getBoundingClientRect(), name = `${el.localName} ${el.getAttribute('name') ?? el.textContent?.trim().slice(0, 30)}`;
+          if (width && (height < 43.9 || width < 43.9)) found.push(`${Math.round(width)} × ${Math.round(height)}: ${name}`);
+          if (right > innerWidth) found.push(`off the screen: ${name}`);
+        }
+        return found;
+      });
+      assert.deepEqual(wrong, []);
+    },
+  })),
 ];

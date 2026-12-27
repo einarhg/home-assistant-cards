@@ -2,12 +2,16 @@
 
 import type { Settings } from '../../home/settings.ts';
 import type { Html } from '../../ui/html.ts';
+import { Fields } from './fields/fields.ts';
 import type { SetupHass } from './inventory.ts';
 import { merge, same } from './merge.ts';
 import type { Conflict } from './merge.ts';
 
 /** Whose change counts where two people changed the same. */
 export type Keep = 'mine' | 'theirs';
+
+/** What somebody types, picks or ticks in. */
+export type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 export interface SetupForm {
   readonly title: string;
@@ -25,22 +29,38 @@ export interface SetupForm {
    */
   startFrom(source: Settings, keep?: Keep): Conflict[];
   html(): Html;
-  input(field: HTMLInputElement | HTMLSelectElement): void;
+  input(field: FormField): void;
   /** A button of its own, by its data-do. */
   act?(data: DOMStringMap): void;
+  /** A selector for what gets the keyboard once the form is drawn, asked for after each button. */
+  takeFocus?(): string;
+  /** Something in it is dragged, or moved with the arrow keys. */
+  readonly drags?: Drags;
 }
 
-/** A form that changes a copy of the settings. */
+/** What a finger does on a form's drawing. Each says whether that was for the form. */
+export interface Drags {
+  down(ev: PointerEvent): boolean;
+  move(ev: PointerEvent): boolean;
+  /** `false` too when nothing was moved: then it was a tap, and its click counts. */
+  up(ev: PointerEvent): boolean;
+  key(ev: KeyboardEvent): boolean;
+}
+
+/** A form that changes a copy of the settings, with a field for whatever its part of them has. */
 export abstract class DraftForm implements SetupForm {
   protected source: Settings;
-  protected draft: Settings;
-  protected readonly hass: SetupHass;
+  /** The settings as they are in this form. */
+  draft: Settings;
+  readonly hass: SetupHass;
+  readonly fields: Fields;
   abstract readonly title: string;
 
   constructor(source: Settings, hass: SetupHass) {
     this.source = source;
     this.draft = structuredClone(source);
     this.hass = hass;
+    this.fields = new Fields({ hass, settings: () => this.draft, change: (settings) => { this.draft = settings; } });
   }
 
   get changed() { return !same(this.source, this.draft); }
@@ -51,6 +71,7 @@ export abstract class DraftForm implements SetupForm {
     if (conflicts.length && !keep) return conflicts;
     this.draft = structuredClone(settings) as Settings;
     this.source = source;
+    this.fields.clear();
     this.restarted();
     return [];
   }
@@ -59,5 +80,7 @@ export abstract class DraftForm implements SetupForm {
   protected restarted() {}
 
   abstract html(): Html;
-  abstract input(field: HTMLInputElement | HTMLSelectElement): void;
+  input(field: FormField) { this.fields.input(field); }
+  act(data: DOMStringMap) { this.fields.act(data); }
+  takeFocus() { return this.fields.takeFocus(); }
 }

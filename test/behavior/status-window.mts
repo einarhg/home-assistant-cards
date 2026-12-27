@@ -26,7 +26,7 @@ const hash = (page: Page, hash: string) => page.waitForFunction((hash) => locati
 const openSettings = async (page: Page) => {
   await page.locator('#alc').click({ timeout: 3000 });
   await dialog(page).locator('.to-settings').click({ timeout: 3000 });
-  await settings(page).locator('.tasks').waitFor({ timeout: 3000 });
+  await settings(page).locator('.tasks').first().waitFor({ timeout: 3000 });
 };
 
 export const statusWindow: Behavior[] = [
@@ -126,7 +126,7 @@ export const statusWindow: Behavior[] = [
       await settings(page).locator('[data-room=living]').waitFor({ timeout: 3000 });
       await hash(page, '#open');
       await page.keyboard.press('Escape');
-      await settings(page).locator('.tasks').waitFor({ timeout: 3000 });
+      await settings(page).locator('.tasks').first().waitFor({ timeout: 3000 });
       await settings(page).locator('[data-a=back]').click();
       await dialog(page).locator('.to-settings').waitFor({ timeout: 3000 });
       await back(page);
@@ -134,6 +134,29 @@ export const statusWindow: Behavior[] = [
       await hash(page, '');
       await back(page);
       await hash(page, '#before');
+    },
+  },
+  {
+    name: 'a device is dragged in the window over the map, and the map behind it has it there once it is saved', scenario: 'now',
+    async check(page) {
+      await show(page, {});
+      await keepSaved(page);
+      await openSettings(page);
+      await settings(page).locator('.tasks [data-a=plan]').click();
+      const mark = settings(page).locator('.mark[data-device=washer]');
+      await mark.scrollIntoViewIfNeeded();
+      const box = (await mark.boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 2;
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 30, y + 20, { steps: 6 });
+      await page.mouse.up();
+      const place = () => page.evaluate(() => (window.settings as { devices: { id: string; at?: number[] }[] }).devices.find(({ id }) => id === 'washer')!.at!);
+      const before = await place();
+      await settings(page).locator('[data-a=save]').click({ timeout: 3000 });
+      await settings(page).locator('.saved').waitFor({ timeout: 3000 });
+      const after = await place();
+      assert.ok(after[0]! > before[0]! && after[1]! > before[1]!, `${before.join()} → ${after.join()}`);
+      assert.equal(await dialog(page).count(), 1, 'the window stays open');
     },
   },
   {

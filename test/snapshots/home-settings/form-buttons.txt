@@ -15,39 +15,75 @@
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight<small>Goodnight · script.demo_goodnight</small></span>
 <ha-icon icon="mdi:chevron-up"></ha-icon></button>
 <div class="room">
-<label>Name
-<input autocomplete="off" name="name"></label>
-<label>Shorter name for the map
-<input autocomplete="off" name="short" placeholder="Goodnight"></label>
-<label>Search
-<input autocomplete="off" name="query" placeholder="Name, room or entity ID" type="search" value=""></label>
-<label>What it runs
-<select name="run">
-<option value="">Choose one</option>
-<option value="lights-off">Every light off</option>
-<option value="script.demo_lights_out">All off · script.demo_lights_out</option>
-<option value="button.demo_washing_machine_abort">button.demo_washing_machine_abort · Offline</option>
-<option value="button.demo_washing_machine_pause">button.demo_washing_machine_pause · Offline</option>
-<option value="button.demo_washing_machine_start">button.demo_washing_machine_start · Offline</option>
-<option selected="" value="script.demo_goodnight">Goodnight · script.demo_goodnight</option>
-<option value="input_boolean.demo_guest_mode">Guest mode · Off · input_boolean.demo_guest_mode</option>
-<option value="input_boolean.demo_laundry_waiting">Laundry waiting · Off · input_boolean.demo_laundry_waiting</option>
-<option value="script.demo_open_downstairs_door">Open downstairs door · script.demo_open_downstairs_door</option>
-<option value="switch.demo_coffee_machine">switch.demo_coffee_machine · On</option>
-<option value="switch.demo_office_fan">switch.demo_office_fan · Off</option>
-<option value="switch.demo_washing_machine_power">switch.demo_washing_machine_power · Off</option>
-<option value="input_boolean.demo_wake_up_curtains">Wake up with the curtains · On · input_boolean.demo_wake_up_curtains</option>
-<option value="input_boolean.demo_wake_up_lights">Wake up with the lights · On · input_boolean.demo_wake_up_lights</option>
-<option value="input_boolean.demo_wake_up">Wake-up alarm · Off · input_boolean.demo_wake_up</option>
-<option value="input_boolean.demo_wake_up_weekend">Wake-up alarm at the weekend · Off · input_boolean.demo_wake_up_weekend</option></select></label>
-<label>Icon
-<input autocapitalize="none" autocomplete="off" name="icon" placeholder="mdi:…" spellcheck="false"></label>
+<div class="field">
+<label><span>Name</span>
+<input autocomplete="off" name="actions/0/name"></label></div>
+<div class="field">
+<label><span>Shorter name for the map</span>
+<input autocomplete="off" name="actions/0/short"></label></div>
+<div class="field">
+<div aria-label="What it runs" role="group"><span>What it runs</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="What it runs: Goodnight" data-at="actions/0/run" data-do="f-open"><span>Goodnight<small>script.demo_goodnight</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<div aria-label="Icon" role="group"><span>Icon</span>
+<div class="picker icon">
+<div>
+<ha-icon icon="mdi:weather-night"></ha-icon>
+<label><span class="sr">Icon</span>
+<input autocomplete="off" name="actions/0/icon" placeholder="mdi:…"></label>
+<button class="btn" aria-expanded="false" data-at="actions/0/icon" data-do="f-open">Choose</button></div></div></div></div>
+<div class="field">
+<div aria-label="Colour" role="group"><span>Colour</span><span class="colour">
+<input aria-label="Colour" name="actions/0/colour" type="color"><span>#818cf8</span>
+<button class="btn round" aria-label="Take out #818cf8" data-at="actions/0/colour" data-do="f-clear">
+<ha-icon icon="mdi:close"></ha-icon></button></span></div></div>
+<div class="field">
+<label><span>What it says once it has run</span>
+<input autocomplete="off" name="actions/0/message" placeholder="Its name"></label></div>
+<div class="field">
 <label class="tick">
-<input name="confirm" type="checkbox" value=""><span>Needs a second tap</span></label>
+<input name="actions/0/confirm" type="checkbox"><span>Needs a second tap</span></label></div>
+<div class="field">
+<div aria-label="Where it shows" role="group"><span>Where it shows</span>
+<div class="ticks">
+<div>
 <label class="tick">
-<input name="show" type="checkbox" value="map"><span>On the map</span></label>
+<input data-value="map" name="actions/0/show" type="checkbox"><span>On the map</span></label></div>
+<div>
 <label class="tick">
-<input name="show" type="checkbox" value="room-panel"><span>On the room panels</span></label>
+<input data-value="room-panel" name="actions/0/show" type="checkbox"><span>On the room panels</span></label></div></div></div></div>
+<div class="field">
+<div aria-label="On the panels of these rooms" role="group"><span>On the panels of these rooms</span>
+<div class="ticks">
+<div>
+<label class="tick">
+<input data-value="living" name="actions/0/rooms" type="checkbox"><span>Living room</span></label></div>
+<div>
+<label class="tick">
+<input data-value="kitchen" name="actions/0/rooms" type="checkbox"><span>Kitchen</span></label></div>
+<div>
+<label class="tick">
+<input data-value="bedroom" name="actions/0/rooms" type="checkbox"><span>Bedroom</span></label></div>
+<div>
+<label class="tick">
+<input data-value="office" name="actions/0/rooms" type="checkbox"><span>Office</span></label></div>
+<div>
+<label class="tick">
+<input data-value="bathroom" name="actions/0/rooms" type="checkbox"><span>Bathroom</span></label></div>
+<div>
+<label class="tick">
+<input data-value="entry" name="actions/0/rooms" type="checkbox"><span>Entry</span></label></div>
+<div>
+<label class="tick">
+<input data-value="hallway" name="actions/0/rooms" type="checkbox"><span>Hallway</span></label></div>
+<div>
+<label class="tick">
+<input data-value="laundry" name="actions/0/rooms" type="checkbox"><span>Laundry</span></label></div>
+<div>
+<label class="tick">
+<input data-value="balcony" name="actions/0/rooms" type="checkbox"><span>Balcony</span></label></div></div></div></div>
 <nav class="btns">
 <button class="btn" data-do="up" data-n="0" disabled="">Earlier</button>
 <button class="btn" data-do="down" data-n="0">Later</button>
@@ -61,10 +97,11 @@
 <ha-icon icon="mdi:door-open"></ha-icon><span>Open downstairs door<small>Open downstairs door · script.demo_open_downstairs_door</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
 <button class="btn" data-do="add">Add a button</button></div>
-<div class="check" role="status">The format has no mistakes</div>
+<div class="save">
+<div class="check" role="status"></div>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
-<button class="btn go" data-a="save" disabled="">Save</button></nav></article></main>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

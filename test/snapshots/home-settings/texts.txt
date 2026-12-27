@@ -104,6 +104,22 @@
 <details data-group="Card picker">
 <summary>Card picker
 <ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Fields of the settings">
+<summary>Fields of the settings
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Drawing the floor plan">
+<summary>Drawing the floor plan
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="Furniture on the plan">
+<summary>Furniture on the plan
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div></div></details>
+<details data-group="What the entities of a device are for">
+<summary>What the entities of a device are for
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
 <div></div></details></div>
 <div class="save">
 <div class="check" role="status"></div>

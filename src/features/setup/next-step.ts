@@ -13,7 +13,7 @@ export function nextStep(home: Home, id: string): { card?: NextCard; text: strin
   const { name } = room;
   if (home.floors.length) {
     if (home.floors.some(({ rooms }) => rooms.some((one) => one.id === id))) return undefined;
-    return { text: say('{name} is in the lists of the cards now, but not on the map yet. An LLM can draw it on the floor plan.', { name }) };
+    return { text: say('{name} is in the lists of the cards now, but not on the map yet. Draw it under “Floor plan”, or let an LLM do it.', { name }) };
   }
   const card: NextCard | undefined = room.light ? { tag: 'fancy-rooms-card', name: 'Fancy room tiles' }
     : room.climate ? { tag: 'fancy-climate-card', name: 'Fancy climate dials' } : undefined;

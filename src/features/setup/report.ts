@@ -125,12 +125,15 @@ export type Matter = 'repair' | 'away' | 'more';
 type Named = SetupReport['gone'][number];
 const namedLines = (entities: Named[]) => ({ entities, lines: entities.map(({ entity, path }) => `${entity} (${path})`) });
 
+/** What somebody can do about it on the page at once: add the devices, or put the lights on the plan. */
+export type Remedy = { devices: { entity: string; name: string }[] } | { form: 'plan' };
+
 /**
  * The report as short paragraphs, each a heading and its lines, what needs somebody first. Empty ones are left out. `entities`: what the lines
  * are about, for a screen that says it in other words.
  */
-export function reportLines(r: SetupReport): { title: string; matter: Matter; lines: string[]; entities?: Named[] | undefined }[] {
-  const parts: { title: Word; matter?: Matter; lines: string[]; entities?: Named[] }[] = [
+export function reportLines(r: SetupReport): { title: string; matter: Matter; lines: string[]; entities?: Named[] | undefined; remedy?: Remedy | undefined }[] {
+  const parts: { title: Word; matter?: Matter; lines: string[]; entities?: Named[]; remedy?: Remedy }[] = [
     { title: 'Add to the settings', matter: 'repair', lines: r.missing.map(({ path, message }) => `${path} ${message}`) },
     { title: 'A robot’s map has changed, so it may clean the wrong room', matter: 'repair', lines: r.maps.changed },
     { title: 'Not in Home Assistant', matter: 'repair', ...namedLines(r.gone) },
@@ -144,7 +147,7 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     },
     { title: 'Unavailable right now', matter: 'away', ...namedLines(r.unavailable) },
     { title: 'Rooms with the same light. A tap on one switches the other too', lines: r.sharedLights },
-    { title: 'Lights that are not on the plan', lines: r.notOnPlan },
+    { title: 'Lights that are not on the plan', lines: r.notOnPlan, remedy: { form: 'plan' } },
     { title: 'Lamps on the plan that are in no room’s light', lines: r.notInRooms },
     { title: 'Lights and thermostats in no room', lines: r.roomless },
     { title: 'Can do more with a module', lines: r.better.map((d) => `${label(d)}: "module": "${d.module}"`) },
@@ -152,7 +155,10 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     { title: 'Private modules', lines: r.own.filter(({ trouble }) => !trouble).map(privateLine) },
     { title: 'On a robot’s map, and no room here', lines: r.maps.spare },
     { title: 'Set this, to be warned when a robot makes another map', lines: r.maps.unmarked },
-    { title: 'Could be added', lines: r.addable.map(({ device, room }) => `${label(device)}: ${JSON.stringify(settingsFor(device, room))}`) },
+    {
+      title: 'Could be added', lines: r.addable.map(({ device, room }) => `${label(device)}: ${JSON.stringify(settingsFor(device, room))}`),
+      remedy: { devices: r.addable.map(({ device }) => ({ entity: device.entity!, name: label(device) })) },
+    },
     { title: 'A washer, dryer or dishwasher?', lines: r.unclear.map(label) },
     { title: 'No card for these yet. Offer to build one', lines: r.unsupported.map(({ device, what }) => `${label(device)}: ${what}`) },
     { title: 'Switches on no screen. One can be a button in actions, or a light of a room', lines: r.switches },
