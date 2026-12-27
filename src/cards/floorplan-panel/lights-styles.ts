@@ -29,7 +29,7 @@ export const lightsCss = `
   .floor.dark.sel{fill:rgba(100,150,220,.13)}
   .rchip.quiet{opacity:.5}
   .rchip.held{border-color:${LIT};box-shadow:0 0 0 3px ${LIT}40}
-  .live .lm{transition:opacity .09s linear}
+  .live .lm{transition:none}
   #lights-all{display:flex;gap:${px(10)}}
   /* The bars give way to the words beside them. */
   .mix{display:flex;gap:2px;height:${px(30)};flex:none;max-width:30%}

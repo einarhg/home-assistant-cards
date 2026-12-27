@@ -622,7 +622,7 @@ to{transform:var(--to)}
 .floor.dark.sel{fill:rgba(100,150,220,.13)}
 .rchip.quiet{opacity:.5}
 .rchip.held{border-color:#ffcf87;box-shadow:0 0 0 3px #ffcf8740}
-.live .lm{transition:opacity .09s linear}
+.live .lm{transition:none}
 #lights-all{display:flex;gap:calc(var(--s,1px)*10)}
 /* The bars give way to the words beside them. */ .mix{display:flex;gap:2px;height:calc(var(--s,1px)*30);flex:none;max-width:30%}
 .on>.mix{display:none}

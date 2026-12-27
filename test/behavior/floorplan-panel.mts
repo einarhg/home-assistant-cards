@@ -475,6 +475,56 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'while a bar is dragged all the light on the plan stays, whatever Home Assistant says meanwhile', scenario: 'lights',
+    async check(page) {
+      const bar = (await page.locator('#lights-room .lvb').first().boundingBox())!;
+      const to = (part: number) => page.mouse.move(bar.x + bar.width * part, bar.y + bar.height / 2);
+      await to(.3);
+      await page.mouse.down();
+      // Lets the last fade end: from here on one picture shows all of the light, and never one that isn't loaded.
+      await page.waitForTimeout(100);
+      const watched = await page.evaluateHandle(() => {
+        const { root } = window.testCard();
+        const pictures = ['lm0', 'lm1'].map((id) => window.testElement(root, `#${id}`, SVGImageElement));
+        const found = { wrong: [] as string[], shown: 0 }, loaded = new Set(pictures);
+        const seen = new MutationObserver((changes) => changes.forEach(({ target, attributeName }) => {
+          const picture = target as SVGImageElement;
+          if (attributeName === 'href') loaded.delete(picture);
+          else if (picture.getAttribute('opacity') === '1' && ++found.shown && !loaded.has(picture)) found.wrong.push('shown before it was loaded');
+        }));
+        for (const picture of pictures) {
+          picture.addEventListener('load', () => loaded.add(picture), { capture: true });
+          seen.observe(picture, { attributes: true, attributeFilter: ['href', 'opacity'] });
+        }
+        const look = () => {
+          const light = pictures.map((picture) => Number(getComputedStyle(picture).opacity));
+          if (Math.max(...light) < 1) found.wrong.push(`half faded: ${light.join(' and ')}`);
+          if (root.querySelector('#lights-room .lvb.drag')) requestAnimationFrame(look);
+        };
+        look();
+        return found;
+      });
+      for (let k = 1; k <= 8; k++) {
+        await to(.3 + k * .05);
+        await page.waitForTimeout(35);
+      }
+      const level = () => page.evaluate(() => window.testCard().root.querySelector('.rchip.sel')!.textContent!.match(/\d+%/)?.[0]);
+      const held = await level();
+      assert.equal(held, await page.locator('#lights-room .lvb .lvb-v').first().textContent());
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        const lamp = card.hass.states['light.demo_hue_lightstrip_plus_1']!;
+        card.hass = { ...card.hass, states: { ...card.hass.states, 'light.demo_hue_lightstrip_plus_1': { ...lamp, state: 'off' } } };
+      });
+      const after = await level();
+      await page.mouse.up();
+      const { wrong, shown } = await watched.jsonValue();
+      assert.deepEqual(wrong, []);
+      assert.ok(shown > 3, `the light follows: ${shown} pictures`);
+      assert.equal(after, held, 'another lamp that changes leaves the level under the finger');
+    },
+  },
+  {
     name: 'who asks for less movement gets the list at once', scenario: 'now', still: true,
     async check(page) {
       await page.emulateMedia({ reducedMotion: 'reduce' });

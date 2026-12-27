@@ -1,5 +1,5 @@
 // The light on the floor: lamps, sun or moon, and the light of the sky by day, added up into a small picture (lightmap.ts) that
-// fades in over the last one. Redrawn only when a lamp, its level or colour, the sun or the daylight changes.
+// fades in over the last one, once the browser has loaded it. Redrawn only when a lamp, its level or colour, the sun or the daylight changes.
 
 import { DAYLIGHT, daylight } from '../../features/floorplan/daylight.ts';
 import { lightGrid, segments } from '../../features/floorplan/light-grid.ts';
@@ -43,7 +43,7 @@ export class GlowPart {
   front: number;
   canvas: HTMLCanvasElement | null;
   queued: boolean;
-  /** A lamp is being dimmed: its light follows at once, instead of fading. */
+  /** A lamp is being dimmed: its light follows at once. Fades that overlap would darken every lamp, because all are in one picture. */
   live = false;
 
   constructor(card: HomeMap) {
@@ -159,11 +159,16 @@ export class GlowPart {
     );
     ctx.putImageData(img, 0, 0);
     sr.getElementById('plan')?.classList.toggle('live', this.live);
-    this.front = this.front ? 0 : 1;
-    const back = sr.getElementById(`lm${this.front}`);
+    const next = this.front ? 0 : 1;
+    const back = sr.getElementById(`lm${next}`);
     if (!back) return;
+    // Shown any sooner, it would be empty for a moment, and the whole plan dark.
+    back.onload = () => {
+      if (sr.getElementById(back.id) !== back) return; // the plan was built anew
+      this.front = next;
+      back.setAttribute('opacity', '1');
+      front.setAttribute('opacity', '0');
+    };
     back.setAttribute('href', this.canvas.toDataURL());
-    back.setAttribute('opacity', '1');
-    front.setAttribute('opacity', '0');
   }
 }

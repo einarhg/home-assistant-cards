@@ -85,6 +85,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   sky: SkyPart;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
   private previewing: ReturnType<typeof setTimeout> | undefined;
+  /** Lights that are being dimmed, and the level the plan shows them at, whatever Home Assistant says meanwhile. */
+  private preview: { ids: readonly string[]; level: number } | undefined;
 
   constructor() {
     super();
@@ -213,6 +215,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.sheet.lights.reset();
     this.overlay.close({ atOnce: true });
     clearTimeout(this.previewing);
+    this.preview = undefined;
     this.glow.live = false;
     this.feed.close();
     this.climate.close();
@@ -229,11 +232,17 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
       draw(html`<p>${say('This home has no floor plan in its settings')}</p>`, this.shadowRoot);
       return false;
     }
-    this.currentModel = new PlanModel(hass, this.home, this.floor, this.portrait, this.room);
+    this.readPlan(hass);
     this.popup.setHass(hass);
     if (!this.built || !this.shadowRoot.getElementById('stage')) this.build();
     if (this.isConnected) this.feed.connect(hass, this.home.weather);
     return true;
+  }
+
+  private readPlan(hass: MapHass | undefined) {
+    const { preview } = this;
+    const shown = hass && preview ? atLevel(hass, preview.ids, preview.level) : hass;
+    this.currentModel = new PlanModel(shown, this.home, this.floor, this.portrait, this.room);
   }
 
   /** Opens a room's sheet, on its floor; nothing closes it. */
@@ -365,13 +374,15 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     if (!ids || !this.hass) {
       // What it showed stays until Home Assistant has had a chance to say the same.
       this.previewing = setTimeout(() => {
+        this.preview = undefined;
         this.glow.live = false;
         this.redraw();
       }, 800);
       return;
     }
     this.glow.live = true;
-    this.currentModel = new PlanModel(atLevel(this.hass, ids, level), this.home, this.floor, this.portrait, this.room);
+    this.preview = { ids, level };
+    this.readPlan(this.hass);
     this.drawPlan();
     this.sky.draw();
     if (this.lights.open) this.lights.drawButtons();
