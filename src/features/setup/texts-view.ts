@@ -8,7 +8,7 @@ import { cardWords } from '../../home/own-words.ts';
 import { guard, html, live } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { optionHtml } from '../../ui/option.ts';
-import { BOTTOM_EDGE, EDGE, NAVY, ROUND, SKY, SOFT, WELL } from '../../ui/styles.ts';
+import { EDGE, SKY, SOFT, WELL } from '../../ui/styles.ts';
 import { english } from './texts.ts';
 import type { HomeTexts, TextRow } from './texts.ts';
 
@@ -88,8 +88,5 @@ export const textsCss = `
   .text textarea{flex:1;min-width:0;height:auto;min-height:44px;margin:0;padding:10px 12px;font:inherit;font-size:16px;line-height:1.4;
     white-space:pre-wrap;resize:none;field-sizing:content}
   .text.own textarea{border-color:${SKY}}
-  .save{position:sticky;bottom:${BOTTOM_EDGE};margin-top:14px;border-radius:${ROUND};background:${NAVY}}
-  .save .check{margin:0;padding:4px 14px 0}
-  .save .check:empty{display:none}
-  .save nav{margin:0}
+
 `;

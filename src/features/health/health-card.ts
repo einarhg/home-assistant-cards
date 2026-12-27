@@ -53,11 +53,13 @@ function summary(g: Finding, now: number) {
 export class HealthCard extends BaseCard<object, Hass> {
   protected override get defaults() { return {}; }
   private watch = new HealthWatch(() => this.redraw(), { history: true });
-  /** The group that somebody has picked. Until then the first that has something shows. */
+  /** Prefer the selected group while it still has findings. */
   private filter: Category | undefined;
   private expanded = new Set<string>();
   private rows: Finding[] = [];
   private below = false;
+  private undo: { ids: string[]; name: string } | undefined;
+  private saving = false;
 
   /** Warnings are shown above it. Then it is there only when it has something to say, and nobody reads it as an all-clear. */
   get belowWarnings() { return this.below; }
@@ -83,29 +85,43 @@ export class HealthCard extends BaseCard<object, Hass> {
     return JSON.stringify([this.rows, Math.floor(Date.now()/60000), h?.user?.is_admin]);
   }
   /** Adds a finding to the ones the home leaves out, or takes it off that list. */
-  private async ignore(key: string | undefined, ignored: boolean) {
+  private async ignore(key: string | undefined, ignored: boolean, undo = false) {
     const found = this.rows.find((g) => g.key === key);
-    if (!found) return;
+    const previous = this.undo;
+    if (this.saving || !this.hass?.user?.is_admin || (!found && !(undo && previous))) return;
+    const name = found?.name ?? previous!.name;
+    let ids: string[] = [];
+    this.saving = true;
     try {
       const warning = await homeStore.change((settings) => {
         const known = new Set(settings.home?.ignored_findings);
-        if (ignored) toIgnore(found).forEach((id) => known.add(id));
+        if (undo) previous!.ids.forEach((id) => known.delete(id));
+        else if (!found) return;
+        else if (ignored) {
+          ids = toIgnore(found).filter((id) => !known.has(id));
+          ids.forEach((id) => known.add(id));
+        }
         else for (const issue of found.issues) {
           known.delete(issueKey(issue));
           known.delete(issue.id);
         }
         settings.home = { ...settings.home, ignored_findings: [...known] };
       });
-      this.toast(warning ?? say(ignored ? '{name} is ignored' : '{name} counts again', { name: found.name }));
+      this.undo = ids.length ? { ids, name } : undefined;
+      this.toast(warning ?? say(ignored ? '{name} is ignored' : '{name} counts again', { name }));
     } catch (error) {
       this.toast(say('Not saved: {why}', { why: error instanceof Error ? error.message : say('Home Assistant refused') }));
+    } finally {
+      this.saving = false;
+      this.redraw();
     }
   }
 
   override onAction(d: DOMStringMap) {
+    if (d.a === 'undo') return void this.ignore(undefined, false, true);
     if (d.a === 'ignore' || d.a === 'heed') return void this.ignore(d.key, d.a === 'ignore');
     if (d.a === 'expand' && d.key) {
-      this.filter ??= this.shown; // what is in use stays, also when its last finding goes
+      this.filter = this.shown;
       if (!this.expanded.delete(d.key)) this.expanded.add(d.key);
     } else if (d.a === 'filter') this.filter = d.filter as Category;
     else {
@@ -115,6 +131,9 @@ export class HealthCard extends BaseCard<object, Hass> {
       return;
     }
     this.redraw();
+    if (d.a === 'expand' && d.key && this.expanded.has(d.key)) {
+      this.shadowRoot.querySelector(`[data-key="${CSS.escape(d.key)}"] + .detail .do`)?.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   private detail(g: Finding, now: number) {
@@ -124,17 +143,21 @@ export class HealthCard extends BaseCard<object, Hass> {
     const path = g.device ? '/config/devices/device/' + encodeURIComponent(g.device)
       : trace ? '/config/automation/trace/' + encodeURIComponent(String(trace)) : '';
     const [act, word] = g.category === 'ignored' ? ['heed', say('Stop ignoring')] : ['ignore', say('Ignore')];
+    const primary = g.issues.find((issue) => issue.kind === 'battery') ?? g.issues[0]!;
     const buttons = [
+      html`<button class="btn" data-a="info" data-entity=${primary.id}>${say('View history')} ↗</button>`,
       g.power && html`<button class="btn" data-a="info" data-entity=${g.power}>${say('Check appliance power')} ↗</button>`,
       admin && path && html`<button class="btn" data-a="nav" data-path=${path}>${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
       admin && html`<button class="btn" data-a=${act} data-key=${g.key}>${word}</button>`,
     ].filter(Boolean);
     const scope = admin && act === 'ignore'
-      ? html`<p>${say('Ignore hides the problems listed here. Other kinds of problems will still appear.')}</p>` : '';
-    return html`<div class="detail"><p>${explain(g)}</p>${scope}${buttons.length ? html`<div class="do">${buttons}</div>` : ''}
+      ? html`<p>${say('Ignore hides these problems for everyone in this home.')}</p>` : '';
+    return html`<div class="detail"><p>${primary.kind === 'battery' ? say('Replace or charge the battery.') : explain(g)}</p>${buttons.length ? html`<div class="do">${buttons}</div>` : ''}
+      ${scope}<details><summary>${say('Technical details')}</summary>
+      ${primary.kind === 'battery' ? html`<p>${explain(g)}</p>` : ''}
       ${g.issues.map((item) => html`<button class="item" data-a="info" data-entity=${item.id}>
         <span>${item.name}<small>${item.id}</small></span>
-        <span>${item.value}${g.power || item.kind === 'battery' ? '' : ` · ${age(item.since, now)}`} ↗</span></button>`)}</div>`;
+        <span>${item.value}${g.power || item.kind === 'battery' ? '' : ` · ${age(item.since, now)}`} ↗</span></button>`)}</details></div>`;
   }
 
   private row(g: Finding, now: number) {
@@ -148,13 +171,16 @@ export class HealthCard extends BaseCard<object, Hass> {
   }
 
   private count(category: Category) { return this.rows.filter((g) => g.category === category).length; }
-  private get shown(): Category { return this.filter ?? (!this.count('attention') && this.count('review') ? 'review' : 'attention'); }
+  private get shown(): Category {
+    if (this.filter && this.count(this.filter)) return this.filter;
+    return this.rows[0]?.category ?? 'attention';
+  }
 
   override render() {
     const { rows, shown, belowWarnings } = this;
     const now = Date.now(), embedded = this.hasAttribute('embedded');
-    if (belowWarnings && rows.length === this.count('ignored')) return html``;
-    const tabs = Object.entries(labels).filter(([key]) => key !== 'ignored' || this.count(key as Category)).map(([key, label]) =>
+    if (belowWarnings && !this.undo && rows.length === this.count('ignored')) return html``;
+    const tabs = Object.entries(labels).filter(([key]) => this.count(key as Category)).map(([key, label]) =>
       html`<button data-a="filter" data-filter=${key} aria-pressed=${shown === key}>${say(label)} <b>${this.count(key as Category)}</b></button>`);
     const { history, failures } = this.watch;
     const runs = say(failures === null ? 'Automation traces unavailable.'
@@ -163,19 +189,25 @@ export class HealthCard extends BaseCard<object, Hass> {
     return html`<main><article>
       ${embedded && !belowWarnings ? '' : html`<header><h2>${haIcon('mdi:heart-pulse')}${say('Home health')}</h2>
         <span>${say('Live status · 7-day history')}</span></header>`}
-      <nav class="pick">${tabs}</nav>
-      ${this.list(rows.filter((g) => shown === g.category), now)}
-      <footer>${say('Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.')}
-        ${history?.err ? say('History unavailable. Times use current states.') : ''}
-        ${runs}</footer></article></main>`;
-  }
-
-  private list(rows: Finding[], now: number) {
-    return rows.length ? rows.map((g) => this.row(g, now)) : html`<p>${say('No issues in this group.')}</p>`;
+      ${this.undo && this.hass?.user?.is_admin ? html`<div class="do" role="status">${say('{name} is ignored', { name: this.undo.name })}
+        <button class="btn" data-a="undo">${say('Undo')}</button></div>` : ''}
+      ${rows.length ? html`<nav class="pick">${tabs}</nav>
+        ${rows.filter((g) => shown === g.category).map((g) => this.row(g, now))}`
+        : html`<div class="healthy">${haIcon('mdi:heart-outline')}${say('Nothing needs attention')}</div>`}
+      ${history?.err ? html`<p>${say('History unavailable. Times use current states.')}</p>` : ''}
+      ${failures ? '' : html`<p>${runs}</p>`}
+      <details><summary>${say('About these checks')}</summary><p>${say('Power-off groups are excluded from alerts.')}
+        ${failures ? runs : ''}</p></details></article></main>`;
   }
 
   static override styles = panelCss + `
     main{align-content:start}
+    .healthy{display:grid;justify-items:center;gap:10px;padding:12px;font-size:${TYPE.title}}
+    .healthy ha-icon{color:${SKY};--mdc-icon-size:34px}
+    summary{cursor:pointer;line-height:44px;font-size:${TYPE.small};color:${SKY}}
+    @container(max-width:480px){.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:22px}
+      .pick>button{min-width:0;white-space:normal;text-align:center;overflow-wrap:anywhere}
+      .pick>button:only-child{grid-column:1/-1}}
     nav{margin:${px(14)} 0 ${px(6)}}
     nav b{font-size:${TYPE.small};font-weight:600;padding:${px(2)} ${px(7)};background:${NAVY}80;border-radius:${px(10)}}
     section{--tone:${SKY};border-bottom:1px solid ${EDGE}}
@@ -187,13 +219,12 @@ export class HealthCard extends BaseCard<object, Hass> {
     .status{font-size:${TYPE.small};text-align:right}
     small{display:block;margin-top:${px(2)};font-weight:400}
     .detail{padding:0 0 ${px(14)} ${px(34)}}
-    .do{display:flex;flex-wrap:wrap;gap:${px(8)};margin-bottom:${px(8)}}
+    .do{display:flex;align-items:center;flex-wrap:wrap;gap:${px(8)};margin-bottom:${px(8)}}
     .item{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;align-items:center;min-height:${px(44)};border-top:1px solid ${EDGE};
       font-size:${TYPE.words};color:${SKY}}
     .item span:last-child{font-size:${TYPE.small};text-align:right}
     span{overflow-wrap:anywhere}
-    p,footer{color:${SOFT};line-height:1.5;margin:${px(10)} 0;font-size:${TYPE.small}}
-    footer{margin:${px(14)} 0 0}
+    p{color:${SOFT};line-height:1.5;margin:${px(10)} 0;font-size:${TYPE.small}}
     :host([embedded]) article{border-width:1px 0 0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
     :host([embedded]) nav{margin-top:0}
     :host([embedded]) header+nav{margin-top:${px(12)}}

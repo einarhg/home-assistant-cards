@@ -87,6 +87,10 @@ export const statusWindow: Behavior[] = [
       await health.locator('.row', { hasText: 'Lights' }).waitFor({ timeout: 3000 });
       await show(page, { ...smoke, ...off, ...battery });
       await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ timeout: 3000 });
+      await health.locator('[data-filter=review]').click();
+      await page.keyboard.press('Escape');
+      await page.locator('#alc').click();
+      assert.equal(await health.locator('[aria-pressed=true]').getAttribute('data-filter'), 'attention');
       // Nothing to maintain is nothing to say.
       await show(page, smoke);
       await health.locator('header').waitFor({ state: 'detached', timeout: 3000 });
@@ -103,9 +107,12 @@ export const statusWindow: Behavior[] = [
       await health.locator('.row', { hasText: 'Remote battery' }).click({ timeout: 3000 });
       await health.locator('[data-a=ignore]').click({ timeout: 3000 });
       await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ state: 'detached', timeout: 3000 });
-      assert.equal(await health.locator('[aria-pressed=true]').getAttribute('data-filter'), 'attention', 'what is in use stays');
+      assert.equal(await health.locator('[aria-pressed=true]').getAttribute('data-filter'), 'review', 'an empty category gives way to the next finding');
       assert.equal(await health.locator('[data-filter=ignored] b').textContent(), '1');
       assert.equal(await page.locator('#al-n').textContent(), '');
+      await health.locator('[data-a=undo]').click();
+      await health.locator('[data-filter=attention]').click();
+      await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ timeout: 3000 });
     },
   },
   {
@@ -119,10 +126,10 @@ export const statusWindow: Behavior[] = [
       await settings(page).locator('[data-room=living]').click();
       await settings(page).locator('.goes label').first().click();
       await back(page);
-      await settings(page).locator('.toast.on', { hasText: 'Go back again' }).waitFor({ timeout: 3000 });
+      await settings(page).locator('.discard[open]').waitFor({ timeout: 3000 });
       await hash(page, '#open');
       assert.equal(await settings(page).locator('.goes').count(), 1, 'the form is still there');
-      await back(page);
+      await settings(page).locator('[data-a=discard]').click();
       await settings(page).locator('[data-room=living]').waitFor({ timeout: 3000 });
       await hash(page, '#open');
       await page.keyboard.press('Escape');
@@ -200,8 +207,7 @@ export const statusWindow: Behavior[] = [
       await settings(page).locator('input[name=name]').fill('Den');
       // ✕ asks first, and what was typed is still there.
       await settings(page).locator('[data-a=shut]').click();
-      await settings(page).locator('.toast.on', { hasText: 'Close again' }).waitFor({ timeout: 3000 });
-      assert.equal(await settings(page).locator('[data-a=shut]').getAttribute('aria-label'), 'Tap again: Close');
+      await settings(page).locator('.discard [data-a=keep]').click();
       assert.equal(await settings(page).locator('input[name=name]').inputValue(), 'Den');
       await settings(page).locator('[data-a=save]').click({ timeout: 3000 });
       await settings(page).locator('.saved').waitFor({ timeout: 3000 });

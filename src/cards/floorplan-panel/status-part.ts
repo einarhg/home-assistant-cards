@@ -94,6 +94,7 @@ export class StatusPart {
     const { window: dialog, card } = this;
     if (!dialog) return;
     this.window = undefined;
+    this.health = undefined; // a new visit starts with the most urgent findings
     this.inSettings = false;
     dialog.close();
     dialog.remove();

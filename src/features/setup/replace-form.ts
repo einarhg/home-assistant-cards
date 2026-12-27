@@ -109,7 +109,7 @@ export class ReplaceForm extends DraftForm {
     if (!all.length || !by) return '';
     const choices: [string, string][] = [['', say('Leave it with the old one')], ['drop', say('Hide it no more')]];
     if (by !== NONE) choices.splice(1, 0, ['move', say('Hide it for the new one instead')]);
-    return html`<div><strong>${say('What Home health ignores')}</strong></div>${all.map((key) =>
+    return html`<div><strong>${say('Ignored problems')}</strong></div>${all.map((key) =>
       html`<label>${hides(key)}<select name=${`ignored ${key}`}>${choices.map(([value, text]) =>
         optionHtml(value, text, value === (ignored.get(key) ?? '')))}</select></label>`)}`;
   }

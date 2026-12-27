@@ -21,7 +21,7 @@ export const hides = (finding: string) => say(KINDS[kindOf(finding)] ?? 'Every k
 const rowsOf = (settings: Settings) => (settings.home?.ignored_findings ?? []).map((key) => ({ entity: key.split('#')[0]!, kind: kindOf(key) }));
 
 export class IgnoredForm extends DraftForm {
-  readonly title = say('What Home health ignores');
+  readonly title = say('Ignored problems');
   /** As the page found them. They keep their places while somebody changes them. */
   private rows = rowsOf(this.source);
 

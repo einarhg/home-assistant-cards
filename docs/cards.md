@@ -31,7 +31,7 @@ has a line that starts with "Home cards", with the browser it happened in.
 
 ## Background style
 
-In [Settings](#home-settings), under **By hand**, open **Background style**. Pick a preview and press **Save**. One choice
+In [Settings](#home-settings), under **Appearance & behaviour**, open **Background style**. Pick a preview and press **Save**. One choice
 applies to the Home Map on every tab, the room panel, the standalone Lights page and the greeting on every dashboard.
 In [the settings document](settings.md#home) the choice is `home.background_style`.
 
@@ -437,8 +437,9 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 `custom:home-health-card`
 
 Lists what is offline, low on battery or silent, by device. It is behind [the heart](#the-heart) of the Home Map, which has the number of findings
-that need attention. For a home without a map there is the card. It starts with what needs attention, or else with what only needs a look. Expand a
-row for help and the entity's history.
+that need attention. For a home without a map there is the card. It starts with what needs attention, or else with what only needs a look. Each new visit starts with the most urgent populated group. Empty groups stay hidden.
+Expand a row for the next action and **View history**. **Technical details** lists the individual entities.
+**About these checks** explains the scope. Unavailable checks stay visible even when nothing needs attention.
 
 - **Needs attention:** complete outages of 15 minutes or more, low batteries (20% or a low flag), room temperature or
   humidity without a visible update for six hours, and automations whose latest completed run had an error. The history
@@ -447,7 +448,7 @@ row for help and the entity's history.
 - **Review:** partial outages, media integrations and automations that are turned off.
 - **Power off:** the controls of an appliance, only while its power is reported as off.
 - **Ignored:** what an administrator chose to ignore in an expanded row, such as Christmas lights in a box. It isn't
-  counted there or on the Home Map. Ignore applies to that kind of problem. An outage covers the device,
+  counted there or on the Home Map. Ignore applies to that kind of problem for everyone in the home. **Undo** reverses the latest ignore during this visit. An outage covers the device,
   while ignoring a low battery still lets you see a later outage. [Older entries](settings.md#home) cover all kinds.
 
 No check changes a device or turns on an automation.
@@ -471,8 +472,7 @@ map and for when the map can't draw. [The settings are kept there](../config/REA
 
 The home's settings, in three parts. **Needs repair** has what leads nowhere: what is no longer in Home Assistant, or a robot's map that no longer fits.
 **Offline now** has what doesn't answer at the moment. The rest works, and could do more: lights that are missing on the plan or in no room, rooms that
-share a light, and devices that could be added, that only have the basics, or that no card shows. An administrator adds them there with a tap. The first
-part is above the forms and the others are below them. Mistakes in the settings come before all of it, with their place. Whatever is on no screen is named here, apart from:
+share a light, and devices that could be added, that only have the basics, or that no card shows. An administrator adds them there with a tap. Expand **Needs repair** or **Offline now** above the forms for details. **Suggestions** is below the forms. Mistakes in the settings come before all of it, with their place. Whatever is on no screen is named here, apart from:
 
 - plain sensors, and whatever is hidden in Home Assistant
 - the options of a device: the switches of a lamp, a thermostat, a sensor that notices people or a hub
@@ -483,12 +483,13 @@ Home Assistant they work on without it, and this page says what to add. For a ho
 version from areas and devices. Administrators can edit the settings here. It checks while you type, and doesn't replace
 what somebody else saved meanwhile.
 
-**Ask an LLM** is the recommended way to change anything. It copies a request with what the page found that needs repair, and where the guide is. Add what
+**Ask an LLM** is the recommended way to change anything. Open it to review the request, including repairs and the guide link. **Copy this for an LLM** puts it on the clipboard. Add what
 you want, and give it to an LLM that can reach your Home Assistant.
 
-**By hand** there is a form for everything that a home can have in its settings, so nobody needs to know their format. An entity is picked from what fits: what is
-in the same room comes first, and a search finds it by its name, room or ID. What few homes need is under **More**. The bar with **Save** stays in
-sight, and says in words what changes and what is wrong.
+For manual changes, choose **Home**, **Appearance & behaviour** or **Maintenance**. **Advanced** contains the JSON editor and **Copy all settings**.
+Rooms, devices and buttons have their Add control above the list. Back returns to the previous choice.
+Cancel, Back, Escape and Close offer **Keep editing** or **Discard** when a draft has changes. An entity is picked from what fits: what is
+in the same room comes first, and a search finds it by its name, room or ID. What few homes need is under **More**. Editors scroll between the heading and a separate **Save** bar that reports changes and problems.
 
 | Form | What it does |
 |---|---|
@@ -501,9 +502,9 @@ sight, and says in words what changes and what is wrong.
 | **Movie night** | The menu for films: its script, its groups of lamps and how bright each is. [A blueprint](../home-assistant/README.md#films) makes the script, which has the same list of lamps: change both |
 | **Texts** | Every text of the cards |
 | **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. With nothing in its place, only what can't be without it goes too, and the form names each of those: an alarm keeps its times without the helper for its lights. What Home health ignores stays with the old one unless you say otherwise. What is gone or offline has the button **Replace** in the lists above, too |
-| **What Home health ignores** | Which kind of problem is hidden for each entity |
+| **Ignored problems** | Which kind of problem is hidden for each entity |
 | **Make a dashboard** | A new dashboard with the map, or without a floor plan with the small cards for what the home has. It shows what will be on it first, and which rooms won't be, and changes no other dashboard. Everybody sees it, or only administrators. It can take it away again after a question, as long as nobody has changed it |
-| **All settings** | The full settings as JSON, and [private modules](devices.md#writing-a-private-module) |
+| **JSON editor** | The full settings as JSON, and [private modules](devices.md#writing-a-private-module) |
 
 ### The floor plan by hand
 

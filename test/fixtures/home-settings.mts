@@ -21,6 +21,8 @@ export default {
     { name: 'missing', about: 'A home without settings: an administrator can make a first version.', home: null, states, hass: HASS },
     { name: 'wrong', about: 'Two mistakes: the cards wait, and the page says where they are.', home: (set) => { set.rooms.kitchen!.light = 'kitchen'; Object.assign(set.rooms.office!, { temp: 'sensor.x' }); }, states, hass: HASS },
     { name: 'fine', about: 'No mistakes, and what could be added or built.', states, hass: HASS },
+    { name: 'request-preview', about: 'The repair request before copying.', states, hass: HASS, viewport: 'phone',
+      prep: [{ click: '.request summary' }] },
     { name: 'area-gone', about: 'Somebody deleted the area that names a room: the cards work on, and the page says what to add.', home: (set) => { delete set.rooms.office!.name; set.rooms.office!.area = 'study'; }, states, hass: HASS },
     { name: 'resident', about: 'Somebody who is not an administrator reads, and changes nothing.', states, hass: { ...HASS, user: { is_admin: false } } },
     { name: 'phone-draft', about: 'The first version in the editor, on a phone, with what to look at.', viewport: 'phone', home: null, states, hass: HASS, prep: [{ click: '[data-a=draft]' }] },

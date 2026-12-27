@@ -36,6 +36,11 @@ const seeCopies = (page: Page) => page.evaluate(() => {
   window.calls = [];
   document.oncopy = () => { window.calls.push((document.activeElement as HTMLTextAreaElement).value); };
 });
+async function advanced(page: Page) {
+  const closed = page.locator('.advanced:not([open]) > summary');
+  if (await closed.count()) await closed.click();
+}
+
 type Rooms = { rooms: Record<string, Record<string, unknown>> };
 
 export const homeSettings: Behavior[] = [
@@ -45,7 +50,7 @@ export const homeSettings: Behavior[] = [
       await seeCopies(page);
       const [first, ...others] = await page.locator('article button').allInnerTexts();
       assert.equal(first, 'Copy this for an LLM');
-      assert.deepEqual(others, ['Start with one room', 'Make a first version']);
+      assert.deepEqual(others, ['Start with one room', 'Draft from all areas']);
       assert.equal(await page.locator('.btn.go').count(), 1);
       await page.locator('[data-a=ask]').click();
       await page.locator('.toast.on', { hasText: 'Give it to an LLM' }).waitFor({ timeout: 2000 });
@@ -58,6 +63,7 @@ export const homeSettings: Behavior[] = [
     name: 'an LLM gets what the page found that has to be repaired, and the way to the guide', scenario: 'fine',
     async check(page) {
       await seeCopies(page);
+      await page.locator('.request summary').click();
       await page.locator('[data-a=ask]').click();
       await page.locator('.toast.on').waitFor({ timeout: 2000 });
       const [text = ''] = await page.evaluate(() => window.calls);
@@ -75,25 +81,21 @@ export const homeSettings: Behavior[] = [
         else all['light.demo_kitchen'] = { state: states, attributes: {} };
         card.hass = { ...card.hass, states: all };
       }, states);
-      const under = async (heading: string) => page.evaluate((heading) => {
-        const found: string[] = [];
-        for (let el = [...window.testCard().root.querySelectorAll('h3')].find((one) => one.textContent === heading)?.nextElementSibling; el && el.localName !== 'h3'; el = el.nextElementSibling) found.push(el.textContent ?? '');
-        return found.join();
-      }, heading);
+      const under = async (group: string) => (await page.locator('details.' + group).allTextContents()).join();
       await show('gone');
-      await page.waitForFunction(() => /Kitchen\s*Light or switch light\.demo_kitchen\s*Replace/.test(window.testCard().root.querySelector('h3.repair + details')?.textContent ?? ''));
-      assert.equal(await page.locator('h3').first().textContent(), 'Needs repair');
-      assert.match(await page.locator('article > p').first().textContent() ?? '', /some of what they name has to be repaired/);
+      await page.waitForFunction(() => /Kitchen\s*Light or switch light\.demo_kitchen\s*Replace/.test(window.testCard().root.querySelector('details.repair')?.textContent ?? ''));
+      assert.match(await page.locator('article > details > summary').first().textContent() ?? '', /Needs repair/);
       await show('unavailable');
-      await page.waitForFunction(() => /Kitchen\s*Light or switch light\.demo_kitchen\s*Replace/.test(window.testCard().root.querySelector('h3.away + details')?.textContent ?? ''));
-      assert.doesNotMatch(await under('Needs repair'), /light\.demo_kitchen\b(?!_)/);
-      assert.match(await under('Works, and could do more'), /Mower/);
+      await page.waitForFunction(() => /Kitchen\s*Light or switch light\.demo_kitchen\s*Replace/.test(window.testCard().root.querySelector('details.away')?.textContent ?? ''));
+      assert.doesNotMatch(await under('repair'), /light\.demo_kitchen\b(?!_)/);
+      assert.match(await under('more'), /Mower/);
     },
   },
   {
     name: 'a refused save stays on the page with its reason, and can be tried again', scenario: 'fine',
     async check(page) {
       await keepSaved(page);
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       await editor.fill((await editor.inputValue()).replace('"Kitchen"', '"Galley"'));
@@ -118,6 +120,7 @@ export const homeSettings: Behavior[] = [
     name: `of two editors, the second takes in what the first saved, and decides only where both changed the same: ${keep}`, scenario: 'fine',
     async check(page) {
       await keepSaved(page);
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       await editor.fill((await editor.inputValue()).replace('"Kitchen"', '"Galley"').replace('"Office"', '"Study"'));
@@ -191,6 +194,7 @@ export const homeSettings: Behavior[] = [
   {
     name: 'what goes is open in the review at once, and a long value opens to all of it', scenario: 'fine',
     async check(page) {
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       const settings = JSON.parse(await editor.inputValue()) as Rooms & { films?: unknown };
@@ -304,9 +308,10 @@ export const homeSettings: Behavior[] = [
         if (action === 'cancel') {
           await page.locator('[data-a=cancel]').click();
           assert.equal(await page.locator('input[name=name]').inputValue(), 'Galley');
-          await page.evaluate(() => { window.confirmAnswer = true; });
+          await page.locator('[data-a=keep]').click();
         }
         await page.locator(`[data-a=${action}]`).click();
+        if (action === 'cancel') await page.locator('[data-a=discard]').click();
         await page.locator('[data-a=rooms]').waitFor();
         if (action === 'save') before.rooms.kitchen.name = 'Galley';
         assert.deepEqual(await page.evaluate(() => window.settings), before);
@@ -329,6 +334,7 @@ export const homeSettings: Behavior[] = [
     name: 'a pending save pauses edits and Cancel, a failed save gives the draft back', scenario: 'fine',
     async check(page) {
       await keepSaved(page);
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       const draft = (await editor.inputValue()).replace('"Kitchen"', '"Before"');
@@ -354,6 +360,7 @@ export const homeSettings: Behavior[] = [
     name: 'a mistake is named while typing and can’t be saved, and what is saved keeps the rest of the page', scenario: 'fine',
     async check(page) {
       await keepSaved(page);
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       const text = await editor.inputValue();
@@ -383,6 +390,7 @@ export const homeSettings: Behavior[] = [
         await page.locator('[data-a=save]').click();
         await toast.filter({ hasText: says }).waitFor({ timeout: 2000 });
       };
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       await page.locator('.new input').fill('My robot');
       await page.locator('[data-a=module]').click();
@@ -402,6 +410,7 @@ export const homeSettings: Behavior[] = [
       assert.deepEqual(await modules(), { 'my-robot': 'export default () => ({});' });
       await page.locator('summary', { hasText: 'Private modules' }).click();
       assert.ok(await page.getByText('my-robot: no device asks for it').isVisible());
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       assert.doesNotMatch(await page.locator('textarea').first().inputValue(), /my-robot/);
       await page.locator('summary', { hasText: 'Module my-robot' }).click();
@@ -418,6 +427,7 @@ export const homeSettings: Behavior[] = [
         await page.locator('.new input').fill('my-robot');
         await page.locator('[data-a=module]').click();
       };
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       await add();
       const start = await code.inputValue();
@@ -433,6 +443,7 @@ export const homeSettings: Behavior[] = [
     async check(page) {
       assert.equal(await page.evaluate(() => 'clipboard' in navigator), false, 'as over http');
       await seeCopies(page);
+      await advanced(page);
       const copy = page.locator('[data-a=copy]'), toast = page.locator('.toast.on');
       await copy.click();
       await toast.filter({ hasText: 'Copied' }).waitFor({ timeout: 2000 });
@@ -452,29 +463,30 @@ export const homeSettings: Behavior[] = [
       await page.locator('[data-a=texts]').click();
       const [search, save, first] = [page.locator('[type=search]'), page.locator('[data-a=save]'), page.locator('.text').first()];
       assert.ok(await save.isDisabled(), 'nothing is changed yet');
-      await search.fill('set up');
-      assert.equal(await first.locator('span').textContent(), 'Set up');
+      await search.fill('configured');
+      assert.equal(await first.locator('span').textContent(), 'Configured');
       await first.locator('textarea').fill('All {set}');
-      assert.match(await page.locator('.check').textContent() ?? '', /Set up has \{set\}, which nothing fills in/);
+      assert.match(await page.locator('.check').textContent() ?? '', /Configured has \{set\}, which nothing fills in/);
       assert.ok(await save.isDisabled());
       await first.locator('textarea').fill('All <b>set</b> & "done"');
       assert.equal(await page.locator('.check').textContent(), '');
       await save.click();
       await page.locator('.toast.on').waitFor({ timeout: 2000 });
-      assert.deepEqual(await ownTexts(page), { en: { 'Set up': 'All <b>set</b> & "done"' } });
+      assert.deepEqual(await ownTexts(page), { en: { 'Configured': 'All <b>set</b> & "done"' } });
       assert.equal(await page.locator('header span').textContent(), 'All <b>set</b> & "done"');
       // An empty box brings back what the cards say.
       await page.locator('[data-a=texts]').click();
       await page.locator('summary', { hasText: 'Your own words' }).click();
       await first.locator('textarea').fill('');
       await save.click();
-      await page.locator('header span', { hasText: 'Set up' }).waitFor({ timeout: 2000 });
+      await page.locator('header span', { hasText: 'Configured' }).waitFor({ timeout: 2000 });
       assert.equal(await ownTexts(page), undefined);
     },
   },
   {
     name: 'somebody can type on in the middle of the settings, while the page says what is wrong with them', scenario: 'fine',
     async check(page) {
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       const before = await editor.inputValue();
@@ -523,8 +535,8 @@ export const homeSettings: Behavior[] = [
       assert.equal(await page.locator('summary', { hasText: 'Your own words' }).count(), 0);
       await page.locator('[type=search]').fill('Dim');
       await page.locator('.text textarea').first().fill('Rökkur');
-      await page.evaluate(() => { window.confirmAnswer = true; });
       await page.locator('[data-a=cancel]').click();
+      await page.locator('[data-a=discard]').click();
       await page.locator('[data-a=texts]').click();
       assert.equal(await page.locator('[data-a=save]').isDisabled(), true);
     },
@@ -532,6 +544,7 @@ export const homeSettings: Behavior[] = [
   {
     name: 'what the page says at the bottom of the screen can be read there, on a phone too', scenario: 'fine',
     async check(page) {
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       // Keep the short-lived message on screen while the browser changes the viewport and safe area.
       await inNoTime(page, async () => {
@@ -543,6 +556,7 @@ export const homeSettings: Behavior[] = [
   {
     name: 'settings that somebody else changed meanwhile are not replaced, and the editor keeps what was typed', scenario: 'fine',
     async check(page) {
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       const mine = (await editor.inputValue()).replace('"Kitchen"', '"Galley"');
@@ -573,8 +587,8 @@ export const homeSettings: Behavior[] = [
       });
       assert.equal(await page.locator('textarea').inputValue(), '{"version": 2');
       assert.match(await page.locator('.check').textContent() ?? '', /isn’t JSON/);
-      await page.evaluate(() => { window.confirmAnswer = true; });
       await page.locator('[data-a=cancel]').click();
+      await page.locator('[data-a=discard]').click();
       assert.ok(await page.locator('[data-a=draft]').isVisible());
     },
   },
@@ -586,6 +600,7 @@ export const homeSettings: Behavior[] = [
       await page.locator('[data-a=texts]').click(); // the page is in use, too
       assert.ok(await page.evaluate(() => (window.testCard().card as unknown as { unsaved: boolean }).unsaved), 'nor while its texts are corrected');
       await page.locator('[data-a=cancel]').click();
+      await advanced(page);
       await page.locator('[data-a=edit]').click();
       await offerNewerCards(page);
       await page.waitForTimeout(300);

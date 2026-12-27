@@ -4,7 +4,7 @@ import { say, sayParts } from '../../../core/say.ts';
 import type { Problem } from '../../../home/rules.ts';
 import { SETTINGS_KEY, SETTINGS_PAGE } from '../../../home/store.ts';
 import { html } from '../../../ui/html.ts';
-import { TEXT, TRAY } from '../../../ui/styles.ts';
+import { SKY, TEXT, TRAY } from '../../../ui/styles.ts';
 import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
 
 /** What to tell it for a home without settings. It shows on the page. */
@@ -34,6 +34,18 @@ export function firstStepsHtml() {
         data-a="draft">${say('Draft from all areas')}</button></nav>`;
 }
 
+/** The request stays on this page until the administrator copies it. */
+export function requestHtml(text: string) {
+  return html`<details class="request"><summary>${say('Ask an LLM')}<small>${say('Copy a request')}</small></summary>
+    <p>${say('Review the request and any repair details before copying.')}</p>
+    <pre class="ask">${text}</pre>
+    <nav class="btns"><button class="btn go" data-a="ask">${say('Copy this for an LLM')}</button></nav></details>`;
+}
+
 export const llmCss = `
+  .request{margin-top:12px}
+  .request summary{color:${SKY};font-weight:600}
+  .request summary small{margin-left:auto;font-weight:400}
+  pre.ask{max-height:36dvh;overflow:auto;white-space:pre-wrap;font:inherit;line-height:1.45}
   .ask{padding:12px 16px;border-radius:14px;background:${TRAY};color:${TEXT};user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 `;

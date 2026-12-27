@@ -14,6 +14,7 @@ export abstract class ListForm<T extends object> extends DraftForm {
   /** Its name in the settings. */
   protected abstract readonly key: 'actions' | 'devices';
   protected open: number | undefined;
+  private added = false;
   private find = '';
 
   protected override restarted() { this.open = undefined; }
@@ -27,7 +28,7 @@ export abstract class ListForm<T extends object> extends DraftForm {
 
   /** What a row says: the icon, the name, and what it is in small letters. */
   protected abstract row(item: T): { icon: string; name: string; about: string };
-  /** What makes a new one, below the list. */
+  /** What makes a new one, above the list. */
   protected abstract addHtml(): Html;
   /** What there is to say about the open one, besides its fields. */
   protected notes(_item: T): Html | '' { return ''; }
@@ -38,6 +39,13 @@ export abstract class ListForm<T extends object> extends DraftForm {
     this.list = [...this.list, item];
     this.find = '';
     this.show(this.list.length - 1);
+    this.added = true;
+  }
+
+  override takeFocus() {
+    if (!this.added) return super.takeFocus();
+    this.added = false;
+    return '[data-do=open][aria-expanded=true]';
   }
   protected show(n: number | undefined) {
     this.open = n;
@@ -81,9 +89,9 @@ export abstract class ListForm<T extends object> extends DraftForm {
       .filter(({ n, name, about }) => n === open || words.every((word) => `${name} ${about}`.toLowerCase().includes(word)));
     return html`${list.length > MANY ? html`<div class="room"><label>${say('Search')}<input type="search" name="find" .value=${find} autocomplete="off"
         placeholder=${say('Name, kind or room')}></label></div>` : ''}
-      <div class="listed">${rows.map(({ item, n, icon, name, about }) => html`<section><button class="btn wide" data-do="open" data-n=${n} aria-expanded=${
+      <div class="listed">${this.addHtml()}${rows.map(({ item, n, icon, name, about }) => html`<section><button class="btn wide" data-do="open" data-n=${n} aria-expanded=${
         open === n}>
         ${haIcon(icon)}<span>${name}<small>${about}</small></span>${haIcon(`mdi:chevron-${open === n ? 'up' : 'down'}`)}</button>${
-        open === n ? this.openHtml(item, n) : ''}</section>`)}${rows.length || !find ? '' : html`<p>${say('Nothing found')}</p>`}${this.addHtml()}</div>`;
+        open === n ? this.openHtml(item, n) : ''}</section>`)}${rows.length || !find ? '' : html`<p>${say('Nothing found')}</p>`}</div>`;
   }
 }

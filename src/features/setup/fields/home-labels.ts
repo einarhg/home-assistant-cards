@@ -31,7 +31,7 @@ export const HOME: LabelsOf<HomeSettings> = {
   },
   settings_lock: { name: 'Settings lock', hint: 'A script that keeps two people from saving at the same time. A blueprint makes it.', rare: true },
   background_style: { name: 'Background style', elsewhere: 'form' },
-  ignored_findings: { name: 'What Home health ignores', elsewhere: 'form' },
+  ignored_findings: { name: 'Ignored problems', elsewhere: 'form' },
 };
 
 export const ACTION: LabelsOf<ActionSettings> = {

@@ -2,11 +2,10 @@
 // arrow leads out of it too, and that page has the browser's Back.
 
 import { say } from '../../../core/say.ts';
-import { ConfirmTap } from '../../../ui/confirm-tap.ts';
 import { closeButton } from '../../../ui/close.ts';
-import { attributes, html } from '../../../ui/html.ts';
+import { html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
-import { INSET, PANEL } from '../../../ui/styles.ts';
+import { CARD, INSET, PANEL, TEXT } from '../../../ui/styles.ts';
 import { Steps } from '../../../ui/steps.ts';
 
 /** The window that the page is in. */
@@ -18,7 +17,6 @@ interface Page {
   readonly shadowRoot: ShadowRoot;
   readonly within?: Within | undefined;
   redraw(): void;
-  toast(text: string): void;
 }
 interface Open {
   /** How far what is open is from the page itself. */
@@ -34,58 +32,95 @@ export class Back {
   private readonly page: Page;
   private readonly open: Open;
   private readonly steps: Steps;
-  /** Going back from what isn't saved takes two taps, or two times Back. */
-  private readonly leaving: ConfirmTap;
+  private origins = new Map<number, { selector: string; top: number }>();
+  private pending: { step: number; closing: boolean } | undefined;
 
   constructor(page: Page, open: Open) {
     this.page = page;
     this.open = open;
+    page.shadowRoot.addEventListener('keydown', (event) => {
+      if (event instanceof KeyboardEvent && event.key === 'Escape' && !event.defaultPrevented &&
+          !page.within && open.step() && !this.dialog?.open) {
+        event.preventDefault();
+        this.goTo();
+      }
+    });
     this.steps = new Steps(open.step, (step) => this.goTo(step));
-    this.leaving = new ConfirmTap(() => page.redraw(), { root: page.shadowRoot });
   }
 
   start() { if (!this.page.within) this.steps.start(); }
   stop() {
     this.steps.stop();
-    this.stay();
+    this.dialog?.close();
   }
+  remember(data: DOMStringMap) {
+    const selector = ['a', 'room', 'entity'].filter((key) => data[key] !== undefined)
+      .map((key) => `[data-${key}="${CSS.escape(data[key]!)}"]`).join('');
+    this.origins.set(this.open.step(), { selector, top: this.page.shadowRoot.host.scrollTop });
+  }
+
+  private returnTo(step: number) {
+    this.open.show(step);
+    this.page.redraw();
+    const origin = this.origins.get(step);
+    if (!origin) return;
+    const root = this.page.shadowRoot;
+    const target = root.querySelector<HTMLElement>(origin.selector);
+    for (let node = target?.parentElement; node; node = node.parentElement) {
+      if (node instanceof HTMLDetailsElement) node.open = true;
+    }
+    root.host.scrollTop = origin.top;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: 'nearest' });
+  }
+
   /** The page was drawn. */
   drawn() { if (!this.page.within) this.steps.sync(); }
-  /** Something was typed: the next Back asks again. */
-  stay() { this.leaving.clear(); }
+  private get dialog() { return this.page.shadowRoot.querySelector<HTMLDialogElement>('.discard'); }
 
-  /** One step back, or to `step`. False when the page stays, to finish saving or to ask first. `closing`: its window closes after that. */
   goTo(step = this.open.step() - 1, { closing = false } = {}) {
-    const { open, page } = this;
-    if (open.saving()) return false;
-    const leave = !open.changed() || this.leaving.tap(closing ? 'shut' : 'back');
-    if (leave) {
-      this.stay();
-      open.show(step);
+    if (this.open.saving()) return false;
+    if (this.dialog?.open) {
+      this.dialog.close();
+      return false;
     }
-    page.redraw();
-    if (!leave) page.toast(say(closing ? 'Not saved yet. Close again to drop what you changed'
-      : 'Not saved yet. Go back again to drop what you changed'));
-    return leave;
+    if (this.open.changed()) {
+      this.pending = { step, closing };
+      this.dialog?.showModal();
+      return false;
+    }
+    this.returnTo(step);
+    return true;
+  }
+
+  answer(discard: boolean) {
+    const pending = this.pending;
+    if (!pending || !this.dialog?.open) return;
+    this.dialog.close();
+    this.pending = undefined;
+    if (!discard) return;
+    this.returnTo(pending.step);
+    if (pending.closing) this.page.within?.close();
   }
 
   /** The arrow, or the page's own symbol where there is nothing to go back to. `about`: what is open, or how the settings are. */
   headerHtml(about: string) {
     const { within } = this.page, inside = this.open.step() > 0;
-    /** A button that waits for a second tap says so in its name. */
-    const waits = (key: string, name: string) => {
-      const armed = this.leaving.isArmed(key);
-      return { tap: { 'data-a': key, 'data-armed': armed ? '' : undefined }, name: armed ? say('Tap again: {name}', { name }) : name };
-    };
-    const back = waits('back', say('Back')), shut = waits('shut', say('Close'));
-    return html`<header>${inside || within ? html`<button class="btn round back" ${attributes(back.tap)} aria-label=${back.name}>${
-      haIcon('mdi:arrow-left')}</button>` : ''}<h2>${inside || within ? '' : haIcon('mdi:cog-outline')}${say('Settings')}</h2>
-      <span>${about}</span>${within ? closeButton(shut.tap, shut.name) : ''}</header>`;
+    return html`<header>${inside || within ? html`<button class="btn round back" data-a="back" aria-label=${say('Back')}>${
+      haIcon('mdi:arrow-left')}</button>` : ''}<h2>${inside || within ? '' : haIcon('mdi:cog-outline')}${inside ? about : say('Settings')}</h2>
+      <span>${inside ? say('Settings') : about}</span>${within ? closeButton({ 'data-a': 'shut' }) : ''}</header>
+      ${inside ? html`<dialog class="discard" aria-labelledby="discard-title"><h2 id="discard-title">${say('Discard unsaved changes?')}</h2>
+        <nav class="btns"><button autofocus class="btn go" data-a="keep">${say('Keep editing')}</button>
+          <button class="btn" data-a="discard">${say('Discard')}</button></nav></dialog>` : ''}`;
   }
 }
 
 export const backCss = `
+  .discard{${CARD};background:${PANEL};color:${TEXT};width:min(92vw,380px);padding:20px}
+  .discard::backdrop{background:#04081499;backdrop-filter:blur(6px)}
+  header h2{min-width:0;overflow-wrap:anywhere}
   .back+h2{margin-right:auto}
+  button[data-a]{scroll-margin-top:80px}
   :host([embedded]) article{width:100%;padding-top:0;border:0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   :host([embedded]) header{position:sticky;top:0;z-index:2;flex-wrap:nowrap;margin-inline:calc(-1*${INSET});padding:12px ${INSET};
     background:${PANEL}}

@@ -11,7 +11,7 @@ import { idFrom, roomForArea } from './draft.ts';
 import { describeEntity } from './entities.ts';
 import { Fields } from './fields/fields.ts';
 import { ROOM } from './fields/room-labels.ts';
-import { changedPlaces } from './fields/words.ts';
+import { changedPlaces, roomName } from './fields/words.ts';
 import type { FormField, Keep, SetupForm } from './form.ts';
 import type { SetupHass } from './inventory.ts';
 import { differences, merge, same } from './merge.ts';
@@ -30,7 +30,7 @@ const others = (room: RoomSettings) => Object.fromEntries(Object.entries(without
 const OF_AREA = { temperature: 'temperature_entity_id', humidity: 'humidity_entity_id' } as const;
 
 export class RoomEditor implements SetupForm {
-  readonly title = say('Rooms');
+  get title() { return this.id ? roomName(this.source, this.hass.areas, this.id) : say('Add room'); }
   readonly id: string;
   private original: RoomSettings;
   private room: RoomSettings;

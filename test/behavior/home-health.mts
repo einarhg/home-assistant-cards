@@ -25,7 +25,7 @@ export const homeHealth: Behavior[] = [
           return Promise.resolve();
         } } as typeof h;
         await new Promise((resolve) => setTimeout(resolve, 50));
-        if (!root.textContent?.includes('Other kinds of problems')) throw new Error('Ignore needs to explain its scope');
+        if (!root.textContent?.includes('for everyone in this home')) throw new Error('Ignore needs to explain its scope');
         window.testElement(root, '[data-a=ignore]', HTMLButtonElement).click();
         await new Promise((resolve) => setTimeout(resolve, 100));
         return (saved?.home as Record<string, unknown> | undefined)?.ignored_findings;
@@ -44,7 +44,7 @@ export const homeHealth: Behavior[] = [
       await enterOnButton(automation);
       await automation.and(page.locator('[aria-expanded=true]')).waitFor({ timeout: 3000 });
       assert.ok(await automation.evaluate((el) => (el.getRootNode() as ShadowRoot).activeElement === el), 'the row keeps the focus');
-      await page.locator('[data-entity="automation.demo_old_test"]').click();
+      await page.locator('.do [data-entity="automation.demo_old_test"]').click();
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [['more-info automation.demo_old_test'], []]);
     },
   },

@@ -3,7 +3,7 @@
 import { formCss } from '../form-styles.ts';
 import { textsCss } from '../texts-view.ts';
 import { panelCss } from '../../../ui/panel.ts';
-import { EDGE, GOOD, SKY, SOFT, TEXT, TRAY, TYPE } from '../../../ui/styles.ts';
+import { EDGE, GOOD, SKY, SOFT, TEXT, TRAY, TYPE, pageHeight } from '../../../ui/styles.ts';
 import { backCss } from './back.ts';
 import { besideCss } from './beside.ts';
 import { llmCss } from './llm.ts';
@@ -13,6 +13,16 @@ import { statusCss } from './status.ts';
 import { tasksCss } from './tasks.ts';
 
 export const CSS = `${panelCss}
+  main:has(.scroll){height:${pageHeight('100dvh', '56px')};grid-template-rows:minmax(0,1fr);padding-block:8px}
+  :host([embedded]) main:has(.scroll){height:100%;padding:0}
+  article:has(>.scroll){display:flex;flex-direction:column;height:100%;min-height:0;padding-bottom:8px}
+  article:has(>.scroll)>header{flex:none}
+  .scroll{overflow:auto;min-height:0;flex:1;padding:4px;margin-inline:-4px;scroll-padding:6px}
+  .save{border-top:1px solid ${EDGE};padding-top:8px;display:flex;flex-direction:column;max-height:45%}
+  .save .check{margin:0;padding:4px 14px}
+  .save .check:empty{display:none}
+  .save>.refused{overflow:auto}
+  .save>nav{margin:0;flex:none}
   p{font-size:16px;line-height:1.5;margin:16px 0}
   a:not(.btn){color:${SKY}}
   ul{margin:10px 0;padding-left:20px;line-height:1.6;font-size:15px;overflow-wrap:anywhere}
@@ -33,7 +43,11 @@ export const CSS = `${panelCss}
   .check:has(ul){color:inherit}
   nav{margin-top:14px}
   h3{margin:22px 0 6px;font-size:${TYPE.small};font-weight:600;color:${SOFT}}
-  h3.repair{color:#f8cf9c}
+  details>details{margin-left:12px}
+  summary::before{content:"›";color:${SKY};font-size:20px}
+  details[open]>summary::before{transform:rotate(90deg)}
+  .texts summary::before{display:none}
+  .repair>summary{color:#f8cf9c}
   ${formCss}
   ${tasksCss}
   ${textsCss}
