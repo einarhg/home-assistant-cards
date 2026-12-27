@@ -212,7 +212,7 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 .cr-do{display:flex;align-items:center;gap:calc(var(--s,1px)*6);flex:none;font-size:calc(var(--s,1px)*13);color:#c1cfe0;--mdc-icon-size:calc(var(--s,1px)*18)}
 .cr-do.heat{color:#ffa35c}
 .cr-do.cool{color:#7dd3fc}
-.cr-now{margin-top:calc(var(--s,1px)*2);font-size:calc(var(--s,1px)*13);color:#c1cfe0;font-variant-numeric:tabular-nums}
+.cr-now{margin-top:calc(var(--s,1px)*4);font-size:calc(var(--s,1px)*15);color:inherit;font-variant-numeric:tabular-nums}
 .cr-target{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--s,1px)*12);margin:calc(var(--s,1px)*14) 0}
 .cr-target>div{text-align:center;min-width:0}
 .cr-target b{display:block;font-size:calc(var(--s,1px)*46);font-weight:300;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}

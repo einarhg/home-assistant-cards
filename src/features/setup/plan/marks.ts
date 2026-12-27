@@ -56,6 +56,8 @@ export function marksOf(hass: SetupHass, home: Home, draft: Settings): Mark[] {
   return [...lamps, ...devices];
 }
 
+const markLabel = ({ name, kind, room }: Mark) => [name, kind, room].filter(Boolean).join(' · ');
+
 /** A mark in one line: its name, kind and room. */
 export const aboutMark = ({ name, kind, room }: Mark) => html`<b>${name}</b>${[kind, room].filter(Boolean).map((word) => ` · ${word}`)}`;
 
@@ -74,7 +76,7 @@ export function marksSvg(marks: readonly Mark[], size: number, picked: string) {
   })}${marks.map((mark) => {
     const { device, room, lamp } = dataOf(mark), on = isPicked(mark, picked);
     return svg`<g class="mark ${mark.look}${mark.fixed ? ' fixed' : ''}${on ? ' on' : ''}" role="button" tabindex="0" aria-pressed=${on}
-      aria-label=${[mark.name, mark.kind, mark.room].filter(Boolean).join(' · ')}
+      aria-label=${markLabel(mark)}
       data-do="pick" data-device=${device} data-room=${room} data-lamp=${lamp} data-handle=${keyOf(mark.picked)}><title>${mark.name}</title>
       <circle cx=${mark.at[0]} cy=${mark.at[1]} r=${size * (on ? 0.66 : 0.54)}></circle></g>`;
   })}`;
@@ -93,7 +95,8 @@ export function closeHtml(others: readonly Mark[]) {
   if (!others.length) return '';
   return html`<nav class="btns close-by"><span>${say('Also in this place:')}</span>${others.map((mark) => {
     const { device, room, lamp } = dataOf(mark), { name, kind } = mark;
-    return html`<button class="btn" data-do="pick" data-device=${device} data-room=${room} data-lamp=${lamp}>${name}${kind
+    return html`<button class="btn" data-do="pick" aria-label=${markLabel(mark)}
+      data-device=${device} data-room=${room} data-lamp=${lamp}>${name}${kind
       && html`<small>${kind}</small>`}</button>`;
   })}</nav>`;
 }

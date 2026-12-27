@@ -460,6 +460,8 @@ export const floorplanPanel: Behavior[] = [
       await page.locator('[data-overlay=lights]').click();
       await page.waitForFunction(() => !window.testCard().root.querySelector('.moving'), undefined, { timeout: 3000 });
       let shown: string | null = '';
+      // Wrapped lamp controls can put this room below the visible rows.
+      await page.locator('#overlay [data-i="0"] .lvb-i').scrollIntoViewIfNeeded();
       await swipe(page, '#overlay [data-i="0"] .lvb-i', [.5, .5], [2.5, .5], async () => { // from its switch on
         assert.equal(await page.locator('.peek').count(), 1, 'the plan shows through');
         shown = await kitchen.textContent();

@@ -16,7 +16,7 @@
 <p>Or start by hand. Everything can be added later, also by an LLM:</p>
 <nav class="btns">
 <button class="btn" data-a="room">Start with one room</button>
-<button class="btn" data-a="draft">Make a first version</button></nav>
+<button class="btn" data-a="draft">Draft from all areas</button></nav>
 <footer class="version">Version 
 <a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 
 <a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></article></main>
@@ -26,6 +26,6 @@
 [0] data-a=ask "Copy this for an LLM"
   tap 1: toast "Copied. Give it to an LLM that can reach your Home Assistant"
 [1] data-a=room "Start with one room"
-  tap 1: button text "Cancel"
-[2] data-a=draft "Make a first version"
-  tap 1: button text "Cancel"
+  tap 1: button text "Keep editing"; button class "btn go"
+[2] data-a=draft "Draft from all areas"
+  tap 1: button text "Discard"

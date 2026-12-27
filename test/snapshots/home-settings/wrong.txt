@@ -14,12 +14,16 @@
 <code>rooms.kitchen.light</code> expected an entity ID that starts with light. or switch., got "kitchen"</li>
 <li>
 <code>rooms.office.temp</code> is not a setting. Known here: area, name, icon, light, more_lights, lights_apart, temperature, humidity, climate, valve, presence, scenes, favourite_scenes, alarm, outdoor, roofed, railing_height, shower</li></ul>
+<details class="request">
+<summary>Ask an LLM<small>Copy a request</small></summary>
+<p>Review the request and any repair details before copying.</p>
+<pre class="ask">Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard home-cards under the key home_cards. Follow https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md#changing-it-later, and ask me before you change anything. The cards are version main. This is what their page says now: Mistakes - rooms.kitchen.light expected an entity ID that starts with light. or switch., got "kitchen" - rooms.office.temp is not a setting. Known here: area, name, icon, light, more_lights, lights_apart, temperature, humidity, climate, valve, presence, scenes, favourite_scenes, alarm, outdoor, roofed, railing_height, shower What I want: </pre>
 <nav class="btns">
-<button class="btn go" data-a="ask">Ask an LLM</button></nav>
-<h3>By hand</h3>
+<button class="btn go" data-a="ask">Copy this for an LLM</button></nav></details>
+<h3>Advanced</h3>
 <div class="tasks">
 <button class="btn wide" data-a="edit">
-<ha-icon icon="mdi:code-json"></ha-icon><span>All settings<small>As text, for whoever knows JSON</small></span></button>
+<ha-icon icon="mdi:code-json"></ha-icon><span>JSON editor<small>As text, for whoever knows JSON</small></span></button>
 <button class="btn wide" data-a="copy">
 <ha-icon icon="mdi:content-copy"></ha-icon><span>Copy all settings<small>To keep, or for an LLM</small></span></button></div>
 <footer class="version">Version 
@@ -28,9 +32,7 @@
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=ask "Ask an LLM"
-  tap 1: toast "Copied. Give it to an LLM that can reach your Home Assistant"
-[1] data-a=edit "All settingsAs text, for whoever knows JSON"
-  tap 1: button text "Add a module"; button class "btn"
-[2] data-a=copy "Copy all settingsTo keep, or for an LLM"
+[0] data-a=edit "JSON editorAs text, for whoever knows JSON"
+  tap 1: button text "Keep editing"; button class "btn go"
+[1] data-a=copy "Copy all settingsTo keep, or for an LLM"
   tap 1: toast "Copied"

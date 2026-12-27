@@ -89,7 +89,8 @@ export abstract class ListForm<T extends object> extends DraftForm {
       .filter(({ n, name, about }) => n === open || words.every((word) => `${name} ${about}`.toLowerCase().includes(word)));
     return html`${list.length > MANY ? html`<div class="room"><label>${say('Search')}<input type="search" name="find" .value=${find} autocomplete="off"
         placeholder=${say('Name, kind or room')}></label></div>` : ''}
-      <div class="listed">${this.addHtml()}${rows.map(({ item, n, icon, name, about }) => html`<section><button class="btn wide" data-do="open" data-n=${n} aria-expanded=${
+      <div class="listed">${this.addHtml()}
+        ${rows.map(({ item, n, icon, name, about }) => html`<section><button class="btn wide" data-do="open" data-n=${n} aria-expanded=${
         open === n}>
         ${haIcon(icon)}<span>${name}<small>${about}</small></span>${haIcon(`mdi:chevron-${open === n ? 'up' : 'down'}`)}</button>${
         open === n ? this.openHtml(item, n) : ''}</section>`)}${rows.length || !find ? '' : html`<p>${say('Nothing found')}</p>`}</div>`;

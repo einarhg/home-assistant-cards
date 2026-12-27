@@ -234,6 +234,8 @@ select:disabled{opacity:.45;cursor:default}
 }
 .shine{animation:pulse 2.6s ease-in-out infinite}
 .halo{animation:thpulse 8s linear infinite}
+.drag .tg{opacity:1;font-weight:700;font-size:18px}
+.drag .reading{opacity:.55}
 @keyframes thpulse{0%{opacity:.12}
 10%{opacity:.133}
 20%{opacity:.168}

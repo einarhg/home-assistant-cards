@@ -8,7 +8,13 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Settings</h2><span>Floor plan</span></header>
+<h2>Floor plan</h2><span>Settings</span></header>
+<dialog class="discard" aria-labelledby="discard-title">
+<h2 id="discard-title">Discard unsaved changes?</h2>
+<nav class="btns">
+<button class="btn go" autofocus="" data-a="keep">Keep editing</button>
+<button class="btn" data-a="discard">Discard</button></nav></dialog>
+<div class="scroll">
 <nav class="pick modes" aria-label="What to change">
 <button aria-pressed="true" data-do="mode" data-mode="things">Lamps and devices</button>
 <button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
@@ -204,100 +210,100 @@
 <circle class="reach" aria-hidden="true" cx="1002.5" cy="755" data-device="curtain-1" data-do="pick" data-handle="device curtain-1" data-lamp="" data-room="" r="58.66666666666667"></circle>
 <circle class="reach" aria-hidden="true" cx="1117.5" cy="755" data-device="curtain-2" data-do="pick" data-handle="device curtain-2" data-lamp="" data-room="" r="58.66666666666667"></circle>
 <circle class="reach" aria-hidden="true" cx="1024" cy="865" data-device="hot-tub" data-do="pick" data-handle="device hot-tub" data-lamp="" data-room="" r="58.66666666666667"></circle>
-<g class="mark lamp" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp kitchen 0" data-lamp="0" data-room="kitchen" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Ceiling · Lamp · Kitchen" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp kitchen 0" data-lamp="0" data-room="kitchen" role="button" tabindex="0">
 <title>Ceiling</title>
 <circle cx="98" cy="312" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Table" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp kitchen 1" data-lamp="1" data-room="kitchen" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Table · Lamp · Kitchen" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp kitchen 1" data-lamp="1" data-room="kitchen" role="button" tabindex="0">
 <title>Table</title>
 <circle cx="272" cy="312" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 0" data-lamp="0" data-room="living" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Ceiling · Lamp · Living room" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 0" data-lamp="0" data-room="living" role="button" tabindex="0">
 <title>Ceiling</title>
 <circle cx="388" cy="442" r="28.800000000000004"></circle></g>
-<g class="mark lamp on" aria-label="Tri" aria-pressed="true" data-device="" data-do="pick" data-handle="lamp living 1" data-lamp="1" data-room="living" role="button" tabindex="0">
+<g class="mark lamp on" aria-label="Tri · Lamp · Living room" aria-pressed="true" data-device="" data-do="pick" data-handle="lamp living 1" data-lamp="1" data-room="living" role="button" tabindex="0">
 <title>Tri</title>
 <circle cx="562" cy="442" r="35.2"></circle></g>
-<g class="mark lamp" aria-label="Globe" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 2" data-lamp="2" data-room="living" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Globe · Lamp · Living room" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 2" data-lamp="2" data-room="living" role="button" tabindex="0">
 <title>Globe</title>
 <circle cx="388" cy="530" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Floor lamp" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 3" data-lamp="3" data-room="living" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Floor lamp · Lamp · Living room" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 3" data-lamp="3" data-room="living" role="button" tabindex="0">
 <title>Floor lamp</title>
 <circle cx="562" cy="530" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="TV backlight" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 4" data-lamp="4" data-room="living" role="button" tabindex="0">
+<g class="mark lamp" aria-label="TV backlight · Lamp · Living room" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 4" data-lamp="4" data-room="living" role="button" tabindex="0">
 <title>TV backlight</title>
 <circle cx="388" cy="618" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Lava lamp" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 5" data-lamp="5" data-room="living" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Lava lamp · Lamp · Living room" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp living 5" data-lamp="5" data-room="living" role="button" tabindex="0">
 <title>Lava lamp</title>
 <circle cx="562" cy="618" r="28.800000000000004"></circle></g>
-<g class="mark lamp na" aria-label="Hallway" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp hallway 0" data-lamp="0" data-room="hallway" role="button" tabindex="0">
+<g class="mark lamp na" aria-label="Hallway · Lamp · Hallway" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp hallway 0" data-lamp="0" data-room="hallway" role="button" tabindex="0">
 <title>Hallway</title>
 <circle cx="388" cy="312" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp entry 0" data-lamp="0" data-room="entry" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Ceiling · Lamp · Entry" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp entry 0" data-lamp="0" data-room="entry" role="button" tabindex="0">
 <title>Ceiling</title>
 <circle cx="348" cy="92" r="28.800000000000004"></circle></g>
-<g class="mark lamp na" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bathroom 0" data-lamp="0" data-room="bathroom" role="button" tabindex="0">
+<g class="mark lamp na" aria-label="Ceiling · Lamp · Bathroom" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bathroom 0" data-lamp="0" data-room="bathroom" role="button" tabindex="0">
 <title>Ceiling</title>
 <circle cx="684" cy="147" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Mirror" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bathroom 1" data-lamp="1" data-room="bathroom" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Mirror · Lamp · Bathroom" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bathroom 1" data-lamp="1" data-room="bathroom" role="button" tabindex="0">
 <title>Mirror</title>
 <circle cx="752" cy="92" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp office 0" data-lamp="0" data-room="office" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Ceiling · Lamp · Office" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp office 0" data-lamp="0" data-room="office" role="button" tabindex="0">
 <title>Ceiling</title>
 <circle cx="678" cy="442" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Monitor" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp office 1" data-lamp="1" data-room="office" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Monitor · Lamp · Office" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp office 1" data-lamp="1" data-room="office" role="button" tabindex="0">
 <title>Monitor</title>
 <circle cx="842" cy="442" r="28.800000000000004"></circle></g>
-<g class="mark lamp na" aria-label="Desk strip" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp office 2" data-lamp="2" data-room="office" role="button" tabindex="0">
+<g class="mark lamp na" aria-label="Desk strip · Lamp · Office" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp office 2" data-lamp="2" data-room="office" role="button" tabindex="0">
 <title>Desk strip</title>
 <circle cx="842" cy="618" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Lamp" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp office 3" data-lamp="3" data-room="office" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Lamp · Lamp · Office" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp office 3" data-lamp="3" data-room="office" role="button" tabindex="0">
 <title>Lamp</title>
 <circle cx="842" cy="530" r="28.800000000000004"></circle></g>
-<g class="mark lamp na" aria-label="Ceiling" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bedroom 0" data-lamp="0" data-room="bedroom" role="button" tabindex="0">
+<g class="mark lamp na" aria-label="Ceiling · Lamp · Bedroom" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bedroom 0" data-lamp="0" data-room="bedroom" role="button" tabindex="0">
 <title>Ceiling</title>
 <circle cx="958" cy="312" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Wall" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bedroom 1" data-lamp="1" data-room="bedroom" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Wall · Lamp · Bedroom" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bedroom 1" data-lamp="1" data-room="bedroom" role="button" tabindex="0">
 <title>Wall</title>
 <circle cx="1182" cy="312" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Bed 1" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bedroom 2" data-lamp="2" data-room="bedroom" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Bed 1 · Lamp · Bedroom" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bedroom 2" data-lamp="2" data-room="bedroom" role="button" tabindex="0">
 <title>Bed 1</title>
 <circle cx="958" cy="400" r="28.800000000000004"></circle></g>
-<g class="mark lamp" aria-label="Bed 2" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bedroom 3" data-lamp="3" data-room="bedroom" role="button" tabindex="0">
+<g class="mark lamp" aria-label="Bed 2 · Lamp · Bedroom" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp bedroom 3" data-lamp="3" data-room="bedroom" role="button" tabindex="0">
 <title>Bed 2</title>
 <circle cx="1182" cy="400" r="28.800000000000004"></circle></g>
-<g class="mark lamp na" aria-label="String lights" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp balcony 0" data-lamp="0" data-room="balcony" role="button" tabindex="0">
+<g class="mark lamp na" aria-label="String lights · Lamp · Balcony" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp balcony 0" data-lamp="0" data-room="balcony" role="button" tabindex="0">
 <title>String lights</title>
 <circle cx="358" cy="832" r="28.800000000000004"></circle></g>
-<g class="mark lamp na" aria-label="Christmas" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp balcony 1" data-lamp="1" data-room="balcony" role="button" tabindex="0">
+<g class="mark lamp na" aria-label="Christmas · Lamp · Balcony" aria-pressed="false" data-device="" data-do="pick" data-handle="lamp balcony 1" data-lamp="1" data-room="balcony" role="button" tabindex="0">
 <title>Christmas</title>
 <circle cx="1182" cy="832" r="28.800000000000004"></circle></g>
-<g class="mark device" aria-label="Robot vacuum" aria-pressed="false" data-device="robot" data-do="pick" data-handle="device robot" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device" aria-label="Robot vacuum · Entry" aria-pressed="false" data-device="robot" data-do="pick" data-handle="device robot" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Robot vacuum</title>
 <circle cx="350" cy="239" r="28.800000000000004"></circle></g>
-<g class="mark device" aria-label="Washer" aria-pressed="false" data-device="washer" data-do="pick" data-handle="device washer" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device" aria-label="Washer · Laundry" aria-pressed="false" data-device="washer" data-do="pick" data-handle="device washer" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Washer</title>
 <circle cx="105" cy="152" r="28.800000000000004"></circle></g>
-<g class="mark device" aria-label="Lounge" aria-pressed="false" data-device="lounge-speaker" data-do="pick" data-handle="device lounge-speaker" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device" aria-label="Lounge · Speaker · Living room" aria-pressed="false" data-device="lounge-speaker" data-do="pick" data-handle="device lounge-speaker" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Lounge</title>
 <circle cx="548" cy="515" r="28.800000000000004"></circle></g>
-<g class="mark device" aria-label="TV" aria-pressed="false" data-device="tv" data-do="pick" data-handle="device tv" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device" aria-label="TV · Living room" aria-pressed="false" data-device="tv" data-do="pick" data-handle="device tv" data-lamp="" data-room="" role="button" tabindex="0">
 <title>TV</title>
 <circle cx="388" cy="618" r="28.800000000000004"></circle></g>
-<g class="mark device" aria-label="Front door" aria-pressed="false" data-device="front-lock" data-do="pick" data-handle="device front-lock" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device" aria-label="Front door · Lock · Entry" aria-pressed="false" data-device="front-lock" data-do="pick" data-handle="device front-lock" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Front door</title>
 <circle cx="456" cy="89" r="28.800000000000004"></circle></g>
-<g class="mark device fixed" aria-label="Front door" aria-pressed="false" data-device="front-door" data-do="pick" data-handle="device front-door" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device fixed" aria-label="Front door · Door · Entry" aria-pressed="false" data-device="front-door" data-do="pick" data-handle="device front-door" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Front door</title>
 <circle cx="410" cy="40" r="28.800000000000004"></circle></g>
-<g class="mark device" aria-label="Smoke detector" aria-pressed="false" data-device="smoke" data-do="pick" data-handle="device smoke" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device" aria-label="Smoke detector · Hallway" aria-pressed="false" data-device="smoke" data-do="pick" data-handle="device smoke" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Smoke detector</title>
 <circle cx="728" cy="319" r="28.800000000000004"></circle></g>
-<g class="mark device" aria-label="Left curtain" aria-pressed="false" data-device="curtain-1" data-do="pick" data-handle="device curtain-1" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device" aria-label="Left curtain · Bedroom" aria-pressed="false" data-device="curtain-1" data-do="pick" data-handle="device curtain-1" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Left curtain</title>
 <circle cx="1002.5" cy="755" r="28.800000000000004"></circle></g>
-<g class="mark device" aria-label="Right curtain" aria-pressed="false" data-device="curtain-2" data-do="pick" data-handle="device curtain-2" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device" aria-label="Right curtain · Bedroom" aria-pressed="false" data-device="curtain-2" data-do="pick" data-handle="device curtain-2" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Right curtain</title>
 <circle cx="1117.5" cy="755" r="28.800000000000004"></circle></g>
-<g class="mark device" aria-label="Hot tub" aria-pressed="false" data-device="hot-tub" data-do="pick" data-handle="device hot-tub" data-lamp="" data-room="" role="button" tabindex="0">
+<g class="mark device" aria-label="Hot tub · Balcony" aria-pressed="false" data-device="hot-tub" data-do="pick" data-handle="device hot-tub" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Hot tub</title>
 <circle cx="1024" cy="865" r="28.800000000000004"></circle></g>
 <path class="run thin" d="M544 442L470 400"></path>
@@ -357,7 +363,7 @@
 <section aria-live="polite">
 <p><b>Tri</b> · Lamp · Living room</p>
 <nav class="btns close-by"><span>Also in this place:</span>
-<button class="btn" data-device="" data-do="pick" data-lamp="1" data-room="living">Tri<small>Lamp</small></button></nav>
+<button class="btn" aria-label="Tri · Lamp · Living room" data-device="" data-do="pick" data-lamp="1" data-room="living">Tri<small>Lamp</small></button></nav>
 <div class="nudge" aria-label="Move it a little" role="group">
 <button class="btn round" aria-label="To the left" data-do="nudge" data-key="lamp living 1" data-way="-1,0" title="To the left">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
@@ -495,7 +501,7 @@
 <li><span>Study</span>
 <button class="btn" aria-label="Put Study on the plan" data-device="study-speaker" data-do="place-device" data-entity="">Put it there</button></li>
 <li><span>TV</span>
-<button class="btn" aria-label="Put TV on the plan" data-device="tv-speaker" data-do="place-device" data-entity="">Put it there</button></li></ul></details>
+<button class="btn" aria-label="Put TV on the plan" data-device="tv-speaker" data-do="place-device" data-entity="">Put it there</button></li></ul></details></div>
 <div class="save">
 <div class="check" role="status"></div>
 <nav class="btns">

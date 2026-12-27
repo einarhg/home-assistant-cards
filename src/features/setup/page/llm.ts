@@ -10,15 +10,17 @@ import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
 /** What to tell it for a home without settings. It shows on the page. */
 export const setupRequest = () => say('Set up the cards from {link} in my Home Assistant. Follow docs/setup.md.', { link: PROJECT });
 
-/** What to tell it for a change, with what the page found. English, like the guide: it isn't for the screen. */
+/** What to tell it for a change, with what the page found. The preview and clipboard share the same wording. */
 export function changeRequest(problems: readonly Problem[], report: readonly { title: string; lines: string[] }[]) {
   const found = [
-    ...(problems.length ? [{ title: 'Mistakes', lines: problems.map(({ path, message }) => `${path} ${message}`) }] : []), ...report,
+    ...(problems.length ? [{ title: say('Mistakes'), lines: problems.map(({ path, message }) => `${path} ${message}`) }] : []), ...report,
   ].map(({ title, lines }) => `${title}\n${lines.map((line) => `- ${line}`).join('\n')}`);
   return [
-    `Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard ${SETTINGS_PAGE} under the key ${SETTINGS_KEY}.`,
-    `Follow ${GUIDE}#changing-it-later, and ask me before you change anything. The cards are version ${VERSION}.`,
-    ...(found.length ? ['', 'This is what their page says now:', '', found.join('\n\n')] : []), '', 'What I want: ',
+    say('Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard {page} under the key {key}.',
+      { page: SETTINGS_PAGE, key: SETTINGS_KEY }),
+    say('Follow {link}, and ask me before you change anything. The cards are version {version}.',
+      { link: `${GUIDE}#changing-it-later`, version: VERSION }),
+    ...(found.length ? ['', say('This is what their page says now:'), '', found.join('\n\n')] : []), '', say('What I want:') + ' ',
   ].join('\n');
 }
 

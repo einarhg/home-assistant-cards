@@ -25,7 +25,7 @@
 <div class="hsep"></div>
 <div id="sum" class="sum">
 <div id="sum1" class="s1">Late. 11 lights still on.</div>
-<div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
+<div id="sum2" class="s2">Drag a room to dim its lights</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -36,7 +36,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="">
+<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -463,8 +463,6 @@
 <div id="rc-act" class="rc">
 <button class="btn tile" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile" data-action="lights-off">
-<ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="btn tile" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
@@ -642,11 +640,11 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Christmas is offline</div>
 [31] data-overlay=lights "All rooms 5 of 8 lit"
-  tap 1: button text "Back to the map 5 of 8 lit"; button class "btn wide on"; html -6 +119 a517492a
+  tap 1: button text "Back to the map 5 of 8 lit"; button class "btn wide on"; html -7 +120 9fbf847b
+    - <div id="sum2" class="s2">Drag a room to dim its lights</div></div>
+    + <div id="sum2" class="s2">Hold a lamp for controls</div></div>
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
-    - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
-    + <div id="plan" class="plan" inert="" style="width: 939px; height: 704.25px;">
 [32] data-rooms=alloff "All offWhole home"
   tap 1: call light.turn_off {"entity_id":["light.demo_kitchen","light.demo_office","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_hallway","light.demo_outdoor_stringlight"]}; toast "All lights off"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>

@@ -36,7 +36,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="">
+<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -467,8 +467,6 @@
 <div id="rc-act" class="rc">
 <button class="btn tile" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile" data-action="lights-off">
-<ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="btn tile" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>

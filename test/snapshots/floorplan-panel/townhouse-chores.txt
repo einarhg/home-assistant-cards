@@ -35,7 +35,7 @@
 <button aria-current="page" data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="">
+<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" title="Warnings and Home health">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -439,9 +439,7 @@
 <button class="btn tile" data-action="script.garage_door">
 <ha-icon icon="mdi:garage"></ha-icon><span class="taps" data-other="Tap again"><span>Garage</span></span></button>
 <button class="btn tile" data-action="scene.away">
-<ha-icon icon="mdi:exit-run"></ha-icon>Out</button>
-<button class="btn tile" data-action="lights-off">
-<ha-icon icon="mdi:power"></ha-icon>All off</button></div>
+<ha-icon icon="mdi:exit-run"></ha-icon>Out</button></div>
 <div id="climate-all" class="cm"></div>
 <div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>

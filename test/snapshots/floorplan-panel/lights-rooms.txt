@@ -25,7 +25,7 @@
 <div class="hsep"></div>
 <div id="sum" class="sum">
 <div id="sum1" class="s1">Late. 10 lights still on.</div>
-<div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
+<div id="sum2" class="s2">Hold a lamp for controls</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -36,7 +36,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="">
+<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage covered">
@@ -539,8 +539,6 @@
 <div id="rc-act" class="rc">
 <button class="btn tile" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile" data-action="lights-off">
-<ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="btn tile" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
@@ -613,11 +611,11 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Bright</div>
 [3] data-overlay=close ""
-  tap 1: html -119 +6 f5daa9e3
+  tap 1: html -120 +7 738d8edf
+    - <div id="sum2" class="s2">Hold a lamp for controls</div></div>
+    + <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     - <div id="stage" class="stage covered">
     + <div id="stage" class="stage">
-    - <div id="plan" class="plan" inert="" style="width: 939px; height: 704.25px;">
-    + <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 [4] data-i=3 data-rooms=switch ""
   tap 1: call light.turn_on {"entity_id":["light.demo_entry"]}; toast "Entry lights on"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
@@ -695,11 +693,11 @@
 [32] data-n=0 data-i=7 data-rooms=lamp ""
   tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}
 [33] data-overlay=lights "Back to the map 4 of 8 lit"
-  tap 1: html -119 +6 f5daa9e3
+  tap 1: html -120 +7 738d8edf
+    - <div id="sum2" class="s2">Hold a lamp for controls</div></div>
+    + <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     - <div id="stage" class="stage covered">
     + <div id="stage" class="stage">
-    - <div id="plan" class="plan" inert="" style="width: 939px; height: 704.25px;">
-    + <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 [34] slide data-i=0 data-rooms=bar "Kitchen 50%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_kitchen"],"brightness_pct":67}; button text "Kitchen 67%"; button class "lvb on sel held"; html -13 +13 9ee8711a
     - <div id="stage" class="stage covered">

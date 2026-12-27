@@ -8,7 +8,13 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Settings</h2><span>Texts</span></header>
+<h2>Texts</h2><span>Settings</span></header>
+<dialog class="discard" aria-labelledby="discard-title">
+<h2 id="discard-title">Discard unsaved changes?</h2>
+<nav class="btns">
+<button class="btn go" autofocus="" data-a="keep">Keep editing</button>
+<button class="btn" data-a="discard">Discard</button></nav></dialog>
+<div class="scroll">
 <p>Change any text of the cards here. Every screen shows it once you save. An empty box brings back the cards’ own text.</p>
 <p>Leave what is in braces, like {name}: the cards fill it in. The names of rooms, devices and buttons are in the settings.</p>
 <div class="find">
@@ -120,7 +126,7 @@
 <details data-group="What the entities of a device are for">
 <summary>What the entities of a device are for
 <ha-icon icon="mdi:chevron-down"></ha-icon></summary>
-<div></div></details></div>
+<div></div></details></div></div>
 <div class="save">
 <div class="check" role="status"></div>
 <nav class="btns">

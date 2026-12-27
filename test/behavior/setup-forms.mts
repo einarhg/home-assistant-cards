@@ -159,7 +159,7 @@ export const setupForms: Behavior[] = [
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
         if (await picked() !== 'true') {
           shared++;
-          await about.locator('.close-by button', { hasText: name }).first().click({ timeout: 2000 });
+          await about.locator('.close-by').getByRole('button', { name, exact: true }).first().click({ timeout: 2000 });
         }
         assert.equal(await picked(), 'true', name);
         assert.ok((await about.locator('p').first().textContent() ?? '').startsWith(name), 'what is picked is named before anything can be changed');

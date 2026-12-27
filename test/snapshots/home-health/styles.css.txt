@@ -76,6 +76,13 @@ button{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;te
 /* A row that opens or switches something */ .row{width:100%;padding:calc(var(--s,1px)*8) 0}
 button:not(.btn,.pick>button):focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 main{align-content:start}
+.healthy{display:grid;justify-items:center;gap:10px;padding:12px;font-size:calc(var(--s,1px)*19)}
+.healthy ha-icon{color:#7dd3fc;--mdc-icon-size:34px}
+summary{cursor:pointer;line-height:44px;font-size:calc(var(--s,1px)*13);color:#7dd3fc}
+@container(max-width:480px){.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:22px}
+.pick>button{min-width:0;white-space:normal;text-align:center;overflow-wrap:anywhere}
+.pick>button:only-child{grid-column:1/-1}
+}
 nav{margin:calc(var(--s,1px)*14) 0 calc(var(--s,1px)*6)}
 nav b{font-size:calc(var(--s,1px)*13);font-weight:600;padding:calc(var(--s,1px)*2) calc(var(--s,1px)*7);background:#0b142480;border-radius:calc(var(--s,1px)*10)}
 section{--tone:#7dd3fc;border-bottom:1px solid #f0f7ff1c}
@@ -86,12 +93,11 @@ section>.row{display:grid;grid-template-columns:calc(var(--s,1px)*24) minmax(0,1
 .status{font-size:calc(var(--s,1px)*13);text-align:right}
 small{display:block;margin-top:calc(var(--s,1px)*2);font-weight:400}
 .detail{padding:0 0 calc(var(--s,1px)*14) calc(var(--s,1px)*34)}
-.do{display:flex;flex-wrap:wrap;gap:calc(var(--s,1px)*8);margin-bottom:calc(var(--s,1px)*8)}
+.do{display:flex;align-items:center;flex-wrap:wrap;gap:calc(var(--s,1px)*8);margin-bottom:calc(var(--s,1px)*8)}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;align-items:center;min-height:calc(var(--s,1px)*44);border-top:1px solid #f0f7ff1c;font-size:calc(var(--s,1px)*15);color:#7dd3fc}
 .item span:last-child{font-size:calc(var(--s,1px)*13);text-align:right}
 span{overflow-wrap:anywhere}
-p,footer{color:#c1cfe0;line-height:1.5;margin:calc(var(--s,1px)*10) 0;font-size:calc(var(--s,1px)*13)}
-footer{margin:calc(var(--s,1px)*14) 0 0}
+p{color:#c1cfe0;line-height:1.5;margin:calc(var(--s,1px)*10) 0;font-size:calc(var(--s,1px)*13)}
 :host([embedded]) article{border-width:1px 0 0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 :host([embedded]) nav{margin-top:0}
 :host([embedded]) header+nav{margin-top:calc(var(--s,1px)*12)}

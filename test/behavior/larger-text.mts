@@ -350,7 +350,8 @@ export const largerTextOnHealth: Behavior[] = [{
     await largerText(page, 1.5);
     assert.deepEqual(await rows(), [0]);
     await page.setViewportSize({ width: 360, height: 740 });
-    assert.deepEqual(await rows(), [0, 0]);
+    assert.equal(await page.locator('nav button').count(), 2, 'only populated groups');
+    assert.deepEqual(await rows(), [0]);
     assert.deepEqual(await tooWide(page, 'nav button'), []);
   },
 }];

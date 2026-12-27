@@ -25,7 +25,7 @@
 <div class="hsep"></div>
 <div id="sum" class="sum">
 <div id="sum1" class="s1">Late. 10 lights still on.</div>
-<div id="sum2" class="s2">10 lights on</div></div>
+<div id="sum2" class="s2">Cover to play · Title for songs</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -36,7 +36,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="">
+<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage covered">
@@ -494,8 +494,6 @@
 <div id="rc-act" class="rc">
 <button class="btn tile" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile" data-action="lights-off">
-<ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="btn tile" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>

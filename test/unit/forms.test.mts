@@ -73,7 +73,7 @@ test('only what can’t be without an entity goes with it, and each of those is 
   assert.deepEqual(without('input_datetime.up'), [undefined, ['rooms.living.alarm']]);
   const form = new ReplaceForm(set, {}, 'input_datetime.up');
   fill(form, 'by', '-');
-  assert.match(textOf(form.html()), /This goes from the cards too.*Living room · <code>alarm<\/code>/is);
+  assert.match(textOf(form.html()), /This goes from the cards too.*Living room · Wake-up alarm/is);
   // The last group of lamps of the films, and with it the films.
   const films = { lamps: [{ id: 'sofa', name: 'Sofa', lights: ['light.sofa'], film: 5, intermission: 30 }], script: 'script.film', saved: 'scene.film' };
   assert.deepEqual(withReplaced({ ...set, films }, 'script.film').gone, ['films']);
@@ -116,7 +116,7 @@ test('the form to replace says where an entity is, finds others by name, and kee
   const hass = { states: { 'light.new': state('New lamp'), 'light.other': state('Other lamp') } };
   const form = new ReplaceForm(set, hass, light!);
   assert.ok(!form.changed);
-  assert.match(textOf(form.html()), new RegExp(`It is in \\d places?.*${lamp().name} on the plan`, 's'));
+  assert.match(textOf(form.html()), new RegExp(`It is in \\d places?.*${lamp().name} · Lights`, 's'));
   fill(form, 'by', 'light.new');
   assert.ok(form.changed);
   const theirs = example();

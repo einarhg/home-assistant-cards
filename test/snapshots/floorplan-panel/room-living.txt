@@ -36,7 +36,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="">
+<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -463,8 +463,6 @@
 <div id="rc-act" class="rc">
 <button class="btn tile" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile" data-action="lights-off">
-<ha-icon icon="mdi:power"></ha-icon>All off</button>
 <button class="btn tile" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
@@ -520,13 +518,16 @@
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
 <div class="clim heat">
 <div>
+<div class="temp-label">Now</div>
 <div class="big">22.4<small>°C</small></div>
 <div class="st">
 <ha-icon icon="mdi:radiator"></ha-icon>Heating</div></div>
 <div class="tgt">
 <button class="btn round" aria-label="Lower" data-act="temp" data-d="-1">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<div id="tgt-v" class="val">22.0°</div>
+<div class="val">
+<div class="temp-label">Target</div>
+<div id="tgt-v">22.0°</div></div>
 <button class="btn round" aria-label="Higher" data-act="temp" data-d="1">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <div class="pick" aria-label="Thermostat mode" role="group">
@@ -558,7 +559,7 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Living room lights off</div>
 [1] data-act=close ""
-  tap 1: html -57 +5 dbc9f184
+  tap 1: html -60 +5 5bc27d29
     - <polygon id="fl-1" class="floor occ sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip occ sel" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
@@ -597,12 +598,12 @@
     + <div id="toast" class="toast on" role="status">Nightlight</div>
 [10] data-act=temp data-d=-1 ""
   tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html -1 +1
-    - <div id="tgt-v" class="val">22.0°</div>
-    + <div id="tgt-v" class="val">21.5°</div>
+    - <div id="tgt-v">22.0°</div></div>
+    + <div id="tgt-v">21.5°</div></div>
 [11] data-act=temp data-d=1 ""
   tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html -1 +1
-    - <div id="tgt-v" class="val">22.0°</div>
-    + <div id="tgt-v" class="val">22.5°</div>
+    - <div id="tgt-v">22.0°</div></div>
+    + <div id="tgt-v">22.5°</div></div>
 [12] data-act=mode data-m=heat "Heat"
   tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}
 [13] data-act=mode data-m=off "Off"
@@ -621,9 +622,9 @@
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 [17] data-act=temp data-d=-1 ""
   tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html -1 +1
-    - <div id="tgt-v" class="val">22.0°</div>
-    + <div id="tgt-v" class="val">21.5°</div>
+    - <div id="tgt-v">22.0°</div></div>
+    + <div id="tgt-v">21.5°</div></div>
 [18] data-act=temp data-d=1 ""
   tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html -1 +1
-    - <div id="tgt-v" class="val">22.0°</div>
-    + <div id="tgt-v" class="val">22.5°</div>
+    - <div id="tgt-v">22.0°</div></div>
+    + <div id="tgt-v">22.5°</div></div>

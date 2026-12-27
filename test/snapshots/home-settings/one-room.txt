@@ -8,7 +8,13 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Settings</h2><span>Rooms</span></header>
+<h2>Add room</h2><span>Settings</span></header>
+<dialog class="discard" aria-labelledby="discard-title">
+<h2 id="discard-title">Discard unsaved changes?</h2>
+<nav class="btns">
+<button class="btn go" autofocus="" data-a="keep">Keep editing</button>
+<button class="btn" data-a="discard">Discard</button></nav></dialog>
+<div class="scroll">
 <div class="room">
 <label>Area in Home Assistant
 <select name="area">
@@ -90,7 +96,7 @@
 <legend>Wake-up alarm</legend>
 <p class="hint">It shows on the room’s own panel. It needs helpers and an automation in Home Assistant, which a blueprint makes.</p>
 <button class="btn" data-at="rooms/item/alarm" data-do="f-group">Set it up</button></fieldset>
-<div role="status"></div></div>
+<div role="status"></div></div></div>
 <div class="save">
 <div class="check" role="status">Enter a room name to save.</div>
 <nav class="btns">

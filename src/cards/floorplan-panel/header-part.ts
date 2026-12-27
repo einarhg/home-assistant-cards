@@ -101,7 +101,7 @@ export class HeaderPart {
     const label = admin ? [status, say('Settings')].join(' · ') : status;
     const look = `${count ? '' : ' round'}${al.some(({ level }) => level >= 3) ? ' bad' : al.length ? ' warn' : ''}`;
     return html`<button class="btn${look}" id="alc" title=${label} aria-haspopup="dialog" aria-label=${label} data-alert>${
-      haIcon(al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse')}<b id="al-n">${count || ''}</b>
-      ${admin ? html`<span class="gear">${haIcon('mdi:cog-outline')}</span>` : ''}</button>`;
+      haIcon(al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse')}<b id="al-n">${count || ''}</b>${
+      admin ? html`<span class="gear">${haIcon('mdi:cog-outline')}</span>` : ''}</button>`;
   }
 }

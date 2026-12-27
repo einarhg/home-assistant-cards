@@ -48,9 +48,10 @@
 <line opacity=".35" stroke="#fff" stroke-width="1.3" x1="181.6" x2="175.0" y1="127.1" y2="124.8"></line>
 <line opacity=".35" stroke="#fff" stroke-width="2.2" x1="165.9" x2="156.7" y1="155.3" y2="147.6"></line>
 <circle class="mk" cx="112.1" cy="4.8" fill="#fff" r="8" stroke="rgb(77,223,193)" stroke-width="4"></circle>
-<text fill="#fff" font-size="50" font-weight="200" text-anchor="middle" x="100" y="112">66.0
+<text fill="#fff" font-size="14" text-anchor="middle" x="100" y="59">Now</text>
+<text class="reading" fill="#fff" font-size="50" font-weight="200" text-anchor="middle" x="100" y="112">66.0
 <tspan dy="-17" font-size="20">°</tspan></text>
-<text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 69.0°</text>
+<text class="tg" fill="#fff" font-size="16" opacity=".92" text-anchor="middle" x="100" y="136">target 69.0°</text>
 <path class="hit" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" data-e="climate.upstairs" fill="none" pointer-events="stroke" stroke="transparent" stroke-linecap="round" stroke-width="36"></path></svg></div>
 <div class="ctl">
 <button class="btn round" aria-label="Lower" data-act="minus">
@@ -80,13 +81,11 @@
 <ha-icon icon="mdi:pause"></ha-icon></button>
 <button class="btn" aria-label="Close" data-act="cover" data-do="close_cover">
 <ha-icon icon="mdi:arrow-down"></ha-icon></button></div></div>
-<div class="act rows">
+<div class="act">
 <button class="btn tile on" data-act="cleanup" data-id="robot-up">
 <ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span><small>Cleaning</small></button>
 <button class="btn tile " data-act="action" data-id="scene.away">
-<ha-icon icon="mdi:exit-run"></ha-icon><span>Everybody out</span></button>
-<button class="btn tile " data-act="action" data-id="lights-off">
-<ha-icon icon="mdi:power"></ha-icon><span>All off</span></button></div>
+<ha-icon icon="mdi:exit-run"></ha-icon><span>Everybody out</span></button></div>
 <div class="card low">
 <div class="pl strip" data-ent="media_player.kitchen">
 <button class="pl-art" aria-label="Open the player" data-act="nav" data-path="music">
@@ -109,8 +108,8 @@
   tap 1: call climate.set_temperature {"entity_id":"climate.upstairs","temperature":77}; html -2 +2
     - <circle class="mk" cx="112.1" cy="4.8" fill="#fff" r="8" stroke="rgb(77,223,193)" stroke-width="4"></circle>
     + <circle class="mk" cx="187.0" cy="59.4" fill="#fff" r="8" stroke="rgb(77,223,193)" stroke-width="4"></circle>
-    - <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 69.0°</text>
-    + <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 77.0°</text>
+    - <text class="tg" fill="#fff" font-size="16" opacity=".92" text-anchor="middle" x="100" y="136">target 69.0°</text>
+    + <text class="tg" fill="#fff" font-size="16" opacity=".92" text-anchor="middle" x="100" y="136">target 77.0°</text>
 [3] data-act=more data-ent=climate.upstairs ""
   tap 1: more-info climate.upstairs
 [4] data-act=cleanup data-id=robot-up "Stop & go homeCleaning"
@@ -121,9 +120,5 @@
   tap 1: call scene.turn_on {"entity_id":"scene.away"}; toast "Everybody out"; html -1 +1
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">Everybody out</div>
-[6] data-act=action data-id=lights-off "All off"
-  tap 1: call homeassistant.turn_off {"entity_id":["light.living_room_all","switch.kitchen_shelf","light.kids_room","switch.tree_plug"]}; toast "All lights off"; html -1 +1
-    - <div class="toast" role="status"></div>
-    + <div class="toast on" role="status">All lights off</div>
-[7] data-act=nav data-path=music "Morning SongThe Examples"
+[6] data-act=nav data-path=music "Morning SongThe Examples"
   tap 1: navigate /harness.html/music

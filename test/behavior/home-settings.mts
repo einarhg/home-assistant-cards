@@ -321,6 +321,7 @@ export const homeSettings: Behavior[] = [
   {
     name: 'an unassigned light appears in the report while the card stays open', scenario: 'fine',
     async check(page) {
+      await page.locator('.more > summary').click();
       const unassigned = page.locator('summary', { hasText: 'Lights and thermostats in no room' });
       const before = Number(await unassigned.locator('b').count() && await unassigned.locator('b').textContent());
       await page.evaluate(() => {
@@ -408,6 +409,7 @@ export const homeSettings: Behavior[] = [
       await code.fill('export default () => ({});');
       await save(/Saved/);
       assert.deepEqual(await modules(), { 'my-robot': 'export default () => ({});' });
+      await page.locator('.more > summary').click();
       await page.locator('summary', { hasText: 'Private modules' }).click();
       assert.ok(await page.getByText('my-robot: no device asks for it').isVisible());
       await advanced(page);

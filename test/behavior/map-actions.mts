@@ -8,6 +8,7 @@ export const mapActions: Behavior[] = [
     name: 'keyboard focus follows the room sheet and returns to the map', scenario: 'now',
     async check(page) {
       await page.setViewportSize({ width: 360, height: 740 });
+      await page.locator('.compact.isport').first().waitFor();
       const room = page.locator('.rchip', { hasText: 'Living room' }).first();
       await room.press('Enter');
       await page.locator('#sheet [data-act=close]:focus').waitFor();

@@ -8,7 +8,13 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Settings</h2><span>Replace an entity</span></header>
+<h2>Replace an entity</h2><span>Settings</span></header>
+<dialog class="discard" aria-labelledby="discard-title">
+<h2 id="discard-title">Discard unsaved changes?</h2>
+<nav class="btns">
+<button class="btn go" autofocus="" data-a="keep">Keep editing</button>
+<button class="btn" data-a="discard">Discard</button></nav></dialog>
+<div class="scroll">
 <div class="room">
 <label>Entity to replace
 <select name="entity">
@@ -162,7 +168,7 @@
 <option value="vacuum.demo_robot_robot_cleaner">Xiaomi Robot Vacuum 5 Pro Robot Cleaner · Docked · vacuum.demo_robot_robot_cleaner</option></optgroup></select></label>
 <div><strong>It is in 1 place</strong>
 <ul>
-<li>Balcony · Christmas on the plan</li></ul></div>
+<li>Home · Balcony · Christmas · Lights</li></ul></div>
 <label>Search
 <input autocomplete="off" name="query" placeholder="Name, room or entity ID" type="search" value=""></label>
 <label>Put in its place
@@ -214,7 +220,7 @@
 <option value="light.demo_office">Office · Off · light.demo_office</option>
 <option value="switch.demo_coffee_machine">switch.demo_coffee_machine · On</option>
 <option value="switch.demo_office_fan">switch.demo_office_fan · Off</option>
-<option value="switch.demo_washing_machine_power">switch.demo_washing_machine_power · Off</option></optgroup></select></label></div>
+<option value="switch.demo_washing_machine_power">switch.demo_washing_machine_power · Off</option></optgroup></select></label></div></div>
 <div class="save">
 <div class="check" role="status"></div>
 <nav class="btns">

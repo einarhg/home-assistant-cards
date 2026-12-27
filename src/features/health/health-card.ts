@@ -152,7 +152,8 @@ export class HealthCard extends BaseCard<object, Hass> {
     ].filter(Boolean);
     const scope = admin && act === 'ignore'
       ? html`<p>${say('Ignore hides these problems for everyone in this home.')}</p>` : '';
-    return html`<div class="detail"><p>${primary.kind === 'battery' ? say('Replace or charge the battery.') : explain(g)}</p>${buttons.length ? html`<div class="do">${buttons}</div>` : ''}
+    return html`<div class="detail"><p>${primary.kind === 'battery' ? say('Replace or charge the battery.') : explain(g)}</p>
+      ${buttons.length ? html`<div class="do">${buttons}</div>` : ''}
       ${scope}<details><summary>${say('Technical details')}</summary>
       ${primary.kind === 'battery' ? html`<p>${explain(g)}</p>` : ''}
       ${g.issues.map((item) => html`<button class="item" data-a="info" data-entity=${item.id}>
