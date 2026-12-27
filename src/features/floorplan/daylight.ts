@@ -2,7 +2,9 @@
 // it faces. A spot is as light as the piece of sky that it sees: a lot by the window, little to the side of it and further in, some through an open
 // doorway, and less below the roof of a balcony. What the walls and the ceiling throw back gets around corners, into every room.
 
-import { centre, cross, hitBefore, veiled } from './light-grid.ts';
+import { EXPOSED, inPieces, litBy } from './faces.ts';
+import type { Lit } from './faces.ts';
+import { cross, veiled } from './light-grid.ts';
 import type { LightGrid, Segment } from './light-grid.ts';
 import { spread } from './lightmap.ts';
 import { HEAD, STOREY } from './sunlight.ts';
@@ -13,27 +15,17 @@ import type { Point } from '../../home/plan.ts';
 export const DAYLIGHT = { rgb: [255, 243, 222], shine: 0.45 };
 /** What walls and ceilings throw back: this share of the light, half of it so many metres in. */
 const THROWN = { share: 0.3, half: 8 };
-/** How soon a spot looks bright: with a third of the light that there is at a window, it is about two thirds as bright. */
-const EXPOSED = 3;
-/** A window is looked at in pieces of so many metres. One that gives less than this can't be seen. */
-const PIECE = 0.8, FAINT = 0.002;
-/** So many ways to look out of it. */
+/** So many ways to look out of a window. */
 const WAYS = 60;
 
 /** This much of it a room still has with all of its curtains closed, from what comes in at the door. */
 const VEILED = 0.25;
 
-/** The ends of a straight piece. */
-const ends = (s: Segment) => ('p' in s ? [s.p, s.q] as const : s.v ? [[s.c, s.a], [s.c, s.b]] as const : [[s.a, s.c], [s.b, s.c]] as const);
-
 /**
- * A piece of a window: the room behind it, places along it with the cell just inside each, the way out, and how much of the sky each cell sees
- * through it, where 1 is half of all there is.
+ * A piece of a window: the room behind it, places along it with the cell just inside each, the way out, and what each cell gets
+ * of the sky through it.
  */
-interface Pane { room: number; spots: { at: Point; cell: number }[]; out: { nx: number; ny: number }; sky: [cell: number, much: number][] }
-
-/** How much light comes from the sky up to a height, on something that lies flat. `rise`: that height for each metre away. */
-const below = (rise: number) => rise ** 2 / (1 + rise ** 2);
+interface Pane { room: number; spots: { at: Point; cell: number }[]; out: { nx: number; ny: number }; sky: Lit }
 
 /**
  * What stands outside a window, from its left to its right: how far off the edge of a roof above it is, and the next wall of the home. The sky ends at
@@ -53,28 +45,13 @@ function outlook(g: LightGrid, [x, y]: Point, { nx, ny }: Pane['out']) {
   });
 }
 
-/** What each cell sees of the sky between two ends of a piece of window. */
+/** What each cell gets of the sky between two ends of a piece of window. */
 function skyThrough(g: LightGrid, a: Point, b: Point, out: Pane['out']) {
-  const sky: Pane['sky'] = [], { nx, ny } = out, [mx, my] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
-  const outside = outlook(g, [mx, my], out), [head, storey] = [HEAD * g.unitsPerMetre, STOREY * g.unitsPerMetre];
-  let blind: Segment | undefined;
-  for (let cell = 0; cell < g.room.length; cell++) {
-    const room = g.room[cell]!;
-    if (room < 0 || g.outdoor[room] || g.dark[room]) continue;
-    const [x, y] = centre(g, cell % g.w, Math.floor(cell / g.w)), dx = mx - x, dy = my - y;
-    if (dx * nx + dy * ny <= 0) continue;
-    const away = Math.sqrt(dx ** 2 + dy ** 2), { roof, wall } = outside[Math.round(((dy * nx - dx * ny) / away + 1) * 0.5 * WAYS)]!;
-    const seen = below(Math.min(head / away, storey / (away + roof))) - below(storey / (away + wall));
-    const ax = a[0] - x, ay = a[1] - y, bx = b[0] - x, by = b[1] - y;
-    // So much of the way around it is this piece
-    const light = (seen * Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by))) / Math.PI;
-    if (light < FAINT) continue;
-    // The wall that stands before one cell probably stands before the next one too
-    if (blind && cross(x, y, mx, my, blind) >= 0) continue;
-    blind = g.walls.find((s) => cross(x, y, mx, my, s) >= 0);
-    if (!blind && !hitBefore(g.windows, x, y, mx, my, 0.999)) sky.push([cell, light]);
-  }
-  return sky;
+  const outside = outlook(g, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], out), [head, storey] = [HEAD * g.unitsPerMetre, STOREY * g.unitsPerMetre];
+  return litBy(g, { a, b, ...out, top: HEAD }, 1, (away, aside) => {
+    const { roof, wall } = outside[Math.round((aside + 1) * 0.5 * WAYS)]!;
+    return [storey / (away + wall), Math.min(head / away, storey / (away + roof))];
+  });
 }
 
 const panes = new WeakMap<LightGrid, Pane[]>();
@@ -83,20 +60,17 @@ const panes = new WeakMap<LightGrid, Pane[]>();
 function panesOf(g: LightGrid) {
   const known = panes.get(g);
   if (known) return known;
-  const all = g.openings.filter(({ outdoor }) => !outdoor).flatMap(({ s, nx, ny }) => {
-    const [[x1, y1], [x2, y2]] = ends(s), length = Math.hypot(x2 - x1, y2 - y1), count = Math.max(1, Math.ceil(length / (PIECE * g.unitsPerMetre)));
-    const on = (share: number): Point => [x1 + (x2 - x1) * share, y1 + (y2 - y1) * share];
-    return Array.from({ length: count }, (_, n): Pane[] => {
-      const steps = Math.max(1, Math.ceil(length / count / g.cell));
-      const spots = Array.from({ length: steps }, (_, step) => on((n + (step + 0.5) / steps) / count)).flatMap((at) => {
-        // Just inside the window
-        const i = Math.floor((at[0] - nx * g.cell - g.x) / g.cell), j = Math.floor((at[1] - ny * g.cell - g.y) / g.cell), cell = j * g.w + i;
-        return i >= 0 && j >= 0 && i < g.w && j < g.h && g.room[cell]! >= 0 ? [{ at, cell }] : [];
-      });
-      const first = spots[0];
-      return first ? [{ room: g.room[first.cell]!, spots, out: { nx, ny }, sky: skyThrough(g, on(n / count), on((n + 1) / count), { nx, ny }) }] : [];
-    }).flat();
-  });
+  const all = g.openings.filter(({ outdoor }) => !outdoor).flatMap(({ s, nx, ny }) => inPieces(s, g.unitsPerMetre).flatMap(({ a, b }): Pane[] => {
+    const steps = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / g.cell));
+    const spots = Array.from({ length: steps }, (_, step) => (step + 0.5) / steps).flatMap((share) => {
+      const at: Point = [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
+      // Just inside the window
+      const i = Math.floor((at[0] - nx * g.cell - g.x) / g.cell), j = Math.floor((at[1] - ny * g.cell - g.y) / g.cell), cell = j * g.w + i;
+      return i >= 0 && j >= 0 && i < g.w && j < g.h && g.room[cell]! >= 0 ? [{ at, cell }] : [];
+    });
+    const first = spots[0];
+    return first ? [{ room: g.room[first.cell]!, spots, out: { nx, ny }, sky: skyThrough(g, a, b, { nx, ny }) }] : [];
+  }));
   panes.set(g, all);
   return all;
 }

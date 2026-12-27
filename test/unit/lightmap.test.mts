@@ -265,7 +265,8 @@ test('the settings outdoor and windowless, not the room ids, decide how the sun 
   for (const az of [90, 200, 260]) assert.deepEqual(sunlight(renamed, sky(az, 12)), sunlight(g, sky(az, 12)), `az ${az}`);
   // without outdoor the balcony is treated as a room behind windows: less of it is lit
   const indoors = lightGrid({ ...floor, rooms: rooms.map((r) => ({ ...r, outdoor: false })) });
-  assert.ok((litCells(sunlight(indoors, sky(200, 12))).balcony ?? 0) < (litCells(sunlight(g, sky(200, 12))).balcony ?? 0));
+  const sunny = (grid: typeof g) => litCells(sunlight(grid, sky(200, 12)), 0.2).balcony ?? 0;
+  assert.ok(sunny(indoors) < 0.8 * sunny(g), 'beside what the walls throw back');
 });
 
 test('the light of the sky is brightest at the windows, and gets around walls into every room', () => {
@@ -285,7 +286,7 @@ test('the light of the sky is brightest at the windows, and gets around walls in
 });
 
 /** Two rooms side by side with an open door between them. The left one has a window in the south, 1.9 m wide, and a balcony outside it if that is wanted. */
-function bySky(balcony?: { roofed?: boolean }) {
+function twoRooms(balcony?: { roofed?: boolean; railingHeight?: number }) {
   const [left, right, out] = [[[0, 0], [600, 0], [600, 600], [0, 600]], [[600, 0], [1000, 0], [1000, 600], [600, 600]], [[0, 600], [600, 600], [600, 760], [0, 760]]] as const;
   const set = {
     id: 'one', view: [0, 0, 1000, 760] as const, rooms: {},
@@ -293,9 +294,13 @@ function bySky(balcony?: { roofed?: boolean }) {
     openings: [{ type: 'window', from: [220, 600], to: [380, 600] }, { type: 'gap', from: [600, 260], to: [600, 340] }],
   };
   const rooms = [left, right].map((outline) => ({ outline, windowless: false, outdoor: false }));
-  const grid = lightGrid({ ...geometry(set as never), cell: 8, unitsPerMetre: 85, rooms: [...rooms, ...(balcony ? [{ outline: out, windowless: false, outdoor: true, ...balcony }] : [])] as never });
-  const day = daylight(grid);
-  return (x: number, y: number) => day[Math.floor(y / 8) * grid.w + Math.floor(x / 8)]!;
+  return lightGrid({ ...geometry(set as never), cell: 8, unitsPerMetre: 85, rooms: [...rooms, ...(balcony ? [{ outline: out, windowless: false, outdoor: true, ...balcony }] : [])] as never });
+}
+/** What a light gives a place in them. */
+const reading = (grid: typeof g, light: Float32Array) => (x: number, y: number) => light[Math.floor(y / 8) * grid.w + Math.floor(x / 8)]!;
+function bySky(balcony?: Parameters<typeof twoRooms>[0]) {
+  const grid = twoRooms(balcony);
+  return reading(grid, daylight(grid));
 }
 
 test('the light of the sky fans out from a window: a spot is as light as the piece of sky that it sees', () => {
@@ -318,6 +323,22 @@ test('the roof of a balcony takes light from the room behind it, and an open bal
   const [none, open, roofed] = [bySky(), bySky({}), bySky({ roofed: true })].map((at) => at(300, 510)) as [number, number, number];
   assert.ok(Math.abs(open - none) < 0.02, `${open} behind an open one, ${none} without`);
   assert.ok(roofed < 0.8 * open && roofed > 0.2, `${roofed} below a roof`);
+});
+
+test('a low sun passes over the floor behind a railing, and the wall at the back throws it down in front of it', () => {
+  const grid = twoRooms({ roofed: true, railingHeight: 1.1 }), at = (az: number, el: number, cloths: ReturnType<typeof segments> = []) => reading(grid, sunlight(grid, sky(az, el, 1), cloths));
+  const low = at(180, 6);
+  assert.ok(low(300, 30) > 0.25, `${low(300, 30)} in front of the wall`);
+  assert.ok(low(300, 400) < 0.25 * low(300, 30), `${low(300, 400)} on the floor below the rays`);
+  assert.ok(low(300, 30) > 1.3 * low(300, 150) && low(300, 150) > low(300, 280), 'less of it further from the wall');
+  assert.ok(low(560, 30) < 0.5 * low(300, 30), 'only a little beside the piece of wall in the sun');
+  assert.ok(at(180, 45)(300, 30) < 0.02, 'a high sun doesn’t get that far');
+  assert.equal(Math.max(...sunlight(grid, sky(0, 6, 1))), 0, 'no window faces a sun in the north');
+  const closed = at(180, 6, segments([hanging([200, 580, 200, 0], 0, true)], 0));
+  assert.ok(closed(300, 30) < 0.02, `${closed(300, 30)} with the curtain closed`);
+  // Of the two sides of the wall between the rooms, the sun is on one
+  const west = at(150, 6);
+  assert.ok(west(30, 250) > 0.05 && west(620, 480) < 0.02, `${west(30, 250)} in front of the lit side, ${west(620, 480)} behind another wall`);
 });
 
 test('daylight adds to the lamps like light does, and more of it is brighter', () => {

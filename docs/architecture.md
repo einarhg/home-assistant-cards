@@ -202,6 +202,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Set brightness, warmth or colour | `ui/level-bar.ts`, `devices/light/brightness.ts` |
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
 | Draw a lamp on the plan, know where its light comes from, and what each of its bulbs does | `lampPath` and `lampShapes` in `features/floorplan/lamp-shape.ts`, `beam.ts` there for spotlights, `bulbStates` in `devices/light/lamps.ts` |
+| Light the floor from something upright: the sky in a window, a wall in the sun | `litBy` in `features/floorplan/faces.ts` |
 | Draw a TV on the plan, with its light | `features/floorplan/tv.ts` |
 | Draw a curtain or a blind on the plan, as far as it is open, also while it moves | `drawCloth` in `features/floorplan/curtain.ts`, `coverTravel` in `devices/cover.ts` |
 | Know what it is like outside, as numbers: clouds, rain, snow, wind in m/s, and what is on its way | `readOutside` in `features/floorplan/outside/outside.ts` |
