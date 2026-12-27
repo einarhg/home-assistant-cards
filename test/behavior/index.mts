@@ -20,16 +20,19 @@ import { roomEnlarged } from './room-enlarged.mts';
 import { mapSky } from './sky.mts';
 import { accessOnMap, accessOnPanel, accessOnSmallCards, reachOnPhone } from './access.mts';
 import { keysOnMap, reminderOnGreeting, reminderOnPanel } from './keys.mts';
+import { levelsShow, pickedOnMap, readable } from './readable.mts';
 import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from './right-target.mts';
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
-  'robot-panel': [...robotPanel, ...largerTextOnRobot],
-  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films],
-  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel],
-  'home-settings': [...homeSettings, ...setupForms],
-  'lights-panel': lightsPanel,
-  'home-health': [...homeHealth, ...largerTextOnHealth],
-  'laundry-panel': laundryPanel,
+  'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn')],
+  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films,
+    ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating')],
+  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'alarm-off', 'lights')],
+  'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons')],
+  'lights-panel': [...lightsPanel, ...levelsShow, ...readable('now', 'adjust-lamp')],
+  'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health')],
+  'laundry-panel': [...laundryPanel, ...readable('waiting', 'error')],
   'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
-     ...filmsOnMap, ...largerTextOnMap],
+    ...filmsOnMap, ...largerTextOnMap, ...pickedOnMap,
+    ...readable('alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart')],
 };
