@@ -1272,7 +1272,7 @@
       "Scene that keeps the lights as they were": "Sena sem geymir ljósin eins og þau voru",
       "The script makes it when a film starts, so it may not be there now.": "Skriftan býr hana til þegar mynd byrjar, svo hún er ef til vill ekki til núna.",
       "Groups of lamps": "Hópar lampa",
-      "In the order they are shown.": "Í þeirri röð sem þeir sjást.",
+      "The script has the same list. When you change it here, change it there too.": "Skriftan er með sama lista. Þegar þú breytir honum hér þarf líka að breyta honum þar.",
       "Add a group": "Bæta við hópi",
       "The first TV": "Fyrsta sjónvarpið",
       "What plays the film": "Það sem spilar myndina",

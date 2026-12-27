@@ -469,7 +469,7 @@ sight, and says in words what changes and what is wrong.
 | **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |
 | **General** | The language and the clock, the main room and the one with the outside reading, the weather, the tabs of the Home Map and their order, the modes of the thermostats, and the rest of [`home`](settings.md#home) |
 | **Background style** | [Choose a sky](#background-style) for the whole home |
-| **Movie night** | The menu for films: its script, its groups of lamps and how bright each is. [The blueprints](../home-assistant/README.md) make the script and the helpers |
+| **Movie night** | The menu for films: its script, its groups of lamps and how bright each is. [A blueprint](../home-assistant/README.md#films) makes the script, which has the same list of lamps: change both |
 | **Texts** | Every text of the cards |
 | **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. With nothing in its place, only what can't be without it goes too, and the form names each of those: an alarm keeps its times without the helper for its lights. What Home health ignores stays with the old one unless you say otherwise. What is gone or offline has the button **Replace** in the lists above, too |
 | **What Home health ignores** | Which kind of problem is hidden for each entity |

@@ -214,4 +214,4 @@ ha_config_set_dashboard(url_path="home-cards", config_hash="…",
 
 `ha_config_get_dashboard(url_path="home-cards")` gives the settings and the hash. Open dashboards show the change at
 once. If it was a mistake they say so, with the place, and go on as before. On the page `/home-cards`, **Ask an LLM** copies a request that leads here,
-with what needs repair and the version of the cards. People can also edit there: the page doesn't save a mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.
+with what needs repair and the version of the cards. People can also change [everything by hand](cards.md#home-settings) there: the page doesn't save a mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.

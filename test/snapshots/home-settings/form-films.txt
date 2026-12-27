@@ -80,7 +80,7 @@
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn" data-at="films/lamps" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add a group</button></div>
-<p id="hint-films/lamps" class="hint">In the order they are shown.</p></div>
+<p id="hint-films/lamps" class="hint">The script has the same list. When you change it here, change it there too.</p></div>
 <div class="field">
 <label><span>Room</span>
 <select name="films/room">

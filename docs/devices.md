@@ -214,10 +214,10 @@ export default ({ base, numberOf }) => ({
 
    | With this repository | With ha-mcp only | By hand |
    |---|---|---|
-   | `npm run settings -- pull` | Read `types.ts` and `general.ts` of its kind [on GitHub](https://github.com/einarhg/home-assistant-cards/tree/main/src/devices) | Open `/home-cards` as an administrator, **Edit** |
+   | `npm run settings -- pull` | Read `types.ts` and `general.ts` of its kind [on GitHub](https://github.com/einarhg/home-assistant-cards/tree/main/src/devices) | Open `/home-cards` as an administrator, **All settings** |
    | Write `config/local/modules/<id>.js`, and give the device `"module": "<id>"` | Write the code | **Add a module**, and write or paste the code |
    | `npm test` asks it what every module must answer, and draws every card with it | – | It checks the code when you save |
-   | `npm run settings -- push` | Save it as below | Give the device `"module": "<id>"`, **Save** |
+   | `npm run settings -- push` | Save it as below | **Save**, and then pick it as **Device module** of the device under **Devices** |
 
 5. **Look at `/home-cards`.** It says which device uses the module, or why it isn't used.
 6. **Try each action once** on the real device, with the owner's yes.

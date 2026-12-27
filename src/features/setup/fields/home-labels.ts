@@ -58,7 +58,7 @@ export const FILMS: LabelsOf<Films> = {
   name: { name: 'What the menu is called', empty: 'Movie night' },
   script: { name: 'Script that sets the lights', hint: 'A blueprint makes it, with the other helpers for films.' },
   saved: { name: 'Scene that keeps the lights as they were', hint: 'The script makes it when a film starts, so it may not be there now.' },
-  lamps: { name: 'Groups of lamps', hint: 'In the order they are shown.', add: 'Add a group', inside: LAMPS },
+  lamps: { name: 'Groups of lamps', hint: 'The script has the same list. When you change it here, change it there too.', add: 'Add a group', inside: LAMPS },
   room: { name: 'Room' },
   tv: { name: 'TV', empty: 'The first TV' },
   player: { name: 'What plays the film', hint: 'A player with its own progress, or the TV itself.' },

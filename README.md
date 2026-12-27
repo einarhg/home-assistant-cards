@@ -40,7 +40,8 @@ A small touch screen on the wall of a room gets a card of its own:
 ## Set up your home
 
 **The recommended way is an LLM.** It does all of it for you: it installs the cards and describes your home, with its rooms, devices, buttons and floor plan, in [one
-document](config/README.md) inside your Home Assistant. It makes later changes the same way, and you can read and change that document yourself.
+document](config/README.md) inside your Home Assistant. It makes later changes the same way, and you can make each of them yourself too: the settings have [a form for everything, and the floor plan to drag
+things on](docs/cards.md#home-settings).
 
 1. Give an LLM access to your Home Assistant through [ha-mcp](https://github.com/homeassistant-ai/ha-mcp).
 2. Give it a picture of your home with one length you know, and this sentence:
