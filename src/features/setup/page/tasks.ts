@@ -7,7 +7,7 @@ import { ButtonsForm } from '../buttons-form.ts';
 import type { SetupForm } from '../form.ts';
 import { IgnoredForm } from '../ignored-form.ts';
 import type { SetupHass } from '../inventory.ts';
-import { PlanForm } from '../plan-form.ts';
+import { PlanForm } from '../plan/plan-form.ts';
 import { ReplaceForm } from '../replace-form.ts';
 import { RoomEditor } from '../room-editor.ts';
 import type { Home } from '../../../home/home.ts';

@@ -2,7 +2,7 @@
 
 import { EDGE, px, SKY, TYPE, WARN, WELL } from '../../ui/styles.ts';
 import { backgroundFormCss } from './background-form.ts';
-import { marksCss } from './plan-marks.ts';
+import { marksCss } from './plan/marks.ts';
 import { powerLightsCss } from './power-lights.ts';
 
 export const formCss = `

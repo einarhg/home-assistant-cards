@@ -7,10 +7,11 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
-import { areaOf, checkPlan } from '../../src/features/floorplan/check.ts';
+import { fitMatrix } from '../../src/devices/vacuum/fit.ts';
+import { checkPlan } from '../../src/features/floorplan/check.ts';
 import { readHome } from '../../src/home/home.ts';
-import { cut, door, geometry } from '../../src/home/plan.ts';
-import { fitMatrix, pictureData } from '../../tools/plan.mts';
+import { areaOf, cut, door, geometry } from '../../src/home/plan.ts';
+import { pictureData } from '../../tools/plan.mts';
 
 test('openings are cut out of a wall at any angle, and a wall that is whole stays whole', () => {
   assert.deepEqual(cut([[[0, 0], [100, 0], [100, 80]]], [[[20, 0], [40, 0]]]), [[[0, 0], [20, 0]], [[40, 0], [100, 0], [100, 80]]]);

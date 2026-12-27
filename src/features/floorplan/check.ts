@@ -1,18 +1,11 @@
 // What looks wrong on a floor plan, for whoever draws one. Nothing here stops the cards: a plan can be odd on purpose.
 
 import type { Floor, Home } from '../../home/home.ts';
-import { distance, inside } from '../../home/plan.ts';
+import { areaOf, distance, inside } from '../../home/plan.ts';
 import type { Line, Point } from '../../home/plan.ts';
 import type { FloorSettings } from '../../home/settings.ts';
 import { SYMBOLS } from './furniture/index.ts';
 import { centre, lightGrid, neighbours } from './light-grid.ts';
-
-/** The area of an outline, in square units. */
-export const areaOf = (outline: readonly Point[]) =>
-  Math.abs(outline.reduce((sum, [x, y], i) => {
-    const [nx, ny] = outline[(i + 1) % outline.length]!;
-    return sum + x * ny - nx * y;
-  }, 0)) / 2;
 
 const place = ([x, y]: Point) => `[${Math.round(x)}, ${Math.round(y)}]`;
 

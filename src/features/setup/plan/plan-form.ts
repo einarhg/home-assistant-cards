@@ -1,22 +1,22 @@
 // The floor plan to look at: what is where, which room it belongs to and which entities stand for it. A lamp can get another
 // light or name here. It stays where it is: rooms and places are measured, and not drawn by hand (docs/floor-plan.md).
 
-import { say, sayCount, sayParts } from '../../core/say.ts';
-import { lightMembers } from '../../devices/light/lights.ts';
-import { devicesOf, readHome } from '../../home/home.ts';
-import type { Home, HomeLamp } from '../../home/home.ts';
-import type { Point } from '../../home/plan.ts';
-import type { Settings } from '../../home/settings.ts';
-import { html, live, svg } from '../../ui/html.ts';
-import type { Html } from '../../ui/html.ts';
-import { describeEntity, entityName, entitySelect, searchHtml } from './entities.ts';
-import { DraftForm } from './form.ts';
-import { hides } from './ignored-form.ts';
-import { ignoredOf, pathsOf, placeHtml, placeOf, replaceEntity } from './places.ts';
-import { aboutMark, closeHtml, closeTo, keyOf, markListHtml, marksOf, marksSvg } from './plan-marks.ts';
-import type { Mark, Picked } from './plan-marks.ts';
-import { candidates } from './replace-form.ts';
-import { report } from './report.ts';
+import { say, sayCount, sayParts } from '../../../core/say.ts';
+import { lightMembers } from '../../../devices/light/lights.ts';
+import { devicesOf, readHome } from '../../../home/home.ts';
+import type { Home, HomeLamp } from '../../../home/home.ts';
+import type { Point } from '../../../home/plan.ts';
+import type { Settings } from '../../../home/settings.ts';
+import { html, live, svg } from '../../../ui/html.ts';
+import type { Html } from '../../../ui/html.ts';
+import { describeEntity, entityName, entitySelect, searchHtml } from '../entities.ts';
+import { DraftForm } from '../form.ts';
+import { hides } from '../ignored-form.ts';
+import { ignoredOf, pathsOf, placeHtml, placeOf, replaceEntity } from '../places.ts';
+import { aboutMark, closeHtml, closeTo, keyOf, markListHtml, marksOf, marksSvg } from './marks.ts';
+import type { Mark, Picked } from './marks.ts';
+import { candidates } from '../replace-form.ts';
+import { report } from '../report.ts';
 
 /** As large on a phone as on a wide screen, seen from the finger. */
 const sizeOn = ({ view: { w, h } }: Home['floors'][number]) => Math.max(w, h) / 26;

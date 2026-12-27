@@ -1,15 +1,15 @@
 // What can be picked on the floor plan: every lamp and device with its place, its kind and its room, as marks on the drawing, as a list
 // to search, and the ones that are too close to each other for a finger.
 
-import { say } from '../../core/say.ts';
-import { lampState } from '../../devices/light/lamps.ts';
-import { usualName } from '../../home/home.ts';
-import type { Home } from '../../home/home.ts';
-import type { Settings } from '../../home/settings.ts';
-import { html, svg } from '../../ui/html.ts';
-import { optionHtml } from '../../ui/option.ts';
-import { NAVY } from '../../ui/styles.ts';
-import type { SetupHass } from './inventory.ts';
+import { say } from '../../../core/say.ts';
+import { lampState } from '../../../devices/light/lamps.ts';
+import { usualName } from '../../../home/home.ts';
+import type { Home } from '../../../home/home.ts';
+import type { Settings } from '../../../home/settings.ts';
+import { html, svg } from '../../../ui/html.ts';
+import { optionHtml } from '../../../ui/option.ts';
+import { NAVY } from '../../../ui/styles.ts';
+import type { SetupHass } from '../inventory.ts';
 
 /** What is picked: a lamp of a room by its number, or a device by its ID. */
 export type Picked = { room: string; lamp: number } | { device: string };

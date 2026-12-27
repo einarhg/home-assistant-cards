@@ -111,6 +111,13 @@ export function geometry(floor: FloorSettings) {
   };
 }
 
+/** The area of an outline, in square units. */
+export const areaOf = (outline: readonly Point[]) =>
+  Math.abs(outline.reduce((sum, [x, y], i) => {
+    const [nx, ny] = outline[(i + 1) % outline.length]!;
+    return sum + x * ny - nx * y;
+  }, 0)) / 2;
+
 /** Polygon points as SVG wants them. */
 export const points = (outline: readonly Point[]) => outline.map((p) => p.join(',')).join(' ');
 

@@ -6,7 +6,7 @@ import { readSettings } from '../../config/load.mts';
 import { ButtonsForm } from '../../src/features/setup/buttons-form.ts';
 import type { SetupForm } from '../../src/features/setup/form.ts';
 import { IgnoredForm } from '../../src/features/setup/ignored-form.ts';
-import { PlanForm } from '../../src/features/setup/plan-form.ts';
+import { PlanForm } from '../../src/features/setup/plan/plan-form.ts';
 import { pathsOf, placeOf, placeHtml, replaceEntity, withReplaced } from '../../src/features/setup/places.ts';
 import { ReplaceForm, candidates } from '../../src/features/setup/replace-form.ts';
 import { readHome } from '../../src/home/home.ts';
