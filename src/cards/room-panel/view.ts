@@ -7,6 +7,7 @@ import { attributes, html, nothing, svg } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
+import { skyHtml } from '../../ui/sky.ts';
 import { say } from '../../core/say.ts';
 import { cap, cssUrl } from '../../core/text.ts';
 import { modeName } from '../../devices/climate/thermostat.ts';
@@ -52,7 +53,6 @@ function sparkSvg(values: number[]) {
 
 const dangerHtml = (danger: HomeModel['danger']) => (danger ? html`<div class="danger" role="alert">${haIcon(danger.icon)}<b>${danger.text}</b></div>` : '');
 
-const skyHtml = (background: string) => html`<div class="bg" style="background:${background}"></div><div class="shade"></div>`;
 const backHtml = () => html`<button class="rb back" data-act="nav" data-path="home" aria-label=${say('Back')}>${haIcon('mdi:arrow-left')}</button>`;
 /** A page that is opened from another one, with the way back. */
 const pageHtml = (m: Pick<HomeModel, 'background' | 'danger'>, body: Html) => html`${skyHtml(m.background)}${backHtml()}${body}${dangerHtml(m.danger)}`;

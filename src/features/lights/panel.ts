@@ -12,7 +12,6 @@
 // Nothing is drawn while a slider is dragged.
 
 import { BaseCard } from '../../ui/base-card.ts';
-import { attrOf } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import type { Home } from '../../home/home.ts';
@@ -22,7 +21,7 @@ import { lampState } from '../../devices/light/lamps.ts';
 import { lampsOf, lightRows } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
-import { skyGradient } from '../../ui/sky.ts';
+import { pageSky, skyHtml } from '../../ui/sky.ts';
 import { LightControls } from './controls.ts';
 import { roomHeadHtml, roomLightsHtml } from './room.ts';
 import { everyLightHtml, roomBarHtml } from './rooms.ts';
@@ -108,7 +107,7 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   override render() {
     const { hass = {}, open } = this;
     if (!open) return html``;
-    return html`<div class="bg" style="background:${skyGradient(attrOf(hass, this.home.sun, 'elevation'))}"></div><div class="shade"></div>
+    return html`${skyHtml(pageSky(hass, this.home))}
       <div class="page"><div class="split${this.covering ? ' open' : ''}">
         <div class="card list" id="s-list">${listHtml(hass, this.home, this.rows, open.id)}</div>
         <div class="detail"><button class="rb back" data-a="back" aria-label=${say('All rooms')}>${haIcon('mdi:arrow-left')}</button>

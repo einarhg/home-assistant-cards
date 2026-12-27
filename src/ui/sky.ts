@@ -1,9 +1,13 @@
 // House style: the page background follows the height of the sun, from night to noon without a step.
 
+import { attrOf } from '../core/ha.ts';
+import type { HassStates } from '../core/ha.ts';
 import { numberOr } from '../core/num.ts';
+import type { Home } from '../home/home.ts';
 import { blend, rgba } from './blend.ts';
 import type { Rgb } from './blend.ts';
 import { rgbOf } from './colors.ts';
+import { html } from './html.ts';
 
 /** A clear sky from top to bottom. */
 export type SkyColours = readonly [top: Rgb, middle: Rgb, bottom: Rgb];
@@ -36,5 +40,7 @@ export function skyColours(height: number): SkyColours {
 /** Colours from the top of the page to the bottom, for CSS. */
 export const downwards = ([top, middle, bottom]: SkyColours) => `linear-gradient(180deg,${rgba(top)},${rgba(middle)} 55%,${rgba(bottom)})`;
 
-/** The background of a page, for the sun's `elevation`. */
-export const skyGradient = (elevation: unknown) => downwards(skyColours(sunHeight(elevation)));
+/** The sky behind the room panel and the Lights page. */
+export const pageSky = (hass: HassStates | undefined, home: Home) => downwards(skyColours(sunHeight(attrOf(hass, home.sun, 'elevation'))));
+
+export const skyHtml = (background: string) => html`<div class="bg" style="background:${background}"></div><div class="shade"></div>`;

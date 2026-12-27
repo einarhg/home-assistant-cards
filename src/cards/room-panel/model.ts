@@ -24,7 +24,7 @@ import { weatherIcon } from '../../devices/weather.ts';
 import { actionsOn, devicesOf, floorOf, mainPlayer } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { outsideReading, roomReadings } from '../../home/rooms.ts';
-import { skyGradient } from '../../ui/sky.ts';
+import { pageSky } from '../../ui/sky.ts';
 import type { AlarmNow } from './alarm.ts';
 import { readCovers } from './covers.ts';
 
@@ -94,7 +94,7 @@ const readLamps = (hass: HassStates | undefined, row: LightRow) => lampsIn(row).
 
 /** Behind and over every page: the sky, and what is deadly. */
 const backdrop = (hass: HassStates | undefined, home: Home) => ({
-  background: skyGradient(attrOf(hass, home.sun, 'elevation')),
+  background: pageSky(hass, home),
   danger: dangerOf(hass, home),
 });
 
