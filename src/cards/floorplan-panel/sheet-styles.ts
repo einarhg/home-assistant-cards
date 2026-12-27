@@ -3,7 +3,8 @@
 import { openBarCss } from '../../features/covers/open-bar.ts';
 import { adjustCss } from '../../features/lights/adjust.ts';
 import { roomLightsCss } from '../../features/lights/room.ts';
-import { BOTTOM_EDGE, CORNER, EDGE, HEAT, INSET, px, SKY, SOFT, TYPE, u } from '../../ui/styles.ts';
+import { sectionCss } from '../../ui/section.ts';
+import { BOTTOM_EDGE, CORNER, HEAT, INSET, px, SKY, SOFT, TYPE, u } from '../../ui/styles.ts';
 
 export const roomSheetCss = [
   `.sheet{position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);
@@ -17,17 +18,11 @@ export const roomSheetCss = [
   .sh-head .ttl{flex:1;display:block;min-width:0;min-height:0;margin:0;font-size:${TYPE.title};line-height:1.15;overflow-wrap:anywhere}
   .sh-head .ttl>span:first-child{display:inline}
   .sh-head .sub{margin-top:${px(3)};font-size:${TYPE.small};font-weight:400;color:${SOFT}}
-  .sh-body{flex:1;overflow-y:auto;padding:0 ${INSET} ${INSET};scroll-padding-bottom:${INSET};display:flex;flex-direction:column;gap:${px(12)};
-    scrollbar-width:none;overscroll-behavior:contain}
+  .sh-body{flex:1;overflow-y:auto;padding:0 ${INSET} ${INSET};scroll-padding-bottom:${INSET};scrollbar-width:none;overscroll-behavior:contain}
   .sh-body::-webkit-scrollbar{display:none}
-  .sh-body>*{flex-shrink:0}
-  .sh-body>.btn{width:100%}
   @media(prefers-reduced-motion:reduce){.sheet,.main{transition:none!important}}`,
-  // What belongs together is between two lines
-  `.sec{padding-top:${px(12)};border-top:1px solid ${EDGE}}
-  .sec+:not(.sec,.btn){padding-top:${px(12)};border-top:1px solid ${EDGE}}
-  .sec .h{display:flex;align-items:center;gap:${px(4)};margin-bottom:${px(6)};font-size:${TYPE.small};color:${SOFT};--mdc-icon-size:${px(16)}}
-  .sec[data-shortcut]{cursor:pointer}.sec button.h{color:${SKY}}
+  sectionCss,
+  `.sec[data-shortcut]{cursor:pointer}
   .sec .pick{margin-top:${px(12)}}`,
   `.clim{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:${px(4)}}
   .clim .big{font-size:${TYPE.number};font-weight:300;line-height:1;font-variant-numeric:tabular-nums}

@@ -382,14 +382,17 @@
 <button class="btn round x" aria-label="Close" data-act="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">
+<div class="sec">
+<button class="h" aria-label="Open Lights" data-shortcut="lights">Lights 
+<ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
 <div class="lamps">
 <div class="lvb all" data-light="bar" data-n="all" style="--lc:255,200,140;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Bedroom lights" data-light="switch" data-n="all">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Bedroom brightness" aria-valuenow="0" role="slider" tabindex="0">All lights</span><span class="lvb-v">Off</span>
 <button class="btn round quiet lvb-t" aria-label="Colour of Bedroom lights" data-light="adjust" data-n="all">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div>
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div>
 <div class="sec" data-shortcut="climate">
-<button class="h" aria-label="Open Climate">Climate 
+<button class="h" aria-label="Open Climate" data-shortcut="climate">Climate 
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
 <div class="clim heat">
 <div>
@@ -432,18 +435,7 @@
 <div class="btns">
 <button class="btn" aria-label="Play or pause" data-act="spk" data-e="media_player.bedroom">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="btn quiet" data-act="more" data-e="media_player.bedroom">More</button></div></div></div>
-<div class="lamps">
-<div class="lvb" data-light="bar" data-n="0" style="--lc:255,200,97;--lp:0%"><b></b>
-<button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="0" role="slider" tabindex="0">Ceiling</span><span class="lvb-v">Off</span>
-<button class="btn round quiet lvb-t" aria-label="Colour of Ceiling" data-light="adjust" data-n="0">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
-<div class="lvb" data-light="bar" data-n="1" style="--lc:255,200,97;--lp:0%"><b></b>
-<button class="lvb-i" aria-label="Toggle Bedside" data-light="switch" data-n="1">
-<ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n" aria-label="Bedside brightness" aria-valuenow="0" role="slider" tabindex="0">Bedside</span><span class="lvb-v">Off</span>
-<button class="btn round quiet lvb-t" aria-label="Colour of Bedside" data-light="adjust" data-n="1">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div></div>
+<button class="btn quiet" data-act="more" data-e="media_player.bedroom">More</button></div></div></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
 <button class="btn round x" aria-label="Close" data-act="wclose">
@@ -467,9 +459,3 @@
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.bedroom"}
 [6] data-e=media_player.bedroom data-act=more "More"
   tap 1: more-info media_player.bedroom
-[7] data-n=1 data-light=adjust ""
-  tap 1: html -0 +32 9b3d76b9
-    + <dialog class="adjust" open="" tabindex="-1">
-    + <div class="ad-top" style="--g:rgb(255,200,97)">
-    + <button class="btn round" aria-label="Toggle Bedside" data-light="power" style="--c:var(--g)">
-    + <ha-icon icon="mdi:power"></ha-icon></button>

@@ -1,5 +1,5 @@
 # floorplan-panel / room-living
-# Living room sheet open: the thermostat, the vacuum, and last its six lamps and scenes.
+# Living room sheet open: its light with the scenes and the way to its six lamps, the thermostat, and last the vacuum.
 
 ## HTML
 <style></style>
@@ -496,12 +496,27 @@
 <button class="btn round x" aria-label="Close" data-act="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">
+<div class="sec">
+<button class="h" aria-label="Open Lights" data-shortcut="lights">Lights 
+<ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
 <button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div></div>
+<div class="scn" aria-label="Scenes" role="group">
+<button class="btn" data-e="scene.demo_living_room_chill_2" data-light="scene">Chill</button>
+<button class="btn" data-e="scene.demo_living_room_energize" data-light="scene">Energize</button>
+<button class="btn" data-e="scene.demo_living_room_concentrate" data-light="scene">Concentrate</button>
+<details>
+<summary class="btn" aria-label="More scenes">More</summary>
+<div class="scn">
+<button class="btn" data-e="scene.demo_living_room_read" data-light="scene">Read</button>
+<button class="btn" data-e="scene.demo_living_room_natural_light" data-light="scene">Natural light</button>
+<button class="btn" data-e="scene.demo_living_room_relax" data-light="scene">Relax</button>
+<button class="btn" data-e="scene.demo_living_room_rest" data-light="scene">Rest</button>
+<button class="btn" data-e="scene.demo_living_room_nightlight" data-light="scene">Nightlight</button></div></details></div></div>
 <div class="sec" data-shortcut="climate">
-<button class="h" aria-label="Open Climate">Climate 
+<button class="h" aria-label="Open Climate" data-shortcut="climate">Climate 
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
 <div class="clim heat">
 <div>
@@ -526,39 +541,9 @@
 <button class="btn" aria-label="Play or pause" data-act="spk" data-e="media_player.demo_lounge_audio">
 <ha-icon icon="mdi:play"></ha-icon></button>
 <button class="btn quiet" data-act="more" data-e="media_player.demo_lounge_audio">More</button></div></div></div>
+<div class="sec">
 <button class="btn" data-act="cleanroom" data-id="12" data-robot="robot">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
-<div class="lamps">
-<div class="lvb on" data-light="bar" data-n="0" style="--lc:255,189,86;--lp:54%"><b></b>
-<button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
-<ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="54" role="slider" tabindex="0">Ceiling</span><span class="lvb-v">54%</span></div>
-<div class="lvb on" data-light="bar" data-n="1" style="--lc:255,179,68;--lp:54%"><b></b>
-<button class="lvb-i" aria-label="Toggle Tri" data-light="switch" data-n="1">
-<ha-icon icon="mdi:track-light"></ha-icon></button><span class="lvb-n" aria-label="Tri brightness" aria-valuenow="54" role="slider" tabindex="0">Tri</span><span class="lvb-v">54%</span></div>
-<div class="lvb on" data-light="bar" data-n="2" style="--lc:255,147,40;--lp:32%"><b></b>
-<button class="lvb-i" aria-label="Toggle Globe" data-light="switch" data-n="2">
-<ha-icon icon="mdi:globe-light"></ha-icon></button><span class="lvb-n" aria-label="Globe brightness" aria-valuenow="32" role="slider" tabindex="0">Globe</span><span class="lvb-v">32%</span></div>
-<div class="lvb on" data-light="bar" data-n="3" style="--lc:255,138,18;--lp:27%"><b></b>
-<button class="lvb-i" aria-label="Toggle Floor lamp" data-light="switch" data-n="3">
-<ha-icon icon="mdi:floor-lamp"></ha-icon></button><span class="lvb-n" aria-label="Floor lamp brightness" aria-valuenow="27" role="slider" tabindex="0">Floor lamp</span><span class="lvb-v">27%</span></div>
-<div class="lvb on" data-light="bar" data-n="4" style="--lc:255,138,17;--lp:100%"><b></b>
-<button class="lvb-i" aria-label="Toggle TV backlight" data-light="switch" data-n="4">
-<ha-icon icon="mdi:television-ambient-light"></ha-icon></button><span class="lvb-n" aria-label="TV backlight brightness" aria-valuenow="100" role="slider" tabindex="0">TV backlight</span><span class="lvb-v">100%</span></div>
-<div class="lvb on" data-light="bar" data-n="5" style="--lc:255,179,68;--lp:54%"><b></b>
-<button class="lvb-i" aria-label="Toggle Lava lamp" data-light="switch" data-n="5">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></button><span class="lvb-n" aria-label="Lava lamp brightness" aria-valuenow="54" role="slider" tabindex="0">Lava lamp</span><span class="lvb-v">54%</span></div></div>
-<div class="scn" aria-label="Scenes" role="group">
-<button class="btn" data-e="scene.demo_living_room_chill_2" data-light="scene">Chill</button>
-<button class="btn" data-e="scene.demo_living_room_energize" data-light="scene">Energize</button>
-<button class="btn" data-e="scene.demo_living_room_concentrate" data-light="scene">Concentrate</button>
-<details>
-<summary class="btn" aria-label="More scenes">+5</summary>
-<div class="scn">
-<button class="btn" data-e="scene.demo_living_room_read" data-light="scene">Read</button>
-<button class="btn" data-e="scene.demo_living_room_natural_light" data-light="scene">Natural light</button>
-<button class="btn" data-e="scene.demo_living_room_relax" data-light="scene">Relax</button>
-<button class="btn" data-e="scene.demo_living_room_rest" data-light="scene">Rest</button>
-<button class="btn" data-e="scene.demo_living_room_nightlight" data-light="scene">Nightlight</button></div></details></div></div></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
 <button class="btn round x" aria-label="Close" data-act="wclose">
@@ -573,120 +558,72 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Living room lights off</div>
 [1] data-act=close ""
-  tap 1: html -90 +5 484ea165
+  tap 1: html -57 +5 dbc9f184
     - <polygon id="fl-1" class="floor occ sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip occ sel" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
     + <div id="rc1" class="rchip occ" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
-[2] data-act=temp data-d=-1 ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html -1 +1
-    - <div id="tgt-v" class="val">22.0°</div>
-    + <div id="tgt-v" class="val">21.5°</div>
-[3] data-act=temp data-d=1 ""
-  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html -1 +1
-    - <div id="tgt-v" class="val">22.0°</div>
-    + <div id="tgt-v" class="val">22.5°</div>
-[4] data-act=mode data-m=heat "Heat"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}
-[5] data-act=mode data-m=off "Off"
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}
-[6] data-e=media_player.demo_lounge_audio data-act=more "More"
-  tap 1: more-info media_player.demo_lounge_audio
-[7] data-act=cleanroom data-id=12 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; toast "The vacuum was asked to clean the living room"; html -1 +1
-    - <div id="toast" class="toast" role="status"></div>
-    + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the living room</div>
-[8] data-n=0 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}
-[9] data-n=1 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}
-[10] data-n=2 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}
-[11] data-n=3 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
-[12] data-n=4 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}
-[13] data-n=5 data-light=switch ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}
-[14] data-e=scene.demo_living_room_chill_2 data-light=scene "Chill"
+[2] data-e=scene.demo_living_room_chill_2 data-light=scene "Chill"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; toast "Chill"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Chill</div>
-[15] data-e=scene.demo_living_room_energize data-light=scene "Energize"
+[3] data-e=scene.demo_living_room_energize data-light=scene "Energize"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; toast "Energize"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Energize</div>
-[16] data-e=scene.demo_living_room_concentrate data-light=scene "Concentrate"
+[4] data-e=scene.demo_living_room_concentrate data-light=scene "Concentrate"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_concentrate"}; toast "Concentrate"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Concentrate</div>
-[17] data-e=scene.demo_living_room_read data-light=scene "Read"
+[5] data-e=scene.demo_living_room_read data-light=scene "Read"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_read"}; toast "Read"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Read</div>
-[18] data-e=scene.demo_living_room_natural_light data-light=scene "Natural light"
+[6] data-e=scene.demo_living_room_natural_light data-light=scene "Natural light"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_natural_light"}; toast "Natural light"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Natural light</div>
-[19] data-e=scene.demo_living_room_relax data-light=scene "Relax"
+[7] data-e=scene.demo_living_room_relax data-light=scene "Relax"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_relax"}; toast "Relax"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Relax</div>
-[20] data-e=scene.demo_living_room_rest data-light=scene "Rest"
+[8] data-e=scene.demo_living_room_rest data-light=scene "Rest"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_rest"}; toast "Rest"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Rest</div>
-[21] data-e=scene.demo_living_room_nightlight data-light=scene "Nightlight"
+[9] data-e=scene.demo_living_room_nightlight data-light=scene "Nightlight"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_nightlight"}; toast "Nightlight"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Nightlight</div>
-[22] slide data-n=all data-light=bar "All lights 51%"
+[10] data-act=temp data-d=-1 ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html -1 +1
+    - <div id="tgt-v" class="val">22.0°</div>
+    + <div id="tgt-v" class="val">21.5°</div>
+[11] data-act=temp data-d=1 ""
+  tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html -1 +1
+    - <div id="tgt-v" class="val">22.0°</div>
+    + <div id="tgt-v" class="val">22.5°</div>
+[12] data-act=mode data-m=heat "Heat"
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}
+[13] data-act=mode data-m=off "Off"
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}
+[14] data-e=media_player.demo_lounge_audio data-act=more "More"
+  tap 1: more-info media_player.demo_lounge_audio
+[15] data-act=cleanroom data-id=12 data-robot=robot "Vacuum this room"
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; toast "The vacuum was asked to clean the living room"; html -1 +1
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the living room</div>
+[16] slide data-n=all data-light=bar "All lights 51%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -23 +23 c329d190
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
-[23] slide data-n=0 data-light=bar "Ceiling 54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; html -10 +10 b16ead65
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
-    - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
-[24] slide data-n=1 data-light=bar "Tri 54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri 67%"; html -16 +16 12bfd3dd
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
-    - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
-[25] slide data-n=2 data-light=bar "Globe 32%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe 67%"; html -12 +12 f823f70f
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
-    - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
-[26] slide data-n=3 data-light=bar "Floor lamp 27%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp 67%"; html -10 +10 448c2022
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
-    - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
-[27] slide data-n=4 data-light=bar "TV backlight 100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight 67%"; html -10 +10 f0a83245
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
-    - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
-[28] slide data-n=5 data-light=bar "Lava lamp 54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp 67%"; html -10 +10 0b3fa264
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
-    - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
-[29] data-act=temp data-d=-1 ""
+[17] data-act=temp data-d=-1 ""
   tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html -1 +1
     - <div id="tgt-v" class="val">22.0°</div>
     + <div id="tgt-v" class="val">21.5°</div>
-[30] data-act=temp data-d=1 ""
+[18] data-act=temp data-d=1 ""
   tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":22.5}; html -1 +1
     - <div id="tgt-v" class="val">22.0°</div>
     + <div id="tgt-v" class="val">22.5°</div>

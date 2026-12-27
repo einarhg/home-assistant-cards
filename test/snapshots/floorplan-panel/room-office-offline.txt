@@ -451,8 +451,19 @@
 <button class="btn round x" aria-label="Close" data-act="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">
+<div class="sec">
+<button class="h" aria-label="Open Lights" data-shortcut="lights">Lights 
+<ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
+<div class="lamps">
+<div class="lvb all" inert="" style="--lc:255,200,140;--lp:0%"><b></b>
+<button class="lvb-i" aria-label="Toggle Office lights" data-light="switch" data-n="all">
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n">All lights</span><span class="lvb-v">Offline</span></div></div>
+<div class="scn" aria-label="Scenes" role="group">
+<button class="btn" data-e="scene.demo_office_bright" data-light="scene">Bright</button>
+<button class="btn" data-e="scene.demo_office_chill_2" data-light="scene">Chill</button>
+<button class="btn" data-e="scene.demo_office_orange_fields" data-light="scene">Orange fields</button></div></div>
 <div class="sec" data-shortcut="climate">
-<button class="h" aria-label="Open Climate">Climate 
+<button class="h" aria-label="Open Climate" data-shortcut="climate">Climate 
 <ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
 <div class="clim ">
 <div>
@@ -465,28 +476,9 @@
 <div id="tgt-v" class="val">–</div>
 <button class="btn round dis" aria-label="Higher" data-act="temp" data-d="1">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div></div>
+<div class="sec">
 <button class="btn" data-act="cleanroom" data-id="16" data-robot="robot" disabled="">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
-<div class="lamps">
-<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
-<button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
-<ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n">Ceiling</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
-<button class="lvb-i" aria-label="Toggle Monitor" data-light="switch" data-n="1">
-<ha-icon icon="mdi:monitor-shimmer"></ha-icon></button><span class="lvb-n">Monitor</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
-<button class="lvb-i" aria-label="Toggle Desk strip" data-light="switch" data-n="2">
-<ha-icon icon="mdi:led-strip-variant"></ha-icon></button><span class="lvb-n">Desk strip</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
-<button class="lvb-i" aria-label="Toggle Lamp" data-light="switch" data-n="3">
-<ha-icon icon="mdi:desk-lamp"></ha-icon></button><span class="lvb-n">Lamp</span><span class="lvb-v">Offline</span></div>
-<div class="lvb" inert="" style="--lc:255,200,97;--lp:0%"><b></b>
-<button class="lvb-i" aria-label="Toggle Office" data-light="switch" data-n="4">
-<ha-icon icon="mdi:lightbulb"></ha-icon></button><span class="lvb-n">Office</span><span class="lvb-v">Offline</span></div></div>
-<div class="scn" aria-label="Scenes" role="group">
-<button class="btn" data-e="scene.demo_office_bright" data-light="scene">Bright</button>
-<button class="btn" data-e="scene.demo_office_chill_2" data-light="scene">Chill</button>
-<button class="btn" data-e="scene.demo_office_orange_fields" data-light="scene">Orange fields</button></div></div></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
 <button class="btn round x" aria-label="Close" data-act="wclose">
@@ -496,17 +488,17 @@
 <div id="toast" class="toast" role="status"></div>
 
 ## Buttons
-[0] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
-  tap 1: nothing
-[1] data-e=scene.demo_office_bright data-light=scene "Bright"
+[0] data-e=scene.demo_office_bright data-light=scene "Bright"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_office_bright"}; toast "Bright"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Bright</div>
-[2] data-e=scene.demo_office_chill_2 data-light=scene "Chill"
+[1] data-e=scene.demo_office_chill_2 data-light=scene "Chill"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_office_chill_2"}; toast "Chill"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Chill</div>
-[3] data-e=scene.demo_office_orange_fields data-light=scene "Orange fields"
+[2] data-e=scene.demo_office_orange_fields data-light=scene "Orange fields"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_office_orange_fields"}; toast "Orange fields"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Orange fields</div>
+[3] data-act=cleanroom data-id=16 data-robot=robot "Vacuum this room"
+  tap 1: nothing

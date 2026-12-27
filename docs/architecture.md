@@ -140,6 +140,7 @@ text of its own: then two buttons would look like two different things.
 | Part | Where | What it is for |
 |---|---|---|
 | Card | `CARD`, `cardCss` in `ui/styles.ts` | One dark frosted glass with one corner and one edge: a panel's cards, sheets, windows, the tiles of the rooms. A card has no other card in it, only lines |
+| Section | `sectionHtml`, `sectionCss` in `ui/section.ts` | One function on a card or a sheet, with a title where it doesn't speak for itself. The line and the space between two of them are its own, so they are always the same |
 | Button | `buttonCss` in `ui/button.ts` | `.btn`, and with it `.go` for what most people came for (one on a card), `.quiet` for a text link or a flatter key on a player, `.round` for a symbol alone, `.tile` and `.wide` for a symbol above or beside the name |
 | Selector | `selectorCss` in `ui/selector.ts` | `.pick`: one of several is picked. Tabs, floors, robots, modes, periods, speakers, filters. `.small` beside something that matters more. For many choices a `<select>`, which needs no class. What *does* something is a button, also when several stand in a row |
 | Level | `ui/level-bar.ts` | A row to drag along, filled up to the level. With `cardLevelCss` a whole card is one. With a `scale`, such as the colour wheel, it shows all of it, and a ring where it is |
@@ -216,7 +217,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Draw furniture, or a new piece of it | `furnitureSvg` in `features/floorplan/furniture/`, with `pen.ts` there: `rect`, `rounded`, `row`, `grain` |
 | Say how bright some lights are together | `brightnessPct` in `devices/light/lights.ts` |
 | Count or switch a room's lamps | `lampState`, `roomLights`, `lightTargets` in `devices/light/lamps.ts`, `allLightsOff`, and `toggleRoom`, `toggleTile` in `features/lights/` |
-| Show a room's lights and scenes, and make them work | `features/lights/room.ts`, `LightControls`, `SceneList` |
+| Show a room's lights and scenes, and make them work | `roomMainHtml` for the bar with the scenes below it and `eachLampHtml` in `features/lights/room.ts`, `LightControls`, `SceneList` |
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls`. The standalone page is in `cards/lights-panel/` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, `daysOf` for the days of a forecast by the hour, and `ClimateHistory` for a day, week or month of the rooms' sensors and thermostats |

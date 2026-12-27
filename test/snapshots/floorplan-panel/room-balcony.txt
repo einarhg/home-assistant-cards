@@ -497,16 +497,19 @@
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">
 <div class="sec">
+<button class="h" aria-label="Open Lights" data-shortcut="lights">Lights 
+<ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
+<div class="lamps">
+<div class="lvb on" data-light="bar" data-n="0" style="--lc:255,200,97;--lp:1%"><b></b>
+<button class="lvb-i" aria-label="Toggle String lights" data-light="switch" data-n="0">
+<ha-icon icon="mdi:string-lights"></ha-icon></button><span class="lvb-n" aria-label="String lights brightness" aria-valuenow="1" role="slider" tabindex="0">String lights</span><span class="lvb-v">1%</span></div></div></div>
+<div class="sec">
 <div class="h">Heating</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:hot-tub"></ha-icon>Hot tub</div>
 <div class="btns">
-<button class="btn warn" data-act="more" data-e="switch.demo_hot_tub">On</button></div></div></div>
-<div class="lamps">
-<div class="lvb on" data-light="bar" data-n="0" style="--lc:255,200,97;--lp:1%"><b></b>
-<button class="lvb-i" aria-label="Toggle String lights" data-light="switch" data-n="0">
-<ha-icon icon="mdi:string-lights"></ha-icon></button><span class="lvb-n" aria-label="String lights brightness" aria-valuenow="1" role="slider" tabindex="0">String lights</span><span class="lvb-v">1%</span></div></div></div></div>
+<button class="btn warn" data-act="more" data-e="switch.demo_hot_tub">On</button></div></div></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
 <button class="btn round x" aria-label="Close" data-act="wclose">

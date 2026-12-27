@@ -25,7 +25,7 @@ import { SceneList } from '../../devices/light/scenes.ts';
 import { pageSky, skyHtml } from '../../ui/sky.ts';
 import { PageWeather } from '../../features/floorplan/outside/page-weather.ts';
 import { LightControls } from '../../features/lights/controls.ts';
-import { roomHeadHtml, roomLightsHtml } from '../../features/lights/room.ts';
+import { eachLampHtml, roomHeadHtml, roomMainHtml } from '../../features/lights/room.ts';
 import { everyLightHtml, roomBarHtml } from '../../features/lights/rooms.ts';
 import { RoomControls } from '../../features/lights/rooms-controls.ts';
 import { CSS } from './styles.ts';
@@ -118,7 +118,7 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
         <div class="card list" id="s-list">${listHtml(hass, this.home, this.rows, open.id)}</div>
         <div class="detail"><button class="btn round back" data-a="back" aria-label=${say('All rooms')}>${haIcon('mdi:arrow-left')}</button>
           <div class="card room" id="s-room">${keyed(open.id, [
-            roomHeadHtml(hass, open), roomLightsHtml(hass, open, this.scenes.of(hass, open)),
+            roomHeadHtml(hass, open), roomMainHtml(hass, open, this.scenes.of(hass, open)), eachLampHtml(hass, open),
           ])}</div>
           <div class="card"><div class="ttl"><span>${say('Every light that is on')}</span></div><div class="every">${every()}</div></div></div></div></div>`;
   }

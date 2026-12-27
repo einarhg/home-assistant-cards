@@ -89,6 +89,12 @@ to{transform:var(--to)}
 select{-webkit-appearance:none;appearance:none;min-width:0;width:100%;height:calc(var(--s,1px)*44);padding:0 calc(var(--s,1px)*40) 0 calc(var(--s,1px)*18);border-radius:calc(var(--s,1px)*28);background:linear-gradient(180deg,#d5edff22,#b1d8ff09) padding-box,#263953cb;border:1px solid #d3e8ff35;border-top-color:#e9f5ff65;box-shadow:0 2px 4px #06102024;-webkit-backdrop-filter:var(--frost,none);backdrop-filter:var(--frost,none);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f5f8fc' d='M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z'/%3E%3C/svg%3E") right calc(var(--s,1px)*14) center/calc(var(--s,1px)*20) no-repeat,linear-gradient(180deg,#d5edff22,#b1d8ff09) padding-box,#263953cb;color:#f4f8ff;font-size:calc(var(--s,1px)*15)}
 select option{color:#10162a;background:#fff}
 select:disabled{opacity:.45;cursor:default}
+.sec+.sec{margin-top:calc(var(--s,1px)*14);padding-top:calc(var(--s,1px)*14);border-top:1px solid #f0f7ff1c}
+.sec .h{display:flex;align-items:center;gap:calc(var(--s,1px)*4);margin-bottom:calc(var(--s,1px)*6);font-size:calc(var(--s,1px)*13);color:#c1cfe0;--mdc-icon-size:calc(var(--s,1px)*16)}
+.sec button.h{position:relative;width:100%;margin-bottom:calc(var(--s,1px)*8);font-size:calc(var(--s,1px)*15);font-weight:600;color:#7dd3fc;--mdc-icon-size:calc(var(--s,1px)*20)}
+/* Room for a finger: the space above it, and all of its line. */ .sec button.h::before{content:"";position:absolute;inset:calc(var(--s,1px)*-14) 0 calc(var(--s,1px)*-8)}
+.sec>.btn{width:100%}
+.sec>.btn+.btn{margin-top:calc(var(--s,1px)*8)}
 .lvb{position:relative;box-sizing:border-box;border-radius:calc(var(--s,1px)*28);background:linear-gradient(#04102485,#04102485),var(--tile,transparent);border:1px solid #dceeff1c;-webkit-backdrop-filter:var(--frost,none);backdrop-filter:var(--frost,none);overflow:hidden;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}
 .lvb:focus-visible,.lvb .lvb-n:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
 .lvb>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);border-radius:0;box-shadow:inset 0 -2px 0 rgba(var(--lc),0.88);background:linear-gradient(0deg,rgba(var(--lc),.95),rgba(var(--lc),0)) 100% 100%/2px 42% no-repeat, linear-gradient(110deg,rgba(var(--lc),0.18),rgba(var(--lc),0.28));transition:width .35s;pointer-events:none}
@@ -111,7 +117,6 @@ select:disabled{opacity:.45;cursor:default}
 .lvb.grad>b::after{content:'';position:absolute;inset:calc(var(--s,1px)*4);border-radius:50%;border:calc(var(--s,1px)*3) solid #fff;box-shadow:0 1px 5px #0008,inset 0 0 0 1px #0003}
 .lvb.grad :is(.lvb-i,.lvb-v,small){color:inherit}
 .lamps{display:grid;gap:calc(var(--s,1px)*8)}
-.lamps:empty{display:none}
 .lamps .lvb:has(.lvb-t){grid-template-columns:calc(var(--s,1px)*44) minmax(0,1fr) auto calc(var(--s,1px)*44);padding-right:0}
 .lamps .lvb.plain{padding-right:0;cursor:default}
 .lamps .lvb.plain>b{background:rgba(var(--lc),.14);box-shadow:none}
@@ -119,9 +124,10 @@ select:disabled{opacity:.45;cursor:default}
 .lamps .lvb.all :is(.lvb-n,.lvb-v){font-weight:600}
 .lamps+.scn{margin-top:calc(var(--s,1px)*12)}
 .scn{display:flex;flex-wrap:wrap;gap:calc(var(--s,1px)*8)}
-.scn .btn{flex:1 1 auto;max-width:100%;overflow-wrap:anywhere}
+/* As wide as each other, and as many beside each other as have room for their longest word. */ .scn .btn{flex:1 1 0;min-width:min-content;padding-inline:calc(var(--s,1px)*8)}
 .scn details{display:contents}
 .scn details:not([open]) .scn{display:none}
+.scn details:not([open])::details-content{display:none}
 .scn details::details-content,.scn .scn{flex-basis:100%}
 .scn summary{list-style:none}
 .scn summary::-webkit-details-marker{display:none}

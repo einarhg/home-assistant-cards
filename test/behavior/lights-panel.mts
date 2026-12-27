@@ -77,6 +77,29 @@ export const lightsPanel: Behavior[] = [
     },
   },
   {
+    name: 'the only lamp that goes with a room is on top, and one on its own below', scenario: 'room-one-apart',
+    async check(page) {
+      const names = (section: number) => page.locator('.room .sec').nth(section).locator('.lvb-n').allTextContents();
+      assert.deepEqual([await names(0), await names(1)], [['Ceiling'], ['TableOn its own']]);
+      await page.locator('.room .sec').nth(1).locator('[data-light=switch]').first().click();
+      assert.match((await page.evaluate(() => window.calls)).join(), /^light\.turn_o/);
+    },
+  },
+  {
+    name: 'the scenes used most are right below the room’s light, and More has the rest', scenario: 'now',
+    async check(page) {
+      await page.locator('.rooms .lvb', { hasText: 'Living room' }).locator('.lvb-n').click();
+      const scenes = page.locator('.room .lamps:has(>.all)+.scn [data-light=scene]:visible');
+      const more = page.locator('.room .scn summary');
+      assert.equal(await scenes.count(), 3);
+      assert.equal(await more.textContent(), 'More');
+      await more.click();
+      assert.equal(await scenes.count(), 8);
+      await more.click();
+      assert.equal(await scenes.count(), 3);
+    },
+  },
+  {
     name: 'a finger dims a room in the list like a mouse does, and opens nothing', scenario: 'now', finger: true,
     async check(page) {
       await swipe(page, '.rooms [data-i="0"].lvb', [.45, .3], [.7, .3]);

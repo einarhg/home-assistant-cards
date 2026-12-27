@@ -79,6 +79,9 @@ export const planCss = [
   '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
 ].join('');
 
+/** The cloth of a curtain or a blind without a colour in the settings. */
+const LINEN = '#e0d2ba';
+
 /** Keeps letters without a box apart from the light and the furniture below them. */
 const HALO = [2, 2, 4, 8].map((blur) => `0 0 ${blur}px ${NAVY}`).join();
 
@@ -92,7 +95,7 @@ export const fixturesCss = [
   '@keyframes warm{0%,100%{opacity:.42}50%{opacity:.62}}',
   '.curt{fill:none;pointer-events:auto;stroke-linecap:round;stroke-linejoin:round}',
   '.curt-rail{stroke:rgba(225,235,255,.35);stroke-width:1.5;pointer-events:none}',
-  '.curt :is(.cloth,.fold){stroke:var(--cloth,#d9c7ff);transition:d var(--moves,.8s)}',
+  `.curt :is(.cloth,.fold){stroke:var(--cloth,${LINEN});transition:d var(--moves,.8s)}`,
   '.curt .cloth{stroke-width:6;opacity:.36}',
   '.curt .fold{stroke-width:1.5;opacity:.9}',
   // Room chips and badges on the map. The letters grow with the plan, on a screen higher than 1080 pixels further than on others.

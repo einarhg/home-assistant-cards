@@ -77,7 +77,7 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
   cover: device<'cover'>({
     entity: { name: 'Curtain or blind' },
     line: { name: 'Where it hangs on the plan', elsewhere: 'plan' },
-    colour: { name: 'Colour on the plan', empty: 'Light purple' },
+    colour: { name: 'Colour on the plan', empty: 'Linen' },
     travel_seconds: { name: 'How long it takes to open', hint: 'Only for one that doesn’t say where it is on the way.', unit: 's' },
   }),
   heater: device<'heater'>({

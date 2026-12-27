@@ -89,12 +89,13 @@
 <div class="rt"><b>Hallway</b><span>1 of 1 on · 54%</span></div>
 <button class="btn round on" aria-label="Toggle Hallway lights" data-light="switch" data-n="all" style="--c:var(--g)">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
+<div class="sec">
 <div class="lamps">
 <div class="lvb on" data-light="bar" data-n="0" style="--lc:255,179,68;--lp:54%"><b></b>
 <button class="lvb-i" aria-label="Toggle Hallway" data-light="switch" data-n="0">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n" aria-label="Hallway brightness" aria-valuenow="54" role="slider" tabindex="0">Hallway</span><span class="lvb-v">54%</span>
 <button class="btn round quiet lvb-t" aria-label="Colour of Hallway" data-light="adjust" data-n="0">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div>
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div></div>
 <div class="card">
 <div class="ttl"><span>Every light that is on</span></div>
 <div class="every">

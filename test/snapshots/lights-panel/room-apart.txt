@@ -86,6 +86,21 @@
 <div class="ri">
 <ha-icon icon="mdi:silverware-fork-knife"></ha-icon></div>
 <div class="rt"><b>Kitchen</b><span>Each light on its own</span></div></div>
+<div class="sec">
+<div class="scn" aria-label="Scenes" role="group">
+<button class="btn" data-e="scene.demo_kitchen_energize" data-light="scene">Energize</button>
+<button class="btn" data-e="scene.demo_kitchen_concentrate" data-light="scene">Concentrate</button>
+<button class="btn" data-e="scene.demo_kitchen_read" data-light="scene">Read</button>
+<details>
+<summary class="btn" aria-label="More scenes">More</summary>
+<div class="scn">
+<button class="btn" data-e="scene.demo_kitchen_natural_light" data-light="scene">Natural light</button>
+<button class="btn" data-e="scene.demo_kitchen_chill_2" data-light="scene">Chill</button>
+<button class="btn" data-e="scene.demo_kitchen_relax" data-light="scene">Relax</button>
+<button class="btn" data-e="scene.demo_kitchen_rest" data-light="scene">Rest</button>
+<button class="btn" data-e="scene.demo_kitchen_nightlight" data-light="scene">Nightlight</button></div></details></div></div>
+<div class="sec">
+<div class="h">Each lamp</div>
 <div class="lamps">
 <div class="lvb on" data-light="bar" data-n="0" style="--lc:255,236,186;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
@@ -96,16 +111,7 @@
 <button class="lvb-i" aria-label="Toggle Table" data-light="switch" data-n="1">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n" aria-label="Table brightness" aria-valuenow="100" role="slider" tabindex="0">Table<small>On its own</small></span><span class="lvb-v">100%</span>
 <button class="btn round quiet lvb-t" aria-label="Colour of Table" data-light="adjust" data-n="1">
-<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div>
-<div class="scn" aria-label="Scenes" role="group">
-<button class="btn" data-e="scene.demo_kitchen_energize" data-light="scene">Energize</button>
-<button class="btn" data-e="scene.demo_kitchen_concentrate" data-light="scene">Concentrate</button>
-<button class="btn" data-e="scene.demo_kitchen_read" data-light="scene">Read</button>
-<button class="btn" data-e="scene.demo_kitchen_natural_light" data-light="scene">Natural light</button>
-<button class="btn" data-e="scene.demo_kitchen_chill_2" data-light="scene">Chill</button>
-<button class="btn" data-e="scene.demo_kitchen_relax" data-light="scene">Relax</button>
-<button class="btn" data-e="scene.demo_kitchen_rest" data-light="scene">Rest</button>
-<button class="btn" data-e="scene.demo_kitchen_nightlight" data-light="scene">Nightlight</button></div></div>
+<ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div></div>
 <div class="card">
 <div class="ttl"><span>Every light that is on</span></div>
 <div class="every">

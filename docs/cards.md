@@ -150,12 +150,12 @@ them: "Severe gale or storm · orange warning from 18:00". The list behind the b
 - Choose the entity for the place where the home is. The cards show what it has, and don't look at where that is.
 - The words are the weather service's, in the language that the integration is set to.
 
-Tap a room for its controls. First is a bar for its light. The climate card opens the Climate tab, and its temperature and mode buttons still work. Below are
-the room's own devices: locks, doors, curtains, heaters, appliances, [whatever else there is](devices.md#any-other-device), such as a
-mower, speakers and detectors.
+Tap a room for its controls, with a line between one function and the next. First is a bar for its light, with the scenes used most right below it.
+**Lights** above them opens the Lights tab with this room, where [each of its lamps](#a-rooms-lights) has a bar. A home without that tab has them last in the
+sheet instead. The climate card opens the Climate tab, and its temperature and mode buttons still work. Below are the room's own devices: locks,
+doors, curtains, heaters, appliances, [whatever else there is](devices.md#any-other-device), such as a mower, speakers and detectors.
 One row moves all the curtains of a room, and **One at a time** has a row for each. Then comes **Vacuum this room**, for rooms the robot
-can clean on their own. Where it knows two rooms as one, the button names both. Last is [each of its lamps](#a-rooms-lights), with three scenes and the rest
-behind their count.
+can clean on their own. Where it knows two rooms as one, the button names both.
 
 Lock a door from its room. To unlock it, tap the lock on the plan or **More** in the room, and use Home Assistant's own
 dialog.
@@ -198,11 +198,11 @@ focus beside the switches. Use arrows for a step, Page Up or Page Down for ten, 
 Enter on a room bar opens that room. The same keys adjust brightness, colour, warmth, alarm amounts and film levels
 where those controls are available.
 
-They are the same in the room's sheet on Home and in Lights. **All lights** dims what is on in the room, or everything
-when nothing is. Each lamp has its own bar, and its icon switches it. The button at the end opens [the lamp's
-menu](#one-lamp-or-one-bulb-of-it), and so does holding the lamp on the plan of Lights. The scenes start with the room's `favourite_scenes`,
-whatever their IDs, then come the ones named like the room's light, used last first. They keep their places until the
-room is opened again.
+**All lights**, in the room's sheet on Home and in Lights, dims what is on in the room, or everything when nothing is. A room with one lamp has the
+bar of that lamp in its place. In Lights each lamp has its own bar, and its icon switches it. The button at the end opens [the lamp's
+menu](#one-lamp-or-one-bulb-of-it), and so does holding the lamp on the plan of Lights. The scenes are right below the bar for the whole room: three
+of them, and the rest behind **More**. They start with the room's `favourite_scenes`, whatever their IDs, then come the ones named like the room's
+light, used last first. They keep their places until the room is opened again.
 
 The level of a room or a lamp is the average of its bulbs that are on, the same on every card and in Home Assistant's
 light groups. What can only be on or off, such as a plug, doesn't count. Where nothing else is on, the level is 100%.

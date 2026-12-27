@@ -517,10 +517,16 @@
 <button class="btn round x" aria-label="Close" data-act="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">
+<div class="sec">
+<button class="h" aria-label="Open Lights" data-shortcut="lights">Lights 
+<ha-icon icon="mdi:arrow-top-right"></ha-icon></button>
 <div class="lamps">
 <div class="lvb on" data-light="bar" data-n="0" style="--lc:255,177,110;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="100" role="slider" tabindex="0">Ceiling<small>1 of 3 on</small></span><span class="lvb-v">100%</span></div></div>
+<div class="scn" aria-label="Scenes" role="group">
+<button class="btn" data-e="scene.demo_entry_natural_light" data-light="scene">Natural light</button>
+<button class="btn" data-e="scene.demo_entry_relax" data-light="scene">Relax</button></div></div>
 <div class="sec">
 <div class="h">Door</div>
 <div class="kv">
@@ -532,12 +538,9 @@
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:door-open"></ha-icon>Door is open</div></div></div>
+<div class="sec">
 <button class="btn" data-act="cleanroom" data-id="14" data-robot="robot">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
-<div class="lamps"></div>
-<div class="scn" aria-label="Scenes" role="group">
-<button class="btn" data-e="scene.demo_entry_natural_light" data-light="scene">Natural light</button>
-<button class="btn" data-e="scene.demo_entry_relax" data-light="scene">Relax</button></div></div></div>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
 <button class="btn round x" aria-label="Close" data-act="wclose">
@@ -547,21 +550,23 @@
 <div id="toast" class="toast" role="status"></div>
 
 ## Buttons
-[0] data-e=lock.demo_front data-act=lock "Lock"
-  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html -1 +1
-    - <div id="toast" class="toast" role="status"></div>
-    + <div id="toast" class="toast on" role="status">Locking…</div>
-[1] data-e=lock.demo_front data-act=more "More"
-  tap 1: more-info lock.demo_front
-[2] data-act=cleanroom data-id=14 data-robot=robot "Vacuum this room"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "The vacuum was asked to clean the entry"; html -1 +1
-    - <div id="toast" class="toast" role="status"></div>
-    + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the entry</div>
-[3] data-e=scene.demo_entry_natural_light data-light=scene "Natural light"
+[0] data-n=0 data-light=switch ""
+  tap 1: call light.turn_off {"entity_id":["light.demo_entry"]}
+[1] data-e=scene.demo_entry_natural_light data-light=scene "Natural light"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_natural_light"}; toast "Natural light"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Natural light</div>
-[4] data-e=scene.demo_entry_relax data-light=scene "Relax"
+[2] data-e=scene.demo_entry_relax data-light=scene "Relax"
   tap 1: call scene.turn_on {"entity_id":"scene.demo_entry_relax"}; toast "Relax"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Relax</div>
+[3] data-e=lock.demo_front data-act=lock "Lock"
+  tap 1: call lock.lock {"entity_id":"lock.demo_front"}; toast "Locking…"; html -1 +1
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">Locking…</div>
+[4] data-e=lock.demo_front data-act=more "More"
+  tap 1: more-info lock.demo_front
+[5] data-act=cleanroom data-id=14 data-robot=robot "Vacuum this room"
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["14"]}; toast "The vacuum was asked to clean the entry"; html -1 +1
+    - <div id="toast" class="toast" role="status"></div>
+    + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the entry</div>

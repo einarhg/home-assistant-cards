@@ -1,4 +1,4 @@
-// The room sheet: its head (name, temperature, someone here), and its sections above the room's lights: films, the thermostat,
+// The room sheet: its head (name, temperature, someone here), and its sections: the lights with their scenes, films, the thermostat,
 // whatever devices the room has, and the robot.
 
 import { canLock, isMissing, stateObj, stateOf } from '../../core/ha.ts';
@@ -23,15 +23,19 @@ import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { cleanRoomText, readVacuum, roomsBehind, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
+import type { RoomScene } from '../../devices/light/scenes.ts';
 import { openBarHtml } from '../../features/covers/open-bar.ts';
+import { eachLampHtml, roomMainHtml } from '../../features/lights/room.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
-import type { Device, MapRoom } from '../../home/home.ts';
+import type { Device, Home, MapRoom } from '../../home/home.ts';
+import type { Tab } from '../../home/settings.ts';
 import { closeButton } from '../../ui/close.ts';
 import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html, nothing } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { nameHtml } from '../../ui/room-name.ts';
+import { sectionHtml, titleHtml } from '../../ui/section.ts';
 import { HEAT } from '../../ui/styles.ts';
 import { LIT } from './lights-styles.ts';
 import type { PlanModel } from './model.ts';
@@ -41,9 +45,8 @@ type Part = Html | string;
 /** A row: an icon, `label` and what is on the right. */
 const kv = (icon: string, label: Part, right: Part = '') => html`<div class="kv"><div class="k">${haIcon(icon)}${label}</div>${right}</div>`;
 
-const section = (title: string, ...body: Part[]) => html`<div class="sec"><div class="h">${title}</div>${body}</div>`;
 /** Several rows under one title, or nothing without any. */
-const rows = (title: string, list: Html[]) => (list.length ? section(title, ...list) : '');
+const rows = (title: string, list: Html[]) => (list.length ? sectionHtml(title, ...list) : '');
 
 export function sheetHeadHtml(model: PlanModel, room: MapRoom, row: LightRow) {
   const { temp, humidity } = model.readings(room);
@@ -62,7 +65,7 @@ export function sheetHeadHtml(model: PlanModel, room: MapRoom, row: LightRow) {
 /** "Vacuum this room", or every room that the robot knows as one with it. While it is cleaning there: send it home. `at`: the room each robot is in. */
 function cleanSection({ hass, home }: PlanModel, room: MapRoom, at: (vacuum: Vacuum) => string | undefined) {
   const vacuums = devicesOf(home, 'vacuum');
-  return vacuums.map((vacuum) => {
+  const buttons = vacuums.map((vacuum) => {
     const zone = roomZones(hass, home, vacuum)[room.id];
     if (zone == null) return '';
     const { cleaning, offline } = readVacuum(hass, vacuum);
@@ -72,19 +75,31 @@ function cleanSection({ hass, home }: PlanModel, room: MapRoom, at: (vacuum: Vac
     return html`<button class="btn${look}" data-act=${act} data-id=${zone} data-robot=${vacuum.id} ?disabled=${offline}>${
       haIcon('mdi:robot-vacuum')}${text}${which}</button>`;
   });
+  return buttons.some(Boolean) ? sectionHtml('', ...buttons) : '';
 }
 
-/** What is above the lights. `target`: a target temperature just set, or null. `at`: the room each robot is in.
+const hasTab = (home: Home, tab: Tab) => tabsOf(home).includes(tab);
+/** The title of a section. Where the map has a tab about it, a tap on it opens that tab with this room. */
+const tabTitle = (home: Home, tab: Tab, title: string, label: string) => (hasTab(home, tab)
+  ? html`<button class="h" data-shortcut=${tab} aria-label=${label}>${title} ${haIcon('mdi:arrow-top-right')}</button>` : title);
+
+/** Its sections. `row`: its lights. `target`: a target temperature just set, or null. `at`: the room each robot is in.
  *  `armed`: a button that waits for a second tap. */
 export function sheetBodyHtml(model: PlanModel, room: MapRoom, x: {
+  row: LightRow;
+  scenes: readonly RoomScene[];
   target: Target | null;
   at(vacuum: Vacuum): string | undefined;
   armed: string | null;
 }) {
-  const { films } = model.home;
+  const { hass, home, home: { films } } = model;
+  const { row } = x;
   const menu = () => html`<button class="btn" data-media="film">${haIcon('mdi:movie-open-outline')}${films?.name ?? say('Movie night')}</button>`;
-  return html`${films && room.id === films.room ? menu() : ''}
-    ${climateSection(model, room, x.target)}${deviceSections(model, room, x.armed)}${cleanSection(model, room, x.at)}`;
+  const lights = lampsIn(row).length ? tabTitle(home, 'lights', say('Lights'), say('Open Lights')) : '';
+  // Each lamp is on the Lights tab. Only a home without it has them here.
+  return html`${roomMainHtml(hass, row, x.scenes, lights)}${films && room.id === films.room ? sectionHtml('', menu()) : ''}
+    ${climateSection(model, room, x.target)}${deviceSections(model, room, x.armed)}${cleanSection(model, room, x.at)}
+    ${hasTab(home, 'lights') ? '' : eachLampHtml(hass, row)}`;
 }
 
 function climateSection(model: PlanModel, room: MapRoom, pending: Target | null) {
@@ -94,10 +109,8 @@ function climateSection(model: PlanModel, room: MapRoom, pending: Target | null)
     html`<button class="btn round${t.target == null ? ' dis' : ''}" data-act="temp" data-d=${by} aria-label=${label}>${haIcon(`mdi:${icon}`)}</button>`;
   const mode = (m: string) =>
     html`<button style=${m === 'heat' ? `--c:${HEAT}` : nothing} data-act="mode" data-m=${m} aria-pressed=${m === t.mode}>${modeName(m)}</button>`;
-  const tab = tabsOf(model.home).includes('climate');
-  const heading = tab ? html`<button class="h" aria-label=${say('Open Climate')}>${say('Climate')} ${haIcon('mdi:arrow-top-right')}</button>`
-    : html`<div class="h">${say('Climate')}</div>`;
-  return html`<div class="sec" data-shortcut=${tab ? 'climate' : nothing}>${heading}
+  return html`<div class="sec" data-shortcut=${hasTab(model.home, 'climate') ? 'climate' : nothing}>${
+    titleHtml(tabTitle(model.home, 'climate', say('Climate'), say('Open Climate')))}
     <div class="clim ${t.heating ? 'heat' : t.cooling ? 'cool' : ''}">
       <div><div class="big">${oneDecimal(t.current)}<small>${model.home.units.temperature}</small></div>
         <div class="st">${haIcon(`mdi:${t.cooling ? 'snowflake' : 'radiator'}`)}${t.word}</div></div>
@@ -161,7 +174,7 @@ function otherSection(hass: HassStates | undefined, device: Other, armed: string
     const tap = { 'data-act': 'press', 'data-id': device.id, 'data-button': id, ...armedAttributes(waits, name) };
     return [waits ? ' warn' : '', tap, confirm ? twoTapName(waits, name) : name] as const;
   });
-  return section(device.name, kv(icon, says, buttons(more(device.entity, say('More')))),
+  return sectionHtml(device.name, kv(icon, says, buttons(more(device.entity, say('More')))),
     facts.length ? html`<div class="facts">${facts.join(' · ')}</div>` : '', pressed.length ? buttons(...pressed) : '');
 }
 
@@ -185,7 +198,7 @@ function deviceSections(model: PlanModel, room: MapRoom, armed: string | null) {
   const { hass, home } = model;
   const own = <K extends Parameters<typeof devicesIn>[2]>(kind: K) => devicesIn(home, room.id, kind);
   const doors = [...own('lock').map((lock) => lockRow(hass, lock)), ...own('door').map((door, _, all) => doorRow(hass, door, all.length > 1))];
-  const machines = own('appliance').map((machine) => section(machine.name,
+  const machines = own('appliance').map((machine) => sectionHtml(machine.name,
     kv(wordsOf(machine).icon, model.applianceText(machine), buttons(['', { 'data-wash': machine.id }, say('Details')]))));
   const detectors = home.devices.filter(isDetector).filter((one) => one.room?.id === room.id);
   return [

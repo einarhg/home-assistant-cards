@@ -10,7 +10,7 @@ import { lampsOf, lightRows } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { lampsShown, together } from '../../features/lights/model.ts';
-import { roomHeadHtml, roomLightsHtml } from '../../features/lights/room.ts';
+import { eachLampHtml, roomHeadHtml, roomMainHtml } from '../../features/lights/room.ts';
 import { everyLightHtml, roomBarHtml } from '../../features/lights/rooms.ts';
 import { RoomControls } from '../../features/lights/rooms-controls.ts';
 import type { MapRoom } from '../../home/home.ts';
@@ -139,7 +139,9 @@ export class LightsPart {
     this.drawButtons();
     if (card.sheet.lights.dragging) return;
     if (!opened) return card.fill('lights-room', html`${say('No lamps on this floor')}`);
-    card.fill('lights-room', html`${keyed(opened.id, [roomHeadHtml(hass, opened), roomLightsHtml(hass, opened, this.scenes.of(hass ?? {}, opened))])}`);
+    card.fill('lights-room', html`${keyed(opened.id, [
+      roomHeadHtml(hass, opened), roomMainHtml(hass, opened, this.scenes.of(hass ?? {}, opened)), eachLampHtml(hass, opened),
+    ])}`);
   }
 
   /** The button for all rooms is a small picture of them: a bar each, as high as its light. */

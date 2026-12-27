@@ -1080,7 +1080,7 @@
               "colour": {
                 "type": "string",
                 "pattern": "^#[0-9a-fA-F]{6}$",
-                "description": "The colour of its cloth on the plan. Light purple unless set. New in 2.8.0"
+                "description": "The colour of its cloth on the plan. Linen unless set. New in 2.8.0"
               },
               "travel_seconds": {
                 "type": "number",

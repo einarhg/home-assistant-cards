@@ -169,6 +169,8 @@ export default {
       controls: '#s-room button[data-light]',
       actions: [{ sel: '#s-room [data-light=bar]', how: 'slide' }],
     },
+    { name: 'room-one-apart', about: 'The kitchen’s table lamp has a button of its own: the ceiling’s bar is on top, and the table’s below.', states: base, actions: [],
+      home: (set) => { set.rooms.kitchen!.lights_apart = [...set.plan!.floors[0]!.rooms.kitchen!.lamps!.at(-1)!.lights]; }, prep: [{ click: '.rooms [data-i="0"].lvb' }] },
     { name: 'room-apart', about: 'The kitchen’s lights each have only a button of their own: its row and its head have no switch.', states: base, actions: [],
       home: (set) => { set.rooms.kitchen!.lights_apart = [set.rooms.kitchen!.light!, ...(set.plan!.floors[0]!.rooms.kitchen!.lamps ?? []).flatMap(({ lights }) => lights)]; }, prep: [{ click: '.rooms [data-i="0"].lvb' }] },
     { name: 'phone', about: 'Phone (portrait).', viewport: 'phone', states: base, actions: [] },

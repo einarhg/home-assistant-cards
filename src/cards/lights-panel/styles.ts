@@ -1,6 +1,7 @@
 // The Lights page's CSS: the shared house style, the rooms' bars and a room's lights, then the page itself.
 
 import { buttonCss } from '../../ui/button.ts';
+import { sectionCss } from '../../ui/section.ts';
 import { selectorCss } from '../../ui/selector.ts';
 import { cardCss, LOOSE, pageHeight, screenCss, SOFT, TYPE } from '../../ui/styles.ts';
 import { adjustCss } from '../../features/lights/adjust.ts';
@@ -15,6 +16,7 @@ export const CSS = [
   cardCss,
   buttonCss,
   selectorCss,
+  sectionCss,
   roomLightsCss,
   roomHeadCss,
   roomBarsCss,

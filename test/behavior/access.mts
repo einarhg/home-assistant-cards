@@ -352,14 +352,13 @@ export const reachOnPhone: Behavior[] = [
     },
   })),
   {
-    name: 'in a room’s sheet on a phone the light comes first, and shows without scrolling', scenario: 'phone',
+    name: 'in a room’s sheet on a phone the light and its scenes come first, and show without scrolling', scenario: 'phone',
     async check(page) {
       await page.locator('.rchip', { hasText: 'Living room' }).first().click();
       const first = page.locator('#sh-body > *').first();
       await page.waitForFunction(() => !window.testCard().root.getElementById('sheet')!.getAnimations().length);
-      assert.equal(await first.getAttribute('class'), 'lamps');
-      assert.match(await first.locator('.lvb').getAttribute('class') ?? '', /all/);
-      const [bar, tabs] = [(await first.boundingBox())!, (await page.locator('.low').boundingBox())!];
+      assert.match(await first.locator('.lamps > .lvb').getAttribute('class') ?? '', /all/);
+      const [bar, tabs] = [(await first.locator('.scn > .btn').first().boundingBox())!, (await page.locator('.low').boundingBox())!];
       assert.ok(bar.y + bar.height <= tabs.y);
       assert.equal(await page.locator('#sheet .lvb.all').count(), 1);
     },

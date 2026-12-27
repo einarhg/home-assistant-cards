@@ -11,16 +11,12 @@ import { buttonsOf, callOf } from '../../devices/other/index.ts';
 import { roomsBehind } from '../../devices/vacuum/index.ts';
 import { lockDoor } from '../../features/actions/actions.ts';
 import { LightControls } from '../../features/lights/controls.ts';
-import { roomLevelHtml, roomLightsHtml } from '../../features/lights/room.ts';
 import { pressKey, sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
 import type { Point } from '../../home/plan.ts';
 import { html, keyed, nothing } from '../../ui/html.ts';
 import type { HomeMap } from './card.ts';
-
-/** So many scenes show at once. The rest are behind their count. */
-const FIRST_SCENES = 3;
 
 export class SheetPart {
   card: HomeMap;
@@ -62,19 +58,16 @@ export class SheetPart {
     this.open = room && lightRow(hass, home, room);
     if (room && this.open) {
       card.fill('sh-head', sheetHeadHtml(card.model, room, this.open));
-      card.fill('sh-body', html`${keyed(room.id, [
-        roomLevelHtml(hass, this.open),
-        sheetBodyHtml(card.model, room, {
-          target: room.climate ? card.targets.get(room.climate) : null, at: (vacuum) => card.roomOf(vacuum)?.id, armed: card.confirm.armed,
-        }),
-        roomLightsHtml(hass, this.open, this.scenes.of(hass, room), { first: FIRST_SCENES, rest: true }),
-      ])}`);
+      card.fill('sh-body', html`${keyed(room.id, sheetBodyHtml(card.model, room, {
+        row: this.open, scenes: this.scenes.of(hass, room), target: room.climate ? card.targets.get(room.climate) : null,
+        at: (vacuum) => card.roomOf(vacuum)?.id, armed: card.confirm.armed,
+      }))}`);
       if (changed) body.scrollTop = 0;
     } else card.fill('sh-body', nothing);
     this.showRoom(room, sheet);
   }
 
-  /** A tap on "+5" or "One at a time": what opens may be below the edge of the sheet, and scrolls into view. */
+  /** A tap on "More" scenes or "One at a time": what opens may be below the edge of the sheet, and scrolls into view. */
   unfold(summary: Element) {
     const details = summary.parentElement;
     if (!(details instanceof HTMLDetailsElement)) return;

@@ -329,11 +329,11 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'the on/off mirror has a toggle instead of a bar', scenario: 'now',
+    name: 'the on/off mirror has a toggle instead of a bar', scenario: 'lights',
     async check(page) {
       await page.locator('#rc4').click({ timeout: 2000 });
-      assert.equal(await page.locator('#sheet [data-light=bar][data-n="1"]').count(), 0);
-      await page.locator('#sheet .plain .btn').click();
+      assert.equal(await page.locator('#lights-room [data-light=bar][data-n="1"]').count(), 0);
+      await page.locator('#lights-room .plain .btn').click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}']);
     },
   },
@@ -779,8 +779,9 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await idle.count(), 0);
       const scenes = page.locator('#sheet [data-light=scene]:visible');
       assert.deepEqual(await scenes.allTextContents(), ['Chill', 'Energize', 'Concentrate']);
-      const order = await page.locator('#sh-body > *').evaluateAll((parts) => parts.map(({ classList }) => classList[0]));
-      assert.deepEqual(order.slice(-3), ['btn', 'lamps', 'scn'], 'the lights are below everything else, cleaning included');
+      const parts = (selector: string) => page.locator('#sh-body > *').evaluateAll((all, selector) => all.map((part) => !!part.querySelector(selector)), selector);
+      assert.equal((await parts('.lamps+.scn')).indexOf(true), 0, 'right below the light');
+      assert.equal((await parts('[data-act=cleanroom]')).at(-1), true, 'the robot is last');
       await page.locator('#sheet [data-act=cleanroom]').click();
       await scenes.first().click();
       assert.deepEqual(await page.evaluate(() => window.calls), [
@@ -792,6 +793,62 @@ export const floorplanPanel: Behavior[] = [
       await page.locator('.head [data-tab=home]').click();
       assert.equal(await idle.count(), 3);
       assert.equal(await page.locator('#sheet.open').count(), 0);
+    },
+  },
+  {
+    name: 'a room on Home has one bar for its light, and the way to each of its lamps on the Lights tab', scenario: 'now',
+    async check(page) {
+      await page.locator('#rc6').click();
+      assert.equal(await page.locator('#sheet .lvb').count(), 1);
+      const link = page.getByRole('button', { name: 'Open Lights' });
+      const { height } = await link.evaluate((el) => {
+        const { top, bottom } = getComputedStyle(el, '::before');
+        return { height: el.getBoundingClientRect().height - parseFloat(top) - parseFloat(bottom) };
+      });
+      assert.ok(height >= 32, `${height} pixels to tap`);
+      await link.click();
+      assert.equal(await page.locator('#sheet.open').count(), 0);
+      assert.equal(await page.locator('#lights-room .rt b').textContent(), 'Bedroom');
+      assert.ok(await page.locator('#lights-room .lvb').count() > 2, 'each lamp has a bar there');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'a room on Home keeps the bar of its only lamp while another one hides, because it is offline', scenario: 'room-balcony',
+    async check(page) {
+      assert.deepEqual(await page.locator('#sheet .lvb .lvb-n').allTextContents(), ['String lights']);
+    },
+  },
+  {
+    name: 'a room on Home says when none of its lamps answers', scenario: 'room-office-offline',
+    async check(page) {
+      assert.deepEqual(await page.locator('#sheet .lvb[inert]').evaluateAll((all) => all.map((bar) => bar.querySelector('.lvb-v')!.textContent)), ['Offline']);
+    },
+  },
+  {
+    name: 'a home without the Lights tab has each lamp in the room’s sheet, and no way to a tab that isn’t there', scenario: 'security',
+    async check(page) {
+      await page.locator('#rc6').dispatchEvent('click');
+      assert.ok(await page.locator('#sheet .lvb').count() > 2);
+      assert.equal(await page.locator('#sheet [data-shortcut]').count(), 0);
+    },
+  },
+  {
+    name: 'between any two functions of a room is the same line, and none above the first', scenario: 'now',
+    async check(page) {
+      const seen = new Set<string>();
+      for (let i = 0; i < await page.locator('.rchip').count(); i++) {
+        await page.locator(`#rc${i}`).dispatchEvent('click');
+        const lines = await page.locator('#sh-body > *').evaluateAll((parts) => parts.map((part) => {
+          const { borderTopWidth, borderTopColor, marginTop, paddingTop } = getComputedStyle(part);
+          return [borderTopWidth, borderTopColor, marginTop, paddingTop].join(' ');
+        }));
+        if (!lines.length) continue;
+        assert.match(lines[0]!, /^0px .* 0px 0px$/, `room ${i}`);
+        for (const line of lines.slice(1)) seen.add(line);
+      }
+      assert.equal(seen.size, 1, [...seen].join('\n'));
+      assert.match([...seen][0]!, /^1px/);
     },
   },
   {
@@ -849,7 +906,7 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'the rest of the scenes, last in the sheet, come into view when they open, and an update moves nothing', scenario: 'phone',
+    name: 'the rest of the scenes come into view when they open, and an update moves nothing', scenario: 'phone',
     async check(page) {
       await page.locator('#rc1').dispatchEvent('click');
       const body = page.locator('#sh-body');
@@ -937,6 +994,20 @@ export const floorplanPanel: Behavior[] = [
         await page.waitForFunction(`!(${wrong})().length`, undefined, { timeout: 3000 }).catch(() => {}); // the panel has settled
         assert.deepEqual(await page.evaluate(wrong), [], `${width} × ${height}, text × ${text}`);
       }
+    },
+  },
+  {
+    name: 'a curtain shows on the plan and beside its buttons, in linen and in the blue of what is on', scenario: 'room-bedroom',
+    async check(page) {
+      const looks = await page.evaluate(() => {
+        const { root } = window.testCard();
+        const channels = (colour: string) => (/^(none|rgba\(0, 0, 0, 0\))$/.test(colour) ? null : colour.match(/[\d.]+/g)!.slice(0, 3).map(Number));
+        const [cloth, bar] = [root.querySelector('.curt .cloth')!, root.querySelector('.mini i')!].map((el) => getComputedStyle(el));
+        return { cloth: channels(cloth!.stroke), bar: channels(bar!.backgroundColor) };
+      });
+      const [cloth, bar] = [looks.cloth ?? [], looks.bar ?? []] as [number[], number[]];
+      assert.ok(cloth[0]! > cloth[1]! && cloth[1]! > cloth[2]!, `the cloth is ${cloth}`);
+      assert.ok(bar[2]! > bar[1]! && bar[1]! > bar[0]!, `the bar is ${bar}`);
     },
   },
   {

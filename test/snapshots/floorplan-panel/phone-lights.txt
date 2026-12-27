@@ -482,10 +482,26 @@
 <div class="rt"><b>Living room</b><span>6 of 6 on · 51%</span></div>
 <button class="btn round on" aria-label="Toggle Living room lights" data-light="switch" data-n="all" style="--c:var(--g)">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
+<div class="sec">
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
 <button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div></div>
+<div class="scn" aria-label="Scenes" role="group">
+<button class="btn" data-e="scene.demo_living_room_chill_2" data-light="scene">Chill</button>
+<button class="btn" data-e="scene.demo_living_room_energize" data-light="scene">Energize</button>
+<button class="btn" data-e="scene.demo_living_room_concentrate" data-light="scene">Concentrate</button>
+<details>
+<summary class="btn" aria-label="More scenes">More</summary>
+<div class="scn">
+<button class="btn" data-e="scene.demo_living_room_read" data-light="scene">Read</button>
+<button class="btn" data-e="scene.demo_living_room_natural_light" data-light="scene">Natural light</button>
+<button class="btn" data-e="scene.demo_living_room_relax" data-light="scene">Relax</button>
+<button class="btn" data-e="scene.demo_living_room_rest" data-light="scene">Rest</button>
+<button class="btn" data-e="scene.demo_living_room_nightlight" data-light="scene">Nightlight</button></div></details></div></div>
+<div class="sec">
+<div class="h">Each lamp</div>
+<div class="lamps">
 <div class="lvb on" data-light="bar" data-n="0" style="--lc:255,189,86;--lp:54%"><b></b>
 <button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="54" role="slider" tabindex="0">Ceiling</span><span class="lvb-v">54%</span></div>
@@ -503,16 +519,7 @@
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></button><span class="lvb-n" aria-label="TV backlight brightness" aria-valuenow="100" role="slider" tabindex="0">TV backlight</span><span class="lvb-v">100%</span></div>
 <div class="lvb on" data-light="bar" data-n="5" style="--lc:255,179,68;--lp:54%"><b></b>
 <button class="lvb-i" aria-label="Toggle Lava lamp" data-light="switch" data-n="5">
-<ha-icon icon="mdi:lava-lamp"></ha-icon></button><span class="lvb-n" aria-label="Lava lamp brightness" aria-valuenow="54" role="slider" tabindex="0">Lava lamp</span><span class="lvb-v">54%</span></div></div>
-<div class="scn" aria-label="Scenes" role="group">
-<button class="btn" data-e="scene.demo_living_room_chill_2" data-light="scene">Chill</button>
-<button class="btn" data-e="scene.demo_living_room_energize" data-light="scene">Energize</button>
-<button class="btn" data-e="scene.demo_living_room_concentrate" data-light="scene">Concentrate</button>
-<button class="btn" data-e="scene.demo_living_room_read" data-light="scene">Read</button>
-<button class="btn" data-e="scene.demo_living_room_natural_light" data-light="scene">Natural light</button>
-<button class="btn" data-e="scene.demo_living_room_relax" data-light="scene">Relax</button>
-<button class="btn" data-e="scene.demo_living_room_rest" data-light="scene">Rest</button>
-<button class="btn" data-e="scene.demo_living_room_nightlight" data-light="scene">Nightlight</button></div></div>
+<ha-icon icon="mdi:lava-lamp"></ha-icon></button><span class="lvb-n" aria-label="Lava lamp brightness" aria-valuenow="54" role="slider" tabindex="0">Lava lamp</span><span class="lvb-v">54%</span></div></div></div></div>
 <div id="chore-vac" class="card rc cl"></div>
 <div id="chore-wash" class="cl"></div>
 <div id="security" class="card rc guard"></div>
