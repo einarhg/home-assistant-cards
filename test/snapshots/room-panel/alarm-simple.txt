@@ -5,7 +5,7 @@
 <style></style>
 <div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
 <div class="shade"></div>
-<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
+<button class="btn round back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="alarm">
 <div class="lh"><b>Alarm</b><span>Bedroom</span></div>
@@ -14,22 +14,22 @@
 <div class="al-t">07:00</div>
 <div class="al-steps">
 <div class="al-step">
-<button class="rb" aria-label="1 h earlier" data-act="alarm-move" data-by="-60" data-k="0">
+<button class="btn round" aria-label="1 h earlier" data-act="alarm-move" data-by="-60" data-k="0">
 <ha-icon icon="mdi:minus"></ha-icon></button><span>1 h</span>
-<button class="rb" aria-label="1 h later" data-act="alarm-move" data-by="60" data-k="0">
+<button class="btn round" aria-label="1 h later" data-act="alarm-move" data-by="60" data-k="0">
 <ha-icon icon="mdi:plus"></ha-icon></button></div>
 <div class="al-step">
-<button class="rb" aria-label="5 min earlier" data-act="alarm-move" data-by="-5" data-k="0">
+<button class="btn round" aria-label="5 min earlier" data-act="alarm-move" data-by="-5" data-k="0">
 <ha-icon icon="mdi:minus"></ha-icon></button><span>5 min</span>
-<button class="rb" aria-label="5 min later" data-act="alarm-move" data-by="5" data-k="0">
+<button class="btn round" aria-label="5 min later" data-act="alarm-move" data-by="5" data-k="0">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
-<button class="pill al-on on" aria-pressed="true" data-act="alarm" data-k="0">
+<button class="btn al-on on" aria-pressed="true" data-act="alarm" data-k="0">
 <ha-icon icon="mdi:alarm"></ha-icon><span>Alarm on</span></button></div></div></div>
 <div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=alarm data-k=0 "Alarm on"
-  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}; button text "Alarm off"; button class "pill al-on"; html -5 +5 1103b8f9
+  tap 1: call input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}; button text "Alarm off"; button class "btn al-on"; html -5 +5 45ad22f9
     - <span>Bedroom</span></div>
     + <span>Changing the time turns it on</span></div>
     - <div class="al-c on">

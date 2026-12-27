@@ -71,6 +71,22 @@ export const readable = (...scenarios: string[]): Behavior[] => scenarios.map((s
 
 export const pickedOnMap: Behavior[] = [
   {
+    name: 'a room picked for the robot has another colour on the plan', scenario: 'now',
+    async check(page) {
+      await page.locator('.head [data-tab=chores]').click({ timeout: 3000 });
+      const floors = () => page.locator('.floor').evaluateAll((all) => all.map((floor) => {
+        for (const fade of floor.getAnimations()) fade.finish();
+        return floor.checkVisibility() && getComputedStyle(floor).fill;
+      }));
+      const before = await floors();
+      await page.locator('.rchip', { hasText: 'Kitchen' }).click({ timeout: 3000 });
+      await page.locator('.rchip.chosen').waitFor({ timeout: 3000 });
+      const after = await floors();
+      assert.ok(after.every(Boolean), 'every floor shows');
+      assert.equal(after.filter((fill, i) => fill !== before[i]).length, 1);
+    },
+  },
+  {
     name: 'on every tab, what is picked has an edge that nothing beside it has', scenario: 'now',
     async check(page) {
       const edges = (all: string) => page.locator(all).evaluateAll((buttons) => buttons.map((el) => {
@@ -105,24 +121,29 @@ export const pickedOnMap: Behavior[] = [
   },
 ];
 
-export const levelsShow: Behavior[] = [{
-  name: 'a bar shows where its level is from 1% to 100%, clear of its round corners', scenario: 'now',
+export const levelsShow = (scenario: string): Behavior[] => [{
+  name: `in ${scenario} a bar shows where its level is from 1% to 100%, clear of its round corners`, scenario,
   async check(page) {
     const wrong = await page.evaluate(() => {
       const found: string[] = [];
       const { root } = window.testCard();
-      for (const bar of root.querySelectorAll<HTMLElement>('.rooms .lvb.on, .lamps .lvb.on:not(.plain)')) {
+      for (const bar of root.querySelectorAll<HTMLElement>('.lvb.on:not(.plain,.grad)')) {
         const fill = bar.querySelector<HTMLElement>(':scope > b')!, before = bar.style.getPropertyValue('--lp');
         fill.style.transition = 'none';
+        // The fill of a row is round too, and never smaller than a drop below the symbol.
+        bar.style.setProperty('--lp', '0%');
+        const least = fill.getBoundingClientRect().width;
         for (const level of [1, 50, 99, 100]) {
           bar.style.setProperty('--lp', `${level}%`);
           const { width, height } = fill.getBoundingClientRect(), mark = /^2px ([\d.]+)%/.exec(getComputedStyle(fill).backgroundSize);
           const say = (what: string) => found.push(`${bar.className} at ${level}%: ${what}`);
-          if (Math.abs(width - bar.clientWidth * level / 100) > 0.6) say(`the fill is ${width} of ${bar.clientWidth}`);
+          if (Math.abs(width - Math.max(least, bar.clientWidth * level / 100)) > 0.6) say(`the fill is ${width} of ${bar.clientWidth}`);
+          if (getComputedStyle(fill).opacity !== '1') say('its fill doesn’t show');
+          if (!mark) continue;
           // How high up the round corner hides the end of the fill
           const round = parseFloat(getComputedStyle(bar).borderRadius), inside = Math.max(0, round - Math.min(width, bar.clientWidth - width + 2));
           const hidden = round - Math.sqrt(round ** 2 - inside ** 2);
-          if (!mark || height * Number(mark[1]) / 100 < hidden + 6) say(`its end is hidden up to ${hidden.toFixed(1)}`);
+          if (height * Number(mark[1]) / 100 < hidden + 6) say(`its end is hidden up to ${hidden.toFixed(1)}`);
         }
         bar.style.setProperty('--lp', before);
         fill.style.transition = '';

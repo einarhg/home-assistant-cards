@@ -20,9 +20,9 @@ const wrong = (page: Page) => page.evaluate(() => {
   const { root } = window.testCard();
   const tile = root.querySelector('#overlay .one')!, box = (el: Element) => el.getBoundingClientRect();
   const [its, list, head, choices] = [box(tile), box(root.querySelector('#climate-days')!), box(root.querySelector('.head')!), box(root.querySelector('.over-head')!)];
-  const texts = Array.from(tile.querySelectorAll('.rd-n,.rd-v,.pill,.cr-key span,.day-y span,.day-x b')).filter((el) => box(el).width);
+  const texts = Array.from(tile.querySelectorAll('.rd-n,.rd-v,.btn,.cr-key span,.day-y span,.day-x b')).filter((el) => box(el).width);
   const outside = texts.filter((el) => box(el).left < its.left || box(el).right > its.right + 0.5 || box(el).top < its.top || box(el).bottom > its.bottom + 0.5);
-  const pill = box(tile.querySelector('.pill')!);
+  const pill = box(tile.querySelector('.btn')!);
   return [
     ...outside.map((el) => `${el.textContent} is cut off`),
     ...(its.top < Math.max(list.top, head.bottom) - 1 ? [`its top is at ${its.top}, below ${list.top} and ${head.bottom}`] : []),
@@ -54,7 +54,7 @@ export const roomEnlarged: Behavior[] = [
         await settled(page);
         assert.deepEqual([await names(page, '.one'), await panel.locator('.cr-name').textContent()], [['Living room'], 'Living room']);
         assert.deepEqual(await wrong(page), []);
-        await large(page).locator('.pill').click();
+        await large(page).locator('.btn').click();
         await settled(page);
         assert.equal((await names(page, '.rd')).length, 6);
         assert.equal(await page.locator('#overlay .sel .rd-n').textContent(), 'Living room');
@@ -123,7 +123,7 @@ export const roomEnlarged: Behavior[] = [
       await page.locator('#overlay button.rd[data-v=bath]').click();
       assert.deepEqual([await names(page, '.one'), await names(page, '.few')], [['Bathroom'], ['Living room']]);
       assert.notEqual(await floor(), before);
-      assert.equal(await page.locator('#climate-metric .on').textContent(), 'Humidity');
+      assert.equal(await page.locator('#climate-metric [aria-pressed=true]').textContent(), 'Humidity');
       await page.locator('#climate-metric button', { hasText: 'Temperature' }).click();
       await page.locator('#overlay .few[data-v=garden]').click();
       assert.deepEqual([await names(page, '.one'), await page.locator('#climate-room .cr-name').textContent()], [['Garden'], 'Garden'], 'one that is on no plan too');
@@ -143,7 +143,7 @@ export const roomEnlarged: Behavior[] = [
           await page.setViewportSize({ width, height });
           await page.waitForFunction((wide) => window.testCard().root.getElementById('root')!.clientWidth === wide, width);
           for (const room of ['balcony', 'bedroom']) {
-            const back = large(page).locator('.pill');
+            const back = large(page).locator('.btn');
             if (await back.count()) await back.click();
             await page.locator(`#overlay button.rd[data-v=${room}]`).click();
             await settled(page);

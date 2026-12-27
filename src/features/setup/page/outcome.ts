@@ -51,16 +51,16 @@ export class Saved {
       say('These are the first settings, so there is nothing to undo. What isn’t right can be changed again.')}</p>`;
     return html`<section class="saved"><p><b>${say('Saved.')}</b> ${text ?? say('Every open dashboard shows it now.')}</p>${card ? shown() : ''}${
       first ? noUndo() : ''}
-      <nav>${card && !places.length ? html`<button data-a="dashboard">${say('Make a dashboard')}</button>
-        <button data-a="copy-card">${say('Copy the card')}</button>` : ''}${
-        canUndo ? html`<button data-a="undo">${say('Undo')}</button>` : ''}${
-        first && this.room ? html`<button data-a="room" data-room=${this.room}>${say('Change the room')}</button>` : ''}
-        <button data-a="done">${say('OK')}</button></nav></section>`;
+      <nav class="btns">${card && !places.length ? html`<button class="btn" data-a="dashboard">${say('Make a dashboard')}</button>
+        <button class="btn" data-a="copy-card">${say('Copy the card')}</button>` : ''}${
+        canUndo ? html`<button class="btn" data-a="undo">${say('Undo')}</button>` : ''}${
+        first && this.room ? html`<button class="btn" data-a="room" data-room=${this.room}>${say('Change the room')}</button>` : ''}
+        <button class="btn" data-a="done">${say('OK')}</button></nav></section>`;
   }
 }
 
 export const outcomeCss = `
-  .saved{margin:14px 0;padding:4px 14px 14px;border-radius:16px;border:1px solid ${GOOD}80;background:#0f2b2680}
+  .saved{margin:14px 0;padding:4px 14px 14px;border-radius:12px;border:1px solid ${GOOD}80;background:#0f2b2680}
   .saved p{font-size:15px;margin:10px 0}
-  .preview{max-height:320px;overflow:hidden;border-radius:16px}
+  .preview{max-height:320px;overflow:hidden;border-radius:12px}
 `;

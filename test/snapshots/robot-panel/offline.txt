@@ -9,30 +9,30 @@
 <div class="set">
 <div class="setn">
 <ha-icon icon="mdi:fan"></ha-icon>Suction</div>
-<div class="seg dis"></div></div>
+<div class="pick dis"></div></div>
 <div class="set">
 <div class="setn">
 <ha-icon icon="mdi:map-marker-path"></ha-icon>Route</div>
-<div class="seg dis"></div></div>
+<div class="pick dis"></div></div>
 <div class="set">
 <div class="setn">
 <ha-icon icon="mdi:repeat"></ha-icon>Passes</div>
-<div class="seg dis"></div></div>
+<div class="pick dis"></div></div>
 <div class="set">
 <div class="setn">
 <ha-icon icon="mdi:water"></ha-icon>Mop water</div>
-<div class="seg dis"></div></div>
+<div class="pick dis"></div></div>
 <div class="grid2 tg">
-<button class="abtn row " aria-pressed="false" data-a="tog" data-e="switch.demo_robot_carpet_boost" data-on="false">
+<button class="btn " aria-pressed="false" data-a="tog" data-e="switch.demo_robot_carpet_boost" data-on="false">
 <ha-icon icon="mdi:rug"></ha-icon>Carpet boost</button>
-<button class="abtn row " aria-pressed="false" data-a="tog" data-e="switch.demo_robot_no_disturb" data-on="false">
+<button class="btn " aria-pressed="false" data-a="tog" data-e="switch.demo_robot_no_disturb" data-on="false">
 <ha-icon icon="mdi:sleep"></ha-icon>Do not disturb</button></div></div>
 <div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=tog data-e=switch.demo_robot_carpet_boost data-on=false "Carpet boost"
-  tap 1: call switch.turn_on {"entity_id":"switch.demo_robot_carpet_boost"}; button class "abtn row on"
-  tap 2: call switch.turn_off {"entity_id":"switch.demo_robot_carpet_boost"}; button class "abtn row "
+  tap 1: call switch.turn_on {"entity_id":"switch.demo_robot_carpet_boost"}; button class "btn on"
+  tap 2: call switch.turn_off {"entity_id":"switch.demo_robot_carpet_boost"}; button class "btn "
 [1] data-a=tog data-e=switch.demo_robot_no_disturb data-on=false "Do not disturb"
-  tap 1: call switch.turn_on {"entity_id":"switch.demo_robot_no_disturb"}; button class "abtn row on"
-  tap 2: call switch.turn_off {"entity_id":"switch.demo_robot_no_disturb"}; button class "abtn row "
+  tap 1: call switch.turn_on {"entity_id":"switch.demo_robot_no_disturb"}; button class "btn on"
+  tap 2: call switch.turn_off {"entity_id":"switch.demo_robot_no_disturb"}; button class "btn "

@@ -4,7 +4,7 @@ import { chartCss } from '../../features/climate/chart.ts';
 import { climateRoomCss } from '../../features/climate/room.ts';
 import { roomDaysCss } from '../../features/climate/rooms.ts';
 import { FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
-import { k, onlyFor, TRAY } from '../../ui/styles.ts';
+import { k, onlyFor, px } from '../../ui/styles.ts';
 
 // A TV that is on, or has a film (map-part.ts), has a colour of its own on the other tabs. Here the room's colour shows through it too.
 // The alpha of a room fades with its fill. A separate fill-opacity would jump to 1 on the way back to Home.
@@ -22,31 +22,18 @@ export const climateCss = `
     .rchip .v{font-size:max(13px,${k(18)});font-weight:600;height:auto}`)}
   @media(prefers-reduced-motion:reduce){.plan :is(.floor,.glow,.fx){transition:none}}
   ${chartCss}${climateRoomCss}${roomDaysCss}
-  #climate-all{display:flex;gap:10px;flex:none}
-  #climate-view{flex:none}
-  #climate-view button{height:46px;font-size:15px}
-  #climate-room{flex:none;padding:18px}
+  #climate-all .btn{width:100%}
   .over-climate .over-head{justify-content:space-between}
-  .over-climate .seg{flex:0 1 520px;background:${TRAY}f2}
-  .over-climate #climate-period{flex-basis:300px;margin-left:auto}
-  .over-climate .seg button{height:40px;font-size:15px}
+  .over-climate .pick{flex:0 1 ${px(500)}}
+  .over-climate #climate-period{flex-basis:${px(280)};margin-left:auto}
   .over-climate .tiles{grid-auto-rows:minmax(150px,1fr);max-height:none}
-  ${onlyFor(':host(:is(.isport,.stacked))', `
-    #climate-view{order:1}
-    #climate-all .over-btn{min-height:46px}
-    #climate-room{padding:8px 16px 16px}
-    .cr-now{margin-top:0}
-    .cr-target{margin:6px 0 14px}
-    .cr-target span{margin-top:2px}`)}
-  ${onlyFor(':host(:is(.isport,.medium))', '.cr-target .cr-step{width:56px;height:56px}\n.cr-target b{font-size:40px}')}
-  ${onlyFor(':host(.stacked.narrow)', '.over-climate :is(.seg,#climate-period){flex:1 1 auto}')}
+  ${onlyFor(':host(:is(.isport,.stacked))', '#climate-view{order:1}')}
+  ${onlyFor(':host(.stacked.narrow)', '.over-climate :is(.pick,#climate-period){flex:1 1 auto}')}
   ${onlyFor(':host(.isport)', `
-    .over-climate .seg button{font-size:13px;padding:0 2px}
+    .over-climate .pick>button{font-size:13px;padding:0 2px}
     .over-climate #climate-period{flex:1 1 200px}
     .over-climate .tiles{grid-auto-rows:minmax(140px,1fr)}
     .rd{padding:10px 12px;gap:2px 8px}
-    .rd:not(.one) .rd-n{font-size:15px}
-    .rd:not(.one) .rd-v{font-size:16px}
     .rd small:not(.cr-none){display:none}
     .rd:not(.one) :is(.day-y,.day-x){display:none}
     .rd:not(.one) .day{display:block}

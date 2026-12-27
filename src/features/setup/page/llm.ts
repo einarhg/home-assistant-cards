@@ -28,9 +28,10 @@ export function firstStepsHtml() {
   return html`<p>${say('This home has no settings yet. The best way to make them is an LLM that can reach your Home Assistant.')}
       ${sayParts('It asks you a few questions and draws your floor plan. The guide says {guide}. Tell it this:', { guide })}</p>
     <p class="ask">${setupRequest()}</p>
-    <nav><button class="primary" data-a="ask">${say('Copy this for an LLM')}</button></nav>
+    <nav class="btns"><button class="btn go" data-a="ask">${say('Copy this for an LLM')}</button></nav>
     <p>${say('Or start by hand. Everything can be added later, also by an LLM:')}</p>
-    <nav><button data-a="room">${say('Start with one room')}</button><button data-a="draft">${say('Make a first version')}</button></nav>`;
+    <nav class="btns"><button class="btn" data-a="room">${say('Start with one room')}</button><button class="btn"
+        data-a="draft">${say('Make a first version')}</button></nav>`;
 }
 
 export const llmCss = `

@@ -5,17 +5,17 @@
 <style></style>
 <div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
 <div class="shade"></div>
-<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
+<button class="btn round back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="rest">
 <div class="lh"><b>Living room</b></div>
 <div class="act">
-<button class="abtn " data-act="action" data-id="script.demo_goodnight">
+<button class="btn tile " data-act="action" data-id="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="scenes">
-<button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
+<button class="btn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
-<button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_energize">
+<button class="btn" data-act="scene" data-ent="scene.demo_living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div>
 <div class="card low">
 <div class="pl strip" data-ent="media_player.demo_lounge_audio">
@@ -24,7 +24,7 @@
 <div class="pl-tt" data-act="nav" data-path="music">
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div>
-<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<button class="btn round go large" aria-label="Play or pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button></div></div></div>

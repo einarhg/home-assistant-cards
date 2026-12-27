@@ -11,7 +11,7 @@ import type { Home } from '../../../home/home.ts';
 import type { Ask } from '../../../home/store.ts';
 import { html, live } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
-import { EDGE, GOOD, RAISED, SOFT } from '../../../ui/styles.ts';
+import { EDGE, GOOD, SOFT } from '../../../ui/styles.ts';
 import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
 
 /** The cards that show the home, and not only its settings. */
@@ -95,7 +95,8 @@ export class Beside {
       <p>${say('Everybody with an account in this Home Assistant sees it, unless you tick this.')}</p>
       <div class="room"><label class="tick"><input type="checkbox" name="admin" .checked=${live(this.adminOnly)}><span>${
         say('Only administrators see it, to try it first')}</span></label></div>
-      <nav><button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="make">${say('Make the dashboard')}</button></nav>`;
+      <nav class="btns"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go"
+          data-a="make">${say('Make the dashboard')}</button></nav>`;
   }
 
   /** The dashboard that was made: the way to it, and back. */
@@ -103,13 +104,14 @@ export class Beside {
     const at = { title, path: `/${address}` };
     if (this.leaving === 'asked') return html`<section class="saved" role="alert"><p><b>${say('Delete the dashboard “{title}” at {path}?', at)}</b>
       ${say('It is as it was made, so “Make a dashboard” makes the same one again.')}</p>
-      <nav><button data-a="unmake-no">${say('Keep it')}</button><button data-a="unmake-yes">${say('Delete it')}</button></nav></section>`;
-    const open = html`<a href=${path}>${say('Open it')}</a>`;
+      <nav class="btns"><button class="btn" data-a="unmake-no">${say('Keep it')}</button><button class="btn"
+          data-a="unmake-yes">${say('Delete it')}</button></nav></section>`;
+    const open = html`<a class="btn" href=${path}>${say('Open it')}</a>`;
     if (!this.leaving) return html`<section class="saved"><p><b>${say('The dashboard is made.')}</b></p>
-      <nav>${open}<button data-a="unmake">${say('Take it away again')}</button></nav></section>`;
+      <nav class="btns">${open}<button class="btn" data-a="unmake">${say('Take it away again')}</button></nav></section>`;
     return html`<section class="saved" role="alert"><p>${
       say('“{title}” at {path} stays: it was changed since, or that can’t be checked. Home Assistant’s list can delete it.', at)}</p>
-      <nav>${open}<a href="/config/lovelace/dashboards">${say('All dashboards')}</a></nav></section>`;
+      <nav class="btns">${open}<a class="btn" href="/config/lovelace/dashboards">${say('All dashboards')}</a></nav></section>`;
   }
 
   html(home: Home) {
@@ -118,7 +120,7 @@ export class Beside {
     const icon = { works: 'check-circle-outline', broken: 'alert-circle-outline', unknown: 'help-circle-outline' };
     return html`${made ? this.madeHtml(made) : ''}
       ${places && !places.length && !made ? html`<section class="nowhere"><p>${say('No dashboard shows your home yet.')}</p>
-        <nav><button data-a="dashboard">${say('Make a dashboard')}</button></nav></section>` : ''}
+        <nav class="btns"><button class="btn" data-a="dashboard">${say('Make a dashboard')}</button></nav></section>` : ''}
       ${extras.length ? html`<h3>${say('What automations do for the cards')}</h3><ul class="extras">${extras.map(({ name, state, about }) =>
         html`<li class=${state}>${haIcon(`mdi:${icon[state]}`)}<span><b>${name}</b><small>${about}</small></span></li>`)}</ul>` : ''}
       ${extras.length && other.length
@@ -143,7 +145,6 @@ export const besideCss = `
   .extras .broken ha-icon{color:#f8cf9c}
   .extras b{display:block;font-weight:500}
   .extras small{overflow-wrap:anywhere}
-  .nowhere{margin:14px 0;padding:4px 14px 14px;border-radius:16px;background:${RAISED}}
-  .saved nav a{flex:1;display:grid;place-items:center;min-height:48px;border-radius:13px;text-decoration:none;font-weight:500}
+  .nowhere{margin:14px 0;padding:12px 0 0;border-top:1px solid ${EDGE}}
   .version{display:block;margin-top:18px;line-height:1.5}
 `;

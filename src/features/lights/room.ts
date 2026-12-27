@@ -12,7 +12,7 @@ import type { HomeLamp } from '../../home/home.ts';
 import { attributes, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
-import { PICKED, SOFT } from '../../ui/styles.ts';
+import { px, SOFT, TINT, TYPE } from '../../ui/styles.ts';
 import { lampsShown, together } from './model.ts';
 
 /** Has more to set than on, off and brightness. */
@@ -21,7 +21,7 @@ const canAdjust = (hass: HassStates | undefined, { lights }: HomeLamp) =>
 
 const attrs = (what: string, n: number | 'all', label: string) => attributes({ 'data-light': what, 'data-n': n, 'aria-label': label });
 const adjust = (n: number | 'all', name: string) =>
-  html`<button class="lvb-t" ${attrs('adjust', n, say('Colour of {name}', { name }))}>${haIcon('mdi:tune-variant')}</button>`;
+  html`<button class="btn round quiet lvb-t" ${attrs('adjust', n, say('Colour of {name}', { name }))}>${haIcon('mdi:tune-variant')}</button>`;
 const well = (n: number | 'all', name: string, icon = 'mdi:lightbulb') =>
   html`<button class="lvb-i" ${attrs('switch', n, say('Toggle {name}', { name }))}>${haIcon(icon)}</button>`;
 
@@ -40,7 +40,7 @@ function lampRow(hass: HassStates | undefined, lamp: HomeLamp, n: number, apart 
     const look = on ? ' on' : '';
     return html`<div class="lvb plain${look}" style="--lc:${rgb.join(',')};--lp:${on ? 100 : 0}%"><b></b>${iconHtml}
       <span class="lvb-n">${name}${own && html`<small>${own}</small>`}</span>
-      <button class="pill${look}" ${attrs('switch', n, say('Toggle {name}', { name }))}>${say(on ? 'On' : 'Off')}</button></div>`;
+      <button class="btn quiet" ${attrs('switch', n, say('Toggle {name}', { name }))}>${say(on ? 'On' : 'Off')}</button></div>`;
   }
   return levelBarHtml({
     ...bar, level: pct, note: some, value: on ? `${pct}%` : say('Off'), attrs: { 'data-light': 'bar', 'data-n': n },
@@ -64,8 +64,8 @@ function wholeRow(hass: HassStates | undefined, { name, lamps: all }: LightRow) 
 function scenesHtml(scenes: readonly RoomScene[], first = scenes.length) {
   if (!scenes.length) return '';
   const [shown, more] = scenes.length <= first + 1 ? [scenes, []] : [scenes.slice(0, first), scenes.slice(first)];
-  const buttons = (list: readonly RoomScene[]) => list.map(({ id, name }) => html`<button class="pill" data-light="scene" data-e=${id}>${name}</button>`);
-  const rest = () => html`<details><summary class="pill" aria-label=${say('More scenes')}>+${more.length}</summary>
+  const buttons = (list: readonly RoomScene[]) => list.map(({ id, name }) => html`<button class="btn" data-light="scene" data-e=${id}>${name}</button>`);
+  const rest = () => html`<details><summary class="btn" aria-label=${say('More scenes')}>+${more.length}</summary>
     <div class="scn">${buttons(more)}</div></details>`;
   return html`<div class="scn" role="group" aria-label=${say('Scenes')}>${buttons(shown)}${more.length ? rest() : ''}</div>`;
 }
@@ -77,24 +77,20 @@ export function roomHeadHtml(hass: HassStates | undefined, row: LightRow) {
   const { lit, level, rgb } = together(hass, lamps);
   const count = !all.length && row.apart.length ? say('Each light on its own')
     : lit ? `${say('{n} of {all} on', { n: lit, all: lamps.length })} · ${level}%` : sayCount(lamps.length, '{n} light · off|{n} lights · off');
-  const power = () => html`<button class="pw${lit ? ' on' : ''}" ${attrs('switch', 'all', say('Toggle {name} lights', { name }))}>
+  const power = () => html`<button class="btn round${lit ? ' on' : ''}" style="--c:var(--g)" ${attrs('switch', 'all', say('Toggle {name} lights', { name }))}>
     ${haIcon('mdi:power')}</button>`;
   return html`<div class="rh" style=${rgb ? `--g:rgb(${rgb.join(',')})` : nothing}><div class="ri${lit ? ' on' : ''}">${haIcon(icon || 'mdi:home')}</div>
     <div class="rt"><b>${name}</b><span>${count}</span></div>
     ${all.length ? power() : ''}</div>`;
 }
 
-/** Its switch looks like the one in the panel for a lamp (adjustCss). */
 export const roomHeadCss = `
-  .rh{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-  .ri{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);
-    --mdc-icon-size:24px;transition:background .4s}
-  .ri ha-icon{opacity:.7}
-  .ri.on{background:color-mix(in srgb,var(--g) 28%,transparent);color:var(--g)}
-  .ri.on ha-icon{opacity:1}
+  .rh{display:flex;align-items:center;gap:${px(12)};margin-bottom:${px(12)}}
+  .ri{flex:none;display:grid;place-items:center;--mdc-icon-size:${px(28)};color:${SOFT};transition:color .4s}
+  .ri.on{color:var(--g)}
   .rt{flex:1;min-width:0}
-  .rt b{display:block;font-size:20px;font-weight:600;letter-spacing:-.015em}
-  .rt span{font-size:14px;color:${SOFT}}
+  .rt b{display:block;font-size:${TYPE.title};font-weight:600;line-height:1.2}
+  .rt span{font-size:${TYPE.small};color:${SOFT}}
 `;
 
 /** The bar for the whole room, or for the only lamp in it: what somebody most likely wants of its lights. */
@@ -121,28 +117,20 @@ export function roomLightsHtml(hass: HassStates | undefined, row: LightRow, scen
 /** The card gives the box its place. */
 export const roomLightsCss = `
   ${levelBarRowCss}
-  .lamps{display:grid;gap:7px}
+  .lamps{display:grid;gap:${px(8)}}
   .lamps:empty{display:none}
-  .lamps .lvb{--lvb-h:50px;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;padding:2px 14px 2px 2px;border-radius:12px}
-  .lamps .lvb:has(.lvb-t){grid-template-columns:44px minmax(0,1fr) auto 44px;padding-right:2px}
-  .lamps .lvb.plain{padding-right:6px;cursor:default}
+  .lamps .lvb:has(.lvb-t){grid-template-columns:${px(44)} minmax(0,1fr) auto ${px(44)};padding-right:0}
+  .lamps .lvb.plain{padding-right:0;cursor:default}
   .lamps .lvb.plain>b{background:rgba(var(--lc),.14);box-shadow:none}
-  .lamps .lvb.all{background:#d3e6ff17}
-  .lamps :is(.lvb-i,.lvb-t){width:44px;height:44px;border-radius:50%;display:grid;place-items:center;--mdc-icon-size:20px}
-  .lamps .lvb-i{background:none}
-  .lamps .lvb-i ha-icon{--mdc-icon-size:21px}
-  .lamps .lvb-t{opacity:.8}
-  .lamps :is(.lvb-n,.lvb-v){font-size:15px;font-weight:500;opacity:1}
-  .lamps .lvb-n small{font-size:12px}
+  .lamps .lvb-t{color:${SOFT}}
   .lamps .lvb.all :is(.lvb-n,.lvb-v){font-weight:600}
-  .lamps .lvb:not(.on) .lvb-v{opacity:.8}
-  .lamps .plain .pill{height:38px;min-width:56px;font-size:14px}
-  .scn{display:flex;flex-wrap:wrap;gap:7px}
-  .scn .pill{flex:1 1 auto;max-width:100%;height:auto;min-height:44px;padding:4px 14px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
+  .lamps+.scn{margin-top:${px(12)}}
+  .scn{display:flex;flex-wrap:wrap;gap:${px(8)}}
+  .scn .btn{flex:1 1 auto;max-width:100%;overflow-wrap:anywhere}
   .scn details{display:contents}
   .scn details:not([open]) .scn{display:none}
   .scn details::details-content,.scn .scn{flex-basis:100%}
-  .scn summary{cursor:pointer;list-style:none}
+  .scn summary{list-style:none}
   .scn summary::-webkit-details-marker{display:none}
-  .scn details[open] summary{${PICKED}}
+  .scn details[open] summary{${TINT}}
 `;

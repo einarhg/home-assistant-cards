@@ -6,7 +6,7 @@
 <main>
 <article>
 <header>
-<button class="back" aria-label="Back" data-a="back">
+<button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <h2>Settings</h2><span></span></header>
 <p>This is a first version. Look at these before you save, or later:</p>
@@ -22,17 +22,17 @@
 <textarea aria-label="Settings as JSON" autocomplete="off" spellcheck="false">{ "version": 2, "home": { "weather": "weather.demo_forecast_home" }, "rooms": { "kitchen": { "area": "kitchen", "light": "light.demo_kitchen" } }, "devices": [ { "id": "back-door-lock", "name": "Back door lock", "kind": "lock", "room": "kitchen", "entity": "lock.demo_back" }, { "id": "binary-sensor-demo-door-sensor-contact", "name": "binary_sensor.demo_door_sensor_contact", "kind": "door", "entity": "binary_sensor.demo_door_sensor_contact" }, { "id": "binary-sensor-demo-smoke-detector-smoke", "name": "binary_sensor.demo_smoke_detector_smoke", "kind": "smoke", "entity": "binary_sensor.demo_smoke_detector_smoke" }, { "id": "cover-demo-curtain", "name": "cover.demo_curtain", "kind": "cover", "entity": "cover.demo_curtain" }, { "id": "cover-demo-curtain-2", "name": "cover.demo_curtain_2", "kind": "cover", "entity": "cover.demo_curtain_2" }, { "id": "front-door-lock", "name": "Front door lock", "kind": "lock", "entity": "lock.demo_front" }, { "id": "mower", "name": "Mower", "kind": "other", "entity": "lawn_mower.demo_mower" }, { "id": "siemens-washer-operation-state", "name": "Siemens Washer Operation State", "kind": "appliance", "type": "washer", "entity": "sensor.demo_washing_machine_operation_state" }, { "id": "xiaomi-robot-vacuum-5-pro-robot-cleaner", "name": "Xiaomi Robot Vacuum 5 Pro Robot Cleaner", "kind": "vacuum", "entity": "vacuum.demo_robot_robot_cleaner" }, { "id": "alex", "name": "Alex", "kind": "person", "entity": "person.demo_resident" } ], "actions": [{ "name": "All off", "icon": "mdi:power", "run": "lights-off", "message": "All lights off" }] }</textarea>
 <p class="new">
 <input aria-label="Name of a new device module" autocapitalize="none" autocomplete="off" placeholder="my-robot" spellcheck="false">
-<button data-a="module">Add a module</button></p>
+<button class="btn" data-a="module">Add a module</button></p>
 <div class="check" role="status">The format has no mistakes</div>
-<nav>
-<button data-a="cancel">Cancel</button>
-<button data-a="copy">Copy</button>
-<button class="primary" data-a="save">Save</button></nav></article></main>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn" data-a="copy">Copy</button>
+<button class="btn go" data-a="save">Save</button></nav></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=back ""
-  tap 1: button text "Copy this for an LLM"; button class "primary"
+  tap 1: button text "Copy this for an LLM"; button class "btn go"
 [1] data-a=module "Add a module"
   tap 1: toast "A name has small letters, digits and dashes, and starts with a letter"
 [2] data-a=cancel "Cancel"
@@ -40,4 +40,4 @@
 [3] data-a=copy "Copy"
   tap 1: toast "Copied"
 [4] data-a=save "Save"
-  tap 1: toast "Saved. Every dashboard shows it now"; button text "Buttons"; button class "null"
+  tap 1: toast "Saved. Every dashboard shows it now"; button text "Buttons"; button class "btn"

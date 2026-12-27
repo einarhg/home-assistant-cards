@@ -114,7 +114,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
       const { card } = window.testCard();
       card.hass = { ...card.hass, states: { ...card.hass.states, 'light.extra': { state: 'on', attributes: {} } } };
     });
-    const button = page.locator('.lgrid>.pill');
+    const button = page.locator('.lgrid>.btn');
     assert.equal(await button.textContent(), 'All off');
     await button.click({ timeout: 2000 });
     assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_off {"entity_id":["light.extra"]}']);
@@ -204,10 +204,10 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
       'input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}', 'input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}',
     ]);
     await page.locator('.back').click({ timeout: 2000 });
-    assert.equal(await page.locator('.chip[data-path=alarm]').textContent(), 'Sat 10:30'); // it is Thursday
+    assert.equal(await page.locator('.chips [data-path=alarm]').textContent(), 'Sat 10:30'); // it is Thursday
     await setState(page, 'input_boolean.demo_wake_up_weekend', 'on');
     await setState(page, 'input_boolean.demo_wake_up_weekend', 'off');
-    assert.equal(await page.locator('.chip[data-path=alarm]').textContent(), 'Alarm off');
+    assert.equal(await page.locator('.chips [data-path=alarm]').textContent(), 'Alarm off');
   },
 }, {
   name: 'what the alarm does is set on its page: the curtains, the lights, how bright and how slowly', scenario: 'alarm',
@@ -315,7 +315,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await setState(page, 'sensor.dryer_plug_power', '900');
     await setState(page, 'binary_sensor.bathroom_leak', 'on');
     await fitsPanel('').check(page);
-    assert.ok((await page.locator('.chips .chip').count()) >= 5);
+    assert.ok((await page.locator('.chips > *').count()) >= 5);
   },
 }, {
   name: 'lights that are in no group are one light, and each has its bar, also without a floor plan', scenario: 'home-now',

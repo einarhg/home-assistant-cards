@@ -83,8 +83,8 @@ export class HeaderPart {
     if (isConnected) health.connect(hass, home);
     const count = al.length || health.count(home);
     const label = al.length ? say('Warnings and Home health') : count ? say('Home health: {n} need attention', { n: count }) : say('Home health');
-    const look = `${al.length ? ' warn' : ''}${al.some(({ level }) => level >= 3) ? ' bad' : ''}`;
-    return html`<button class="chip al${look}" id="alc" aria-haspopup="dialog" aria-label=${label} data-alert>${
+    const look = `${count ? '' : ' round'}${al.some(({ level }) => level >= 3) ? ' bad' : al.length ? ' warn' : ''}`;
+    return html`<button class="btn${look}" id="alc" aria-haspopup="dialog" aria-label=${label} data-alert>${
       haIcon(al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse')}<b id="al-n">${count || ''}</b></button>`;
   }
 }

@@ -1,7 +1,7 @@
 // Chores on the map: the lights fade out, so what glows is the rooms picked for the vacuum. Then the side panel's
 // vacuum and washer.
 
-import { accented, EDGE, k, NAVY, onlyFor, SKY, SOFT } from '../../ui/styles.ts';
+import { k, onlyFor, px, SKY, SOFT, TINT, TYPE } from '../../ui/styles.ts';
 import { robotMotionCss } from '../../devices/vacuum/drawing.ts';
 import { CHOSEN_LABEL } from './plan-styles.ts';
 
@@ -16,52 +16,46 @@ export const choresCss = `
     :is(.bulbs,.bulbh,.tvl,.radglow,.steam,.curt){opacity:0;pointer-events:none}
     .floor{fill:rgba(185,215,255,.08);transition:fill .3s}
     .floor.no{fill:rgba(2,6,18,.35);cursor:default}
-    .floor.pick{fill:${tint(42)}}
-    .run .floor.pick{fill:${tint(20)}}
+    .floor.chosen{fill:${tint(42)}}
+    .run .floor.chosen{fill:${tint(20)}}
     .run .floor.now{fill:${tint(48)}}
-    .rchip{min-height:clamp(30px,${k(54)},46px);padding:0 clamp(9px,${k(18)},16px);border-radius:12px}
+    .rchip{min-height:clamp(30px,${k(54)},46px);padding:0 clamp(9px,${k(18)},16px)}
     .rchip .n{font-size:clamp(12px,${k(21)},17px)}
     .rchip .dot{display:none}
     .rchip:is([aria-pressed],.no) .v{display:none}
     .rchip.no{opacity:.5;pointer-events:none}
-    .rchip.pick{${CHOSEN_LABEL}}
-    .rchip.pick .ck{display:inline-flex;color:${SKY}}
-    .run .rchip.pick:not(.now){background:${accented(28, NAVY)};border-color:${SKY}66;box-shadow:none}
+    .rchip.chosen{${CHOSEN_LABEL}}
+    .rchip.chosen .ck{display:inline-flex;color:${SKY}}
+    .run .rchip.chosen:not(.now){${TINT};color:inherit;box-shadow:none}
     .vdot{width:max(28px,${k(38)})}
     .vdot ha-icon{--mdc-icon-size:max(18px,${k(24)})}
     .vtrail{stroke:#d8f1ffb0;stroke-width:5}`)}
   .rchip .ck{display:none;--mdc-icon-size:1.25em;margin-right:4px}
-  .cl{flex:none;min-width:0}
-  #chore-vac{gap:14px;padding:16px}
-  .cl-top{display:flex;align-items:center;gap:12px}
-  .cl-top .bot{width:54px;height:54px;flex:none}
-  .cl-top .bat{width:50px;height:50px;flex:none}
-  .cl-st{font-size:19px;font-weight:600;line-height:1.15}
-  .cl-sub{font-size:14px;color:${SOFT};margin-top:3px}
+  .cl{min-width:0}
+  #chore-vac{display:flex;flex-direction:column;gap:${px(12)}}
+  .cl-top{display:flex;align-items:center;gap:${px(12)}}
+  .cl-top .bot{width:${px(52)};height:${px(52)};flex:none}
+  .cl-top .bat{width:${px(46)};height:${px(46)};flex:none}
+  .cl-st{font-size:${TYPE.title};font-weight:600;line-height:1.15}
+  .cl-sub{font-size:${TYPE.small};color:${SOFT};margin-top:${px(2)}}
   .cl-picks{display:none}
-  .cl-what{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:17px;
-    font-weight:500;line-height:1.25;border-top:1px solid ${EDGE};padding-top:12px}
-  .cl-what .pill{height:44px;padding:0 16px;font-size:14px}
-  .cl-mode{display:grid;grid-auto-flow:column;grid-auto-columns:auto;width:100%}
-  .cl-mode button{height:44px;padding:0 4px;font-size:14px}
-  .cl-go{display:flex;gap:10px}
-  .cl-go .pb{flex:1;min-width:0;min-height:54px;font-size:16px;padding:6px 10px;gap:8px;white-space:normal;line-height:1.15}
-  .cl-go .pb ha-icon{--mdc-icon-size:22px;flex:none}
-  .cl-go .pb:disabled{opacity:.6}
-  .cl-more{display:flex;flex-wrap:wrap;gap:8px}
-  .cl-more .abtn{flex:1 1 0;min-width:min-content;min-height:58px;font-size:14px}
-  .cl-more .abtn ha-icon{--mdc-icon-size:22px}
-  #chore-wash>*{--u:clamp(5.6px,.72vmin,6.6px)}
+  .cl-what{display:flex;align-items:center;justify-content:space-between;gap:${px(10)};min-height:${px(44)};font-size:${TYPE.words};
+    font-weight:600;line-height:1.25}
+  .cl-what .btn{margin-right:${px(-14)}}
+  .cl-go,.cl-more{display:flex;flex-wrap:wrap;gap:${px(8)}}
+  .cl-go .btn{flex:1 1 0;min-width:0}
+  .cl-more .btn{flex:1 1 0;min-width:min-content;padding-inline:${px(6)}}
   ${robotMotionCss}
-  :host(.medium:not(.stacked)) #chore-vac{padding:14px 12px}
-  :host(.medium:not(.stacked)) .cl-mode button{font-size:12.5px;padding:0 1px}
+  :host(.medium:not(.stacked)) #chore-vac{padding:12px}
+  :host(.medium:not(.stacked)) #chore-vac .pick>button{font-size:12.5px;padding:0 1px}
+  :host(.medium:not(.stacked)) .cl-more .btn{flex-direction:column;gap:4px;font-size:13px}
   ${onlyFor(':host(.v2:is(.isport,.stacked).chores)', `
-    #chore-vac{order:-1;gap:7px;padding:10px 12px}
+    #chore-vac{order:-1;gap:8px;padding:12px}
     .cl-what:not(.busy){display:none}
-    .cl-what{padding-top:4px;min-height:0;font-size:15px}
+    .cl-what{min-height:0}
     .cl-picks{display:block}
     .cl-picks~*{display:none}
     .cl-top :is(.bot,.bat){width:42px;height:42px}
-    .cl-go .pb{min-height:48px}`)}
+    .cl-go .btn{min-height:48px}`)}
   :host(.isport.chores) .rchip.no{display:none}
 `;

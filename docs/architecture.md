@@ -134,26 +134,32 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 
 ## How it looks
 
-The colours and shared pieces are in `ui/styles.ts`, and the pages with a wide card in `ui/panel.ts`. Use them by what they are for:
+Every page is made of the same few parts. A card says which part it needs and gives it a place. It never gives it a colour, a corner or a size of
+text of its own: then two buttons would look like two different things.
 
-| For | Use |
-|---|---|
-| A card on the sky | `GLASS` with `FROST`. The Home Map makes its glass darker the brighter it is outside. Firefox gets no blur, and nearly solid glass |
-| A window or a dialog | `PANEL`, solid |
-| What holds tabs or choices, and a field to type in | `TRAY` |
-| A part of a card that stands apart | `RAISED` |
-| A small button on a card | `CONTROL` |
-| A large button, on a card or on the page itself | `BUTTON`. Light falls on it from above, or it would pass for a card |
-| The one main button of a card | `SKY` all over, with `SKY_INK` on it. Nothing else looks like that, except play |
-| What is picked of several | `PICKED`: a dark tint with an edge, so that it shows without the colour too. On the plan `CHOSEN_LABEL`, which leaves a reading its colour |
-| Text, what adds to it, and what is off | `TEXT`, `SOFT`, `FAINT` |
-| A state: running, a warning, danger, fine | `toneCss`. Each has a dark ground of its own colour, so that it is as easy to read over any sky |
+| Part | Where | What it is for |
+|---|---|---|
+| Card | `CARD`, `cardCss` in `ui/styles.ts` | One dark frosted glass with one corner and one edge: a panel's cards, sheets, windows, the tiles of the rooms. A card has no other card in it, only lines |
+| Button | `buttonCss` in `ui/button.ts` | `.btn`, and with it `.go` for what most people came for (one on a card), `.quiet` for a way on, `.round` for a symbol alone, `.tile` and `.wide` for a symbol above or beside the name |
+| Selector | `selectorCss` in `ui/selector.ts` | `.pick`: one of several is picked. Tabs, floors, robots, modes, periods, speakers, filters. `.small` beside something that matters more. For many choices a `<select>`, which needs no class. What *does* something is a button, also when several stand in a row |
+| Level | `ui/level-bar.ts` | A row to drag along, filled up to the level. With `cardLevelCss` a whole card is one |
+| On, picked, running, warning | `TINT`, `stateCss` in `ui/styles.ts` | Always the same dark tint with an edge and words in the colour (`--c`) of what it is about: blue, a lamp's own, orange for heat, red for danger |
 
-- **A level** (`ui/level-bar.ts`) is a fill with a line below it, which turns up a little where it ends. The whole row is what you drag.
-- **Colours that say something stay as they are:** a lamp's own, temperature and humidity, heating and cooling, a device's state.
+- **The shape says what can be tapped.** A button, a selector, a list to open and a level have no corners (`ROUND`). A button that is larger than most
+  (`.tile`, `.wide`, `.large`) is squared off a little, to the corner of a card. A field to type in is dark and has corners.
+- **So does the colour.** `AZURE` is something to press, and `RAIL`, the same but hardly there, is what a picked part or a level lies in. Words about
+  the home, such as a detector that is offline, have neither: they stand on the page.
+- **The home's buttons stand on the page,** each on its own, without a card below them. A page says so with `LOOSE`, and then each has the glass
+  itself. They fill all of their place, on the map as on the wall panel.
+- **Sizes** are `px(n)`: one pixel at the scale of the page (`--s`), so everything keeps its proportions on a phone, a large screen and a wall panel. Text
+  has the sizes in `TYPE`, and no others.
+- **Colours that say something stay as they are:** on the plan a lamp that is on is a disc in its own colour, and a picked room's label keeps the
+  colour of its reading. Appliances and robots have their drawings.
+- **The Home Map makes its glass darker** the brighter it is outside. Firefox gets no blur, and nearly solid glass.
 - **The small cards** take their colours from Home Assistant's theme, because they lie on any dashboard.
-- **Every word has to stand out from what is behind it,** in every weather. `readable` in `test/behavior/readable.mts` measures it, with the
-  contrast that WCAG asks for.
+
+Two checks in `test/behavior/` hold on to it: `sameParts` in `parts.mts` fails when something to tap isn't one of these parts, when it has corners, or
+when a part looks different from the others on its screen, and `readable` in `readable.mts` when a word doesn't stand out from what is behind it.
 
 ## It probably exists already
 
@@ -236,7 +242,7 @@ The colours and shared pieces are in `ui/styles.ts`, and the pages with a wide c
 | Show a room in the Home Map's side panel, on its floor | `card.pick` |
 | Show a card in a window over the Home Map, with its own steps back | `status-part.ts` of the Home Map, and `Within` in `features/setup/page/back.ts` |
 | Lay something over the Home Map's plan | an `Overlay` for `overlay-part.ts`, which keeps the keyboard out of the plan meanwhile, and `RoomTiles` when it has a tile for each room |
-| Style a page, card, toast or button | `ui/styles.ts`, `ui/panel.ts`, `ui/colors.ts`. [What is for what](#how-it-looks) |
+| Draw a button, a choice of several, a card or a toast | `ui/button.ts`, `ui/selector.ts`, `ui/styles.ts`, `ui/panel.ts`. [What is for what](#how-it-looks) |
 
 ## How to add something
 

@@ -176,7 +176,7 @@ export class ClimatePart {
     const some = metrics.filter((metric) => roomsWith(this.card.home.rooms, metric).length);
     return some.length < 2 ? '' : html`${some.map((metric) => {
       const on = metric === this.metric;
-      return html`<button class=${on ? 'on' : ''} aria-pressed=${on} data-climate="metric" data-v=${metric}>${say(METRICS[metric])}</button>`;
+      return html`<button aria-pressed=${on} data-climate="metric" data-v=${metric}>${say(METRICS[metric])}</button>`;
     })}`;
   }
 
@@ -185,7 +185,8 @@ export class ClimatePart {
     const { home } = this.card;
     if (!climateSensors(home.rooms).length) return '';
     const [name, icon] = over ? [say('Back to the map'), 'floor-plan'] : [say('All rooms'), 'chart-box-outline'];
-    return html`<button class="over-btn" data-overlay="climate" aria-expanded=${over}>${daysPicture(home, this.past.history) || haIcon('mdi:chart-line')}
+    return html`<button class="btn wide${over ? ' on' : ''}" data-overlay="climate"
+        aria-expanded=${over}>${daysPicture(home, this.past.history) || haIcon('mdi:chart-line')}
       <span><b>${name}</b><small>${say(PERIODS[this.past.period].last)}</small></span>${haIcon(`mdi:${icon}`)}</button>`;
   }
 
@@ -204,8 +205,8 @@ export class ClimatePart {
         : html`<div class="tiles" id="climate-days">${rooms.map((one) =>
           roomTileHtml(hass, home, one, { ...this.chartView(one), shown: one.id === opened?.id, attrs: attrs(one) }))}</div>`;
       return html`<div class="over-head">
-          <div class="seg" id="climate-metric" role="group" aria-label=${say('Graphs')}>${this.choicesHtml(['temperature', 'humidity', 'valve'])}</div>
-          <div class="seg" id="climate-period" role="group" aria-label=${say('Period')}>${
+          <div class="pick" id="climate-metric" role="group" aria-label=${say('Graphs')}>${this.choicesHtml(['temperature', 'humidity', 'valve'])}</div>
+          <div class="pick" id="climate-period" role="group" aria-label=${say('Period')}>${
             periodButtons(this.past.period, (period) => ({ 'data-climate': 'period', 'data-v': period }))}</div>${backToMap()}</div>${tiles}`;
     },
     move: (box, out) => this.tiles.move(box, new Map(Array.from(box.querySelectorAll<HTMLElement>('.rd'), (tile) => [tile.dataset.tile!, tile])), out),

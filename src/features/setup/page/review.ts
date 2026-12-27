@@ -68,18 +68,19 @@ export class Refusal {
     if (!stale) return html`<div class="refused" role="alert"><p><b>${say('Not saved: {why}', { why })}</b>
       ${say('What you changed is still here.')}</p></div>`;
     if (!conflicts.length) return html`<div class="refused" role="alert"><p><b>${say('Somebody else changed the settings meanwhile.')}</b>
-      ${say('Take that in, then look and save. What you changed stays.')}</p><nav><button data-a="merge">${say('Take in their changes')}</button></nav></div>`;
+      ${say('Take that in, then look and save. What you changed stays.')}</p><nav class="btns"><button class="btn"
+          data-a="merge">${say('Take in their changes')}</button></nav></div>`;
     return html`<div class="refused" role="alert"><p><b>${sayCount(conflicts.length, 'You both changed this place:|You both changed these {n} places:')}</b></p>
       <ul>${conflicts.map(({ path, mine, theirs }) => html`<li><code>${path || say('settings')}</code>
         <div>${say('Yours:')} ${valueHtml(mine)}</div><div>${say('Theirs:')} ${valueHtml(theirs)}</div></li>`)}</ul>
       <p>${say('Everything else that either of you changed is kept.')}</p>
-      <nav><button data-a="merge" data-keep="mine">${say('Keep mine there')}</button>
-        <button data-a="merge" data-keep="theirs">${say('Take theirs there')}</button></nav></div>`;
+      <nav class="btns"><button class="btn" data-a="merge" data-keep="mine">${say('Keep mine there')}</button>
+        <button class="btn" data-a="merge" data-keep="theirs">${say('Take theirs there')}</button></nav></div>`;
   }
 }
 
 export const reviewCss = `
-  .refused{margin:14px 0;padding:4px 14px 14px;border-radius:16px;border:1px solid #f5b66e8c;background:#3a241080}
+  .refused{margin:14px 0;padding:4px 14px 14px;border-radius:12px;border:1px solid #f5b66e8c;background:#3a241080}
   .refused p{font-size:15px;margin:10px 0}
   .changes ul{margin:0 0 10px}
   .value{display:inline-block;max-width:100%;vertical-align:top;border:0;padding:0}

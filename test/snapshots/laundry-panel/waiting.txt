@@ -4,8 +4,6 @@
 ## HTML
 <style></style>
 <section class="card" data-machine="washer">
-<div class="ttl"><span>
-<ha-icon icon="mdi:washing-machine"></ha-icon>Laundry</span><span>3 cycles</span></div>
 <div class="wtop">
 <svg class="machine" aria-label="Washer" role="img" viewBox="0 0 100 120">
 <rect fill="rgba(255,255,255,.1)" height="112" rx="13" stroke="rgba(255,255,255,.4)" stroke-width="2" width="88" x="6" y="4"></rect>
@@ -27,13 +25,15 @@
 <path d="M39 72l8 8 15-16" fill="none" stroke="#86efac" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"></path>
 <ellipse cx="40" cy="58" fill="#fff" opacity=".14" rx="10" ry="5" transform="rotate(-35 40 58)"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state" role="button" tabindex="0">
+<div class="sub">Laundry · 3 cycles</div>
 <div class="big" style="color:#4ade80">Finished</div>
-<div class="sub">Wool</div></div></div>
+<div class="sub">Wool</div></div>
+<button class="btn round on" data-a="wpower" data-w="washer" title="Power">
+<ha-icon icon="mdi:power"></ha-icon></button></div>
 <div class="ban warn">
 <ha-icon icon="mdi:basket-unfill"></ha-icon>
 <div><b>Laundry waiting</b>Clean clothes are still in the drum</div>
-<button class="pill paper sm" data-a="emptied" data-w="washer">Mark emptied</button></div><span class="lbl">Program</span>
-<div class="selw">
+<button class="btn" data-a="emptied" data-w="washer">Mark emptied</button></div><span class="lbl">Program</span>
 <select data-sel="select.demo_washing_machine_selected_program" data-w="washer">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
 <option value="laundrycare_washer_program_cotton_cotton_cotton">Cotton</option>
@@ -53,38 +53,31 @@
 <option value="laundrycare_washer_program_super153045_super1530_super1530">Super 15-45 min</option>
 <option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
 <option selected="" value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div>
 <div class="grid2">
 <div><span class="lbl">Temperature</span>
-<div class="selw">
 <select data-sel="select.demo_washing_machine_washing_temperature" data-w="washer">
 <option value="cold">Cold</option>
 <option value="gc20">20°C</option>
 <option value="gc30">30°C</option>
-<option selected="" value="gc40">40°C</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div></div>
+<option selected="" value="gc40">40°C</option></select></div>
 <div><span class="lbl">Spin</span>
-<div class="selw">
 <select data-sel="select.demo_washing_machine_spin_speed" data-w="washer">
 <option disabled="" selected="" value="">Choose</option>
 <option value="rpm400">400 rpm</option>
 <option value="rpm600">600 rpm</option>
 <option value="rpm700">700 rpm</option>
-<option value="rpm800">800 rpm</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="note">&nbsp;</span>
+<option value="rpm800">800 rpm</option></select></div></div><span class="note">&nbsp;</span>
 <div class="wctl">
-<button class="rb on" data-a="wpower" data-w="washer" title="Power">
-<ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb " data-a="wstart" data-w="washer" title="Start">
-<ha-icon icon="mdi:play"></ha-icon></button>
-<button class="rb " data-a="wpause" data-w="washer" title="Pause">
-<ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb " data-a="wstop" data-w="washer" title="Stop">
-<ha-icon icon="mdi:stop"></ha-icon></button></div></section>
+<button class="btn" data-a="wstart" data-w="washer">
+<ha-icon icon="mdi:play"></ha-icon>Start</button>
+<button class="btn" data-a="wpause" data-w="washer">
+<ha-icon icon="mdi:pause"></ha-icon>Pause</button>
+<button class="btn" data-a="wstop" data-w="washer">
+<ha-icon icon="mdi:stop"></ha-icon>Stop</button></div></section>
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Finished Wool"
+[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Laundry · 3 cycles Finished Wool"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
 [1] data-a=emptied data-w=washer "Mark emptied"

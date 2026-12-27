@@ -26,7 +26,7 @@ type Covers = NonNullable<ReturnType<typeof readCovers>>;
 /** Open, stop and close. `index`: of one of them, else of all. */
 function commandsHtml({ commands, offline }: Pick<Covers, 'commands' | 'offline'>, index?: number) {
   const button = ({ service, icon, label }: Covers['commands'][number]) =>
-    html`<button class="rb${offline ? ' dis' : ''}" ?disabled=${offline} data-act="cover" data-do=${service} data-k=${index ?? nothing} aria-label=${label}>${
+    html`<button class="btn${offline ? ' dis' : ''}" ?disabled=${offline} data-act="cover" data-do=${service} data-k=${index ?? nothing} aria-label=${label}>${
       haIcon(icon)}</button>`;
   return html`<div class="cv-do">${commands.map(button)}</div>`;
 }

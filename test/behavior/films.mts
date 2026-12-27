@@ -155,7 +155,7 @@ export const filmsOnMap: Behavior[] = [
       await page.locator('.head [data-tab=home]').click({ timeout: 3000 });
       await page.locator('#rc1').click({ timeout: 3000 }); // the films room's name opens the room, like any other
       assert.equal(await menu.count(), 0);
-      await page.locator('.movie-link').click({ timeout: 3000 });
+      await page.locator('#sheet [data-media=film]').click({ timeout: 3000 });
       assert.ok(await menu.isVisible());
       assert.equal(await page.locator('#sheet.open').count(), 0);
       await page.locator('#rc1').click();
@@ -173,11 +173,11 @@ export const filmsOnMap: Behavior[] = [
         lamps: [{ id: 'sofa', name: 'Sofa', lights: ['light.sofa'], film: 10, intermission: 40 }],
       } }));
       await page.locator('#rc2').click({ timeout: 3000 });
-      await page.locator('.movie-link').click({ timeout: 3000 });
+      await page.locator('#sheet [data-media=film]').click({ timeout: 3000 });
       const open = await cards();
       assert.ok(open.includes('media-film') && !open.includes('rc-wx'), open.join());
       await page.locator('[data-floor=upper]').click({ timeout: 3000 });
-      assert.equal(await page.locator('.floors .on').getAttribute('title'), 'Upstairs');
+      assert.equal(await page.locator('.floors [aria-pressed=true]').getAttribute('title'), 'Upstairs');
       assert.deepEqual(await cards(), open);
       await page.locator('#media-film .x').click({ timeout: 3000 });
       assert.ok((await cards()).includes('rc-wx'));

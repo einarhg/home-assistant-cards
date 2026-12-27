@@ -149,11 +149,12 @@ export class LightsPart {
     const lit = levels.filter(({ level }) => level).length;
     const on = this.card.overlay.shown === this.overlay;
     const bars = levels.map(({ level, rgb = [255, 200, 140] }) => html`<i style="--h:${level}%;--c:${rgb.join(',')}"></i>`);
-    this.card.fill('lights-all', html`<button class="over-btn" data-overlay="lights" aria-expanded=${on}><span class="mix" aria-hidden="true">${bars}</span>
+    this.card.fill('lights-all', html`<button class="btn wide${on ? ' on' : ''}" data-overlay="lights" aria-expanded=${on}><span class="mix"
+        aria-hidden="true">${bars}</span>
         <span><b>${say(on ? 'Back to the map' : 'All rooms')}</b>
           <small>${lit ? say('{n} of {all} lit', { n: lit, all: rows.length }) : say('All dark')}</small></span>
         ${haIcon(`mdi:${on ? 'floor-plan' : 'view-grid-outline'}`)}</button>
-      <button class="over-btn" data-rooms="alloff" aria-label=${say('Turn off every light in the home')}>${haIcon('mdi:power')}
+      <button class="btn wide" data-rooms="alloff" aria-label=${say('Turn off every light in the home')}>${haIcon('mdi:power')}
         <span><b>${say('All off [button]')}</b><small>${say('Whole home')}</small></span></button>`);
   }
 

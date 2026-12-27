@@ -17,5 +17,5 @@ export function modulesHtml(codes: Readonly<Record<string, string>>, name: strin
     <p class="new">
     <input aria-label=${say('Name of a new device module')} placeholder="my-robot" autocomplete="off" autocapitalize="none" spellcheck="false"
       .value=${live(name)}>
-    <button data-a="module">${say('Add a module')}</button></p>`;
+    <button class="btn" data-a="module">${say('Add a module')}</button></p>`;
 }

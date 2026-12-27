@@ -4,9 +4,11 @@ import { openMoreInfo } from '../../core/ha.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { html } from '../../ui/html.ts';
-import { animationsCss, barCss, cardCss, labelCss, pageCss, pillCss, portraitUnitCss, roundButtonCss, selectCss, SKY, textCss, u } from '../../ui/styles.ts';
+import { buttonCss } from '../../ui/button.ts';
+import { selectorCss } from '../../ui/selector.ts';
+import { animationsCss, barCss, cardCss, labelCss, pageCss, px, SKY } from '../../ui/styles.ts';
 import { Laundry } from './controller.ts';
-import { laundryCss, laundryGrid, laundryLayout } from './styles.ts';
+import { laundryCss } from './styles.ts';
 
 const TAG = 'dashboard-laundry-panel';
 
@@ -15,11 +17,10 @@ class LaundryPanel extends BaseCard<{ appliances: Appliance[] }> {
   private timer: ReturnType<typeof setInterval> | undefined;
   private laundries: Laundry[] = [];
 
-  static override styles = pageCss({ controls: 'button,select', portraitAt: null }) + animationsCss + cardCss() +
-    labelCss + textCss + pillCss + roundButtonCss + barCss + selectCss + laundryGrid + laundryLayout + laundryCss + `
-    @media (max-width:980px),(orientation:portrait){${portraitUnitCss}}
+  static override styles = pageCss({ controls: 'button,select', portraitAt: null }) + animationsCss + cardCss + labelCss + buttonCss + selectorCss
+    + barCss + laundryCss + `
     :host{min-height:0;height:auto;background:transparent;overflow:visible}
-    .card{margin:0;scroll-margin:${u(2)} 0}.card+.card{margin-top:10px}`;
+    .card{scroll-margin:${px(10)} 0}.card+.card{margin-top:${px(10)}}`;
 
   override reset() {
     this.laundries.forEach((laundry) => laundry.stop());

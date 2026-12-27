@@ -26,7 +26,7 @@
 <div id="sum" class="sum">
 <div id="sum1" class="s1">Late. 18 lights still on.</div>
 <div id="sum2" class="s2">18 lights on</div></div>
-<nav class="panels" aria-label="Screens">
+<nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -36,14 +36,14 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="chip al" aria-haspopup="dialog" aria-label="Home health" data-alert="">
+<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
 <div id="around" class="around">
 <canvas id="ground0" class="ground front" height="176" style="left: calc(50% + calc(var(--k)*-955px)); width: calc(var(--k)*1918.9px); top: calc(50% + calc(var(--k)*-785px)); height: calc(var(--k)*1570.8px);" width="215"></canvas>
 <canvas id="ground1" class="ground"></canvas></div>
-<div id="plan" class="plan" style="width: 938px; height: 710.2px;">
+<div id="plan" class="plan" style="width: 939px; height: 710.957px;">
 <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1060">
 <g transform="translate(0 1060) rotate(-90) translate(0 0)">
 <defs>
@@ -415,13 +415,13 @@
 <ha-icon icon="mdi:fridge"></ha-icon></div>
 <div id="spk-lounge-speaker" class="spk on" aria-label="Lounge · Play That Funky Music · Wild Cherry" data-act="spk" data-e="media_player.demo_lounge_audio" role="button" style="left:76.429%;top:24.528%" tabindex="0" title="Lounge">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Play That Funky Music · Wild Cherry</span></div></div></div>
-<div class="seg floors" aria-label="Floor" role="group">
-<button class="on" aria-pressed="true" data-floor="main">Haus</button>
-<button class="" aria-pressed="false" data-floor="loft">Dachboden</button></div>
+<div class="pick floors" aria-label="Floor" role="group">
+<button aria-pressed="true" data-floor="main">Haus</button>
+<button aria-pressed="false" data-floor="loft">Dachboden</button></div>
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
-<div id="rc-mu" class="card rc">
+<div id="rc-mu" class="rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
@@ -435,30 +435,30 @@
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="300" aria-valuemin="0" aria-valuenow="61" aria-valuetext="1:01 of 5:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 20.33%;"></i></div>
 <div class="pl-times"><span class="pl-pos">1:01</span><span class="pl-dur">-3:59</span></div></div>
 <div class="pl-ctl">
-<button class="pl-sh" aria-label="Shuffle" data-pl="shuf">
+<button class="btn round quiet" aria-label="Shuffle" data-pl="shuf">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
-<button class="" aria-label="Previous" data-pl="prev">
+<button class="btn round quiet" aria-label="Previous" data-pl="prev">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<button class="btn round go large" aria-label="Play or pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button>
-<button class="" aria-label="Next" data-pl="next">
+<button class="btn round quiet" aria-label="Next" data-pl="next">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<button class="" aria-label="Stop playback" data-pl="stop">
+<button class="btn round quiet" aria-label="Stop playback" data-pl="stop">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="2" width="14" x="5" y="5"></rect></svg></button>
-<button class="" aria-label="Music library" data-pl="lib">
+<button class="btn round quiet" aria-label="Music library" data-pl="lib">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
 <div class="pl-vol">
-<button class="" aria-label="Mute" data-pl="mute">
+<button class="btn round quiet" aria-label="Mute" data-pl="mute">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
@@ -509,19 +509,15 @@
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
-<div id="rc-vac" class="card rc">
-<button class="pb rc-vb" aria-label="Clean everywhere · Haus" data-robot="robot" data-vac="all"><span class="rc-vi">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere · Haus</span><span class="rc-vs">Charged · 100%</span></span>
-<ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
-<div id="rc-act" class="card rc">
-<button class="abtn" data-action="script.demo_goodnight">
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn" data-action="lights-off">
+<button class="btn tile" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn" data-action="script.demo_open_downstairs_door">
+<button class="btn tile" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
-<div id="climate-view" class="seg cm" aria-label="Colours on the map" role="group"></div>
+<div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>
 <div id="lights-all" class="lt"></div>
 <div id="lights-room" class="card lt"></div>
@@ -530,7 +526,7 @@
 <div id="security" class="card rc guard"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
-<nav class="panels low" aria-label="Screens">
+<nav class="pick panels low" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -545,7 +541,7 @@
 <div id="sh-body" class="sh-body"></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
-<button class="x" aria-label="Close" data-act="wclose">
+<button class="btn round x" aria-label="Close" data-act="wclose">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
@@ -555,8 +551,8 @@
 [0] data-floor=main "Haus"
   tap 1: nothing
 [1] data-floor=loft "Dachboden"
-  tap 1: status "undefined"; button class "on"; html -394 +33 97eac2a1
+  tap 1: status "undefined"; html -394 +33 b1117370
     - <canvas id="ground0" class="ground front" height="176" style="left: calc(50% + calc(var(--k)*-955px)); width: calc(var(--k)*1918.9px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="201" style="left: calc(50% + calc(var(--k)*-735px)); width: calc(var(--k)*1472.6px); top: calc(50% + calc(va…
-    - <div id="plan" class="plan" style="width: 938px; height: 710.2px;">
+    - <div id="plan" class="plan" style="width: 939px; height: 710.957px;">
     - <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1400 1060">

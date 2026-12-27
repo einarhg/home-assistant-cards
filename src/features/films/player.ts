@@ -8,10 +8,9 @@ import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
 import { canStop, coverOf, playPosition, trackTime, rememberSeek } from '../../devices/player/player.ts';
 import type { CardHost } from '../../ui/host.ts';
-import { attributes, html, nothing } from '../../ui/html.ts';
+import { attributes, html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { CONTROL } from '../../ui/styles.ts';
 
 /**
  * What player `id` is playing. By default the block in the films menu (.film, filmCss). `player` draws it
@@ -34,13 +33,13 @@ export function filmHtml(
   const picture = coverOf(hass, id);
   const progress = playPosition(hass, id);
   const status = `${from} · ${say(playing ? 'Playing' : 'Paused')}`;
-  const button = (action: string, label: string, symbol: string, { off = false, cls = '' } = {}) =>
-    html`<button class=${cls || nothing} ?disabled=${off} ${attributes({ [player ? 'data-film' : 'data-a']: action })} aria-label=${label}>${
+  const button = (action: string, label: string, symbol: string, { off = false, cls = 'quiet' } = {}) =>
+    html`<button class="btn round ${cls}" ?disabled=${off} ${attributes({ [player ? 'data-film' : 'data-a']: action })} aria-label=${label}>${
       haIcon(`mdi:${symbol}`)}</button>`;
   const off = !(progress && (Number(a.supported_features) & 2));
   const controls = [
     button('back', say('Rewind 10 seconds'), 'rewind-10', { off }),
-    button('playback', say(playing ? 'Pause' : 'Play'), playing ? 'pause' : 'play', { cls: 'pl-pp' }),
+    button('playback', say(playing ? 'Pause' : 'Play'), playing ? 'pause' : 'play', { cls: 'go large' }),
     button('ahead', say('Skip forward 30 seconds'), 'fast-forward-30', { off }),
     canStop(hass, id) ? button('stop', say('Stop playback'), 'stop') : '',
   ];
@@ -54,7 +53,7 @@ export function filmHtml(
         <div class="pl-bar" style="cursor:default"><i></i></div>
         <div class="pl-times"><span class="pl-pos"></span><span class="pl-dur"></span></div>
       </div>
-      <div class="pl-ctl transport" style="--mdc-icon-size:calc(var(--u)*${player.page ? 6 : 3.3})">${controls}</div>
+      <div class="pl-ctl transport">${controls}</div>
       ${player.extra ?? ''}
     </div></div>`;
   }
@@ -93,10 +92,9 @@ export async function controlFilm(card: Pick<CardHost, 'hass' | 'call'>, id: str
 
 export const filmCss = `
     .film{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 6px;font-size:14px}
-    .film img{width:24%;height:118px;object-fit:cover;border-radius:10px}
+    .film img{width:24%;height:118px;object-fit:cover;border-radius:12px}
     .film div{min-width:0;flex:1;overflow-wrap:anywhere}
     .film strong{display:block;font-size:17px;margin:5px 0}
     .film progress{display:block;width:100%;height:8px;margin:9px 0 4px;accent-color:#ffbb63}
-    .film .transport{display:flex;flex-basis:100%;justify-content:center;gap:18px}
-    .film .transport button{width:46px;height:46px;border-radius:50%;background:${CONTROL}}
+    .film .transport{display:flex;align-items:center;flex-basis:100%;justify-content:center;gap:14px}
 `;

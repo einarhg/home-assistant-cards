@@ -6,7 +6,7 @@
 <main>
 <article>
 <header>
-<button class="back" aria-label="Back" data-a="back">
+<button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <h2>Settings</h2><span>Texts</span></header>
 <p>Change any text of the cards here. Every screen shows it once you save. An empty box brings back the cards’ own text.</p>
@@ -107,9 +107,9 @@
 <div></div></details></div>
 <div class="save">
 <div class="check" role="status"></div>
-<nav>
-<button data-a="cancel">Cancel</button>
-<button class="primary" data-a="save" disabled="">Save</button></nav></div></article></main>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

@@ -14,7 +14,7 @@
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<button class="chip" data-act="nav" data-path="music">
+<button class="btn" data-act="nav" data-path="music">
 <ha-icon icon="mdi:music"></ha-icon>Music</button></div></div>
 <div class="card therm">
 <div class="dial">
@@ -39,14 +39,14 @@
 <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 22.0°</text>
 <path class="hit" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" data-e="climate.demo_living_room_thermostat" fill="none" pointer-events="stroke" stroke="transparent" stroke-linecap="round" stroke-width="36"></path></svg></div>
 <div class="ctl">
-<button class="rb" aria-label="Lower" data-act="minus">
+<button class="btn round" aria-label="Lower" data-act="minus">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<button class="rb" aria-label="Raise" data-act="plus">
+<button class="btn round" aria-label="Raise" data-act="plus">
 <ha-icon icon="mdi:plus"></ha-icon></button>
-<div class="modes">
-<button class="mode on live" aria-label="Heat" aria-pressed="true" data-act="mode" data-mode="heat" style="--mc:#ff7a3d">
+<div class="pick modes" aria-label="Thermostat mode" role="group">
+<button class="mode" aria-label="Heat" aria-pressed="true" data-act="mode" data-mode="heat" style="--c:#ff7a3d">
 <ha-icon icon="mdi:fire"></ha-icon></button>
-<button class="mode" aria-label="Off" aria-pressed="false" data-act="mode" data-mode="off" style="--mc:#8a94ad">
+<button class="mode" aria-label="Off" aria-pressed="false" data-act="mode" data-mode="off" style="--c:#8a94ad">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="card light">
 <div id="lsl" class="lvb on tall" style="--lc:255,182,74;--lp:50%"><b></b>
@@ -56,7 +56,7 @@
 <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" opacity="1" stroke="#fff" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgb(255,182,74))"></path>
 <rect fill="#fff" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="#fff" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="50" role="slider" tabindex="0">Living room</span><span class="lvb-v">50%</span></div>
-<button class="lamps" aria-label="Each lamp" data-act="nav" data-path="lights"><span class="lamp on" style="--lc:255,182,74">
+<button class="btn lamps" aria-label="Each lamp" data-act="nav" data-path="lights"><span class="lamp on" style="--lc:255,182,74">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
 <ha-icon icon="mdi:track-light"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
 <ha-icon icon="mdi:globe-light"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
@@ -66,14 +66,14 @@
 <ha-icon icon="mdi:lightbulb"></ha-icon></span>
 <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>
 <div class="scenes">
-<button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
+<button class="btn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>Chill</button>
-<button class="pill scn" data-act="scene" data-ent="scene.demo_living_room_energize">
+<button class="btn" data-act="scene" data-ent="scene.demo_living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>Energize</button></div></div>
 <div class="act">
-<button class="abtn " data-act="cleanup" data-id="robot">
+<button class="btn tile " data-act="cleanup" data-id="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Vacuum this room</span><small>Charged</small></button>
-<button class="abtn " data-act="action" data-id="script.demo_goodnight">
+<button class="btn tile " data-act="action" data-id="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low hum">
 <div class="hv"><b>39%</b><span>Humidity</span></div>
@@ -117,7 +117,7 @@
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">Living room lights off</div>
 [7] data-act=nav data-path=lights ""
-  tap 1: button class "lvb-i"; html -93 +63 04b00945
+  tap 1: button class "lvb-i"; html -91 +61 83fbfa3d
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root">
     - <div class="head">

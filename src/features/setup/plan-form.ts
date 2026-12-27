@@ -119,7 +119,7 @@ export class PlanForm extends DraftForm {
       })}</label><p class="note">${sayParts('It changes everywhere: {places}.', { places })}</p>${this.ignoredHtml(changing!.entity)}`;
     };
     return html`<li><span>${describeEntity(hass, entity)}</span>${others > 1 ? html` <small>${sayCount(others, 'in {n} place|in {n} places')}</small>` : ''}
-      <button data-do="change" data-entity=${changing?.by === entity ? changing.entity : entity} aria-expanded=${!!open}>${say('Replace')}</button>
+      <button class="btn" data-do="change" data-entity=${changing?.by === entity ? changing.entity : entity} aria-expanded=${!!open}>${say('Replace')}</button>
       ${open ? html`<div class="room">${pick()}</div>` : ''}</li>`;
   }
 
@@ -178,7 +178,7 @@ export class PlanForm extends DraftForm {
       : 'device' in picked ? this.deviceHtml(picked.device) : lamp ? this.lampHtml(home, lamp, picked.room) : '';
     const floors = home.floors.map(({ name, id }, n) =>
       html`<button data-do="floor" data-floor=${n} aria-pressed=${n === this.floor}>${name || id}</button>`);
-    return html`${home.floors.length > 1 ? html`<nav>${floors}</nav>` : ''}${this.drawing(home, marks)}
+    return html`${home.floors.length > 1 ? html`<nav class="pick">${floors}</nav>` : ''}${this.drawing(home, marks)}
       ${markListHtml(marks, picked, this.find)}
       <section aria-live="polite">${mark ? html`<p>${aboutMark(mark)}</p>${closeHtml(closeTo(marks, mark, sizeOn(home.floors[mark.floor]!)))}` : ''}${
         about}</section>${this.unplaced(home)}${

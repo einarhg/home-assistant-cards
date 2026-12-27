@@ -11,7 +11,7 @@ import { html, raw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { dragLevel, levelKey, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
 import { panelCss } from '../../ui/panel.ts';
-import { CONTROL, onlyFor, SKY } from '../../ui/styles.ts';
+import { CORNER, onlyFor, px, SKY, SOFT, TYPE } from '../../ui/styles.ts';
 
 const percent = (v: number) => v ? v + '%' : say('Off');
 /** The presets with levels of their own. */
@@ -24,35 +24,28 @@ type Levels = Record<Preset, Record<string, number>>;
  *
  * The `wide` attribute (with `embedded`): on a small landscape touch panel the menu fills the screen without
  * scrolling, the picture on the left, the buttons on the right. The parent gives it its height and its
- * unit --u, and leaves the top left corner free for a back button. --px is one pixel on a panel 375 high.
+ * scale --s, and leaves the top left corner free for a back button.
  */
-const px = (n: number) => `calc(var(--px)*${n})`;
 const wideCss = `@media (orientation:landscape){
-  :host([wide]){--px:calc(var(--u,1vmin)*.26667)}
   :host([wide]),:host([wide]) main,:host([wide]) article{height:100%}
   ${onlyFor(':host([wide])', `
     article{width:100%;border:0;border-radius:0;background:none;padding:0;display:grid;
       grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
       gap:${px(8)} ${px(16)}}
     article>header{grid-column:1/-1;min-height:${px(48)};padding-left:${px(60)}}
-    h2{font-size:${px(26)}}
-    h2 ha-icon{--mdc-icon-size:${px(25)}}
-    header span{font-size:${px(15)}}
+    h2{font-size:${TYPE.page}}
     :is(.scene,.film,.bars){margin:0;grid-area:2/1}
-    .scene svg{border-radius:${px(16)}}
-    nav{padding:${px(4)};gap:${px(4)}}
-    nav button{min-height:${px(48)}}
-    article>nav{grid-area:2/2/4;flex-flow:column nowrap;border-radius:${px(20)}}
-    article>nav button{font-size:${px(18)};border-radius:${px(16)};justify-content:flex-start;padding-left:${px(22)};gap:${px(14)}}
-    article>nav button ha-icon{display:block;--mdc-icon-size:${px(24)}}
-    .follow{grid-area:4/1;padding:0 ${px(6)};font-size:${px(16)};min-height:${px(48)};--mdc-icon-size:${px(34)}}
-    .edit{grid-area:4/2;margin:0;width:100%;min-height:${px(48)};font-size:${px(16)};background:${CONTROL};border-radius:${px(16)};--mdc-icon-size:${px(20)}}
+    .scene svg{border-radius:${px(12)}}
+    article>nav{grid-area:2/2/4;flex-flow:column nowrap;margin:0}
+    article>nav>button{justify-content:flex-start;padding-left:${px(18)};min-height:${px(48)};border-radius:${CORNER}}
+    .follow{grid-area:4/1;padding:0 ${px(6)};min-height:${px(48)}}
+    .edit{grid-area:4/2;margin:0;width:100%;min-height:${px(48)}}
     article:has(fieldset){grid-template-columns:1fr 1fr}
-    footer{grid-area:4/1/5/3;margin:0;font-size:${px(15)}}
-    fieldset{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;margin:0;align-content:start;--lvb-h:${px(52)};--u:${px(8)};gap:${px(6)}}
-    article>.pair{grid-area:2/1;flex-direction:row;margin:0}
+    footer{grid-area:4/1/5/3;margin:0}
+    fieldset{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;margin:0;align-content:start;--lvb-h:${px(48)};gap:${px(6)}}
+    article>.pair{grid-area:2/1;flex-direction:row}
     article>fieldset~.pair{grid-column:2}
-    article>.pair button{justify-content:center;padding:0;font-size:${px(16)}}
+    article>.pair>*{justify-content:center;padding:0}
   `)}}
 `;
 
@@ -210,9 +203,9 @@ export class Movie extends BaseCard<object> {
       attrs: { 'data-group': id },
     }));
     return html`<header><h2>${say('Preset brightness')}</h2><span>${say('0% turns a light off')}</span></header>
-      <nav class="pair">${tabs}</nav>
+      <nav class="pick pair">${tabs}</nav>
       <fieldset ?inert=${this.pending}>${bars}</fieldset>
-      <nav class="pair"><button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="save" ?disabled=${this.pending}>${
+      <nav class="btns pair"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="save" ?disabled=${this.pending}>${
         say(this.pending ? 'Saving…' : 'Save both')}</button></nav>
       <footer role="status">${this.message || say('Saving updates both presets without changing the lights.')}</footer>`;
   }
@@ -243,38 +236,39 @@ export class Movie extends BaseCard<object> {
   private menu(films: Films) {
     const { setup, lights } = this;
     const levels = films.lamps.map((group) => this.level(group));
-    const follow = () => html`<button class="follow" data-a="toggle" role="switch" aria-checked=${lights.following} ?disabled=${lights.busy}>
+    const follow = () => html`<button class="row follow" data-a="toggle" role="switch" aria-checked=${lights.following} ?disabled=${lights.busy}>
       ${say('Follow {name}', { name: filmModule(setup).name })} ${haIcon(`mdi:toggle-switch${lights.following ? '' : '-off-outline'}`)}</button>`;
     return html`<header>
         <h2>${haIcon('mdi:movie-open-outline')}${films.name ?? say('Movie night')}</h2><span role="status">${this.status(films)}</span>
       </header>
       ${filmHtml(this.hass, setup, this.playerId) || this.picture(films, levels)}
-      <nav>${presetsHtml(lights, (preset) => ({ 'data-a': preset }))}</nav>
+      <nav class="btns">${presetsHtml(lights, (preset) => ({ 'data-a': preset }))}</nav>
       ${lights.saved && films.mode ? follow() : ''}
-      ${films.levels ? html`<button class="edit" data-a="edit">${haIcon('mdi:tune')}${say('Edit presets')}</button>` : ''}`;
+      ${films.levels ? html`<button class="btn quiet edit" data-a="edit">${haIcon('mdi:tune')}${say('Edit presets')}</button>` : ''}`;
   }
 
   static override styles = panelCss + levelBarRowCss + `
     ${filmCss}
-    .bars{display:grid;gap:10px;margin-top:18px}
-    .bars span{display:grid;grid-template-columns:24px minmax(80px,auto) 1fr;align-items:center;gap:12px;font-size:15px}
-    .bars i{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffbb63 var(--p),#ffffff1c var(--p))}
-    .follow{width:100%;min-height:44px;justify-content:space-between;font-size:15px;--mdc-icon-size:34px}
+    .bars{display:grid;gap:${px(10)};margin-top:${px(16)}}
+    .bars span{display:grid;grid-template-columns:${px(24)} minmax(${px(80)},auto) 1fr;align-items:center;gap:${px(12)};font-size:${TYPE.words};
+        --mdc-icon-size:${px(20)}}
+    .bars ha-icon{color:${SOFT}}
+    .bars i{height:${px(8)};border-radius:${px(4)};background:linear-gradient(90deg,#ffb95e var(--p),#ffffff24 var(--p))}
+    .follow{display:flex;align-items:center;justify-content:space-between;min-height:${px(44)};font-size:${TYPE.words};--mdc-icon-size:${px(34)}}
     .follow[aria-checked=true] ha-icon{color:${SKY}}
-    .edit{margin:8px auto 0;min-height:44px;color:${SKY};font-weight:500;--mdc-icon-size:19px}
-    .pair{margin-top:14px}
-    fieldset{--u:clamp(7px,1.8cqw,8px);--lvb-h:46px;display:grid;gap:6px;border:0;padding:0;margin:12px 0 0;min-width:0}
-    .lvb:focus-visible{outline:2px solid ${SKY};outline-offset:1px}
-    :host([embedded]) .scene{margin-top:14px}
-    article>nav{margin-top:18px}
+    .edit{display:flex;margin:${px(6)} auto 0}
+    .pair{margin-top:${px(12)}}
+    fieldset{display:grid;gap:${px(8)};border:0;padding:0;margin:${px(12)} 0 0;min-width:0}
+    :host([embedded]) .scene{margin-top:${px(12)}}
+    article>nav{margin-top:${px(16)}}
     :host([embedded]) article>header{padding-right:var(--close,0)}
-    :host([embedded]) footer{margin-top:12px}
+    :host([embedded]) footer{margin-top:${px(12)}}
     :host([buttons-first]) article{display:flex;flex-direction:column}
     :host([buttons-first]) :is(.scene,.bars,.film){order:1}
     :host([buttons-first]) .edit{order:2}
-    .scene{margin-top:22px}
-    svg{width:100%;display:block;border-radius:16px}
-    footer{justify-content:center;text-align:center;margin-top:18px;line-height:1.45}
+    .scene{margin-top:${px(20)}}
+    svg{width:100%;display:block;border-radius:${px(12)}}
+    footer{justify-content:center;text-align:center;margin-top:${px(16)};line-height:1.45}
     ${wideCss}
   `;
 }

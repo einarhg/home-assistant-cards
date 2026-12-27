@@ -101,8 +101,8 @@ Behind the plan, on every tab, is the sky over the home. Rain, snow and fog are 
 Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still.
 That is also the way to spare a slow wall tablet.
 
-With no room selected, the side panel shows [music and films](#music-and-films), weather, the robots and the home's buttons
-(`actions`). A button with `confirm` waits three seconds for a second tap on that same button, even when another runs the same action, and says its whole
+With no room selected, the side panel shows [music and films](#music-and-films), weather and the home's buttons
+(`actions`). A robot is started in [Chores](#chores). A button with `confirm` waits three seconds for a second tap on that same button, even when another runs the same action, and says its whole
 `name` meanwhile, clear of the button. It keeps its size and place, and any other tap cancels it. On every card, cleaning everywhere takes two taps too, and says which floor
 in a home with several.
 

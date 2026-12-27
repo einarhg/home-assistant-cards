@@ -17,7 +17,7 @@ const STEPS = [60, 5];
 function stepsHtml({ offline }: Clock, index: number) {
   const step = (by: number) => {
     const much = durationText(by * 60000);
-    const button = (way: 1 | -1, icon: string, label: string) => html`<button class="rb${offline ? ' dis' : ''}" data-act="alarm-move" data-k=${index}
+    const button = (way: 1 | -1, icon: string, label: string) => html`<button class="btn round${offline ? ' dis' : ''}" data-act="alarm-move" data-k=${index}
       data-by=${way * by} aria-label=${label}>${haIcon(icon)}</button>`;
     return html`<div class="al-step">${button(-1, 'mdi:minus', say('{time} earlier', { time: much }))}<span>${much}</span>${
       button(1, 'mdi:plus', say('{time} later', { time: much }))}</div>`;
@@ -31,7 +31,7 @@ function clockCard(clock: Clock, index: number, days: string, timeHtml: (time: s
   const now = say(offline ? 'Offline' : on ? 'On' : 'Off');
   const says = days ? html`${days}<small>${now}</small>` : offline ? now : say(on ? 'Alarm on' : 'Alarm off');
   return html`<div class="al-c${on ? ' on' : ''}${days ? ' card' : ''}"><div class="al-t">${timeHtml(time)}</div>${stepsHtml(clock, index)}
-    <button class="pill al-on${on ? ' on' : ''}${offline ? ' dis' : ''}" data-act="alarm" data-k=${index} aria-pressed=${on}>${
+    <button class="btn al-on${on ? ' on' : ''}${offline ? ' dis' : ''}" data-act="alarm" data-k=${index} aria-pressed=${on}>${
       haIcon(on ? 'mdi:alarm' : 'mdi:alarm-off')}<span>${says}</span></button></div>`;
 }
 
@@ -42,7 +42,7 @@ export const amountText = (what: Amount, value: number) => (what === 'brightness
 function doesHtml(alarm: AlarmNow, covers: { name: string; icon: string } | null) {
   const tile = (what: Does, icon: string, name: string) => {
     const now = alarm[what];
-    return now && html`<button class="abtn${now.on ? ' on' : ''}${now.offline ? ' dis' : ''}" data-act="alarm-does" data-k=${what} aria-pressed=${now.on}>${
+    return now && html`<button class="btn tile${now.on ? ' on' : ''}${now.offline ? ' dis' : ''}" data-act="alarm-does" data-k=${what} aria-pressed=${now.on}>${
       haIcon(icon)}<span>${name}</span><small>${say(now.offline ? 'Offline' : now.on ? 'On' : 'Off')}</small></button>`;
   };
   // Without the lights there is nothing to make brighter.

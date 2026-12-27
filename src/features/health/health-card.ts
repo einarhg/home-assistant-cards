@@ -10,7 +10,7 @@ import { say, sayCount } from '../../core/say.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
-import { CONTROL, EDGE, FAINT, NAVY, RAISED, SKY, SOFT, WARN } from '../../ui/styles.ts';
+import { EDGE, FAINT, NAVY, px, SKY, SOFT, TYPE, WARN } from '../../ui/styles.ts';
 import { HealthWatch } from './watch.ts';
 
 type Hass = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
@@ -125,9 +125,9 @@ export class HealthCard extends BaseCard<object, Hass> {
       : trace ? '/config/automation/trace/' + encodeURIComponent(String(trace)) : '';
     const [act, word] = g.category === 'ignored' ? ['heed', say('Stop ignoring')] : ['ignore', say('Ignore')];
     const buttons = [
-      g.power && html`<button data-a="info" data-entity=${g.power}>${say('Check appliance power')} ↗</button>`,
-      admin && path && html`<button data-a="nav" data-path=${path}>${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
-      admin && html`<button data-a=${act} data-key=${g.key}>${word}</button>`,
+      g.power && html`<button class="btn" data-a="info" data-entity=${g.power}>${say('Check appliance power')} ↗</button>`,
+      admin && path && html`<button class="btn" data-a="nav" data-path=${path}>${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
+      admin && html`<button class="btn" data-a=${act} data-key=${g.key}>${word}</button>`,
     ].filter(Boolean);
     const scope = admin && act === 'ignore'
       ? html`<p>${say('Ignore hides the problems listed here. Other kinds of problems will still appear.')}</p>` : '';
@@ -163,7 +163,7 @@ export class HealthCard extends BaseCard<object, Hass> {
     return html`<main><article>
       ${embedded && !belowWarnings ? '' : html`<header><h2>${haIcon('mdi:heart-pulse')}${say('Home health')}</h2>
         <span>${say('Live status · 7-day history')}</span></header>`}
-      <nav>${tabs}</nav>
+      <nav class="pick">${tabs}</nav>
       ${this.list(rows.filter((g) => shown === g.category), now)}
       <footer>${say('Grouped by device. Tap a row for checks and entity history. Power-off groups are excluded from alerts.')}
         ${history?.err ? say('History unavailable. Times use current states.') : ''}
@@ -176,34 +176,27 @@ export class HealthCard extends BaseCard<object, Hass> {
 
   static override styles = panelCss + `
     main{align-content:start}
-    nav{margin:20px 0 10px}
-    nav button{gap:6px;font-size:14px}
-    nav b{font-size:13px;padding:3px 7px;background:${NAVY}80;border-radius:12px}
+    nav{margin:${px(14)} 0 ${px(6)}}
+    nav b{font-size:${TYPE.small};font-weight:600;padding:${px(2)} ${px(7)};background:${NAVY}80;border-radius:${px(10)}}
     section{--tone:${SKY};border-bottom:1px solid ${EDGE}}
     .attention{--tone:${WARN}}
     .off{--tone:${FAINT}}
-    .row{display:grid;grid-template-columns:26px minmax(0,1fr) auto 18px;width:100%;text-align:left;min-height:68px;padding:10px 4px;font-weight:500}
-    .row ha-icon,.status{color:var(--tone);--mdc-icon-size:21px}
-    .status{font-size:14px;text-align:right}
-    small{display:block;margin-top:3px;font-weight:400;font-size:13px}
-    .detail{background:${RAISED};padding:12px;border-radius:14px;margin-bottom:10px}
-    .detail button{color:${SKY};min-height:44px;text-align:left;font-size:14px}
-    .do{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-    .do button{padding:0 16px;border-radius:12px;background:${CONTROL}}
-    .item{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:6px 0;border-top:1px solid ${EDGE}}
-    .item span:last-child{font-size:12px;text-align:right}
+    section>.row{display:grid;grid-template-columns:${px(24)} minmax(0,1fr) auto ${px(18)};align-items:center;gap:${px(10)};min-height:${px(60)};
+      font-size:${TYPE.words};font-weight:500}
+    .row ha-icon,.status{color:var(--tone);--mdc-icon-size:${px(20)}}
+    .status{font-size:${TYPE.small};text-align:right}
+    small{display:block;margin-top:${px(2)};font-weight:400}
+    .detail{padding:0 0 ${px(14)} ${px(34)}}
+    .do{display:flex;flex-wrap:wrap;gap:${px(8)};margin-bottom:${px(8)}}
+    .item{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;align-items:center;min-height:${px(44)};border-top:1px solid ${EDGE};
+      font-size:${TYPE.words};color:${SKY}}
+    .item span:last-child{font-size:${TYPE.small};text-align:right}
     span{overflow-wrap:anywhere}
-    p,footer{color:${SOFT};line-height:1.5;margin:10px 0;font-size:14px}
-    footer{margin:18px 0 0}
-    :host([embedded]) article{background:transparent;border:0;border-top:1px solid ${EDGE};border-radius:0;padding:14px clamp(12px,3cqw,18px)}
+    p,footer{color:${SOFT};line-height:1.5;margin:${px(10)} 0;font-size:${TYPE.small}}
+    footer{margin:${px(14)} 0 0}
+    :host([embedded]) article{border-width:1px 0 0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
     :host([embedded]) nav{margin-top:0}
-    :host([embedded]) header+nav{margin-top:12px}
-    :host([embedded]) h2{font-size:17px}
-    @container(max-width:610px){
-      nav button{font-size:13px}
-      .row{font-size:14px;gap:6px;grid-template-columns:20px minmax(0,1fr) auto 16px}
-      .status,small{font-size:12px}
-      .detail button{font-size:13px}
-    }
+    :host([embedded]) header+nav{margin-top:${px(12)}}
+    @container(max-width:610px){.detail{padding-left:0}nav>button{gap:4px;padding:0 4px;font-size:${TYPE.small}}nav b{padding:1px 5px}}
   `;
 }

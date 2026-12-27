@@ -4,8 +4,6 @@
 ## HTML
 <style></style>
 <section class="card" data-machine="washer">
-<div class="ttl"><span>
-<ha-icon icon="mdi:washing-machine"></ha-icon>Laundry</span><span>3 cycles</span></div>
 <div class="wtop">
 <svg class="machine" aria-label="Washer" role="img" viewBox="0 0 100 120">
 <rect fill="rgba(255,255,255,.1)" height="112" rx="13" stroke="rgba(255,255,255,.4)" stroke-width="2" width="88" x="6" y="4"></rect>
@@ -20,12 +18,14 @@
 <circle cx="50" cy="72" fill="#ff5a5a" opacity=".22" r="26"></circle>
 <ellipse cx="40" cy="58" fill="#fff" opacity=".14" rx="10" ry="5" transform="rotate(-35 40 58)"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state" role="button" tabindex="0">
+<div class="sub">Laundry · 3 cycles</div>
 <div class="big" style="color:#ff5a5a">Error</div>
-<div class="sub">Pick a program</div></div></div>
+<div class="sub">Pick a program</div></div>
+<button class="btn round on" data-a="wpower" data-w="washer" title="Power">
+<ha-icon icon="mdi:power"></ha-icon></button></div>
 <div class="ban bad">
 <ha-icon icon="mdi:alert-circle"></ha-icon>
 <div><b>Washer needs attention</b>Fatal Error, Door Open Alarm</div></div><span class="lbl">Program</span>
-<div class="selw">
 <select data-sel="select.demo_washing_machine_selected_program" data-w="washer">
 <option disabled="" selected="" value="">Choose program</option>
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
@@ -46,31 +46,24 @@
 <option value="laundrycare_washer_program_super153045_super1530_super1530">Super 15-45 min</option>
 <option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
 <option value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div>
 <div class="grid2">
 <div><span class="lbl">Temperature</span>
-<div class="selw">
 <select data-sel="select.demo_washing_machine_washing_temperature" data-w="washer" disabled="">
-<option disabled="" selected="" value="">Not used</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div></div>
+<option disabled="" selected="" value="">Not used</option></select></div>
 <div><span class="lbl">Spin</span>
-<div class="selw">
 <select data-sel="select.demo_washing_machine_spin_speed" data-w="washer" disabled="">
-<option disabled="" selected="" value="">Not used</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="note">&nbsp;</span>
+<option disabled="" selected="" value="">Not used</option></select></div></div><span class="note">&nbsp;</span>
 <div class="wctl">
-<button class="rb on" data-a="wpower" data-w="washer" title="Power">
-<ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb " data-a="wstart" data-w="washer" title="Start">
-<ha-icon icon="mdi:play"></ha-icon></button>
-<button class="rb " data-a="wpause" data-w="washer" title="Pause">
-<ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb " data-a="wstop" data-w="washer" title="Stop">
-<ha-icon icon="mdi:stop"></ha-icon></button></div></section>
+<button class="btn" data-a="wstart" data-w="washer">
+<ha-icon icon="mdi:play"></ha-icon>Start</button>
+<button class="btn" data-a="wpause" data-w="washer">
+<ha-icon icon="mdi:pause"></ha-icon>Pause</button>
+<button class="btn" data-a="wstop" data-w="washer">
+<ha-icon icon="mdi:stop"></ha-icon>Stop</button></div></section>
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Error Pick a program"
+[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Laundry · 3 cycles Error Pick a program"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
 [1] data-sel=select.demo_washing_machine_selected_program data-w=washer "Choose programAuto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"

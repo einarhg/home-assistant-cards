@@ -40,7 +40,7 @@ export const homeSettings: Behavior[] = [
       const [first, ...others] = await page.locator('article button').allInnerTexts();
       assert.equal(first, 'Copy this for an LLM');
       assert.deepEqual(others, ['Start with one room', 'Make a first version']);
-      assert.equal(await page.locator('button.primary').count(), 1);
+      assert.equal(await page.locator('.btn.go').count(), 1);
       await page.locator('[data-a=ask]').click();
       await page.locator('.toast.on', { hasText: 'Give it to an LLM' }).waitFor({ timeout: 2000 });
       assert.deepEqual(await page.evaluate(() => window.calls), [await page.locator('.ask').innerText()]);

@@ -174,7 +174,7 @@ export const largerTextOnMap: Behavior[] = [{
       const room = page.locator('.rchip', { hasText: 'Wohnzimmer' });
       const before = await room.boundingBox();
       await room.click({ timeout: 3000 });
-      await page.locator('.rchip.pick', { hasText: 'Wohnzimmer' }).waitFor({ timeout: 3000 });
+      await page.locator('.rchip.chosen', { hasText: 'Wohnzimmer' }).waitFor({ timeout: 3000 });
       if (cramped) assert.deepEqual(await room.boundingBox(), before);
       await room.click({ timeout: 3000 });
     }
@@ -331,7 +331,7 @@ export const largerTextOnRobot: Behavior[] = [{
     for (const width of [360, UNFOLDED.width]) {
       await page.setViewportSize({ width, height: UNFOLDED.height });
       if (width === 360) await largerText(page, 1.5);
-      assert.deepEqual(await tooWide(page, '.setn,.seg button,.abtn'), [], String(width));
+      assert.deepEqual(await tooWide(page, '.setn,.pick button,.btn'), [], String(width));
     }
   },
 }];
@@ -343,14 +343,14 @@ export const largerTextOnHealth: Behavior[] = [{
       const end = nav.getBoundingClientRect().right;
       const rights = new Map<number, number>();
       for (const { top, right } of Array.from(nav.children, (button) => button.getBoundingClientRect())) rights.set(top, Math.max(rights.get(top) ?? 0, right));
-      return [...rights.values()].map((right) => Math.round(end - right));
+      return [...rights.values()].map((right) => Math.abs(Math.round(end - right)));
     });
     await page.setViewportSize(UNFOLDED);
-    assert.deepEqual(await rows(), [4]);
+    assert.deepEqual(await rows(), [0]);
     await largerText(page, 1.5);
-    assert.deepEqual(await rows(), [4]);
+    assert.deepEqual(await rows(), [0]);
     await page.setViewportSize({ width: 360, height: 740 });
-    assert.deepEqual(await rows(), [4, 4]);
+    assert.deepEqual(await rows(), [0, 0]);
     assert.deepEqual(await tooWide(page, 'nav button'), []);
   },
 }];

@@ -26,7 +26,7 @@
 <div id="sum" class="sum">
 <div id="sum1" class="s1">Late. 10 lights still on.</div>
 <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
-<nav class="panels" aria-label="Screens">
+<nav class="pick panels" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -36,14 +36,14 @@
 <button aria-current="page" data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="chip al" aria-haspopup="dialog" aria-label="Home health" data-alert="">
+<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
 <div id="around" class="around">
 <canvas id="ground0" class="ground" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(var(--k)*-735px)); height: calc(var(--k)*1472.6px);" width="201"></canvas>
 <canvas id="ground1" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(var(--k)*-735px)); height: calc(var(--k)*1472.6px);" width="201"></canvas></div>
-<div id="plan" class="plan" style="width: 938px; height: 703.5px;">
+<div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
 <defs>
@@ -86,11 +86,11 @@
 <polygon class="solid" points="620,390 900,390 900,780 620,780"></polygon>
 <polygon class="solid" points="900,260 1240,260 1240,780 900,780"></polygon>
 <polygon class="solid" points="40,40 290,40 290,260 40,260"></polygon>
-<polygon id="fl-0" class="floor pick" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
+<polygon id="fl-0" class="floor chosen" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
 <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
 <polygon id="fl-2" class="floor" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
 <polygon id="fl-3" class="floor" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
-<polygon id="fl-4" class="floor pick" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
+<polygon id="fl-4" class="floor chosen" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
 <polygon id="fl-5" class="floor" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
 <polygon id="fl-6" class="floor" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
 <polygon id="fl-7" class="floor" data-room="7" points="40,40 290,40 290,260 40,260"></polygon>
@@ -293,7 +293,7 @@
 <path class="cloth" d="M1170 751.4C1168.8 751.4 1168.8 758.6 1167.7 758.6C1166.5 758.6 1166.5 751.4 1165.4 751.4C1164.2 751.4 1164.2 758.6 1163.1 758.6C1161.9 758.6 1161.9 751.4 1160.8 751.4C1159.6 751.4 1159.6 758.6 1158.5 758.6C1157.3 758.6 1157.3 751.4 1156.1 751.4C1155 751.4 1155 758.6 1153.8 758.6C1152.7 758.6 1152.7 751.4 1151.5 751.4C1150.4 751.4 1150.4 758.6 1149.2 758.6C1148.1 758.6 1148.1 751.4 1146.9 751.4"></path>
 <path class="fold" d="M1170 751.4C1168.8 751.4 1168.8 758.6 1167.7 758.6C1166.5 758.6 1166.5 751.4 1165.4 751.4C1164.2 751.4 1164.2 758.6 1163.1 758.6C1161.9 758.6 1161.9 751.4 1160.8 751.4C1159.6 751.4 1159.6 758.6 1158.5 758.6C1157.3 758.6 1157.3 751.4 1156.1 751.4C1155 751.4 1155 758.6 1153.8 758.6C1152.7 758.6 1152.7 751.4 1151.5 751.4C1150.4 751.4 1150.4 758.6 1149.2 758.6C1148.1 758.6 1148.1 751.4 1146.9 751.4"></path></g></g></svg>
 <div id="over" class="over">
-<div id="rc0" class="rchip pick" aria-pressed="true" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
+<div id="rc0" class="rchip chosen" aria-pressed="true" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Kitchen</div>
 <div id="rv0" class="v" style="color: rgb(255, 174, 89);">23.5° · 33%</div></div>
@@ -309,7 +309,7 @@
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Entry</div>
 <div id="rv3" class="v"></div></div>
-<div id="rc4" class="rchip pick" aria-pressed="true" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
+<div id="rc4" class="rchip chosen" aria-pressed="true" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
 <div class="n">
 <ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>Bathroom</div>
 <div id="rv4" class="v" style="color: rgb(255, 164, 85);">23.9° · 56%</div></div>
@@ -390,7 +390,7 @@
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
-<div id="rc-mu" class="card rc">
+<div id="rc-mu" class="rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
@@ -400,11 +400,11 @@
 <div class="pl-k"><span>Last played · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div>
-<button class="rest-go" aria-label="Play" data-pl="pp">
+<button class="btn round go" aria-label="Play" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button></div>
 <div class="rest-row">
-<button class="rest-tile" data-pl="lib">
+<button class="btn tile rest-tile" data-pl="lib">
 <ha-icon icon="mdi:music-box-multiple"></ha-icon><span>All music</span></button></div></div></div></div>
 <div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.demo_forecast_home" role="button" tabindex="0">
@@ -452,19 +452,15 @@
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
-<div id="rc-vac" class="card rc">
-<button class="pb rc-vb" aria-label="Clean everywhere" data-robot="robot" data-vac="all"><span class="rc-vi">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Vacuum everywhere</span><span class="rc-vs">Charged · 100%</span></span>
-<ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button></div>
-<div id="rc-act" class="card rc">
-<button class="abtn" data-action="script.demo_goodnight">
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn" data-action="lights-off">
+<button class="btn tile" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn" data-action="script.demo_open_downstairs_door">
+<button class="btn tile" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
-<div id="climate-view" class="seg cm" aria-label="Colours on the map" role="group"></div>
+<div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>
 <div id="lights-all" class="lt"></div>
 <div id="lights-room" class="card lt"></div>
@@ -502,28 +498,28 @@
 <text fill="#fff" font-size="15" font-weight="600" text-anchor="middle" x="32" y="37">100</text>
 <text fill="#fff" font-size="7" opacity=".7" text-anchor="middle" x="32" y="47">%</text></svg></div>
 <div class="cl-what"><span>Kitchen and bathroom</span>
-<button class="pill" data-cl="clear">Clear</button></div>
-<div class="seg cl-mode" aria-label="How to clean" role="group">
-<button class="" aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
-<button class="" aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
-<button class="" aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
-<button class="on" aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
+<button class="btn quiet" data-cl="clear">Clear</button></div>
+<div class="pick" aria-label="How to clean" role="group">
+<button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
+<button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
+<button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
+<button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
 <div class="cl-go">
-<button class="pb go" data-cl="go">
+<button class="btn large go" data-cl="go">
 <ha-icon icon="mdi:play"></ha-icon>Clean 2 rooms</button></div>
 <div class="cl-more">
-<button class="abtn" data-cl="settings">
+<button class="btn" data-cl="settings">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>
-<button class="abtn" data-cl="dock">
+<button class="btn" data-cl="dock">
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</button>
-<button class="abtn" data-cl="parts">
+<button class="btn" data-cl="parts">
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div></div>
 <div id="chore-wash" class="cl">
 <dashboard-laundry-panel></dashboard-laundry-panel></div>
 <div id="security" class="card rc guard"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
-<nav class="panels low" aria-label="Screens">
+<nav class="pick panels low" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -538,7 +534,7 @@
 <div id="sh-body" class="sh-body"></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
-<button class="x" aria-label="Close" data-act="wclose">
+<button class="btn round x" aria-label="Close" data-act="wclose">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
@@ -546,52 +542,50 @@
 
 ## Buttons
 [0] data-cl=clear "Clear"
-  tap 1: button text "Vacuum"; button class ""; html -8 +9 cf668860
-    - <polygon id="fl-0" class="floor pick" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
+  tap 1: button text "Vacuum"; button class "null"; html -8 +9 15416c9f
+    - <polygon id="fl-0" class="floor chosen" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     + <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
-    - <polygon id="fl-4" class="floor pick" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
+    - <polygon id="fl-4" class="floor chosen" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     + <polygon id="fl-4" class="floor" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
 [1] data-e=select.demo_robot_sweep_mop_type data-v=Sweep data-cl=mode "Vacuum"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; button class "on"; html -2 +2
-    - <button class="" aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
-    + <button class="on" aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
-    - <button class="on" aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-    + <button class="" aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; html -2 +2
+    - <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
+    + <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
+    - <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
+    + <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
 [2] data-e=select.demo_robot_sweep_mop_type data-v=Mop data-cl=mode "Mop"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; button class "on"; html -2 +2
-    - <button class="" aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
-    + <button class="on" aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
-    - <button class="on" aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-    + <button class="" aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; html -2 +2
+    - <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
+    + <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
+    - <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
+    + <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
 [3] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Mop data-cl=mode "Both"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; button class "on"; html -2 +2
-    - <button class="" aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
-    - <button class="on" aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-    + <button class="on" aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
-    + <button class="" aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; html -2 +2
+    - <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
+    - <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
+    + <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
+    + <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
 [4] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Before Mopping data-cl=mode "Vac → mop"
   tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}
 [5] data-cl=go "Clean 2 rooms"
-  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["11,15"]}; html -2 +2
-    - <span class="rc-vs">Charged · 100%</span></span>
-    + <span class="rc-vs">Starting… · 100%</span></span>
+  tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["11,15"]}; html -1 +1
     - <div class="cl-st" style="color:#4ade80">Charged</div>
     + <div class="cl-st" style="color:#4ade80">Starting…</div>
 [6] data-cl=settings "Settings"
-  tap 1: html -4 +5 88f3ac7c
+  tap 1: html -4 +5 6cb4ed5e
     - <div id="root" class="root">
     + <div id="root" class="root" inert="">
-    - <nav class="panels low" aria-label="Screens">
-    + <nav class="panels low" aria-label="Screens" inert="">
+    - <nav class="pick panels low" aria-label="Screens">
+    + <nav class="pick panels low" aria-label="Screens" inert="">
 [7] data-cl=dock "Dock"
-  tap 1: html -4 +5 88f3ac7c
+  tap 1: html -4 +5 6cb4ed5e
     - <div id="root" class="root">
     + <div id="root" class="root" inert="">
-    - <nav class="panels low" aria-label="Screens">
-    + <nav class="panels low" aria-label="Screens" inert="">
+    - <nav class="pick panels low" aria-label="Screens">
+    + <nav class="pick panels low" aria-label="Screens" inert="">
 [8] data-cl=parts "Upkeep"
-  tap 1: html -4 +5 88f3ac7c
+  tap 1: html -4 +5 6cb4ed5e
     - <div id="root" class="root">
     + <div id="root" class="root" inert="">
-    - <nav class="panels low" aria-label="Screens">
-    + <nav class="panels low" aria-label="Screens" inert="">
+    - <nav class="pick panels low" aria-label="Screens">
+    + <nav class="pick panels low" aria-label="Screens" inert="">

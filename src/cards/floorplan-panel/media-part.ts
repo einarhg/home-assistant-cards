@@ -73,7 +73,7 @@ export class MediaPart {
     const { hass, home: { films } } = this.card;
     if (!films) return '';
     const buttons = presetsHtml(filmLights(hass, films), (preset) => ({ 'data-preset': preset }));
-    return html`<div class="film-lights" role="group" aria-label=${say('Lights')}>${haIcon('mdi:lightbulb-group-outline')}${buttons}</div>`;
+    return html`<div class="btns film-lights" role="group" aria-label=${say('Lights')}>${buttons}</div>`;
   }
 
   preset(preset: string) {

@@ -338,25 +338,26 @@ export class HomeSettings extends BaseCard<object, Hass> {
     const { box, canSave } = this.checked(), { settings = this.from } = this.read();
     return html`${this.editor.html()}
       ${box}${this.from === undefined ? '' : changesHtml(differences(this.from, settings))}${this.refusal.html(this.stale)}
-      <nav><button data-a="cancel">${say('Cancel')}</button><button data-a="copy">${say('Copy')}</button>
-        <button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
+      <nav class="btns"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn" data-a="copy">${say('Copy')}</button>
+        <button class="btn go" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
   }
 
   private textsPage(texts: HomeTexts) {
     const { box, canSave } = this.checked();
-    return html`${textsHtml(texts, this.listed)}<div class="save">${this.refusal.html(this.stale)}${box}<nav>
-      <button data-a="cancel">${say('Cancel')}</button><button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav></div>`;
+    return html`${textsHtml(texts, this.listed)}<div class="save">${this.refusal.html(this.stale)}${box}<nav class="btns">
+      <button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="save"
+          ?disabled=${!canSave}>${say('Save')}</button></nav></div>`;
   }
 
   /** The rooms to pick one from, or the open form with what it changes. */
   private formPage(form: SetupForm | 'rooms') {
-    const cancel = html`<button data-a="cancel">${say('Cancel')}</button>`;
-    if (form === 'rooms') return html`<div class="room"><button data-a="room">${say('Add room')}</button>
-      ${homeStore.home?.rooms.map(({ id, name }) => html`<button data-a="room" data-room=${id}>${name}</button>`)}</div>
-      <nav>${cancel}</nav>`;
+    const cancel = html`<button class="btn" data-a="cancel">${say('Cancel')}</button>`;
+    if (form === 'rooms') return html`<div class="room"><button class="btn" data-a="room">${say('Add room')}</button>
+      ${homeStore.home?.rooms.map(({ id, name }) => html`<button class="btn" data-a="room" data-room=${id}>${name}</button>`)}</div>
+      <nav class="btns">${cancel}</nav>`;
     const { box, canSave } = this.checked(), listed = !form.reviews && this.from !== undefined;
     return html`${form.html()}${box}${listed ? changesHtml(differences(this.from, form.settings())) : ''}${this.refusal.html(this.stale)}
-      <nav>${cancel}<button class="primary" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
+      <nav class="btns">${cancel}<button class="btn go" data-a="save" ?disabled=${!canSave}>${say('Save')}</button></nav>`;
   }
 
   private buttonsHtml() {
@@ -364,7 +365,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
     if (!this.mayEdit) return html`<p>${say('An administrator can change them.')}</p>`;
     if (!home && trouble.kind === 'missing') return ''; // firstStepsHtml() has them
     // With a mistake in the settings nothing else in them can be saved.
-    return html`<nav><button class="primary" data-a="ask">${say('Ask an LLM')}</button></nav>${tasksHtml(home, trouble.kind !== 'wrong')}`;
+    return html`<nav class="btns"><button class="btn go" data-a="ask">${say('Ask an LLM')}</button></nav>${tasksHtml(home, trouble.kind !== 'wrong')}`;
   }
 
   override render() {

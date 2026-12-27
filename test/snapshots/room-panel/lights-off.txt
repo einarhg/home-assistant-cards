@@ -5,7 +5,7 @@
 <style></style>
 <div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
 <div class="shade"></div>
-<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
+<button class="btn round back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="lights">
 <div class="lh"><b>Living room lights</b><span>All off</span></div>
@@ -31,15 +31,15 @@
 <div class="lvb tall" data-lamp="6" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Turn Spot on" data-act="lamp" data-k="6">
 <ha-icon icon="mdi:lightbulb"></ha-icon></button><span class="lvb-n" aria-label="Spot" aria-valuenow="0" role="slider" tabindex="0">Spot</span><span class="lvb-v">Off</span></div>
-<button class="pill" data-act="lamps">
+<button class="btn" data-act="lamps">
 <ha-icon icon="mdi:power"></ha-icon>All on</button></div>
 <div class="lside">
 <div id="warm" class="lvb grad warm dis" style="--lc:255,200,140;--lp:0%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:thermometer"></ha-icon></span><span class="lvb-n">Warmth</span><span class="lvb-v"></span></div>
 <div class="lsc">
-<button class="pill" data-act="scene" data-ent="scene.demo_living_room_chill_2">
+<button class="btn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon><span>Chill</span></button>
-<button class="pill" data-act="scene" data-ent="scene.demo_living_room_energize">
+<button class="btn" data-act="scene" data-ent="scene.demo_living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon><span>Energize</span></button></div></div></div>
 <div class="toast" role="status"></div>
 

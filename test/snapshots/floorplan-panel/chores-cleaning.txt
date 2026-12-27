@@ -24,7 +24,7 @@
 <div id="sum" class="sum">
 <div id="sum1" class="s1">Vacuum is cleaning the living room.</div>
 <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
-<nav class="panels" aria-label="Screens">
+<nav class="pick panels" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -34,14 +34,14 @@
 <button aria-current="page" data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="chip al" aria-haspopup="dialog" aria-label="Home health" data-alert="">
+<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
 <div id="around" class="around">
 <canvas id="ground0" class="ground" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(var(--k)*-735px)); height: calc(var(--k)*1472.6px);" width="201"></canvas>
 <canvas id="ground1" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(var(--k)*-735px)); height: calc(var(--k)*1472.6px);" width="201"></canvas></div>
-<div id="plan" class="plan run" style="width: 938px; height: 703.5px;">
+<div id="plan" class="plan run" style="width: 939px; height: 704.25px;">
 <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
 <defs>
@@ -397,7 +397,7 @@
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
-<div id="rc-mu" class="card rc">
+<div id="rc-mu" class="rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
@@ -411,27 +411,27 @@
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="300" aria-valuemin="0" aria-valuenow="130" aria-valuetext="2:10 of 5:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 43.33%;"></i></div>
 <div class="pl-times"><span class="pl-pos">2:10</span><span class="pl-dur">-2:50</span></div></div>
 <div class="pl-ctl">
-<button class="pl-sh" aria-label="Shuffle" data-pl="shuf">
+<button class="btn round quiet" aria-label="Shuffle" data-pl="shuf">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
-<button class="" aria-label="Previous" data-pl="prev">
+<button class="btn round quiet" aria-label="Previous" data-pl="prev">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<button class="btn round go large" aria-label="Play or pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button>
-<button class="" aria-label="Next" data-pl="next">
+<button class="btn round quiet" aria-label="Next" data-pl="next">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<button class="" aria-label="Music library" data-pl="lib">
+<button class="btn round quiet" aria-label="Music library" data-pl="lib">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
 <div class="pl-vol">
-<button class="" aria-label="Mute" data-pl="mute">
+<button class="btn round quiet" aria-label="Mute" data-pl="mute">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
@@ -482,19 +482,15 @@
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
-<div id="rc-vac" class="card rc">
-<button class="pb rc-vb go" aria-label="Send the vacuum home" data-robot="robot" data-vac="home"><span class="rc-vi">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send vacuum home</span><span class="rc-vs">Vacuuming + mopping · 64%</span></span>
-<ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
-<div id="rc-act" class="card rc">
-<button class="abtn" data-action="script.demo_goodnight">
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn" data-action="lights-off">
+<button class="btn tile" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn run" data-action="script.demo_open_downstairs_door">
+<button class="btn tile run" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
-<div id="climate-view" class="seg cm" aria-label="Colours on the map" role="group"></div>
+<div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>
 <div id="lights-all" class="lt"></div>
 <div id="lights-room" class="card lt"></div>
@@ -532,23 +528,23 @@
 <text fill="#fff" font-size="15" font-weight="600" text-anchor="middle" x="32" y="37">64</text>
 <text fill="#fff" font-size="7" opacity=".7" text-anchor="middle" x="32" y="47">%</text></svg></div>
 <div class="cl-go">
-<button class="pb" data-cl="pause">
+<button class="btn large" data-cl="pause">
 <ha-icon icon="mdi:pause"></ha-icon>Pause</button>
-<button class="pb" data-cl="home">
+<button class="btn large" data-cl="home">
 <ha-icon icon="mdi:home-import-outline"></ha-icon>Send home</button></div>
 <div class="cl-more">
-<button class="abtn" data-cl="settings">
+<button class="btn" data-cl="settings">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>
-<button class="abtn" data-cl="dock">
+<button class="btn" data-cl="dock">
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</button>
-<button class="abtn" data-cl="parts">
+<button class="btn" data-cl="parts">
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div></div>
 <div id="chore-wash" class="cl">
 <dashboard-laundry-panel></dashboard-laundry-panel></div>
 <div id="security" class="card rc guard"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
-<nav class="panels low" aria-label="Screens">
+<nav class="pick panels low" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -563,7 +559,7 @@
 <div id="sh-body" class="sh-body"></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
-<button class="x" aria-label="Close" data-act="wclose">
+<button class="btn round x" aria-label="Close" data-act="wclose">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
@@ -571,14 +567,10 @@
 
 ## Buttons
 [0] data-cl=pause "Pause"
-  tap 1: call vacuum.pause {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html -2 +2
-    - <span class="rc-vs">Vacuuming + mopping · 64%</span></span>
-    + <span class="rc-vs">Pausing… · 64%</span></span>
+  tap 1: call vacuum.pause {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html -1 +1
     - <div class="cl-st" style="color:#38bdf8">Vacuuming + mopping</div>
     + <div class="cl-st" style="color:#38bdf8">Pausing…</div>
 [1] data-cl=home "Send home"
-  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html -2 +2
-    - <span class="rc-vs">Vacuuming + mopping · 64%</span></span>
-    + <span class="rc-vs">Heading home… · 64%</span></span>
+  tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; html -1 +1
     - <div class="cl-st" style="color:#38bdf8">Vacuuming + mopping</div>
     + <div class="cl-st" style="color:#38bdf8">Heading home…</div>

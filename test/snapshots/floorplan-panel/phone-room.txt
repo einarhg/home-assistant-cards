@@ -24,7 +24,7 @@
 <div id="sum" class="sum">
 <div id="sum1" class="s1">Vacuum is cleaning the living room.</div>
 <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
-<nav class="panels" aria-label="Screens">
+<nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -34,7 +34,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="chip al" aria-haspopup="dialog" aria-label="Home health" data-alert="">
+<button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -397,7 +397,7 @@
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side behind" inert="">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
-<div id="rc-mu" class="card rc">
+<div id="rc-mu" class="rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
 <div class="pl-top">
@@ -411,27 +411,27 @@
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="300" aria-valuemin="0" aria-valuenow="130" aria-valuetext="2:10 of 5:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 43.33%;"></i></div>
 <div class="pl-times"><span class="pl-pos">2:10</span><span class="pl-dur">-2:50</span></div></div>
 <div class="pl-ctl">
-<button class="pl-sh" aria-label="Shuffle" data-pl="shuf">
+<button class="btn round quiet" aria-label="Shuffle" data-pl="shuf">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
-<button class="" aria-label="Previous" data-pl="prev">
+<button class="btn round quiet" aria-label="Previous" data-pl="prev">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<button class="btn round go large" aria-label="Play or pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button>
-<button class="" aria-label="Next" data-pl="next">
+<button class="btn round quiet" aria-label="Next" data-pl="next">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<button class="" aria-label="Music library" data-pl="lib">
+<button class="btn round quiet" aria-label="Music library" data-pl="lib">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
 <div class="pl-vol">
-<button class="" aria-label="Mute" data-pl="mute">
+<button class="btn round quiet" aria-label="Mute" data-pl="mute">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
@@ -482,19 +482,15 @@
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
-<div id="rc-vac" class="card rc">
-<button class="pb rc-vb go" aria-label="Send the vacuum home" data-robot="robot" data-vac="home"><span class="rc-vi">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send vacuum home</span><span class="rc-vs">Vacuuming + mopping · 64%</span></span>
-<ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
-<div id="rc-act" class="card rc">
-<button class="abtn" data-action="script.demo_goodnight">
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="abtn" data-action="lights-off">
+<button class="btn tile" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button>
-<button class="abtn run" data-action="script.demo_open_downstairs_door">
+<button class="btn tile run" data-action="script.demo_open_downstairs_door">
 <ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
-<div id="climate-view" class="seg cm" aria-label="Colours on the map" role="group"></div>
+<div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>
 <div id="lights-all" class="lt"></div>
 <div id="lights-room" class="card lt"></div>
@@ -503,7 +499,7 @@
 <div id="security" class="card rc guard"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
-<nav class="panels low" aria-label="Screens">
+<nav class="pick panels low" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -517,9 +513,9 @@
 <div id="sh-head" class="sh-head">
 <div class="ttl">Bedroom
 <div class="sub">19.5° · 42%</div></div>
-<button class="rb room-power" aria-label="Toggle Bedroom lights" aria-pressed="true" data-light="switch" data-n="all">
+<button class="btn round on" aria-label="Toggle Bedroom lights" aria-pressed="true" data-light="switch" data-n="all" style="--c:#ffcf87">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="x" aria-label="Close" data-act="close">
+<button class="btn round x" aria-label="Close" data-act="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">
 <div class="lamps">
@@ -535,25 +531,25 @@
 <div class="st">
 <ha-icon icon="mdi:radiator"></ha-icon>Heating</div></div>
 <div class="tgt">
-<button class="rb" aria-label="Lower" data-act="temp" data-d="-1">
+<button class="btn round" aria-label="Lower" data-act="temp" data-d="-1">
 <ha-icon icon="mdi:minus"></ha-icon></button>
 <div id="tgt-v" class="val">21.0°</div>
-<button class="rb" aria-label="Higher" data-act="temp" data-d="1">
+<button class="btn round" aria-label="Higher" data-act="temp" data-d="1">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
-<div class="btns" style="margin-top:calc(var(--u)*1.2)">
-<button class="pill warn" aria-pressed="true" data-act="mode" data-m="heat">Heat</button>
-<button class="pill " aria-pressed="false" data-act="mode" data-m="off">Off</button></div></div>
+<div class="pick" aria-label="Thermostat mode" role="group">
+<button aria-pressed="true" data-act="mode" data-m="heat" style="--c:#ffa35c">Heat</button>
+<button aria-pressed="false" data-act="mode" data-m="off">Off</button></div></div>
 <div class="sec">
 <div class="h">Curtains</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:curtains"></ha-icon><span class="how-open"><span>Both</span><span class="minis"><span class="mini" style="--p:40%"><i></i></span><span class="mini" style="--p:0%"><i></i></span></span></span></div>
 <div class="btns">
-<button class="pill" aria-label="Open" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.open_cover">
+<button class="btn" aria-label="Open" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.open_cover">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="pill" aria-label="Stop" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.stop_cover">
+<button class="btn" aria-label="Stop" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="pill" aria-label="Close" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.close_cover">
+<button class="btn" aria-label="Close" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.close_cover">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div>
 <details class="each">
 <summary>One at a time</summary>
@@ -561,23 +557,23 @@
 <div class="k">
 <ha-icon icon="mdi:curtains"></ha-icon><span class="how-open"><span>Left curtain</span><span class="minis"><span class="mini" style="--p:40%"><i></i></span></span></span></div>
 <div class="btns">
-<button class="pill" aria-label="Open" data-act="svc" data-e="cover.demo_curtain" data-s="cover.open_cover">
+<button class="btn" aria-label="Open" data-act="svc" data-e="cover.demo_curtain" data-s="cover.open_cover">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="pill" aria-label="Stop" data-act="svc" data-e="cover.demo_curtain" data-s="cover.stop_cover">
+<button class="btn" aria-label="Stop" data-act="svc" data-e="cover.demo_curtain" data-s="cover.stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="pill" aria-label="Close" data-act="svc" data-e="cover.demo_curtain" data-s="cover.close_cover">
+<button class="btn" aria-label="Close" data-act="svc" data-e="cover.demo_curtain" data-s="cover.close_cover">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:curtains-closed"></ha-icon><span class="how-open"><span>Right curtain</span><span class="minis"><span class="mini" style="--p:0%"><i></i></span></span></span></div>
 <div class="btns">
-<button class="pill" aria-label="Open" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.open_cover">
+<button class="btn" aria-label="Open" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.open_cover">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="pill" aria-label="Stop" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.stop_cover">
+<button class="btn" aria-label="Stop" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="pill" aria-label="Close" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.close_cover">
+<button class="btn" aria-label="Close" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.close_cover">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div></details></div>
-<button class="pill clean" data-act="cleanroom" data-id="17" data-robot="robot">
+<button class="btn" data-act="cleanroom" data-id="17" data-robot="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button>
 <div class="lamps">
 <div class="lvb" data-light="bar" data-n="0" style="--lc:255,200,97;--lp:0%"><b></b>
@@ -593,10 +589,10 @@
 <button class="lvb-i" aria-label="Toggle Bed 2" data-light="switch" data-n="3">
 <ha-icon icon="mdi:lamp"></ha-icon></button><span class="lvb-n" aria-label="Bed 2 brightness" aria-valuenow="16" role="slider" tabindex="0">Bed 2</span><span class="lvb-v">16%</span></div></div>
 <div class="scn" aria-label="Scenes" role="group">
-<button class="pill" data-e="scene.demo_bedroom_chill" data-light="scene">Chill</button></div></div></div>
+<button class="btn" data-e="scene.demo_bedroom_chill" data-light="scene">Chill</button></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
-<button class="x" aria-label="Close" data-act="wclose">
+<button class="btn round x" aria-label="Close" data-act="wclose">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>

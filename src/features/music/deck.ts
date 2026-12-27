@@ -4,7 +4,7 @@
 import { html, live, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { FAINT, NAVY, SKY, SKY_INK, SOFT } from '../../ui/styles.ts';
+import { FAINT, NAVY, px, SKY, SOFT, TYPE } from '../../ui/styles.ts';
 import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
@@ -14,7 +14,8 @@ import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 
 const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls: string | boolean = '') =>
-  html`<button class=${(cls === true ? 'on' : cls) || nothing} data-pl=${act} aria-label=${label}>${ICONS[icon]}</button>`;
+  html`<button class="btn round ${typeof cls === 'string' && cls ? cls : `quiet${cls ? ' on' : ''}`}" data-pl=${act}
+      aria-label=${label}>${ICONS[icon]}</button>`;
 
 /** Shows media player `id`; `more` goes below the volume (its speakers). How far the song is, tickPlayers fills in. */
 export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, more: Html | '') {
@@ -31,7 +32,7 @@ export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, m
     <div class="dk-ctl">
       ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle)}
       ${button('prev', 'prev', say('Previous'))}
-      ${button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'pl-pp')}
+      ${button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'go large')}
       ${button('next', 'next', say('Next'))}
       ${p.repeat ? repeat() : ''}</div>
     <div class="dk-vol">${button('mute', p.muted ? 'muted' : 'sound', say('Mute'), p.muted)}${volumeSlider(p.volume)}
@@ -43,7 +44,7 @@ export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, m
 export const deckCss = `
   .pl.deck{container-type:normal;max-width:none;display:flex;flex-direction:column;min-height:0;font-variant-numeric:tabular-nums}
   .deck>*{flex:none;min-width:0}
-  .dk-art{position:relative;height:var(--pic,190px);border-radius:14px;overflow:hidden;background:${NAVY}}
+  .dk-art{position:relative;height:var(--pic,190px);border-radius:${px(12)};overflow:hidden;background:${NAVY}}
   .dk-art i{position:absolute;display:block}
   .dk-back{inset:-40px;background:var(--art,none) center/cover;filter:blur(26px) saturate(1.25) brightness(.5)}
   .dk-sleeve,.dk-disc{top:50%;left:50%;height:calc(100% - 28px);aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
@@ -58,25 +59,17 @@ export const deckCss = `
   .deck.playing .dk-disc{transform:translate(-22%,-50%)}
   .deck.playing .dk-disc i{animation:dk-turn 5s linear infinite}
   @keyframes dk-turn{to{transform:rotate(1turn)}}
-  .dk-title{margin-top:14px;cursor:pointer}
-  .deck .pl-t{margin:0;font-size:20px;line-height:1.3;letter-spacing:-.01em}
-  .deck .pl-s{margin-top:2px;font-size:15px;line-height:1.3}
+  .dk-title{margin-top:${px(12)};cursor:pointer}
+  .deck .pl-t{margin:0;line-height:1.3}
+  .deck .pl-s{line-height:1.3}
   .dk-prog{margin-top:4px}
-  .deck .pl-prog{flex-direction:row;align-items:center;gap:10px;height:34px;font-size:13px;color:${SOFT}}
-  .deck .pl-bar{flex:1;height:5px;border-radius:3px}
+  .deck .pl-prog{flex-direction:row;align-items:center;gap:${px(10)};height:${px(34)};font-size:${TYPE.small};color:${SOFT}}
+  .deck .pl-bar{flex:1}
   .deck .pl-bar:before{top:-16px;bottom:-16px}
-  .deck .pl-pick{height:44px;padding:0 18px;border-radius:22px;font-size:15px;--mdc-icon-size:22px}
   .dk-ctl{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
-  .deck :is(.dk-ctl,.dk-vol) button{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
-  .deck :is([data-pl=shuf],[data-pl=rep],[data-pl=mute]){color:${FAINT}}
-  .deck button.on{color:${SKY}}
-  .deck :is(.dk-ctl,.dk-vol) .mi{width:24px;height:24px}
-  .deck .dk-ctl .pl-pp{width:56px;height:56px;background:${SKY};color:${SKY_INK}}
   .dk-vol{display:flex;align-items:center;gap:10px}
-  .deck .pl-v{height:44px;margin:0;background:linear-gradient(90deg,#c9d8f2 var(--p,0%),#ffffff24 var(--p,0%)) center/100% 5px no-repeat}
-  .deck .pl-v::-webkit-slider-thumb{width:20px;height:20px;box-shadow:0 1px 6px #0008}
-  .deck .pl-v::-moz-range-thumb{width:20px;height:20px}
-  .pl-n{min-width:38px;font-size:13px;font-weight:550;text-align:right}
+  .deck .pl-v{height:${px(44)};margin:0;background:linear-gradient(90deg,${SKY} var(--p,0%),#ffffff24 var(--p,0%)) center/100% ${px(6)} no-repeat}
+  .pl-n{min-width:${px(38)};font-size:${TYPE.small};font-weight:600;text-align:right}
   .dk-more{margin-top:auto}
   .dk-more:empty{display:none}
 `;

@@ -212,7 +212,7 @@ export class CleanPart {
       const picked = open && id != null && this.picked.has(id);
       const chip = root.getElementById(`rc${i}`);
       for (const el of [root.getElementById(`fl-${i}`), chip]) {
-        el?.classList.toggle('pick', picked);
+        el?.classList.toggle('chosen', picked);
         el?.classList.toggle('now', now != null && id === now);
         el?.classList.toggle('no', open && !!this.vacuum && id == null && !card.model.isLaundry(room));
       }
@@ -234,17 +234,17 @@ export class CleanPart {
       : here ? say('In the {room:lower}', { room: nameOf(here) })
         : robot.docked && !robot.cleaning ? say('On the dock') : vacuumSummary(robot, card.home.units);
     const robots = vacuums.map((v) =>
-      html`<button class=${v === vacuum ? 'on' : ''} aria-pressed=${v === vacuum} data-cl="robot" data-e=${v.id}>${v.name}</button>`);
-    const clear = waiting && names.length ? html`<button class="pill" data-cl="clear">${say('Clear [button]')}</button>` : '';
+      html`<button aria-pressed=${v === vacuum} data-cl="robot" data-e=${v.id}>${v.name}</button>`);
+    const clear = waiting && names.length ? html`<button class="btn quiet" data-cl="clear">${say('Clear [button]')}</button>` : '';
     const start = !names.length ? everywhereText(card.home, vacuum) : this.picked.size === 1 ? say('Clean {rooms:lower}', { rooms })
       : sayCount(names.length, 'Clean {n} room|Clean {n} rooms');
-    return html`${robots.length > 1 ? html`<div class="seg" role="group" aria-label=${say('Robot')}>${robots}</div>` : ''}
+    return html`${robots.length > 1 ? html`<div class="pick" role="group" aria-label=${say('Robot')}>${robots}</div>` : ''}
       <div class="cl-top">${robotSvg(vacuum.name, robot.cleaning, colour)}<div class="rc-grow">
         <div class="cl-st" style="color:${colour}">${pressed || robot.text}</div>
         <div class="cl-sub">${waiting ? html`<span class="cl-picks">${what}</span>` : ''}<span>${where}</span></div></div>
         ${batteryRing(robot.battery, robot.charging)}</div>
       ${late ? html`<div class="cl-what busy" role="status"><span>${say('No reaction yet')}</span>
-        <button class="pill" data-cl="details">${say('Details')}</button></div>` : ''}
+        <button class="btn quiet" data-cl="details">${say('Details')}</button></div>` : ''}
       ${what ? html`<div class="cl-what${waiting ? '' : ' busy'}"><span>${what}</span>${clear}</div>` : ''}
       ${waiting ? this.modeHtml(vacuum) : ''}
       <div class="cl-go">${this.buttonsHtml(vacuum, robot, start)}</div>
@@ -253,16 +253,16 @@ export class CleanPart {
 
   private buttonsHtml(vacuum: Vacuum, robot: VacuumState, start: string) {
     const button = (action: string, name: string, symbol: string, go = false) =>
-      html`<button class="pb${go ? ' go' : ''}" data-cl=${action}>${icon(symbol)}${name}</button>`;
+      html`<button class="btn large${go ? ' go' : ''}" data-cl=${action}>${icon(symbol)}${name}</button>`;
     const home = button('home', say('Send home'), 'home-import-outline');
     if (robot.cleaning) return [canDo(this.card.hass, vacuum, { do: 'pause' }) ? button('pause', say('Pause'), 'pause') : '', home];
     if (robot.paused) return [button('resume', say('Resume'), 'play', true), home];
-    if (robot.returning) return html`<button class="pb" disabled>${icon('home-import-outline')}${say('On its way home')}</button>`;
+    if (robot.returning) return html`<button class="btn large" disabled>${icon('home-import-outline')}${say('On its way home')}</button>`;
     if (this.preparing) return home;
     const waits = !this.picked.size && this.card.confirm.isArmed(everywhereKey(vacuum));
     const dead = robot.offline || !canDo(this.card.hass, vacuum, { do: 'start' });
     return [
-      html`<button class="pb go" data-cl="go" ${attributes(armedAttributes(waits, start))} ?disabled=${dead}>${icon('play')}${
+      html`<button class="btn large go" data-cl="go" ${attributes(armedAttributes(waits, start))} ?disabled=${dead}>${icon('play')}${
         this.picked.size ? start : twoTapName(waits, start)}</button>`,
       robot.docked || robot.offline ? '' : home,
     ];
@@ -275,9 +275,9 @@ export class CleanPart {
     const current = this.pending.get(mode.id) ?? mode.value;
     const options = mode.options.map(({ value, label }) => {
       const on = value === current;
-      return html`<button class=${on ? 'on' : ''} aria-pressed=${on} data-cl="mode" data-e=${mode.id} data-v=${value}>${label}</button>`;
+      return html`<button aria-pressed=${on} data-cl="mode" data-e=${mode.id} data-v=${value}>${label}</button>`;
     });
-    return html`<div class="seg cl-mode" role="group" aria-label=${say('How to clean')}>${options}</div>`;
+    return html`<div class="pick" role="group" aria-label=${say('How to clean')}>${options}</div>`;
   }
 
   /** Its settings, dock and upkeep, as far as it has them. */
@@ -288,7 +288,7 @@ export class CleanPart {
     const worn = parts.some(({ percent }) => (percent ?? 100) <= 20);
     const settings = module.switches(hass, vacuum).length || module.choices(hass, vacuum).some(({ how }) => !how);
     const button = (kind: string, name: string, symbol: string, tone = '') =>
-      html`<button class="abtn${tone}" data-cl=${kind}>${icon(symbol)}${name}</button>`;
+      html`<button class="btn${tone}" data-cl=${kind}>${icon(symbol)}${name}</button>`;
     const more = [
       settings && button('settings', say('Settings'), 'tune-variant'),
       // It has the button to find a robot too, which any brand may have.

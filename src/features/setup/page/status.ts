@@ -13,7 +13,7 @@ import type { Settings } from '../../../home/settings.ts';
 import { homeStore } from '../../../home/store.ts';
 import { html, nothing } from '../../../ui/html.ts';
 import type { Html } from '../../../ui/html.ts';
-import { CONTROL, EDGE } from '../../../ui/styles.ts';
+import { EDGE } from '../../../ui/styles.ts';
 import { changeRequest, firstStepsHtml } from './llm.ts';
 
 /** What the page finds, by what it asks of somebody. */
@@ -49,7 +49,7 @@ function placesHtml(hass: SetupHass, named: readonly { entity: string; path: str
     groups.set(place.where, [...(groups.get(place.where) ?? []), { ...place, entity }]);
   }
   const replace = (entity: string) => (mayEdit
-    ? html`<button data-a="replace" data-entity=${entity} aria-label=${say('Replace {name}', { name: entity })}>${say('Replace')}</button>` : '');
+    ? html`<button class="btn" data-a="replace" data-entity=${entity} aria-label=${say('Replace {name}', { name: entity })}>${say('Replace')}</button>` : '');
   return html`<ul class="places">${[...groups].map(([where, ones]) => html`<li><b>${where}</b>${ones.map(({ what, key, entity }) =>
     html`<div><span>${what ? `${what} ` : ''}${key ? html`<code>${key}</code> ` : ''}<code>${entity}</code></span>${replace(entity)}</div>`)}</li>`)}</ul>`;
 }
@@ -87,5 +87,4 @@ export const statusCss = `
   .places li{padding:8px 0;border-top:1px solid ${EDGE}}
   .places li>div{display:flex;align-items:center;gap:12px;min-height:44px}
   .places span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
-  .places button{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:${CONTROL};font-size:14px}
 `;

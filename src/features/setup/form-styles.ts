@@ -1,37 +1,34 @@
 // How the forms look: their fields, the list of the buttons, and the floor plan to pick from.
 
-import { CONTROL, EDGE, SKY, TRAY } from '../../ui/styles.ts';
+import { EDGE, px, SKY, TYPE, WARN, WELL } from '../../ui/styles.ts';
 import { marksCss } from './plan-marks.ts';
 import { powerLightsCss } from './power-lights.ts';
 
 export const formCss = `
-  .room{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px}
-  .room label{display:grid;gap:4px;min-width:0;grid-template-columns:minmax(0,1fr)}
-  .room input,.room select{min-width:0;width:100%;height:46px;padding:0 10px;color:inherit;color-scheme:dark;
-    font:inherit;background:${TRAY};border:1px solid #ffffff66;border-radius:10px}
-  .room button{background:${CONTROL};min-height:46px;border-radius:12px;overflow-wrap:anywhere}
-  .room .tick{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
+  .room{display:grid;grid-template-columns:minmax(0,1fr);gap:${px(12)};margin-top:${px(16)}}
+  .room label{display:grid;gap:${px(4)};min-width:0;grid-template-columns:minmax(0,1fr)}
+  .room input{min-width:0;width:100%;height:${px(46)};padding:0 ${px(12)};color:inherit;color-scheme:dark;
+    font:inherit;font-size:${TYPE.words};background:${WELL};border:1px solid #ffffff66;border-radius:${px(12)}}
+  .room select{height:${px(46)}}
+  .room .tick{display:flex;align-items:center;gap:${px(12)};min-height:${px(44)};cursor:pointer}
   .room .tick input{flex:none;width:22px;height:22px;accent-color:${SKY}}
-  .room :is(p,ul){margin:0;font-size:15px}
+  .room :is(p,ul){margin:0;font-size:${TYPE.words}}
   .room nav{margin:0}
-  .room nav button{background:none}
-  .room .note{margin:0;font-size:14px;color:#f8cf9c}
-  .room .gone{padding:12px 14px;border:1px solid #f5b66e8c;border-radius:12px;background:#3a241080}
+  .room .note{margin:0;font-size:${TYPE.small};color:${WARN}}
+  .room .gone{padding:${px(12)};border:1px solid ${WARN}8c;border-radius:${px(12)}}
   ${powerLightsCss}
-  .listed{display:grid;gap:8px;margin-top:16px}
-  .listed .row{width:100%;min-height:56px;padding:6px 14px;border-radius:14px;background:${CONTROL};text-align:left}
-  .listed .row>span{flex:1;min-width:0;overflow-wrap:anywhere}
-  .listed small{display:block}
-  .listed .add{min-height:48px;border-radius:14px;border:1px dashed #ffffff4d}
-  .listed .room{margin:10px 0 16px}
-  .plan{display:block;width:100%;max-height:min(62vh,560px);margin:14px 0 8px;border-radius:16px;background:${TRAY};touch-action:manipulation}
+  .listed{display:grid;gap:${px(8)};margin-top:${px(16)}}
+  .listed .btn.wide{width:100%}
+  .listed .btn.wide>span{flex:1}
+  .listed .room{margin:${px(10)} 0 ${px(16)}}
+  .plan{display:block;width:100%;max-height:min(62vh,560px);margin:${px(14)} 0 ${px(8)};border-radius:${px(12)};background:${WELL};touch-action:manipulation}
   .plan path{fill:#ffffff0a;stroke:#b1d7ff8c;stroke-width:2;vector-effect:non-scaling-stroke}
   .plan path.on{fill:${SKY}2e;stroke:${SKY}}
   .plan text{fill:#dce8ff;text-anchor:middle;pointer-events:none}
   ${marksCss}
   .entities{list-style:none;padding:0}
-  .entities li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:8px 0;border-top:1px solid ${EDGE}}
+  .entities li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px ${px(12)};align-items:center;padding:${px(8)} 0;border-top:1px solid ${EDGE}}
   .entities li>small{grid-column:1}
-  .entities li>button{grid-area:1/2;min-height:44px;padding:0 14px;border-radius:12px;background:${CONTROL}}
+  .entities li>.btn{grid-area:1/2}
   .entities li>.room{grid-column:1/-1;margin:4px 0 0}
 `;

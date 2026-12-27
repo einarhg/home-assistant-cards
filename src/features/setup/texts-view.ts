@@ -8,7 +8,7 @@ import { cardWords } from '../../home/own-words.ts';
 import { guard, html, live } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { optionHtml } from '../../ui/option.ts';
-import { BOTTOM_EDGE, EDGE, INK, NAVY, SKY, SOFT, TRAY } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, EDGE, NAVY, ROUND, SKY, SOFT, WELL } from '../../ui/styles.ts';
 import { english } from './texts.ts';
 import type { HomeTexts, TextRow } from './texts.ts';
 
@@ -43,7 +43,7 @@ function foundHtml(texts: HomeTexts) {
   const offer = say('Is “{words}” something a device says? Then you can give it your own words.', { words });
   return html`${rows.slice(0, MOST).map((row) => rowHtml(texts.language, row))}
     ${rows.length ? '' : html`<p>${say('Nothing found')}</p>`}${more > 0 ? html`<p>${say('And {n} more.', { n: more })}</p>` : ''}
-    ${texts.known ? '' : html`<p class="new"><span>${offer}</span><button data-a="add">${say('Add it')}</button></p>`}`;
+    ${texts.known ? '' : html`<p class="new"><span>${offer}</span><button class="btn" data-a="add">${say('Add it')}</button></p>`}`;
 }
 
 function detailsHtml(texts: HomeTexts, group: string, title: Group | 'Your own words') {
@@ -75,9 +75,9 @@ export function textsHtml(texts: HomeTexts, listed: number) {
 /** Goes after the card's own look of a <details> and a box for code. */
 export const textsCss = `
   .find{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
-  .find>*{min-height:48px;min-width:0;padding:0 12px;border-radius:14px;border:1px solid #ffffff26;background:${TRAY};color:inherit;font:inherit;font-size:16px}
-  .find input{flex:1 1 240px}
-  .find option{color:${INK};background:#fff}
+  .find input{flex:1 1 240px;min-height:44px;min-width:0;padding:0 12px;border-radius:12px;border:1px solid #ffffff66;background:${WELL};
+    color:inherit;font:inherit;font-size:16px}
+  .find select{width:auto}
   .texts summary ha-icon{margin-left:auto;opacity:.6}
   .texts [open] summary ha-icon{transform:rotate(180deg)}
   .text{display:grid;gap:6px;padding:10px 0}
@@ -88,7 +88,7 @@ export const textsCss = `
   .text textarea{flex:1;min-width:0;height:auto;min-height:44px;margin:0;padding:10px 12px;font:inherit;font-size:16px;line-height:1.4;
     white-space:pre-wrap;resize:none;field-sizing:content}
   .text.own textarea{border-color:${SKY}}
-  .save{position:sticky;bottom:${BOTTOM_EDGE};margin-top:14px;border-radius:16px;background:${NAVY}}
+  .save{position:sticky;bottom:${BOTTOM_EDGE};margin-top:14px;border-radius:${ROUND};background:${NAVY}}
   .save .check{margin:0;padding:4px 14px 0}
   .save .check:empty{display:none}
   .save nav{margin:0}

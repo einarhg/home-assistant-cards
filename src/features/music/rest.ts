@@ -8,7 +8,7 @@ import type { LibraryHass, MediaItem, PlayerModule } from '../../devices/player/
 import { attributes, html, nothing } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { BUTTON, EDGE, SKY, SKY_INK, SOFT, u } from '../../ui/styles.ts';
+import { EDGE, px, SOFT } from '../../ui/styles.ts';
 import { ICONS } from './icons.ts';
 
 /** What was played or added last, asked for once and again after `forget()`. */
@@ -65,7 +65,7 @@ const COVERS = 3;
 
 /** One of the square buttons beside the covers. `tap`: how the card knows a tap on it. */
 export const restTile = (tap: Attributes, icon: string, name: string) =>
-  html`<button class="rest-tile" ${attributes(tap)}>${haIcon(icon)}<span>${name}</span></button>`;
+  html`<button class="btn tile rest-tile" ${attributes(tap)}>${haIcon(icon)}<span>${name}</span></button>`;
 
 /**
  * The player, for media player `id` with nothing playing. `name`: where it plays. `tiles`: more buttons (restTile).
@@ -85,19 +85,15 @@ export function restHtml(
       <button class="pl-art${p.art ? ' pic' : ''}" data-pl="lib" aria-label=${say('Music library')} style=${picture(p.art)}>${haIcon('mdi:music')}</button>
       <div class="pl-tt" data-pl="lib" role="button" tabindex="0"><div class="pl-k"><span>${p.status}${name ? ` · ${name}` : ''}</span></div>
         <div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
-      ${p.idle ? '' : html`<button class="rest-go" data-pl="pp" aria-label=${say('Play')}>${ICONS.play}</button>`}</div>
+      ${p.idle ? '' : html`<button class="btn round go" data-pl="pp" aria-label=${say('Play')}>${ICONS.play}</button>`}</div>
     ${covers.length || tiles.length ? html`<div class="rest-row">${covers}${tiles}</div>` : ''}</div></div>`;
 }
 
 /** Goes after playerCss. */
 export const restCss = `
-  .pl.rest .pl-in{gap:12px}
-  .pl .rest-go{flex:none;width:${u(6.6)};height:${u(6.6)};border-radius:50%;display:grid;place-items:center;background:${SKY};color:${SKY_INK}}
-  .rest-go .mi{width:44%;height:44%}
-  .rest-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;max-width:400px}
-  .pl .rest-cover,.pl .rest-tile{aspect-ratio:1;border-radius:14px}
-  .pl .rest-cover{background:rgba(255,255,255,.08) center/cover;box-shadow:inset 0 0 0 1px ${EDGE};color:${SOFT}}
-  .pl .rest-tile{display:grid;place-content:center;justify-items:center;gap:5px;${BUTTON};font-size:11.5px;font-weight:500;
-    line-height:1.12;--mdc-icon-size:22px}
-  .rest-tile span{max-width:52px}
+  .rest-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:${px(8)};max-width:${px(400)}}
+  .pl .rest-cover{-webkit-appearance:none;appearance:none;aspect-ratio:1;margin:0;padding:0;border:0;border-radius:${px(12)};
+    background:#ffffff14 center/cover;box-shadow:inset 0 0 0 1px ${EDGE};color:${SOFT};cursor:pointer;transition:scale .12s}
+  .rest-cover:active{scale:.95}
+  .rest-tile.btn{aspect-ratio:1;min-height:0;padding:${px(2)};font-size:${px(12)};line-height:1.12}
 `;

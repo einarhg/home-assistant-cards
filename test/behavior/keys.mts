@@ -120,4 +120,4 @@ const reminder = (scenario: string, chip: string): Behavior => ({
   },
 });
 export const reminderOnGreeting = [reminder('hero-golden-fog', '.chip[data-act=emptied]')];
-export const reminderOnPanel = [reminder('home-day', '.chip[data-act=emptied]')];
+export const reminderOnPanel = [reminder('home-day', '.chips [data-act=emptied]')];

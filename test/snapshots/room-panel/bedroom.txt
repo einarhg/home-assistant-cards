@@ -14,7 +14,7 @@
 <div class="chips">
 <div class="chip">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</div>
-<button class="chip" data-act="nav" data-path="alarm">
+<button class="btn" data-act="nav" data-path="alarm">
 <ha-icon icon="mdi:alarm"></ha-icon>07:00</button></div></div>
 <div class="card therm">
 <div class="dial">
@@ -38,14 +38,14 @@
 <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 19.0°</text>
 <path class="hit" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" data-e="climate.demo_bedroom_thermostat" fill="none" pointer-events="stroke" stroke="transparent" stroke-linecap="round" stroke-width="36"></path></svg></div>
 <div class="ctl">
-<button class="rb" aria-label="Lower" data-act="minus">
+<button class="btn round" aria-label="Lower" data-act="minus">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<button class="rb" aria-label="Raise" data-act="plus">
+<button class="btn round" aria-label="Raise" data-act="plus">
 <ha-icon icon="mdi:plus"></ha-icon></button>
-<div class="modes">
-<button class="mode on" aria-label="Heat" aria-pressed="true" data-act="mode" data-mode="heat" style="--mc:#ff7a3d">
+<div class="pick modes" aria-label="Thermostat mode" role="group">
+<button class="mode" aria-label="Heat" aria-pressed="true" data-act="mode" data-mode="heat" style="--c:#b8c7db">
 <ha-icon icon="mdi:fire"></ha-icon></button>
-<button class="mode" aria-label="Off" aria-pressed="false" data-act="mode" data-mode="off" style="--mc:#8a94ad">
+<button class="mode" aria-label="Off" aria-pressed="false" data-act="mode" data-mode="off" style="--c:#b8c7db">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>
 <div class="card light">
 <div id="lsl" class="lvb on tall" style="--lc:255,160,80;--lp:35%"><b></b>
@@ -55,7 +55,7 @@
 <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,160,80)" opacity="1" stroke="#fff" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgb(255,160,80))"></path>
 <rect fill="#fff" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="#fff" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg></button><span class="lvb-n" aria-label="Bedroom brightness" aria-valuenow="35" role="slider" tabindex="0">Bedroom</span><span class="lvb-v">35%</span></div>
-<button class="lamps" aria-label="Each lamp" data-act="nav" data-path="lights"><span class="lamp na" style="--lc:255,200,97">
+<button class="btn lamps" aria-label="Each lamp" data-act="nav" data-path="lights"><span class="lamp na" style="--lc:255,200,97">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></span><span class="lamp on" style="--lc:255,160,80">
 <ha-icon icon="mdi:wall-sconce-flat"></ha-icon></span><span class="lamp on" style="--lc:255,160,80">
 <ha-icon icon="mdi:lamp"></ha-icon></span><span class="lamp on" style="--lc:255,160,80">
@@ -66,16 +66,16 @@
 <ha-icon icon="mdi:curtains"></ha-icon><span class="cv-n"><b>Curtains</b><span class="minis"><span class="mini" style="--p:35%"><i></i></span><span class="mini" style="--p:0%"><i></i></span></span></span>
 <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>
 <div class="cv-do">
-<button class="rb" aria-label="Open" data-act="cover" data-do="open_cover">
+<button class="btn" aria-label="Open" data-act="cover" data-do="open_cover">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="rb" aria-label="Stop" data-act="cover" data-do="stop_cover">
+<button class="btn" aria-label="Stop" data-act="cover" data-do="stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb" aria-label="Close" data-act="cover" data-do="close_cover">
+<button class="btn" aria-label="Close" data-act="cover" data-do="close_cover">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div>
 <div class="act">
-<button class="abtn " data-act="cleanup" data-id="robot">
+<button class="btn tile " data-act="cleanup" data-id="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Vacuum this room</span><small>Charged</small></button>
-<button class="abtn " data-act="action" data-id="script.demo_goodnight">
+<button class="btn tile " data-act="action" data-id="script.demo_goodnight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
 <div class="card low hum">
 <div class="hv"><b>42%</b><span>Humidity</span></div>
@@ -85,7 +85,7 @@
 
 ## Buttons
 [0] data-act=nav data-path=alarm "07:00"
-  tap 1: button text ""; button class "rb back"; html -93 +65 5b2383f1
+  tap 1: button text ""; button class "btn round back"; html -93 +65 41d87590
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,160,80,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root with-cov">
     - <div class="head">
@@ -97,7 +97,7 @@
     - <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 19.0°</text>
     + <text class="tg" fill="#fff" font-size="15" opacity=".75" text-anchor="middle" x="100" y="136">target 25.0°</text>
 [2] data-act=nav data-path=covers "Curtains"
-  tap 1: html -88 +27 3e86f912
+  tap 1: html -88 +27 7f5aca75
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,160,80,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root with-cov">
     - <div class="head">

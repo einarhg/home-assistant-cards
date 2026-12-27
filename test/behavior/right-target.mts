@@ -116,7 +116,7 @@ export const rightTargetOnMap: Behavior[] = [
       await page.locator('#overlay.moving').waitFor({ state: 'detached' });
       await page.locator('#lights-rooms .lvb', { hasText: 'Study' }).locator('.lvb-n').click();
       assert.equal(await name.textContent(), 'Study');
-      assert.equal(await page.locator('.floors .on').getAttribute('data-floor'), 'upper');
+      assert.equal(await page.locator('.floors [aria-pressed=true]').getAttribute('data-floor'), 'upper');
     },
   },
   {
@@ -136,7 +136,7 @@ export const rightTargetOnMap: Behavior[] = [
   {
     name: 'a robot picked by hand stays on its floor, and one on another floor says which it cleans', scenario: 'townhouse-chores',
     async check(page) {
-      const [go, on] = [page.locator('[data-cl=go]'), page.locator('.floors .on')];
+      const [go, on] = [page.locator('[data-cl=go]'), page.locator('.floors [aria-pressed=true]')];
       await setState(page, 'vacuum.upstairs', 'docked');
       await page.locator('[data-cl=robot]', { hasText: 'Dusty' }).click();
       await page.locator('[data-floor=upper]').click();
@@ -161,7 +161,7 @@ export const rightTargetOnMap: Behavior[] = [
     name: 'rooms that a robot knows as one are named together, on the button and in what it is asked', scenario: 'now',
     async check(page) {
       await page.evaluate((changes) => window.changeHome(changes), SHARED);
-      const clean = page.locator('#sheet .clean');
+      const clean = page.locator('#sheet [data-act=cleanroom]');
       for (const [room, says, asked, zone] of [['Living room', 'Vacuum kitchen and living room', 'kitchen and living room', '11'],
         ['Bedroom', 'Vacuum this room', 'bedroom', '17']] as const) {
         await page.locator('.rchip', { hasText: room }).first().click();
@@ -182,18 +182,20 @@ export const rightTargetOnMap: Behavior[] = [
   {
     name: 'a robot without a connection gets no command, and nothing says that it cleans before it does', scenario: 'now',
     async check(page) {
-      const home = page.locator('#rc-vac [data-vac]');
-      await home.click();
-      await home.click();
+      await page.locator('.head [data-tab=chores]').click();
+      const clean = page.locator('[data-cl=go]');
+      await clean.click();
+      await clean.click();
       assert.deepEqual(await calls(page), [`vacuum.start {"entity_id":"${ROBOT}"}`]);
-      assert.equal(await said(page), 'The vacuum was asked to clean everywhere');
+      assert.doesNotMatch(await page.locator('.cl-st').textContent() ?? '', /^(?:Clean|Vacuum)ing/);
       await setState(page, ROBOT, 'unavailable');
-      assert.ok(await home.isDisabled());
+      assert.ok(await clean.isDisabled());
+      await page.locator('.head [data-tab=home]').click();
       await page.locator('.rchip', { hasText: 'Kitchen' }).click();
-      assert.ok(await page.locator('#sheet .clean').isDisabled());
+      assert.ok(await page.locator('#sheet [data-act=cleanroom]').isDisabled());
       await page.locator('#sheet [data-act=close]').click();
       await page.locator('.head [data-tab=chores]').click();
-      assert.ok(await page.locator('[data-cl=go]').isDisabled());
+      assert.ok(await clean.isDisabled());
       assert.deepEqual(await calls(page), []);
     },
   },

@@ -4,8 +4,6 @@
 ## HTML
 <style></style>
 <section class="card" data-machine="washer">
-<div class="ttl"><span>
-<ha-icon icon="mdi:washing-machine"></ha-icon>Laundry</span><span>3 cycles</span></div>
 <div class="wtop">
 <svg class="machine" aria-label="Washer" role="img" viewBox="0 0 100 120">
 <rect fill="rgba(255,255,255,.1)" height="112" rx="13" stroke="rgba(255,255,255,.4)" stroke-width="2" width="88" x="6" y="4"></rect>
@@ -19,9 +17,11 @@
 <circle cx="50" cy="72" fill="rgba(8,16,40,.65)" r="26"></circle>
 <ellipse cx="40" cy="58" fill="#fff" opacity=".14" rx="10" ry="5" transform="rotate(-35 40 58)"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state" role="button" tabindex="0">
+<div class="sub">Laundry · 3 cycles</div>
 <div class="big" style="color:#9aa6c0">Ready</div>
-<div class="sub">Cotton</div></div></div><span class="lbl">Program</span>
-<div class="selw">
+<div class="sub">Cotton</div></div>
+<button class="btn round on" data-a="wpower" data-w="washer" title="Power">
+<ha-icon icon="mdi:power"></ha-icon></button></div><span class="lbl">Program</span>
 <select data-sel="select.demo_washing_machine_selected_program" data-w="washer">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
 <option selected="" value="laundrycare_washer_program_cotton_cotton_cotton">Cotton</option>
@@ -41,10 +41,8 @@
 <option value="laundrycare_washer_program_super153045_super1530_super1530">Super 15-45 min</option>
 <option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
 <option value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div>
 <div class="grid2">
 <div><span class="lbl">Temperature</span>
-<div class="selw">
 <select data-sel="select.demo_washing_machine_washing_temperature" data-w="washer">
 <option value="cold">Cold</option>
 <option value="gc20">20°C</option>
@@ -54,10 +52,8 @@
 <option value="gc60">60°C</option>
 <option value="gc70">70°C</option>
 <option value="gc80">80°C</option>
-<option value="gc90">90°C</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div></div>
+<option value="gc90">90°C</option></select></div>
 <div><span class="lbl">Spin</span>
-<div class="selw">
 <select data-sel="select.demo_washing_machine_spin_speed" data-w="washer">
 <option value="rpm400">400 rpm</option>
 <option value="rpm600">600 rpm</option>
@@ -68,41 +64,38 @@
 <option value="rpm1200">1200 rpm</option>
 <option value="rpm1400">1400 rpm</option>
 <option value="rpm1500">1500 rpm</option>
-<option value="rpm1600">1600 rpm</option></select>
-<ha-icon icon="mdi:chevron-down"></ha-icon></div></div></div><span class="note">&nbsp;</span>
+<option value="rpm1600">1600 rpm</option></select></div></div><span class="note">&nbsp;</span>
 <div class="wctl">
-<button class="rb on" data-a="wpower" data-w="washer" title="Power">
-<ha-icon icon="mdi:power"></ha-icon></button>
-<button class="rb " data-a="wstart" data-w="washer" title="Start">
-<ha-icon icon="mdi:play"></ha-icon></button>
-<button class="rb " data-a="wpause" data-w="washer" title="Pause">
-<ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb " data-a="wstop" data-w="washer" title="Stop">
-<ha-icon icon="mdi:stop"></ha-icon></button></div></section>
+<button class="btn" data-a="wstart" data-w="washer">
+<ha-icon icon="mdi:play"></ha-icon>Start</button>
+<button class="btn" data-a="wpause" data-w="washer">
+<ha-icon icon="mdi:pause"></ha-icon>Pause</button>
+<button class="btn" data-a="wstop" data-w="washer">
+<ha-icon icon="mdi:stop"></ha-icon>Stop</button></div></section>
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Ready Cotton"
+[0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Laundry · 3 cycles Ready Cotton"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
-[1] data-sel=select.demo_washing_machine_selected_program data-w=washer "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
-  tap 1: picked laundrycare_washer_program_wool_wool_wool; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_wool_wool_wool"}
-  tap 2: picked laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos"}
-[2] data-sel=select.demo_washing_machine_washing_temperature data-w=washer "Cold20°C30°C40°C50°C60°C70°C80°C90°C"
-  tap 1: picked gc90; call homeassistant.reload_config_entry {"entry_id":"example_washer_entry"}; toast "Refreshing the machine’s settings…"
-  tap 2: picked gc80; call homeassistant.reload_config_entry {"entry_id":"example_washer_entry"}; toast "Refreshing the machine’s settings…"
-[3] data-sel=select.demo_washing_machine_spin_speed data-w=washer "400 rpm600 rpm700 rpm800 rpm900 rpm1000 rpm1200 rpm1400 rpm1500 rpm1600 rpm"
-  tap 1: picked rpm1600; call homeassistant.reload_config_entry {"entry_id":"example_washer_entry"}; toast "Refreshing the machine’s settings…"
-  tap 2: picked rpm1500; call homeassistant.reload_config_entry {"entry_id":"example_washer_entry"}; toast "Refreshing the machine’s settings…"
-[4] data-a=wpower data-w=washer ""
+[1] data-a=wpower data-w=washer ""
   tap 1: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
   tap 2: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
-[5] data-a=wstart data-w=washer ""
+[2] data-sel=select.demo_washing_machine_selected_program data-w=washer "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
+  tap 1: picked laundrycare_washer_program_wool_wool_wool; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_wool_wool_wool"}
+  tap 2: picked laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos"}
+[3] data-sel=select.demo_washing_machine_washing_temperature data-w=washer "Cold20°C30°C40°C50°C60°C70°C80°C90°C"
+  tap 1: picked gc90; call homeassistant.reload_config_entry {"entry_id":"example_washer_entry"}; toast "Refreshing the machine’s settings…"
+  tap 2: picked gc80; call homeassistant.reload_config_entry {"entry_id":"example_washer_entry"}; toast "Refreshing the machine’s settings…"
+[4] data-sel=select.demo_washing_machine_spin_speed data-w=washer "400 rpm600 rpm700 rpm800 rpm900 rpm1000 rpm1200 rpm1400 rpm1500 rpm1600 rpm"
+  tap 1: picked rpm1600; call homeassistant.reload_config_entry {"entry_id":"example_washer_entry"}; toast "Refreshing the machine’s settings…"
+  tap 2: picked rpm1500; call homeassistant.reload_config_entry {"entry_id":"example_washer_entry"}; toast "Refreshing the machine’s settings…"
+[5] data-a=wstart data-w=washer "Start"
   tap 1: call button.press {"entity_id":"button.demo_washing_machine_start"}
   tap 2: call button.press {"entity_id":"button.demo_washing_machine_start"}
-[6] data-a=wpause data-w=washer ""
+[6] data-a=wpause data-w=washer "Pause"
   tap 1: call button.press {"entity_id":"button.demo_washing_machine_pause"}
   tap 2: call button.press {"entity_id":"button.demo_washing_machine_pause"}
-[7] data-a=wstop data-w=washer ""
-  tap 1: button class "rb  arm"
-  tap 2: call button.press {"entity_id":"button.demo_washing_machine_abort"}; button class "rb "
+[7] data-a=wstop data-w=washer "Stop"
+  tap 1: button text "Tap again"; button class "btn arm"
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_abort"}; button text "Stop"; button class "btn"

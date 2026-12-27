@@ -12,7 +12,7 @@ import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
 import { optionHtml } from '../../ui/option.ts';
-import { BOTTOM_EDGE, CONTROL, EDGE, PANEL, SOFT, TEXT, TOP_EDGE, selectCss } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, CARD, INK, INSET, PANEL, px, ROUND, SOFT, TEXT, TOP_EDGE, TYPE } from '../../ui/styles.ts';
 import { SWATCHES, WHITES } from './choices.ts';
 
 /** A white button's colour: from candle orange to daylight blue. */
@@ -54,7 +54,7 @@ function effectsHtml(effects: string[], now: string) {
   if (!effects.length) return '';
   const nameOf = (effect: string) => (effect === 'off' ? say('None') : sayWord(cap(effect).replace(/_/g, ' ')));
   const options = effects.map((effect) => optionHtml(effect, nameOf(effect), effect === now));
-  return html`<div class="lbl">${say('Effect')}</div><div class="selw"><select data-effect>${options}</select>${haIcon('mdi:chevron-down')}</div>`;
+  return html`<div class="lbl">${say('Effect')}</div><select data-effect>${options}</select>`;
 }
 
 /** `light`: what the lights are at together (asOneLight). `count`: how many there are. */
@@ -65,7 +65,8 @@ export function adjustHtml(name: string, light: HassState, count: number) {
   const pct = brightnessPct(hass, [id]);
   const dimmable = isDimmable(hass, id);
   return html`<div class="ad-top" style="--g:${lightColor(hass, id)}">
-      <button class="pw${on ? ' on' : ''}" data-light="power" aria-label=${say('Toggle {name}', { name })}>${haIcon('mdi:power')}</button>
+      <button class="btn round${on ? ' on' : ''}" style="--c:var(--g)" data-light="power"
+          aria-label=${say('Toggle {name}', { name })}>${haIcon('mdi:power')}</button>
       <button class="ad-name" data-light="details"><b>${name}</b>
         <span>${count > 1 ? `${sayCount(count, '{n} light|{n} lights')} · ` : ''}${!on ? say('Off') : dimmable ? `${pct}%` : say('On')}</span></button>
       ${closeButton({ 'data-light': 'close' })}</div>
@@ -79,28 +80,20 @@ export function adjustHtml(name: string, light: HassState, count: number) {
 }
 
 export const adjustCss = `
-  .adjust{--u:7px;width:min(94vw,460px);max-height:calc(92dvh - ${TOP_EDGE} - ${BOTTOM_EDGE});overflow:auto;scrollbar-width:none;
-    padding:18px;border-radius:22px;color:${TEXT};
-    background:${PANEL};border:1px solid ${EDGE};box-shadow:0 10px 28px #02061266}
+  .adjust{width:min(94vw,460px);max-height:calc(92dvh - ${TOP_EDGE} - ${BOTTOM_EDGE});overflow:auto;scrollbar-width:none;
+    padding:${INSET};color:${TEXT};${CARD};background:${PANEL}}
   .adjust::backdrop{background:#04081499;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  .adjust>*+*{margin-top:12px}
-  .ad-top{display:flex;align-items:center;gap:12px}
+  .adjust>*+*{margin-top:${px(10)}}
+  .ad-top{display:flex;align-items:center;gap:${px(12)}}
   .ad-name{flex:1;min-width:0;text-align:left}
-  .ad-name b{display:block;font-size:20px;font-weight:600;overflow-wrap:anywhere}
-  .ad-name span{font-size:14px;color:${SOFT}}
-  .pw{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:${CONTROL};color:${SOFT};
-    --mdc-icon-size:23px;transition:background .4s,color .4s,scale .12s}
-  .pw.on{background:var(--g);color:#1a1208}
-  .pw:active{scale:.9}
-  .adjust .lvb{--lvb-h:54px;border-radius:14px}
-  .adjust :is(.lvb-n,.lvb-v){font-size:15px}
-  .wb{display:flex;flex-wrap:wrap;gap:7px}
-  .wb button{flex:1 0 0;min-width:min-content;padding:0 6px;height:44px;border-radius:22px;font-size:14px;font-weight:600;color:#111}
-  .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;justify-items:center}
-  .swb{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.25);transition:scale .12s}
+  .ad-name b{display:block;font-size:${TYPE.title};font-weight:600;overflow-wrap:anywhere}
+  .ad-name span{font-size:${TYPE.small};color:${SOFT}}
+  .adjust .lvb{--lvb-h:${px(52)}}
+  .wb{display:flex;flex-wrap:wrap;gap:${px(8)}}
+  .wb button{flex:1 0 0;min-width:min-content;padding:0 ${px(6)};height:${px(44)};border-radius:${ROUND};font-size:${TYPE.words};font-weight:500;color:${INK}}
+  .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:${px(8)};justify-items:center}
+  .swb{width:${px(44)};height:${px(44)};border-radius:50%;border:2px solid rgba(255,255,255,.25);transition:scale .12s}
   .swb:active{scale:.88}
-  .adjust .lbl{font-size:13px;color:${SOFT}}
-  .adjust .lbl+*{margin-top:6px}
-  ${selectCss}
-  .adjust .selw select{height:46px;font-size:15px}
+  .adjust .lbl{font-size:${TYPE.small};color:${SOFT}}
+  .adjust .lbl+*{margin-top:${px(6)}}
 `;

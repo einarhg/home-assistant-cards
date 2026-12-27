@@ -6,7 +6,7 @@ import type { Behavior } from './common.mts';
 /** The rooms that show as picked, what the button says, and what a tap on it sends. */
 async function cleaning(page: Page) {
   const go = page.locator('[data-cl=go]');
-  const [picked, says] = [await page.locator('.rchip.pick .n').allTextContents(), await go.textContent()];
+  const [picked, says] = [await page.locator('.rchip.chosen .n').allTextContents(), await go.textContent()];
   await page.evaluate(() => { window.calls = []; });
   await go.click();
   if (!picked.length) await go.click(); // the whole home takes a second tap
@@ -40,7 +40,7 @@ export const chores: Behavior[] = [
         const layout = { rooms: [{ id: 11 }, { id: 12 }], map_uid: 2 };
         card.hass = { ...h, states: { ...h.states, [id]: { state: 'docked', attributes: { 'vacuum.room_information': JSON.stringify(layout) } } } };
       });
-      assert.equal(await page.locator('.rchip.pick').count(), 0);
+      assert.equal(await page.locator('.rchip.chosen').count(), 0);
       assert.equal(await page.locator('.rchip.no', { hasText: 'Kitchen' }).count(), 1);
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
@@ -95,7 +95,7 @@ export const chores: Behavior[] = [
         const { attributes = {} } = h.states['vacuum.downstairs']!; // one that cleans rooms
         card.hass = { ...h, states: { ...h.states, 'vacuum.upstairs': { state: 'docked', attributes } } };
       });
-      await page.locator('[data-floor]:not(.on)').click();
+      await page.locator('[data-floor][aria-pressed=false]').click();
       assert.deepEqual(await cleaning(page), everywhere('vacuum.upstairs', ' · Upstairs'));
     },
   },

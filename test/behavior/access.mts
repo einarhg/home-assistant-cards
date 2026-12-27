@@ -248,8 +248,8 @@ export const accessOnSmallCards: Behavior[] = [
   {
     name: 'what can be tapped on the greeting is a button', scenario: 'hero-day-rain',
     async check(page) {
-      assert.ok(await page.locator('.chips button.chip').count());
-      assert.equal(await page.locator('.chips div.chip[data-act]').count(), 0);
+      assert.ok(await page.locator('.chips button').count());
+      assert.equal(await page.locator('.chips div[data-act]').count(), 0);
     },
   },
 ];
@@ -259,7 +259,7 @@ export const accessOnPanel: Behavior[] = [
   {
     name: 'the panel’s alarm opens with a key, and each of its two switches says which days it is for and whether it is on', scenario: 'bedroom',
     async check(page) {
-      const chip = page.locator('.chips button.chip[data-path=alarm]');
+      const chip = page.locator('.chips .btn[data-path=alarm]');
       await chip.focus();
       await page.keyboard.press('Enter');
       const says = await page.locator('.al-on').allInnerTexts();
@@ -267,7 +267,7 @@ export const accessOnPanel: Behavior[] = [
       assert.match(says[1]!, /^Weekend\n(?:On|Off)$/);
       // Whole, also beside a 12-hour clock
       await page.evaluate(() => window.changeHome({ 'home.clock': '12' }));
-      await page.locator('.chips button.chip[data-path=alarm]').click();
+      await page.locator('.chips .btn[data-path=alarm]').click();
       const cut = await page.locator('.al-on span').evaluateAll((all) => all.filter((el) => el.scrollWidth > el.clientWidth).map((el) => el.textContent));
       assert.deepEqual(cut, []);
     },

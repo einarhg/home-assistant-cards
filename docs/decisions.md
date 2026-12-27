@@ -30,8 +30,11 @@ module for it.
 | The weather behind the plan can't be switched off, only stand still, by the device's own setting for less motion | It costs less than the flakes on the balcony did before it. A setting of ours would say the same thing twice |
 | The Home Map is the one screen for the whole home. The pages Overview and Robot vacuum went in 2.0.0 | They showed what the map shows, and each had to be kept up beside it. A home without a floor plan has the [small cards](cards.md#pages-and-small-cards) |
 | Cleaning everywhere takes two taps on every card, and no card says that a robot cleans until the robot does | From one screen a tap by mistake did nothing, from another it sent the robot through the home. Home Assistant only says that it passed a command on |
-| Only a card's main button is all light blue. What is picked is dark, with a blue edge | When tabs, choices, rooms and buttons all had the same bright fill, nothing said where to look first |
-| Large buttons look raised, and cards don't | With the same surface, a robot's button passed for one more card |
+| A few parts for everything: one card, one button, one selector, one level | Each card once drew its own. With the same colours on all of them there were still 35 plain buttons, and nobody could tell a button from a card |
+| The shape says what can be tapped: no corners | Raised grey buttons beside dark trays with choices in them looked like two different designs, and a button with a card's surface passed for a card |
+| Larger buttons are squared off a little | Fully round they look like balloons |
+| Only a card's main button is all light blue. What is picked or on is a dark tint with an edge | When tabs, choices, rooms and buttons all had the same bright fill, nothing said where to look first |
+| Home on the map has no button for a robot | It is in Chores, a tap away, where the rooms and the way to clean are picked too |
 | Back closes what is open on the map, with never more than one entry in the browser's history for it | On a phone Back is how people close things. One entry for each thing that opens would get in the way of Home Assistant's own dialogs, which use the history too, and closing something by hand would leave empty steps. The one that stays is passed over |
 | A room's power button is for every light in the room, on every card, and a home says what it leaves alone | Each card had a set of its own: a lamp on a plug went off on one screen and stayed on on the next. Which lamp is an exception only the home knows |
 | A robot that does nothing after a command is said to, after 45 seconds | Home Assistant asks some robots for news only twice a minute. Earlier, the cards would complain about a robot that is on its way |

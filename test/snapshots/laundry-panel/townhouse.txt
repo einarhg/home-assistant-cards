@@ -4,8 +4,6 @@
 ## HTML
 <style></style>
 <section class="card" data-machine="dishwasher">
-<div class="ttl"><span>
-<ha-icon icon="mdi:dishwasher"></ha-icon>Dishwasher</span><span></span></div>
 <div class="wtop">
 <svg class="machine" aria-label="Dishwasher" role="img" viewBox="0 0 100 120">
 <rect fill="rgba(255,255,255,.1)" height="112" rx="13" stroke="rgba(255,255,255,.4)" stroke-width="2" width="88" x="6" y="4"></rect>
@@ -30,15 +28,13 @@
 <path class="arm on" d="M32 99h36" stroke="#7fd4ff" stroke-linecap="round" stroke-width="3"></path>
 <ellipse cx="40" cy="58" fill="#fff" opacity=".14" rx="10" ry="5" transform="rotate(-35 40 58)"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.dishwasher_status" role="button" tabindex="0">
+<div class="sub">Dishwasher</div>
 <div class="big" style="color:#38bdf8">Washing up</div>
-<div class="sub">48 min left</div>
-<div class="bar wbar"><i style="width:0%;background:#38bdf8"></i></div></div></div>
-<div class="wctl">
-<button class="rb " data-a="wstop" data-w="dishwasher" title="Stop">
-<ha-icon icon="mdi:stop"></ha-icon></button></div></section>
+<div class="sub">48 min left</div></div>
+<button class="btn" data-a="wstop" data-w="dishwasher">
+<ha-icon icon="mdi:stop"></ha-icon>Stop</button></div>
+<div class="bar wbar"><i style="width:0%;background:#38bdf8"></i></div></section>
 <section class="card" data-machine="dryer">
-<div class="ttl"><span>
-<ha-icon icon="mdi:tumble-dryer"></ha-icon>Dryer</span><span></span></div>
 <div class="wtop">
 <svg class="machine" aria-label="Dryer" role="img" viewBox="0 0 100 120">
 <rect fill="rgba(255,255,255,.1)" height="112" rx="13" stroke="rgba(255,255,255,.4)" stroke-width="2" width="88" x="6" y="4"></rect>
@@ -52,17 +48,18 @@
 <circle cx="50" cy="72" fill="rgba(8,16,40,.65)" r="26"></circle>
 <ellipse cx="40" cy="58" fill="#fff" opacity=".14" rx="10" ry="5" transform="rotate(-35 40 58)"></ellipse></svg>
 <div class="vt" data-a="info" data-e="sensor.dryer_plug_power" role="button" tabindex="0">
+<div class="sub">Dryer</div>
 <div class="big" style="color:#9aa6c0">Cooling down</div>
 <div class="sub"></div></div></div></section>
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=info data-e=sensor.dishwasher_status "Washing up 48 min left"
+[0] data-a=info data-e=sensor.dishwasher_status "Dishwasher Washing up 48 min left"
   tap 1: more-info sensor.dishwasher_status
   tap 2: more-info sensor.dishwasher_status
-[1] data-a=wstop data-w=dishwasher ""
-  tap 1: button class "rb  arm"
-  tap 2: call button.press {"entity_id":"button.dishwasher_stop"}; button class "rb "
-[2] data-a=info data-e=sensor.dryer_plug_power "Cooling down"
+[1] data-a=wstop data-w=dishwasher "Stop"
+  tap 1: button text "Tap again"; button class "btn arm"
+  tap 2: call button.press {"entity_id":"button.dishwasher_stop"}; button text "Stop"; button class "btn"
+[2] data-a=info data-e=sensor.dryer_plug_power "Dryer Cooling down"
   tap 1: more-info sensor.dryer_plug_power
   tap 2: more-info sensor.dryer_plug_power

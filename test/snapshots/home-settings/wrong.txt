@@ -14,13 +14,13 @@
 <code>rooms.kitchen.light</code> expected an entity ID that starts with light. or switch., got "kitchen"</li>
 <li>
 <code>rooms.office.temp</code> is not a setting. Known here: area, name, icon, light, more_lights, lights_apart, temperature, humidity, climate, valve, presence, scenes, favourite_scenes, alarm, outdoor, roofed, railing_height, shower</li></ul>
-<nav>
-<button class="primary" data-a="ask">Ask an LLM</button></nav>
+<nav class="btns">
+<button class="btn go" data-a="ask">Ask an LLM</button></nav>
 <h3>By hand</h3>
 <div class="tasks">
-<button data-a="edit">
+<button class="btn" data-a="edit">
 <ha-icon icon="mdi:code-json"></ha-icon>All settings</button>
-<button data-a="copy">
+<button class="btn" data-a="copy">
 <ha-icon icon="mdi:content-copy"></ha-icon>Copy all settings</button></div>
 <footer class="version">Version 
 <a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 

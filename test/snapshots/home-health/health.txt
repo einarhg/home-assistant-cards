@@ -8,7 +8,7 @@
 <header>
 <h2>
 <ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</h2><span>Live status · 7-day history</span></header>
-<nav>
+<nav class="pick">
 <button aria-pressed="true" data-a="filter" data-filter="attention">Needs attention <b>2</b></button>
 <button aria-pressed="false" data-a="filter" data-filter="review">Review <b>8</b></button>
 <button aria-pressed="false" data-a="filter" data-filter="off">Power off <b>0</b></button></nav>

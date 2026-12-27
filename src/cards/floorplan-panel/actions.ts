@@ -90,13 +90,6 @@ export function wireActions(card: HomeMap) {
       if (action) runAction(card, action, card.confirm);
       card.redraw();
     },
-    vac(el, value) {
-      const robot = vacuum(el.dataset.robot);
-      if (!robot) return;
-      // What it does then it says itself: Home Assistant only passes the command on.
-      if (value === 'home') void card.report(card.vacuumControl.run(robot, { do: 'home' }), say('The vacuum was asked to go home'));
-      else void card.report(card.vacuumControl.everywhere(robot, card.confirm), say('The vacuum was asked to clean everywhere'));
-    },
     fx(_el, key) {
       const item = card.model.lampByKey(key);
       if (item) toggleLamp(card, item.lamp);

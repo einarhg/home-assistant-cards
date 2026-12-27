@@ -19,13 +19,13 @@ export const robotPanel: Behavior[] = [{
     const carpet = page.locator('[data-a=tog]', { hasText: 'Carpet boost' });
     await silent.click({ timeout: 2000 });
     await carpet.click({ timeout: 2000 });
-    assert.deepEqual([await silent.getAttribute('class'), await carpet.getAttribute('data-on')], ['on', 'false']);
+    assert.deepEqual([await silent.getAttribute('aria-pressed'), await carpet.getAttribute('data-on')], ['true', 'false']);
     assert.deepEqual(await page.evaluate(() => window.calls), [
       'select.select_option {"entity_id":"select.demo_robot_mode","option":"Silent"}', 'switch.turn_off {"entity_id":"switch.demo_robot_carpet_boost"}',
     ]);
     await page.evaluate(() => { window.testCard().card.hass.callService = () => Promise.reject(new Error('refused')); });
     await page.locator('[data-a=opt]', { hasText: 'Strong' }).click({ timeout: 2000 });
     await page.waitForFunction(() => window.testCard().root.querySelector('.toast.on')?.textContent === 'Command failed', undefined, { timeout: 1000 });
-    assert.notEqual(await page.locator('[data-a=opt]', { hasText: 'Strong' }).getAttribute('class'), 'on');
+    assert.notEqual(await page.locator('[data-a=opt]', { hasText: 'Strong' }).getAttribute('aria-pressed'), 'true');
   },
 }];

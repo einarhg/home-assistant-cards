@@ -20,19 +20,23 @@ import { roomEnlarged } from './room-enlarged.mts';
 import { mapSky } from './sky.mts';
 import { accessOnMap, accessOnPanel, accessOnSmallCards, reachOnPhone } from './access.mts';
 import { keysOnMap, reminderOnGreeting, reminderOnPanel } from './keys.mts';
+import { sameParts } from './parts.mts';
 import { levelsShow, pickedOnMap, readable } from './readable.mts';
 import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from './right-target.mts';
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
-  'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn')],
+  'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn'), ...sameParts('settings', 'dock', 'parts-worn')],
   'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films,
-    ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating')],
-  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'alarm-off', 'lights')],
-  'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons')],
-  'lights-panel': [...lightsPanel, ...levelsShow, ...readable('now', 'adjust-lamp')],
-  'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health')],
-  'laundry-panel': [...laundryPanel, ...readable('waiting', 'error')],
+    ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating'), ...sameParts('films-break', 'heating', 'music-idle')],
+  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'alarm-off', 'lights'),
+    ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'music-playing')],
+  'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons'), ...sameParts('fine', 'form-buttons', 'texts', 'form-plan')],
+  'lights-panel': [...lightsPanel, ...levelsShow('now'), ...readable('now', 'adjust-lamp'), ...sameParts('now', 'adjust-lamp')],
+  'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health'), ...sameParts('health')],
+  'laundry-panel': [...laundryPanel, ...readable('waiting', 'error'), ...sameParts('ready', 'waiting')],
   'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
     ...filmsOnMap, ...largerTextOnMap, ...pickedOnMap,
-    ...readable('alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart')],
+    ...readable('alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart'),
+    ...levelsShow('lights-rooms'), ...sameParts('now', 'day-busy', 'room-living', 'room-bedroom', 'lights', 'lights-rooms', 'climate', 'climate-rooms', 'climate-room-large', 'chores',
+      'chores-cleaning', 'library', 'film', 'movie-night', 'music-rest', 'phone', 'phone-chores', 'phone-heart', 'phone-settings')],
 };

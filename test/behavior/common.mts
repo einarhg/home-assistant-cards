@@ -67,7 +67,7 @@ export function fitsPanel(scenario: string): Behavior {
         const words = document.createRange();
         const clock = window.testCard().root.querySelector('.clk');
         if (clock) words.selectNodeContents(clock);
-        const chips = Array.from(window.testCard().root.querySelectorAll('.chips .chip'), (chip) => chip.getBoundingClientRect().left);
+        const chips = Array.from(window.testCard().root.querySelectorAll('.chips > *'), (chip) => chip.getBoundingClientRect().left);
         if (clock && words.getBoundingClientRect().right > Math.min(...chips)) found.push(`the clock runs into the chips: ${clock.textContent}`);
         return found;
       });

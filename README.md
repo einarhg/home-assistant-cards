@@ -7,7 +7,7 @@ control it there. The cards work in any home: yours is described in settings, no
 [![Tests](https://github.com/einarhg/home-assistant-cards/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/einarhg/home-assistant-cards/actions/workflows/test.yml)
 [![AGPL-3.0 licence](https://img.shields.io/github/license/einarhg/home-assistant-cards)](LICENSE)
 
-![The Home Map on a tablet on a sunny morning and on a phone on a clear night: a floor plan with the light of the sun or of its lamps, temperatures and devices, and music, weather, robots and buttons beside it](docs/pictures/home-map.webp)
+![The Home Map on a tablet on a sunny morning and on a phone on a clear night: a floor plan with the light of the sun or of its lamps, temperatures and devices, and music, weather and buttons beside it](docs/pictures/home-map.webp)
 
 ## One plan for everything
 

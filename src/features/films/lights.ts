@@ -39,7 +39,7 @@ export const presetCall = ({ script }: Films, preset: Preset | 'follow' | 'manua
 export function presetsHtml(lights: ReturnType<typeof filmLights>, attrs: (preset: Preset) => Attributes, waiting = false) {
   return html`${(Object.keys(PRESETS) as Preset[]).map((preset) => {
     const [name, icon] = PRESETS[preset];
-    return html`<button ${attributes(attrs(preset))} aria-pressed=${preset === 'restore' ? nothing : preset === lights.on}
+    return html`<button class="btn" ${attributes(attrs(preset))} aria-pressed=${preset === 'restore' ? nothing : preset === lights.on}
       ?disabled=${waiting || !canSet(lights, preset)}>${haIcon(`mdi:${icon}`)}${say(name)}</button>`;
   })}`;
 }

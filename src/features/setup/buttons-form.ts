@@ -99,18 +99,18 @@ export class ButtonsForm extends DraftForm {
       ${tick('show', 'map', shows.includes('map'), say('On the map'))}
       ${tick('show', 'room-panel', shows.includes('room-panel'), say('On the room panels'))}
       ${where ? html`<p class="note">${where}</p>` : ''}
-      <nav><button data-do="up" data-n=${n} ?disabled=${!n}>${say('Earlier')}</button>
-        <button data-do="down" data-n=${n} ?disabled=${n === this.list.length - 1}>${say('Later')}</button>
-        <button data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
+      <nav class="btns"><button class="btn" data-do="up" data-n=${n} ?disabled=${!n}>${say('Earlier')}</button>
+        <button class="btn" data-do="down" data-n=${n} ?disabled=${n === this.list.length - 1}>${say('Later')}</button>
+        <button class="btn" data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
   }
 
   html() {
     const { hass, list, open } = this;
     const about = (button: ActionSettings) =>
       [button.run === ALL_OFF ? say('Every light off') : button.run && describeEntity(hass, button.run), this.where(button)].filter(Boolean).join(' · ');
-    return html`<div class="listed">${list.map((button, n) => html`<section><button class="row" data-do="open" data-n=${n} aria-expanded=${open === n}>
+    return html`<div class="listed">${list.map((button, n) => html`<section><button class="btn wide" data-do="open" data-n=${n} aria-expanded=${open === n}>
         ${haIcon(button.icon ?? 'mdi:gesture-tap-button')}<span>${button.name || say('New button')}<small>${about(button)}</small></span>
         ${haIcon(`mdi:chevron-${open === n ? 'up' : 'down'}`)}</button>${open === n ? this.fields(button, n) : ''}</section>`)}
-      <button class="add" data-do="add">${say('Add a button')}</button></div>`;
+      <button class="btn" data-do="add">${say('Add a button')}</button></div>`;
   }
 }

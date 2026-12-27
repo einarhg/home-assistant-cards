@@ -1,7 +1,7 @@
 // What is around the plan: the weather behind it, the shadow and the light on the ground, snow, and the glass that lies over the sky.
 
 import { backdropCss } from '../../features/floorplan/outside/backdrop.ts';
-import { FROST, GLASS, onlyFor, withoutBlur } from '../../ui/styles.ts';
+import { GLASS, onlyFor, withoutBlur } from '../../ui/styles.ts';
 
 export const skyCss = [
   backdropCss,
@@ -21,12 +21,10 @@ export const skyCss = [
   .live .ground{transition:none}`,
   '.lying{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}',
   '.ground,.lying{visibility:var(--weather,visible)}',
-  // Where the side panel lies on the sky, all glass is darker, the more so the brighter it is out there: words on it have to be
-  // readable. Its buttons are glass too.
+  // Where the side panel lies on the sky, all glass is darker, the more so the brighter it is out there: words on it have to be readable.
   onlyFor(':host(.v2:not(.isport,.stacked))', `
     {--glass:rgba(21,36,58,calc(.2 + var(--dim,.4)*1.05))}
-    .sheet{background:${GLASS};box-shadow:none}
-    .side :is(.over-btn:not([aria-expanded=true]),#rc-act .abtn,#rc-vac .pb){${FROST}}`),
+    .sheet{background:${GLASS}}`),
   // Without blur, rain and snow would run right behind the letters
   withoutBlur(onlyFor(':host(.v2:not(.isport,.stacked))', '{--glass:rgba(21,36,58,.93)}')),
 ].join('');

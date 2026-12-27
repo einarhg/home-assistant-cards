@@ -8,17 +8,17 @@ import { bindPlayer, libraryOf, playerNow, speakerName } from '../../features/mu
 import { devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { bindHold } from '../../ui/hold.ts';
-import { html } from '../../ui/html.ts';
+import { html, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 
-/** The one the card controls is "on", one just picked "pend". */
+/** The one that the card controls is pressed. One just picked blinks (pend) until the music is there. */
 function speakerButton(home: Home, hass: HassStates | undefined, id: string, current: string | undefined, moving: string | null) {
-  const look = [id === current && 'on', id === moving && id !== current && 'pend'].filter(Boolean).join(' ');
   const { icon = stateObj(hass, id)?.attributes?.device_class === 'tv' ? 'mdi:television' : 'mdi:speaker' }
     = devicesOf(home, 'player').find(({ entity }) => entity === id) ?? {};
-  return html`<button data-mu="spk" data-ent=${id} class=${look} aria-pressed=${id === current}>${haIcon(icon)}${speakerName(home, hass, id)}</button>`;
+  return html`<button data-mu="spk" data-ent=${id} class=${id === moving && id !== current ? 'pend' : nothing}
+      aria-pressed=${id === current}>${haIcon(icon)}${speakerName(home, hass, id)}</button>`;
 }
 
 export class MusicPart {
@@ -54,7 +54,7 @@ export class MusicPart {
     const players = this.speakers();
     const moving = pending && Date.now() < pending.until ? pending.id : null;
     const buttons = players.map((id) => speakerButton(home, hass, id, this.player(), moving));
-    return players.length > 1 ? html`<div class="speakers" role="group" aria-label=${say('Speaker')}>${buttons}</div>` : '';
+    return players.length > 1 ? html`<div class="pick speakers" role="group" aria-label=${say('Speaker')}>${buttons}</div>` : '';
   }
 
   /** The player the card controls: the main speaker if it is playing, else whatever plays, else the one picked. */

@@ -11,10 +11,10 @@ import { modeName, readThermostat, targetText } from '../../devices/climate/ther
 import type { Doing, Target } from '../../devices/climate/thermostat.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { roomReadings } from '../../home/rooms.ts';
-import { attributes, html } from '../../ui/html.ts';
+import { attributes, html, nothing } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { accented, BUTTON, PICKED, SKY, SOFT, WARN, WARN_GROUND } from '../../ui/styles.ts';
+import { HEAT, px, SKY, SOFT, TEXT, TYPE } from '../../ui/styles.ts';
 import { largeChart, partsOf } from './chart.ts';
 import type { Chart, Metric } from './chart.ts';
 import { averages, PERIODS } from './history.ts';
@@ -95,7 +95,7 @@ export function keyHtml(chart: Chart | string, more = '') {
 
 /** How far back the charts go, to choose from. `attrs`: how the card knows a tap. */
 export const periodButtons = (shown: Period, attrs: (period: Period) => Attributes) => html`${(Object.keys(PERIODS) as Period[]).map((period) =>
-  html`<button class=${period === shown ? 'on' : ''} ${attributes(attrs(period))} aria-pressed=${period === shown}>${say(PERIODS[period].name)}</button>`)}`;
+  html`<button ${attributes(attrs(period))} aria-pressed=${period === shown}>${say(PERIODS[period].name)}</button>`)}`;
 
 export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: Room, view: View) {
   const { tap } = view;
@@ -104,7 +104,7 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
   const valve = numberOf(hass, room.valve);
   const t = readThermostat(hass, room.climate, home, view.pending);
   const step = (what: 'lower' | 'raise', label: string, icon: string) =>
-    html`<button class="cr-step" ${attributes(tap(what))} aria-label=${label} ?disabled=${t.target == null}>${haIcon(`mdi:${icon}`)}</button>`;
+    html`<button class="btn round large" ${attributes(tap(what))} aria-label=${label} ?disabled=${t.target == null}>${haIcon(`mdi:${icon}`)}</button>`;
   const doing = () => html`<span class="cr-do${t.heating ? ' heat' : t.cooling ? ' cool' : ''}">${
     haIcon(t.cooling ? 'mdi:snowflake' : t.heating ? 'mdi:fire' : 'mdi:radiator')}${t.word}${
     valve ? ` · ${say('{n}% open', { n: Math.round(valve) })}` : ''}</span>`;
@@ -114,49 +114,39 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
   const name = room.climate ? html`<button class="cr-name" ${attributes(tap('details'))}>${room.name}${haIcon('mdi:chevron-right')}</button>`
     : html`<div class="cr-name">${room.name}</div>`;
   const modes = t.modes.map((mode) => {
-    const look = mode !== t.mode ? '' : mode === 'heat' ? ' on heat' : ' on';
-    return html`<button class="cr-mode${look}" ${attributes(tap('mode', mode))} aria-pressed=${!!look}>${modeName(mode)}</button>`;
+    return html`<button style=${mode === 'heat' ? `--c:${HEAT}` : nothing} ${attributes(tap('mode', mode))} aria-pressed=${mode === t.mode}>${
+      modeName(mode)}</button>`;
   });
   const target = () => html`<div class="cr-target">${step('lower', say('Lower target'), 'minus')}
     <div><b>${targetText(t.target)}</b><span>${say('Target')}</span></div>${step('raise', say('Raise target'), 'plus')}</div>`;
-  const periods = () => html`<div class="cr-periods" role="group" aria-label=${say('Period')}>${
+  const periods = () => html`<div class="pick small cr-periods" role="group" aria-label=${say('Period')}>${
     periodButtons(view.past.period, (period) => tap('period', period))}</div>`;
   return html`<div class="cr-top">${name}${room.climate ? doing() : ''}</div><div class="cr-now">${facts || say('No reading')}</div>
     ${room.climate ? target() : ''}
     ${view.choose && room[view.metric] ? periods() : ''}
     ${view.bare ? '' : [chartHtml(chart, room, 'day-open', home), keyHtml(chart)]}
-    ${modes.length > 1 ? html`<div class="cr-modes" role="group" aria-label=${say('Thermostat mode')}>${modes}</div>` : ''}`;
+    ${modes.length > 1 ? html`<div class="pick" role="group" aria-label=${say('Thermostat mode')}>${modes}</div>` : ''}`;
 }
 
 /** Goes with chartCss. The card gives the box its frame. */
 export const climateRoomCss = `
-  .cr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
-  .cr-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:21px;font-weight:600;letter-spacing:-.015em;line-height:1.2;text-align:left;
-    --mdc-icon-size:22px}
-  .cr-name ha-icon{opacity:.6}
-  .cr-do{display:flex;align-items:center;gap:6px;flex:none;font-size:14px;color:${SOFT};--mdc-icon-size:18px}
-  .cr-do.heat{color:#ffb27a}.cr-do.cool{color:${SKY}}
-  .cr-now{margin-top:4px;font-size:15px;color:${SOFT};font-variant-numeric:tabular-nums}
-  .cr-target{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}
+  .cr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${px(4)} ${px(12)};min-height:${px(28)}}
+  .cr-name{display:flex;align-items:center;gap:${px(2)};min-width:0;font-size:${TYPE.title};font-weight:600;line-height:1.2;text-align:left;
+    --mdc-icon-size:${px(20)}}
+  .cr-name ha-icon{color:${SOFT}}
+  .cr-do{display:flex;align-items:center;gap:${px(6)};flex:none;font-size:${TYPE.small};color:${SOFT};--mdc-icon-size:${px(18)}}
+  .cr-do.heat{color:${HEAT}}.cr-do.cool{color:${SKY}}
+  .cr-now{margin-top:${px(2)};font-size:${TYPE.small};color:${SOFT};font-variant-numeric:tabular-nums}
+  .cr-target{display:flex;align-items:center;justify-content:space-between;gap:${px(12)};margin:${px(14)} 0}
   .cr-target>div{text-align:center;min-width:0}
-  .cr-target b{display:block;font-size:46px;font-weight:300;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .cr-target span{display:block;margin-top:6px;font-size:14px;color:${SOFT}}
-  .cr-target .cr-step{flex:none;width:72px;height:72px;border-radius:50%;${BUTTON};
-    display:grid;place-items:center;--mdc-icon-size:28px;transition:scale .12s}
-  .cr-step:active{scale:.92}.cr-step:disabled{opacity:.35;cursor:default}
-  .cr-periods{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;margin:18px 0 -8px}
-  .cr-periods button{min-height:32px;padding:0 11px;border-radius:10px;font-size:13px;color:${SOFT};white-space:nowrap}
-  .cr-periods .on{${PICKED}}
-  @media(pointer:coarse){.cr-periods button{min-height:44px;padding:0 13px}}
-  .cr-day{margin:18px 0;height:200px}
-  .cr-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-10px 0 18px;font-size:13px;color:${SOFT}}
-  .cr-key span{display:flex;align-items:center;gap:8px}
-  .cr-key span::before{content:'';width:18px;height:10px;border-bottom:2px solid var(--does);background:var(--did)}
-  .cr-key .aim::before{height:0;border-bottom:2px dashed #e8eefcc7;background:none}
-  .cr-none{display:block;margin:0 0 16px;font-size:14px;color:${SOFT}}
+  .cr-target b{display:block;font-size:${TYPE.large};font-weight:300;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cr-target span{display:block;margin-top:${px(4)};font-size:${TYPE.small};color:${SOFT}}
+  .cr-periods{margin:0 0 ${px(-4)} auto}
+  .cr-day{margin:${px(14)} 0;height:${px(196)}}
+  .cr-key{display:flex;flex-wrap:wrap;gap:${px(4)} ${px(18)};margin:${px(-6)} 0 ${px(14)};font-size:${TYPE.small};color:${SOFT}}
+  .cr-key span{display:flex;align-items:center;gap:${px(8)}}
+  .cr-key span::before{content:'';width:${px(18)};height:${px(10)};border-bottom:2px solid var(--does);background:var(--did)}
+  .cr-key .aim::before{height:0;border-bottom:2px dashed ${TEXT}c7;background:none}
+  .cr-none{display:block;margin:0 0 ${px(14)};font-size:${TYPE.small};color:${SOFT}}
   .cr-day .day{height:100%}
-  .cr-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px}
-  .cr-modes .cr-mode{min-height:48px;border-radius:14px;font-size:15px;font-weight:500;${BUTTON}}
-  .cr-modes .cr-mode.on{background:${accented(24)};border-color:${SKY}b3}
-  .cr-modes .cr-mode.on.heat{background:${WARN_GROUND};border-color:${WARN}a6;color:#ffd9b0}
 `;

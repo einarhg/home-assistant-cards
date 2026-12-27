@@ -25,7 +25,7 @@
 <div id="sum" class="sum">
 <button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline · Landing (+1 more).</span></button>
 <div id="sum2" class="s2">71.3° inside · 39° outside</div></div>
-<nav class="panels" aria-label="Screens">
+<nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -35,7 +35,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="chip al warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="">
+<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -380,13 +380,13 @@
 <ha-icon icon="mdi:cat"></ha-icon></div>
 <div id="spk-kitchen-speaker" class="spk on" aria-label="Kitchen · Morning Song · The Examples" data-act="spk" data-e="media_player.kitchen" role="button" style="left:62.766%;top:8.000%" tabindex="0" title="Kitchen">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
-<div class="seg floors column" aria-label="Floor" role="group">
-<button class="on" aria-label="Downstairs" aria-pressed="true" data-floor="ground" title="Downstairs">1</button>
-<button class="" aria-label="Upstairs" aria-pressed="false" data-floor="upper" title="Upstairs">2</button></div>
+<div class="pick floors column" aria-label="Floor" role="group">
+<button aria-label="Downstairs" aria-pressed="true" data-floor="ground" title="Downstairs">1</button>
+<button aria-label="Upstairs" aria-pressed="false" data-floor="upper" title="Upstairs">2</button></div>
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side behind" inert="">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
-<div id="rc-mu" class="card rc">
+<div id="rc-mu" class="rc">
 <div class="pl" data-ent="media_player.kitchen">
 <div class="pl-in">
 <div class="pl-top">
@@ -400,30 +400,30 @@
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="0" aria-valuemin="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
 <div class="pl-ctl">
-<button class="pl-sh" aria-label="Shuffle" data-pl="shuf">
+<button class="btn round quiet" aria-label="Shuffle" data-pl="shuf">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
-<button class="" aria-label="Previous" data-pl="prev">
+<button class="btn round quiet" aria-label="Previous" data-pl="prev">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="pl-pp" aria-label="Play or pause" data-pl="pp">
+<button class="btn round go large" aria-label="Play or pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button>
-<button class="" aria-label="Next" data-pl="next">
+<button class="btn round quiet" aria-label="Next" data-pl="next">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="m6 5 9 7-9 7V5Z"></path>
 <path d="M18 5v14"></path></svg></button>
-<button class="" aria-label="Stop playback" data-pl="stop">
+<button class="btn round quiet" aria-label="Stop playback" data-pl="stop">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="2" width="14" x="5" y="5"></rect></svg></button>
-<button class="" aria-label="Music library" data-pl="lib">
+<button class="btn round quiet" aria-label="Music library" data-pl="lib">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
 <div class="pl-vol">
-<button class="" aria-label="Mute" data-pl="mute">
+<button class="btn round quiet" aria-label="Mute" data-pl="mute">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
@@ -435,22 +435,15 @@
 <div class="rc-grow">
 <div class="wx-c">Partly cloudy</div>
 <div class="rc-s">Wind 9 mph · 60% humidity</div></div></div></div>
-<div id="rc-vac" class="card rc">
-<button class="pb rc-vb" aria-label="Clean everywhere · Downstairs · Dusty" data-robot="robot-down" data-vac="all"><span class="rc-vi">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Dusty everywhere · Downstairs</span><span class="rc-vs">Docked</span></span>
-<ha-icon class="rc-vc" icon="mdi:play"></ha-icon></button>
-<button class="pb rc-vb go" aria-label="Send the vacuum home · Sweeps" data-robot="robot-up" data-vac="home"><span class="rc-vi">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon></span><span class="rc-grow"><span class="rc-vt">Send Sweeps home</span><span class="rc-vs">Cleaning · 64%</span></span>
-<ha-icon class="rc-vc" icon="mdi:home-import-outline"></ha-icon></button></div>
-<div id="rc-act" class="card rc">
-<button class="abtn" data-action="script.garage_door">
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.garage_door">
 <ha-icon icon="mdi:garage"></ha-icon><span class="taps" data-other="Tap again"><span>Garage</span></span></button>
-<button class="abtn" data-action="scene.away">
+<button class="btn tile" data-action="scene.away">
 <ha-icon icon="mdi:exit-run"></ha-icon>Out</button>
-<button class="abtn" data-action="lights-off">
+<button class="btn tile" data-action="lights-off">
 <ha-icon icon="mdi:power"></ha-icon>All off</button></div>
 <div id="climate-all" class="cm"></div>
-<div id="climate-view" class="seg cm" aria-label="Colours on the map" role="group"></div>
+<div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>
 <div id="lights-all" class="lt"></div>
 <div id="lights-room" class="card lt"></div>
@@ -459,7 +452,7 @@
 <div id="security" class="card rc guard"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
-<nav class="panels low" aria-label="Screens">
+<nav class="pick panels low" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -473,16 +466,16 @@
 <div id="sh-head" class="sh-head">
 <div class="ttl">Kitchen
 <div class="sub">72.1°</div></div>
-<button class="rb room-power" aria-label="Toggle Kitchen lights" aria-pressed="true" data-light="switch" data-n="all">
+<button class="btn round on" aria-label="Toggle Kitchen lights" aria-pressed="true" data-light="switch" data-n="all" style="--c:#ffcf87">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="x" aria-label="Close" data-act="close">
+<button class="btn round x" aria-label="Close" data-act="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="sh-body" class="sh-body">
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,200,97;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Toggle Kitchen lights" data-light="switch" data-n="all">
 <ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Kitchen brightness" aria-valuenow="100" role="slider" tabindex="0">All lights</span><span class="lvb-v">100%</span>
-<button class="lvb-t" aria-label="Colour of Kitchen lights" data-light="adjust" data-n="all">
+<button class="btn round quiet lvb-t" aria-label="Colour of Kitchen lights" data-light="adjust" data-n="all">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div>
 <div class="sec">
 <div class="h">Dishwasher</div>
@@ -490,48 +483,48 @@
 <div class="k">
 <ha-icon icon="mdi:dishwasher"></ha-icon>48 min left</div>
 <div class="btns">
-<button class="pill" data-wash="dishwasher">Details</button></div></div></div>
+<button class="btn" data-wash="dishwasher">Details</button></div></div></div>
 <div class="sec">
 <div class="h">Cat feeder</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:cat"></ha-icon>Bowl is empty</div>
 <div class="btns">
-<button class="pill" data-act="more" data-e="sensor.feeder_scale">More</button></div></div>
+<button class="btn quiet" data-act="more" data-e="sensor.feeder_scale">More</button></div></div>
 <div class="facts">Last meal 07:30</div>
 <div class="btns">
-<button class="pill" data-act="press" data-button="feed" data-id="feeder"><span class="taps" data-other="Tap again"><span>Feed now</span></span></button></div></div>
+<button class="btn" data-act="press" data-button="feed" data-id="feeder"><span class="taps" data-other="Tap again"><span>Feed now</span></span></button></div></div>
 <div class="sec">
 <div class="h">Music</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:speaker-play"></ha-icon>Kitchen · Morning Song</div>
 <div class="btns">
-<button class="pill on" aria-label="Play or pause" data-act="spk" data-e="media_player.kitchen">
+<button class="btn on" aria-label="Play or pause" data-act="spk" data-e="media_player.kitchen">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="pill" data-act="more" data-e="media_player.kitchen">More</button></div></div></div>
+<button class="btn quiet" data-act="more" data-e="media_player.kitchen">More</button></div></div></div>
 <div class="sec">
 <div class="h">Detectors</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:meter-gas-outline"></ha-icon>No gas detected</div>
 <div class="btns">
-<button class="pill" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div>
-<button class="pill clean" data-act="cleanroom" data-id="kitchen" data-robot="robot-down">
+<button class="btn quiet" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div>
+<button class="btn" data-act="cleanroom" data-id="kitchen" data-robot="robot-down">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room · Dusty</button>
 <div class="lamps">
 <div class="lvb" data-light="bar" data-n="0" style="--lc:255,200,97;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Ceiling" data-light="switch" data-n="0">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button><span class="lvb-n" aria-label="Ceiling brightness" aria-valuenow="0" role="slider" tabindex="0">Ceiling</span><span class="lvb-v">Off</span>
-<button class="lvb-t" aria-label="Colour of Ceiling" data-light="adjust" data-n="0">
+<button class="btn round quiet lvb-t" aria-label="Colour of Ceiling" data-light="adjust" data-n="0">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div>
 <div class="lvb plain on" style="--lc:255,200,97;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Toggle Shelf" data-light="switch" data-n="1">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button><span class="lvb-n">Shelf</span>
-<button class="pill on" aria-label="Toggle Shelf" data-light="switch" data-n="1">On</button></div></div></div></div>
+<button class="btn quiet" aria-label="Toggle Shelf" data-light="switch" data-n="1">On</button></div></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
-<button class="x" aria-label="Close" data-act="wclose">
+<button class="btn round x" aria-label="Close" data-act="wclose">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
@@ -539,19 +532,19 @@
 
 ## Buttons
 [0] data-n=all data-light=adjust ""
-  tap 1: html -0 +9 7f70f53b
+  tap 1: html -0 +9 3b8c56fa
     + <dialog class="adjust" open="">
     + <div class="ad-top" style="--g:#ffc861">
-    + <button class="pw on" aria-label="Toggle Kitchen" data-light="power">
+    + <button class="btn round on" aria-label="Toggle Kitchen" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [1] data-e=sensor.feeder_scale data-act=more "More"
   tap 1: more-info sensor.feeder_scale
 [2] data-act=press data-button=feed data-id=feeder "Feed now"
-  tap 1: button text "Tap again"; button class "pill warn"; html -3 +3 335469f4
-    - <button class="pill" data-act="press" data-button="feed" data-id="feeder">
+  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 70cf4a80
+    - <button class="btn" data-act="press" data-button="feed" data-id="feeder">
     - <span class="taps" data-other="Tap again">
     - <span>Feed now</span></span></button></div></div>
-    + <button class="pill warn" aria-label="Tap again: Feed now" data-act="press" data-armed="" data-button="feed" data-id="feeder">
+    + <button class="btn warn" aria-label="Tap again: Feed now" data-act="press" data-armed="" data-button="feed" data-id="feeder">
 [3] data-e=media_player.kitchen data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}
 [4] data-e=media_player.kitchen data-act=more "More"
@@ -559,16 +552,14 @@
 [5] data-e=binary_sensor.kitchen_gas data-act=more "More"
   tap 1: more-info binary_sensor.kitchen_gas
 [6] data-act=cleanroom data-id=kitchen data-robot=robot-down "Vacuum this room · Dusty"
-  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "The vacuum was asked to clean the kitchen"; html -2 +2
-    - <span class="rc-vs">Docked</span></span>
-    + <span class="rc-vs">Starting…</span></span>
+  tap 1: call vacuum.clean_area {"entity_id":"vacuum.downstairs","cleaning_area_id":["kitchen"]}; toast "The vacuum was asked to clean the kitchen"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the kitchen</div>
 [7] data-n=0 data-light=adjust ""
-  tap 1: html -0 +27 3c1c7ad1
+  tap 1: html -0 +27 5aed9406
     + <dialog class="adjust" open="">
     + <div class="ad-top" style="--g:#ffc861">
-    + <button class="pw" aria-label="Toggle Ceiling" data-light="power">
+    + <button class="btn round" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [8] data-n=1 data-light=switch "On"
   tap 1: call homeassistant.turn_off {"entity_id":["switch.kitchen_shelf"]}

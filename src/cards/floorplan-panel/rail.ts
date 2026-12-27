@@ -1,4 +1,4 @@
-// The side panel's own cards: weather, a button per robot vacuum, and the home's buttons. The music card is the shared player
+// The side panel's own cards: weather, and the home's buttons. The music card is the shared player
 // (features/music/).
 
 import { stateObj, stateOf } from '../../core/ha.ts';
@@ -6,11 +6,9 @@ import type { HassStates } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
 import { dateText, hourText } from '../../core/time.ts';
-import { canDo, everywhereKey, everywhereText, readVacuum } from '../../devices/vacuum/index.ts';
-import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { isStrongWind, rainText, weatherIcon, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
-import { actionsOn, devicesOf } from '../../home/home.ts';
+import { actionsOn } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
@@ -86,33 +84,11 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
     ${days.length ? html`<div class="wx-days">${days}</div>` : ''}`;
 }
 
-/** A button per robot: "Vacuum everywhere", or "Send vacuum home" while it cleans. `armed` waits for a second tap. */
-export function vacuumsHtml(hass: HassStates | undefined, home: Home, pressed: (vacuum: Vacuum) => string, armed: string | null) {
-  const vacuums = devicesOf(home, 'vacuum');
-  const several = vacuums.length > 1;
-  return html`${vacuums.map((vacuum) => {
-    const { cleaning, battery, text, offline } = readVacuum(hass, vacuum);
-    const { name } = vacuum;
-    const everywhere = everywhereText(home, vacuum, several ? say('{name} everywhere', { name }) : say('Vacuum everywhere'));
-    const waits = !cleaning && armed === everywhereKey(vacuum);
-    const [look, to, hint, title, icon] = cleaning
-      ? [' go', 'home', say('Send the vacuum home'), several ? say('Send {name} home', { name }) : say('Send vacuum home'), 'mdi:home-import-outline']
-      : [waits ? ' warn' : '', 'all', everywhereText(home, vacuum), waits ? say('Tap again') : everywhere, 'mdi:play'];
-    const status = (pressed(vacuum) || text) + (battery == null ? '' : ` · ${Math.round(battery)}%`);
-    const label = { 'aria-label': hint + (several ? ' · ' + name : ''), ...(waits && armedAttributes(true, everywhere)) };
-    const dead = offline || (!cleaning && !canDo(hass, vacuum, { do: 'start' }));
-    return html`<button class="pb rc-vb${look}" data-vac=${to} data-robot=${vacuum.id} ${attributes(label)} ?disabled=${dead}>
-      <span class="rc-vi">${haIcon('mdi:robot-vacuum')}</span>
-      <span class="rc-grow"><span class="rc-vt">${title}</span><span class="rc-vs">${status}</span></span>
-      <ha-icon class="rc-vc" icon=${icon}></ha-icon></button>`;
-  })}`;
-}
-
 /** The home's buttons. A script that is running lights its button; `armed` waits for a second tap. */
 export const actionsHtml = (hass: HassStates | undefined, home: Home, armed: string | null) =>
   html`${actionsOn(home, 'map').map(({ key, run, name, short = name, icon = 'mdi:gesture-tap-button', confirm }) => {
     const waits = armed === key;
     const look = `${stateOf(hass, run) === 'on' ? ' run' : ''}${waits ? ' arm' : ''}`;
-    return html`<button class="abtn${look}" data-action=${key} ${attributes(armedAttributes(waits, name))}>${haIcon(icon)}${
+    return html`<button class="btn tile${look}" data-action=${key} ${attributes(armedAttributes(waits, name))}>${haIcon(icon)}${
       confirm ? twoTapName(waits, short) : short}</button>`;
   })}`;

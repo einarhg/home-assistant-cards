@@ -58,9 +58,10 @@ export function closeTo(marks: readonly Mark[], mark: Mark, size: number) {
 }
 export function closeHtml(others: readonly Mark[]) {
   if (!others.length) return '';
-  return html`<nav class="close-by"><span>${say('Also in this place:')}</span>${others.map((mark) => {
+  return html`<nav class="btns close-by"><span>${say('Also in this place:')}</span>${others.map((mark) => {
     const { device, room, lamp } = dataOf(mark), { name, kind } = mark;
-    return html`<button data-do="pick" data-device=${device} data-room=${room} data-lamp=${lamp}>${name}${kind && html`<small>${kind}</small>`}</button>`;
+    return html`<button class="btn" data-do="pick" data-device=${device} data-room=${room}
+        data-lamp=${lamp}>${name}${kind && html`<small>${kind}</small>`}</button>`;
   })}</nav>`;
 }
 
@@ -89,6 +90,5 @@ export const marksCss = `
   .mark.na circle{fill:none;stroke:#ffb347;stroke-dasharray:3 2;pointer-events:all}
   .mark.on circle,.mark:focus-visible circle{stroke:#fff;stroke-width:3}
   .close-by{align-items:center;margin:0 0 8px}
-  .close-by button{min-height:46px;padding:4px 14px;border-radius:14px;overflow-wrap:anywhere}
   .close-by small{display:block}
 `;

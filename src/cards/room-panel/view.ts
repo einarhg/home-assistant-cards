@@ -6,6 +6,7 @@ import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html, nothing, svg } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { SOFT } from '../../ui/styles.ts';
 import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
 import { say } from '../../core/say.ts';
 import { cap, cssUrl } from '../../core/text.ts';
@@ -30,12 +31,12 @@ export function clockHtml(time: string) {
 }
 
 const chip = ({ act, cls, icon, text }: HeaderChip) => (act
-  ? html`<button class="chip${cls ? ` ${cls}` : ''}" ${attributes({ ...tapOf(act), ...(act.armed && armedAttributes(true, say('Mark emptied'))) })}>${
+  ? html`<button class="btn${cls ? ` ${cls}` : ''}" ${attributes({ ...tapOf(act), ...(act.armed && armedAttributes(true, say('Mark emptied'))) })}>${
     haIcon(icon)}${act.armed == null ? text : twoTapName(act.armed, text)}</button>`
   : html`<div class="chip${cls ? ` ${cls}` : ''}">${haIcon(icon)}${text}</div>`);
 
 /** The way to the player that has no room on a low screen. Beside the others there is no room for its name. */
-const playerChip = () => html`<button class="chip" data-act="nav" data-path="music" aria-label=${say('Music')}>${haIcon('mdi:music')}</button>`;
+const playerChip = () => html`<button class="btn round" data-act="nav" data-path="music" aria-label=${say('Music')}>${haIcon('mdi:music')}</button>`;
 
 /** The humidity line over the last 24 h. */
 function sparkSvg(values: number[]) {
@@ -53,7 +54,7 @@ function sparkSvg(values: number[]) {
 const dangerHtml = (danger: HomeModel['danger']) => (danger ? html`<div class="danger" role="alert">${haIcon(danger.icon)}<b>${danger.text}</b></div>` : '');
 
 const skyHtml = (background: string) => html`<div class="bg" style="background:${background}"></div><div class="shade"></div>`;
-const backHtml = () => html`<button class="rb back" data-act="nav" data-path="home" aria-label=${say('Back')}>${haIcon('mdi:arrow-left')}</button>`;
+const backHtml = () => html`<button class="btn round back" data-act="nav" data-path="home" aria-label=${say('Back')}>${haIcon('mdi:arrow-left')}</button>`;
 /** A page that is opened from another one, with the way back. */
 const pageHtml = (m: Pick<HomeModel, 'background' | 'danger'>, body: Html) => html`${skyHtml(m.background)}${backHtml()}${body}${dangerHtml(m.danger)}`;
 
@@ -75,35 +76,35 @@ function lightTile(h: HomeModel, short: boolean) {
   const lamps = h.lamps.map(({ on, na, rgb, icon }) =>
     html`<span class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}">${haIcon(icon)}</span>`);
   return html`<div class="card light">${dimmer}
-    ${lamps.length ? html`<button class="lamps" data-act="nav" data-path="lights" aria-label=${say('Each lamp')}>${lamps}
+    ${lamps.length ? html`<button class="btn lamps" data-act="nav" data-path="lights" aria-label=${say('Each lamp')}>${lamps}
       <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>` : ''}
     ${short ? '' : scenesHtml(h)}</div>`;
 }
 
 /** The room's favourite scenes. */
 const scenesHtml = ({ scenes }: HomeModel) => (scenes.length ? html`<div class="scenes">${scenes.map(({ entity, icon = 'mdi:palette', name }) =>
-  html`<button class="pill scn" data-act="scene" data-ent=${entity}>${haIcon(icon)}${name}</button>`)}</div>` : '');
+  html`<button class="btn" data-act="scene" data-ent=${entity}>${haIcon(icon)}${name}</button>`)}</div>` : '');
 
 /** So many modes of a thermostat fit below − and +. Fewer are beside them. */
 const MOST_MODES = 3;
 
 function thermostatTile(h: HomeModel) {
   const t = h.thermostat;
-  const mode = (m: string, tap: Attributes) => {
+  const mode = (m: string, look: string, tap: Attributes) => {
     const { icon, color } = MODES[m] || { icon: 'mdi:thermostat', color: '#8a94ad' };
-    // It glows only while the thermostat is at work.
-    return html`<button class="mode${m !== t.mode ? '' : t.heating || t.cooling ? ' on live' : ' on'}" style="--mc:${color}" ${attributes(tap)}>${
-      haIcon(icon)}</button>`;
+    // It has its colour only while the thermostat is at work.
+    return html`<button class=${look} style="--c:${t.heating || t.cooling ? color : SOFT}" ${attributes(tap)}>${haIcon(icon)}</button>`;
   };
   // More of them would be too small for a finger: then the one it is in opens the thermostat's details, which have them all.
   const modes = t.modes.length > MOST_MODES
-    ? mode(t.mode, { 'data-act': 'more', 'data-ent': h.climate, 'aria-label': say('Modes: now {mode}', { mode: modeName(t.mode) }) })
-    : t.modes.map((m) => mode(m, { 'data-act': 'mode', 'data-mode': m, 'aria-label': modeName(m), 'aria-pressed': m === t.mode }));
+    ? mode(t.mode, 'btn round on modes', { 'data-act': 'more', 'data-ent': h.climate, 'aria-label': say('Modes: now {mode}', { mode: modeName(t.mode) }) })
+    : html`<div class="pick modes" role="group" aria-label=${say('Thermostat mode')}>${t.modes.map((m) =>
+      mode(m, 'mode', { 'data-act': 'mode', 'data-mode': m, 'aria-label': modeName(m), 'aria-pressed': m === t.mode }))}</div>`;
   const step = (act: 'minus' | 'plus', label: string) =>
-    html`<button class="rb${t.target == null ? ' dis' : ''}" data-act=${act} aria-label=${label}>${haIcon(`mdi:${act}`)}</button>`;
+    html`<button class="btn round${t.target == null ? ' dis' : ''}" data-act=${act} aria-label=${label}>${haIcon(`mdi:${act}`)}</button>`;
   return html`<div class="card therm"><div class="dial">${dialSvg(t, h.climate, { large: true })}</div>
     <div class="ctl${t.modes.length === MOST_MODES ? ' tall' : ''}">
-      ${step('minus', say('Lower'))}${step('plus', say('Raise'))}<div class="modes">${modes}</div></div></div>`;
+      ${step('minus', say('Lower'))}${step('plus', say('Raise'))}${modes}</div></div>`;
 }
 
 /** `note`: a line below its name. `off`: it can't be used now. */
@@ -112,7 +113,7 @@ interface ButtonLook { note?: string; twoTaps?: boolean | undefined; armed?: boo
 function buttonsOf(h: HomeModel) {
   const button = (look: string, tap: Attributes, icon: string, name: string, x: ButtonLook = {}) => {
     const { note, twoTaps, armed = false, off } = x;
-    return html`<button class="abtn${look}" ${attributes({ ...tap, ...armedAttributes(armed, name) })} ?disabled=${off}>${haIcon(icon)}<span>${
+    return html`<button class="btn tile${look}" ${attributes({ ...tap, ...armedAttributes(armed, name) })} ?disabled=${off}>${haIcon(icon)}<span>${
       twoTaps ? twoTapName(armed, name) : name}</span>${note ? html`<small>${note}</small>` : ''}</button>`;
   };
   return [
@@ -144,7 +145,7 @@ export function restHtml(h: HomeModel, player: Html | '') {
   return pageHtml(h, html`<div class="rest"><div class="lh"><b>${h.name}</b></div>${rest.length ? html`<div class="act">${rest}</div>` : ''}${others}</div>`);
 }
 
-const restButton = () => html`<button class="abtn" data-act="nav" data-path="rest">${haIcon('mdi:dots-horizontal')}<span>${say('More')}</span></button>`;
+const restButton = () => html`<button class="btn tile" data-act="nav" data-path="rest">${haIcon('mdi:dots-horizontal')}<span>${say('More')}</span></button>`;
 
 /**
  * The home page. `player` is the one-row player, shown instead of the humidity while something is loaded. The clock ticks on its own.
@@ -180,11 +181,11 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
     iconHtml: html`<button class="lvb-i" data-act="lamp" data-k=${k} aria-label=${say(lamp.on ? 'Turn {name} off' : 'Turn {name} on', { name: lamp.name })}>${
       haIcon(lamp.icon)}</button>`,
   }));
-  const all = () => html`<button class="pill" data-act="lamps">${haIcon('mdi:power')}${say(on ? 'All off [button]' : 'All on [button]')}</button>`;
+  const all = () => html`<button class="btn" data-act="lamps">${haIcon('mdi:power')}${say(on ? 'All off [button]' : 'All on [button]')}</button>`;
   // Four rows fit. With more scenes than two columns hold, narrower buttons have the icon above the name.
   const columns = Math.max(2, Math.ceil(m.scenes.length / 4));
   const scenes = m.scenes.map(({ id, icon, name }) =>
-    html`<button class=${columns > 2 ? 'abtn' : 'pill'} data-act="scene" data-ent=${id}>${haIcon(icon)}<span>${cap(name)}</span></button>`);
+    html`<button class="btn${columns > 2 ? ' tile' : ''}" data-act="scene" data-ent=${id}>${haIcon(icon)}<span>${cap(name)}</span></button>`);
   const warmth = levelBarHtml({
     disabled: !m.warmth, range: m.warmth ?? undefined,
     level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: say('Warmth'), value: '',
@@ -215,7 +216,7 @@ export const movieHtml = (m: ReturnType<typeof readMovie>, menu: HTMLElement) =>
  */
 export function musicHtml(m: ReturnType<typeof readMusic>, player: Html | '', film: { name: string; icon: string }, showFilm: boolean) {
   const source = (id: string, icon: string, label: string, on: boolean) =>
-    html`<button class="rb${on ? ' on' : ''}" data-act="source" data-source=${id} aria-label=${label} aria-pressed=${on}>${haIcon(icon)}</button>`;
+    html`<button class="btn round" data-act="source" data-source=${id} aria-label=${label} aria-pressed=${on}>${haIcon(icon)}</button>`;
   return html`${m.art && !showFilm ? html`<div class="artbg" style="background-image:${cssUrl(m.art)}"></div><div class="shade"></div>` : skyHtml(m.background)}
     ${backHtml()}
     ${m.film ? html`<div class="sources">${source('film', film.icon, film.name, showFilm)}${source('music', 'mdi:music', say('Music'), !showFilm)}</div>` : ''}

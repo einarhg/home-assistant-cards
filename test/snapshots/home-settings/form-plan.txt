@@ -6,7 +6,7 @@
 <main>
 <article>
 <header>
-<button class="back" aria-label="Back" data-a="back">
+<button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <h2>Settings</h2><span>Floor plan</span></header>
 <svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 1280 960">
@@ -168,20 +168,20 @@
 <br>In the groups Living room</p></div>
 <ul class="entities">
 <li><span>light.demo_extended_color_light_5_2 · On</span>
-<button aria-expanded="false" data-do="change" data-entity="light.demo_extended_color_light_5_2">Replace</button></li>
+<button class="btn" aria-expanded="false" data-do="change" data-entity="light.demo_extended_color_light_5_2">Replace</button></li>
 <li><span>light.demo_extended_color_light_1_2 · On</span>
-<button aria-expanded="false" data-do="change" data-entity="light.demo_extended_color_light_1_2">Replace</button></li>
+<button class="btn" aria-expanded="false" data-do="change" data-entity="light.demo_extended_color_light_1_2">Replace</button></li>
 <li><span>light.demo_extended_color_light_6_2 · On</span>
-<button aria-expanded="false" data-do="change" data-entity="light.demo_extended_color_light_6_2">Replace</button></li></ul></section>
+<button class="btn" aria-expanded="false" data-do="change" data-entity="light.demo_extended_color_light_6_2">Replace</button></li></ul></section>
 <details>
 <summary>Not on the plan <b>7</b></summary>
 <p><b>Lights:</b> light.demo_extended_color_light_4_2, light.demo_extended_color_light_3_2, light.demo_extended_color_light_2_2, light.demo_color_temperature_light_2_2, light.demo_color_temperature_light_1_2</p>
 <p><b>Devices:</b> Study, TV</p>
 <p>An LLM can place them with you: it asks where they are, and measures.</p></details>
 <div class="check" role="status">The format has no mistakes</div>
-<nav>
-<button data-a="cancel">Cancel</button>
-<button class="primary" data-a="save" disabled="">Save</button></nav></article></main>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

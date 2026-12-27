@@ -4,12 +4,12 @@ import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-sty
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
 import { splitCss } from '../../ui/room-name.ts';
-import { accented, BAD, GOOD, NAVY, SKY, SKY_INK, SOFT, TEXT, spinKeyframes, k, u } from '../../ui/styles.ts';
+import { BAD, GOOD, NAVY, SKY, SKY_INK, SOFT, TEXT, spinKeyframes, k, px, u } from '../../ui/styles.ts';
 
 /** What stands on the plan: dark enough for its letters on a sunny floor. */
 const LABEL = `background:${NAVY}eb;border:1px solid #daecff30`;
 /** The label of a room that is picked. The colour of its reading still shows on it. */
-export const CHOSEN_LABEL = `background:${accented(16, NAVY)};border-color:${SKY};box-shadow:0 0 0 .75px ${SKY},0 2px 6px #06142650`;
+export const CHOSEN_LABEL = `background:color-mix(in srgb,${SKY} 16%,${NAVY});border-color:${SKY};box-shadow:0 0 0 .75px ${SKY},0 2px 6px #06142650`;
 
 /** Rooms, furniture, walls, doors, the glow of the lamps. */
 export const planCss = [
@@ -50,9 +50,9 @@ export const planCss = [
   '.sensed .swing{opacity:0;transition:opacity .6s}',
   '.sensed.door-open .swing{opacity:1}',
   `.floors{position:absolute;left:calc(-1*var(--column));bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3}
-  .floors button{flex:none;height:auto;min-width:38px;min-height:38px;padding:0 ${u(1.8)}}
+  .floors>button{flex:none;min-width:${px(44)};padding:0 ${px(12)}}
   .floors.column{flex-flow:column-reverse}
-  .floors.column button{padding:0 .5em}`, // the lowest floor is the first in the settings, and a narrow column leaves the plan more room
+  .floors.column>button{padding:0 .5em}`, // the lowest floor is the first in the settings, and a narrow column leaves the plan more room
   // Light glow and the speaker rings
   '.glow{mix-blend-mode:screen;pointer-events:none;transition:opacity .65s ease-in-out}',
   '.lm{transition:opacity 1.2s}',
@@ -105,7 +105,7 @@ export const fixturesCss = [
   // Where names are wider than their rooms (label-fit.ts), a label is only its letters. Its box would cover what is in the room. No mark makes
   // it wider: the dot for somebody in the room is beside it, and a room that is picked has the colour.
   `#over.cramped>.rchip{min-width:0;min-height:0;padding:1px 3px;border-radius:8px}
-  #over.cramped>.rchip:not(.sel,.pick,.held){background:none;border-color:transparent;box-shadow:none;text-shadow:${HALO}}
+  #over.cramped>.rchip:not(.sel,.chosen,.held){background:none;border-color:transparent;box-shadow:none;text-shadow:${HALO}}
   #over.cramped .n{line-height:1}
   #over.cramped .dot{position:absolute;right:100%;margin:0}
   #over.cramped .ck{display:none}`,

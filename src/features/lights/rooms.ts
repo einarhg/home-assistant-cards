@@ -9,13 +9,13 @@ import type { LightRow } from '../../devices/light/room-lights.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { levelBarHtml } from '../../ui/level-bar.ts';
-import { NAVY, SKY, SOFT } from '../../ui/styles.ts';
+import { NAVY, px, SKY, SOFT } from '../../ui/styles.ts';
 import { together } from './model.ts';
 
 /** A button that switches one lamp of a room, in the lamp's colour. */
 function lampButton(lamp: LightRow['lamps'][number], { on, na, rgb }: ReturnType<typeof lampState>, row: number, n: number) {
   const { name } = lamp;
-  return html`<button class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}" data-rooms="lamp" data-i=${row} data-n=${n}
+  return html`<button class="btn round lamp${on ? ' on' : ''}${na ? ' dis' : ''}" style="--c:rgb(${rgb.join(',')})" data-rooms="lamp" data-i=${row} data-n=${n}
     title=${name} aria-label=${say(on ? '{name} off [tap]' : '{name} on [tap]', { name })}>${haIcon(lamp.icon || 'mdi:lightbulb')}</button>`;
 }
 
@@ -38,7 +38,8 @@ export function roomBarHtml(hass: HassStates | undefined, row: LightRow, i: numb
   return levelBarHtml({
     level, on: level > 0, name, label: say('{name} brightness', { name }), value: level ? `${level}%` : say('Off'),
     ...(lamps.length && { belowHtml: html`${lamps}` }), ...(rgb && { rgb }), cls: shown ? 'sel' : '', attrs: { 'data-rooms': 'bar', 'data-i': i },
-    iconHtml: html`<button class="lvb-i" data-rooms="switch" data-i=${i} aria-label=${tap}>${haIcon(row.icon || 'mdi:lightbulb')}</button>`,
+    iconHtml: html`<button class="btn round lvb-i${level ? ' on' : ''}" style="--c:rgb(var(--lc))" data-rooms="switch" data-i=${i}
+        aria-label=${tap}>${haIcon(row.icon || 'mdi:lightbulb')}</button>`,
   });
 }
 
@@ -46,9 +47,9 @@ export function roomBarHtml(hass: HassStates | undefined, row: LightRow, i: numb
 export const everyLightHtml = (names: Readonly<Record<'dim' | 'warm' | 'bright' | 'alloff', string>>, only?: readonly string[]) => html`${([
   ['dim', 'brightness-4'], ['warm', 'white-balance-incandescent'], ['bright', 'brightness-7'], ['alloff', 'power'],
 ] as const).filter(([action]) => !only || only.includes(action))
-  .map(([action, icon]) => html`<button class="pill" data-rooms=${action}>${haIcon('mdi:' + icon)}<span>${names[action]}</span></button>`)}`;
+  .map(([action, icon]) => html`<button class="btn" data-rooms=${action}>${haIcon('mdi:' + icon)}<span>${names[action]}</span></button>`)}`;
 
-/** How a lamp's button looks, on the plan and in a bar: a dark disc, and one of the lamp's colour (--lc) when it is on. */
+/** How a lamp's button looks on the plan: a dark disc, and one of the lamp's colour (--lc) when it is on, because there it is the lamp. */
 export const lampLookCss = (sel: string) => `
   ${sel}{border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:${NAVY}e0;
     border:1px solid #daecff30;color:${SOFT};
@@ -58,17 +59,14 @@ export const lampLookCss = (sel: string) => `
 
 /** Goes after levelBarRowCss. The card gives .rooms its columns and its bars their height. */
 export const roomBarsCss = `
-  .rooms{display:grid;gap:10px}
-  .rooms .lvb{grid-template:"i n v" auto "i b b" auto/auto minmax(0,1fr) auto;align-content:center;gap:6px 12px;padding:8px 16px 8px 12px;border-radius:16px}
-  .rooms .lvb.sel{outline:2px solid ${SKY};outline-offset:-1px}
-  .rooms :is(.lvb,button):focus-visible{outline:2px solid ${SKY};outline-offset:2px}
-  .rooms .lvb-i{grid-area:i;width:var(--room-icon,48px);height:var(--room-icon,48px);--mdc-icon-size:calc(var(--room-icon,48px)*.48)}
-  .rooms .lvb-i ha-icon{--mdc-icon-size:inherit}
-  .rooms .lvb-n{grid-area:n;font-size:17px;opacity:1}
-  .rooms .lvb-v{grid-area:v;font-size:18px}
-  .rooms .lvb-b{grid-area:b;display:flex;gap:6px;min-height:var(--room-lamp,36px)}
-  ${lampLookCss('.lamp')}
-  .lamp{flex:0 1 var(--room-lamp,36px);min-width:0;aspect-ratio:1;align-self:center;--mdc-icon-size:calc(var(--room-lamp,36px)*.52)}
-  .lamp.on{box-shadow:0 0 6px rgba(var(--lc),.35)}
-  .lamp:active{scale:.9}
+  .rooms{display:grid;gap:${px(10)}}
+  .rooms .lvb{grid-template:"i n v" auto "i b b" auto/auto minmax(0,1fr) auto;align-content:center;gap:${px(6)} ${px(12)};
+      padding:${px(8)} ${px(16)} ${px(8)} ${px(12)}}
+  .rooms .lvb.sel{outline:2px solid ${SKY};outline-offset:-2px}
+  .rooms .lvb-i{grid-area:i;width:${px(44)};height:${px(44)}}
+  .rooms .lvb-n{grid-area:n;font-weight:600}
+  .rooms .lvb-v{grid-area:v}
+  .rooms .lvb-b{grid-area:b;display:flex;gap:${px(6)};min-height:var(--room-lamp,${px(36)})}
+  .rooms .lamp{flex:0 1 var(--room-lamp,${px(36)});width:auto;min-width:0;height:auto;min-height:0;aspect-ratio:1;align-self:center}
+  .rooms .lamp ha-icon{--mdc-icon-size:calc(var(--room-lamp,${px(36)})*.52)}
 `;

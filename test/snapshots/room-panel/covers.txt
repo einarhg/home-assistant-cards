@@ -5,7 +5,7 @@
 <style></style>
 <div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
 <div class="shade"></div>
-<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
+<button class="btn round back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="covers">
 <div class="lh"><b>Curtains</b></div>
@@ -13,20 +13,20 @@
 <div class="card cv">
 <ha-icon icon="mdi:curtains"></ha-icon><span class="cv-n"><b>Left curtain</b><small>35% open</small><span class="mini" style="--p:35%"><i></i></span></span>
 <div class="cv-do">
-<button class="rb" aria-label="Open" data-act="cover" data-do="open_cover" data-k="0">
+<button class="btn" aria-label="Open" data-act="cover" data-do="open_cover" data-k="0">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="rb" aria-label="Stop" data-act="cover" data-do="stop_cover" data-k="0">
+<button class="btn" aria-label="Stop" data-act="cover" data-do="stop_cover" data-k="0">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb" aria-label="Close" data-act="cover" data-do="close_cover" data-k="0">
+<button class="btn" aria-label="Close" data-act="cover" data-do="close_cover" data-k="0">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div>
 <div class="card cv na">
 <ha-icon icon="mdi:curtains"></ha-icon><span class="cv-n"><b>Right curtain</b><small>Offline</small></span>
 <div class="cv-do">
-<button class="rb dis" aria-label="Open" data-act="cover" data-do="open_cover" data-k="1" disabled="">
+<button class="btn dis" aria-label="Open" data-act="cover" data-do="open_cover" data-k="1" disabled="">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="rb dis" aria-label="Stop" data-act="cover" data-do="stop_cover" data-k="1" disabled="">
+<button class="btn dis" aria-label="Stop" data-act="cover" data-do="stop_cover" data-k="1" disabled="">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="rb dis" aria-label="Close" data-act="cover" data-do="close_cover" data-k="1" disabled="">
+<button class="btn dis" aria-label="Close" data-act="cover" data-do="close_cover" data-k="1" disabled="">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div></div></div>
 <div class="toast" role="status"></div>
 

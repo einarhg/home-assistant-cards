@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CONTROL, FAINT, NAVY, onlyFor, PANEL, PICKED, RAISED, SKY, SKY_INK, SOFT, TEXT, toneCss, TRAY } from '../../src/ui/styles.ts';
+import { BAD, FAINT, GOOD, HEAT, NAVY, onlyFor, PANEL, SKY, SKY_INK, SOFT, TEXT, TINT, TRAY, WARN } from '../../src/ui/styles.ts';
 
 test('rules for one state of a card each get its selector, however many lines they take', () => {
   assert.equal(onlyFor(':host([wide])', `
@@ -19,24 +19,13 @@ function contrast(a: string, b: string) {
   const [more, less] = [light(a), light(b)].sort((x, y) => y - x);
   return (more! + 0.05) / (less! + 0.05);
 }
-/** What `#d6e8ff22` makes of the colour below it. */
-const film = (over: string, below: string) => `#${[1, 3, 5].map((at) => {
-  const part = (hex: string, from = at) => parseInt(hex.slice(from, from + 2), 16);
-  return Math.round(part(below) + (part(over) - part(below)) * part(over, 7) / 255).toString(16).padStart(2, '0');
-}).join('')}`;
-
-test('each surface is lighter than the one below it, and every kind of text can be read on all of them', () => {
-  const surfaces = [NAVY, TRAY, PANEL, film(RAISED, PANEL), film(CONTROL, PANEL)];
-  assert.deepEqual([...surfaces].sort((a, b) => light(a) - light(b)), surfaces);
-  for (const surface of surfaces) for (const text of [TEXT, SOFT, FAINT, SKY]) assert.ok(contrast(text, surface) >= 4.5, `${text} on ${surface}`);
+test('every kind of text can be read on every surface, and in the tint of what is on or warns', () => {
+  for (const surface of [NAVY, TRAY, PANEL]) for (const text of [TEXT, SOFT, FAINT, SKY]) assert.ok(contrast(text, surface) >= 4.5, `${text} on ${surface}`);
   assert.ok(contrast(SKY_INK, SKY) >= 7);
-});
-
-test('what is picked, and what warns, can be read and has an edge', () => {
-  const [, ground, ink, edge] = /^background:(#\w{6});color:(#\w{6});box-shadow:inset 0 0 0 1px (#\w+)$/.exec(PICKED) ?? [];
-  assert.ok(ground && ink && edge);
-  assert.ok(contrast(ink, ground) >= 4.5);
-  const tones = [...toneCss('.a').matchAll(/background:(#\w{6});border-color:#\w{8};color:(#\w{6})/g)];
-  assert.equal(tones.length, 3, 'warnings, danger and what is fine');
-  for (const [, ground, ink] of tones) assert.ok(contrast(ink!, ground!) >= 7, `${ink} on ${ground}`);
+  assert.match(TINT, /color-mix\(in srgb,var\(--c,#7dd3fc\) 26%,#10192b\)/);
+  const mixed = (colour: string) => `#${[1, 3, 5].map((at) => {
+    const part = (hex: string) => parseInt(hex.slice(at, at + 2), 16);
+    return Math.round(part(colour) * 0.26 + part('#10192b') * 0.74).toString(16).padStart(2, '0');
+  }).join('')}`;
+  for (const colour of [SKY, WARN, HEAT, BAD, GOOD]) assert.ok(contrast(colour, mixed(colour)) >= 4.5, colour);
 });

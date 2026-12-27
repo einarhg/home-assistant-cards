@@ -5,7 +5,7 @@
 <style></style>
 <div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
 <div class="shade"></div>
-<button class="rb back" aria-label="Back" data-act="nav" data-path="home">
+<button class="btn round back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="lights">
 <div class="lh"><b>Living room lights</b><span>6 of 8 on</span></div>
@@ -34,36 +34,36 @@
 <div class="lvb on tall" data-lamp="7" style="--lc:255,200,97;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Turn Spot off" data-act="lamp" data-k="7">
 <ha-icon icon="mdi:lightbulb"></ha-icon></button><span class="lvb-n" aria-label="Spot" aria-valuenow="100" role="slider" tabindex="0">Spot</span><span class="lvb-v">100%</span></div>
-<button class="pill" data-act="lamps">
+<button class="btn" data-act="lamps">
 <ha-icon icon="mdi:power"></ha-icon>All off</button></div>
 <div class="lside">
 <div id="warm" class="lvb grad warm" aria-label="Warmth" aria-valuemax="6500" aria-valuemin="2000" aria-valuenow="2940" role="slider" style="--lc:255,200,140;--lp:21%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)" tabindex="0"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:thermometer"></ha-icon></span><span class="lvb-n">Warmth</span><span class="lvb-v"></span></div>
 <div class="lsc" style="grid-template:none/repeat(3,minmax(0,1fr))">
-<button class="abtn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
+<button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_chill_2">
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon><span>Chill</span></button>
-<button class="abtn" data-act="scene" data-ent="scene.demo_living_room_energize">
+<button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_energize">
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon><span>Energize</span></button>
-<button class="abtn" data-act="scene" data-ent="scene.demo_living_room_concentrate">
+<button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_concentrate">
 <ha-icon icon="mdi:target"></ha-icon><span>Concentrate</span></button>
-<button class="abtn" data-act="scene" data-ent="scene.demo_living_room_bright">
+<button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_bright">
 <ha-icon icon="mdi:brightness-7"></ha-icon><span>Bright</span></button>
-<button class="abtn" data-act="scene" data-ent="scene.demo_living_room_read">
+<button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_read">
 <ha-icon icon="mdi:book-open-variant"></ha-icon><span>Read</span></button>
-<button class="abtn" data-act="scene" data-ent="scene.demo_living_room_relax">
+<button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_relax">
 <ha-icon icon="mdi:weather-sunset"></ha-icon><span>Relax</span></button>
-<button class="abtn" data-act="scene" data-ent="scene.demo_living_room_orange_fields">
+<button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_orange_fields">
 <ha-icon icon="mdi:flower-tulip"></ha-icon><span>Orange fields</span></button>
-<button class="abtn" data-act="scene" data-ent="scene.demo_living_room_nightlight">
+<button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_nightlight">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Nightlight</span></button>
-<button class="abtn" data-act="scene" data-ent="scene.demo_living_room_soho">
+<button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_soho">
 <ha-icon icon="mdi:palette"></ha-icon><span>Soho</span></button></div></div></div>
 <div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-act=nav data-path=home ""
-  tap 1: button class "hit"; html -90 +91 4705a514
-    - <button class="rb back" aria-label="Back" data-act="nav" data-path="home">
+  tap 1: button class "hit"; html -90 +91 44fce94f
+    - <button class="btn round back" aria-label="Back" data-act="nav" data-path="home">
     - <ha-icon icon="mdi:arrow-left"></ha-icon></button>
     - <div class="lights">
     - <div class="lh">

@@ -5,6 +5,7 @@
 import { say } from '../../core/say.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
 import { LibraryHost, bindPlayer, playerCss, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
+import { buttonCss } from '../../ui/button.ts';
 import { html } from '../../ui/html.ts';
 import { PANEL } from '../../ui/styles.ts';
 import { FancyCard } from './base.ts';
@@ -73,7 +74,7 @@ class MusicCard extends FancyCard {
           :host{display:block;--glass:${PANEL}eb;
             font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif)}
           *{box-sizing:border-box}
-          ${playerCss}`;
+          ${buttonCss}${playerCss}`;
 }
 
 export const music = ['fancy-music-card', MusicCard, { name: 'Fancy music', description: 'Now playing with music library browser' }] as const;

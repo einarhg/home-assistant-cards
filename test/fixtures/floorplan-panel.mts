@@ -403,7 +403,7 @@ const allRooms: Omit<Fixture['scenarios'][number], 'name' | 'about'> = {
 export default {
   tag: 'floorplan-panel-card',
   controls:
-    '[data-act],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-vac],[data-dock],[data-action],[data-alert],[data-pl],[data-cl],.head [data-tab],input',
+    '[data-act],[data-room],[data-more],[data-wash],[data-cover],[data-mu],[data-dock],[data-action],[data-alert],[data-pl],[data-cl],.head [data-tab],input',
   actions: MAP_HOLDS,
   dom: true,
   time: '2026-12-17T04:15:00Z',
@@ -757,7 +757,7 @@ export default {
       name: 'climate-room-large',
       about: 'The bedroom picked there: its chart is large, and the others are small below it.',
       prep: [{ click: '.head [data-tab="climate"]' }, { click: '[data-overlay=climate]' }, { wait: 700 }, { click: '#overlay [data-v=bedroom]' }],
-      controls: '#overlay :is(.pill,.few)',
+      controls: '#overlay :is(.btn:not(.x),.few)',
       actions: [],
     },
     {
@@ -899,7 +899,7 @@ export default {
       name: 'townhouse',
       about: 'Another home: two floors, °F and 12 hours, doors with sensors, a dishwasher under way, no music library.',
       base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',
-      controls: '[data-more],[data-wash],[data-dock],[data-action],[data-vac],[data-floor],[data-act=spk]',
+      controls: '[data-more],[data-wash],[data-dock],[data-action],[data-floor],[data-act=spk]',
       actions: [],
     },
     {

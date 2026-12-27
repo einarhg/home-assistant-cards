@@ -40,7 +40,7 @@ function listHtml(hass: HassStates, home: Home, rows: LightRow[], shown: string)
   const offline = states.filter((lamp) => lamp.na).length;
   const sum = on ? say('{n} on', { n: on }) : offline ? say('{n} offline', { n: offline }) : say('All off');
   return html`<div class="ttl"><span>${say('Lights')}<small>${sum}</small></span>
-      <button class="pill" data-rooms="alloff" aria-label=${say('Turn off every light in the home')}>${say('All off [button]')}</button></div>
+      <button class="btn" data-rooms="alloff" aria-label=${say('Turn off every light in the home')}>${say('All off [button]')}</button></div>
     <div class="rooms">${rows.map((row, i) => roomBarHtml(hass, row, i, row.id === shown))}</div>`;
 }
 
@@ -111,7 +111,7 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
     return html`<div class="bg" style="background:${skyGradient(attrOf(hass, this.home.sun, 'elevation'))}"></div><div class="shade"></div>
       <div class="page"><div class="split${this.covering ? ' open' : ''}">
         <div class="card list" id="s-list">${listHtml(hass, this.home, this.rows, open.id)}</div>
-        <div class="detail"><button class="rb back" data-a="back" aria-label=${say('All rooms')}>${haIcon('mdi:arrow-left')}</button>
+        <div class="detail"><button class="btn round back" data-a="back" aria-label=${say('All rooms')}>${haIcon('mdi:arrow-left')}</button>
           <div class="card room" id="s-room">${keyed(open.id, [
             roomHeadHtml(hass, open), roomLightsHtml(hass, open, this.scenes.of(hass, open)),
           ])}</div>

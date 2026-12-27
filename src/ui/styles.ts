@@ -1,8 +1,6 @@
-// House style: the Home Map look, shared by every full-page card. Cards of dark frosted glass on the sky, with thin edges,
-// no glow, and one accent (sky blue). Each block is a plain CSS string; a card joins the blocks it uses with its own
-// CSS. Use these colours and blocks rather than new ones.
-
-import { twoTapCss } from './confirm-tap.ts';
+// House style: the colours, the sizes and the card, shared by every page. What people tap is in button.ts, selector.ts and level-bar.ts.
+// Each block is a plain CSS string; a card joins the blocks it uses with its own CSS, which places them. It has no colour, corner or size of
+// text of its own.
 
 /**
  * Size unit. Every size is a multiple of --u, and --u follows the screen size,
@@ -13,75 +11,89 @@ export const u = (n: number) => `calc(var(--u)*${n})`;
 /** A size on the floor plan: n plan units at the plan's current scale. */
 export const k = (n: number) => `calc(var(--k)*${n}px)`;
 
+/**
+ * One pixel of a part, at the scale of its page: a page that grows with its screen says how large that is as --s. All parts are drawn with
+ * it, so they have the same proportions on a phone, on a large screen and on the wall.
+ */
+export const px = (n: number) => `calc(var(--s,1px)*${n})`;
+
+/** The sizes of text. A title is a card's, a page is a page's on the wall, a number is what somebody looks for from across the room. */
+export const TYPE = { small: px(13), words: px(15), title: px(19), page: px(26), number: px(36), large: px(46) } as const;
+
 /** Rules that count only while the card is `host`, like :host([wide]). A rule without a selector is for the card itself. */
 export const onlyFor = (host: string, rules: string) =>
   rules.replace(/([^{}]*)(\{[^{}]*\})/g, (_, selector: string, body: string) => `${`${host} ${selector.trim()}`.trim()}${body}\n`).trim();
 
 // --- Colours -----------------------------------------------------------------------------------
 
-/** Surfaces, from the page up, each a little lighter: the page, */
+/** The page below everything. */
 export const NAVY = '#0b1424';
-/** what holds tabs or choices, and a field to type in, */
-export const TRAY = '#101e32';
-/** and a card, a sheet, a window. On a page they are of GLASS in this colour. */
+/** A window, and the colour that a card's glass has. */
 export const PANEL = '#15243a';
-/** What lies on those is a film of light, so that the glass below still shows: a part that stands apart, and a button that isn't the main one. */
-export const RAISED = '#d6e8ff0f';
-export const CONTROL = '#d6e8ff22';
-/** The edge of a card, and the lines between rows. A button has a clearer one. */
+/** Dark, for a field to type in, which has corners. */
+export const WELL = '#08101e8c';
+/** The same without anything showing through: along an edge of the screen. */
+export const TRAY = '#101e32';
+/** The edge of a card, and the lines between its rows. */
 export const EDGE = '#f0f7ff1c';
-const BUTTON_EDGE = '#d6e8ff2e';
 /** Text, what adds to it, and what is off or matters least. */
 export const TEXT = '#f5f8fc';
 export const SOFT = '#b8c7db';
 export const FAINT = '#9eadc3';
-/** The accent: playing, running, a link, and the main button, which is the only one all in this colour. Text on it is SKY_INK. */
+/** The accent: a link, what plays or runs, and a card's main button, the only thing all in this colour. Text on it is SKY_INK. */
 export const SKY = '#7dd3fc';
 export const SKY_INK = '#062033';
-/** What is picked of several: a tab, a room, a choice. Its edge says so without the colour. */
-export const PICKED = `background:#29455f;color:${SKY};box-shadow:inset 0 0 0 1px ${SKY}70`;
-/** A light solid button that isn't the main one, never what is picked; text on it is INK. */
-export const PAPER = '#e9eef8';
+/** Dark text on something light. */
 export const INK = '#10162a';
-/** Fine, needs a look, and danger. Mixed into the blue of a card they would turn grey, so each has a ground of its own for text to lie on. */
-export const GOOD = '#79d9a5', GOOD_GROUND = '#173b35';
-export const WARN = '#f5b66e', WARN_GROUND = '#4d3619';
-export const BAD = '#ff5d5d', BAD_GROUND = '#5c222c';
-/** A card on the page itself. A page that can be bright sets darker glass as --glass, also for the cards inside its cards. */
+/** Fine, needs a look, danger, and heating. */
+export const GOOD = '#79d9a5';
+export const WARN = '#f5b66e';
+export const BAD = '#ff8585';
+export const HEAT = '#ffa35c';
+
+/** The glass of every card. A page that can be bright sets darker glass as --glass. */
 export const GLASS = `var(--glass,${PANEL}99)`;
-/** Behind glass everything is blurred, or it would run through the words on it. */
-export const FROST = '-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)';
+/** Behind it everything is blurred, or it would run through the words on it. */
+export const FROST = 'blur(12px)';
 /**
- * A large button. Light falls on it from above and it stands up a little, or it would pass for a card. Where it is on the page itself,
- * --tile is the GLASS below that light.
+ * For what stands on the page itself. A button or a selector there needs glass below it, and one on a card doesn't: --tile and --frost say
+ * which it is, so that neither has to know.
  */
-export const BUTTON = `background:linear-gradient(#d6e8ff38,#d6e8ff1a),var(--tile,transparent);border:1px solid #d6e8ff47;
-    box-shadow:inset 0 1px 0 #ffffff2b,0 2px 6px #02061252`;
+export const LOOSE = `--tile:${GLASS};--frost:${FROST}`;
 
-/** So much of the accent in what it lies on. */
-export const accented = (percent: number, on = PANEL) => `color-mix(in srgb,${SKY} ${percent}%,${on})`;
-
-/** State: [background, border, text/icon] for each tone. Solid, so that text on it is as easy to read over any sky. */
-const TONES = {
-  sky: [accented(24), `${SKY}b3`, '#e0f5ff'],
-  warn: [WARN_GROUND, `${WARN}a6`, '#f8cf9c'],
-  bad: [BAD_GROUND, `${BAD}b3`, '#ffc2c2'],
-  good: [GOOD_GROUND, `${GOOD}80`, '#c4ffdc'],
-};
+/** The corner of a card, and of a button that is larger than most. */
+export const CORNER = px(20);
+/** A card, wherever it is: a panel's, a sheet, a room's tile, a window. No card has another one in it, only lines. */
+export const CARD = `--tile:transparent;--frost:none;background:${GLASS};-webkit-backdrop-filter:${FROST};backdrop-filter:${FROST};
+    border:1px solid ${EDGE};border-radius:${CORNER}`;
+/** The space between its edge and what is in it. */
+export const INSET = px(16);
 
 /**
- * CSS rules giving `sel` + .sky/.warn/.bad/.good their tint (background, border, text). .on .live .run
- * are sky too (`on: false` leaves .on out), .arm (a two-tap confirm) is bad.
+ * The shape says what can be tapped: a button, a selector, a list to open and a level have no corners. A larger button is squared off a little
+ * (CORNER), or it would look like a balloon.
  */
-export const toneCss = (sel: string, { on = true } = {}) =>
-  ([
-    [`${sel}.sky,${sel}.live,${sel}.run${on ? `,${sel}.on` : ''}`, TONES.sky],
-    [`${sel}.warn`, TONES.warn],
-    [`${sel}.bad,${sel}.arm`, TONES.bad],
-    [`${sel}.good`, TONES.good],
-  ] as const)
-    .map(([s, [bg, line, fg]]) => `${s}{background:${bg};border-color:${line};color:${fg}}`)
-    .join('');
+export const ROUND = px(28);
+/** Clear blue: something to press. Below it is the glass, where it stands on the page itself. */
+export const AZURE = 'linear-gradient(#7dd3fc42,#7dd3fc42),var(--tile,transparent)';
+/** The same, hardly there: what a picked part or a level lies in. */
+export const RAIL = 'linear-gradient(#7dd3fc17,#7dd3fc17),var(--tile,transparent)';
+/** Their edges, which keep them apart from a blue sky and from a dark night. */
+const AZURE_EDGE = '#7dd3fc4d';
+export const RAIL_EDGE = '#7dd3fc21';
+/** What is of `ground`, one of these two, with its edge, the glass and the shape. */
+export const round = (ground: typeof AZURE | typeof RAIL) => `border:1px solid ${ground === AZURE ? AZURE_EDGE : RAIL_EDGE};border-radius:${ROUND};
+    background:${ground};-webkit-backdrop-filter:var(--frost,none);backdrop-filter:var(--frost,none)`;
+
+/** On, picked, running or warning: always this dark tint with this edge, in the colour (--c) of what it is about, and words in it. */
+export const TINT = `background:color-mix(in srgb,var(--c,${SKY}) 26%,#10192b);border-color:color-mix(in srgb,var(--c,${SKY}) 75%,transparent);
+    color:var(--c,${SKY})`;
+/** The classes that say so. */
+const LIVE = '.on,[aria-pressed=true],.run,.sky,.live,.warn,.heat,.bad,.arm,.good';
+/** Rules for the states of `sel`. An element with a colour of its own, such as a lamp's switch, says it as --c in its style. */
+export const stateCss = (sel: string) => `
+  ${sel}.warn{--c:${WARN}}${sel}.heat{--c:${HEAT}}${sel}:is(.bad,.arm){--c:${BAD}}${sel}.good{--c:${GOOD}}
+  ${sel}:is(${LIVE}){${TINT}}`;
 
 // --- Page -------------------------------------------------------------------------------------
 
@@ -158,14 +170,12 @@ export const screenCss = (controls = 'button') => `
 `;
 
 /**
- * Full-page card that scrolls: host box, resets, background layers and the centred page column (.wrap).
- *   maxWidth    width of the page column in px
+ * Full-page card that scrolls: host box, resets and background layers.
  *   controls    the elements whose browser look is reset
  *   portraitAt  screen width (px) below which portraitUnitCss applies; null when the card's own media query has it
  */
 export const pageCss = (
-  { maxWidth = 1500, controls = 'button', portraitAt = 760 }: {
-    maxWidth?: number;
+  { controls = 'button', portraitAt = 760 }: {
     controls?: string;
     portraitAt?: number | null;
   } = {},
@@ -176,8 +186,6 @@ export const pageCss = (
   ${controlResetCss(controls)}
   ${backgroundCss}
   ${noBlurCss}
-  @media(max-width:760px){.wrap :is(.chip,.rb,.pill,.lvb,.seg button,.pw){min-height:44px}.wrap :is(.rb,.pw){min-width:44px}}
-  .wrap{position:relative;max-width:${maxWidth}px;margin:0 auto;padding:${u(2.4)};display:flex;flex-direction:column;gap:${u(2)}}
   ${portraitAt ? `@media (max-width:${portraitAt}px),(orientation:portrait){${portraitUnitCss}}` : ''}
 `;
 
@@ -192,36 +200,20 @@ export const animationsCss = spinKeyframes + pulseKeyframes + blinkKeyframes;
 
 // --- Panels and text --------------------------------------------------------------------------
 
-/**
- * Card (.card) and its title row (.ttl: icon + name left, a hint or small buttons right). A popup leaves --close there for
- * its own button.
- * `titles: false` leaves the title row out.
- */
-export const cardCss = ({ titles = true } = {}) => `
-  .card{position:relative;background:${GLASS};${FROST};border:1px solid ${EDGE};border-radius:${u(3)};padding:${u(2.2)} ${u(2.6)};min-width:0}
-${
-  titles
-    ? `  .ttl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${u(1)};min-height:${u(4.4)};
-      font-size:${u(2.5)};font-weight:600;margin-bottom:${u(1.6)};padding-right:var(--close,0)}
-  .ttl>span:first-child{display:flex;align-items:center;gap:${u(1.2)};min-width:0}
-  .ttl>span:first-child ha-icon{--mdc-icon-size:${u(3.2)};color:${SOFT}}
-  .ttl>span+span,.ttl .hint{font-size:${u(1.9)};font-weight:400;color:${SOFT}}
-`
-    : ''
-}`;
-
-/** Small uppercase label above a group (.lbl); a second child sits on the right. */
-export const labelCss = `
-  .lbl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)};font-size:${u(1.7)};
-    text-transform:uppercase;letter-spacing:.1em;color:${SOFT};margin:${u(2)} 0 ${u(1)}}
-  .lbl:first-child{margin-top:0}
+/** A card (.card) and its title row (.ttl: icon and name left, a hint or small buttons right). A popup leaves --close there for its own button. */
+export const cardCss = `
+  .card{position:relative;min-width:0;padding:${INSET};${CARD}}
+  .ttl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${px(8)};min-height:${px(28)};
+    font-size:${TYPE.words};font-weight:600;margin-bottom:${px(12)};padding-right:var(--close,0)}
+  .ttl>span:first-child{display:flex;align-items:center;gap:${px(10)};min-width:0}
+  .ttl>span:first-child ha-icon{--mdc-icon-size:${px(20)};color:${SOFT}}
+  .ttl>span+span{font-size:${TYPE.small};font-weight:400;color:${SOFT}}
 `;
 
-/** Big number (.num, with a small unit in <small>) and a muted line under it (.sub). */
-export const textCss = `
-  .num{font-size:${u(6)};font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
-  .num small{font-size:.4em;color:${SOFT};margin-left:.1em}
-  .sub{font-size:${u(2)};color:${SOFT};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/** The name of what follows (.lbl). */
+export const labelCss = `
+  .lbl{display:block;font-size:${TYPE.small};color:${SOFT};margin:${px(12)} 0 ${px(6)}}
+  .lbl:first-child{margin-top:0}
 `;
 
 // --- Header -----------------------------------------------------------------------------------
@@ -245,130 +237,45 @@ export const headerCss = `
   .sum .s2 ha-icon{--mdc-icon-size:${u(3.2)}}
 `;
 
-/** Status chips (.chip in .chips; tones .sky/.live .warn .bad .good). A chip with data-a is a button. */
+/** What goes on in the home (.chip in .chips): words on the page, in the colour of what they are about. One that leads somewhere is a button (.btn). */
 export const chipsCss = `
-  .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:${u(1.2)};min-width:0}
-  .chip{display:flex;align-items:center;gap:${u(1.1)};padding:${u(1.2)} ${u(2.2)};border-radius:${u(6)};
-    background:${TRAY}b3;border:1px solid ${EDGE};color:${TEXT};font:inherit;font-size:${u(2.9)};font-weight:500;line-height:1.2;white-space:nowrap;
-    transition:background .3s,border-color .3s,scale .12s}
-  .chip ha-icon{--mdc-icon-size:${u(4)};flex:none}
-  ${toneCss('.chip')}
-  .chip:is(.warn,.bad){color:#fff}
-  .chip[data-a]{cursor:pointer}
-  .chip[data-a]:active{scale:.95}
+  .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:${px(8)};min-width:0}
+  .chip{display:flex;align-items:center;gap:${px(8)};min-height:${px(44)};padding:0 ${px(4)};font-size:${TYPE.words};font-weight:500;line-height:1.2;
+    white-space:nowrap}
+  .chip ha-icon{--mdc-icon-size:${px(20)};flex:none}
+  .chip.warn{color:${WARN}}.chip.bad{color:${BAD}}.chip.good{color:${GOOD}}.chip:is(.on,.run,.sky,.live){color:${SKY}}
 `;
 
-// --- Buttons and inputs -----------------------------------------------------------------------
-
-/** Pill button (.pill): small text button; .sm smaller; tones .sky .warn .bad .good; .paper light solid; .go sky solid. */
-export const pillCss = `
-  .pill{display:inline-flex;align-items:center;justify-content:center;gap:${u(0.8)};height:${u(5.8)};min-width:0;
-    padding:0 ${u(2.2)};border-radius:${u(2)};border:1px solid ${BUTTON_EDGE};
-    background:${CONTROL};font-size:${u(2.1)};font-weight:500;white-space:nowrap;flex:none;
-    transition:background .3s,border-color .3s,opacity .3s,scale .12s}
-  .pill ha-icon{--mdc-icon-size:${u(3)};flex:none}
-  .pill>span{overflow:hidden;text-overflow:ellipsis}
-  .pill.sm{height:${u(4.6)};padding:0 ${u(1.7)};font-size:${u(1.8)}}
-  .pill:active{scale:.94}
-  ${toneCss('.pill')}
-  .pill.paper{background:${PAPER};color:${INK};border-color:transparent}
-  .pill.go{background:${SKY};color:${SKY_INK};border-color:transparent;font-weight:600}
-  .pill.dash{background:none;border:1px dashed rgba(255,255,255,.3)}
-`;
-
-/** Round icon button (.rb): .on is picked, .dis greyed out. Cards set other sizes with width/height. */
-export const roundButtonCss = `
-  .rb{width:${u(7.6)};height:${u(7.6)};border-radius:50%;background:${CONTROL};box-shadow:inset 0 0 0 1px ${BUTTON_EDGE};display:flex;
-    align-items:center;justify-content:center;flex:none;font-size:${u(4)};line-height:1;
-    transition:background .3s,color .3s,scale .12s}
-  .rb ha-icon{--mdc-icon-size:${u(3.6)}}
-  .rb:active{scale:.9}
-  .rb.on{${PICKED}}
-  .rb.arm{background:rgba(255,93,93,.6);box-shadow:0 0 0 ${u(0.5)} rgba(255,93,93,.35)}
-  .rb.dis{opacity:.35;pointer-events:none}
-`;
-
-/** Action tile (.abtn): icon over label (in its --ac colour), a <small> line; .row side by side; tones. */
-export const actionButtonCss = `${twoTapCss}
-  .abtn{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:${u(0.8)};
-    min-height:${u(13)};padding:${u(1.6)} ${u(1)};border-radius:${u(2.2)};text-align:center;
-    ${BUTTON};font-size:${u(2.2)};font-weight:500;
-    transition:background .3s,border-color .3s,scale .12s}
-  .abtn ha-icon{--mdc-icon-size:${u(4.6)};color:var(--ac,${TEXT})}
-  .abtn small{display:block;font-size:${u(1.8)};font-weight:400;opacity:.8}
-  .abtn:active{scale:.95}
-  .abtn.row{flex-direction:row;min-height:${u(9)};gap:${u(1.2)}}
-  .abtn.row ha-icon{--mdc-icon-size:${u(3.6)}}
-  ${toneCss('.abtn')}
-  :is(.abtn,.pb,.pill):disabled{opacity:.5;cursor:default}
-`;
-
-/** Large button (.pb) with an icon. .go is the sky-blue main button, "start"; .warn and .bad tint it. */
-export const primaryButtonCss = `
-  .pb{display:flex;align-items:center;justify-content:center;gap:${u(1.4)};min-height:${u(9.6)};padding:${u(1.2)} ${u(2.6)};border-radius:${u(2)};
-    ${BUTTON};
-    font-size:${u(2.5)};font-weight:600;white-space:nowrap;transition:background .4s,color .4s,border-color .4s,scale .12s}
-  .pb ha-icon{--mdc-icon-size:${u(3.6)}}
-  .pb:active{scale:.97}
-  .pb.go{background:${SKY};color:${SKY_INK};border-color:transparent;box-shadow:none}
-  .pb.warn{background:${WARN_GROUND};border-color:${WARN}a6}
-  .pb.bad{background:${BAD_GROUND};border-color:${BAD}b3}
-`;
-
-/** Segmented choice (.seg with buttons; the picked one has .on; .dis greys it out). Words that don't fit in one row take another. */
-export const segmentedCss = `
-  .seg{flex:1;display:flex;flex-wrap:wrap;background:${TRAY}b8;box-shadow:inset 0 0 0 1px ${EDGE};border-radius:${u(2.3)};
-    padding:${u(0.5)};min-width:0}
-  .seg button{flex:1 0 0;min-width:min-content;height:${u(5)};padding:0 ${u(0.6)};border-radius:${u(1.8)};font-size:${u(2)};
-    font-weight:500;color:${SOFT};white-space:nowrap;transition:background .3s,color .3s}
-  .seg button.on{${PICKED}}
-  .seg.dis{opacity:.4;pointer-events:none}
-`;
-
-/** Thin progress bar (.bar with an <i> filled to its width; colour on the <i>). */
+/** Thin progress bar (.bar with an <i> filled to its width; its colour is on the <i>). */
 export const barCss = `
-  .bar{height:${u(0.8)};border-radius:${u(0.4)};background:rgba(255,255,255,.14);overflow:hidden}
+  .bar{height:${px(6)};border-radius:${px(3)};background:#ffffff24;overflow:hidden}
   .bar i{display:block;height:100%;border-radius:inherit;background:${SKY}}
 `;
 
-/** Drop-down (.selw holding a <select> and a chevron ha-icon). */
-export const selectCss = `
-  .selw{position:relative}
-  .selw select{width:100%;height:${u(6.4)};padding:0 ${u(6)} 0 ${u(2)};border-radius:${u(2)};
-    background:${CONTROL};border:1px solid ${EDGE};font-size:${u(2.2)};font-weight:500}
-  .selw select option{color:${INK};background:#fff}
-  .selw select:disabled{opacity:.45}
-  .selw ha-icon{position:absolute;right:${u(1.8)};top:50%;transform:translateY(-50%);pointer-events:none;opacity:.7;--mdc-icon-size:${u(3.2)}}
-`;
-
-/** List row (.li): icon, text, something on the right; rows are split by a hairline. */
+/** List row (.li): icon, text, something on the right. A thin line is between two of them. */
 export const listCss = `
-  .li{display:flex;align-items:center;gap:${u(1.4)};min-height:${u(6.4)};padding:${u(0.8)} 0;border-bottom:1px solid ${EDGE};font-size:${u(2.2)}}
+  .li{display:flex;align-items:center;gap:${px(12)};min-height:${px(52)};padding:${px(8)} 0;border-bottom:1px solid ${EDGE};font-size:${TYPE.words}}
   .li:last-child{border-bottom:0}
-  .li>ha-icon{--mdc-icon-size:${u(3.2)};color:${SOFT};flex:none}
+  .li>ha-icon{--mdc-icon-size:${px(20)};color:${SOFT};flex:none}
   .li>span{flex:1;min-width:0}
   .li.warn>ha-icon:first-child{color:${WARN}}
-  .li.bad>ha-icon:first-child{color:#ff8585}
+  .li.bad>ha-icon:first-child{color:${BAD}}
 `;
 
-/** Popup sheet (.sheet) over a dimmed page (.ov). Without blur the sheet is solid: what is behind it would be readable. */
+/** A sheet (.sheet), and the dimmed page (.ov) below a popup. Without blur a sheet is solid: what is behind it would be readable. */
 export const sheetCss = `
   .ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;
     padding:${u(3)};background:rgba(4,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  .sheet{position:relative;width:min(94vw,${u(100)});max-height:92vh;overflow-y:auto;scrollbar-width:none;border-radius:${u(3)};padding:${u(2.6)};
-    background:${PANEL}db;${FROST};border:1px solid ${EDGE};box-shadow:0 10px 28px rgba(2,6,18,.4)}
+  .sheet{${CARD};background:${PANEL}db}
   ${withoutBlur(`.sheet{background:${PANEL}}`)}
-  .sheet::-webkit-scrollbar{display:none}
 `;
 
-/** A small card has no unit of its own. */
-const tu = (n: number) => `calc(var(--u,7px)*${n})`;
 /** Short message at the bottom of the screen (see BaseCard.toast). */
 export const toastCss = `
-  .toast{position:fixed;left:50%;bottom:calc(${tu(4)} + ${BOTTOM_EDGE});transform:translate(-50%,${tu(3)});z-index:30;
-    width:max-content;max-width:calc(100vw - 16px);padding:${tu(1.4)} ${tu(2.8)};border-radius:${tu(2)};background:${PANEL};color:${TEXT};
-    border:1px solid #f0f7ff33;
-    font-size:${tu(2.2)};text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 6px 20px rgba(2,6,18,.4)}
+  .toast{position:fixed;left:50%;bottom:calc(${px(28)} + ${BOTTOM_EDGE});transform:translate(-50%,${px(20)});z-index:30;
+    width:max-content;max-width:calc(100vw - 16px);padding:${px(12)} ${px(20)};border-radius:${px(12)};background:${PANEL};color:${TEXT};
+    border:1px solid ${EDGE};font-size:${TYPE.words};text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;
+    box-shadow:0 6px 20px rgba(2,6,18,.4)}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 `;
 

@@ -7,17 +7,17 @@
 <div class="ttl"><span>
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</span></div>
 <div class="grid3">
-<button class="abtn" data-a="press" data-e="button.demo_robot_start_mop_wash" data-n="Wash mop">
+<button class="btn tile" data-a="press" data-e="button.demo_robot_start_mop_wash" data-n="Wash mop">
 <ha-icon icon="mdi:water-sync"></ha-icon>Wash mop</button>
-<button class="abtn" data-a="press" data-e="button.demo_robot_start_dry" data-n="Dry mop">
+<button class="btn tile" data-a="press" data-e="button.demo_robot_start_dry" data-n="Dry mop">
 <ha-icon icon="mdi:weather-windy"></ha-icon>Dry mop</button>
-<button class="abtn" data-a="press" data-e="button.demo_robot_start_dust_arrest" data-n="Empty bin">
+<button class="btn tile" data-a="press" data-e="button.demo_robot_start_dust_arrest" data-n="Empty bin">
 <ha-icon icon="mdi:delete-empty"></ha-icon>Empty bin</button></div>
 <div class="note">Mop pads attached · Charging</div>
 <div class="grid2 tg">
-<button class="abtn row" data-a="locate">
+<button class="btn" data-a="locate">
 <ha-icon icon="mdi:map-marker-question"></ha-icon>Find robot</button>
-<button class="abtn row" data-a="info">
+<button class="btn" data-a="info">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></div></div>
 <div class="toast" role="status"></div>
 
