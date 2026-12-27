@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ForecastEntry } from '../../src/devices/weather.ts';
+import { DAYLIGHT } from '../../src/features/floorplan/daylight.ts';
 import { cloudPace } from '../../src/features/floorplan/outside/clouds.ts';
 import { haste, layersOf, slant } from '../../src/features/floorplan/outside/falling.ts';
 import { floorOf, glassOf, lookOf } from '../../src/features/floorplan/outside/look.ts';
@@ -182,10 +183,12 @@ test('a low sun makes the sky red, but not the floors', () => {
   }
 });
 
-test('rooms get daylight from a high sun only, and less of it through clouds, rain and fog', () => {
+test('rooms get daylight from dawn on, the more the higher the sun is, and less of it through clouds, rain and fog', () => {
   const at = (height: number, weather = 'sunny') => lookOf({ ...read(weather), sun: { height, from: 180 } }, 0);
   const light = (height: number, weather?: string) => floorOf(at(height, weather), PLAIN).reduce((sum, v) => sum + v, 0);
-  for (const height of [-30, 0, 3, 6]) assert.equal(at(height).daylight, 0, `${height}°`);
+  for (const height of [-30, -6]) assert.equal(at(height).daylight, 0, `${height}°`);
+  assert.ok(at(-3).daylight > 0 && at(-3).daylight < at(2).daylight && at(2).daylight < 0.4, 'a little while the sun is low');
+  assert.ok(at(2).daylight < at(15).daylight);
   assert.ok(at(15).daylight < at(25).daylight && at(25).daylight < at(45).daylight);
   assert.equal(at(50).daylight, 1);
   for (const weather of ['cloudy', 'rainy', 'fog']) assert.ok(at(45, weather).daylight < 0.8 * at(45).daylight, weather);
@@ -204,12 +207,16 @@ test('daylight brings out the colour that a floor has, and in the dark it is lik
 });
 
 test('less light outside is a darker room, whatever its floor: from sun to clouds to rain, and in the evening', () => {
-  /** How light a floor is far from any window, where a third of the sky's light gets. */
-  const far = (weather: string, height: number, colour: Rgb) => {
+  /** How light a floor is where so much of the sky's light gets: a sixth of it far from any window, and most of it beside one. */
+  const lit = (share: number) => (weather: string, height: number, colour: Rgb) => {
     const look = lookOf({ ...read(weather), sun: { height, from: 180 } }, 0), back = thrownBack(colour);
-    return floorOf(look, colour).reduce((sum, v, n) => sum + 255 - (255 - v) * (1 - 0.3 * look.daylight * back[n]!), 0) / 3;
+    return floorOf(look, colour).reduce((sum, v, n) => sum + 255 - (255 - v) * (1 - share * look.daylight * (DAYLIGHT.shine + (1 - DAYLIGHT.shine) * back[n]!)), 0) / 3;
   };
+  const far = lit(0.17), near = lit(0.8);
   for (const colour of [PLAIN, rgbOf('#44352a'), rgbOf('#d6d8d9')]) {
+    for (const height of [3, 26, 49]) assert.ok(near('sunny', height, colour) > 1.15 * far('sunny', height, colour), `${colour} at ${height}°: the window shows`);
+    const day = [-3, 3, 9, 20, 35, 49].map((height) => near('sunny', height, colour));
+    assert.ok(day.every((v, n) => !n || v > day[n - 1]!), `${colour} beside a window, as the sun rises: ${day.map(Math.round).join()}`);
     for (const height of [26, 35, 49]) {
       const [sun, clouds, rain] = ['sunny', 'cloudy', 'rainy'].map((weather) => far(weather, height, colour)) as [number, number, number];
       assert.ok(clouds < 0.93 * sun && rain < 0.97 * clouds, `${colour} at ${height}°: ${[sun, clouds, rain].map(Math.round).join()}`);

@@ -18,7 +18,7 @@ export interface Look {
   warm: number;
   /** How much of the sun or the moon gets through the clouds. */
   clear: number;
-  /** How much light the sky gives a room, 0 to 1: none while the sun is low, most on a clear day in summer. */
+  /** How bright the sky makes a room by its windows, 0 to 1: a little from dawn on, most on a clear day in summer. */
   daylight: number;
   /** How much of its own colour a floor shows, 0 to 1. Eyes see it by day in any weather, and hardly at dusk. */
   colourful: number;
@@ -51,7 +51,8 @@ export function lookOf(outside: Outside, moonlight: number): Look {
     colours: [through(0), through(1), through(2)],
     day, warm,
     clear: 1 - 0.9 * smooth(0.25, 1, cover),
-    daylight: smooth(6, 40, height) * between(1, 0.3, grey) * between(1, 0.65, wet) * between(1, 0.6, fog),
+    // The sky is light before the sun is up, and gets brighter the higher that is
+    daylight: (0.37 * smooth(-6, 5, height) + 0.63 * smooth(4, 37, height)) * between(1, 0.62, grey) * between(1, 0.65, wet) * between(1, 0.6, fog),
     colourful: smooth(7, 20, height),
     cloud: {
       light: lit,

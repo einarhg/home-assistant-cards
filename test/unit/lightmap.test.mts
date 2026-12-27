@@ -283,6 +283,42 @@ test('the light of the sky is brightest at the windows, and gets around walls in
   assert.equal(Math.max(...daylight(none)), 0);
 });
 
+/** Two rooms side by side with an open door between them. The left one has a window in the south, 1.9 m wide, and a balcony outside it if that is wanted. */
+function bySky(balcony?: { roofed?: boolean }) {
+  const [left, right, out] = [[[0, 0], [600, 0], [600, 600], [0, 600]], [[600, 0], [1000, 0], [1000, 600], [600, 600]], [[0, 600], [600, 600], [600, 760], [0, 760]]] as const;
+  const set = {
+    id: 'one', view: [0, 0, 1000, 760] as const, rooms: {},
+    walls: { outer: [[[0, 0], [1000, 0], [1000, 600], [0, 600], [0, 0]]], inner: [[[600, 0], [600, 600]]], ...(balcony && { railing: [[[0, 600], [0, 760], [600, 760], [600, 600]]] }) },
+    openings: [{ type: 'window', from: [220, 600], to: [380, 600] }, { type: 'gap', from: [600, 260], to: [600, 340] }],
+  };
+  const rooms = [left, right].map((outline) => ({ outline, windowless: false, outdoor: false }));
+  const grid = lightGrid({ ...geometry(set as never), cell: 8, unitsPerMetre: 85, rooms: [...rooms, ...(balcony ? [{ outline: out, windowless: false, outdoor: true, ...balcony }] : [])] as never });
+  const day = daylight(grid);
+  return (x: number, y: number) => day[Math.floor(y / 8) * grid.w + Math.floor(x / 8)]!;
+}
+
+test('the light of the sky fans out from a window: a spot is as light as the piece of sky that it sees', () => {
+  const at = bySky(), metre = 85;
+  const before = [1, 2, 4, 6].map((metres) => at(300, 600 - metres * metre));
+  before.forEach((v, n) => assert.ok(!n || v < 0.85 * before[n - 1]!, `weaker further in: ${before.map((one) => one.toFixed(2)).join()}`));
+  // As far from the middle of the window, but beside it, where the window is a narrow slit
+  assert.ok(at(300 - 2 * metre, 600 - 0.3 * metre) < 0.7 * at(300, 600 - 2 * metre), 'beside the window');
+  assert.ok(Math.abs(at(200, 400) - at(400, 400)) < 0.03, 'the same on both sides');
+});
+
+test('through an open doorway a spot sees the sky too, and beside the doorway only what the walls throw back', () => {
+  const at = bySky();
+  // From the window through the door goes up to the right: that way there is light, and none lies as deep in the room to the other side
+  const [seen, beside] = [at(690, 220), at(690, 480)];
+  assert.ok(seen > beside + 0.01 && beside > 0.02, `${seen} and ${beside}`);
+});
+
+test('the roof of a balcony takes light from the room behind it, and an open balcony none', () => {
+  const [none, open, roofed] = [bySky(), bySky({}), bySky({ roofed: true })].map((at) => at(300, 510)) as [number, number, number];
+  assert.ok(Math.abs(open - none) < 0.02, `${open} behind an open one, ${none} without`);
+  assert.ok(roofed < 0.8 * open && roofed > 0.2, `${roofed} below a roof`);
+});
+
 test('daylight adds to the lamps like light does, and more of it is brighter', () => {
   const a = daylight(g), k = a.indexOf(Math.max(...a));
   const at = (much: number) => paintLight(g, [], [{ a, rgb: [255, 255, 255], much }], new Uint8ClampedArray(g.w * g.h * 4))[k * 4 + 3]!;
@@ -370,12 +406,14 @@ test('no light gets through a curtain: not the sun, and the room is darker the m
   const at = (open: number | undefined) => {
     const cloths = open === undefined ? [] : segments([hanging([100, 380, 400, 0], open, true)], 0);
     const sun = sunlight(grid, { ...sky(180, 45, 1), sharp: true }, cloths), day = daylight(grid, cloths), row = Math.floor(300 / 8) * grid.w;
-    return { left: sun[row + Math.floor(180 / 8)]!, right: sun[row + Math.floor(460 / 8)]!, room: day[Math.floor(200 / 8) * grid.w + Math.floor(300 / 8)]! };
+    return { left: sun[row + Math.floor(180 / 8)]!, right: sun[row + Math.floor(460 / 8)]!, room: day[Math.floor(200 / 8) * grid.w + Math.floor(300 / 8)]!,
+      behind: day[row + Math.floor(180 / 8)]!, gap: day[row + Math.floor(420 / 8)]! };
   };
   const [none, open, half, closed] = [undefined, 100, 50, 0].map(at) as [ReturnType<typeof at>, ReturnType<typeof at>, ReturnType<typeof at>, ReturnType<typeof at>];
   assert.ok(none.left > 0.5 && none.right > 0.5);
   assert.ok(open.right > 0.5, 'open, it only takes its own place');
   assert.ok(half.left < 0.05 && half.right > 0.5, 'half open, the sun comes in through the gap');
   assert.ok(closed.left < 0.02 && closed.right < 0.02, 'closed, no sun');
+  assert.ok(half.behind < 0.8 * half.gap, `the light of the sky comes through the gap too: ${half.behind} and ${half.gap}`);
   assert.ok(none.room > half.room && half.room > closed.room, `${none.room}, ${half.room}, ${closed.room}`);
 });

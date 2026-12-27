@@ -167,8 +167,8 @@ export function spread(g: LightGrid, src: Float32Array, times: number) {
   return b;
 }
 
-/** How high the roof of a balcony is, and the walls of the home, in metres. */
-const STOREY = 2.5;
+/** How high the roof of a balcony is, and the walls of the home, in metres, and how high up a window goes. */
+export const STOREY = 2.5, HEAD = 2.1;
 /** How wide the shadow of a post between two panes is, in metres. */
 const POST = 0.13;
 
@@ -185,7 +185,7 @@ const onPost = (g: LightGrid, x: number, y: number) => g.posts.some((post) => Ma
 export function sunlight(g: LightGrid, sun: Sun, cloths: Segment[] = []) {
   const N = g.w * g.h;
   const tn = Math.tan((Math.max(sun.el, 1) * Math.PI) / 180);
-  const L2w = Math.min(560, (2.1 / tn) * g.unitsPerMetre);
+  const L2w = Math.min(560, (HEAD / tn) * g.unitsPerMetre);
   const L1w = Math.min(L2w * 0.15, (0.5 / tn) * g.unitsPerMetre);
   // As far from its edge as the sun gets in under a roof, and as long as the shadow of the home on what is open to the sky
   const under = (STOREY / tn) * g.unitsPerMetre;

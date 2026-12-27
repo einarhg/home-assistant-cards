@@ -110,9 +110,11 @@ rain, snow and fog are all round it, and stay out of the rooms. A room that is
   asks for the weather of the last seven days, so Home Assistant has to keep the history of the weather entity. Otherwise it knows only
   what it has seen itself.
 - **The sun** lies on the floor in the shape of the windows, with [their posts](floor-plan.md#the-steps) once it is 15° up.
-- **Daylight** fills the rooms while the sun is high: brightest at the windows, weaker further in and through doorways, and less of it through
-  clouds, rain and fog. While the sun is low, unlit rooms are dark. In Climate and Chores only the floors get lighter. A home can have
-  [floors with a colour, boards or tiles](floor-plan.md#the-steps), and daylight brings that colour out.
+- **Daylight** comes in at every window, whichever way it faces, with the sun or without. A spot on the floor is as light as the piece of sky that it
+  sees: bright by the glass, darker beside the window and further in, with some of it through an open doorway, and less below the
+  [roof of a balcony](floor-plan.md#the-steps). The walls throw a little of it into every room. It starts at dawn as a glow by the windows, while the
+  rest of an unlit room stays dark until the sun is high, and there is less of it through clouds, rain and fog. In Climate and Chores only the floors get
+  lighter. A home can have [floors with a colour, boards or tiles](floor-plan.md#the-steps), and daylight brings that colour out.
 - **The lamps** shine out of the windows after dark, in their own colour, on Home and in Lights.
 - **Curtains and blinds** with a place on the plan stop all of it as far as they are closed: the sun, daylight and moonlight on the way in,
   and the lamps on the way out.

@@ -1,7 +1,7 @@
 // The light on the floor: lamps, sun or moon, and the light of the sky by day, added up into a small picture (lightmap.ts) that
 // fades in over the last one. Redrawn only when a lamp, its level or colour, the sun or the daylight changes.
 
-import { daylight } from '../../features/floorplan/daylight.ts';
+import { DAYLIGHT, daylight } from '../../features/floorplan/daylight.ts';
 import { lightGrid, segments } from '../../features/floorplan/light-grid.ts';
 import type { LightGrid, Segment } from '../../features/floorplan/light-grid.ts';
 import { behindCloths, lampReach, paintLight, sunlight } from '../../features/floorplan/lightmap.ts';
@@ -14,8 +14,8 @@ import type { HassStates } from '../../core/ha.ts';
 import { coverPosition, hasFolds } from '../../devices/cover.ts';
 import { hanging } from '../../features/floorplan/curtain.ts';
 
-/** The colour of the light of the sky, and how strong it is at a window on the brightest day. */
-const DAYLIGHT = [250, 244, 230], BRIGHTEST = 1;
+/** This much of the rays of the sun any floor throws back, whatever its colour. */
+const SHINE = 0.42;
 
 export interface ActiveLamp {
   key: string;
@@ -35,7 +35,7 @@ export class GlowPart {
   /** Curtains and blinds, as far as they are closed: no light gets through. */
   cloths: Segment[] = [];
   clothsKey = '';
-  /** How much of the light the floors swallow: all that they do by day, and nothing in the dark, where the sun and the moon are faint. */
+  /** How much the floors swallow of the rays of the sun or the moon: all that they do by day, and nothing in the dark, where those are faint. */
   private swallowed = 0;
   lamps: ActiveLamp[];
   drawn: string | null;
@@ -142,8 +142,8 @@ export class GlowPart {
     }
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
-    const img = ctx.createImageData(g.w, g.h), skies: SkyPixels[] = this.sun ? [{ ...this.sun, shine: 0.42 }] : [];
-    if (this.daylight) skies.push({ a: this.day ??= daylight(g, this.cloths), rgb: DAYLIGHT, much: this.daylight * BRIGHTEST });
+    const img = ctx.createImageData(g.w, g.h), skies: SkyPixels[] = this.sun ? [{ ...this.sun, shine: 1 - this.swallowed * (1 - SHINE) }] : [];
+    if (this.daylight) skies.push({ ...DAYLIGHT, a: this.day ??= daylight(g, this.cloths), much: this.daylight });
     paintLight(
       g,
       lamps.map((l) => ({
@@ -154,7 +154,7 @@ export class GlowPart {
       })),
       skies,
       img.data,
-      this.swallowed ? floorColours(this.card.floor).map((colour) => colour && thrownBack(colour).map((v) => 1 - this.swallowed * (1 - v))) : [],
+      floorColours(this.card.floor).map((colour) => colour && thrownBack(colour)),
     );
     ctx.putImageData(img, 0, 0);
     sr.getElementById('plan')?.classList.toggle('live', this.live);
