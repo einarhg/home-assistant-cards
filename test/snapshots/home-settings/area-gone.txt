@@ -231,7 +231,7 @@
 <h3>How it looks and what it says</h3>
 <div class="tasks">
 <button class="btn wide" data-a="home">
-<ha-icon icon="mdi:home-cog-outline"></ha-icon><span>General<small>Language, clock, weather, tabs</small></span></button>
+<ha-icon icon="mdi:home-outline"></ha-icon><span>General<small>Language, clock, weather, tabs</small></span></button>
 <button class="btn wide" data-a="background">
 <ha-icon icon="mdi:palette-outline"></ha-icon><span>Background style<small>The sky behind the cards</small></span></button>
 <button class="btn wide" data-a="films">

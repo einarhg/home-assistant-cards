@@ -137,6 +137,20 @@ export const statusWindow: Behavior[] = [
     },
   },
   {
+    name: 'the settings are as wide as their window, with nothing to scroll sideways, on a phone and on a wide screen', scenario: 'now',
+    async check(page) {
+      for (const width of [390, 700, 1400]) {
+        await page.setViewportSize({ width, height: 844 });
+        await show(page, {});
+        await openSettings(page);
+        const [wide, room] = await settings(page).evaluate((el) => [el.scrollWidth, el.clientWidth]);
+        assert.ok(wide! <= room!, `${wide} in ${room}, on a screen of ${width}`);
+        await settings(page).locator('[data-a=shut]').click();
+        await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
+      }
+    },
+  },
+  {
     name: 'a device is dragged in the window over the map, and the map behind it has it there once it is saved', scenario: 'now',
     async check(page) {
       await show(page, {});

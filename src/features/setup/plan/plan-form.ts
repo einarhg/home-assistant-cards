@@ -191,10 +191,10 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
 
   private barHtml() {
     const tool = (what: string, icon: string, name: string, off: boolean) =>
-      html`<button class="btn round" data-do=${what} aria-label=${name} title=${name} ?disabled=${off}>${haIcon(`mdi:${icon}`)}</button>`;
-    return html`<div class="plan-tools">${tool('undo', 'undo', say('Undo the last step'), !this.past.length)}${tool('further', 'magnify-minus-outline',
+      html`<button class="btn round" data-do=${what} aria-label=${name} title=${name} ?disabled=${off}>${haIcon(icon)}</button>`;
+    return html`<div class="plan-tools">${tool('undo', 'mdi:undo', say('Undo the last step'), !this.past.length)}${tool('further', 'mdi:magnify-minus-outline',
       say('Look from further away'), !this.zoom)}${
-      tool('closer', 'magnify-plus-outline', say('Look closer'), this.zoom === ZOOMS.length - 1)}</div>`;
+      tool('closer', 'mdi:magnify-plus-outline', say('Look closer'), this.zoom === ZOOMS.length - 1)}</div>`;
   }
 
   html() {

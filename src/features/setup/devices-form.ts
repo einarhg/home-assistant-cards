@@ -85,7 +85,7 @@ export class DevicesForm extends ListForm<Device> {
     const { hass, draft } = this, { entity, room, kind, icon } = device;
     const is = kind === 'appliance' ? usualName(device) : say(KINDS[kind]);
     const about = [is, room && roomName(draft, hass.areas, room), entity && entitySays(hass, entity)];
-    return { icon: icon ?? `mdi:${DEVICE_ICONS[kind]}`, name: deviceName(device), about: about.filter(Boolean).join(' · ') };
+    return { icon: icon ?? DEVICE_ICONS[kind], name: deviceName(device), about: about.filter(Boolean).join(' · ') };
   }
 
   protected override notes(device: Device) {
@@ -103,7 +103,7 @@ export class DevicesForm extends ListForm<Device> {
     const areaOf = ({ area }: FoundDevice) => hass.areas?.[area ?? '']?.name ?? '';
     const fits = all.filter((one) => words.every((word) => `${one.name} ${nameOf(one)} ${areaOf(one)} ${one.entity}`.toLowerCase().includes(word)));
     const row = (one: FoundDevice) => html`<button class="btn wide" data-do="found" data-kind=${one.kind!} data-entity=${one.entity!}>${
-      haIcon(`mdi:${DEVICE_ICONS[one.kind!]}`)}<span>${
+      haIcon(DEVICE_ICONS[one.kind!])}<span>${
       one.name}<small>${[nameOf(one), areaOf(one), entitySays(hass, one.entity!)].filter(Boolean).join(' · ')}</small></span>${haIcon('mdi:plus')}</button>`;
     return html`${start}<div class="room adding">
       ${all.length ? html`<h3>${say('Found in Home Assistant')}</h3>`
@@ -115,6 +115,6 @@ export class DevicesForm extends ListForm<Device> {
         ? html`<p>${say('Nothing found')}</p>` : ''}
       <h3>${say('Or choose what it is')}</h3><div class="tasks">${(Object.keys(KINDS) as Kind[])
         .filter((kind) => kind !== 'person' || Object.keys(draft.rooms).length).map((kind) =>
-          html`<button class="btn" data-do="kind" data-kind=${kind}>${haIcon(`mdi:${DEVICE_ICONS[kind]}`)}${say(KINDS[kind])}</button>`)}</div></div>`;
+          html`<button class="btn" data-do="kind" data-kind=${kind}>${haIcon(DEVICE_ICONS[kind])}${say(KINDS[kind])}</button>`)}</div></div>`;
   }
 }

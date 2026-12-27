@@ -247,7 +247,7 @@ h3.repair{color:#f8cf9c}
 .ask{padding:12px 16px;border-radius:14px;background:#101e32;color:#f5f8fc;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .back+h2{margin-right:auto}
 :host([embedded]) article{width:100%;padding-top:0;border:0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-:host([embedded]) header{position:sticky;top:0;z-index:2;flex-wrap:nowrap;margin-inline:calc(-1*clamp(14px,3cqw,32px));padding:12px clamp(14px,3cqw,32px);background:#15243a}
+:host([embedded]) header{position:sticky;top:0;z-index:2;flex-wrap:nowrap;margin-inline:calc(-1*calc(var(--s,1px)*16));padding:12px calc(var(--s,1px)*16);background:#15243a}
 :host([embedded]) header span{min-width:0;text-align:right}
 .extras{list-style:none;padding:0;margin:0 0 12px}
 .extras li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid #f0f7ff1c;line-height:1.35}

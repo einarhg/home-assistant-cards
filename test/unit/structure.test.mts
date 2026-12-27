@@ -3,6 +3,14 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { problems, sources } from '../structure.mts';
 
+test('every icon in the source is one that Home Assistant has: another name shows nothing', async () => {
+  const known = { ...await import('@mdi/js') } as unknown as Record<string, string>;
+  const names = sources().flatMap(({ text }) => [...text.matchAll(/\bmdi:([a-z0-9]+(?:-[a-z0-9]+)*)(?![a-z0-9-]*\$|-)/g)].map(([, name]) => name!));
+  const isThere = (name: string) => `mdi${name.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join('')}` in known;
+  assert.ok(names.length > 150);
+  assert.deepEqual([...new Set(names)].filter((name) => !isThere(name)), []);
+});
+
 test('the source keeps to its structure, apart from the listed exceptions', () => {
   const known: string[] = JSON.parse(readFileSync('test/structure-exceptions.json', 'utf8'));
   const found = problems(sources());

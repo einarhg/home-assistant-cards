@@ -99,6 +99,7 @@ export const KINDS: Readonly<Record<Kind, Word>> = {
   gas: 'Gas detector', leak: 'Leak detector', person: 'Person', other: 'Anything else',
 };
 export const DEVICE_ICONS: Readonly<Record<Kind, string>> = {
-  vacuum: 'robot-vacuum', appliance: 'washing-machine', player: 'speaker', tv: 'television', lock: 'lock', door: 'door', cover: 'curtains',
-  heater: 'hot-tub', smoke: 'smoke-detector', 'carbon-monoxide': 'molecule-co', gas: 'gas-cylinder', leak: 'water-alert', person: 'account', other: 'devices',
+  vacuum: 'mdi:robot-vacuum', appliance: 'mdi:washing-machine', player: 'mdi:speaker', tv: 'mdi:television', lock: 'mdi:lock', door: 'mdi:door',
+  cover: 'mdi:curtains', heater: 'mdi:hot-tub', smoke: 'mdi:smoke-detector', 'carbon-monoxide': 'mdi:molecule-co', gas: 'mdi:gas-cylinder',
+  leak: 'mdi:water-alert', person: 'mdi:account', other: 'mdi:devices',
 };

@@ -50,7 +50,7 @@ export function marksOf(hass: SetupHass, home: Home, draft: Settings): Mark[] {
     const kind = usualName(set), { at, floor = Math.max(0, home.floors.findIndex(({ rooms }) => rooms.some((one) => one.id === room?.id))), fixed } = place;
     return [{
       picked: { device: id }, floor, at, name: name || kind || say('Curtain or blind'), kind: kind === name ? '' : kind, room: room?.name ?? '', look: 'device',
-      icon: icon ?? `mdi:${DEVICE_ICONS[set.kind]}`, ...(fixed && { fixed }),
+      icon: icon ?? DEVICE_ICONS[set.kind], ...(fixed && { fixed }),
     }];
   });
   return [...lamps, ...devices];

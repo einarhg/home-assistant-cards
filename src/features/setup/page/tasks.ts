@@ -39,21 +39,21 @@ export function formFor(task: string | undefined, settings: Settings, hass: Setu
 /** The ways to change something by hand. `forms`: the settings can be read, so there is something to change with one. */
 export function tasksHtml(home: Home | undefined, forms: boolean) {
   const button = (task: string, icon: string, name: Word, about: Word) =>
-    html`<button class="btn wide" data-a=${task}>${haIcon(`mdi:${icon}`)}<span>${say(name)}<small>${say(about)}</small></span></button>`;
+    html`<button class="btn wide" data-a=${task}>${haIcon(icon)}<span>${say(name)}<small>${say(about)}</small></span></button>`;
   const group = (name: Word, ...buttons: unknown[]) => html`<h3>${say(name)}</h3><div class="tasks">${buttons}</div>`;
-  const all = [button('edit', 'code-json', 'All settings', 'As text, for whoever knows JSON'), button('copy', 'content-copy', 'Copy all settings',
+  const all = [button('edit', 'mdi:code-json', 'All settings', 'As text, for whoever knows JSON'), button('copy', 'mdi:content-copy', 'Copy all settings',
     'To keep, or for an LLM')];
   if (!forms || !home) return group('By hand', ...all);
-  return html`${group('By hand', button('rooms', 'sofa', 'Rooms', 'Lights, heating, sensors, an alarm'),
-      button('devices', 'devices', 'Devices', 'Add, change and take out'), button('plan', 'floor-plan', 'Floor plan', 'Drag things where they are'),
-      button('buttons', 'gesture-tap-button', 'Buttons', 'Scripts and scenes for a tap'))}
-    ${group('How it looks and what it says', button('home', 'home-cog-outline', 'General', 'Language, clock, weather, tabs'),
-      button('background', 'palette-outline', 'Background style', 'The sky behind the cards'), button('films', 'movie-open-outline', 'Movie night',
+  return html`${group('By hand', button('rooms', 'mdi:sofa', 'Rooms', 'Lights, heating, sensors, an alarm'),
+      button('devices', 'mdi:devices', 'Devices', 'Add, change and take out'), button('plan', 'mdi:floor-plan', 'Floor plan', 'Drag things where they are'),
+      button('buttons', 'mdi:gesture-tap-button', 'Buttons', 'Scripts and scenes for a tap'))}
+    ${group('How it looks and what it says', button('home', 'mdi:home-outline', 'General', 'Language, clock, weather, tabs'),
+      button('background', 'mdi:palette-outline', 'Background style', 'The sky behind the cards'), button('films', 'mdi:movie-open-outline', 'Movie night',
         'Lights for films'),
-      button('texts', 'translate', 'Texts', 'Every word on the screen'))}
-    ${group('Now and then', button('replace', 'swap-horizontal', 'Replace an entity', 'A new sensor or lamp for an old one'),
-      home.ignoredFindings.length ? button('ignored', 'eye-off-outline', 'What Home health ignores', 'Show a problem again') : '',
-      button('dashboard', 'view-dashboard-outline', 'Make a dashboard', 'With the map or the small cards'), ...all)}`;
+      button('texts', 'mdi:translate', 'Texts', 'Every word on the screen'))}
+    ${group('Now and then', button('replace', 'mdi:swap-horizontal', 'Replace an entity', 'A new sensor or lamp for an old one'),
+      home.ignoredFindings.length ? button('ignored', 'mdi:eye-off-outline', 'What Home health ignores', 'Show a problem again') : '',
+      button('dashboard', 'mdi:view-dashboard-outline', 'Make a dashboard', 'With the map or the small cards'), ...all)}`;
 }
 
 export const tasksCss = `
