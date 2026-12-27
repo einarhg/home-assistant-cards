@@ -1,8 +1,8 @@
 // The level bar: the one control for setting a light's brightness, warmth or colour, in every card (the
 // Home Map's Lights rows and room sheets, the room panel's light, the Lights panel). A round row, filled from the left up to
 // the level in the light's colour. Its fine lower edge turns up at the exact level, clear of the words and visible even at 1%.
-// Press or drag along the row to set it. Warmth and colour bars (.grad) show their whole scale in the row, with a white mark
-// at the level.
+// Press or drag along the row to set it. Warmth and colour bars (.grad) show their whole scale in the row, with a white ring
+// at the level. Without .on nobody knows the level, and there is no ring.
 //
 // The card sets on the row: --lc (the light's colour as "r,g,b"), --lp (where the level is, e.g. 40%), .on
 // when lit; dragLevel() adds .drag while dragged. The fill is an empty <b> first in the row; the rest sits
@@ -40,10 +40,15 @@ export const levelBarCss = (sel: string, icon: string) =>
 export const cardLevelCss = (sel: string) => `
   ${sel}>b{${fill(90, .12, .24, 3, .95)}}`;
 
-/** Warmth from candle orange to daylight blue, and the colour wheel: the scales a .grad bar shows. */
-export const WARMTH_SCALE = 'linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)';
-export const HUE_SCALE =
-  'linear-gradient(90deg,hsl(0,90%,55%),hsl(60,90%,55%),hsl(120,90%,55%),hsl(180,90%,55%),hsl(240,90%,60%),hsl(300,90%,55%),hsl(360,90%,55%))';
+/** What a .grad bar shows. It begins and ends below the middle of the ring at either end, so what is in the ring is what is picked. */
+const scaleOf = (first: string, ...rest: string[]) =>
+  `linear-gradient(90deg,${first} var(--end),${rest.join()} calc(100% - var(--end)))`;
+/** Warmth from candle orange to daylight blue, the colour wheel, and a hue from white to full strength. */
+export const WARMTH_SCALE = scaleOf('#ffa657', '#ffe3c2', '#d6e6ff');
+export const HUE_SCALE = scaleOf('hsl(0,90%,55%)', ...[60, 120, 180, 240, 300, 360].map((hue) => `hsl(${hue},90%,${hue === 240 ? 60 : 55}%)`));
+export const strengthScale = (hue: number) => scaleOf('#fff', `hsl(${hue},90%,55%)`);
+/** For a drag along such a bar (`ends`). */
+export const scaleEnds = (bar: HTMLElement) => bar.offsetHeight / 2;
 
 /** The standard bar (.lvb): icon, name (with an optional <small> line), value on the right. Includes the .grad bars for warmth and colour. */
 export const levelBarRowCss = [
@@ -54,8 +59,13 @@ export const levelBarRowCss = [
   `.lvb-n{font-size:${TYPE.words};font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}`,
   `.lvb-n small{display:block;font-size:${TYPE.small};font-weight:400;color:${SOFT};font-variant-numeric:tabular-nums}`,
   `.lvb-v{font-size:${TYPE.words};font-weight:600;font-variant-numeric:tabular-nums;text-align:right;color:${SOFT}}.lvb.on .lvb-v{color:inherit}`,
-  `.lvb.grad{background:var(--scale);border-color:rgba(255,255,255,.2);color:${INK};text-shadow:0 0 4px rgba(255,255,255,.6)}`,
-  '.lvb.grad>b{opacity:1;background:none;box-shadow:inset -3px 0 0 #fff,2px 0 8px rgba(0,0,0,.35)}',
+  `.lvb.grad{--end:calc(var(--lvb-h,${px(46)})/2);background:var(--scale);
+      border-color:rgba(255,255,255,.2);color:${INK};text-shadow:0 0 4px rgba(255,255,255,.6)}`,
+  // The ring stays within the row: at 0% its left edge is there, at 100% its right one.
+  `.lvb.grad>b{left:var(--lp,0%);translate:calc(var(--lp,0%)*-1);width:auto;height:100%;aspect-ratio:1;background:none;box-shadow:none;
+      transition:left .35s,translate .35s,opacity .2s}.lvb.grad.drag>b{transition:none}`,
+  `.lvb.grad>b::after{content:'';position:absolute;inset:${px(4)};border-radius:50%;border:${px(3)} solid #fff;
+      box-shadow:0 1px 5px #0008,inset 0 0 0 1px #0003}`,
   '.lvb.grad :is(.lvb-i,.lvb-v,small){color:inherit}',
 ].join('');
 
@@ -75,7 +85,7 @@ export const levelBarTallCss = [
  * A standard bar. `level` where it is (0–100 along the row), `rgb` the light's colour ([r,g,b]), `on`, `icon`, `name` (and `note`, a small
  * line under it), `value` (the text on the right), `attrs` (the card's own attributes, e.g. what it sets), `cls` more classes, `scale` a
  * CSS gradient for a .grad bar, `iconHtml` instead of the icon well (e.g. a toggle button with class lvb-i), `belowHtml` for a second
- * line (.lvb-b, which the card places), `endHtml` after the value.
+ * line (.lvb-b, which the card places), `endHtml` after the value. `bare`: nothing is written in it, because its name stands beside it.
  */
 interface LevelBarOptions {
   level: number;
@@ -94,6 +104,7 @@ interface LevelBarOptions {
   iconHtml?: Html;
   belowHtml?: Html;
   endHtml?: Html;
+  bare?: boolean;
 }
 
 /** A drag moves it before anybody else knows (dragLevel), so what that changes is compared with the page. */
@@ -111,26 +122,30 @@ export function levelBarHtml(o: LevelBarOptions) {
   const classes = `lvb${o.on ? ' on' : ''}${o.scale ? ' grad' : ''}${o.cls ? ' ' + o.cls : ''}`;
   return html`<div class=${live(classes)} style=${live(look)} aria-valuenow=${!child && enabled ? live(now) : nothing}
     ${attributes({ ...o.attrs, ...(!child && enabled && slider) })}>
-    <b></b>${o.iconHtml ?? html`<span class="lvb-i">${haIcon(o.icon)}</span>`}
-    <span class="lvb-n"
-      aria-valuenow=${child && enabled ? live(now) : nothing}
-      ${attributes(child && enabled ? slider : {})}>${o.name}${o.note ? html`<small>${o.note}</small>` : ''}</span>
-    <span class="lvb-v" .textContent=${live(o.value ?? '')}></span>
-    ${o.belowHtml ? html`<span class="lvb-b">${o.belowHtml}</span>` : ''}${o.endHtml ?? ''}</div>`;
+    <b></b>${o.bare ? '' : barWords(o, child && enabled ? { slider, now } : undefined)}</div>`;
 }
 
-/** Where `clientX` is along the bar `el`, 0–1. */
+function barWords(o: LevelBarOptions, own?: { slider: Attributes; now: number }) {
+  return html`${o.iconHtml ?? html`<span class="lvb-i">${haIcon(o.icon)}</span>`}
+    <span class="lvb-n"
+      aria-valuenow=${own ? live(own.now) : nothing}
+      ${attributes(own?.slider ?? {})}>${o.name}${o.note ? html`<small>${o.note}</small>` : ''}</span>
+    <span class="lvb-v" .textContent=${live(o.value ?? '')}></span>
+    ${o.belowHtml ? html`<span class="lvb-b">${o.belowHtml}</span>` : ''}${o.endHtml ?? ''}`;
+}
+
+/** Where `clientX` is along the bar `el`, 0–1. `ends`: so far in from both of its ends it is 0 and 1. */
 interface LevelBounds {
   getBoundingClientRect(): { left: number; width: number };
 }
-const fraction = (el: LevelBounds, clientX: number) => {
-  const r = el.getBoundingClientRect();
-  return r.width > 0 ? Math.max(0, Math.min(1, (clientX - r.left) / r.width)) : 0;
+const fraction = (el: LevelBounds, clientX: number, ends: number) => {
+  const r = el.getBoundingClientRect(), width = r.width - 2 * ends;
+  return width > 0 ? Math.max(0, Math.min(1, (clientX - r.left - ends) / width)) : 0;
 };
 
 /**
  * Drags the bar `bar` from the pointer event `ev` (a press, or a move that turned into a drag) until it is
- * let go. The value runs from `lo` to `hi` in `step`s along the bar (0–100 by default). The bar shows where
+ * let go. The value runs from `lo` to `hi` in `step`s along the bar (0–100 by default), or between its `ends`. The bar shows where
  * it is; `onMove(value)` is told each new value (also the first), `onEnd(value)` the last when let go, or
  * `onEnd(null)` when the drag was cancelled.
  */
@@ -138,6 +153,7 @@ interface DragOptions {
   lo?: number;
   hi?: number;
   step?: number;
+  ends?: number;
   onMove?(value: number): void;
   onEnd?(value: number | null): void;
 }
@@ -175,7 +191,7 @@ export function bindLevelKeys(root: ShadowRoot, selector: string, apply: (bar: H
   });
 }
 
-export function dragLevel(bar: LevelBar, ev: LevelPointer | KeyboardEvent, { lo = 0, hi = 100, step = 1, onMove, onEnd }: DragOptions = {}) {
+export function dragLevel(bar: LevelBar, ev: LevelPointer | KeyboardEvent, { lo = 0, hi = 100, step = 1, ends = 0, onMove, onEnd }: DragOptions = {}) {
   let value: number | null = null;
   const slider = typeof HTMLElement !== 'undefined' && bar instanceof HTMLElement ? bar.querySelector('[role=slider]') ?? bar : bar;
   const set = (v: number) => {
@@ -196,7 +212,7 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer | KeyboardEvent, { lo 
     return;
   }
   const id = ev.pointerId;
-  const show = (e: LevelPointer) => set(Math.min(hi, lo + Math.round((fraction(bar, e.clientX) * (hi - lo)) / step) * step));
+  const show = (e: LevelPointer) => set(Math.min(hi, lo + Math.round((fraction(bar, e.clientX, ends) * (hi - lo)) / step) * step));
   bar.classList.add('drag');
   try {
     bar.setPointerCapture?.(id);
