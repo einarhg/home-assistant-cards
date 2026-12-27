@@ -4,7 +4,7 @@ import { chartCss } from '../../features/climate/chart.ts';
 import { climateRoomCss } from '../../features/climate/room.ts';
 import { roomDaysCss } from '../../features/climate/rooms.ts';
 import { FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
-import { k, onlyFor, SKY_INK } from '../../ui/styles.ts';
+import { k, onlyFor, TRAY } from '../../ui/styles.ts';
 
 // A TV that is on, or has a film (map-part.ts), has a colour of its own on the other tabs. Here the room's colour shows through it too.
 // The alpha of a room fades with its fill. A separate fill-opacity would jump to 1 on the way back to Home.
@@ -18,19 +18,16 @@ export const climateCss = `
     :is(.bulbs,.bulbh,.radglow,.tvl,.vtrail,.vdot,.steam,.shower,.spk,.bd,.cinema){display:none}
     .tv{stroke:${FURNITURE_LINE}!important;filter:none!important}
     .curt{pointer-events:none}
-    .rchip{background:rgba(10,16,36,.78)}
     .rchip.sm{opacity:.72}
-    .rchip .v{font-size:max(13px,${k(18)});font-weight:600;opacity:1;height:auto}`)}
-  .sensors .rchip.sel{background:var(--map-accent)}
+    .rchip .v{font-size:max(13px,${k(18)});font-weight:600;height:auto}`)}
   @media(prefers-reduced-motion:reduce){.plan :is(.floor,.glow,.fx){transition:none}}
   ${chartCss}${climateRoomCss}${roomDaysCss}
   #climate-all{display:flex;gap:10px;flex:none}
-  [aria-expanded=true] .days polyline{stroke:${SKY_INK}}
   #climate-view{flex:none}
   #climate-view button{height:46px;font-size:15px}
   #climate-room{flex:none;padding:18px}
   .over-climate .over-head{justify-content:space-between}
-  .over-climate .seg{flex:0 1 520px;background:#141d38f2}
+  .over-climate .seg{flex:0 1 520px;background:${TRAY}f2}
   .over-climate #climate-period{flex-basis:300px;margin-left:auto}
   .over-climate .seg button{height:40px;font-size:15px}
   .over-climate .tiles{grid-auto-rows:minmax(150px,1fr);max-height:none}

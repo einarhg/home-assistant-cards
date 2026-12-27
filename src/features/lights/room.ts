@@ -12,6 +12,7 @@ import type { HomeLamp } from '../../home/home.ts';
 import { attributes, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
+import { PICKED, SOFT } from '../../ui/styles.ts';
 import { lampsShown, together } from './model.ts';
 
 /** Has more to set than on, off and brightness. */
@@ -92,8 +93,8 @@ export const roomHeadCss = `
   .ri.on{background:color-mix(in srgb,var(--g) 28%,transparent);color:var(--g)}
   .ri.on ha-icon{opacity:1}
   .rt{flex:1;min-width:0}
-  .rt b{display:block;font-size:20px;font-weight:600}
-  .rt span{font-size:14px;opacity:.7}
+  .rt b{display:block;font-size:20px;font-weight:600;letter-spacing:-.015em}
+  .rt span{font-size:14px;color:${SOFT}}
 `;
 
 /** The bar for the whole room, or for the only lamp in it: what somebody most likely wants of its lights. */
@@ -122,17 +123,19 @@ export const roomLightsCss = `
   ${levelBarRowCss}
   .lamps{display:grid;gap:7px}
   .lamps:empty{display:none}
-  .lamps .lvb{--lvb-h:50px;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;padding:2px 14px 2px 2px;border-radius:15px}
+  .lamps .lvb{--lvb-h:50px;grid-template-columns:44px minmax(0,1fr) auto;gap:6px;padding:2px 14px 2px 2px;border-radius:12px}
   .lamps .lvb:has(.lvb-t){grid-template-columns:44px minmax(0,1fr) auto 44px;padding-right:2px}
   .lamps .lvb.plain{padding-right:6px;cursor:default}
-  .lamps .lvb.all{background:rgba(255,255,255,.1)}
+  .lamps .lvb.plain>b{background:rgba(var(--lc),.14);box-shadow:none}
+  .lamps .lvb.all{background:#d3e6ff17}
   .lamps :is(.lvb-i,.lvb-t){width:44px;height:44px;border-radius:50%;display:grid;place-items:center;--mdc-icon-size:20px}
-  .lamps .lvb-i{background:none;box-shadow:none!important}
+  .lamps .lvb-i{background:none}
   .lamps .lvb-i ha-icon{--mdc-icon-size:21px}
-  .lamps .lvb-t{opacity:.6}
+  .lamps .lvb-t{opacity:.8}
   .lamps :is(.lvb-n,.lvb-v){font-size:15px;font-weight:500;opacity:1}
   .lamps .lvb-n small{font-size:12px}
-  .lamps .lvb:not(.on) .lvb-v{opacity:.65}
+  .lamps .lvb.all :is(.lvb-n,.lvb-v){font-weight:600}
+  .lamps .lvb:not(.on) .lvb-v{opacity:.8}
   .lamps .plain .pill{height:38px;min-width:56px;font-size:14px}
   .scn{display:flex;flex-wrap:wrap;gap:7px}
   .scn .pill{flex:1 1 auto;max-width:100%;height:auto;min-height:44px;padding:4px 14px;font-size:14px;white-space:normal;overflow-wrap:anywhere}
@@ -141,5 +144,5 @@ export const roomLightsCss = `
   .scn details::details-content,.scn .scn{flex-basis:100%}
   .scn summary{cursor:pointer;list-style:none}
   .scn summary::-webkit-details-marker{display:none}
-  .scn details[open] summary{background:#7dd3fc38}
+  .scn details[open] summary{${PICKED}}
 `;

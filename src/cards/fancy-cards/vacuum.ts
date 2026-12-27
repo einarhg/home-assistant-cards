@@ -81,13 +81,14 @@ class VacuumCard extends FancyCard {
           .bot{width:64px;height:64px;flex:none}
           .txt{flex:1;min-width:0}
           .nm{font-size:15px;font-weight:600}
-          .stt{font-size:13px;font-weight:600;color:var(--c);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .stt{font-size:13px;font-weight:600;color:color-mix(in srgb,var(--c) 72%,var(--primary-text-color,#fff));
+            margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           .mt{font-size:12px;opacity:.7;margin-top:2px;display:flex;gap:10px;align-items:center}
           .mt ha-icon{--mdc-icon-size:15px;margin-right:2px;vertical-align:-3px}
           button{font-family:inherit;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s}
           button:active{transform:scale(.94)}
-          .go{display:flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 16px;border-radius:999px;font-weight:700;
-            font-size:13px;background:#16a34a;color:#fff}
+          .go{display:flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 16px;border-radius:999px;font-weight:600;
+            font-size:13px;background:#15803d;color:#fff}
           .go.home{background:#7c3aed}.go.arm{background:#b45309}
           .go:disabled{opacity:.35;cursor:default}
           @media(max-width:420px){.go span{display:none}.go{padding:0 12px}}`;

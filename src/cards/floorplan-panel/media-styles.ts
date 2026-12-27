@@ -2,8 +2,7 @@
 // the library over the plan.
 
 import { deckCss, restCss } from '../../features/music/music.ts';
-import { CARD, TRAY } from '../../ui/panel.ts';
-import { onlyFor, SKY, SKY_INK, u } from '../../ui/styles.ts';
+import { onlyFor, PICKED, SKY, SKY_INK, SOFT, TRAY, u } from '../../ui/styles.ts';
 
 /** What little there is of a record player on a phone: a small cover, without the record. */
 const SMALL_DECK = `
@@ -23,26 +22,26 @@ export const mediaCss = `
   #rc-mu .pl-ctl+.pl-vol{margin-top:-9px}
   #rc-mu .pl-vol button{height:38px}
   #rc-mu .pl:has(.film-lights) .pl-in{gap:${u(0.8)};padding-bottom:${u(0.8)}}
-  .film-lights{display:flex;align-items:center;gap:4px;margin:0 ${u(-1.2)};padding:3px;border-radius:17px;background:${TRAY}}
-  .film-lights>ha-icon{flex:none;margin:0 6px 0 10px;--mdc-icon-size:19px;color:#b4c1da}
-  .pl .film-lights button{flex:1 1 auto;height:40px;border-radius:13px;padding:0 6px;font-size:14px;font-weight:550}
+  .film-lights{display:flex;align-items:center;gap:4px;margin:0 ${u(-1.2)};padding:3px;border-radius:16px;background:${TRAY}b8}
+  .film-lights>ha-icon{flex:none;margin:0 6px 0 10px;--mdc-icon-size:19px;color:${SOFT}}
+  .pl .film-lights button{flex:1 1 auto;height:40px;border-radius:12px;padding:0 6px;font-size:14px;font-weight:500}
   .film-lights button ha-icon{display:none}
-  .pl .film-lights button[aria-pressed=true]{background:${SKY};color:${SKY_INK}}
+  .pl .film-lights button[aria-pressed=true]{${PICKED}}
   .film-lights button:disabled{opacity:.4;cursor:default}
   #rail[data-opened=music]>:not(#media-deck,.grip),#rail[data-opened=film]>:not(#media-film,#rc-act,.grip){display:none!important}
   :is(#media-deck,#media-film){flex:none;animation:sfade .35s}
-  #media-deck{padding:16px;background:${CARD}}
+  #media-deck{padding:16px}
   #media-deck header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   #media-deck h2{display:flex;align-items:center;gap:10px;margin:0;font-size:19px;font-weight:600}
-  #media-deck h2 ha-icon{color:#9ccaff}
-  #media-deck header span{font-size:13px;color:#b4c1da}
+  #media-deck h2 ha-icon{color:${SKY}}
+  #media-deck header span{font-size:13px;color:${SOFT}}
   #media-deck .deck{--pic:clamp(200px,33vh,320px)}
   #media-deck .dk-more{margin-top:12px}
-  .speakers{display:flex;padding:4px;gap:4px;border-radius:17px;background:${TRAY}}
-  .deck .speakers button{display:block;flex:1 1 auto;min-width:0;height:44px;padding:0 8px;border:0;border-radius:13px;
-    background:none;color:inherit;font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;
+  .speakers{display:flex;padding:4px;gap:4px;border-radius:16px;background:${TRAY}b8}
+  .deck .speakers button{display:block;flex:1 1 auto;min-width:0;height:44px;padding:0 8px;border:0;border-radius:12px;
+    background:none;color:${SOFT};font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis}
-  .deck .speakers button.on{background:${SKY};color:${SKY_INK}}
+  .deck .speakers button.on{${PICKED}}
   .speakers button.pend{animation:blink 1s infinite}
   .speakers ha-icon{display:none}
   #media-film{position:relative;--close:52px}

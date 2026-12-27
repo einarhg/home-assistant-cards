@@ -11,7 +11,7 @@ import type { Room } from '../../home/home.ts';
 import { html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
-import { pageHeight } from '../../ui/styles.ts';
+import { accented, EDGE, pageHeight, PANEL, SKY } from '../../ui/styles.ts';
 import { METRICS, chartCss, metricText, partsOf, readingAt, smallChart } from './chart.ts';
 import type { Metric } from './chart.ts';
 import { ChartReader } from './chart-reader.ts';
@@ -130,14 +130,14 @@ export class Heating extends BaseCard<object, Hass> {
     .comparison{flex:1;min-height:0;display:grid;gap:18px;grid-template-rows:minmax(0,1fr)}
     .comparison>div{display:grid;gap:10px;align-content:stretch;grid-auto-rows:minmax(74px,150px)}
     .room{display:grid;grid-template-columns:26% 1fr 18%;align-items:center;width:100%;padding:0 18px;
-      text-align:left;overflow-wrap:anywhere;font-size:16px;background:#ffffff12;border:1px solid #ffffff1f;border-radius:20px}
-    .room[aria-pressed=true]{background:#7dd3fc1f;border-color:#7dd3fc}
+      text-align:left;overflow-wrap:anywhere;font-size:16px;background:${PANEL};border:1px solid ${EDGE};border-radius:16px}
+    .room[aria-pressed=true]{background:${accented(12)};border-color:${SKY}}
     .room small{display:block;margin-top:6px}
     .room b{font-size:20px;font-weight:500;text-align:right}
     .plot{position:relative;font-size:12px;text-align:center}
     .plot svg{display:block;position:relative;width:100%;height:58px}
     .detail{display:flex;flex-direction:column;min-width:0;padding:clamp(14px,2cqw,28px);border-radius:20px;
-      background:#ffffff12;border:1px solid #ffffff1f}
+      background:${PANEL};border:1px solid ${EDGE}}
     .cr-day{flex:1;min-height:200px}
     @container(min-width:820px){.comparison{grid-template-columns:minmax(320px,2fr) minmax(0,3fr)}}
     @container(max-width:819px){

@@ -6,7 +6,7 @@ import { ConfirmTap } from '../../../ui/confirm-tap.ts';
 import { closeButton, closeCss } from '../../../ui/close.ts';
 import { attributes, html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
-import { TRAY } from '../../../ui/panel.ts';
+import { CONTROL, PANEL } from '../../../ui/styles.ts';
 import { Steps } from '../../../ui/steps.ts';
 
 /** The window that the page is in. */
@@ -85,12 +85,12 @@ export class Back {
 }
 
 export const backCss = `
-  .back{flex:none;width:44px;height:44px;border-radius:50%;background:${TRAY}}
+  .back{flex:none;width:44px;height:44px;border-radius:50%;background:${CONTROL}}
   .back[data-armed]{color:#f8cf9c}
   .back+h2{margin-right:auto}
   ${closeCss}
   :host([embedded]) article{background:transparent;border:0;border-radius:0;width:100%;padding-top:0}
   :host([embedded]) header{position:sticky;top:0;z-index:2;flex-wrap:nowrap;margin-inline:calc(-1*clamp(14px,3cqw,32px));padding:12px clamp(14px,3cqw,32px);
-    background:rgb(14,20,44)}
+    background:${PANEL}}
   :host([embedded]) header span{min-width:0;text-align:right}
 `;

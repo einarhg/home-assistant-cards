@@ -4,6 +4,7 @@ import { say, sayParts } from '../../../core/say.ts';
 import type { Problem } from '../../../home/rules.ts';
 import { SETTINGS_KEY, SETTINGS_PAGE } from '../../../home/store.ts';
 import { html } from '../../../ui/html.ts';
+import { TEXT, TRAY } from '../../../ui/styles.ts';
 import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
 
 /** What to tell it for a home without settings. It shows on the page. */
@@ -33,5 +34,5 @@ export function firstStepsHtml() {
 }
 
 export const llmCss = `
-  .ask{padding:12px 16px;border-radius:14px;background:#070e2180;color:#e0f5ff;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
+  .ask{padding:12px 16px;border-radius:14px;background:${TRAY};color:${TEXT};user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 `;

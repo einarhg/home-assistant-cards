@@ -1,7 +1,7 @@
 // The Home Map’s page: the parts every card shares, and the top bar with its tabs.
 
 import {
-  SKY, SKY_INK, actionButtonCss, blinkKeyframes, cardCss, chipsCss, headerCss, listCss, pillCss, primaryButtonCss, roundButtonCss,
+  EDGE, FROST, PICKED, SOFT, TEXT, TRAY, actionButtonCss, blinkKeyframes, cardCss, chipsCss, headerCss, listCss, pillCss, primaryButtonCss, roundButtonCss,
   screenCss, segmentedCss, sheetCss, dangerCss, toastCss, u,
 } from '../../ui/styles.ts';
 
@@ -27,7 +27,7 @@ export const pageCss = [
   // The top bar. The tabs stay in the middle while there is room; the summary gives way first. Where a phone makes text larger, the bar
   // leaves the room to the plan: its clock keeps its size, and its other text grows by a fifth at most (--calm).
   // On a screen higher than 1080 pixels the side panel gets wider with what is in it.
-  `:host{--rail-width:calc(clamp(308px,29vw,max(410px,${u(37.9)}))*var(--text,1));--edge:${u(2.2)};--low:0px;--map-accent:${SKY};
+  `:host{--rail-width:calc(clamp(308px,29vw,max(410px,${u(37.9)}))*var(--text,1));--edge:${u(2.2)};--low:0px;
     --steady:calc(1/var(--text,1));--calm:calc(min(var(--text,1),1.2)/var(--text,1))}
   .head{container-type:inline-size;flex:none;flex-wrap:nowrap;--u:clamp(4.5px,.7vmin,7px);gap:clamp(8px,1vw,16px)}
   .head .h1{font-size:calc(clamp(38px,6vmin,60px)*var(--steady))}
@@ -40,12 +40,12 @@ export const pageCss = [
   .head .chips{flex:1 1 0;flex-wrap:nowrap}
   .head .chip{min-height:46px;min-width:46px;padding:0 13px;gap:8px;justify-content:center;font-size:calc(15px*var(--calm))}
   .head .chip ha-icon,.panels ha-icon{--mdc-icon-size:21px}
-  .panels{display:flex;flex:none;align-items:center;gap:2px;padding:4px;border-radius:18px;background:rgba(6,15,41,.55);border:1px solid #d8edff1c}
+  .panels{display:flex;flex:none;align-items:center;gap:2px;padding:4px;border-radius:16px;background:${TRAY}99;${FROST};border:1px solid ${EDGE}}
   .panels button{display:flex;align-items:center;justify-content:center;gap:8px;min-width:44px;min-height:46px;
-    padding:0 clamp(12px,1.2vw,20px);border-radius:14px;font-size:15px;font-weight:550;color:#d3e4ff}
-  .panels button[aria-current]{background:var(--map-accent);color:${SKY_INK}}
-  .panels button:hover:not([aria-current]){background:#ffffff18}
-  .panels button:focus-visible{outline:2px solid var(--map-accent);outline-offset:2px}
+    padding:0 clamp(12px,1.2vw,20px);border-radius:12px;font-size:15px;font-weight:500;color:${SOFT}}
+  .panels button[aria-current]{${PICKED}}
+  .panels button:hover:not([aria-current]){background:#ffffff14}
+  :is(.panels,.seg) button:focus-visible{outline:2px solid ${TEXT};outline-offset:-3px}
   .low,.menu{display:none}
   :host(.stuck) .menu{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 -6px 0 -5px;border-radius:14px;--mdc-icon-size:24px}
   .menu:active{background:#ffffff18}

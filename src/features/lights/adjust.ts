@@ -12,7 +12,7 @@ import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { HUE_SCALE, WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
 import { optionHtml } from '../../ui/option.ts';
-import { BOTTOM_EDGE, TOP_EDGE, selectCss } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, CONTROL, EDGE, PANEL, SOFT, TEXT, TOP_EDGE, selectCss } from '../../ui/styles.ts';
 import { SWATCHES, WHITES } from './choices.ts';
 
 /** A white button's colour: from candle orange to daylight blue. */
@@ -80,26 +80,26 @@ export function adjustHtml(name: string, light: HassState, count: number) {
 
 export const adjustCss = `
   .adjust{--u:7px;width:min(94vw,460px);max-height:calc(92dvh - ${TOP_EDGE} - ${BOTTOM_EDGE});overflow:auto;scrollbar-width:none;
-    padding:18px;border-radius:26px;color:#fff;
-    background:rgb(16,23,48);border:1px solid #ffffff2b;box-shadow:0 16px 64px #0008}
+    padding:18px;border-radius:22px;color:${TEXT};
+    background:${PANEL};border:1px solid ${EDGE};box-shadow:0 10px 28px #02061266}
   .adjust::backdrop{background:#04081499;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   .adjust>*+*{margin-top:12px}
   .ad-top{display:flex;align-items:center;gap:12px}
   .ad-name{flex:1;min-width:0;text-align:left}
   .ad-name b{display:block;font-size:20px;font-weight:600;overflow-wrap:anywhere}
-  .ad-name span{font-size:14px;opacity:.7}
-  .pw{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1);color:rgba(255,255,255,.6);
+  .ad-name span{font-size:14px;color:${SOFT}}
+  .pw{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:${CONTROL};color:${SOFT};
     --mdc-icon-size:23px;transition:background .4s,color .4s,scale .12s}
   .pw.on{background:var(--g);color:#1a1208}
   .pw:active{scale:.9}
-  .adjust .lvb{--lvb-h:54px;border-radius:16px}
+  .adjust .lvb{--lvb-h:54px;border-radius:14px}
   .adjust :is(.lvb-n,.lvb-v){font-size:15px}
   .wb{display:flex;flex-wrap:wrap;gap:7px}
   .wb button{flex:1 0 0;min-width:min-content;padding:0 6px;height:44px;border-radius:22px;font-size:14px;font-weight:600;color:#111}
   .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;justify-items:center}
   .swb{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.25);transition:scale .12s}
   .swb:active{scale:.88}
-  .adjust .lbl{font-size:13px;opacity:.7}
+  .adjust .lbl{font-size:13px;color:${SOFT}}
   .adjust .lbl+*{margin-top:6px}
   ${selectCss}
   .adjust .selw select{height:46px;font-size:15px}

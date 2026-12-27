@@ -9,7 +9,7 @@ import { dialGlowCss } from '../../features/climate/dial.ts';
 import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';
 import { SHORT, WHOLE } from './space.ts';
 import {
-  actionButtonCss, animationsCss, cardCss, chipsCss, headerCss, pillCss, roundButtonCss, screenCss, dangerCss, u,
+  actionButtonCss, animationsCss, cardCss, chipsCss, CONTROL, EDGE, GLASS, headerCss, pillCss, roundButtonCss, screenCss, dangerCss, SOFT, TEXT, u,
 } from '../../ui/styles.ts';
 
 /** The height of a button, and the row a back button takes at the top left. */
@@ -22,7 +22,8 @@ const unit = (across: number, down: number, pages = ':is(.root,.lights,.covers,.
 
 export const CSS = [
   screenCss(),
-  ':host{container-type:size}',
+  // Its buttons stand on the page.
+  `:host{container-type:size;--tile:${GLASS}}`,
   animationsCss,
   cardCss({ titles: false }),
   headerCss,
@@ -43,6 +44,7 @@ export const CSS = [
   `.root{position:absolute;top:0;left:0;right:0;bottom:0;padding:${TOP} ${SIDE} ${SIDE};display:grid;gap:${u(1.9)}}`,
   '.glow{position:absolute;top:0;left:0;right:0;bottom:0;transition:background 1.2s}',
   '.root .card{min-height:0}',
+  `.card,.act .abtn,.al-tiles .abtn{border-radius:${u(4.2)}}`,
   `.head{grid-area:head;flex-wrap:nowrap;gap:${u(2.6)}}`,
   // The clock keeps its width. With many chips the date gives way first, then the chips' words.
   `.when{flex:1 1 0;min-width:min-content;display:flex;align-items:center;gap:${u(2.6)}}`,
@@ -67,11 +69,11 @@ export const CSS = [
   `.ctl>.rb{width:${TAP};height:${TAP}}`,
   '.tall{flex-wrap:wrap;justify-content:space-evenly}.tall .modes{flex:1 0 100%;justify-content:space-evenly}',
   `.modes{display:flex;align-items:center;justify-content:flex-end;gap:${u(1)};flex:1;min-width:0}`,
-  `.mode{flex:0 1 ${TAP};min-width:0;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.08);
-    color:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;
+  `.mode{flex:0 1 ${TAP};min-width:0;aspect-ratio:1;border-radius:50%;background:${CONTROL};
+    color:${SOFT};display:flex;align-items:center;justify-content:center;
     transition:background .4s,color .4s,box-shadow .4s,scale .12s}`,
-  '.mode.on{background:rgba(255,255,255,.26);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}',
-  `.mode.on.live{background:var(--mc);color:#1a1208;box-shadow:0 0 ${u(2.4)} var(--mc)}`,
+  `.mode.on{color:${TEXT};box-shadow:inset 0 0 0 1px ${SOFT}}`,
+  '.mode.on.live{background:var(--mc);color:#1a1208;box-shadow:none}',
   '.mode:active{scale:.9}',
   `.ctl ha-icon{--mdc-icon-size:${u(6.4)}}`,
   // its glow animations
@@ -82,46 +84,46 @@ export const CSS = [
   // --- home: the light: a dimmer over the tile's whole top, its lamps, two scenes ---
   `.light{grid-area:light;display:flex;flex-direction:column;gap:${u(1.8)};padding:0 0 ${u(2)};overflow:hidden}`,
   `.light>button,.light>.scenes{flex:none;margin:0 ${u(2)}}`,
-  `.light .lvb{flex:1;--lvb-i:${u(17)};column-gap:${u(1.6)};padding:0 ${u(2)};border-width:0 0 1px;border-radius:0;border-color:rgba(255,255,255,.1)}`,
-  '.light .lvb button.lvb-i{background:none;box-shadow:none}',
+  `.light .lvb{flex:1;--lvb-i:${u(17)};column-gap:${u(1.6)};padding:0 ${u(2)};border-width:0 0 1px;border-radius:0;border-color:${EDGE}}`,
+  '.light .lvb button.lvb-i{background:none}',
   '.bulb{width:100%;height:100%;display:block}',
   `.light .lvb-n{font-size:${u(4.2)}}`,
   `.light .lvb-v{font-size:${u(10.4)};font-weight:300;line-height:1.05}.light .long .lvb-v{font-size:${u(6)};line-height:1.3}`,
   `.lamps{display:flex;align-items:center;justify-content:space-between;height:${TAP};padding:0 ${u(1.4)} 0 ${u(1.8)};
-    border-radius:${u(4)};background:rgba(255,255,255,.07);transition:background .3s}`,
-  '.lamps:active{background:rgba(255,255,255,.16)}',
-  `.lamp{flex:0 1 ${u(6.6)};min-width:0;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.4}`,
+    border-radius:${u(3.4)};background:${CONTROL};transition:opacity .3s}`,
+  '.lamps:active{opacity:.8}',
+  `.lamp{flex:0 1 ${u(6.6)};min-width:0;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.5}`,
   `.lamp ha-icon{--mdc-icon-size:${u(4.7)}}`,
   '.lamp.on{opacity:1;color:rgb(var(--lc));background:rgba(var(--lc),.2)}',
   '.lamp.na{opacity:.18}',
-  `.lamps .go{flex:none;--mdc-icon-size:${u(5.4)};opacity:.6;margin-left:${u(-0.6)}}`,
+  `.lamps .go{flex:none;--mdc-icon-size:${u(5.4)};opacity:.8;margin-left:${u(-0.6)}}`,
   `.scenes{display:flex;gap:${u(1.6)}}`,
-  `.scn{flex:1;height:${TAP};padding:0 ${u(1)};border-radius:${u(4)};font-size:${u(3.8)}}`,
+  `.scn{flex:1;height:${TAP};padding:0 ${u(1)};border-radius:${u(3.4)};font-size:${u(3.8)}}`,
   `.scn ha-icon{--mdc-icon-size:${u(5)}}`,
 
   // --- home: the buttons, and the low tile (humidity, or the one-row player) ---
   `.act{grid-area:act;display:grid;gap:${u(1.9)}}`,
-  `.act .abtn{min-width:0;min-height:0;padding:${u(1)};border-radius:${u(3.4)};font-size:${u(4)}}`,
+  `.act .abtn{min-width:0;min-height:0;padding:${u(1)};font-size:${u(4)}}`,
   `.act .abtn ha-icon{--mdc-icon-size:${u(7.4)}}`,
   `.act .abtn small{font-size:${u(3.4)}}`,
   `.low{grid-area:low;height:${u(19.4)};display:flex;align-items:center;gap:${u(2)};padding:${u(1.6)} ${u(2)};--strip-u:var(--u)}`,
   '.hv{flex:none}',
   `.hv b{display:block;font-size:${u(7.6)};font-weight:300;line-height:1}`,
-  `.hv span{font-size:${u(3.2)};text-transform:uppercase;letter-spacing:.04em;opacity:.55}`,
+  `.hv span{font-size:${u(3.2)};text-transform:uppercase;letter-spacing:.04em;color:${SOFT}}`,
   `.spark{flex:1;height:${u(13)};min-width:0}`,
   '.spark svg{width:100%;height:100%;display:block}',
 
   // --- home: the curtains: their name (opens the page with each), how far each is open, and open, stop and close ---
   `.cov{grid-area:cov;display:flex;flex-direction:column;gap:${u(1.4)};padding:${u(1.4)} ${u(1.8)} ${u(1.8)}}`,
   `.cv-h{display:flex;align-items:center;gap:${u(1.8)};min-height:${u(11.8)};width:100%;min-width:0;text-align:left}`,
-  `.cv-h ha-icon{flex:none;--mdc-icon-size:${u(6.6)}}.cv-h .go{--mdc-icon-size:${u(5.4)};opacity:.6;margin-left:${u(-0.6)}}`,
+  `.cv-h ha-icon{flex:none;--mdc-icon-size:${u(6.6)}}.cv-h .go{--mdc-icon-size:${u(5.4)};opacity:.8;margin-left:${u(-0.6)}}`,
   `.cv-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:${u(1)}}`,
   `.cv-n b{font-size:${u(4)};font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis}.minis{display:flex;gap:${u(1.2)}}`,
   `.cov .mini,.cv .mini{flex:1 1 0;min-width:0;max-width:none}.cv .mini{flex:none;width:100%}`,
-  `.cv-do{display:flex;gap:${u(1.2)}}.cv-do .rb{flex:1;width:auto;height:${TAP};border-radius:${u(4)}}.cv-do ha-icon{--mdc-icon-size:${u(6)}}`,
+  `.cv-do{display:flex;gap:${u(1.2)}}.cv-do .rb{flex:1;width:auto;height:${TAP};border-radius:${u(3.4)}}.cv-do ha-icon{--mdc-icon-size:${u(6)}}`,
 
   // --- the other pages: a back button at the top left ---
-  `.back{position:absolute;z-index:3;top:${TOP};left:${SIDE};width:${TAP};height:${TAP};background:rgba(10,16,36,.45)}`,
+  `.back{position:absolute;z-index:3;top:${TOP};left:${SIDE};width:${TAP};height:${TAP}}`,
   `.back ha-icon{--mdc-icon-size:${u(6.4)}}`,
 
   // lights: each lamp's bar on the left, warmth and scenes on the right
@@ -129,18 +131,20 @@ export const CSS = [
   `.lh{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:${u(2)};padding-left:${u(16)};
     font-size:${u(6.6)};white-space:nowrap}`,
   '.lh b{font-weight:600;overflow:hidden;text-overflow:ellipsis}',
-  `.lh span{font-size:${u(4)};opacity:.75}`,
+  `.lh span{font-size:${u(4)};color:${SOFT}}`,
   `.lgrid,.lsc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:${u(1.8)};min-height:0}`,
-  `.lights .lvb{border-radius:${u(4)}}`,
+  `.lights .lvb{border-radius:${u(3.4)}}`,
+  // These rows are on the page itself.
+  `:is(.lights,.al-does) .lvb:not(.grad){background:${GLASS}}`,
   `.lgrid .lvb{padding:0 ${u(1.6)} 0 ${u(1)}}`,
   `.lgrid .lvb-i ha-icon{--mdc-icon-size:${u(6.4)}}`,
   `.lights .lvb-n{font-size:${u(4)};line-height:1.2}`,
   `.lgrid .lvb-v{font-size:${u(3.7)};font-weight:500}`,
-  `.lights .pill{height:auto;min-height:0;gap:${u(1.6)};padding:0 ${u(2)};border-radius:${u(4)};font-size:${u(3.8)}}`,
+  `.lights .pill{height:auto;min-height:0;gap:${u(1.6)};padding:0 ${u(2)};border-radius:${u(3.4)};font-size:${u(3.8)}}`,
   `.lights .pill ha-icon{--mdc-icon-size:${u(5.4)}}`,
   `.lside{display:flex;flex-direction:column;gap:${u(1.8)};min-height:0}`,
   `.lsc{flex:1;grid-template-rows:repeat(4,minmax(0,1fr))}.lsc .pill{justify-content:flex-start;gap:${u(1.2)};padding:0 ${u(1.8)}}`,
-  `.lsc .abtn{min-width:0;min-height:0;gap:${u(.6)};padding:0 ${u(.4)};border-radius:${u(4)};font-size:${u(3.2)};line-height:1.15}`,
+  `.lsc .abtn{min-width:0;min-height:0;gap:${u(.6)};padding:0 ${u(.4)};border-radius:${u(3.4)};font-size:${u(3.2)};line-height:1.15}`,
   `.lsc .abtn ha-icon{--mdc-icon-size:${u(5)}}`,
   '.lsc .abtn span{max-width:100%;max-height:2.3em;overflow:hidden;text-overflow:ellipsis}',
   // the warmth bar shows only its scale, the mark and its name at the right
@@ -153,12 +157,12 @@ export const CSS = [
     grid-template:${TAP} minmax(0,1fr)/minmax(0,1fr)}`,
   `.cv-each{display:grid;gap:${u(1.9)};grid-auto-rows:minmax(0,${u(24)});align-content:center}.cv-each.two{grid-template-columns:repeat(2,minmax(0,1fr))}`,
   `.cv{display:flex;align-items:center;gap:${u(2.6)};padding:0 ${u(2.6)}}.cv>ha-icon{flex:none;--mdc-icon-size:${u(7.4)}}`,
-  `.cv-n small{font-size:${u(3.6)};opacity:.75}.cv .cv-do{flex:0 1 ${u(56)}}.two .cv .cv-do{flex-basis:${u(40)}}.cv.na>:not(.cv-do){opacity:.45}`,
+  `.cv-n small{font-size:${u(3.6)};color:${SOFT}}.cv .cv-do{flex:0 1 ${u(56)}}.two .cv .cv-do{flex-basis:${u(40)}}.cv.na>:not(.cv-do){opacity:.45}`,
 
   // the alarm: its time, large, then the steps and the switch
   `.al-cs{min-height:0;display:grid;gap:${u(2.2)}}`,
   `.al-c{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;justify-items:center;align-items:center;gap:${u(3)}}`,
-  `.al-t{font-size:${u(34)};font-weight:300;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.45;transition:opacity .3s}`,
+  `.al-t{font-size:${u(34)};font-weight:300;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.5;transition:opacity .3s}`,
   '.al-c.on .al-t{opacity:1}.al-t small{font-size:.4em;font-weight:400}',
   `.al-steps{display:flex;flex-wrap:wrap;justify-content:center;gap:${u(3)} ${u(8)}}`,
   `.al-step{display:flex;align-items:center;gap:${u(2)};font-size:${u(4.4)}}.al-step span{min-width:${u(13)};text-align:center;white-space:nowrap}`,
@@ -178,7 +182,7 @@ export const CSS = [
   `.al-tiles{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:${u(2.2)}}`,
   `.al-tiles .abtn{min-height:0;font-size:${u(4)}}.al-tiles ha-icon{--mdc-icon-size:${u(8)}}.al-tiles small{font-size:${u(3.6)}}`,
   `.al-does .lvb{flex:none;--lvb-h:${u(16)};grid-template-columns:${u(9)} minmax(0,1fr) auto;gap:${u(1.6)};padding:0 ${u(2.6)} 0 ${u(2)};
-    border-radius:${u(4)};touch-action:none}`,
+    border-radius:${u(3.4)};touch-action:none}`,
   `.al-does .lvb-i{width:${u(9)};height:${u(9)}}.al-does .lvb-i ha-icon{--mdc-icon-size:${u(5.4)}}.al-does :is(.lvb-n,.lvb-v){font-size:${u(4)}}`,
 
   // more: what a low screen has no room for on Home

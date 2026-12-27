@@ -1,6 +1,6 @@
 // How the page fits phones, unfolded phones and tall screens.
 
-import { BOTTOM_EDGE, SHADE, TOP_EDGE, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, EDGE, FAINT, GLASS, NAVY, PANEL, RAISED, SHADE, TOP_EDGE, TRAY, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
 import { LOWEST_PLAN, PANEL_PEEK } from './layout.ts';
 
 export const layoutCss = [
@@ -21,11 +21,11 @@ export const layoutCss = [
   :host(.compact) .rchip .v{font-size:max(12px,${k(16)})}
   :host(.compact) #over.small .rchip .n{font-size:max(12px,${k(18)})}
   :host(.compact) #over.small .rchip .v{font-size:max(11px,${k(16)})}
-  :host(.narrow){--low:60px;--under:#0a1226}
+  :host(.narrow){--low:60px;--under:${TRAY}}
   :host(.narrow) .root{bottom:var(--low)}
   :host(.narrow) .head .panels{display:none}
   :host(.narrow) .low{display:flex;position:absolute;z-index:3;inset:auto 0 0;height:var(--low);align-items:start;
-    border:solid #d8edff1c;border-width:1px 0 0;border-radius:0;background:#0a1226;padding:4px 6px}
+    border:solid ${EDGE};border-width:1px 0 0;border-radius:0;background:${TRAY};-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 6px}
   :host(.narrow) .low button{flex:1;flex-direction:column;gap:2px;min-width:0;min-height:50px;padding:0;
     font-size:min(12px,calc(5.8vw/var(--text,1)))}
   :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
@@ -63,8 +63,8 @@ export const layoutCss = [
   :host(.stacked.narrow) .stage{max-height:calc(var(--stH) - var(--tools) - ${PANEL_PEEK.cramped}px)}
   :host(.v2.stacked) .side{--u:8px}`,
   // Let the browser pan the entire card, including the gutters and header.
-  `#rc-act{padding:0;background:none;border:0;display:flex;flex-flow:row wrap;
-    gap:calc(var(--u)*1.2);-webkit-backdrop-filter:none;backdrop-filter:none}
+  `#rc-act{--tile:${GLASS};padding:0;background:none;border:0;display:flex;flex-flow:row wrap;gap:calc(var(--u)*1.2);
+    -webkit-backdrop-filter:none;backdrop-filter:none}
   #rc-act .abtn{flex:1 1 80px;min-width:min-content;min-height:max(56px,calc(var(--u)*10));font-size:max(12.5px,calc(var(--u)*1.75))}
   #rc-mu .pl{max-width:none}
   :host(.v2:is(.medium,.compact,.isport)){height:${pageHeight('100dvh')}}
@@ -79,7 +79,7 @@ export const layoutCss = [
   :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
   // Where the side panel is below the plan, the home's buttons come first, low enough to leave room for the music.
   `:host(:is(.compact,.isport,.stacked)) #rc-act{order:-1}
-  :host(.v2:is(.isport,.stacked)) #rc-act .abtn{flex-direction:row;gap:8px;min-height:56px;padding:0 8px;border-radius:18px;font-size:15px}
+  :host(.v2:is(.isport,.stacked)) #rc-act .abtn{flex-direction:row;gap:8px;min-height:56px;padding:0 8px;border-radius:14px;font-size:15px}
   :host(.v2:is(.isport,.stacked)) #rc-act .abtn ha-icon{--mdc-icon-size:26px}`,
   // There the plan is pinned at the same place and size on every tab, and the panel slides over it like a sheet. On an
   // upright phone the plan is as high as it needs, and leaves room for the panel's first buttons. It goes from edge to edge of the
@@ -91,15 +91,15 @@ export const layoutCss = [
   :host(.v2:is(.isport,.stacked)) .overlay{inset-inline:var(--edge)}
   :host(.v2:is(.isport,.stacked)) .main{gap:0}
   :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;
-    padding:18px var(--edge) 14px;border-radius:26px 26px 0 0;background:linear-gradient(#151e3df7,#0e1530fa);
-    border-top:1px solid #ffffff2e;box-shadow:0 -10px 30px #0007}
+    padding:18px var(--edge) 14px;border-radius:24px 24px 0 0;--glass:${RAISED};background:linear-gradient(${PANEL}f5,${TRAY}fa);
+    border-top:1px solid #f0f7ff30;box-shadow:0 -7px 24px #06132666}
   .grip{display:none}
   :host(.v2:is(.isport,.stacked)) .grip{display:block;position:absolute;z-index:1;top:-6px;left:50%;
     width:120px;height:26px;margin-left:-60px;border-radius:13px}
-  .grip i{display:block;width:44px;height:5px;margin:auto;border-radius:3px;background:#ffffff4d}
+  .grip i{display:block;width:44px;height:5px;margin:auto;border-radius:3px;background:${FAINT}}
   :host(.stacked.narrow) .main:has(>.floors) .stage{max-height:calc(var(--stH) - max(var(--tools),${PANEL_PEEK.cramped}px));margin-bottom:0}
   :host(.v2.stacked.narrow) .side{padding-top:${PANEL_PEEK.cramped}px}
-  .main>.floors{position:relative;z-index:4;bottom:auto;align-self:flex-start;margin:14px 0 calc(-6px - var(--tools));background:#ffffff14}
+  .main>.floors{position:relative;z-index:4;bottom:auto;align-self:flex-start;margin:14px 0 calc(-6px - var(--tools));background:${NAVY}}
   :host(:is(.compact,.medium)) .floors button{font-size:calc(15px*var(--calm))}
   :host(:is(.compact,.medium)) .floors:not(.column) button{padding:0 14px}
   .main>.floors+.side{padding-top:calc(var(--tools) + 14px)!important}

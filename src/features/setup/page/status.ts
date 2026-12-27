@@ -13,7 +13,7 @@ import type { Settings } from '../../../home/settings.ts';
 import { homeStore } from '../../../home/store.ts';
 import { html, nothing } from '../../../ui/html.ts';
 import type { Html } from '../../../ui/html.ts';
-import { TRAY } from '../../../ui/panel.ts';
+import { CONTROL, EDGE } from '../../../ui/styles.ts';
 import { changeRequest, firstStepsHtml } from './llm.ts';
 
 /** What the page finds, by what it asks of somebody. */
@@ -84,8 +84,8 @@ export function statusHtml(hass: SetupHass, mayEdit: boolean) {
 
 export const statusCss = `
   .places{list-style:none;padding:0;margin:6px 0 12px}
-  .places li{padding:8px 0;border-top:1px solid #ffffff14}
+  .places li{padding:8px 0;border-top:1px solid ${EDGE}}
   .places li>div{display:flex;align-items:center;gap:12px;min-height:44px}
   .places span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}
-  .places button{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:${TRAY};font-size:14px}
+  .places button{flex:none;min-height:40px;padding:0 14px;border-radius:12px;background:${CONTROL};font-size:14px}
 `;

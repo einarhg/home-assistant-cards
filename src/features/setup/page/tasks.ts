@@ -13,6 +13,7 @@ import type { Home } from '../../../home/home.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
+import { CONTROL, SKY } from '../../../ui/styles.ts';
 
 /** The form that a button of the page opens, by its data-a. `room` and `entity`: what it is about, if the button says. */
 export function formFor(task: string | undefined, settings: Settings, hass: SetupHass, { room = '', entity }: DOMStringMap): SetupForm | undefined {
@@ -39,7 +40,7 @@ export function tasksHtml(home: Home | undefined, forms: boolean) {
 
 export const tasksCss = `
   .tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:8px}
-  .tasks button{justify-content:flex-start;min-height:50px;padding:4px 14px;border-radius:14px;background:#070e2180;text-align:left}
-  .tasks ha-icon{flex:none;--mdc-icon-size:20px;color:#9ccaff}
+  .tasks button{justify-content:flex-start;min-height:50px;padding:4px 14px;border-radius:14px;background:${CONTROL};text-align:left}
+  .tasks ha-icon{flex:none;--mdc-icon-size:20px;color:${SKY}}
   @container(max-width:430px){.tasks{grid-template-columns:repeat(2,minmax(0,1fr))}.tasks button{padding:4px 10px;font-size:14px}}
 `;

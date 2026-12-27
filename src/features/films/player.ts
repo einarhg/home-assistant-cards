@@ -11,6 +11,7 @@ import type { CardHost } from '../../ui/host.ts';
 import { attributes, html, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { CONTROL } from '../../ui/styles.ts';
 
 /**
  * What player `id` is playing. By default the block in the films menu (.film, filmCss). `player` draws it
@@ -97,5 +98,5 @@ export const filmCss = `
     .film strong{display:block;font-size:17px;margin:5px 0}
     .film progress{display:block;width:100%;height:8px;margin:9px 0 4px;accent-color:#ffbb63}
     .film .transport{display:flex;flex-basis:100%;justify-content:center;gap:18px}
-    .film .transport button{width:46px;height:46px;border-radius:50%;background:#ffffff12}
+    .film .transport button{width:46px;height:46px;border-radius:50%;background:${CONTROL}}
 `;

@@ -89,10 +89,10 @@ class HeroCard extends FancyCard {
           text-shadow:0 1px 2px rgba(10,20,45,.55),0 0 10px rgba(10,20,45,.6),0 0 24px rgba(10,20,45,.45)}
         .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
         .greet{font-size:15px;opacity:.9;letter-spacing:.3px}
-        .name{font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
+        .name{font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.5px}
         .date{font-size:13px;opacity:.8;margin-top:4px}
         .temp{text-align:right}
-        .big{font-size:64px;font-weight:200;line-height:1;letter-spacing:-2px}
+        .big{font-size:64px;font-weight:300;line-height:1;letter-spacing:-2px}
         .wx{font-size:14px;opacity:.92;margin-top:2px}
         .chips{display:flex;flex-wrap:wrap;gap:8px}
         .chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;

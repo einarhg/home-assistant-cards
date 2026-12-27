@@ -6,6 +6,7 @@ import { say } from '../../core/say.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
 import { LibraryHost, bindPlayer, playerCss, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
 import { html } from '../../ui/html.ts';
+import { PANEL } from '../../ui/styles.ts';
 import { FancyCard } from './base.ts';
 
 class MusicCard extends FancyCard {
@@ -69,7 +70,7 @@ class MusicCard extends FancyCard {
   }
 
   static override styles = `
-          :host{display:block;--pl-bg:rgba(16,22,46,.72);
+          :host{display:block;--glass:${PANEL}eb;
             font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif)}
           *{box-sizing:border-box}
           ${playerCss}`;

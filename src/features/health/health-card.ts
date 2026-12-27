@@ -10,6 +10,7 @@ import { say, sayCount } from '../../core/say.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
+import { CONTROL, EDGE, FAINT, NAVY, RAISED, SKY, SOFT, WARN } from '../../ui/styles.ts';
 import { HealthWatch } from './watch.ts';
 
 type Hass = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
@@ -177,24 +178,24 @@ export class HealthCard extends BaseCard<object, Hass> {
     main{align-content:start}
     nav{margin:20px 0 10px}
     nav button{gap:6px;font-size:14px}
-    nav b{font-size:13px;padding:3px 7px;background:#ffffff16;border-radius:12px}
-    section{--tone:#a7d5ff;border-bottom:1px solid #ffffff17}
-    .attention{--tone:#ffc487}
-    .off{--tone:#adb7c9}
+    nav b{font-size:13px;padding:3px 7px;background:${NAVY}80;border-radius:12px}
+    section{--tone:${SKY};border-bottom:1px solid ${EDGE}}
+    .attention{--tone:${WARN}}
+    .off{--tone:${FAINT}}
     .row{display:grid;grid-template-columns:26px minmax(0,1fr) auto 18px;width:100%;text-align:left;min-height:68px;padding:10px 4px;font-weight:500}
     .row ha-icon,.status{color:var(--tone);--mdc-icon-size:21px}
     .status{font-size:14px;text-align:right}
     small{display:block;margin-top:3px;font-weight:400;font-size:13px}
-    .detail{background:#070e213d;padding:12px;border-radius:16px;margin-bottom:10px}
-    .detail button{color:#aadaff;min-height:44px;text-align:left;font-size:14px}
+    .detail{background:${RAISED};padding:12px;border-radius:14px;margin-bottom:10px}
+    .detail button{color:${SKY};min-height:44px;text-align:left;font-size:14px}
     .do{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-    .do button{padding:0 16px;border-radius:22px;background:#ffffff14}
-    .item{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:6px 0;border-top:1px solid #ffffff10}
+    .do button{padding:0 16px;border-radius:12px;background:${CONTROL}}
+    .item{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;padding:6px 0;border-top:1px solid ${EDGE}}
     .item span:last-child{font-size:12px;text-align:right}
     span{overflow-wrap:anywhere}
-    p,footer{color:#bfcae0;line-height:1.5;margin:10px 0;font-size:14px}
+    p,footer{color:${SOFT};line-height:1.5;margin:10px 0;font-size:14px}
     footer{margin:18px 0 0}
-    :host([embedded]) article{background:transparent;border:0;border-top:1px solid #ffffff24;border-radius:0;padding:14px clamp(12px,3cqw,18px)}
+    :host([embedded]) article{background:transparent;border:0;border-top:1px solid ${EDGE};border-radius:0;padding:14px clamp(12px,3cqw,18px)}
     :host([embedded]) nav{margin-top:0}
     :host([embedded]) header+nav{margin-top:12px}
     :host([embedded]) h2{font-size:17px}

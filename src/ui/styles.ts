@@ -1,6 +1,6 @@
-// House style: the Home Map look, shared by every full-page card. Dark navy page, quiet glass panels,
-// one accent (sky blue), small uppercase labels, pill buttons. Each block is a plain CSS string; a card
-// joins the blocks it uses with its own CSS. Use these colours and blocks rather than new ones.
+// House style: the Home Map look, shared by every full-page card. Cards of dark frosted glass on the sky, with thin edges,
+// no glow, and one accent (sky blue). Each block is a plain CSS string; a card joins the blocks it uses with its own
+// CSS. Use these colours and blocks rather than new ones.
 
 import { twoTapCss } from './confirm-tap.ts';
 
@@ -19,25 +19,54 @@ export const onlyFor = (host: string, rules: string) =>
 
 // --- Colours -----------------------------------------------------------------------------------
 
-/** Page background under the sky gradient. */
-export const NAVY = '#060b1c';
-/** The accent: playing, running, picked, the main button. Text on it is SKY_INK. */
+/** Surfaces, from the page up, each a little lighter: the page, */
+export const NAVY = '#0b1424';
+/** what holds tabs or choices, and a field to type in, */
+export const TRAY = '#101e32';
+/** and a card, a sheet, a window. On a page they are of GLASS in this colour. */
+export const PANEL = '#15243a';
+/** What lies on those is a film of light, so that the glass below still shows: a part that stands apart, and a button that isn't the main one. */
+export const RAISED = '#d6e8ff0f';
+export const CONTROL = '#d6e8ff22';
+/** The edge of a card, and the lines between rows. A button has a clearer one. */
+export const EDGE = '#f0f7ff1c';
+const BUTTON_EDGE = '#d6e8ff2e';
+/** Text, what adds to it, and what is off or matters least. */
+export const TEXT = '#f5f8fc';
+export const SOFT = '#b8c7db';
+export const FAINT = '#9eadc3';
+/** The accent: playing, running, a link, and the main button, which is the only one all in this colour. Text on it is SKY_INK. */
 export const SKY = '#7dd3fc';
 export const SKY_INK = '#062033';
+/** What is picked of several: a tab, a room, a choice. Its edge says so without the colour. */
+export const PICKED = `background:#29455f;color:${SKY};box-shadow:inset 0 0 0 1px ${SKY}70`;
 /** A light solid button that isn't the main one, never what is picked; text on it is INK. */
 export const PAPER = '#e9eef8';
 export const INK = '#10162a';
-/** Glass over the page. A page that can be bright sets a darker one as --glass, also for the cards inside its cards. */
-export const GLASS = 'var(--glass,rgba(255,255,255,.07))';
-/** Background of popups and sheets over the page. */
-export const PANEL = 'rgba(14,20,44,.86)';
+/** Fine, needs a look, and danger. Mixed into the blue of a card they would turn grey, so each has a ground of its own for text to lie on. */
+export const GOOD = '#79d9a5', GOOD_GROUND = '#173b35';
+export const WARN = '#f5b66e', WARN_GROUND = '#4d3619';
+export const BAD = '#ff5d5d', BAD_GROUND = '#5c222c';
+/** A card on the page itself. A page that can be bright sets darker glass as --glass, also for the cards inside its cards. */
+export const GLASS = `var(--glass,${PANEL}99)`;
+/** Behind glass everything is blurred, or it would run through the words on it. */
+export const FROST = '-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)';
+/**
+ * A large button. Light falls on it from above and it stands up a little, or it would pass for a card. Where it is on the page itself,
+ * --tile is the GLASS below that light.
+ */
+export const BUTTON = `background:linear-gradient(#d6e8ff38,#d6e8ff1a),var(--tile,transparent);border:1px solid #d6e8ff47;
+    box-shadow:inset 0 1px 0 #ffffff2b,0 2px 6px #02061252`;
 
-/** Tints for state: [background, border, text/icon] for each tone. */
+/** So much of the accent in what it lies on. */
+export const accented = (percent: number, on = PANEL) => `color-mix(in srgb,${SKY} ${percent}%,${on})`;
+
+/** State: [background, border, text/icon] for each tone. Solid, so that text on it is as easy to read over any sky. */
 const TONES = {
-  sky: ['rgba(125,211,252,.24)', 'rgba(125,211,252,.7)', '#e0f5ff'],
-  warn: ['rgba(245,182,110,.16)', 'rgba(245,182,110,.55)', '#f8cf9c'],
-  bad: ['rgba(255,93,93,.22)', 'rgba(255,93,93,.65)', '#ffc2c2'],
-  good: ['rgba(125,255,176,.12)', 'rgba(125,255,176,.45)', '#c4ffdc'],
+  sky: [accented(24), `${SKY}b3`, '#e0f5ff'],
+  warn: [WARN_GROUND, `${WARN}a6`, '#f8cf9c'],
+  bad: [BAD_GROUND, `${BAD}b3`, '#ffc2c2'],
+  good: [GOOD_GROUND, `${GOOD}80`, '#c4ffdc'],
 };
 
 /**
@@ -94,7 +123,7 @@ export const controlResetCss = (controls = 'button') =>
 
 /** The page box: font, colours, no text selection; `extra` adds to :host (size, unit). */
 const hostCss = (extra: string) =>
-  `:host{display:block;position:relative;${extra};color:#fff;background:${NAVY};overflow:hidden;
+  `:host{display:block;position:relative;${extra};color:${TEXT};background:${NAVY};overflow:hidden;
     font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);
     -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   ${bottomEdgeCss}
@@ -163,26 +192,20 @@ export const animationsCss = spinKeyframes + pulseKeyframes + blinkKeyframes;
 
 // --- Panels and text --------------------------------------------------------------------------
 
-/** Glass surface (.glass); `.card` is a padded glass panel. */
-export const glassCss = `
-  .glass,.card{background:${GLASS};border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-`;
-
 /**
- * Glass card (.card) and its title row (.ttl: icon + name left, a hint or small buttons right). A popup leaves --close there for
+ * Card (.card) and its title row (.ttl: icon + name left, a hint or small buttons right). A popup leaves --close there for
  * its own button.
  * `titles: false` leaves the title row out.
  */
 export const cardCss = ({ titles = true } = {}) => `
-  ${glassCss}
-  .card{position:relative;border-radius:${u(3.4)};padding:${u(2.2)} ${u(2.6)};min-width:0}
+  .card{position:relative;background:${GLASS};${FROST};border:1px solid ${EDGE};border-radius:${u(3)};padding:${u(2.2)} ${u(2.6)};min-width:0}
 ${
   titles
     ? `  .ttl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${u(1)};min-height:${u(4.4)};
       font-size:${u(2.5)};font-weight:600;margin-bottom:${u(1.6)};padding-right:var(--close,0)}
   .ttl>span:first-child{display:flex;align-items:center;gap:${u(1.2)};min-width:0}
-  .ttl>span:first-child ha-icon{--mdc-icon-size:${u(3.2)};opacity:.7}
-  .ttl>span+span,.ttl .hint{font-size:${u(1.9)};font-weight:400;opacity:.6}
+  .ttl>span:first-child ha-icon{--mdc-icon-size:${u(3.2)};color:${SOFT}}
+  .ttl>span+span,.ttl .hint{font-size:${u(1.9)};font-weight:400;color:${SOFT}}
 `
     : ''
 }`;
@@ -190,15 +213,15 @@ ${
 /** Small uppercase label above a group (.lbl); a second child sits on the right. */
 export const labelCss = `
   .lbl{display:flex;align-items:center;justify-content:space-between;gap:${u(1)};font-size:${u(1.7)};
-    text-transform:uppercase;letter-spacing:.12em;opacity:.55;margin:${u(2)} 0 ${u(1)}}
+    text-transform:uppercase;letter-spacing:.1em;color:${SOFT};margin:${u(2)} 0 ${u(1)}}
   .lbl:first-child{margin-top:0}
 `;
 
 /** Big number (.num, with a small unit in <small>) and a muted line under it (.sub). */
 export const textCss = `
   .num{font-size:${u(6)};font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
-  .num small{font-size:.4em;opacity:.65;margin-left:.1em}
-  .sub{font-size:${u(2)};opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .num small{font-size:.4em;color:${SOFT};margin-left:.1em}
+  .sub{font-size:${u(2)};color:${SOFT};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 `;
 
 // --- Header -----------------------------------------------------------------------------------
@@ -210,15 +233,15 @@ export const textCss = `
  */
 export const headerCss = `
   .head{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:${u(1.4)} ${u(3)};min-width:0}
-  .h1{font-size:${u(14)};font-weight:200;letter-spacing:-.03em;line-height:.95;font-variant-numeric:tabular-nums;
-    white-space:nowrap;text-shadow:0 ${u(0.4)} ${u(2)} rgba(0,0,0,.4)}
-  .h1.name{font-size:${u(9.5)};font-weight:300;letter-spacing:-.02em}
-  .h2{font-size:${u(3.2)};opacity:.8;margin-top:${u(0.9)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .h1{font-size:${u(14)};font-weight:300;letter-spacing:-.045em;line-height:.95;font-variant-numeric:tabular-nums;
+    white-space:nowrap;text-shadow:0 1px 7px ${NAVY}40}
+  .h1.name{font-size:${u(9.5)};letter-spacing:-.02em}
+  .h2{font-size:${u(3.2)};opacity:.9;margin-top:${u(0.9)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .head .chips{margin-left:auto}
   .hsep{flex:0 0 1px;align-self:stretch;margin:${u(1.4)} 0;background:rgba(255,255,255,.18)}
   .sum{display:flex;flex-direction:column;gap:${u(0.8)};flex:1 1 ${u(18)};min-width:0}
   .sum .s1{font-size:${u(3.2)};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sum .s2{display:flex;align-items:center;gap:${u(1)};font-size:${u(2.5)};opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum .s2{display:flex;align-items:center;gap:${u(1)};font-size:${u(2.5)};opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sum .s2 ha-icon{--mdc-icon-size:${u(3.2)}}
 `;
 
@@ -226,13 +249,11 @@ export const headerCss = `
 export const chipsCss = `
   .chips{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:${u(1.2)};min-width:0}
   .chip{display:flex;align-items:center;gap:${u(1.1)};padding:${u(1.2)} ${u(2.2)};border-radius:${u(6)};
-    background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);
-    color:#fff;font:inherit;font-size:${u(2.9)};font-weight:500;line-height:1.2;white-space:nowrap;transition:background .3s,border-color .3s,scale .12s}
+    background:${TRAY}b3;border:1px solid ${EDGE};color:${TEXT};font:inherit;font-size:${u(2.9)};font-weight:500;line-height:1.2;white-space:nowrap;
+    transition:background .3s,border-color .3s,scale .12s}
   .chip ha-icon{--mdc-icon-size:${u(4)};flex:none}
-  .chip.sky,.chip.live,.chip.run,.chip.on{background:rgba(60,190,255,.3);border-color:rgba(120,215,255,.7)}
-  .chip.warn{background:rgba(255,170,60,.3);border-color:rgba(255,190,100,.7)}
-  .chip.bad{background:rgba(255,90,90,.32);border-color:rgba(255,140,140,.75)}
-  .chip.good{background:rgba(70,220,140,.28);border-color:rgba(120,240,170,.6)}
+  ${toneCss('.chip')}
+  .chip:is(.warn,.bad){color:#fff}
   .chip[data-a]{cursor:pointer}
   .chip[data-a]:active{scale:.95}
 `;
@@ -242,85 +263,79 @@ export const chipsCss = `
 /** Pill button (.pill): small text button; .sm smaller; tones .sky .warn .bad .good; .paper light solid; .go sky solid. */
 export const pillCss = `
   .pill{display:inline-flex;align-items:center;justify-content:center;gap:${u(0.8)};height:${u(5.8)};min-width:0;
-    padding:0 ${u(2.2)};border-radius:${u(2.9)};border:1px solid transparent;
-    background:rgba(255,255,255,.1);font-size:${u(2.1)};font-weight:600;white-space:nowrap;flex:none;
+    padding:0 ${u(2.2)};border-radius:${u(2)};border:1px solid ${BUTTON_EDGE};
+    background:${CONTROL};font-size:${u(2.1)};font-weight:500;white-space:nowrap;flex:none;
     transition:background .3s,border-color .3s,opacity .3s,scale .12s}
   .pill ha-icon{--mdc-icon-size:${u(3)};flex:none}
   .pill>span{overflow:hidden;text-overflow:ellipsis}
   .pill.sm{height:${u(4.6)};padding:0 ${u(1.7)};font-size:${u(1.8)}}
   .pill:active{scale:.94}
   ${toneCss('.pill')}
-  .pill.paper{background:${PAPER};color:${INK}}
-  .pill.go{background:${SKY};color:${SKY_INK}}
+  .pill.paper{background:${PAPER};color:${INK};border-color:transparent}
+  .pill.go{background:${SKY};color:${SKY_INK};border-color:transparent;font-weight:600}
   .pill.dash{background:none;border:1px dashed rgba(255,255,255,.3)}
 `;
 
-/** Round icon button (.rb): .on sky, .dis greyed out. Cards set other sizes with width/height. */
+/** Round icon button (.rb): .on is picked, .dis greyed out. Cards set other sizes with width/height. */
 export const roundButtonCss = `
-  .rb{width:${u(7.6)};height:${u(7.6)};border-radius:50%;background:rgba(255,255,255,.1);display:flex;
+  .rb{width:${u(7.6)};height:${u(7.6)};border-radius:50%;background:${CONTROL};box-shadow:inset 0 0 0 1px ${BUTTON_EDGE};display:flex;
     align-items:center;justify-content:center;flex:none;font-size:${u(4)};line-height:1;
     transition:background .3s,color .3s,scale .12s}
   .rb ha-icon{--mdc-icon-size:${u(3.6)}}
   .rb:active{scale:.9}
-  .rb.on{background:${SKY};color:${SKY_INK}}
+  .rb.on{${PICKED}}
   .rb.arm{background:rgba(255,93,93,.6);box-shadow:0 0 0 ${u(0.5)} rgba(255,93,93,.35)}
   .rb.dis{opacity:.35;pointer-events:none}
 `;
 
-/** Glass action tile (.abtn): icon over label (in its --ac colour), a <small> line; .row side by side; tones. */
+/** Action tile (.abtn): icon over label (in its --ac colour), a <small> line; .row side by side; tones. */
 export const actionButtonCss = `${twoTapCss}
   .abtn{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:${u(0.8)};
-    min-height:${u(13)};padding:${u(1.6)} ${u(1)};border-radius:${u(3)};text-align:center;
-    background:${GLASS};border:1px solid rgba(255,255,255,.12);font-size:${u(2.2)};font-weight:600;
-    transition:background .3s,border-color .3s,box-shadow .3s,scale .12s}
-  .abtn ha-icon{--mdc-icon-size:${u(4.6)};color:var(--ac,#fff)}
-  .abtn small{display:block;font-size:${u(1.8)};font-weight:400;opacity:.65}
+    min-height:${u(13)};padding:${u(1.6)} ${u(1)};border-radius:${u(2.2)};text-align:center;
+    ${BUTTON};font-size:${u(2.2)};font-weight:500;
+    transition:background .3s,border-color .3s,scale .12s}
+  .abtn ha-icon{--mdc-icon-size:${u(4.6)};color:var(--ac,${TEXT})}
+  .abtn small{display:block;font-size:${u(1.8)};font-weight:400;opacity:.8}
   .abtn:active{scale:.95}
   .abtn.row{flex-direction:row;min-height:${u(9)};gap:${u(1.2)}}
   .abtn.row ha-icon{--mdc-icon-size:${u(3.6)}}
   ${toneCss('.abtn')}
-  .abtn.on,.abtn.run{box-shadow:0 0 ${u(2.4)} rgba(125,211,252,.3)}
   :is(.abtn,.pb,.pill):disabled{opacity:.5;cursor:default}
 `;
 
-/**
- * Main button (.pb): a big glass button with an icon in a round well (.pb-i), a title and a muted line.
- * .go is the sky-blue "start" look; .warn and .bad tint it.
- */
+/** Large button (.pb) with an icon. .go is the sky-blue main button, "start"; .warn and .bad tint it. */
 export const primaryButtonCss = `
-  .pb{display:flex;align-items:center;justify-content:center;gap:${u(1.4)};min-height:${u(9.6)};padding:${u(1.2)} ${u(2.6)};border-radius:${u(3.4)};
-    background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.09));
-    border:1px solid rgba(255,255,255,.24);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 ${u(0.6)} ${u(1.8)} rgba(0,0,0,.22);
-    font-size:${u(2.5)};font-weight:600;white-space:nowrap;transition:background .4s,color .4s,border-color .4s,box-shadow .4s,scale .12s}
+  .pb{display:flex;align-items:center;justify-content:center;gap:${u(1.4)};min-height:${u(9.6)};padding:${u(1.2)} ${u(2.6)};border-radius:${u(2)};
+    ${BUTTON};
+    font-size:${u(2.5)};font-weight:600;white-space:nowrap;transition:background .4s,color .4s,border-color .4s,scale .12s}
   .pb ha-icon{--mdc-icon-size:${u(3.6)}}
   .pb:active{scale:.97}
-  .pb.go{background:linear-gradient(180deg,#a5e3fd,#6fc9f3);color:${SKY_INK};border-color:rgba(190,235,255,.9);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 ${u(0.6)} ${u(2.2)} rgba(125,211,252,.4)}
-  .pb.warn{background:linear-gradient(180deg,rgba(245,182,110,.42),rgba(245,182,110,.22));border-color:rgba(245,182,110,.6)}
-  .pb.bad{background:linear-gradient(180deg,rgba(255,93,93,.5),rgba(255,93,93,.28));border-color:rgba(255,93,93,.7)}
+  .pb.go{background:${SKY};color:${SKY_INK};border-color:transparent;box-shadow:none}
+  .pb.warn{background:${WARN_GROUND};border-color:${WARN}a6}
+  .pb.bad{background:${BAD_GROUND};border-color:${BAD}b3}
 `;
 
 /** Segmented choice (.seg with buttons; the picked one has .on; .dis greys it out). Words that don't fit in one row take another. */
 export const segmentedCss = `
-  .seg{flex:1;display:flex;flex-wrap:wrap;background:rgba(255,255,255,.08);border-radius:${u(3)};padding:${u(0.5)};min-width:0}
-  .seg button{flex:1 0 0;min-width:min-content;height:${u(5)};padding:0 ${u(0.6)};border-radius:${u(2.5)};font-size:${u(2)};
-    font-weight:600;opacity:.7;white-space:nowrap;transition:background .3s,color .3s}
-  .seg button.on{background:${SKY};color:${SKY_INK};opacity:1}
+  .seg{flex:1;display:flex;flex-wrap:wrap;background:${TRAY}b8;box-shadow:inset 0 0 0 1px ${EDGE};border-radius:${u(2.3)};
+    padding:${u(0.5)};min-width:0}
+  .seg button{flex:1 0 0;min-width:min-content;height:${u(5)};padding:0 ${u(0.6)};border-radius:${u(1.8)};font-size:${u(2)};
+    font-weight:500;color:${SOFT};white-space:nowrap;transition:background .3s,color .3s}
+  .seg button.on{${PICKED}}
   .seg.dis{opacity:.4;pointer-events:none}
 `;
 
 /** Thin progress bar (.bar with an <i> filled to its width; colour on the <i>). */
 export const barCss = `
-  .bar{height:${u(0.8)};border-radius:${u(0.4)};background:rgba(255,255,255,.12);overflow:hidden}
+  .bar{height:${u(0.8)};border-radius:${u(0.4)};background:rgba(255,255,255,.14);overflow:hidden}
   .bar i{display:block;height:100%;border-radius:inherit;background:${SKY}}
 `;
 
 /** Drop-down (.selw holding a <select> and a chevron ha-icon). */
 export const selectCss = `
   .selw{position:relative}
-  .selw select{width:100%;height:${u(6.4)};padding:0 ${u(6)} 0 ${u(2)};border-radius:${u(2.6)};
-    background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:${u(2.2)};font-weight:600}
+  .selw select{width:100%;height:${u(6.4)};padding:0 ${u(6)} 0 ${u(2)};border-radius:${u(2)};
+    background:${CONTROL};border:1px solid ${EDGE};font-size:${u(2.2)};font-weight:500}
   .selw select option{color:${INK};background:#fff}
   .selw select:disabled{opacity:.45}
   .selw ha-icon{position:absolute;right:${u(1.8)};top:50%;transform:translateY(-50%);pointer-events:none;opacity:.7;--mdc-icon-size:${u(3.2)}}
@@ -328,22 +343,21 @@ export const selectCss = `
 
 /** List row (.li): icon, text, something on the right; rows are split by a hairline. */
 export const listCss = `
-  .li{display:flex;align-items:center;gap:${u(1.4)};min-height:${u(6.4)};padding:${u(0.8)} 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:${u(2.2)}}
+  .li{display:flex;align-items:center;gap:${u(1.4)};min-height:${u(6.4)};padding:${u(0.8)} 0;border-bottom:1px solid ${EDGE};font-size:${u(2.2)}}
   .li:last-child{border-bottom:0}
-  .li>ha-icon{--mdc-icon-size:${u(3.2)};opacity:.75;flex:none}
+  .li>ha-icon{--mdc-icon-size:${u(3.2)};color:${SOFT};flex:none}
   .li>span{flex:1;min-width:0}
-  .li.warn>ha-icon{color:#f8cf9c;opacity:1}
-  .li.bad>ha-icon{color:#ff8a8a;opacity:1}
+  .li.warn>ha-icon:first-child{color:${WARN}}
+  .li.bad>ha-icon:first-child{color:#ff8585}
 `;
 
 /** Popup sheet (.sheet) over a dimmed page (.ov). Without blur the sheet is solid: what is behind it would be readable. */
 export const sheetCss = `
   .ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;
     padding:${u(3)};background:rgba(4,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-  .sheet{position:relative;width:min(94vw,${u(100)});max-height:92vh;overflow-y:auto;scrollbar-width:none;border-radius:${u(3.4)};padding:${u(2.6)};
-    background:${PANEL};border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);
-    backdrop-filter:blur(18px);box-shadow:0 ${u(2)} ${u(6)} rgba(0,0,0,.45)}
-  ${withoutBlur('.sheet{background:rgb(14,20,44)}')}
+  .sheet{position:relative;width:min(94vw,${u(100)});max-height:92vh;overflow-y:auto;scrollbar-width:none;border-radius:${u(3)};padding:${u(2.6)};
+    background:${PANEL}db;${FROST};border:1px solid ${EDGE};box-shadow:0 10px 28px rgba(2,6,18,.4)}
+  ${withoutBlur(`.sheet{background:${PANEL}}`)}
   .sheet::-webkit-scrollbar{display:none}
 `;
 
@@ -352,9 +366,9 @@ const tu = (n: number) => `calc(var(--u,7px)*${n})`;
 /** Short message at the bottom of the screen (see BaseCard.toast). */
 export const toastCss = `
   .toast{position:fixed;left:50%;bottom:calc(${tu(4)} + ${BOTTOM_EDGE});transform:translate(-50%,${tu(3)});z-index:30;
-    width:max-content;max-width:calc(100vw - 16px);padding:${tu(1.4)} ${tu(2.8)};border-radius:${tu(2.8)};background:rgba(10,16,36,.9);color:#fff;
-    border:1px solid rgba(255,255,255,.14);
-    font-size:${tu(2.2)};text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 ${tu(1)} ${tu(4)} rgba(0,0,0,.4)}
+    width:max-content;max-width:calc(100vw - 16px);padding:${tu(1.4)} ${tu(2.8)};border-radius:${tu(2)};background:${PANEL};color:${TEXT};
+    border:1px solid #f0f7ff33;
+    font-size:${tu(2.2)};text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 6px 20px rgba(2,6,18,.4)}
   .toast.on{opacity:1;transform:translate(-50%,0)}
 `;
 

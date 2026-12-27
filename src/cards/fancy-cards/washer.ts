@@ -92,7 +92,8 @@ class WasherCard extends FancyCard {
         svg{width:100%;max-width:236px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
         ${applianceMotionCss}
         .title{font-size:17px;font-weight:600;margin-top:8px}
-        .status{font-size:13px;margin-top:2px;color:var(--c);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+        .status{font-size:13px;margin-top:2px;color:color-mix(in srgb,var(--c) 72%,var(--primary-text-color,#fff));
+          font-weight:600;letter-spacing:.4px;text-transform:uppercase}
         .sub{font-size:13px;opacity:.75;margin-top:3px;text-align:center}
         .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
         .chip{padding:5px 11px;border-radius:999px;font-size:12px;background:color-mix(in srgb,var(--primary-text-color,#fff) 9%,transparent)}
@@ -102,7 +103,7 @@ class WasherCard extends FancyCard {
           background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent);
           transition:transform .15s,background .2s}
         .rb:hover{transform:scale(1.08)}.rb:active{transform:scale(.94)}
-        .rb.on{background:#22c55e;color:#fff}.rb.go{background:#16a34a;color:#fff}.rb.stopb{background:#dc2626;color:#fff}
+        .rb.on{background:#22c55e;color:#fff}.rb.go{background:#15803d;color:#fff}.rb.stopb{background:#dc2626;color:#fff}
         .rb:disabled{opacity:.35;cursor:default}
         .lw{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 12px;border-radius:16px;
           background:rgba(255,170,60,.16);border:1px solid rgba(255,190,100,.45)}

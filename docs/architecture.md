@@ -132,6 +132,29 @@ The page stays between two drawings, and that has consequences:
 
 The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-part.ts` then change only what is different on it.
 
+## How it looks
+
+The colours and shared pieces are in `ui/styles.ts`, and the pages with a wide card in `ui/panel.ts`. Use them by what they are for:
+
+| For | Use |
+|---|---|
+| A card on the sky | `GLASS` with `FROST`. The Home Map makes its glass darker the brighter it is outside. Firefox gets no blur, and nearly solid glass |
+| A window or a dialog | `PANEL`, solid |
+| What holds tabs or choices, and a field to type in | `TRAY` |
+| A part of a card that stands apart | `RAISED` |
+| A small button on a card | `CONTROL` |
+| A large button, on a card or on the page itself | `BUTTON`. Light falls on it from above, or it would pass for a card |
+| The one main button of a card | `SKY` all over, with `SKY_INK` on it. Nothing else looks like that, except play |
+| What is picked of several | `PICKED`: a dark tint with an edge, so that it shows without the colour too. On the plan `CHOSEN_LABEL`, which leaves a reading its colour |
+| Text, what adds to it, and what is off | `TEXT`, `SOFT`, `FAINT` |
+| A state: running, a warning, danger, fine | `toneCss`. Each has a dark ground of its own colour, so that it is as easy to read over any sky |
+
+- **A level** (`ui/level-bar.ts`) is a fill with a line below it, which turns up a little where it ends. The whole row is what you drag.
+- **Colours that say something stay as they are:** a lamp's own, temperature and humidity, heating and cooling, a device's state.
+- **The small cards** take their colours from Home Assistant's theme, because they lie on any dashboard.
+- **Every word has to stand out from what is behind it,** in every weather. `readable` in `test/behavior/readable.mts` measures it, with the
+  contrast that WCAG asks for.
+
 ## It probably exists already
 
 | You need to | Use |
@@ -213,7 +236,7 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Show a room in the Home Map's side panel, on its floor | `card.pick` |
 | Show a card in a window over the Home Map, with its own steps back | `status-part.ts` of the Home Map, and `Within` in `features/setup/page/back.ts` |
 | Lay something over the Home Map's plan | an `Overlay` for `overlay-part.ts`, which keeps the keyboard out of the plan meanwhile, and `RoomTiles` when it has a tile for each room |
-| Style a page, card, toast or button | `ui/styles.ts`, `ui/panel.ts`, `ui/colors.ts` |
+| Style a page, card, toast or button | `ui/styles.ts`, `ui/panel.ts`, `ui/colors.ts`. [What is for what](#how-it-looks) |
 
 ## How to add something
 

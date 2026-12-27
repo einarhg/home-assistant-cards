@@ -27,10 +27,10 @@ svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .ov{position:relative;z-index:1;min-height:268px;padding:22px 26px 18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-shadow:0 1px 2px rgba(10,20,45,.55),0 0 10px rgba(10,20,45,.6),0 0 24px rgba(10,20,45,.45)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .greet{font-size:15px;opacity:.9;letter-spacing:.3px}
-.name{font-size:34px;font-weight:700;line-height:1.1;letter-spacing:-.5px}
+.name{font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.5px}
 .date{font-size:13px;opacity:.8;margin-top:4px}
 .temp{text-align:right}
-.big{font-size:64px;font-weight:200;line-height:1;letter-spacing:-2px}
+.big{font-size:64px;font-weight:300;line-height:1;letter-spacing:-2px}
 .wx{font-size:14px;opacity:.92;margin-top:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.22);font-family:inherit;color:inherit;font-size:13px;font-weight:500;text-shadow:none}
@@ -42,7 +42,7 @@ svg.bg{position:absolute;inset:0;width:100%;height:100%}
 @media(max-width:520px){.big{font-size:48px}
 .name{font-size:28px}
 }
-.toast{position:fixed;left:50%;bottom:calc(calc(var(--u,7px)*4) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--u,7px)*3));z-index:30;width:max-content;max-width:calc(100vw - 16px);padding:calc(var(--u,7px)*1.4) calc(var(--u,7px)*2.8);border-radius:calc(var(--u,7px)*2.8);background:rgba(10,16,36,.9);color:#fff;border:1px solid rgba(255,255,255,.14);font-size:calc(var(--u,7px)*2.2);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u,7px)*1) calc(var(--u,7px)*4) rgba(0,0,0,.4)}
+.toast{position:fixed;left:50%;bottom:calc(calc(var(--u,7px)*4) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--u,7px)*3));z-index:30;width:max-content;max-width:calc(100vw - 16px);padding:calc(var(--u,7px)*1.4) calc(var(--u,7px)*2.8);border-radius:calc(var(--u,7px)*2);background:#15243a;color:#f5f8fc;border:1px solid #f0f7ff33;font-size:calc(var(--u,7px)*2.2);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 6px 20px rgba(2,6,18,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }

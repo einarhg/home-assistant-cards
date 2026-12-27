@@ -11,7 +11,7 @@ import type { Home } from '../../../home/home.ts';
 import type { Ask } from '../../../home/store.ts';
 import { html, live } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
-import { TRAY } from '../../../ui/panel.ts';
+import { EDGE, GOOD, RAISED, SOFT } from '../../../ui/styles.ts';
 import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
 
 /** The cards that show the home, and not only its settings. */
@@ -137,13 +137,13 @@ export function versionHtml(lock: string | undefined) {
 
 export const besideCss = `
   .extras{list-style:none;padding:0;margin:0 0 12px}
-  .extras li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid #ffffff1c;line-height:1.35}
-  .extras ha-icon{flex:none;--mdc-icon-size:22px;color:#b4c1da}
-  .extras .works ha-icon{color:#9fe6b0}
+  .extras li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid ${EDGE};line-height:1.35}
+  .extras ha-icon{flex:none;--mdc-icon-size:22px;color:${SOFT}}
+  .extras .works ha-icon{color:${GOOD}}
   .extras .broken ha-icon{color:#f8cf9c}
   .extras b{display:block;font-weight:500}
   .extras small{overflow-wrap:anywhere}
-  .nowhere{margin:14px 0;padding:4px 14px 14px;border-radius:16px;background:${TRAY}}
+  .nowhere{margin:14px 0;padding:4px 14px 14px;border-radius:16px;background:${RAISED}}
   .saved nav a{flex:1;display:grid;place-items:center;min-height:48px;border-radius:13px;text-decoration:none;font-weight:500}
   .version{display:block;margin-top:18px;line-height:1.5}
 `;

@@ -1,7 +1,7 @@
 // The Lights page's CSS: the shared house style, the rooms' bars and a room's lights, then the page itself.
 
 import { closeCss } from '../../ui/close.ts';
-import { cardCss, pageHeight, pillCss, roundButtonCss, screenCss } from '../../ui/styles.ts';
+import { cardCss, pageHeight, pillCss, roundButtonCss, screenCss, SOFT } from '../../ui/styles.ts';
 import { adjustCss } from './adjust.ts';
 import { roomHeadCss, roomLightsCss } from './room.ts';
 import { roomBarsCss } from './rooms.ts';
@@ -26,8 +26,8 @@ export const CSS = [
   .room .lamps+.scn{margin-top:12px}
   .back{display:none}
   .page .ttl{flex:none;font-size:17px;margin-bottom:12px}
-  .ttl small{font-size:14px;font-weight:400;opacity:.7}
-  .page .ttl .pill,.every .pill{height:44px;font-size:14px;border-radius:16px}
+  .ttl small{font-size:14px;font-weight:400;color:${SOFT}}
+  .page .ttl .pill,.every .pill{height:44px;font-size:14px;border-radius:14px}
   .every{display:flex;flex-wrap:wrap;gap:8px}
   .every .pill{flex:1 0 0;min-width:min-content;padding:0 8px}
   .list{display:flex;flex-direction:column}

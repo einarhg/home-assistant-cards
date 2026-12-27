@@ -9,7 +9,7 @@ import type { LightRow } from '../../devices/light/room-lights.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { levelBarHtml } from '../../ui/level-bar.ts';
-import { SKY } from '../../ui/styles.ts';
+import { NAVY, SKY, SOFT } from '../../ui/styles.ts';
 import { together } from './model.ts';
 
 /** A button that switches one lamp of a room, in the lamp's colour. */
@@ -50,8 +50,8 @@ export const everyLightHtml = (names: Readonly<Record<'dim' | 'warm' | 'bright' 
 
 /** How a lamp's button looks, on the plan and in a bar: a dark disc, and one of the lamp's colour (--lc) when it is on. */
 export const lampLookCss = (sel: string) => `
-  ${sel}{border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:rgba(10,16,36,.55);
-    border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.55);
+  ${sel}{border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;background:${NAVY}e0;
+    border:1px solid #daecff30;color:${SOFT};
     transition:opacity .65s,background .5s,color .5s,box-shadow .5s,border-color .5s}
   ${sel}.on{background:rgba(var(--lc),.9);color:#1a1208;border-color:rgba(255,255,255,.7)}
   ${sel}.na{opacity:.35}`;
@@ -59,7 +59,7 @@ export const lampLookCss = (sel: string) => `
 /** Goes after levelBarRowCss. The card gives .rooms its columns and its bars their height. */
 export const roomBarsCss = `
   .rooms{display:grid;gap:10px}
-  .rooms .lvb{grid-template:"i n v" auto "i b b" auto/auto minmax(0,1fr) auto;align-content:center;gap:6px 12px;padding:8px 16px 8px 12px;border-radius:20px}
+  .rooms .lvb{grid-template:"i n v" auto "i b b" auto/auto minmax(0,1fr) auto;align-content:center;gap:6px 12px;padding:8px 16px 8px 12px;border-radius:16px}
   .rooms .lvb.sel{outline:2px solid ${SKY};outline-offset:-1px}
   .rooms :is(.lvb,button):focus-visible{outline:2px solid ${SKY};outline-offset:2px}
   .rooms .lvb-i{grid-area:i;width:var(--room-icon,48px);height:var(--room-icon,48px);--mdc-icon-size:calc(var(--room-icon,48px)*.48)}
@@ -69,6 +69,6 @@ export const roomBarsCss = `
   .rooms .lvb-b{grid-area:b;display:flex;gap:6px;min-height:var(--room-lamp,36px)}
   ${lampLookCss('.lamp')}
   .lamp{flex:0 1 var(--room-lamp,36px);min-width:0;aspect-ratio:1;align-self:center;--mdc-icon-size:calc(var(--room-lamp,36px)*.52)}
-  .lamp.on{box-shadow:0 0 10px rgba(var(--lc),.5)}
+  .lamp.on{box-shadow:0 0 6px rgba(var(--lc),.35)}
   .lamp:active{scale:.9}
 `;

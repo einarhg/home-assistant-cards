@@ -12,7 +12,7 @@ import type { Home } from '../../home/home.ts';
 import { humidityColor, tempColor } from '../../ui/colors.ts';
 import { html, svg } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
-import { SKY } from '../../ui/styles.ts';
+import { NAVY, PANEL, SKY, SOFT, TEXT } from '../../ui/styles.ts';
 import type { Period } from './history.ts';
 
 export const METRICS = { temperature: 'Temperature', valve: 'Valve opening', humidity: 'Humidity' } as const satisfies Record<string, Word>;
@@ -220,7 +220,7 @@ export const chartCss = `
   .spell{position:absolute;top:0;bottom:0;background:linear-gradient(to top,var(--did),transparent 75%);border-bottom:2px solid var(--does)}
   .heating{--does:#ff9d4d;--did:#ff9d4d3d}
   .cooling{--does:#7dd3fc;--did:#7dd3fc33}
-  .day{display:grid;grid-template:minmax(120px,1fr) 24px/auto minmax(0,1fr);column-gap:10px;font-size:13px;color:#b4c1da;font-variant-numeric:tabular-nums}
+  .day{display:grid;grid-template:minmax(120px,1fr) 24px/auto minmax(0,1fr);column-gap:10px;font-size:13px;color:${SOFT};font-variant-numeric:tabular-nums}
   .day-y{position:relative;min-width:max(30px,4.6ch);margin:8px 0}
   .day-y span{position:absolute;right:0;line-height:1;transform:translateY(50%)}
   /* A low chart has room for every other number. */
@@ -229,14 +229,14 @@ export const chartCss = `
   @container(max-height:150px){.day-y span:nth-child(even){display:none}}
   .day-in{position:relative;margin:8px 0;touch-action:pan-y}
   .day-in svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-  .pt{position:absolute;width:9px;height:9px;margin:0 -4.5px -4.5px;border-radius:50%;box-shadow:0 0 0 2px #141d38}
-  .peak{position:absolute;font-size:12px;font-weight:600;line-height:1;color:#e8eefc;text-shadow:0 0 3px #141d38,0 0 3px #141d38,0 0 6px #141d38}
+  .pt{position:absolute;width:9px;height:9px;margin:0 -4.5px -4.5px;border-radius:50%;box-shadow:0 0 0 2px ${PANEL}}
+  .peak{position:absolute;font-size:12px;font-weight:600;line-height:1;color:${TEXT};text-shadow:0 0 3px ${PANEL},0 0 3px ${PANEL},0 0 6px ${PANEL}}
   .most{transform:translate(-50%,-6px)}
   .least{transform:translate(-50%,calc(100% + 6px))}
   .read-at{position:absolute;top:0;bottom:0;width:1px;background:#ffffff8c}
-  .read{position:absolute;top:-6px;max-width:100%;padding:6px 10px;border-radius:10px;font-size:13px;line-height:1.3;color:#c6d1e6;background:#0b1226f2;
-    box-shadow:0 0 0 1px #ffffff2e,0 6px 18px #0006;pointer-events:none;white-space:nowrap;z-index:1}
-  .read b{font-size:15px;color:#fff}
+  .read{position:absolute;top:-6px;max-width:100%;padding:6px 10px;border-radius:10px;font-size:13px;line-height:1.3;color:${SOFT};background:${NAVY}f2;
+    box-shadow:0 0 0 1px #f0f7ff2e,0 6px 18px #0006;pointer-events:none;white-space:nowrap;z-index:1}
+  .read b{font-size:15px;color:${TEXT}}
   .read span{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
   .day-x{grid-column:2;container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1ch;align-content:end;line-height:1.6}
   /* A time has the room up to "now", the second one up to the third. What doesn't fit there wraps to a line that is cut off. */

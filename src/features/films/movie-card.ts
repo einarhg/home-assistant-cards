@@ -11,7 +11,7 @@ import { html, raw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { dragLevel, levelKey, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
 import { panelCss } from '../../ui/panel.ts';
-import { onlyFor } from '../../ui/styles.ts';
+import { CONTROL, onlyFor, SKY } from '../../ui/styles.ts';
 
 const percent = (v: number) => v ? v + '%' : say('Off');
 /** The presets with levels of their own. */
@@ -46,7 +46,7 @@ const wideCss = `@media (orientation:landscape){
     article>nav button{font-size:${px(18)};border-radius:${px(16)};justify-content:flex-start;padding-left:${px(22)};gap:${px(14)}}
     article>nav button ha-icon{display:block;--mdc-icon-size:${px(24)}}
     .follow{grid-area:4/1;padding:0 ${px(6)};font-size:${px(16)};min-height:${px(48)};--mdc-icon-size:${px(34)}}
-    .edit{grid-area:4/2;margin:0;width:100%;min-height:${px(48)};font-size:${px(16)};background:#ffffff12;border-radius:${px(16)};--mdc-icon-size:${px(20)}}
+    .edit{grid-area:4/2;margin:0;width:100%;min-height:${px(48)};font-size:${px(16)};background:${CONTROL};border-radius:${px(16)};--mdc-icon-size:${px(20)}}
     article:has(fieldset){grid-template-columns:1fr 1fr}
     footer{grid-area:4/1/5/3;margin:0;font-size:${px(15)}}
     fieldset{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;margin:0;align-content:start;--lvb-h:${px(52)};--u:${px(8)};gap:${px(6)}}
@@ -260,11 +260,11 @@ export class Movie extends BaseCard<object> {
     .bars span{display:grid;grid-template-columns:24px minmax(80px,auto) 1fr;align-items:center;gap:12px;font-size:15px}
     .bars i{height:10px;border-radius:5px;background:linear-gradient(90deg,#ffbb63 var(--p),#ffffff1c var(--p))}
     .follow{width:100%;min-height:44px;justify-content:space-between;font-size:15px;--mdc-icon-size:34px}
-    .follow[aria-checked=true] ha-icon{color:#97d7ff}
-    .edit{margin:8px auto 0;min-height:44px;color:#acd7ff;font-weight:500;--mdc-icon-size:19px}
+    .follow[aria-checked=true] ha-icon{color:${SKY}}
+    .edit{margin:8px auto 0;min-height:44px;color:${SKY};font-weight:500;--mdc-icon-size:19px}
     .pair{margin-top:14px}
     fieldset{--u:clamp(7px,1.8cqw,8px);--lvb-h:46px;display:grid;gap:6px;border:0;padding:0;margin:12px 0 0;min-width:0}
-    .lvb:focus-visible{outline:2px solid #98d6ff;outline-offset:1px}
+    .lvb:focus-visible{outline:2px solid ${SKY};outline-offset:1px}
     :host([embedded]) .scene{margin-top:14px}
     article>nav{margin-top:18px}
     :host([embedded]) article>header{padding-right:var(--close,0)}

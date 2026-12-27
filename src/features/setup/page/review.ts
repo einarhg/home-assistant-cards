@@ -6,6 +6,7 @@ import { brief, same } from '../merge.ts';
 import type { Conflict, Difference } from '../merge.ts';
 import { print } from '../../../home/print.ts';
 import { html } from '../../../ui/html.ts';
+import { TRAY } from '../../../ui/styles.ts';
 
 /** So many places are listed at once. The others are one tap further. */
 const LISTED = 12;
@@ -83,5 +84,5 @@ export const reviewCss = `
   .changes ul{margin:0 0 10px}
   .value{display:inline-block;max-width:100%;vertical-align:top;border:0;padding:0}
   .value summary{display:inline;min-height:0;font-size:inherit;text-decoration:underline dotted}
-  .value pre{margin:6px 0;padding:10px;border-radius:10px;background:#070e2180;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .value pre{margin:6px 0;padding:10px;border-radius:10px;background:${TRAY};font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 `;

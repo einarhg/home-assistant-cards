@@ -1,5 +1,5 @@
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
-import { u, toneCss } from '../../ui/styles.ts';
+import { SOFT, u, toneCss } from '../../ui/styles.ts';
 
 export const laundryCss = `
   .wtop{display:flex;align-items:center;gap:${u(2)}}
@@ -8,11 +8,11 @@ export const laundryCss = `
   .wbar{margin-top:${u(1.2)}}
   .selw+.grid2{margin-top:${u(1.4)}}
   .ban{display:flex;align-items:center;gap:${u(1.4)};margin-top:${u(1.6)};padding:${u(1.4)} ${u(1.8)};
-    border-radius:${u(2.6)};border:1px solid;font-size:${u(2)}}
+    border-radius:${u(2)};border:1px solid;font-size:${u(2)}}
   ${toneCss('.ban')}
   .ban ha-icon{flex:none}
   .ban div{flex:1;min-width:0}.ban b{display:block;font-size:${u(2.2)}}
-  .note{display:block;font-size:${u(1.8)};opacity:.6;margin-top:${u(1.2)}}
+  .note{display:block;font-size:${u(1.8)};color:${SOFT};margin-top:${u(1.2)}}
   .wctl{display:flex;justify-content:space-between;gap:${u(1)};margin-top:${u(1.2)}}
   .wctl .rb{width:${u(9)};height:${u(9)}}
   .won.won{width:100%;height:auto;min-height:48px;margin-top:${u(1.6)};font-size:max(15px,${u(2.1)})}

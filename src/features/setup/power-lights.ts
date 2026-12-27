@@ -9,6 +9,7 @@ import type { LightRow } from '../../devices/light/room-lights.ts';
 import { readHome } from '../../home/home.ts';
 import type { Surroundings } from '../../home/home.ts';
 import { html, live } from '../../ui/html.ts';
+import { SKY, SOFT } from '../../ui/styles.ts';
 
 /** The lamps of a room as these settings have them. Nothing while there is a mistake in them. */
 export function lampsOfRoom(hass: HassStates & Pick<Surroundings, 'areas'>, settings: unknown, id: string): LightRow | undefined {
@@ -42,8 +43,8 @@ export const powerLightsCss = `
   .goes{margin:0;padding:8px 14px 12px;min-width:0;border:1px solid #ffffff33;border-radius:12px}
   .goes legend{padding:0 6px}
   .room .goes label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
-  .room .goes input{flex:none;width:22px;height:22px;accent-color:#7dd3fc}
+  .room .goes input{flex:none;width:22px;height:22px;accent-color:${SKY}}
   .goes span{flex:1;min-width:0;overflow-wrap:anywhere}
-  .goes small{opacity:.7;font-size:14px}
-  .goes p{margin:4px 0 0;font-size:14px;opacity:.8}
+  .goes small{color:${SOFT};font-size:14px}
+  .goes p{margin:4px 0 0;font-size:14px;color:${SOFT}}
 `;

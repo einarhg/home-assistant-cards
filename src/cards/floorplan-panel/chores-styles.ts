@@ -1,8 +1,9 @@
 // Chores on the map: the lights fade out, so what glows is the rooms picked for the vacuum. Then the side panel's
 // vacuum and washer.
 
-import { k, onlyFor, SKY, SKY_INK } from '../../ui/styles.ts';
+import { accented, EDGE, k, NAVY, onlyFor, SKY, SOFT } from '../../ui/styles.ts';
 import { robotMotionCss } from '../../devices/vacuum/drawing.ts';
+import { CHOSEN_LABEL } from './plan-styles.ts';
 
 const tint = (strength: number) => `color-mix(in srgb,${SKY} ${strength}%,transparent)`;
 
@@ -18,14 +19,14 @@ export const choresCss = `
     .floor.pick{fill:${tint(42)}}
     .run .floor.pick{fill:${tint(20)}}
     .run .floor.now{fill:${tint(48)}}
-    .rchip{min-height:clamp(30px,${k(54)},46px);padding:0 clamp(9px,${k(18)},16px);border-radius:23px;background:#0d1930}
+    .rchip{min-height:clamp(30px,${k(54)},46px);padding:0 clamp(9px,${k(18)},16px);border-radius:12px}
     .rchip .n{font-size:clamp(12px,${k(21)},17px)}
     .rchip .dot{display:none}
     .rchip:is([aria-pressed],.no) .v{display:none}
-    .rchip.no{opacity:.45;pointer-events:none}
-    .rchip.pick{background:${SKY};color:${SKY_INK};border-color:transparent}
-    .rchip.pick .ck{display:inline-flex}
-    .run .rchip.pick:not(.now){background:#1d4664;color:#fff}
+    .rchip.no{opacity:.5;pointer-events:none}
+    .rchip.pick{${CHOSEN_LABEL}}
+    .rchip.pick .ck{display:inline-flex;color:${SKY}}
+    .run .rchip.pick:not(.now){background:${accented(28, NAVY)};border-color:${SKY}66;box-shadow:none}
     .vdot{width:max(28px,${k(38)})}
     .vdot ha-icon{--mdc-icon-size:max(18px,${k(24)})}
     .vtrail{stroke:#d8f1ffb0;stroke-width:5}`)}
@@ -36,10 +37,10 @@ export const choresCss = `
   .cl-top .bot{width:54px;height:54px;flex:none}
   .cl-top .bat{width:50px;height:50px;flex:none}
   .cl-st{font-size:19px;font-weight:600;line-height:1.15}
-  .cl-sub{font-size:14px;opacity:.75;margin-top:3px}
+  .cl-sub{font-size:14px;color:${SOFT};margin-top:3px}
   .cl-picks{display:none}
   .cl-what{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-size:17px;
-    font-weight:500;line-height:1.25;border-top:1px solid #ffffff17;padding-top:12px}
+    font-weight:500;line-height:1.25;border-top:1px solid ${EDGE};padding-top:12px}
   .cl-what .pill{height:44px;padding:0 16px;font-size:14px}
   .cl-mode{display:grid;grid-auto-flow:column;grid-auto-columns:auto;width:100%}
   .cl-mode button{height:44px;padding:0 4px;font-size:14px}

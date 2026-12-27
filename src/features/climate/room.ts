@@ -14,7 +14,7 @@ import { roomReadings } from '../../home/rooms.ts';
 import { attributes, html } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { SKY } from '../../ui/styles.ts';
+import { accented, BUTTON, PICKED, SKY, SOFT, WARN, WARN_GROUND } from '../../ui/styles.ts';
 import { largeChart, partsOf } from './chart.ts';
 import type { Chart, Metric } from './chart.ts';
 import { averages, PERIODS } from './history.ts';
@@ -131,32 +131,32 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
 /** Goes with chartCss. The card gives the box its frame. */
 export const climateRoomCss = `
   .cr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:32px}
-  .cr-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:21px;font-weight:600;line-height:1.2;text-align:left;
+  .cr-name{display:flex;align-items:center;gap:2px;min-width:0;font-size:21px;font-weight:600;letter-spacing:-.015em;line-height:1.2;text-align:left;
     --mdc-icon-size:22px}
   .cr-name ha-icon{opacity:.6}
-  .cr-do{display:flex;align-items:center;gap:6px;flex:none;font-size:14px;color:#b4c1da;--mdc-icon-size:18px}
+  .cr-do{display:flex;align-items:center;gap:6px;flex:none;font-size:14px;color:${SOFT};--mdc-icon-size:18px}
   .cr-do.heat{color:#ffb27a}.cr-do.cool{color:${SKY}}
-  .cr-now{margin-top:4px;font-size:15px;color:#c6d1e6;font-variant-numeric:tabular-nums}
+  .cr-now{margin-top:4px;font-size:15px;color:${SOFT};font-variant-numeric:tabular-nums}
   .cr-target{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}
   .cr-target>div{text-align:center;min-width:0}
   .cr-target b{display:block;font-size:46px;font-weight:300;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .cr-target span{display:block;margin-top:6px;font-size:14px;color:#b4c1da}
-  .cr-target .cr-step{flex:none;width:72px;height:72px;border-radius:50%;background:#ffffff1f;
+  .cr-target span{display:block;margin-top:6px;font-size:14px;color:${SOFT}}
+  .cr-target .cr-step{flex:none;width:72px;height:72px;border-radius:50%;${BUTTON};
     display:grid;place-items:center;--mdc-icon-size:28px;transition:scale .12s}
   .cr-step:active{scale:.92}.cr-step:disabled{opacity:.35;cursor:default}
   .cr-periods{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:2px;margin:18px 0 -8px}
-  .cr-periods button{min-height:32px;padding:0 11px;border-radius:10px;font-size:13px;color:#b4c1da;white-space:nowrap}
-  .cr-periods .on{background:#ffffff1f;color:#fff;font-weight:600}
+  .cr-periods button{min-height:32px;padding:0 11px;border-radius:10px;font-size:13px;color:${SOFT};white-space:nowrap}
+  .cr-periods .on{${PICKED}}
   @media(pointer:coarse){.cr-periods button{min-height:44px;padding:0 13px}}
   .cr-day{margin:18px 0;height:200px}
-  .cr-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-10px 0 18px;font-size:13px;color:#b4c1da}
+  .cr-key{display:flex;flex-wrap:wrap;gap:4px 18px;margin:-10px 0 18px;font-size:13px;color:${SOFT}}
   .cr-key span{display:flex;align-items:center;gap:8px}
   .cr-key span::before{content:'';width:18px;height:10px;border-bottom:2px solid var(--does);background:var(--did)}
   .cr-key .aim::before{height:0;border-bottom:2px dashed #e8eefcc7;background:none}
-  .cr-none{display:block;margin:0 0 16px;font-size:14px;color:#b4c1da}
+  .cr-none{display:block;margin:0 0 16px;font-size:14px;color:${SOFT}}
   .cr-day .day{height:100%}
   .cr-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:10px}
-  .cr-modes .cr-mode{min-height:48px;border-radius:16px;font-size:15px;font-weight:600;background:#ffffff1a;border:1px solid transparent}
-  .cr-mode.on{background:${SKY}3d;border-color:${SKY}b3}
-  .cr-mode.on.heat{background:rgba(245,182,110,.2);border-color:rgba(245,182,110,.6);color:#ffd9b0}
+  .cr-modes .cr-mode{min-height:48px;border-radius:14px;font-size:15px;font-weight:500;${BUTTON}}
+  .cr-modes .cr-mode.on{background:${accented(24)};border-color:${SKY}b3}
+  .cr-modes .cr-mode.on.heat{background:${WARN_GROUND};border-color:${WARN}a6;color:#ffd9b0}
 `;

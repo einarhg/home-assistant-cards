@@ -8,8 +8,7 @@ import { cardWords } from '../../home/own-words.ts';
 import { guard, html, live } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { optionHtml } from '../../ui/option.ts';
-import { TRAY } from '../../ui/panel.ts';
-import { BOTTOM_EDGE, INK, NAVY, SKY } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, EDGE, INK, NAVY, SKY, SOFT, TRAY } from '../../ui/styles.ts';
 import { english } from './texts.ts';
 import type { HomeTexts, TextRow } from './texts.ts';
 
@@ -82,14 +81,14 @@ export const textsCss = `
   .texts summary ha-icon{margin-left:auto;opacity:.6}
   .texts [open] summary ha-icon{transform:rotate(180deg)}
   .text{display:grid;gap:6px;padding:10px 0}
-  .text+.text{border-top:1px solid #ffffff12}
-  .text>span,.text small{font-size:14px;color:#b4c1da;overflow-wrap:anywhere}
+  .text+.text{border-top:1px solid ${EDGE}}
+  .text>span,.text small{font-size:14px;color:${SOFT};overflow-wrap:anywhere}
   .text label{display:flex;align-items:center;gap:10px}
   .text small{flex:0 0 84px}
   .text textarea{flex:1;min-width:0;height:auto;min-height:44px;margin:0;padding:10px 12px;font:inherit;font-size:16px;line-height:1.4;
     white-space:pre-wrap;resize:none;field-sizing:content}
   .text.own textarea{border-color:${SKY}}
-  .save{position:sticky;bottom:${BOTTOM_EDGE};margin-top:14px;border-radius:17px;background:${NAVY}}
+  .save{position:sticky;bottom:${BOTTOM_EDGE};margin-top:14px;border-radius:16px;background:${NAVY}}
   .save .check{margin:0;padding:4px 14px 0}
   .save .check:empty{display:none}
   .save nav{margin:0}

@@ -8,6 +8,7 @@ import type { Home } from '../../home/home.ts';
 import type { Settings } from '../../home/settings.ts';
 import { html, svg } from '../../ui/html.ts';
 import { optionHtml } from '../../ui/option.ts';
+import { NAVY } from '../../ui/styles.ts';
 import type { SetupHass } from './inventory.ts';
 
 /** What is picked: a lamp of a room by its number, or a device by its ID. */
@@ -83,7 +84,7 @@ export function markListHtml(marks: readonly Mark[], picked: Picked | undefined,
 export const marksCss = `
   .reach{fill:transparent;cursor:pointer}
   .mark{cursor:pointer;outline:none}
-  .mark circle{fill:#ffc861;stroke:#0b1226;stroke-width:2;vector-effect:non-scaling-stroke}
+  .mark circle{fill:#ffc861;stroke:${NAVY};stroke-width:2;vector-effect:non-scaling-stroke}
   .mark.device circle{fill:#9fb4d8}
   .mark.na circle{fill:none;stroke:#ffb347;stroke-dasharray:3 2;pointer-events:all}
   .mark.on circle,.mark:focus-visible circle{stroke:#fff;stroke-width:3}

@@ -3,7 +3,7 @@
 
 import { lampLookCss, roomBarsCss } from '../../features/lights/rooms.ts';
 import { roomHeadCss } from '../../features/lights/room.ts';
-import { k, onlyFor, SKY_INK } from '../../ui/styles.ts';
+import { FAINT, k, NAVY, onlyFor } from '../../ui/styles.ts';
 
 /** The colour of what is lit, where it isn't a lamp's own. */
 const LIT = '#ffcf87';
@@ -17,7 +17,7 @@ export const lightsCss = `
   .fx ha-icon{--mdc-icon-size:inherit}
   .strip-tap{fill:none;stroke:transparent;stroke-width:${STRIP_TAP};stroke-linejoin:round;vector-effect:non-scaling-stroke}
   :host(.lights:not(.compact)) .strip-tap{pointer-events:stroke;cursor:pointer}
-  .fx.on{box-shadow:0 0 ${k(18)} rgba(var(--lc),.75)}
+  .fx.on{box-shadow:0 0 ${k(11)} rgba(var(--lc),.5)}
   :host(:not(.lights)) :is(.fx,.lt){display:none!important}
   ${onlyFor(':host(.lights)', `
     .rc{display:none!important}
@@ -26,13 +26,14 @@ export const lightsCss = `
     .stage{touch-action:pan-y}`)}
   .floor.dark{fill:rgba(3,7,20,.42)}
   .floor.dark.sel{fill:rgba(100,150,220,.13)}
-  .rchip.quiet{opacity:.42}
+  .rchip.quiet{opacity:.5}
   .rchip.held{border-color:${LIT};box-shadow:0 0 0 3px ${LIT}40}
   .live .lm{transition:opacity .09s linear}
   #lights-all{display:flex;gap:10px;flex:none}
-  .mix{display:flex;gap:3px;height:32px;flex:none}
-  .mix i{width:6px;border-radius:3px;background:linear-gradient(0deg,rgb(var(--c)) var(--h),#ffffff26 var(--h))}
-  [aria-expanded=true] .mix i{background:linear-gradient(0deg,${SKY_INK} var(--h),#06203333 var(--h))}
+  ${onlyFor(':host(:not(.medium,.isport))', '#lights-all .over-btn{padding-inline:12px}\n#lights-all .over-btn[aria-expanded]{gap:10px}')}
+  /* The bars give way to the words beside them. */
+  .mix{display:flex;gap:2px;height:32px;flex:none;max-width:30%}
+  .mix i{width:6px;min-width:0;border-radius:3px;background:linear-gradient(0deg,rgb(var(--c)) var(--h),#ffffff26 var(--h))}
   #lights-room{flex:none;padding:16px}
   #lights-room .rh{margin-bottom:12px}
   #lights-room .lamps+.scn{margin-top:12px}
@@ -40,11 +41,11 @@ export const lightsCss = `
   .over-lights .lvb{padding:10px 18px 10px 14px}
   .over-lights .lvb-n{font-size:19px;align-self:end}
   .over-lights .lvb-v{font-size:23px;align-self:end}
-  .over-lights .lvb:not(.on) .lvb-v{color:#a3b1cc;font-weight:500;opacity:1}
+  .over-lights .lvb:not(.on) .lvb-v{color:${FAINT};font-weight:500;opacity:1}
   .peek .plan{opacity:1}
   .peek .over{opacity:1;transition:opacity .2s}
   .peek :is(.over-head,.lvb:not(.held)){opacity:0}
-  .peek .lvb.held{background:rgba(20,28,54,.35);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .peek .lvb.held{background:${NAVY}59;-webkit-backdrop-filter:none;backdrop-filter:none}
   .peek .lvb.held :is(.lvb-i,.lvb-b){opacity:0}
   ${onlyFor(':host(:is(.isport,.stacked))', '#lights-room{padding:12px 14px}\n.mix{height:28px}')}
   /* With larger text the words need the room of the bars. */
@@ -59,7 +60,7 @@ export const lightsCss = `
     .over-lights{--room-icon:38px}
     .over-lights .lvb{grid-template:"i n v" auto "b b b" auto/auto minmax(0,1fr) auto}
     .over-lights :is(.lvb-n,.lvb-v){align-self:center}
-    .mix{gap:2px;height:28px}
+    .mix{height:28px;max-width:none}
     .mix i{width:4px}`)}
   ${onlyFor(':host(.isport)', `
     .over-lights{--room-icon:40px;--room-lamp:30px}

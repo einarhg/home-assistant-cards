@@ -3,7 +3,7 @@ import type { Home } from '../../home/home.ts';
 import { attributes, html, live, nothing } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { GLASS, INK, PAPER, SKY, SKY_INK, u } from '../../ui/styles.ts';
+import { EDGE, FROST, GLASS, INK, PAPER, SKY, SKY_INK, SOFT, TEXT, u } from '../../ui/styles.ts';
 import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
@@ -96,48 +96,48 @@ const twoLines = 'white-space:normal;display:-webkit-box;-webkit-box-orient:vert
  * The player's look. The player is its own card, and its unit --u is a share of its own width
  * (a container query), so it looks the same in every card: only bigger or smaller as a whole.
  * --pl-max caps the unit (default 8px); a whole-page player sets it higher.
- * Its frame is the house glass (glassCss); --pl-bg replaces the glass where the page behind is unknown.
+ * Its frame is that of any card (cardCss).
  */
 export const playerCss = `
   ${musicCss.icons}
   @keyframes eq{0%,100%{height:20%}50%{height:100%}}
   .pl{container-type:inline-size;min-width:0;width:100%;max-width:calc(var(--pl-max,8px) * 72)}
   .pl-in{--u:clamp(4.5px,2.2cqw,var(--pl-max,8px));display:flex;flex-direction:column;gap:${u(1.4)};
-    padding:${u(2)} ${u(2.2)} ${u(1.6)};border-radius:${u(3)};color:#fff;
-    background:var(--pl-bg,${GLASS});border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+    padding:${u(2)} ${u(2.2)} ${u(1.6)};border-radius:${u(3)};color:${TEXT};
+    background:${GLASS};${FROST};border:1px solid ${EDGE}}
   .pl button{font:inherit;color:inherit;-webkit-appearance:none;appearance:none;border:0;margin:0;padding:0;
     background:none;cursor:pointer;transition:scale .12s,opacity .3s,color .3s}
   .pl button:active{scale:.9}
   .pl-top{display:flex;align-items:center;gap:${u(1.6)};min-width:0}
   .pl .pl-art{flex:none;width:${u(9)};height:${u(9)};border-radius:${u(1.6)};
     background:rgba(255,255,255,.08) center/cover no-repeat;display:flex;align-items:center;justify-content:center;
-    color:rgba(255,255,255,.45)}
+    color:${SOFT}}
   .pl-art.pic ha-icon{visibility:hidden}
   .pl-art ha-icon{--mdc-icon-size:${u(4.2)}}
   .pl-tt{flex:1;min-width:0;cursor:pointer}
   .pl-k{display:flex;align-items:center;gap:${u(0.8)};font-size:${u(1.5)};letter-spacing:.1em;text-transform:uppercase;
-    opacity:.62;white-space:nowrap;overflow:hidden}
+    color:${SOFT};white-space:nowrap;overflow:hidden}
   .pl-k span:last-child{overflow:hidden;text-overflow:ellipsis}
   .pl .eq{display:inline-flex;align-items:flex-end;gap:2px;height:${u(1.6)};flex:none}
   .pl .eq i{width:3px;height:40%;background:${SKY};border-radius:1px;animation:eq .9s ease-in-out infinite}
   .pl-t{font-size:${u(2.4)};font-weight:600;margin-top:${u(0.5)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pl-s{font-size:${u(1.8)};opacity:.7;margin-top:${u(0.3)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-s{font-size:${u(1.8)};color:${SOFT};margin-top:${u(0.3)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pl-prog{display:flex;flex-direction:column;gap:${u(0.6)}}
   .pl-prog.off{visibility:hidden}
   .pl-bar{position:relative;height:${u(0.7)};border-radius:${u(0.35)};background:rgba(255,255,255,.14);cursor:pointer}
   .pl-bar:focus-visible{outline:2px solid ${SKY};outline-offset:5px}
   .pl-bar:before{content:"";position:absolute;left:0;right:0;top:${u(-1.4)};bottom:${u(-1.4)}}
   .pl-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:${SKY};transition:width 1s linear}
-  .pl-times{display:flex;justify-content:space-between;font-size:${u(1.4)};opacity:.6;font-variant-numeric:tabular-nums}
+  .pl-times{display:flex;justify-content:space-between;font-size:${u(1.4)};color:${SOFT};font-variant-numeric:tabular-nums}
   .pl .pl-pick{align-self:flex-start;display:flex;align-items:center;gap:${u(0.8)};height:${u(5.4)};padding:0 ${u(2.2)};
     border-radius:${u(2.7)};background:${PAPER};color:${INK};font-size:${u(1.9)};font-weight:600}
   .pl-pick ha-icon{--mdc-icon-size:${u(2.8)}}
   .pl-ctl{display:flex;align-items:center;justify-content:space-between}
   .pl-prog+.pl-ctl,.pl-pick+.pl-ctl{margin-top:${u(-1)}}
   .pl-ctl button,.pl-vol button{flex:none;width:${u(5.6)};height:${u(5.6)};border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.85}
-  .pl-ctl .pl-sh{opacity:.45}
+  .pl-ctl .pl-sh{opacity:.55}
   .pl-ctl .pl-sh.on{opacity:1;color:${SKY}}
-  .pl-ctl .pl-pp{width:${u(7.4)};height:${u(7.4)};background:${SKY};color:${SKY_INK};opacity:1;box-shadow:0 0 ${u(2.4)} rgba(125,211,252,.35)}
+  .pl-ctl .pl-pp{width:${u(7.4)};height:${u(7.4)};background:${SKY};color:${SKY_INK};opacity:1}
   .pl-pp .mi{width:44%;height:44%}
   .pl-vol{display:flex;align-items:center;gap:${u(0.8)}}
   .pl .pl-v{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:${u(0.8)};margin:0 ${u(0.6)};border:0;border-radius:${u(0.4)};outline:none;
@@ -154,7 +154,7 @@ export const playerPageCss = `
   .pl.page .pl-in{--u:var(--page-u,1vmin);display:grid;grid-template-columns:auto minmax(0,1fr);
     grid-template-areas:"art tt" "art prog" "art ctl" "art vol";
     align-items:center;align-content:center;column-gap:${u(6)};row-gap:0;padding:0;border:0;border-radius:0;
-    background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+    background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .pl.page .pl-top{display:contents}
   .pl.page .pl-art{grid-area:art;width:min(${u(72)},42vw);height:auto;aspect-ratio:1;border-radius:${u(3.4)};
     box-shadow:0 ${u(3)} ${u(8)} rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08)}

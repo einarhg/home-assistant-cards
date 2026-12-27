@@ -13,7 +13,7 @@ import { tempColor } from '../../ui/colors.ts';
 import { attributes, html, svg } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { SKY } from '../../ui/styles.ts';
+import { SKY, SOFT } from '../../ui/styles.ts';
 import { metricText, partsOf, smallChart } from './chart.ts';
 import type { Metric } from './chart.ts';
 import { averages, PERIODS } from './history.ts';
@@ -81,7 +81,7 @@ export const roomDaysCss = `
   .rd.sel{outline:2px solid ${SKY};outline-offset:-1px}
   .rd:focus-visible{outline:2px solid #fff;outline-offset:1px}
   .rd-n{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rd small{grid-column:2;min-width:0;font-size:13px;color:#b4c1da;white-space:nowrap}
+  .rd small{grid-column:2;min-width:0;font-size:13px;color:${SOFT};white-space:nowrap}
   /* What doesn't fit goes to a line that is cut off. So does the target, because it isn't the first. */
   .rd small:not(.cr-none){display:flex;flex-wrap:wrap;height:1.6em;line-height:1.6;overflow:hidden}
   .rd small:not(.cr-none)::before{content:'\\200b'}
@@ -93,7 +93,7 @@ export const roomDaysCss = `
   .rd.one{flex:1 0 auto;grid-template:auto minmax(130px,1fr) auto/minmax(0,1fr);gap:6px;cursor:default}
   .rd-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
   .one .rd-n{font-size:19px}
-  .rd-h .pill{margin-left:auto;height:44px;padding:0 16px;border-radius:15px;font-size:14px}
+  .rd-h .pill{margin-left:auto;height:44px;padding:0 16px;border-radius:14px;font-size:14px}
   .rd-h .pill ha-icon{--mdc-icon-size:19px}
   .one>:is(.cr-day,small.cr-none){grid-area:2/1}
   .one .cr-key{margin:0}

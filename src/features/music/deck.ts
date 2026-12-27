@@ -4,7 +4,7 @@
 import { html, live, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { SKY } from '../../ui/styles.ts';
+import { FAINT, NAVY, SKY, SKY_INK, SOFT } from '../../ui/styles.ts';
 import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
@@ -43,16 +43,16 @@ export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, m
 export const deckCss = `
   .pl.deck{container-type:normal;max-width:none;display:flex;flex-direction:column;min-height:0;font-variant-numeric:tabular-nums}
   .deck>*{flex:none;min-width:0}
-  .dk-art{position:relative;height:var(--pic,190px);border-radius:16px;overflow:hidden;background:#0a1124}
+  .dk-art{position:relative;height:var(--pic,190px);border-radius:14px;overflow:hidden;background:${NAVY}}
   .dk-art i{position:absolute;display:block}
   .dk-back{inset:-40px;background:var(--art,none) center/cover;filter:blur(26px) saturate(1.25) brightness(.5)}
   .dk-sleeve,.dk-disc{top:50%;left:50%;height:calc(100% - 28px);aspect-ratio:1;transform:translate(-50%,-50%);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-  .dk-sleeve{border-radius:8px;background:#1c2744 var(--art,none) center/cover;box-shadow:0 10px 30px #000a;color:#7f90b5}
+  .dk-sleeve{border-radius:8px;background:#1c2744 var(--art,none) center/cover;box-shadow:0 8px 24px #0009;color:${FAINT}}
   .dk-sleeve ha-icon{position:absolute;inset:0;margin:auto;--mdc-icon-size:44px;width:44px;height:44px}
   .deck.pic .dk-sleeve ha-icon{display:none}
   .dk-disc{border-radius:50%;scale:.94;
     background:conic-gradient(#fff0 0 8%,#ffffff1f 13%,#fff0 19% 57%,#ffffff1f 63%,#fff0 69%),repeating-radial-gradient(circle,#15161b 0 2px,#23252d 2px 3px);
-    box-shadow:0 8px 26px #000a}
+    box-shadow:0 6px 20px #0009}
   .dk-disc i{inset:33%;border-radius:50%;background:#2c3a5f var(--art,none) center/cover}
   .deck.playing .dk-sleeve{transform:translate(-74%,-50%)}
   .deck.playing .dk-disc{transform:translate(-22%,-50%)}
@@ -60,18 +60,18 @@ export const deckCss = `
   @keyframes dk-turn{to{transform:rotate(1turn)}}
   .dk-title{margin-top:14px;cursor:pointer}
   .deck .pl-t{margin:0;font-size:20px;line-height:1.3;letter-spacing:-.01em}
-  .deck .pl-s{margin-top:2px;font-size:15px;line-height:1.3;color:#bcc8df;opacity:1}
+  .deck .pl-s{margin-top:2px;font-size:15px;line-height:1.3}
   .dk-prog{margin-top:4px}
-  .deck .pl-prog{flex-direction:row;align-items:center;gap:10px;height:34px;font-size:13px;color:#bcc8df}
+  .deck .pl-prog{flex-direction:row;align-items:center;gap:10px;height:34px;font-size:13px;color:${SOFT}}
   .deck .pl-bar{flex:1;height:5px;border-radius:3px}
   .deck .pl-bar:before{top:-16px;bottom:-16px}
   .deck .pl-pick{height:44px;padding:0 18px;border-radius:22px;font-size:15px;--mdc-icon-size:22px}
   .dk-ctl{display:flex;align-items:center;justify-content:space-between;margin-top:2px}
   .deck :is(.dk-ctl,.dk-vol) button{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
-  .deck :is([data-pl=shuf],[data-pl=rep],[data-pl=mute]){color:#9fadc9}
+  .deck :is([data-pl=shuf],[data-pl=rep],[data-pl=mute]){color:${FAINT}}
   .deck button.on{color:${SKY}}
   .deck :is(.dk-ctl,.dk-vol) .mi{width:24px;height:24px}
-  .deck .dk-ctl .pl-pp{width:56px;height:56px;background:${SKY};color:#062033}
+  .deck .dk-ctl .pl-pp{width:56px;height:56px;background:${SKY};color:${SKY_INK}}
   .dk-vol{display:flex;align-items:center;gap:10px}
   .deck .pl-v{height:44px;margin:0;background:linear-gradient(90deg,#c9d8f2 var(--p,0%),#ffffff24 var(--p,0%)) center/100% 5px no-repeat}
   .deck .pl-v::-webkit-slider-thumb{width:20px;height:20px;box-shadow:0 1px 6px #0008}

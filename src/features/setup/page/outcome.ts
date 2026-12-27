@@ -5,6 +5,7 @@ import { same } from '../merge.ts';
 import { nextStep } from '../next-step.ts';
 import { homeStore } from '../../../home/store.ts';
 import { html } from '../../../ui/html.ts';
+import { GOOD } from '../../../ui/styles.ts';
 import type { Beside } from './beside.ts';
 
 /** What was saved here last: what to do next so that it shows, with the card as it will look, and a way back. */
@@ -59,7 +60,7 @@ export class Saved {
 }
 
 export const outcomeCss = `
-  .saved{margin:14px 0;padding:4px 14px 14px;border-radius:16px;border:1px solid #7dffb073;background:#0f2b2680}
+  .saved{margin:14px 0;padding:4px 14px 14px;border-radius:16px;border:1px solid ${GOOD}80;background:#0f2b2680}
   .saved p{font-size:15px;margin:10px 0}
   .preview{max-height:320px;overflow:hidden;border-radius:16px}
 `;

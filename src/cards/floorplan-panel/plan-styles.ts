@@ -4,7 +4,12 @@ import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-sty
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
 import { splitCss } from '../../ui/room-name.ts';
-import { SKY_INK, spinKeyframes, k, u } from '../../ui/styles.ts';
+import { accented, BAD, GOOD, NAVY, SKY, SKY_INK, SOFT, TEXT, spinKeyframes, k, u } from '../../ui/styles.ts';
+
+/** What stands on the plan: dark enough for its letters on a sunny floor. */
+const LABEL = `background:${NAVY}eb;border:1px solid #daecff30`;
+/** The label of a room that is picked. The colour of its reading still shows on it. */
+export const CHOSEN_LABEL = `background:${accented(16, NAVY)};border-color:${SKY};box-shadow:0 0 0 .75px ${SKY},0 2px 6px #06142650`;
 
 /** Rooms, furniture, walls, doors, the glow of the lamps. */
 export const planCss = [
@@ -16,12 +21,12 @@ export const planCss = [
   // Below the rooms' names, unless it needs somebody
   '.over>:is(.bd:not(.bad,.warn),.spk){z-index:-1}',
   '.over>*{pointer-events:auto;position:absolute;transform:translate(-50%,-50%)}',
-  `.cinema{display:grid;place-items:center;width:38px;height:max(44px,${k(180)});color:#c6e2ff}
-  .cinema ha-icon{display:grid;place-items:center;background:#101930ec;border:1px solid #addaff88;border-radius:50%;width:24px;height:24px;--mdc-icon-size:15px}
+  `.cinema{display:grid;place-items:center;width:38px;height:max(44px,${k(180)});color:${SKY}}
+  .cinema ha-icon{display:grid;place-items:center;background:${NAVY}eb;border:1px solid ${SKY}88;border-radius:50%;width:24px;height:24px;--mdc-icon-size:15px}
   .cinema:hover ha-icon{background:#34516e}
   :host(.turned) .cinema{height:38px;width:max(44px,${k(180)})}`,
   // The rooms are solid, so that the weather stays outside. What is below them is around the home: its shadow and its light.
-  '.solid{fill:var(--ground,#0a1226)}',
+  `.solid{fill:var(--ground,${NAVY})}`,
   '.flooring :is(.seams,.grain,.joints){fill:none;stroke:rgba(0,0,0,.13);stroke-width:1.1}',
   '.flooring .grain{stroke:rgba(0,0,0,.03)}',
   '.floor{fill:rgba(255,255,255,.045);stroke:none;cursor:pointer;transition:fill .5s}',
@@ -44,8 +49,7 @@ export const planCss = [
   '.sensed.door-open .leaf{transform:rotate(var(--turn))}',
   '.sensed .swing{opacity:0;transition:opacity .6s}',
   '.sensed.door-open .swing{opacity:1}',
-  `.floors{position:absolute;left:calc(-1*var(--column));bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3;
-    background:rgba(10,16,36,.72)}
+  `.floors{position:absolute;left:calc(-1*var(--column));bottom:calc(-1 * var(--tools));width:max-content;margin:0;z-index:3}
   .floors button{flex:none;height:auto;min-width:38px;min-height:38px;padding:0 ${u(1.8)}}
   .floors.column{flex-flow:column-reverse}
   .floors.column button{padding:0 .5em}`, // the lowest floor is the first in the settings, and a narrow column leaves the plan more room
@@ -66,14 +70,14 @@ export const planCss = [
   '.twinkle.on path:nth-child(3n+1){animation-delay:-1.2s}',
   '.twinkle.on path:nth-child(3n+2){animation-delay:-2.5s;animation-duration:4.6s}',
   '@keyframes twinkle{0%,55%,100%{opacity:1}78%{opacity:.3}}',
-  '.spk .ring{position:absolute;inset:-1px;border-radius:50%;border:calc(var(--k)*1.5px) solid rgba(125,211,252,.55);opacity:0;pointer-events:none}',
+  `.spk .ring{position:absolute;inset:-1px;border-radius:50%;border:calc(var(--k)*1.5px) solid ${SKY}8c;opacity:0;pointer-events:none}`,
   '.spk.on .ring{animation:ring 3.6s ease-out infinite}',
   '.spk.on .ring.r2{animation-delay:1.8s}',
   '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
 ].join('');
 
 /** Keeps letters without a box apart from the light and the furniture below them. */
-const HALO = [2, 2, 4, 8].map((blur) => `0 0 ${blur}px #0a1226`).join();
+const HALO = [2, 2, 4, 8].map((blur) => `0 0 ${blur}px ${NAVY}`).join();
 
 /** Radiators, curtains, and the chips and badges on the plan. The lamps' buttons are in lights-styles.ts. */
 export const fixturesCss = [
@@ -89,15 +93,14 @@ export const fixturesCss = [
   '.curt .cloth{stroke-width:6;opacity:.36}',
   '.curt .fold{stroke-width:1.5;opacity:.9}',
   // Room chips and badges on the map. The letters grow with the plan, on a screen higher than 1080 pixels further than on others.
-  `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:12px;cursor:pointer;
-    background:rgba(13,25,48,.86);border:1px solid #d4ebff48;box-shadow:0 2px 6px #06142633;line-height:1.1;transition:border-color .3s,background .3s}
+  `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:10px;cursor:pointer;
+    ${LABEL};color:${TEXT};box-shadow:0 2px 6px #06142638;line-height:1.1;transition:border-color .3s,background .3s}
   .rchip .n{font-size:clamp(12px,${k(18)},max(16px,${u(1.45)}));font-weight:600;white-space:nowrap;display:flex;align-items:center}
-  .rchip .v{font-size:clamp(11px,${k(16)},max(14px,${u(1.27)}));opacity:.85;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .rchip .dot{display:none;width:5px;height:5px;margin-right:5px;border-radius:50%;background:#7dffb0;box-shadow:0 0 5px #7dffb0}
+  .rchip .v{font-size:clamp(11px,${k(16)},max(14px,${u(1.27)}));white-space:nowrap;font-variant-numeric:tabular-nums}
+  .rchip .dot{display:none;width:5px;height:5px;margin-right:5px;border-radius:50%;background:${GOOD}}
   .rchip.occ .dot{display:block;animation:breathe 4s ease-in-out infinite}
   .rchip:hover{border-color:white}
-  .rchip.sel{background:var(--map-accent);color:${SKY_INK};box-shadow:0 0 0 3px #0e1a2e66}
-  .rchip.sel .v{color:inherit!important;opacity:1}`,
+  .rchip.sel{${CHOSEN_LABEL}}`,
   splitCss,
   // Where names are wider than their rooms (label-fit.ts), a label is only its letters. Its box would cover what is in the room. No mark makes
   // it wider: the dot for somebody in the room is beside it, and a room that is picked has the colour.
@@ -108,18 +111,18 @@ export const fixturesCss = [
   #over.cramped .ck{display:none}`,
   '@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}',
   `.bd{width:${k(40)};height:${k(40)};border-radius:${k(13)};display:flex;align-items:center;justify-content:center;
-    cursor:pointer;background:rgba(10,16,36,.6);border:1px solid rgba(255,255,255,.2);color:#fff;
+    cursor:pointer;${LABEL};color:${TEXT};
     transition:background .5s,border-color .5s}`,
   `.bd ha-icon{--mdc-icon-size:${k(21)}}`,
-  '.bd.good{color:#7dffb0}',
+  `.bd.good{color:${GOOD}}`,
   '.bd.warn{color:#ffb347;border-color:rgba(255,179,71,.6)}',
-  '.bd.bad{color:#ff5d5d;border-color:#ff5d5d;animation:blink 1s infinite}',
+  `.bd.bad{color:${BAD};border-color:${BAD};animation:blink 1s infinite}`,
   '.bd.act{background:rgba(90,170,255,.45);border-color:rgba(160,210,255,.8)}',
   '.bd.hot{background:rgba(255,140,90,.45);border-color:rgba(255,190,140,.8)}',
   '.bd.wait{color:#ffb347;border-color:rgba(255,179,71,.75);background:rgba(255,150,60,.22);animation:waitp 4s ease-in-out infinite}',
   '@keyframes waitp{0%,100%{box-shadow:0 0 0 rgba(255,170,60,0)}50%{box-shadow:0 0 calc(var(--k)*18px) rgba(255,170,60,.7)}}',
   `.bd .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:${k(4)};font-size:max(12px,${k(11)});
-    white-space:nowrap;background:rgba(10,16,36,.8);padding:2px 7px;border-radius:9px;line-height:1.25}
+    white-space:nowrap;background:${NAVY}e0;padding:2px 7px;border-radius:8px;line-height:1.25}
   .bd .lbl:empty{display:none}`,
   spinKeyframes,
   applianceMotionCss,
@@ -132,12 +135,12 @@ export const liveCss = [
   '.vtrail{fill:none;stroke:rgba(120,210,255,.6);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 7}',
   '.floor.vac{fill:rgba(110,200,255,.13)}',
   // Keep the marker on the latest sample, even on the first fix or after a gap.
-  `.vdot{width:max(22px,${k(28)});aspect-ratio:1;border-radius:50%;background:#78cdff;color:#062033;display:grid;
-    place-items:center;box-shadow:0 0 0 1px #062033,0 0 ${k(16)} #6ec8ffcc;opacity:0}`,
+  `.vdot{width:max(22px,${k(28)});aspect-ratio:1;border-radius:50%;background:${SKY};color:${SKY_INK};display:grid;
+    place-items:center;box-shadow:0 0 0 1px ${SKY_INK},0 0 ${k(10)} ${SKY}99;opacity:0}`,
   '.vdot.on{opacity:1}',
   `.vdot ha-icon{--mdc-icon-size:max(14px,${k(17)})}`,
-  '.vdot.delayed{background:#cbd5e1;box-shadow:0 0 0 1px #062033}',
-  `.vdot.delayed::after{content:var(--last-seen);position:absolute;top:calc(100% + 3px);background:#10182e;color:white;
+  `.vdot.delayed{background:#cbd5e1;box-shadow:0 0 0 1px ${SKY_INK}}`,
+  `.vdot.delayed::after{content:var(--last-seen);position:absolute;top:calc(100% + 3px);background:${NAVY};color:${TEXT};
     font-size:11px;white-space:nowrap;border-radius:6px;padding:2px 5px}`,
   '.over>.vdot{pointer-events:none}',
   '.tv{transition:stroke .8s,filter .8s}',
@@ -145,14 +148,13 @@ export const liveCss = [
   '.tvl{opacity:0;transition:opacity 1.5s}',
   '.tvl.on{opacity:1}',
   `.spk{width:calc(var(--k)*34px);height:calc(var(--k)*34px);border-radius:50%;display:flex;align-items:center;
-    justify-content:center;cursor:pointer;background:rgba(10,16,36,.55);border:1px solid rgba(255,255,255,.18);
-    color:rgba(255,255,255,.6);transition:background .5s,color .5s,box-shadow .5s}`,
+    justify-content:center;cursor:pointer;${LABEL};color:${SOFT};transition:background .5s,color .5s,box-shadow .5s}`,
   '.spk ha-icon{--mdc-icon-size:calc(var(--k)*19px)}',
-  '.spk.on{background:rgba(125,211,252,.85);color:#06202e;box-shadow:0 0 calc(var(--k)*16px) rgba(125,211,252,.7)}',
-  '.spk.paused{color:#7dd3fc}',
+  `.spk.on{background:${SKY};color:${SKY_INK};box-shadow:0 0 calc(var(--k)*10px) ${SKY}66}`,
+  `.spk.paused{color:${SKY}}`,
   `.spk .st{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:calc(var(--k)*3px);
     max-width:max(140px,calc(var(--k)*170px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    font-size:max(12px,${k(11)});background:rgba(10,16,36,.8);padding:2px 7px;border-radius:9px;line-height:1.25;color:#fff}`,
+    font-size:max(12px,${k(11)});background:${NAVY}e0;padding:2px 7px;border-radius:8px;line-height:1.25;color:${TEXT}}`,
   '.vdot .nose{position:absolute;inset:-32%;transform:rotate(var(--h,0deg));opacity:0}',
   '.vdot.hd .nose{opacity:1}',
   '.vdot .nose::before{content:"";position:absolute;left:37%;top:0;width:26%;height:16%;background:#b5e6ff;clip-path:polygon(50% 0,100% 100%,50% 80%,0 100%)}',
