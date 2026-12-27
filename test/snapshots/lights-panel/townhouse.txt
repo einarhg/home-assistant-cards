@@ -1,9 +1,17 @@
 # lights-panel / townhouse
-# Another home: a room without a group, one that is a switch, no scenes.
+# Abstract weather behind a room without a group, one that is a switch, no scenes.
 
 ## HTML
 <style></style>
-<div class="bg" style="background:linear-gradient(180deg,rgba(25,64,121,1),rgba(50,99,155,1) 55%,rgba(83,134,177,1))"></div>
+<div class="bg weather-sky" aria-hidden="true">
+<div class="layer-sky">
+<div style="background: radial-gradient(279px at 65% 90%, rgba(255, 225, 184, 0.796) 0%, rgba(255, 225, 184, 0.67) 28%, rgba(255, 225, 184, 0.3) 28.5%, rgba(255, 225, 184, 0.2) 46%, rgba(255, 225, 184, 0.14) 46.5%, rgba(255, 225, 184, 0.094) 69%, rgba(255, 225, 184, 0.055) 69.5%, rgba(255, 225, 184, 0.024) 99.5%, transparent 100%), radial-gradient(1043px at 894px 954px, rgba(255, 225, 184, 0.298), rgba(255, 225, 184, 0.125) 28%, rgba(255, 225, 184, 0.035) 60%, rgba(255, 225, 184, 0)), linear-gradient(rgb(25, 64, 121), rgb(50, 99, 155) 55%, rgb(83, 134, 177));"></div></div>
+<div class="layer-stars"></div>
+<div class="layer-clouds">
+<canvas class="gliding" height="428" style="--from: translate(704px,448px) rotate(-0.7854rad) translate(-2339.3px,-854.5px) scale(5.800,4.000); --to: translate(704px,448px) rotate(-0.7854rad) translate(-854.5px,-854.5px) scale(5.800,4.000); animation-duration: 331.2s; animation-timing-function: steps(3312);" width="551"></canvas></div>
+<div class="layer-ahead"></div>
+<div class="layer-fall"></div>
+<div class="layer-flash"></div></div>
 <div class="shade"></div>
 <div class="page">
 <div class="split">

@@ -2,6 +2,7 @@
 // made up, the songs and their covers too. A picture never shows a real home.
 
 import type { Settings } from '../config/load.mts';
+import type { BackgroundStyle } from '../src/home/settings.ts';
 import type { Scenario } from '../test/fixture-types.mts';
 import type { Extra } from '../test/harness.ts';
 import { s, thermostatDay } from '../test/states.mts';
@@ -119,8 +120,9 @@ const statesAt = (now: number, { sun: [elevation, azimuth], weather, degrees, wi
 });
 
 /** The townhouse without what belongs to one time of the year, with a dark wooden floor, two more thermostats and the buttons that most homes have. */
-function home(settings: Settings) {
+function prepareHome(settings: Settings, style: BackgroundStyle) {
   delete settings.texts;
+  settings.home!.background_style = style;
   settings.home!.climate_modes = ['off', 'heat', 'cool'];
   settings.rooms.study!.climate = 'climate.study';
   settings.rooms.bath!.climate = 'climate.bathroom';
@@ -135,11 +137,14 @@ function home(settings: Settings) {
 }
 
 /** The Home Map at one of these moments. */
-function map(name: keyof typeof MOMENTS) {
+function map(name: keyof typeof MOMENTS, style: BackgroundStyle = 'abstract') {
   const moment: Moment = MOMENTS[name];
   const now = Date.parse(moment.time);
   const states = statesAt(now, moment);
-  return { base: 'townhouse', home, hass: hassAt(now, moment), states: moment.sun[0] > 10 ? daytime(states) : states, time: moment.time } as const;
+  return {
+    base: 'townhouse', home: (settings: Settings) => prepareHome(settings, style),
+    hass: hassAt(now, moment), states: moment.sun[0] > 10 ? daytime(states) : states, time: moment.time,
+  } as const;
 }
 
 /** The screens, by name. Where it isn't the Home Map, `tag` says which card. */
@@ -148,9 +153,9 @@ export const screens = {
   lights: { ...map('rain'), prep: [{ click: '.head [data-tab="lights"]' }] },
   climate: { ...map('snow'), prep: [{ click: '.head [data-tab="climate"]' }] },
   chores: { ...map('clouds'), prep: [{ click: '.head [data-tab="chores"]' }, { click: '#rc0' }, { click: '#rc1' }] },
-  music: { ...map('storm'), prep: [{ click: '#rc-mu .pl-art' }, { wait: 800 }] },
+  music: { ...map('storm', 'classic'), prep: [{ click: '#rc-mu .pl-art' }, { wait: 800 }] },
   'phone-night': { ...map('night'), viewport: 'phone' },
-  phone: { ...map('sunset'), viewport: 'phone' },
+  phone: { ...map('sunset', 'ribbons'), viewport: 'phone' },
   'phone-lights': { ...map('fog'), viewport: 'phone', prep: [{ click: '.low [data-tab="lights"]' }] },
   'phone-climate': { ...map('storm'), viewport: 'phone', prep: [{ click: '.low [data-tab="climate"]' }] },
   panel: { ...map('sunset'), tag: 'room-panel-card', config: { page: 'home' }, viewport: 'panel' },

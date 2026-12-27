@@ -53,6 +53,11 @@ h3.repair{color:#f8cf9c}
 .room nav button{background:none}
 .room .note{margin:0;font-size:14px;color:#f8cf9c}
 .room .gone{padding:12px 14px;border:1px solid #f5b66e8c;border-radius:12px;background:#3a241080}
+.room.skies{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.skies label{padding:6px;border:2px solid #ffffff26;border-radius:16px;cursor:pointer;container-type:inline-size}
+.skies .chosen{border-color:#7dd3fc;background:#7dd3fc14}
+.skies .sample{position:relative;aspect-ratio:2;width:100%;overflow:hidden;border-radius:10px}
+.skies .tick{padding:0 6px;overflow-wrap:anywhere}
 .goes{margin:0;padding:8px 14px 12px;min-width:0;border:1px solid #ffffff33;border-radius:12px}
 .goes legend{padding:0 6px}
 .room .goes label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}

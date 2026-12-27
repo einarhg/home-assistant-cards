@@ -10,29 +10,36 @@ import { lampsOn } from '../../devices/light/lamps.ts';
 import { lampsOf } from '../../devices/light/room-lights.ts';
 import { weatherName } from '../../devices/weather.ts';
 import { lockDoor } from '../../features/actions/actions.ts';
+import { PageWeather, pageWeatherCss } from '../../features/floorplan/outside/page-weather.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 import { ConfirmTap, armedAttributes, twoTapCss, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { pageSky, skyHtml } from '../../ui/sky.ts';
 import { FancyCard, fancyCss } from './base.ts';
 import { skyPhase, skyPicture } from './hero-sky.ts';
 
 class HeroCard extends FancyCard {
   private timer: ReturnType<typeof setInterval> | undefined;
+  private weather = new PageWeather(this);
   private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
 
   override start() {
+    this.weather.draw();
     this.timer = setInterval(() => {
       if (this.hass) this.update(this.hass);
     }, 60000);
   }
 
   override stop() {
+    this.weather.stop();
     clearInterval(this.timer);
     this.confirm.clear();
   }
+
+  override afterRender() { this.weather.draw(); }
 
   getGridOptions() {
     return { columns: 'full', rows: 5, min_rows: 4 };
@@ -43,20 +50,27 @@ class HeroCard extends FancyCard {
     const elevation = attrOf(hass, home.sun, 'elevation');
     return JSON.stringify([
       hourNow(home), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
+      home.backgroundStyle === 'abstract' && this.sigOf(hass, [home.sun, home.weather]),
       elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))), homeFacts(hass, home), this.confirm.armed,
     ]);
   }
 
-  override render() {
+  private sky(weather: string) {
     const { hass, home } = this;
+    if (home.backgroundStyle !== 'classic') return skyHtml(pageSky(hass, home));
     const { elevation, azimuth } = stateObj(hass, home.sun)?.attributes ?? {};
     const sun = { elevation: parseFloat(String(elevation ?? -30)), azimuth: parseFloat(String(azimuth ?? 180)) };
+    return skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(hass, home)) > 0);
+  }
+
+  override render() {
+    const { hass, home } = this;
     const weather = stateOf(hass, home.weather) || '';
     const { temp: outside, fallback } = outsideReading(hass, home);
     const description = home.weather ? say(fallback ? '{weather} forecast' : '{weather} outside', { weather: weatherName(weather) }) : '';
     const name = greetedName(hass, home);
     return html`<ha-card><div class="card">
-        ${skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(hass, home)) > 0)}
+        ${this.sky(weather)}
         <div class="ov">
           <div class="top">
             <div>
@@ -81,7 +95,7 @@ class HeroCard extends FancyCard {
       </div></ha-card>`;
   }
 
-  static override styles = `${fancyCss}${twoTapCss}
+  static override styles = `${fancyCss}${twoTapCss}${pageWeatherCss}
         .card{min-height:268px;background:#0b1220;box-shadow:0 8px 28px rgba(0,0,0,.28)}
         svg.bg{position:absolute;inset:0;width:100%;height:100%}
         .ov{position:relative;z-index:1;min-height:268px;padding:22px 26px 18px;display:flex;flex-direction:column;

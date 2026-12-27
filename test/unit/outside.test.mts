@@ -69,6 +69,20 @@ test('in a storm snow races sideways as streaks, where a breeze leaves flakes th
   assert.ok(cloudPace(22) > 5 * cloudPace(5), 'clouds race too');
 });
 
+test('abstract weather keeps the wind and depth but separates the marks, even in sleet', () => {
+  const outside = read('snowy-rainy', { wind_speed: 21, wind_speed_unit: 'm/s' });
+  const classic = layersOf(outside, [1, 0]);
+  const abstract = layersOf(outside, [1, 0], true);
+  assert.deepEqual(abstract.map(({ kind }) => kind), ['rain', 'rain', 'snow', 'snow', 'snow']);
+  for (const [n, layer] of abstract.entries()) {
+    const old = classic[n]!;
+    assert.equal(layer.angle, old.angle);
+    assert.ok(layer.count < old.count && layer.pace > 0 && layer.pace < old.pace);
+    assert.ok(layer.kind === 'snow' ? layer.long <= layer.size : layer.long > layer.size);
+  }
+  assert.deepEqual(layersOf(read('sunny'), [1, 0], true), []);
+});
+
 test('it follows the wind to its side, and never climbs the screen', () => {
   assert.ok(slant('snow', 15, [1, 0]) > 0 && slant('snow', 15, [-1, 0]) < 0);
   assert.equal(slant('snow', 30, [0, 1]), 0, 'the wind blows down the screen, and so does the snow');

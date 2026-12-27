@@ -109,7 +109,9 @@ export default {
       delete set.home!.outside;
     } },
     { name: 'hero-offline', about: 'No entities at all.', tag: 'fancy-hero-card', states: {} },
-    { name: 'hero-townhouse', about: 'Another home: °F, two locks, two appliances, two people.', tag: 'fancy-hero-card', ...elsewhere },
+    { name: 'hero-townhouse', about: 'Abstract weather, °F, two locks, two appliances, two people.', tag: 'fancy-hero-card', ...elsewhere },
+    { name: 'hero-ribbons', about: 'Still ribbons at sunset, without a weather entity.', states: at(sky(2, 210)),
+      home(set) { set.home!.background_style = 'ribbons'; delete set.home!.weather; }, controls: '[data-a=none]' },
 
     // Washer.
     { name: 'washer-off', about: 'Real states: washer switched off.', tag: 'fancy-washer-card', states: base },

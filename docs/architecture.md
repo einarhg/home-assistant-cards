@@ -173,7 +173,8 @@ The plan of the Home Map is drawn once. `map-part.ts`, `badges.ts` and `robot-pa
 | Know what it is like outside, as numbers: clouds, rain, snow, wind in m/s, and what is on its way | `readOutside` in `features/floorplan/outside/outside.ts` |
 | Paint the weather behind a plan, or the shadow and the light around a home | `sceneOf`, `Backdrop`, `paintGround`, `paintLying` in `features/floorplan/outside/` |
 | Know which way north, the wind or the sun is on the screen | `wayTo` in `features/floorplan/outside/place.ts` |
-| Colour a page like the sky | `pageSky`, `skyHtml` and `skyColours` in `ui/sky.ts` |
+| Colour a page like the sky | `pageSky`, `skyHtml` and `skyColours` in `ui/sky.ts`, `ribbons` in `ui/ribbons.ts` |
+| Show live weather on a card without a plan | `PageWeather` and `pageWeatherCss` in `features/floorplan/outside/page-weather.ts`. Draw on start and after rendering, stop with the card |
 | Mix two colours, or make one lighter or paler | `blend`, `graded` in `ui/blend.ts` |
 | Draw furniture, or a new piece of it | `furnitureSvg` in `features/floorplan/furniture/`, with `pen.ts` there: `rect`, `rounded`, `row`, `grain` |
 | Say how bright some lights are together | `brightnessPct` in `devices/light/lights.ts` |

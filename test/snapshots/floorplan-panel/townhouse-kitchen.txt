@@ -5,10 +5,10 @@
 <style></style>
 <div id="bg" class="bg">
 <div class="layer-sky">
-<div style="background: radial-gradient(1062px at 159px 647px, rgba(255, 225, 184, 0.498), rgba(255, 225, 184, 0.208) 28%, rgba(255, 225, 184, 0.06) 60%, rgba(255, 225, 184, 0)), linear-gradient(rgb(25, 64, 121), rgb(50, 99, 155) 55%, rgb(83, 134, 177));"></div></div>
+<div style="background: radial-gradient(297px at 10% 65%, rgba(255, 225, 184, 0.796) 0%, rgba(255, 225, 184, 0.67) 28%, rgba(255, 225, 184, 0.3) 28.5%, rgba(255, 225, 184, 0.2) 46%, rgba(255, 225, 184, 0.14) 46.5%, rgba(255, 225, 184, 0.094) 69%, rgba(255, 225, 184, 0.055) 69.5%, rgba(255, 225, 184, 0.024) 99.5%, transparent 100%), radial-gradient(1062px at 159px 647px, rgba(255, 225, 184, 0.298), rgba(255, 225, 184, 0.125) 28%, rgba(255, 225, 184, 0.035) 60%, rgba(255, 225, 184, 0)), linear-gradient(rgb(25, 64, 121), rgb(50, 99, 155) 55%, rgb(83, 134, 177));"></div></div>
 <div class="layer-stars"></div>
 <div class="layer-clouds">
-<canvas class="gliding" height="273" style="--from: translate(704px,480px) rotate(0.7854rad) translate(-2510.5px,-872.1px) scale(6.400,6.400); --to: translate(704px,480px) rotate(0.7854rad) translate(-872.1px,-872.1px) scale(6.400,6.400); animation-duration: 365.5s; animation-timing-function: steps(3655);" width="529"></canvas></div>
+<canvas class="gliding" height="437" style="--from: translate(704px,480px) rotate(0.7854rad) translate(-2356.9px,-872.1px) scale(5.800,4.000); --to: translate(704px,480px) rotate(0.7854rad) translate(-872.1px,-872.1px) scale(5.800,4.000); animation-duration: 331.2s; animation-timing-function: steps(3312);" width="557"></canvas></div>
 <div class="layer-ahead"></div>
 <div class="layer-fall"></div>
 <div class="layer-flash"></div></div>

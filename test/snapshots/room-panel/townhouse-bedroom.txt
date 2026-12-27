@@ -1,9 +1,17 @@
 # room-panel / townhouse-bedroom
-# The panel in the bedroom of another home, in °F, with one blind. The garage door has its button only downstairs.
+# A panel with abstract weather, in °F, with one blind. The garage door has its button only downstairs.
 
 ## HTML
 <style></style>
-<div class="bg" style="background:linear-gradient(180deg,rgba(25,64,121,1),rgba(50,99,155,1) 55%,rgba(83,134,177,1))"></div>
+<div class="bg weather-sky" aria-hidden="true">
+<div class="layer-sky">
+<div style="background: radial-gradient(124px at 65% 90%, rgba(255, 225, 184, 0.796) 0%, rgba(255, 225, 184, 0.67) 28%, rgba(255, 225, 184, 0.3) 28.5%, rgba(255, 225, 184, 0.2) 46%, rgba(255, 225, 184, 0.14) 46.5%, rgba(255, 225, 184, 0.094) 69%, rgba(255, 225, 184, 0.055) 69.5%, rgba(255, 225, 184, 0.024) 99.5%, transparent 100%), radial-gradient(488px at 424px 436px, rgba(255, 225, 184, 0.298), rgba(255, 225, 184, 0.125) 28%, rgba(255, 225, 184, 0.035) 60%, rgba(255, 225, 184, 0)), linear-gradient(rgb(25, 64, 121), rgb(50, 99, 155) 55%, rgb(83, 134, 177));"></div></div>
+<div class="layer-stars"></div>
+<div class="layer-clouds">
+<canvas class="gliding" height="211" style="--from: translate(352px,192px) rotate(-0.7854rad) translate(-1905.8px,-421.0px) scale(5.800,4.000); --to: translate(352px,192px) rotate(-0.7854rad) translate(-421.0px,-421.0px) scale(5.800,4.000); animation-duration: 331.2s; animation-timing-function: steps(3312);" width="402"></canvas></div>
+<div class="layer-ahead"></div>
+<div class="layer-fall"></div>
+<div class="layer-flash"></div></div>
 <div class="shade"></div>
 <div class="glow" style="background:none"></div>
 <div class="root with-cov">

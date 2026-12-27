@@ -6,6 +6,7 @@
 import { openBarCss } from '../../features/covers/open-bar.ts';
 import { levelBarRowCss, levelBarTallCss } from '../../ui/level-bar.ts';
 import { dialGlowCss } from '../../features/climate/dial.ts';
+import { pageWeatherCss } from '../../features/floorplan/outside/page-weather.ts';
 import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';
 import { SHORT, WHOLE } from './space.ts';
 import {
@@ -22,6 +23,7 @@ const unit = (across: number, down: number, pages = ':is(.root,.lights,.covers,.
 
 export const CSS = [
   screenCss(),
+  pageWeatherCss,
   ':host{container-type:size}',
   animationsCss,
   cardCss({ titles: false }),

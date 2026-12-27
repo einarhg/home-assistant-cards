@@ -38,6 +38,7 @@ import { mapChange, readVacuum, VacuumControl } from '../../devices/vacuum/index
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { AlarmControl } from '../../features/alarm/alarm.ts';
+import { PageWeather } from '../../features/floorplan/outside/page-weather.ts';
 import { toggleRoom } from '../../features/lights/controls.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
@@ -79,6 +80,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   private library = new LibraryHost(this, { inline: true, onClose: () => { if (this.isConnected) this.redraw(); } });
   private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
   private space = new Space(this, () => this.redraw());
+  private weather = new PageWeather(this);
   private volumeDragging = false;
   private source: 'music' | 'film' | null = null;
   targets = new ThermostatTargets(this);
@@ -157,6 +159,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   override start() {
+    this.weather.draw();
     this.timer = setInterval(() => this.tick(), 1e3);
     this.space.connect(this);
     this.tick();
@@ -175,6 +178,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     this.confirm.clear();
     clearInterval(this.timer);
     this.space.disconnect();
+    this.weather.stop();
     this.history.cancel();
     this.humidityAt = 0;
     this.library.close();
@@ -370,6 +374,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   override afterRender() {
+    this.weather.draw();
     this.tick();
   }
 

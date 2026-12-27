@@ -23,8 +23,8 @@ export interface Field {
 }
 
 /** Hills of several sizes, each half as wide as the ones before and a little more than half as high. `x`, `y`: from 0 to 1. */
-function hills(random: () => number) {
-  const lattices = [4, 8, 16, 32, 64].map((size) => ({ size, slopes: Float32Array.from({ length: size * size * 2 }, () => random() * 2 - 1) }));
+function hills(random: () => number, sizes: number[]) {
+  const lattices = sizes.map((size) => ({ size, slopes: Float32Array.from({ length: size * size * 2 }, () => random() * 2 - 1) }));
   const ease = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
   return (x: number, y: number) => {
     let sum = 0;
@@ -45,22 +45,27 @@ function hills(random: () => number) {
   };
 }
 
-let made: Field | undefined;
+const fields = new Map<boolean, Field>();
 
-export function field(): Field {
+/** For the abstract sky, keep the broad curves and leave out the fine curls. */
+export function field(abstract = false): Field {
+  const made = fields.get(abstract);
   if (made) return made;
   const random = randoms(20261225);
-  const [height, right, down] = [hills(random), hills(random), hills(random)];
+  const sizes = abstract ? [4, 8] : [4, 8, 16, 32, 64];
+  const [height, right, down] = [hills(random, sizes), hills(random, sizes), hills(random, sizes)];
+  const warp = abstract ? 0.045 : 0.16;
   // Pushed aside by two others, the hills get the ragged edges of clouds.
   const heights = Float32Array.from({ length: FIELD * FIELD }, (_, k) => {
     const [x, y] = [(k % FIELD) / FIELD, Math.floor(k / FIELD) / FIELD];
-    return height(x + 0.16 * right(x, y), y + 0.16 * down(x, y));
+    return height(x + warp * right(x, y), y + warp * down(x, y));
   });
   const order = Uint32Array.from(heights, (_, k) => k).sort((a, b) => heights[a]! - heights[b]!);
   const ranks = new Float32Array(heights.length);
   order.forEach((k, place) => { ranks[k] = place / heights.length; });
-  made = { heights, ranks };
-  return made;
+  const result = { heights, ranks };
+  fields.set(abstract, result);
+  return result;
 }
 
 /** A value of the field at any whole place: it goes on for ever. */

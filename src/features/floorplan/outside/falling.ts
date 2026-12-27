@@ -53,7 +53,7 @@ export function slant(kind: Kind, wind: number, along: Way) {
 export const haste = (kind: Kind, wind: number) => (kind === 'snow' ? 1 + (wind / 5.5) ** 1.7 : 1 + 0.9 * (wind / 20) ** 1.5);
 
 /** Everything that falls, layer by layer from the furthest. */
-export function layersOf({ rain, snow, wind: { speed } }: Pick<Outside, 'rain' | 'snow' | 'wind'>, along: Way): Layer[] {
+export function layersOf({ rain, snow, wind: { speed } }: Pick<Outside, 'rain' | 'snow' | 'wind'>, along: Way, abstract = false): Layer[] {
   const storm = smooth(8, 20, speed);
   const layers = (kind: Kind, much: number) => (!much ? [] : DEPTHS[kind].map((depth, n): Layer => {
     const pace = depth.pace * haste(kind, speed);
@@ -66,18 +66,28 @@ export function layersOf({ rain, snow, wind: { speed } }: Pick<Outside, 'rain' |
     const count = depth.count * much * (1 + speed / 16);
     // What is fast comes round again soon. Twice as long a picture hides that a squall is the same one
     const loop = depth.loop * (speed > 9 ? 2 : 1);
-    return { ...depth, kind, angle, pace, size, long, alpha, count, loop, squalls: 0.85 * smooth(7, 17, speed) };
+    const layer = { ...depth, kind, angle, pace, size, long, alpha, count, loop, squalls: 0.85 * smooth(7, 17, speed) };
+    if (!abstract) return layer;
+    // Leave air between the marks. Even in high winds, flakes stay round and rain falls in short strokes.
+    return { ...layer, count: count * 0.5, pace: pace * 0.6, size: size * 1.35, long: kind === 'snow' ? size : Math.min(42, long * 0.85) };
   }));
   return [...layers('rain', rain), ...layers('snow', snow)];
 }
 
 /** One of them, drawn from (0, 0) downwards, as a small picture to stamp. */
-function streak({ kind, size, long, alpha }: Layer) {
+function streak({ kind, size, long, alpha }: Layer, abstract: boolean) {
   const [width, height] = [Math.ceil(size + 2), Math.ceil(long + size + 2)];
   const stamp = canvas(width, height);
   const context = stamp.getContext('2d');
   if (!context) return stamp;
   const colour = kind === 'rain' ? '200,226,255' : '250,252,255';
+  if (abstract && kind === 'snow') {
+    context.fillStyle = `rgba(${colour},${alpha * 0.86})`;
+    context.beginPath();
+    context.arc(width / 2, height / 2, size / 2, 0, Math.PI * 2);
+    context.fill();
+    return stamp;
+  }
   if (long <= size * 1.3) {
     const middle = [width / 2, height / 2, 0, width / 2, height / 2, size / 2] as const;
     const soft = context.createRadialGradient(...middle);
@@ -93,7 +103,7 @@ function streak({ kind, size, long, alpha }: Layer) {
   along.addColorStop(0, `rgba(${colour},0)`);
   along.addColorStop(kind === 'rain' ? 0.9 : 0.55, `rgba(${colour},${alpha})`);
   along.addColorStop(1, `rgba(${colour},${kind === 'rain' ? alpha : 0})`);
-  context.strokeStyle = along;
+  context.strokeStyle = abstract ? `rgba(${colour},${alpha})` : along;
   context.lineCap = 'round';
   context.lineWidth = size;
   context.beginPath();
@@ -104,14 +114,14 @@ function streak({ kind, size, long, alpha }: Layer) {
 }
 
 /** A layer over an area of this size: a picture that repeats the way it falls, and slides until it is where it was. */
-export function fallingPicture(layer: Layer, [width, height]: readonly [number, number], seed: number) {
+export function fallingPicture(layer: Layer, [width, height]: readonly [number, number], seed: number, abstract = false) {
   const { angle, loop, pace, count, squalls, scale } = layer;
   const [sin, cos] = [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)];
   const across = Math.ceil(Math.abs(width * cos) + Math.abs(height * sin)), down = Math.ceil(Math.abs(width * sin) + Math.abs(height * cos));
-  const stamp = streak(layer);
+  const stamp = streak(layer, abstract);
   const once = canvas(across / scale, loop / scale), context = once.getContext('2d');
   context?.scale(1 / scale, 1 / scale);
-  const { ranks } = field();
+  const { ranks } = field(abstract);
   const random = randoms(seed);
   const all = Math.round((count * (1 + 0.7 * squalls) * across * loop) / (1660 * 620));
   for (let i = 0; i < all; i++) {

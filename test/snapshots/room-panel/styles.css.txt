@@ -8,6 +8,24 @@ button{font-family:inherit;color:inherit;-webkit-appearance:none;appearance:none
 .shade{background:radial-gradient(120% 90% at 50% 40%,rgba(0,0,0,0),rgba(0,0,0,.45))}
 @supports (-moz-appearance:none){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
+.weather-sky{overflow:hidden;contain:strict}
+.weather-sky>*,.weather-sky>*>*{position:absolute;inset:0}
+.weather-sky canvas{inset:auto;left:0;top:0}
+.lightning{opacity:0;background:radial-gradient(70% 90% at 68% 12%,rgba(214,206,255,.6),rgba(150,140,255,.22) 45%,transparent 80%)!important;animation:lightning 11s linear infinite}
+@keyframes lightning{0%,91.4%,100%{opacity:0}
+91.6%{opacity:.85}
+92%{opacity:.15}
+92.4%{opacity:.6}
+94%{opacity:0}
+}
+@keyframes glide{from{transform:var(--from)}
+to{transform:var(--to)}
+}
+.gliding{transform-origin:0 0;transform:var(--from);visibility:var(--weather,visible);animation:glide linear infinite;will-change:transform}
+@media(prefers-reduced-motion:reduce){.gliding{will-change:auto}
+}
+.weather-sky,.weather-sky::after{position:absolute;inset:0;pointer-events:none}
+.weather-sky::after{content:"";background:#04112d59}
 :host{container-type:size}
 @keyframes spin{to{transform:rotate(360deg)}
 }

@@ -3,6 +3,7 @@
 What each card shows, how to use it, and its options on a dashboard. What the home has is in its
 [settings](../config/README.md), and what works with which device in [devices.md](devices.md).
 
+- [Background style](#background-style)
 - [Home Map](#home-map)
 - [Room panel](#room-panel)
 - [Heating by room](#heating-by-room)
@@ -24,6 +25,21 @@ The home's buttons (`actions`) do the same on every card. While a script runs it
 
 A card that can't be drawn says so in its place, tries again on every update, and tells Home Assistant once: **Settings → System → Logs**
 has a line that starts with "Home cards", with the browser it happened in.
+
+## Background style
+
+In [Settings](#home-settings), under **By hand**, open **Background style**. Pick a preview and press **Save**. One choice
+applies to the Home Map on every tab, the room panel, the standalone Lights page and the greeting on every dashboard.
+In [the settings document](settings.md#home) the choice is `home.background_style`.
+
+| Style | What you see |
+|---|---|
+| **Classic** (`classic`, the default) | The detailed [weather behind the map](#what-it-is-like-outside), the house and hills on the greeting, and a sky that follows the sun on the room panel and Lights page |
+| **Abstract weather** (`abstract`) | Live weather on all four. Rings around the sun or moon, clouds in layers of colour, rain in short strokes and snow in soft dots. The wind still carries them. On the map you can also see rain or snow approaching |
+| **Ribbons** (`ribbons`) | Still curves that change colour with the light of day. On the map the weather also colours them. There are no moving clouds or falling rain or snow |
+
+All three keep the light and shadows on the plan, snow on the ground, the forecast and warnings. A room panel playing music
+still shows the cover of the album when it has one.
 
 ## Home Map
 
@@ -77,15 +93,16 @@ or beside it](#phones-folding-screens-tablets-and-large-screens). Robots, warnin
 
 #### What it is like outside
 
-Behind the plan, on every tab, is the sky over the home. Rain, snow and fog are all round it, and stay out of the rooms. A room that is
+Behind the plan, on every tab, is the sky over the home. In the [Classic and Abstract weather styles](#background-style),
+rain, snow and fog are all round it, and stay out of the rooms. A room that is
 [`outdoor`](floor-plan.md#the-steps), such as a balcony, is open to them.
 
 - **The sky** follows the height of the sun without a step. Its glow and the shadow of the home are on the side where the sun or the moon
   is, and stars come out when the sky is clear.
 - **Clouds** are as many as the weather entity says, seen from above, and drift the way the wind blows.
-- **The wind** drives everything. In a calm, snow sinks straight down the screen. The more it blows, the more rain and snow slant, the faster
-  they go and the longer the streaks they leave, and from about 10 m/s they come in squalls. In a storm they race sideways through veils of
-  blown snow or spray, and the clouds race with them. Any unit of the weather entity will do. One that says nothing about wind gets a breeze.
+- **The wind** drives everything. In a calm, snow sinks straight down the screen. The more it blows, the more rain and snow slant and the faster
+  they go. From about 10 m/s they come in squalls. In Classic they leave longer streaks and race sideways through veils of blown snow or spray
+  in a storm. Any unit of the weather entity will do. One that says nothing about wind gets a breeze.
 - **Rain or snow on its way** shows six hours ahead: a dark bank of clouds stands on the side that the wind comes from, and moves in.
 - **Snow settles** outside, along the walls and the railing first. It stays while it is cold, and goes when it is above zero. For that the card
   asks for the weather of the last seven days, so Home Assistant has to keep the history of the weather entity. Otherwise it knows only
@@ -446,6 +463,7 @@ you want, and give it to an LLM that can reach your Home Assistant.
 | **Rooms** | The area, name, light, thermostat and sensors of a room, and which lights go with its power button. Pick the area first: a new room gets the area's light and thermostat, and gets others when you change the area, except for what you picked yourself. What is in the area comes first in the lists, and a note says when something you picked is in another one. Clear a sensor to get the area's own again, which the list names. Renaming keeps the room's ID and its place on the plan |
 | **Buttons** | What each button says and runs, on which screens, whether it needs a second tap, and their order. One that is only on the panels of [some rooms](settings.md#actions) or is hidden everywhere says so |
 | **Floor plan** | The plan with its lamps and devices to tap, or to pick from a list: the room, the groups and the entities of each. What is too close to another one for a finger is offered beside it. A lamp can get another light or name. What isn't on the plan is listed below. Nothing can be moved: [the plan is measured](floor-plan.md) |
+| **Background style** | [Choose a sky](#background-style) for the whole home |
 | **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. With nothing in its place, only what can't be without it goes too, and the form names each of those: an alarm keeps its times without the helper for its lights. What Home health ignores stays with the old one unless you say otherwise. What is gone or offline has the button **Replace** in the lists above, too |
 | **Make a dashboard** | A new dashboard with the map, or without a floor plan with the small cards for what the home has. It shows what will be on it first, and which rooms won't be, and changes no other dashboard. Everybody sees it, or only administrators. It can take it away again after a question, as long as nobody has changed it |
 | **What Home health ignores** | Which kind of problem is hidden for each entity |

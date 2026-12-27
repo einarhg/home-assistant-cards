@@ -22,6 +22,7 @@ import { lampsOf, lightRows } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { pageSky, skyHtml } from '../../ui/sky.ts';
+import { PageWeather } from '../../features/floorplan/outside/page-weather.ts';
 import { LightControls } from '../../features/lights/controls.ts';
 import { roomHeadHtml, roomLightsHtml } from '../../features/lights/room.ts';
 import { everyLightHtml, roomBarHtml } from '../../features/lights/rooms.ts';
@@ -49,6 +50,7 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   /** The room beside the list. */
   private open: LightRow | undefined;
   private scenes = new SceneList();
+  private weather = new PageWeather(this);
   private controls = new LightControls(this, () => this.open, () => this.redraw());
   private rooms = new RoomControls(this, {
     rows: () => this.rows, pick: (row) => this.showRoom(row), adjust: (lamp) => this.controls.adjust(() => lamp), released: () => this.redraw(),
@@ -76,7 +78,10 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
     return 14;
   }
 
+  override start() { this.weather.draw(); }
+
   override stop() {
+    this.weather.stop();
     this.rooms.reset();
     this.controls.reset();
   }
@@ -118,6 +123,7 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   }
 
   override afterRender() {
+    this.weather.draw();
     this.controls.draw();
   }
 }

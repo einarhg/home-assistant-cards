@@ -15,6 +15,7 @@ import { readOutside } from '../../features/floorplan/outside/outside.ts';
 import type { MoonOrSun } from '../../features/floorplan/outside/place.ts';
 import { floorColour, floorColours, PLAIN } from '../../features/floorplan/flooring.ts';
 import type { Rgb } from '../../ui/blend.ts';
+import { ribbons } from '../../ui/ribbons.ts';
 import type { HomeMap } from './card.ts';
 import type { ActiveLamp } from './glow-part.ts';
 
@@ -53,9 +54,10 @@ export class SkyPart {
     const now = Date.now();
     const lies = { north: floor.north, turned: !!card.portrait };
     const outside = readOutside(stateObj(hass, home.sun), stateObj(hass, home.weather), card.forecast(), now);
-    const scene = sceneOf(outside, [card.clientWidth, card.clientHeight], now, hass.config ?? {}, lies);
+    const scene = sceneOf(outside, [card.clientWidth, card.clientHeight], now, hass.config ?? {}, lies, home.backgroundStyle);
     const { sun, moon, look, sky } = scene;
-    this.backdrop.draw(background, scene);
+    if (home.backgroundStyle === 'ribbons') card.fill('bg', ribbons(sky, look.colours[2]));
+    else this.backdrop.draw(background, scene);
     card.style.setProperty('--sky', sky); // the top bar has it too where there is no blur
     // In Climate the floors have the colour of their temperature, which their own would change
     const ground = (colour: Rgb) => floorCss(look, card.matches('.climate') ? PLAIN : colour);

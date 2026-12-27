@@ -3,6 +3,7 @@
 // one before.
 
 import { smooth } from '../../../core/num.ts';
+import type { BackgroundStyle } from '../../../home/settings.ts';
 import { bankAhead, cloudBands, drifting } from './clouds.ts';
 import { fallingPicture, layersOf, veil } from './falling.ts';
 import { lookOf, skyCss } from './look.ts';
@@ -20,6 +21,7 @@ type Size = readonly [width: number, height: number];
 
 export interface Scene {
   outside: Outside;
+  abstract: boolean;
   look: Look;
   /** The page's background as CSS. */
   sky: string;
@@ -32,12 +34,12 @@ export interface Scene {
 }
 
 /** The same sky seen from the map or a page without a plan. */
-export function sceneOf(outside: Outside, page: Size, now: number, place: Place, lies: { north: number; turned: boolean }): Scene {
+export function sceneOf(outside: Outside, page: Size, now: number, place: Place, lies: { north: number; turned: boolean }, style: BackgroundStyle): Scene {
   const sun = { way: wayTo(outside.sun.from, lies), height: outside.sun.height };
   const moon = moonAt(now, place, sun.height, lies);
   const look = lookOf(outside, moon.light);
-  const sky = skyCss(look, outside, sun.way, moon, page);
-  return { outside, look, sky, sun, moon, page, along: wayTo(outside.wind.from + 180, lies), light: moon.light > 0.05 ? moon.way : sun.way };
+  const abstract = style === 'abstract', sky = skyCss(look, outside, sun.way, moon, page, abstract);
+  return { outside, abstract, look, sky, sun, moon, page, along: wayTo(outside.wind.from + 180, lies), light: moon.light > 0.05 ? moon.way : sun.way };
 }
 
 const FADE = 1500;
@@ -45,7 +47,7 @@ const FADE = 1500;
 const roomy = ([width, height]: Size): Size => [Math.ceil(width / 64) * 64, Math.ceil(height / 64) * 64];
 
 /** Stars, the fewer the more clouds there are. */
-function starsOver([width, height]: Size, share: number) {
+function starsOver([width, height]: Size, share: number, abstract: boolean) {
   const picture = canvas(width, height), context = picture.getContext('2d');
   const random = randoms(77);
   for (let i = 0; context && i < (width * height) / 6200; i++) {
@@ -53,7 +55,11 @@ function starsOver([width, height]: Size, share: number) {
     context.globalAlpha = share * (0.34 + 0.66 * large);
     context.fillStyle = tint < 0.2 ? '#ffe9cf' : tint < 0.45 ? '#cfe0ff' : '#fff';
     context.beginPath();
-    context.arc(x, y, 0.6 + 1.35 * large, 0, 7);
+    if (abstract && large > 0.6) {
+      const r = 5 * large;
+      context.moveTo(x, y - r);
+      for (const [dx, dy] of [[r, 0], [0, r], [-r, 0], [0, -r]] as const) context.quadraticCurveTo(x, y, x + dx, y + dy);
+    } else context.arc(x, y, 0.6 + 1.35 * large, 0, 7);
     context.fill();
   }
   return picture;
@@ -68,7 +74,7 @@ const box = (look: string, background = '') => {
 
 /** What is on each layer, by what it depends on. Rounded, so that it isn't painted again for a change that nobody sees. */
 function layersIn(scene: Scene): Record<Layer, [key: string, paint: () => Element[]]> {
-  const { outside, look, sky, along, light } = scene;
+  const { outside, look, sky, along, light, abstract } = scene;
   const page = roomy(scene.page);
   const { sun: { height }, cover, rain, snow, fog, thunder, wind: { speed }, ahead } = outside;
   const near = (v: number, step: number) => Math.round(v / step);
@@ -77,15 +83,15 @@ function layersIn(scene: Scene): Record<Layer, [key: string, paint: () => Elemen
   const starry = smooth(-5, -12, height) * (1 - smooth(0.1, 0.85, cover)) * (1 - fog);
   return {
     sky: [sky, () => [box('', sky)]],
-    stars: [starry < 0.02 ? '' : String([page, near(starry, 0.1)]), () => [starsOver(page, starry)]],
+    stars: [starry < 0.02 ? '' : String([page, near(starry, 0.1)]), () => [starsOver(page, starry, abstract)]],
     clouds: [String([page, lit, wind, near(cover, 0.04), rain, snow, fog, thunder]), () =>
-      cloudBands(outside, look).map((band) => drifting(band, along, light, page))],
+      cloudBands(outside, look, abstract).map((band) => drifting(band, along, light, page))],
     ahead: [ahead ? String([page, wind, ahead.snow, near(ahead.hours, 0.25), near(look.day, 0.1)]) : '', () =>
-      (ahead ? [bankAhead(ahead, along, look, page)] : [])],
+      (ahead ? [bankAhead(ahead, along, look, page, abstract)] : [])],
     fall: [rain || snow ? String([page, wind, rain, snow, near(look.day, 0.2)]) : '', () => {
-      const layers = layersOf(outside, along);
-      const blown = veil(outside, layers, look, page);
-      return [...(blown ? [blown] : []), ...layers.map((layer, n) => fallingPicture(layer, page, 991 + 77 * n))];
+      const layers = layersOf(outside, along, abstract);
+      const blown = !abstract && veil(outside, layers, look, page);
+      return [...(blown ? [blown] : []), ...layers.map((layer, n) => fallingPicture(layer, page, 991 + 77 * n, abstract))];
     }],
     flash: [thunder ? 'on' : '', () => [box('lightning')]],
   };
@@ -133,10 +139,10 @@ export class Backdrop {
   }
 }
 
-export const backdropCss = `
-  .bg{overflow:hidden;contain:strict}
-  .bg>*,.bg>*>*{position:absolute;inset:0}
-  .bg canvas{inset:auto;left:0;top:0}
+export const backdropCss = (sky: string) => `
+  ${sky}{overflow:hidden;contain:strict}
+  ${sky}>*,${sky}>*>*{position:absolute;inset:0}
+  ${sky} canvas{inset:auto;left:0;top:0}
   .lightning{opacity:0;background:radial-gradient(70% 90% at 68% 12%,rgba(214,206,255,.6),rgba(150,140,255,.22) 45%,transparent 80%)!important;
     animation:lightning 11s linear infinite}
   @keyframes lightning{0%,91.4%,100%{opacity:0}91.6%{opacity:.85}92%{opacity:.15}92.4%{opacity:.6}94%{opacity:0}}

@@ -38,7 +38,53 @@ const layers = () => {
 };
 declare global { interface Window { kept: ReturnType<typeof layers> } }
 
+/** The same three choices work on a page without a plan, including when the weather changes while it is open. */
+export const pageWeather = (scenario: string): Behavior => ({
+  name: 'abstract weather responds to rain, and switching to ribbons releases the weather even without a weather entity',
+  scenario,
+  async check(page) {
+    await page.evaluate(() => window.changeHome({ 'home.background_style': 'abstract' }));
+    const sky = page.locator('.weather-sky');
+    await sky.locator('.layer-sky div').first().waitFor({ state: 'attached' });
+    await change(page, { [WEATHER]: ['rainy'] });
+    const rain = sky.locator('.layer-fall canvas:not(.leaving)');
+    assert.equal(await rain.count(), 2);
+    const old = await rain.first().elementHandle();
+    await page.evaluate(() => window.changeHome({ 'home.background_style': 'ribbons', 'home.weather': null }));
+    assert.equal(await sky.count(), 0);
+    assert.equal(await page.locator('svg.ribbons[aria-hidden=true]').count(), 1);
+    await page.waitForFunction((canvas) => !(canvas as HTMLCanvasElement).width, old);
+    await page.evaluate(() => window.changeHome({ 'home.background_style': 'abstract' }));
+    assert.equal(await sky.locator('.layer-fall canvas,.layer-clouds canvas').count(), 0);
+    assert.equal(await sky.locator('.layer-sky div').count(), 1);
+    await page.evaluate(() => window.changeHome({ 'home.background_style': null }));
+    assert.equal(await page.locator('.weather-sky,svg.ribbons').count(), 0);
+    assert.equal(await page.locator('.bg').count(), 1);
+  },
+});
+
 export const mapSky: Behavior[] = [
+  {
+    name: 'abstract weather keeps the incoming front, wind and mixed precipitation, and stands still on request', scenario: 'weather-snow-ahead',
+    moves: true, still: true,
+    async check(page) {
+      await page.evaluate(async () => {
+        const { card } = window.testCard();
+        const { connection } = card.hass;
+        await window.changeHome({ 'home.background_style': 'abstract' });
+        card.hass = { ...card.hass, connection }; // the connection with the forecast
+      });
+      await page.locator('.layer-ahead canvas').first().waitFor({ state: 'attached' });
+      await change(page, { [WEATHER]: ['snowy-rainy', { wind_speed: 12, wind_speed_unit: 'm/s', wind_bearing: 270 }] });
+      const marks = await falling(page);
+      assert.equal(marks.length, 5);
+      assert.ok(marks.every(({ painted, aside }) => painted && aside > 0));
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.waitForFunction(() => !window.testCard().root.querySelector('#bg')!.getAnimations({ subtree: true }).length);
+      assert.equal(await page.locator('.layer-ahead canvas').count(), 0);
+      assert.equal(await page.locator('.layer-fall canvas').count(), 5);
+    },
+  },
   {
     name: 'snow sinks in a calm and races sideways in a storm, as soon as the wind says so', scenario: 'weather-snowing-wind', moves: true,
     async check(page) {

@@ -247,6 +247,10 @@ const films = object({
 export const TABS = ['home', 'lights', 'climate', 'chores', 'security'] as const;
 export type Tab = typeof TABS[number];
 
+/** The first style is the one homes get without a setting. */
+export const BACKGROUND_STYLES = ['classic', 'abstract', 'ribbons'] as const;
+export type BackgroundStyle = typeof BACKGROUND_STYLES[number];
+
 const finding = written('an entity ID with an optional issue kind', /^[a-z_]+\.[a-z0-9_]+(?:#(?:battery|offline|stale|disabled|failed))?$/);
 
 export const settings = object({
@@ -256,6 +260,8 @@ export const settings = object({
       + ' when the cards don\'t speak that', oneOf(...LANGUAGES.map(({ id }) => id)))),
     time_zone: maybe(about('Like Europe/Paris. Home Assistant\'s own unless set', text)),
     clock: maybe(about('12 or 24 hours. As in the Home Assistant profile unless set', oneOf('12', '24'))),
+    background_style: maybe(about('The sky on the Home Map, room panel, Lights page and greeting. `classic` unless set.'
+      + ' Choose `abstract` for simplified live weather or `ribbons` for still bands of colour. New in 2.17.0', oneOf(...BACKGROUND_STYLES))),
     weather: maybe(entity('weather')),
     weather_warnings: maybe(about('Official weather warnings for where the home is: an entity that has them the way docs/cards.md says. The Home Map'
       + ' shows them among its warnings', entity('sensor', 'binary_sensor'))),

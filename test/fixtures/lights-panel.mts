@@ -171,7 +171,7 @@ export default {
     },
     {
       name: 'townhouse',
-      about: 'Another home: a room without a group, one that is a switch, no scenes.',
+      about: 'Abstract weather behind a room without a group, one that is a switch, no scenes.',
       base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z', controls: '[data-a="none"]', actions: [],
     },
   ],

@@ -3,11 +3,13 @@
 import { closeCss } from '../../ui/close.ts';
 import { cardCss, pageHeight, pillCss, roundButtonCss, screenCss } from '../../ui/styles.ts';
 import { adjustCss } from '../../features/lights/adjust.ts';
+import { pageWeatherCss } from '../../features/floorplan/outside/page-weather.ts';
 import { roomHeadCss, roomLightsCss } from '../../features/lights/room.ts';
 import { roomBarsCss } from '../../features/lights/rooms.ts';
 
 export const CSS = [
   screenCss('button,select'),
+  pageWeatherCss,
   `:host{--u:clamp(6px,.84vmin,8px);height:${pageHeight('100dvh', '56px')}}`,
   cardCss(),
   pillCss,
