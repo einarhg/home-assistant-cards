@@ -17,7 +17,7 @@ import { mapActions } from './map-actions.mts';
 import { statusWindow } from './status-window.mts';
 import { mapFloors } from './floors.mts';
 import { roomEnlarged } from './room-enlarged.mts';
-import { mapSky } from './sky.mts';
+import { mapSky, pageWeather } from './sky.mts';
 import { accessOnMap, accessOnPanel, accessOnSmallCards, reachOnPhone } from './access.mts';
 import { keysOnMap, reminderOnGreeting, reminderOnPanel } from './keys.mts';
 import { sameParts } from './parts.mts';
@@ -27,11 +27,11 @@ import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from '.
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn'), ...sameParts('settings', 'dock', 'parts-worn')],
   'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films,
-    ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating'), ...sameParts('films-break', 'heating', 'music-idle')],
+    ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating'), ...sameParts('films-break', 'heating', 'music-idle'), pageWeather('hero-night')],
   'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'alarm-off', 'lights'),
-    ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'music-playing')],
-  'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons'), ...sameParts('fine', 'form-buttons', 'texts', 'form-plan')],
-  'lights-panel': [...lightsPanel, ...levelsShow('now'), ...readable('now', 'adjust-lamp'), ...sameParts('now', 'adjust-lamp')],
+    ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'music-playing'), pageWeather('home-now')],
+  'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons'), ...sameParts('fine', 'form-buttons', 'form-background', 'texts', 'form-plan')],
+  'lights-panel': [...lightsPanel, ...levelsShow('now'), ...readable('now', 'adjust-lamp'), ...sameParts('now', 'adjust-lamp'), pageWeather('now')],
   'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health'), ...sameParts('health')],
   'laundry-panel': [...laundryPanel, ...readable('waiting', 'error'), ...sameParts('ready', 'waiting')],
   'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,

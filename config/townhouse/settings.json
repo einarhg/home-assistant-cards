@@ -2,6 +2,7 @@
   "version": 2,
   "home": {
     "language": "en", "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"],
+    "background_style": "abstract",
     "settings_lock": "script.save_guard",
     "ignored_findings": ["light.garden_party#offline"]
   },

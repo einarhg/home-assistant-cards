@@ -1,6 +1,7 @@
 // How the forms look: their fields, the list of the buttons, and the floor plan to pick from.
 
 import { EDGE, px, SKY, TYPE, WARN, WELL } from '../../ui/styles.ts';
+import { backgroundFormCss } from './background-form.ts';
 import { marksCss } from './plan-marks.ts';
 import { powerLightsCss } from './power-lights.ts';
 
@@ -16,6 +17,7 @@ export const formCss = `
   .room nav{margin:0}
   .room .note{margin:0;font-size:${TYPE.small};color:${WARN}}
   .room .gone{padding:${px(12)};border:1px solid ${WARN}8c;border-radius:${px(12)}}
+  ${backgroundFormCss}
   ${powerLightsCss}
   .listed{display:grid;gap:${px(8)};margin-top:${px(16)}}
   .listed .btn.wide{width:100%}

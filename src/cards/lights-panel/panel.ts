@@ -12,7 +12,6 @@
 // Nothing is drawn while a slider is dragged.
 
 import { BaseCard } from '../../ui/base-card.ts';
-import { attrOf } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import type { Home } from '../../home/home.ts';
@@ -22,11 +21,12 @@ import { lampState } from '../../devices/light/lamps.ts';
 import { lampsOf, lightRows } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
-import { skyGradient } from '../../ui/sky.ts';
-import { LightControls } from './controls.ts';
-import { roomHeadHtml, roomLightsHtml } from './room.ts';
-import { everyLightHtml, roomBarHtml } from './rooms.ts';
-import { RoomControls } from './rooms-controls.ts';
+import { pageSky, skyHtml } from '../../ui/sky.ts';
+import { PageWeather } from '../../features/floorplan/outside/page-weather.ts';
+import { LightControls } from '../../features/lights/controls.ts';
+import { roomHeadHtml, roomLightsHtml } from '../../features/lights/room.ts';
+import { everyLightHtml, roomBarHtml } from '../../features/lights/rooms.ts';
+import { RoomControls } from '../../features/lights/rooms-controls.ts';
 import { CSS } from './styles.ts';
 
 type LightsHass = HassStates & HassServices;
@@ -50,6 +50,7 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   /** The room beside the list. */
   private open: LightRow | undefined;
   private scenes = new SceneList();
+  private weather = new PageWeather(this);
   private controls = new LightControls(this, () => this.open, () => this.redraw());
   private rooms = new RoomControls(this, {
     rows: () => this.rows, pick: (row) => this.showRoom(row), adjust: (lamp) => this.controls.adjust(() => lamp), released: () => this.redraw(),
@@ -77,7 +78,10 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
     return 14;
   }
 
+  override start() { this.weather.draw(); }
+
   override stop() {
+    this.weather.stop();
     this.rooms.reset();
     this.controls.reset();
   }
@@ -108,7 +112,7 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   override render() {
     const { hass = {}, open } = this;
     if (!open) return html``;
-    return html`<div class="bg" style="background:${skyGradient(attrOf(hass, this.home.sun, 'elevation'))}"></div><div class="shade"></div>
+    return html`${skyHtml(pageSky(hass, this.home))}
       <div class="page"><div class="split${this.covering ? ' open' : ''}">
         <div class="card list" id="s-list">${listHtml(hass, this.home, this.rows, open.id)}</div>
         <div class="detail"><button class="btn round back" data-a="back" aria-label=${say('All rooms')}>${haIcon('mdi:arrow-left')}</button>
@@ -119,6 +123,7 @@ export class LightsPanel extends BaseCard<{ room?: string }, LightsHass> {
   }
 
   override afterRender() {
+    this.weather.draw();
     this.controls.draw();
   }
 }

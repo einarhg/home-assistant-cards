@@ -31,6 +31,35 @@ const openSettings = async (page: Page) => {
 
 export const statusWindow: Behavior[] = [
   {
+    name: 'the background picker previews, saves and restores the sky behind the open settings window', scenario: 'now',
+    async check(page) {
+      await show(page, {});
+      await keepSaved(page);
+      await openSettings(page);
+      const form = settings(page);
+      const choose = (style: string) => form.locator(`[name=background_style][value=${style}]`);
+      const save = form.locator('[data-a=save]');
+      await form.locator('[data-a=background]').click();
+      assert.ok(await choose('classic').isChecked());
+      await choose('abstract').check();
+      assert.ok(await save.isEnabled());
+      await choose('classic').check();
+      assert.ok(await save.isDisabled());
+      await choose('ribbons').check();
+      assert.equal(await page.locator('#bg .ribbons').count(), 0, 'a draft does not change the map');
+      await save.click();
+      await page.locator('#bg .ribbons').waitFor();
+      assert.equal(await page.locator('#bg canvas').count(), 0);
+      await form.locator('[data-a=background]').click();
+      assert.ok(await choose('ribbons').isChecked());
+      await choose('subtle').check();
+      await save.click();
+      await page.locator('#bg .layer-sky div').first().waitFor();
+      await form.locator('[data-a=undo]').click();
+      await page.locator('#bg .ribbons').waitFor();
+    },
+  },
+  {
     name: 'the heart is there with nothing to say, and only an administrator gets from it to the settings', scenario: 'now',
     async check(page) {
       await page.evaluate(() => window.changeHome({ devices: [], 'home.outside': null }));

@@ -22,6 +22,24 @@ to{transform:translateY(290px)}
 .taps{display:inline-grid;place-items:center;text-align:center;min-width:0}
 .taps>span,.taps::after{grid-area:1/1;min-width:0}
 .taps::after{content:attr(data-other);visibility:hidden}
+.weather-sky{overflow:hidden;contain:strict}
+.weather-sky>*,.weather-sky>*>*{position:absolute;inset:0}
+.weather-sky canvas{inset:auto;left:0;top:0}
+.lightning{opacity:0;background:radial-gradient(70% 90% at 68% 12%,rgba(214,206,255,.6),rgba(150,140,255,.22) 45%,transparent 80%)!important;animation:lightning 11s linear infinite}
+@keyframes lightning{0%,91.4%,100%{opacity:0}
+91.6%{opacity:.85}
+92%{opacity:.15}
+92.4%{opacity:.6}
+94%{opacity:0}
+}
+@keyframes glide{from{transform:var(--from)}
+to{transform:var(--to)}
+}
+.gliding{transform-origin:0 0;transform:var(--from);visibility:var(--weather,visible);animation:glide linear infinite;will-change:transform}
+@media(prefers-reduced-motion:reduce){.gliding{will-change:auto}
+}
+.weather-sky,.weather-sky::after{position:absolute;inset:0;pointer-events:none}
+.weather-sky::after{content:"";background:#04112d59}
 .card{min-height:268px;background:#0b1220;box-shadow:0 8px 28px rgba(0,0,0,.28)}
 svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .ov{position:relative;z-index:1;min-height:268px;padding:22px 26px 18px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;text-shadow:0 1px 2px rgba(10,20,45,.55),0 0 10px rgba(10,20,45,.6),0 0 24px rgba(10,20,45,.45)}

@@ -9,8 +9,8 @@ import { unitsOf } from '../core/units.ts';
 import type { UnitSource, Units } from '../core/units.ts';
 import { geometry } from './plan.ts';
 import type { Point } from './plan.ts';
-import { settings as rules, TABS } from './settings.ts';
-import type { ActionSettings, DeviceSettings, FloorSettings, RoomSettings, Screen, Settings, Tab } from './settings.ts';
+import { BACKGROUND_STYLES, settings as rules, TABS } from './settings.ts';
+import type { ActionSettings, BackgroundStyle, DeviceSettings, FloorSettings, RoomSettings, Screen, Settings, Tab } from './settings.ts';
 import type { Problem } from './rules.ts';
 
 export interface Room {
@@ -101,6 +101,7 @@ export type Films = NonNullable<Settings['films']>;
 export interface Home {
   timeZone?: string | undefined;
   units: Units;
+  backgroundStyle: BackgroundStyle;
   weather?: string | undefined;
   weatherWarnings?: string | undefined;
   sun: string;
@@ -281,6 +282,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   const lit = rooms.filter((r): r is Home['lit'][number] => !!r.light);
   const home: Home = {
     timeZone: zone, units: unitsOf(shows, set.home), weather: set.home?.weather, weatherWarnings: set.home?.weather_warnings, sun: 'sun.sun',
+    backgroundStyle: set.home?.background_style ?? BACKGROUND_STYLES[0],
     guestMode: set.home?.guest_mode,
     outside: find(set.home?.outside, 'home.outside'), main: find(set.home?.main_room, 'home.main_room') ?? lit[0] ?? rooms[0],
     rooms, lit, devices, floors, films: set.films,

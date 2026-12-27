@@ -1,52 +1,20 @@
 # fancy-cards / hero-townhouse
-# Another home: °F, two locks, two appliances, two people.
+# Abstract weather, °F, two locks, two appliances, two people.
 
 ## HTML
 <style></style>
 <ha-card>
 <div class="card">
-<svg class="bg" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 260">
-<defs>
-<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1">
-<stop offset="0" stop-color="#2f80ed"></stop>
-<stop offset="1" stop-color="#8fd3ff"></stop></linearGradient>
-<radialGradient id="sunGlow">
-<stop offset="0" stop-color="#fff2b0" stop-opacity=".9"></stop>
-<stop offset="1" stop-color="#ffb347" stop-opacity="0"></stop></radialGradient>
-<linearGradient id="fogG" x1="0" x2="1">
-<stop offset="0" stop-color="#fff" stop-opacity="0"></stop>
-<stop offset=".5" stop-color="#fff" stop-opacity=".7"></stop>
-<stop offset="1" stop-color="#fff" stop-opacity="0"></stop></linearGradient>
-<filter id="blur" height="200%" width="200%" x="-50%" y="-50%">
-<feGaussianBlur stdDeviation="9"></feGaussianBlur></filter>
-<mask id="moonMask">
-<rect fill="#fff" height="260" width="800"></rect>
-<circle cx="661" cy="55" fill="#000" r="20"></circle></mask></defs>
-<rect fill="url(#sky)" height="260" width="800"></rect>
-<circle cx="342.22222222222223" cy="139.6" fill="url(#sunGlow)" r="64"></circle>
-<circle cx="342.22222222222223" cy="139.6" fill="#fff6c8" r="22"></circle>
-<g style="animation:drift 124.17389917885885s linear infinite;animation-delay:-74.50433950731531s;transform-box:view-box">
-<g fill="#ffffff" opacity="0.92" transform="translate(0 77.98173740739003) scale(1.0815287049859763)">
-<ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
-<ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
-<ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
-<ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
-<g style="animation:drift 123.38818257208914s linear infinite;animation-delay:-26.898623800715427s;transform-box:view-box">
-<g fill="#ffffff" opacity="0.92" transform="translate(0 50.29176020761952) scale(1.2933538275770844)">
-<ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
-<ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
-<ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
-<ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
-<polygon fill="#6d8fb8" points="0,205 90,150 170,185 260,118 360,190 450,138 540,195 650,128 740,180 800,150 800,260 0,260"></polygon>
-<polygon fill="#456a93" points="0,228 120,192 220,216 330,176 440,222 560,186 680,224 800,196 800,260 0,260"></polygon>
-<rect fill="#0a101e" height="30" opacity=".55" width="800" x="0" y="230"></rect>
-<circle cx="87" cy="214" fill="#ffc15e" filter="url(#blur)" opacity=".28" r="34"></circle>
-<rect fill="#141a2b" height="34" width="54" x="60" y="198"></rect>
-<polygon fill="#0a0f1c" points="54,198 87,174 120,198"></polygon>
-<rect fill="#ffd27a" height="12" width="12" x="70" y="208"></rect>
-<rect fill="#ffd27a" height="12" width="12" x="92" y="208"></rect>
-<polygon fill="#0a1a1c" points="150,232 160,196 170,232"></polygon>
-<polygon fill="#0a1a1c" points="168,232 180,186 192,232"></polygon></svg>
+<div class="bg weather-sky" aria-hidden="true">
+<div class="layer-sky">
+<div style="background: radial-gradient(88px at 65% 90%, rgba(255, 225, 184, 0.796) 0%, rgba(255, 225, 184, 0.67) 28%, rgba(255, 225, 184, 0.3) 28.5%, rgba(255, 225, 184, 0.2) 46%, rgba(255, 225, 184, 0.14) 46.5%, rgba(255, 225, 184, 0.094) 69%, rgba(255, 225, 184, 0.055) 69.5%, rgba(255, 225, 184, 0.024) 99.5%, transparent 100%), radial-gradient(910px at 869px 598px, rgba(255, 225, 184, 0.298), rgba(255, 225, 184, 0.125) 28%, rgba(255, 225, 184, 0.035) 60%, rgba(255, 225, 184, 0)), linear-gradient(rgb(25, 64, 121), rgb(50, 99, 155) 55%, rgb(83, 134, 177));"></div></div>
+<div class="layer-stars"></div>
+<div class="layer-clouds">
+<canvas class="gliding" height="371" style="--from: translate(704px,160px) rotate(-0.7854rad) translate(-2226.8px,-742.0px) scale(5.800,4.000); --to: translate(704px,160px) rotate(-0.7854rad) translate(-742.0px,-742.0px) scale(5.800,4.000); animation-duration: 331.2s; animation-timing-function: steps(3312);" width="512"></canvas></div>
+<div class="layer-ahead"></div>
+<div class="layer-fall"></div>
+<div class="layer-flash"></div></div>
+<div class="shade"></div>
 <div class="ov">
 <div class="top">
 <div>

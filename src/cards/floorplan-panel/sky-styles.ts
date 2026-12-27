@@ -4,7 +4,7 @@ import { backdropCss } from '../../features/floorplan/outside/backdrop.ts';
 import { GLASS, onlyFor, withoutBlur } from '../../ui/styles.ts';
 
 export const skyCss = [
-  backdropCss,
+  backdropCss('.bg'),
   // Darker at the top, where the clock is, and a little towards the other edges. A low sun is at the edge, and has to show there.
   `.shade{pointer-events:none;background:linear-gradient(180deg,rgba(2,6,18,.3),transparent 150px),
     radial-gradient(120% 95% at 50% 42%,transparent 55%,rgba(2,5,16,.34))}`,

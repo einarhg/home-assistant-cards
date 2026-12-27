@@ -2,6 +2,7 @@
 
 import { say } from '../../../core/say.ts';
 import type { Word } from '../../../core/languages.ts';
+import { BackgroundForm } from '../background-form.ts';
 import { ButtonsForm } from '../buttons-form.ts';
 import type { SetupForm } from '../form.ts';
 import { IgnoredForm } from '../ignored-form.ts';
@@ -19,6 +20,7 @@ export function formFor(task: string | undefined, settings: Settings, hass: Setu
   switch (task) {
     case 'room': return new RoomEditor(settings, room, hass);
     case 'buttons': return new ButtonsForm(settings, hass);
+    case 'background': return new BackgroundForm(settings, hass);
     case 'replace': return new ReplaceForm(settings, hass, entity);
     case 'ignored': return new IgnoredForm(settings, hass);
     case 'plan': return new PlanForm(settings, hass);
@@ -32,7 +34,7 @@ export function tasksHtml(home: Home | undefined, forms: boolean) {
   return html`<h3>${say('By hand')}</h3><div class="tasks">${forms && home ? [
     button('rooms', 'floor-plan', 'Rooms'), button('buttons', 'gesture-tap-button', 'Buttons'),
     home.floors.length ? button('plan', 'map-search-outline', 'Floor plan') : '', button('replace', 'swap-horizontal', 'Replace an entity'),
-    button('dashboard', 'view-dashboard-outline', 'Make a dashboard'),
+    button('dashboard', 'view-dashboard-outline', 'Make a dashboard'), button('background', 'palette-outline', 'Background style'),
     home.ignoredFindings.length ? button('ignored', 'eye-off-outline', 'What Home health ignores') : '', button('texts', 'translate', 'Texts'),
   ] : ''}${button('edit', 'code-json', 'All settings')}${button('copy', 'content-copy', 'Copy all settings')}</div>`;
 }

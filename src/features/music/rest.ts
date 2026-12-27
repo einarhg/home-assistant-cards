@@ -95,5 +95,6 @@ export const restCss = `
   .pl .rest-cover{-webkit-appearance:none;appearance:none;aspect-ratio:1;margin:0;padding:0;border:0;border-radius:${px(12)};
     background:#ffffff14 center/cover;box-shadow:inset 0 0 0 1px ${EDGE};color:${SOFT};cursor:pointer;transition:scale .12s}
   .rest-cover:active{scale:.95}
-  .rest-tile.btn{aspect-ratio:1;min-height:0;padding:${px(2)};font-size:${px(12)};line-height:1.12}
+  /* Square beside the covers. Alone they would be as high as the panel is wide. */
+  .rest-cover~.rest-tile.btn{aspect-ratio:1;min-height:0;padding:${px(2)};font-size:${px(12)};line-height:1.12}
 `;

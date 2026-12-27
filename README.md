@@ -22,6 +22,7 @@ control it there. The cards work in any home: yours is described in settings, no
 - **It says what matters.** Smoke, a leak, an open door or a finished wash is in one line at the top. What is offline or low on battery is one
   tap away.
 - **It shows what you have.** One floor or several, two robots or none. What your home doesn't have isn't on the screen.
+- **Choose the sky.** [Background style](docs/cards.md#background-style) offers the original sky, abstract or subtle weather and still ribbons of colour.
 - **It works with any brand.** Basics for lights, thermostats, locks, blinds, robots, appliances and speakers, more for some brands, and a
   place on the plan for anything else, such as a mower or a camera. [What works with which device](docs/devices.md#what-works-today)
 - **It speaks your language,** if that is [English or Icelandic](languages/README.md), in °C or °F. Others can be added.
@@ -30,7 +31,7 @@ control it there. The cards work in any home: yours is described in settings, no
 
 The same map on phones, folding phones, tablets and computers:
 
-![The Home Map on three phones: Home at sunset, Lights in fog and Climate in a storm](docs/pictures/phones.webp)
+![The Home Map on three phones with ribbons at sunset on Home and abstract weather showing fog on Lights and a storm on Climate](docs/pictures/phones.webp)
 
 A small touch screen on the wall of a room gets a card of its own:
 

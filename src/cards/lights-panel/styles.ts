@@ -3,12 +3,14 @@
 import { buttonCss } from '../../ui/button.ts';
 import { selectorCss } from '../../ui/selector.ts';
 import { cardCss, LOOSE, pageHeight, screenCss, SOFT, TYPE } from '../../ui/styles.ts';
-import { adjustCss } from './adjust.ts';
-import { roomHeadCss, roomLightsCss } from './room.ts';
-import { roomBarsCss } from './rooms.ts';
+import { adjustCss } from '../../features/lights/adjust.ts';
+import { pageWeatherCss } from '../../features/floorplan/outside/page-weather.ts';
+import { roomHeadCss, roomLightsCss } from '../../features/lights/room.ts';
+import { roomBarsCss } from '../../features/lights/rooms.ts';
 
 export const CSS = [
   screenCss('button,select'),
+  pageWeatherCss,
   `:host{${LOOSE};height:${pageHeight('100dvh', '56px')}}`,
   cardCss,
   buttonCss,

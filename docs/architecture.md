@@ -200,15 +200,16 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Draw a TV on the plan, with its light | `features/floorplan/tv.ts` |
 | Draw a curtain or a blind on the plan, as far as it is open, also while it moves | `drawCloth` in `features/floorplan/curtain.ts`, `coverTravel` in `devices/cover.ts` |
 | Know what it is like outside, as numbers: clouds, rain, snow, wind in m/s, and what is on its way | `readOutside` in `features/floorplan/outside/outside.ts` |
-| Paint the weather behind a plan, or the shadow and the light around a home | `Backdrop`, `paintGround`, `paintLying` in `features/floorplan/outside/` |
+| Paint the weather behind a plan, or the shadow and the light around a home | `sceneOf`, `Backdrop`, `paintGround`, `paintLying` in `features/floorplan/outside/` |
 | Know which way north, the wind or the sun is on the screen | `wayTo` in `features/floorplan/outside/place.ts` |
-| Colour a page like the sky | `skyGradient`, `skyColours` in `ui/sky.ts` |
+| Colour a page like the sky | `pageSky`, `skyHtml` and `skyColours` in `ui/sky.ts`, `ribbons` in `ui/ribbons.ts` |
+| Show live weather on a card without a plan | `PageWeather` and `pageWeatherCss` in `features/floorplan/outside/page-weather.ts`. Draw on start and after rendering, stop with the card |
 | Mix two colours, or make one lighter or paler | `blend`, `graded` in `ui/blend.ts` |
 | Draw furniture, or a new piece of it | `furnitureSvg` in `features/floorplan/furniture/`, with `pen.ts` there: `rect`, `rounded`, `row`, `grain` |
 | Say how bright some lights are together | `brightnessPct` in `devices/light/lights.ts` |
 | Count or switch a room's lamps | `lampState`, `roomLights`, `lightTargets` in `devices/light/lamps.ts`, `allLightsOff`, and `toggleRoom`, `toggleTile` in `features/lights/` |
 | Show a room's lights and scenes, and make them work | `features/lights/room.ts`, `LightControls`, `SceneList` |
-| Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls` |
+| Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls`. The standalone page is in `cards/lights-panel/` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, `daysOf` for the days of a forecast by the hour, and `ClimateHistory` for a day, week or month of the rooms' sensors and thermostats |
 | Read official weather warnings | `weatherAlerts` in `devices/weather-alerts.ts` |

@@ -1,6 +1,6 @@
-// lights-panel-card. The Home Map shows it as its Lights tab.
+// lights-panel-card. The Home Map and this page share the controls in features/lights/.
 
-import { LightsPanel } from '../../features/lights/panel.ts';
+import { LightsPanel } from './panel.ts';
 import { defineCard } from '../../ui/base-card.ts';
 
 declare global {

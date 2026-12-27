@@ -286,6 +286,8 @@
 <ha-icon icon="mdi:swap-horizontal"></ha-icon>Replace an entity</button>
 <button class="btn" data-a="dashboard">
 <ha-icon icon="mdi:view-dashboard-outline"></ha-icon>Make a dashboard</button>
+<button class="btn" data-a="background">
+<ha-icon icon="mdi:palette-outline"></ha-icon>Background style</button>
 <button class="btn" data-a="texts">
 <ha-icon icon="mdi:translate"></ha-icon>Texts</button>
 <button class="btn" data-a="edit">

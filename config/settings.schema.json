@@ -32,6 +32,15 @@
           ],
           "description": "12 or 24 hours. As in the Home Assistant profile unless set"
         },
+        "background_style": {
+          "enum": [
+            "classic",
+            "abstract",
+            "subtle",
+            "ribbons"
+          ],
+          "description": "The sky on the Home Map, room panel, Lights page and greeting. `classic` unless set. Choose `abstract` for simplified weather, `subtle` for soft light and gentle motion, or `ribbons` for still bands of colour. New in 2.17.0"
+        },
         "weather": {
           "type": "string",
           "pattern": "^(?:weather)\\.[a-z0-9_]+$"

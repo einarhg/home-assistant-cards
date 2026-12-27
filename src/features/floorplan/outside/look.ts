@@ -1,10 +1,11 @@
 // What the weather looks like at this hour: the colours of the sky, the light on the clouds, and how much of each there is.
 
 import { between, smooth } from '../../../core/num.ts';
+import type { BackgroundStyle } from '../../../home/settings.ts';
 import { blend, graded, inHueOf, noDarker, rgba } from '../../../ui/blend.ts';
 import type { Rgb } from '../../../ui/blend.ts';
 import { rgbOf } from '../../../ui/colors.ts';
-import { downwards, skyColours } from '../../../ui/sky.ts';
+import { downwards, halo, skyColours, subtleSky } from '../../../ui/sky.ts';
 import type { SkyColours } from '../../../ui/sky.ts';
 import type { MoonOrSun, Way } from './place.ts';
 import type { Outside } from './outside.ts';
@@ -69,14 +70,34 @@ function glow(way: Way, [width, height]: readonly [number, number], far: number,
 }
 
 /** The sky as the background of the page. */
-export function skyCss({ colours }: Look, { cover, sun: { height } }: Outside, sun: Way, moon: MoonOrSun, page: readonly [number, number]) {
+export function skyCss(
+  { colours, warm, clear, cloud }: Look, { cover, sun: { height } }: Outside,
+  sun: Way, moon: MoonOrSun, page: readonly [number, number], style: BackgroundStyle,
+) {
+  if (style === 'subtle') {
+    const night = height < -5;
+    const at = (night ? moon.way : sun).map((v) => Math.round(50 + 45 * v) + '%').join(' ');
+    const light = night ? cloud.light : blend([185, 224, 246], [255, 186, 142], warm);
+    const strength = night ? 0.23 * moon.light : smooth(-5, 1, height) * (0.32 + 0.18 * warm);
+    return subtleSky(colours, at, light, strength * clear);
+  }
+  const abstract = style === 'abstract';
   const glows: string[] = [];
+  const shineAt = (way: Way, distance: number, size: number, colour: Rgb, strength: number) => {
+    if (abstract) {
+      // Keep the disc in the frame even on a tall phone.
+      const edge = 40 / Math.max(Math.abs(way[0]), Math.abs(way[1]));
+      const at = way.map((part) => Math.round(50 + part * edge) + '%').join(' ');
+      glows.push(halo(at, Math.round(Math.min(...page) * 0.33) + 'px', colour, Math.min(1, strength * 1.6)));
+    }
+    glows.push(glow(way, page, distance, size, colour, abstract ? strength * 0.6 : strength));
+  };
   const shine = (height < 0 ? smooth(-9, 0, height) * 0.7 : between(0.72, 0.42, smooth(3, 30, height))) * between(1, 0.12, smooth(0.3, 1, cover));
   if (shine > 0.01) {
     const high = smooth(0, 50, height);
-    glows.push(glow(sun, page, between(0.86, 0.42, high), between(1.2, 1.4, high), blend(rgbOf('#ff9a5a'), rgbOf('#fff0cc'), smooth(2, 28, height)), shine));
+    shineAt(sun, between(0.86, 0.42, high), between(1.2, 1.4, high), blend(rgbOf('#ff9a5a'), rgbOf('#fff0cc'), smooth(2, 28, height)), shine);
   }
-  if (moon.light > 0.02) glows.push(glow(moon.way, page, 0.86, 1.05, rgbOf('#a8c2ff'), 0.34 * moon.light * between(1, 0.3, cover)));
+  if (moon.light > 0.02) shineAt(moon.way, 0.86, 1.05, rgbOf('#a8c2ff'), 0.34 * moon.light * between(1, 0.3, cover));
   return [...glows, downwards(colours)].join();
 }
 

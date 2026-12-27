@@ -897,7 +897,7 @@ export default {
     },
     {
       name: 'townhouse',
-      about: 'Another home: two floors, °F and 12 hours, doors with sensors, a dishwasher under way, no music library.',
+      about: 'Abstract weather over two floors, °F and 12 hours, doors with sensors, a dishwasher under way, no music library.',
       base: 'townhouse', states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z',
       controls: '[data-more],[data-wash],[data-dock],[data-action],[data-floor],[data-act=spk]',
       actions: [],

@@ -39,5 +39,7 @@ export default {
       home: (set) => { delete set.plan; for (const device of set.devices!) if (device.kind === 'door') delete device.opening; }, prep: [{ click: '[data-a=dashboard]' }] },
     { name: 'one-room', about: 'Choose a light for a first room without editing JSON.', viewport: 'phone', home: null,
       states: { 'light.demo_kitchen': s('on'), 'climate.demo': s('heat') }, hass: HASS, prep: [{ click: '[data-a=room]' }] },
+    { name: 'form-background', about: 'The four skies on a phone, with the classic one selected by default.', viewport: 'phone', states, hass: HASS,
+      prep: [{ click: '[data-a=background]' }] },
   ],
 } satisfies Fixture;

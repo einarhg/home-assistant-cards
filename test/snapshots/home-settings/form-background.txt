@@ -1,0 +1,76 @@
+# home-settings / form-background
+# The four skies on a phone, with the classic one selected by default.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Settings</h2><span>Background style</span></header>
+<p>The Home Map, room panel, Lights page and greeting share this background.</p>
+<div class="room skies" aria-label="Background style" role="radiogroup">
+<label class="chosen"><span class="sample" style="background:radial-gradient(circle at 72% 38%,#ffc58999,transparent 52%),linear-gradient(180deg,rgba(28,45,95,1),rgba(81,75,125,1) 55%,rgba(169,105,98,1))"></span><span class="tick">
+<input name="background_style" type="radio" value="classic">Classic</span></label>
+<label class=""><span class="sample" style="background:radial-gradient(23cqw circle at 72% 38%,rgba(255,198,138,1) 0%,rgba(255,198,138,0.84) 28%,rgba(255,198,138,0.38) 28.5%,rgba(255,198,138,0.25) 46%,rgba(255,198,138,0.18) 46.5%,rgba(255,198,138,0.12) 69%,rgba(255,198,138,0.07) 69.5%,rgba(255,198,138,0.03) 99.5%,transparent 100%),linear-gradient(180deg,rgba(28,45,95,1),rgba(81,75,125,1) 55%,rgba(169,105,98,1))"></span><span class="tick">
+<input name="background_style" type="radio" value="abstract">Abstract weather</span></label>
+<label class=""><span class="sample" style="background:radial-gradient(ellipse 84% 94% at 72% 38%,rgba(255,198,138,0.45),rgba(255,198,138,0.144) 44%,transparent 100%),linear-gradient(180deg,rgba(26,43,87,1),rgba(67,66,109,1) 55%,rgba(123,85,87,1))"></span><span class="tick">
+<input name="background_style" type="radio" value="subtle">Subtle weather</span></label>
+<label class=""><span class="sample" style="background:none">
+<svg class="ribbons" aria-hidden="true" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:linear-gradient(180deg,rgba(28,45,95,1),rgba(81,75,125,1) 55%,rgba(169,105,98,1))" viewBox="0 0 1000 640">
+<defs>
+<radialGradient id="sky-pool" cx=".12" cy=".6" r=".7">
+<stop stop-color="rgba(126,183,173,1)" stop-opacity=".86"></stop>
+<stop offset=".5" stop-color="#106dc0" stop-opacity=".3"></stop>
+<stop offset="1" stop-color="#091843" stop-opacity="0"></stop></radialGradient>
+<radialGradient id="sky-bloom" cx=".87" cy=".28" r=".66">
+<stop stop-color="rgba(255,170,158,1)"></stop>
+<stop offset=".55" stop-color="#8165eb" stop-opacity=".38"></stop>
+<stop offset="1" stop-color="#5039aa" stop-opacity="0"></stop></radialGradient>
+<linearGradient id="sky-dusk" x2=".24" y2="1">
+<stop stop-color="#050e29" stop-opacity=".8"></stop>
+<stop offset=".65" stop-color="#0a1535" stop-opacity=".12"></stop>
+<stop offset="1" stop-color="#0b0e31" stop-opacity=".61"></stop></linearGradient>
+<linearGradient id="sky-fold" x1=".08" x2=".92" y1=".48" y2=".82">
+<stop stop-color="#081842" stop-opacity=".55"></stop>
+<stop offset=".32" stop-color="#173d83" stop-opacity=".12"></stop>
+<stop offset=".65" stop-color="rgba(255,170,158,1)" stop-opacity=".58"></stop>
+<stop offset="1" stop-color="#b6a2ff" stop-opacity=".2"></stop></linearGradient>
+<linearGradient id="sky-edge">
+<stop stop-color="#92fff4" stop-opacity=".55"></stop>
+<stop offset=".38" stop-color="#c5ecff" stop-opacity="0"></stop>
+<stop offset=".76" stop-color="#ffeedd" stop-opacity=".68"></stop>
+<stop offset="1" stop-color="#e4dfff" stop-opacity=".08"></stop></linearGradient>
+<radialGradient id="sky-crest" cx="0" cy=".6" r=".94">
+<stop stop-color="rgba(126,183,173,1)"></stop>
+<stop offset=".4" stop-color="#2357af" stop-opacity=".5"></stop>
+<stop offset="1" stop-color="#23164b" stop-opacity=".8"></stop></radialGradient></defs>
+<path d="M0 0H1000V640H0Z" fill="url(#sky-pool)"></path>
+<path d="M0 0H1000V640H0Z" fill="url(#sky-bloom)"></path>
+<path d="M0 0H1000V640H0Z" fill="url(#sky-dusk)"></path>
+<g fill="none" opacity=".46" stroke="url(#sky-edge)" stroke-width=".8">
+<path d="M-10 330C250 121 392 588 695 256S925 59 1050 78"></path>
+<path d="M-10 316C250 114 392 576 695 259S925 66 1050 78"></path>
+<path d="M-10 302C250 107 392 564 695 262S925 73 1050 78"></path>
+<path d="M-10 288C250 100 392 552 695 265S925 80 1050 78"></path>
+<path d="M-10 274C250 93 392 540 695 268S925 87 1050 78"></path>
+<path d="M-10 260C250 86 392 528 695 271S925 94 1050 78"></path>
+<path d="M-10 246C250 79 392 516 695 274S925 101 1050 78"></path>
+<path d="M-10 232C250 72 392 504 695 277S925 108 1050 78"></path>
+<path d="M-10 218C250 65 392 492 695 280S925 115 1050 78"></path></g>
+<g stroke="url(#sky-edge)" stroke-width="1.1">
+<path d="M-10 344C250 128 392 600 695 253S925 52 1050 78V660H-10Z" fill="url(#sky-fold)"></path>
+<path d="M-10 490C182 123 395 598 706 321C836 205 914 74 1050 105V660H-10Z" fill="url(#sky-crest)"></path>
+<path d="M-10 393C208 320 263 647 663 430C837 336 853 250 1050 266V660H-10Z" fill="url(#sky-fold)"></path>
+<path d="M-10 592C235 333 460 832 777 486Q903 349 1050 416V660H-10Z" fill="url(#sky-dusk)"></path></g>
+<path d="M0 0H1000V640H0Z" fill="#030b24" fill-opacity=".19"></path></svg></span><span class="tick">
+<input name="background_style" type="radio" value="ribbons">Ribbons</span></label></div>
+<div class="check" role="status">The format has no mistakes</div>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+
