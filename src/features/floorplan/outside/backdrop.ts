@@ -5,12 +5,14 @@
 import { smooth } from '../../../core/num.ts';
 import { bankAhead, cloudBands, drifting } from './clouds.ts';
 import { fallingPicture, layersOf, veil } from './falling.ts';
+import { lookOf, skyCss } from './look.ts';
 import type { Look } from './look.ts';
 import { keepTime, motionCss } from './motion.ts';
 import { randoms } from './noise.ts';
 import type { Outside } from './outside.ts';
 import { canvas, discard } from './picture.ts';
-import type { MoonOrSun, Way } from './place.ts';
+import { moonAt, wayTo } from './place.ts';
+import type { MoonOrSun, Place, Way } from './place.ts';
 
 const LAYERS = ['sky', 'stars', 'clouds', 'ahead', 'fall', 'flash'] as const;
 type Layer = (typeof LAYERS)[number];
@@ -24,8 +26,18 @@ export interface Scene {
   /** Where on the screen the wind blows to, and what lights the clouds. */
   along: Way;
   light: Way;
+  sun: Pick<MoonOrSun, 'way' | 'height'>;
   moon: MoonOrSun;
   page: Size;
+}
+
+/** The same sky seen from the map or a page without a plan. */
+export function sceneOf(outside: Outside, page: Size, now: number, place: Place, lies: { north: number; turned: boolean }): Scene {
+  const sun = { way: wayTo(outside.sun.from, lies), height: outside.sun.height };
+  const moon = moonAt(now, place, sun.height, lies);
+  const look = lookOf(outside, moon.light);
+  const sky = skyCss(look, outside, sun.way, moon, page);
+  return { outside, look, sky, sun, moon, page, along: wayTo(outside.wind.from + 180, lies), light: moon.light > 0.05 ? moon.way : sun.way };
 }
 
 const FADE = 1500;

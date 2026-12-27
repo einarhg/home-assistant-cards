@@ -9,7 +9,7 @@ export type Way = readonly [right: number, down: number];
 export interface MoonOrSun { way: Way; height: number; light: number }
 
 /** Where on Earth the home is. */
-interface Place { latitude?: number | undefined; longitude?: number | undefined }
+export interface Place { latitude?: number | undefined; longitude?: number | undefined }
 
 /** `bearing`: degrees clockwise from north. `turned`: the plan is turned a quarter, against the clock. */
 export function wayTo(bearing: number, { north, turned }: { north: number; turned: boolean }): Way {

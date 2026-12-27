@@ -6,13 +6,12 @@ import { HistoryRequest } from '../../core/history.ts';
 import { numberOr } from '../../core/num.ts';
 import { HOUR } from '../../core/time.ts';
 import { celsius } from '../../core/units.ts';
-import { Backdrop } from '../../features/floorplan/outside/backdrop.ts';
+import { Backdrop, sceneOf } from '../../features/floorplan/outside/backdrop.ts';
 import { groundPlace, paintGround } from '../../features/floorplan/outside/ground.ts';
-import { floorCss, glassOf, lookOf, skyCss } from '../../features/floorplan/outside/look.ts';
+import { floorCss, glassOf } from '../../features/floorplan/outside/look.ts';
 import { paintLying, REMEMBERED, snowLying, trimWeather } from '../../features/floorplan/outside/lying.ts';
 import type { Spell } from '../../features/floorplan/outside/lying.ts';
 import { readOutside } from '../../features/floorplan/outside/outside.ts';
-import { moonAt, wayTo } from '../../features/floorplan/outside/place.ts';
 import type { MoonOrSun } from '../../features/floorplan/outside/place.ts';
 import { floorColour, floorColours, PLAIN } from '../../features/floorplan/flooring.ts';
 import type { Rgb } from '../../ui/blend.ts';
@@ -54,14 +53,9 @@ export class SkyPart {
     const now = Date.now();
     const lies = { north: floor.north, turned: !!card.portrait };
     const outside = readOutside(stateObj(hass, home.sun), stateObj(hass, home.weather), card.forecast(), now);
-    const sun = { way: wayTo(outside.sun.from, lies), height: outside.sun.height };
-    const moon = moonAt(now, hass.config ?? {}, sun.height, lies);
-    const look = lookOf(outside, moon.light);
-    const page = [card.clientWidth, card.clientHeight] as const;
-    const sky = skyCss(look, outside, sun.way, moon, page);
-    this.backdrop.draw(background, {
-      outside, look, sky, moon, page, along: wayTo(outside.wind.from + 180, lies), light: moon.light > 0.05 ? moon.way : sun.way,
-    });
+    const scene = sceneOf(outside, [card.clientWidth, card.clientHeight], now, hass.config ?? {}, lies);
+    const { sun, moon, look, sky } = scene;
+    this.backdrop.draw(background, scene);
     card.style.setProperty('--sky', sky); // the top bar has it too where there is no blur
     // In Climate the floors have the colour of their temperature, which their own would change
     const ground = (colour: Rgb) => floorCss(look, card.matches('.climate') ? PLAIN : colour);

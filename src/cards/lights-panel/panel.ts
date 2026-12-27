@@ -22,10 +22,10 @@ import { lampsOf, lightRows } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { pageSky, skyHtml } from '../../ui/sky.ts';
-import { LightControls } from './controls.ts';
-import { roomHeadHtml, roomLightsHtml } from './room.ts';
-import { everyLightHtml, roomBarHtml } from './rooms.ts';
-import { RoomControls } from './rooms-controls.ts';
+import { LightControls } from '../../features/lights/controls.ts';
+import { roomHeadHtml, roomLightsHtml } from '../../features/lights/room.ts';
+import { everyLightHtml, roomBarHtml } from '../../features/lights/rooms.ts';
+import { RoomControls } from '../../features/lights/rooms-controls.ts';
 import { CSS } from './styles.ts';
 
 type LightsHass = HassStates & HassServices;

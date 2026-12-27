@@ -2,9 +2,9 @@
 
 import { closeCss } from '../../ui/close.ts';
 import { cardCss, pageHeight, pillCss, roundButtonCss, screenCss } from '../../ui/styles.ts';
-import { adjustCss } from './adjust.ts';
-import { roomHeadCss, roomLightsCss } from './room.ts';
-import { roomBarsCss } from './rooms.ts';
+import { adjustCss } from '../../features/lights/adjust.ts';
+import { roomHeadCss, roomLightsCss } from '../../features/lights/room.ts';
+import { roomBarsCss } from '../../features/lights/rooms.ts';
 
 export const CSS = [
   screenCss('button,select'),
