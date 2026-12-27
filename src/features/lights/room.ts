@@ -12,7 +12,7 @@ import type { HomeLamp } from '../../home/home.ts';
 import { attributes, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
-import { px, SOFT, TINT, TYPE } from '../../ui/styles.ts';
+import { px, SOFT, TINT, TITLE, TYPE } from '../../ui/styles.ts';
 import { lampsShown, together } from './model.ts';
 
 /** Has more to set than on, off and brightness. */
@@ -89,7 +89,7 @@ export const roomHeadCss = `
   .ri{flex:none;display:grid;place-items:center;--mdc-icon-size:${px(28)};color:${SOFT};transition:color .4s}
   .ri.on{color:var(--g)}
   .rt{flex:1;min-width:0}
-  .rt b{display:block;font-size:${TYPE.title};font-weight:600;line-height:1.2}
+  .rt b{display:block;${TITLE};line-height:1.2}
   .rt span{font-size:${TYPE.small};color:${SOFT}}
 `;
 
@@ -122,7 +122,7 @@ export const roomLightsCss = `
   .lamps .lvb:has(.lvb-t){grid-template-columns:${px(44)} minmax(0,1fr) auto ${px(44)};padding-right:0}
   .lamps .lvb.plain{padding-right:0;cursor:default}
   .lamps .lvb.plain>b{background:rgba(var(--lc),.14);box-shadow:none}
-  .lamps .lvb-t{color:${SOFT}}
+  .lamps .lvb-t{background:none;border-color:transparent;color:#c9dbee}
   .lamps .lvb.all :is(.lvb-n,.lvb-v){font-weight:600}
   .lamps+.scn{margin-top:${px(12)}}
   .scn{display:flex;flex-wrap:wrap;gap:${px(8)}}

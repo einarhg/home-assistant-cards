@@ -1,6 +1,6 @@
 // The level bar: the one control for setting a light's brightness, warmth or colour, in every card (the
 // Home Map's Lights rows and room sheets, the room panel's light, the Lights panel). A round row, filled from the left up to
-// the level in the light's colour. The fill has a round end too, and is never smaller than the drop below the symbol: 1% shows.
+// the level in the light's colour. Its fine lower edge turns up at the exact level, clear of the words and visible even at 1%.
 // Press or drag along the row to set it. Warmth and colour bars (.grad) show their whole scale in the row, with a white mark
 // at the level.
 //
@@ -13,16 +13,22 @@ import type { Attributes, Html } from './html.ts';
 import { haIcon } from './icon.ts';
 import { INK, px, RAIL, round, SOFT, TYPE } from './styles.ts';
 
+/** A short rise at the end keeps small values visible inside the rounded rail. */
+const fill = (degrees: number, left: number, right: number, line: number, opacity: number) =>
+  `border-radius:0;box-shadow:inset 0 -${line}px 0 rgba(var(--lc),${opacity});
+    background:linear-gradient(0deg,rgba(var(--lc),.95),rgba(var(--lc),0)) 100% 100%/2px 42% no-repeat,
+      linear-gradient(${degrees}deg,rgba(var(--lc),${left}),rgba(var(--lc),${right}))`;
+
 /** The bar's look for the rows matching `sel` and their `icon`; the card gives the row its layout. */
 export const levelBarCss = (sel: string, icon: string) =>
   [
     `${sel}{position:relative;box-sizing:border-box;${round(RAIL)};overflow:hidden;cursor:pointer;
       touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:border-color .4s}`,
     `${sel}:focus-visible,${sel} .lvb-n:focus-visible{outline:3px solid currentColor;outline-offset:-3px}`,
-    `${sel}>b{position:absolute;left:0;top:0;bottom:0;width:max(${px(44)},var(--lp,0%));border-radius:inherit;background:rgba(var(--lc),.42);
+    `${sel}>b{position:absolute;left:0;top:0;bottom:0;width:var(--lp,0%);${fill(110, .18, .28, 2, .88)};
       transition:width .35s;pointer-events:none}`,
     `${sel}:not(.on)>b{opacity:0}${sel}.drag>b{transition:none}${sel}>:not(b){position:relative}`,
-    `${icon}{display:flex;align-items:center;justify-content:center;color:${SOFT};transition:color .4s}`,
+    `${icon}{display:flex;align-items:center;justify-content:center;transition:color .4s}:where(${icon}){color:${SOFT}}`,
     `${icon} ha-icon{--mdc-icon-size:${px(20)}}`,
     `${sel}.on ${icon}{color:rgb(var(--lc))}`,
   ].join('');
@@ -32,9 +38,7 @@ export const levelBarCss = (sel: string, icon: string) =>
  * line below it. The line turns up where the fill ends: 1% is in the round corner, and still shows. Goes after levelBarCss.
  */
 export const cardLevelCss = (sel: string) => `
-  ${sel}>b{width:var(--lp,0%);border-radius:0;box-shadow:inset 0 -3px 0 rgba(var(--lc),.95);
-    background:linear-gradient(0deg,rgba(var(--lc),.95),rgba(var(--lc),0)) 100% 100%/2px 42% no-repeat,
-      linear-gradient(90deg,rgba(var(--lc),.12),rgba(var(--lc),.24))}`;
+  ${sel}>b{${fill(90, .12, .24, 3, .95)}}`;
 
 /** Warmth from candle orange to daylight blue, and the colour wheel: the scales a .grad bar shows. */
 export const WARMTH_SCALE = 'linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)';
@@ -47,11 +51,11 @@ export const levelBarRowCss = [
   `.lvb{display:grid;grid-template-columns:${px(44)} minmax(0,1fr) auto;align-items:center;gap:${px(4)};min-height:var(--lvb-h,${px(46)});
       padding:0 ${px(14)} 0 ${px(2)}}`,
   `.lvb-i{width:${px(44)};height:${px(44)}}`,
-  `.lvb-n{font-size:${TYPE.words};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}`,
+  `.lvb-n{font-size:${TYPE.words};font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}`,
   `.lvb-n small{display:block;font-size:${TYPE.small};font-weight:400;color:${SOFT};font-variant-numeric:tabular-nums}`,
   `.lvb-v{font-size:${TYPE.words};font-weight:600;font-variant-numeric:tabular-nums;text-align:right;color:${SOFT}}.lvb.on .lvb-v{color:inherit}`,
   `.lvb.grad{background:var(--scale);border-color:rgba(255,255,255,.2);color:${INK};text-shadow:0 0 4px rgba(255,255,255,.6)}`,
-  '.lvb.grad>b{width:var(--lp,0%);opacity:1;border-radius:0;background:none;box-shadow:inset -3px 0 0 #fff,2px 0 8px rgba(0,0,0,.35)}',
+  '.lvb.grad>b{opacity:1;background:none;box-shadow:inset -3px 0 0 #fff,2px 0 8px rgba(0,0,0,.35)}',
   '.lvb.grad :is(.lvb-i,.lvb-v,small){color:inherit}',
 ].join('');
 

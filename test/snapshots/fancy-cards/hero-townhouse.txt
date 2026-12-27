@@ -7,7 +7,7 @@
 <div class="card">
 <div class="bg weather-sky" aria-hidden="true">
 <div class="layer-sky">
-<div style="background: radial-gradient(88px at 65% 90%, rgba(255, 225, 184, 0.796) 0%, rgba(255, 225, 184, 0.67) 28%, rgba(255, 225, 184, 0.3) 28.5%, rgba(255, 225, 184, 0.2) 46%, rgba(255, 225, 184, 0.14) 46.5%, rgba(255, 225, 184, 0.094) 69%, rgba(255, 225, 184, 0.055) 69.5%, rgba(255, 225, 184, 0.024) 99.5%, transparent 100%), radial-gradient(910px at 869px 598px, rgba(255, 225, 184, 0.298), rgba(255, 225, 184, 0.125) 28%, rgba(255, 225, 184, 0.035) 60%, rgba(255, 225, 184, 0)), linear-gradient(rgb(25, 64, 121), rgb(50, 99, 155) 55%, rgb(83, 134, 177));"></div></div>
+<div style="background: radial-gradient(88px at 65% 90%, rgba(255, 225, 184, 0.796) 0%, rgba(255, 225, 184, 0.67) 28%, rgba(255, 225, 184, 0.3) 28.5%, rgba(255, 225, 184, 0.2) 46%, rgba(255, 225, 184, 0.14) 46.5%, rgba(255, 225, 184, 0.094) 69%, rgba(255, 225, 184, 0.055) 69.5%, rgba(255, 225, 184, 0.024) 99.5%, transparent 100%), radial-gradient(908px at 868px 597px, rgba(255, 225, 184, 0.298), rgba(255, 225, 184, 0.125) 28%, rgba(255, 225, 184, 0.035) 60%, rgba(255, 225, 184, 0)), linear-gradient(rgb(25, 64, 121), rgb(50, 99, 155) 55%, rgb(83, 134, 177));"></div></div>
 <div class="layer-stars"></div>
 <div class="layer-clouds">
 <canvas class="gliding" height="371" style="--from: translate(704px,160px) rotate(-0.7854rad) translate(-2226.8px,-742.0px) scale(5.800,4.000); --to: translate(704px,160px) rotate(-0.7854rad) translate(-742.0px,-742.0px) scale(5.800,4.000); animation-duration: 331.2s; animation-timing-function: steps(3312);" width="512"></canvas></div>
@@ -27,13 +27,13 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon><span>4 lights on</span></div>
-<button class="chip " data-act="info" data-id="lock.front">
+<button class="btn " data-act="info" data-id="lock.front">
 <ha-icon icon="mdi:lock"></ha-icon><span>Front door locked</span></button>
-<button class="chip warn" data-act="lock" data-id="lock.garage_side">
+<button class="btn warn" data-act="lock" data-id="lock.garage_side">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon><span>Side door unlocked · tap to lock</span></button>
-<button class="chip live" data-act="info" data-id="sensor.dishwasher_status">
+<button class="btn live" data-act="info" data-id="sensor.dishwasher_status">
 <ha-icon icon="mdi:dishwasher"></ha-icon><span>Washing up · 48 min left</span></button>
-<button class="chip warn" data-act="info" data-id="sensor.feeder_scale">
+<button class="btn warn" data-act="info" data-id="sensor.feeder_scale">
 <ha-icon icon="mdi:cat"></ha-icon><span>Cat feeder · Bowl is empty</span></button>
 <div class="chip good">
 <ha-icon icon="mdi:account"></ha-icon><span>Robin · home</span></div>

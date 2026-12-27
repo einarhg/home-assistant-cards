@@ -121,7 +121,7 @@ export class Heating extends BaseCard<object, Hass> {
   static override styles = `${panelCss}${chartCss}${climateRoomCss}
     :host{height:${pageHeight('100dvh', '56px')};overflow:auto;scrollbar-width:none}
     main{height:100%;min-height:0;display:flex;padding:clamp(12px,2.2vmin,20px)}
-    article{margin:0;width:100%;flex:1;display:flex;flex-direction:column;padding:0;background:none;border:0;-webkit-backdrop-filter:none;
+    article{margin:0;width:100%;flex:1;display:flex;flex-direction:column;padding:0;background:none;box-shadow:none;border:0;-webkit-backdrop-filter:none;
         backdrop-filter:none;${LOOSE}}
     article>header{position:absolute;opacity:0;pointer-events:none}
     .choices{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin:0 0 14px}

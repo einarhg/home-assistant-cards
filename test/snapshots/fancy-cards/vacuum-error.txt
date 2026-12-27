@@ -33,7 +33,7 @@
 <div class="nm">Robot vacuum</div>
 <div class="stt">Error</div>
 <div class="mt"></div></div></div>
-<button class="go" aria-label="Clean everywhere · Robot vacuum" data-act="go">
+<button class="btn go" aria-label="Clean everywhere · Robot vacuum" data-act="go">
 <ha-icon icon="mdi:play"></ha-icon><span>Clean everywhere</span></button></div></ha-card>
 <div class="toast" role="status"></div>
 
@@ -43,11 +43,64 @@
   tap 2: more-info vacuum.demo_robot_robot_cleaner
 
 ## CSS
-:host{display:block}
+:host{display:block;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
+.card,.cell,.rt{position:relative;border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:var(--ha-card-border-radius,calc(var(--s,1px)*20));color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);background:color-mix(in srgb,var(--card-background-color,#15243a) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.card{overflow:hidden}
 ha-icon{--mdc-icon-size:20px}
 @keyframes spin{to{transform:rotate(360deg)}
 }
+@keyframes drift{from{transform:translateX(-120px)}
+to{transform:translateX(920px)}
+}
+@keyframes fall{from{transform:translateY(-30px)}
+to{transform:translateY(290px)}
+}
+@keyframes twinkle{0%,100%{opacity:.25}
+50%{opacity:1}
+}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}
+50%{opacity:.7;transform:scale(1.04)}
+}
+@keyframes flicker{0%,100%{opacity:1}
+50%{opacity:.75}
+}
+.taps{display:inline-grid;place-items:center;text-align:center;min-width:0}
+.taps>span,.taps::after{grid-area:1/1;min-width:0}
+.taps::after{content:attr(data-other);visibility:hidden}
+.btn{font-family:inherit;font-weight:550;letter-spacing:0;cursor:pointer;transition:color .18s,background-color .18s,scale .11s,border-color .18s,filter .18s}
+.btn:focus-visible{outline:2px solid #dcf2ff;outline-offset:2px}
+@media(hover:hover){.btn:not(:disabled,.dis):hover{filter:brightness(1.16)}
+}
+.btn:not(:disabled):active{scale:.97;filter:brightness(.93)}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}
+}
+.btn{-webkit-appearance:none;appearance:none;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--s,1px)*8);flex:none;min-width:0;min-height:calc(var(--s,1px)*44);padding:calc(var(--s,1px)*4) calc(var(--s,1px)*14);border-radius:calc(var(--s,1px)*28);background:linear-gradient(180deg,#d5edff22,#b1d8ff09) padding-box,#263953cb;border:1px solid #d3e8ff35;border-top-color:#e9f5ff65;box-shadow:0 2px 4px #06102024;-webkit-backdrop-filter:var(--frost,none);backdrop-filter:var(--frost,none);color:#f4f8ff;font-size:calc(var(--s,1px)*15);line-height:1.2;text-align:center}
+.btn ha-icon{--mdc-icon-size:calc(var(--s,1px)*20);flex:none;color:var(--ac,inherit)}
+.btn>span{min-width:0;overflow-wrap:anywhere}
+.btn>b:empty{display:none}
+.btn small{display:block;font-size:calc(var(--s,1px)*13);font-weight:400;color:#c2d2e5}
+.btn.large{min-height:calc(var(--s,1px)*56)}
+.btn.round{width:calc(var(--s,1px)*44);height:calc(var(--s,1px)*44);padding:0;border-radius:50%}
+.btn.round.large{width:calc(var(--s,1px)*56);height:calc(var(--s,1px)*56)}
+.btn.large ha-icon{--mdc-icon-size:calc(var(--s,1px)*24)}
+.btn.tile{flex-direction:column;gap:calc(var(--s,1px)*6);min-height:calc(var(--s,1px)*72);padding:calc(var(--s,1px)*8) calc(var(--s,1px)*6)}
+.btn.tile ha-icon{--mdc-icon-size:calc(var(--s,1px)*24)}
+.btn.wide{justify-content:flex-start;gap:calc(var(--s,1px)*12);min-height:calc(var(--s,1px)*56);padding-inline:calc(var(--s,1px)*18);text-align:left}
+.btn.quiet{box-shadow:none}
+.btn.quiet:not(.round){border-color:transparent;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#7dd3fc}
+.btn.go{border-color:#a5e5ff;background:linear-gradient(#97dfff,#75ccfa);color:#09243c;box-shadow:none}
+.btn:is(.tile,.wide,.large):not(.round){border-radius:calc(var(--s,1px)*19)}
+.btn.warn{--c:#f5b66e}
+.btn.heat{--c:#ffa35c}
+.btn:is(.bad,.arm){--c:#ff8585}
+.btn.good{--c:#79d9a5}
+.btn:is(.on,[aria-pressed=true],.run,.sky,.live,.warn,.heat,.bad,.arm,.good){background:color-mix(in srgb,var(--c,#81d6ff) 24%,#101f36);border-color:color-mix(in srgb,var(--c,#81d6ff) 78%,transparent);box-shadow:none;color:var(--c,#81d6ff)}
+.btn:is(.go,.on,.run,.warn,.bad,.arm) small{color:inherit}
+.btn:is(:disabled,.dis){opacity:.45;pointer-events:none}
+/* A row of them, all as wide as each other. */ .btns{display:flex;flex-wrap:wrap;gap:calc(var(--s,1px)*8)}
+.btns>.btn{flex:1 1 0;min-width:min-content}
+.btn{--c:initial}
 .bot .b{transform-box:view-box;transform-origin:32px 32px}
 .bot.on .b{animation:steer 11s ease-in-out infinite}
 .bot.on .ground{animation:pass 11s cubic-bezier(.3,.1,.7,.9) infinite}
@@ -64,22 +117,17 @@ ha-icon{--mdc-icon-size:20px}
 72%,78%{transform:translate(-32px,0)}
 94%,100%{transform:translate(-64px,0)}
 }
-.card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--ha-card-border-radius,16px);color:var(--primary-text-color,#fff);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,var(--card-background-color,#1c1f26)),var(--card-background-color,#1c1f26) 70%);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+.card{display:flex;align-items:center;gap:14px;padding:14px 16px}
 .info{display:flex;align-items:center;gap:14px;flex:1;min-width:0;cursor:pointer}
 .bot{width:64px;height:64px;flex:none}
 .txt{flex:1;min-width:0}
 .nm{font-size:15px;font-weight:600}
-.stt{font-size:13px;font-weight:600;color:color-mix(in srgb,var(--c) 72%,var(--primary-text-color,#fff));margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stt{font-size:13px;font-weight:600;color:color-mix(in srgb,var(--c) 55%,var(--primary-text-color,#fff));margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mt{font-size:12px;opacity:.7;margin-top:2px;display:flex;gap:10px;align-items:center}
 .mt ha-icon{--mdc-icon-size:15px;margin-right:2px;vertical-align:-3px}
-button{font-family:inherit;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-button:active{transform:scale(.94)}
-.go{display:flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 16px;border-radius:999px;font-weight:600;font-size:13px;background:#15803d;color:#fff}
-.go.home{background:#7c3aed}
-.go.arm{background:#b45309}
-.go:disabled{opacity:.35;cursor:default}
-@media(max-width:420px){.go span{display:none}
-.go{padding:0 12px}
+.btn{font-size:13px}
+@media(max-width:420px){.btn span{display:none}
+.btn{padding:0 12px}
 }
 .toast{position:fixed;left:50%;bottom:calc(calc(var(--s,1px)*28) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--s,1px)*20));z-index:30;width:max-content;max-width:calc(100vw - 16px);padding:calc(var(--s,1px)*12) calc(var(--s,1px)*20);border-radius:calc(var(--s,1px)*12);background:#15243a;color:#f5f8fc;border:1px solid #f0f7ff1c;font-size:calc(var(--s,1px)*15);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 6px 20px rgba(2,6,18,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}

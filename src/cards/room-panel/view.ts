@@ -92,8 +92,8 @@ function thermostatTile(h: HomeModel) {
   const t = h.thermostat;
   const mode = (m: string, look: string, tap: Attributes) => {
     const { icon, color } = MODES[m] || { icon: 'mdi:thermostat', color: '#8a94ad' };
-    // It has its colour only while the thermostat is at work.
-    return html`<button class=${look} style="--c:${t.heating || t.cooling ? color : SOFT}" ${attributes(tap)}>${haIcon(icon)}</button>`;
+    const tint = m === 'heat' || m === 'cool' || t.heating || t.cooling ? color : SOFT;
+    return html`<button class=${look} style="--c:${tint}" ${attributes(tap)}>${haIcon(icon)}</button>`;
   };
   // More of them would be too small for a finger: then the one it is in opens the thermostat's details, which have them all.
   const modes = t.modes.length > MOST_MODES

@@ -86,7 +86,7 @@ export class Back {
 
 export const backCss = `
   .back+h2{margin-right:auto}
-  :host([embedded]) article{width:100%;padding-top:0;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :host([embedded]) article{width:100%;padding-top:0;border:0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   :host([embedded]) header{position:sticky;top:0;z-index:2;flex-wrap:nowrap;margin-inline:calc(-1*clamp(14px,3cqw,32px));padding:12px clamp(14px,3cqw,32px);
     background:${PANEL}}
   :host([embedded]) header span{min-width:0;text-align:right}

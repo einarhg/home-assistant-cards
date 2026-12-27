@@ -57,7 +57,7 @@ export const smallCards: Behavior[] = [
     name: 'a washer’s button that was never pressed looks like one that works, and one that is away doesn’t', scenario: 'washer-ready',
     async check(page) {
       const button = page.locator('[data-act=start]');
-      for (const [state, looks] of [['unknown', '1'], ['unavailable', '0.35']] as const) {
+      for (const [state, looks] of [['unknown', '1'], ['unavailable', '0.45']] as const) {
         await setState(page, `button.${W}start`, state);
         assert.equal(await button.evaluate((el) => getComputedStyle(el).opacity), looks, state);
       }
@@ -175,7 +175,7 @@ export const smallCards: Behavior[] = [
         card.remove();
         document.body.appendChild(card);
       });
-      await page.locator('.chip[data-act="lock"]').click({ timeout: 3000 });
+      await page.locator('.chips button[data-act="lock"]').click({ timeout: 3000 });
       assert.deepEqual(await page.evaluate(() => window.calls), ['lock.lock {"entity_id":"lock.replacement"}']);
     },
   },
@@ -254,7 +254,7 @@ export const smallCards: Behavior[] = [
   {
     name: 'no tap unlocks the door: the lock opens Home Assistant’s own dialog', scenario: 'hero-day-rain',
     async check(page) {
-      await page.locator('.chip', { hasText: 'Door locked' }).click({ timeout: 3000 });
+      await page.locator('.chips button', { hasText: 'Door locked' }).click({ timeout: 3000 });
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], ['more-info lock.demo_front']]);
     },
   },
@@ -266,7 +266,7 @@ export const smallCards: Behavior[] = [
           const states: States = state ? { 'lock.demo_front': { state, attributes: {} } } : {};
           const { card, root } = window.testCard();
           card.hass = window.makeHass(states);
-          return Array.from(root.querySelectorAll('.chip'), (chip) => chip.textContent ?? '');
+          return Array.from(root.querySelectorAll('.chips > *'), (chip) => chip.textContent ?? '');
         }, state);
         assert.ok(chips.some((text) => /^Door|^Lock/.test(text)), `${state}: ${chips.join()}`);
         assert.doesNotMatch(chips.join(), /Door locked/, String(state));
@@ -298,7 +298,7 @@ export const smallCards: Behavior[] = [
   {
     name: 'without a floor plan the light of each room counts', scenario: 'hero-townhouse',
     async check(page) {
-      const lights = page.locator('.chip').first();
+      const lights = page.locator('.chips > *').first();
       const front = await page.evaluate(() => {
         const { devices } = window.settings as { devices: { opening?: string }[] };
         return devices.findIndex(({ opening }) => opening);

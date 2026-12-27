@@ -57,7 +57,7 @@
 <ha-icon icon="mdi:minus"></ha-icon></button>
 <button class="btn round" aria-label="Raise" data-act="plus">
 <ha-icon icon="mdi:plus"></ha-icon></button>
-<button class="btn round on modes" aria-label="Modes: now Heat" data-act="more" data-ent="climate.upstairs" style="--c:#ff7a3d">
+<button class="btn round on modes" aria-label="Modes: now Heat" data-act="more" data-ent="climate.upstairs" style="--c:#ffa35c">
 <ha-icon icon="mdi:fire"></ha-icon></button></div></div>
 <div class="card light">
 <div id="lsl" class="lvb tall" style="--lc:255,200,97;--lp:0%"><b></b>

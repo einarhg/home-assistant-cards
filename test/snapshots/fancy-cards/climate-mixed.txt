@@ -28,8 +28,8 @@
 <path class="hit" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" data-e="climate.demo_living_room_thermostat" fill="none" pointer-events="stroke" stroke="transparent" stroke-linecap="round" stroke-width="36"></path></svg>
 <div class="nm">Living room</div>
 <div class="pm">
-<button class="pb" aria-label="Lower" data-act="temp" data-delta="-1" data-ent="climate.demo_living_room_thermostat">−</button>
-<button class="pb" aria-label="Raise" data-act="temp" data-delta="1" data-ent="climate.demo_living_room_thermostat">+</button></div></div>
+<button class="btn round" aria-label="Lower" data-act="temp" data-delta="-1" data-ent="climate.demo_living_room_thermostat">−</button>
+<button class="btn round" aria-label="Raise" data-act="temp" data-delta="1" data-ent="climate.demo_living_room_thermostat">+</button></div></div>
 <div class="cell" style="--c:#4da3ff">
 <svg viewBox="0 0 200 200">
 <path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" opacity=".14" stroke="currentColor" stroke-linecap="round" stroke-width="13"></path>
@@ -52,8 +52,8 @@
 <path class="hit" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" data-e="climate.demo_bedroom_thermostat" fill="none" pointer-events="stroke" stroke="transparent" stroke-linecap="round" stroke-width="36"></path></svg>
 <div class="nm">Bedroom</div>
 <div class="pm">
-<button class="pb" aria-label="Lower" data-act="temp" data-delta="-1" data-ent="climate.demo_bedroom_thermostat">−</button>
-<button class="pb" aria-label="Raise" data-act="temp" data-delta="1" data-ent="climate.demo_bedroom_thermostat">+</button></div></div>
+<button class="btn round" aria-label="Lower" data-act="temp" data-delta="-1" data-ent="climate.demo_bedroom_thermostat">−</button>
+<button class="btn round" aria-label="Raise" data-act="temp" data-delta="1" data-ent="climate.demo_bedroom_thermostat">+</button></div></div>
 <div class="cell off" style="--c:rgb(77,213,203)">
 <svg viewBox="0 0 200 200">
 <path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" opacity=".14" stroke="currentColor" stroke-linecap="round" stroke-width="13"></path>
@@ -75,8 +75,8 @@
 <path class="hit" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" data-e="climate.demo_office_thermostat" fill="none" pointer-events="stroke" stroke="transparent" stroke-linecap="round" stroke-width="36"></path></svg>
 <div class="nm">Office</div>
 <div class="pm">
-<button class="pb" aria-label="Lower" data-act="temp" data-delta="-1" data-ent="climate.demo_office_thermostat" disabled="">−</button>
-<button class="pb" aria-label="Raise" data-act="temp" data-delta="1" data-ent="climate.demo_office_thermostat" disabled="">+</button></div></div>
+<button class="btn round" aria-label="Lower" data-act="temp" data-delta="-1" data-ent="climate.demo_office_thermostat" disabled="">−</button>
+<button class="btn round" aria-label="Raise" data-act="temp" data-delta="1" data-ent="climate.demo_office_thermostat" disabled="">+</button></div></div>
 <div class="cell off" style="--c:#8892a6">
 <svg viewBox="0 0 200 200">
 <path d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" fill="none" opacity=".14" stroke="currentColor" stroke-linecap="round" stroke-width="13"></path>
@@ -97,17 +97,18 @@
 <path class="hit" d="M26.46 161.71 A96 96 0 1 1 173.54 161.71" data-e="climate.demo_bathroom_thermostat" fill="none" pointer-events="stroke" stroke="transparent" stroke-linecap="round" stroke-width="36"></path></svg>
 <div class="nm">Bathroom</div>
 <div class="pm">
-<button class="pb" aria-label="Lower" data-act="temp" data-delta="-1" data-ent="climate.demo_bathroom_thermostat" disabled="">−</button>
-<button class="pb" aria-label="Raise" data-act="temp" data-delta="1" data-ent="climate.demo_bathroom_thermostat" disabled="">+</button></div></div></div></ha-card>
+<button class="btn round" aria-label="Lower" data-act="temp" data-delta="-1" data-ent="climate.demo_bathroom_thermostat" disabled="">−</button>
+<button class="btn round" aria-label="Raise" data-act="temp" data-delta="1" data-ent="climate.demo_bathroom_thermostat" disabled="">+</button></div></div></div></ha-card>
 <div class="toast" role="status"></div>
 
 ## Buttons
 
 
 ## CSS
-:host{display:block}
+:host{display:block;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
-.card{position:relative;overflow:hidden;border-radius:24px;color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+.card,.cell,.rt{position:relative;border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:var(--ha-card-border-radius,calc(var(--s,1px)*20));color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);background:color-mix(in srgb,var(--card-background-color,#15243a) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.card{overflow:hidden}
 ha-icon{--mdc-icon-size:20px}
 @keyframes spin{to{transform:rotate(360deg)}
 }
@@ -126,9 +127,45 @@ to{transform:translateY(290px)}
 @keyframes flicker{0%,100%{opacity:1}
 50%{opacity:.75}
 }
+.taps{display:inline-grid;place-items:center;text-align:center;min-width:0}
+.taps>span,.taps::after{grid-area:1/1;min-width:0}
+.taps::after{content:attr(data-other);visibility:hidden}
+.btn{font-family:inherit;font-weight:550;letter-spacing:0;cursor:pointer;transition:color .18s,background-color .18s,scale .11s,border-color .18s,filter .18s}
+.btn:focus-visible{outline:2px solid #dcf2ff;outline-offset:2px}
+@media(hover:hover){.btn:not(:disabled,.dis):hover{filter:brightness(1.16)}
+}
+.btn:not(:disabled):active{scale:.97;filter:brightness(.93)}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}
+}
+.btn{-webkit-appearance:none;appearance:none;margin:0;display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--s,1px)*8);flex:none;min-width:0;min-height:calc(var(--s,1px)*44);padding:calc(var(--s,1px)*4) calc(var(--s,1px)*14);border-radius:calc(var(--s,1px)*28);background:linear-gradient(180deg,#d5edff22,#b1d8ff09) padding-box,#263953cb;border:1px solid #d3e8ff35;border-top-color:#e9f5ff65;box-shadow:0 2px 4px #06102024;-webkit-backdrop-filter:var(--frost,none);backdrop-filter:var(--frost,none);color:#f4f8ff;font-size:calc(var(--s,1px)*15);line-height:1.2;text-align:center}
+.btn ha-icon{--mdc-icon-size:calc(var(--s,1px)*20);flex:none;color:var(--ac,inherit)}
+.btn>span{min-width:0;overflow-wrap:anywhere}
+.btn>b:empty{display:none}
+.btn small{display:block;font-size:calc(var(--s,1px)*13);font-weight:400;color:#c2d2e5}
+.btn.large{min-height:calc(var(--s,1px)*56)}
+.btn.round{width:calc(var(--s,1px)*44);height:calc(var(--s,1px)*44);padding:0;border-radius:50%}
+.btn.round.large{width:calc(var(--s,1px)*56);height:calc(var(--s,1px)*56)}
+.btn.large ha-icon{--mdc-icon-size:calc(var(--s,1px)*24)}
+.btn.tile{flex-direction:column;gap:calc(var(--s,1px)*6);min-height:calc(var(--s,1px)*72);padding:calc(var(--s,1px)*8) calc(var(--s,1px)*6)}
+.btn.tile ha-icon{--mdc-icon-size:calc(var(--s,1px)*24)}
+.btn.wide{justify-content:flex-start;gap:calc(var(--s,1px)*12);min-height:calc(var(--s,1px)*56);padding-inline:calc(var(--s,1px)*18);text-align:left}
+.btn.quiet{box-shadow:none}
+.btn.quiet:not(.round){border-color:transparent;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#7dd3fc}
+.btn.go{border-color:#a5e5ff;background:linear-gradient(#97dfff,#75ccfa);color:#09243c;box-shadow:none}
+.btn:is(.tile,.wide,.large):not(.round){border-radius:calc(var(--s,1px)*19)}
+.btn.warn{--c:#f5b66e}
+.btn.heat{--c:#ffa35c}
+.btn:is(.bad,.arm){--c:#ff8585}
+.btn.good{--c:#79d9a5}
+.btn:is(.on,[aria-pressed=true],.run,.sky,.live,.warn,.heat,.bad,.arm,.good){background:color-mix(in srgb,var(--c,#81d6ff) 24%,#101f36);border-color:color-mix(in srgb,var(--c,#81d6ff) 78%,transparent);box-shadow:none;color:var(--c,#81d6ff)}
+.btn:is(.go,.on,.run,.warn,.bad,.arm) small{color:inherit}
+.btn:is(:disabled,.dis){opacity:.45;pointer-events:none}
+/* A row of them, all as wide as each other. */ .btns{display:flex;flex-wrap:wrap;gap:calc(var(--s,1px)*8)}
+.btns>.btn{flex:1 1 0;min-width:min-content}
+.btn{--c:initial}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.cell{position:relative;text-align:center;padding:10px 6px 12px;border-radius:22px;color:var(--primary-text-color,#fff);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 10%,transparent),color-mix(in srgb,var(--primary-text-color,#fff) 4%,transparent));border:1px solid color-mix(in srgb,var(--c) 22%,transparent)}
-.cell.busy{border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--c) 22%,transparent)}
+.cell{text-align:center;padding:10px 6px 12px}
+.cell.busy{border-color:color-mix(in srgb,var(--c) 78%,transparent)}
 .cell.off{opacity:.55}
 svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px;overflow:visible}
 .halo{animation:thpulse 8s linear infinite}
@@ -146,10 +183,7 @@ svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px;overflow:visible}
 }
 .nm{font-size:14px;font-weight:600}
 .pm{display:flex;justify-content:center;gap:14px;margin-top:8px}
-.pb{width:38px;height:38px;border-radius:50%;border:0;font-size:22px;line-height:1;cursor:pointer;color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--primary-text-color,#fff) 11%,transparent);transition:transform .15s,background .2s}
-.pb:hover{background:color-mix(in srgb,var(--c) 40%,transparent);transform:scale(1.1)}
-.pb:active{transform:scale(.92)}
-.pb:disabled{opacity:.35;pointer-events:none}
+.pm .btn{font-size:22px;line-height:1}
 .hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
 .cell.drag .hit{cursor:grabbing}
 .cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}

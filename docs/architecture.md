@@ -140,23 +140,23 @@ text of its own: then two buttons would look like two different things.
 | Part | Where | What it is for |
 |---|---|---|
 | Card | `CARD`, `cardCss` in `ui/styles.ts` | One dark frosted glass with one corner and one edge: a panel's cards, sheets, windows, the tiles of the rooms. A card has no other card in it, only lines |
-| Button | `buttonCss` in `ui/button.ts` | `.btn`, and with it `.go` for what most people came for (one on a card), `.quiet` for a way on, `.round` for a symbol alone, `.tile` and `.wide` for a symbol above or beside the name |
+| Button | `buttonCss` in `ui/button.ts` | `.btn`, and with it `.go` for what most people came for (one on a card), `.quiet` for a text link or a flatter key on a player, `.round` for a symbol alone, `.tile` and `.wide` for a symbol above or beside the name |
 | Selector | `selectorCss` in `ui/selector.ts` | `.pick`: one of several is picked. Tabs, floors, robots, modes, periods, speakers, filters. `.small` beside something that matters more. For many choices a `<select>`, which needs no class. What *does* something is a button, also when several stand in a row |
 | Level | `ui/level-bar.ts` | A row to drag along, filled up to the level. With `cardLevelCss` a whole card is one |
 | On, picked, running, warning | `TINT`, `stateCss` in `ui/styles.ts` | Always the same dark tint with an edge and words in the colour (`--c`) of what it is about: blue, a lamp's own, orange for heat, red for danger |
 
 - **The shape says what can be tapped.** A button, a selector, a list to open and a level have no corners (`ROUND`). A button that is larger than most
-  (`.tile`, `.wide`, `.large`) is squared off a little, to the corner of a card. A field to type in is dark and has corners.
-- **So does the colour.** `AZURE` is something to press, and `RAIL`, the same but hardly there, is what a picked part or a level lies in. Words about
-  the home, such as a detector that is offline, have neither: they stand on the page.
-- **The home's buttons stand on the page,** each on its own, without a card below them. A page says so with `LOOSE`, and then each has the glass
-  itself. They fill all of their place, on the map as on the wall panel.
+  (`.tile`, `.wide`, `.large`) is squared off a little, just inside the corner of a card. A field to type in is dark and has corners.
+- **An action catches the light at the top.** Buttons and drop-downs use the same slate face (`FACE`). A choice or a level sits in a dark
+  track (`RAIL`). The selected option has the same edge and tint as an active button. The sky blue fill is for the main action or play.
+- **A level fills to its exact value**, including the first few percent. Its lower edge turns up inside the rounded end of the row.
+- **The home's buttons stand on the page,** each on its own, without a card below them. A page uses `LOOSE` to blur what shows through them. They fill all of their place, on the map as on the wall panel.
 - **Sizes** are `px(n)`: one pixel at the scale of the page (`--s`), so everything keeps its proportions on a phone, a large screen and a wall panel. Text
   has the sizes in `TYPE`, and no others.
 - **Colours that say something stay as they are:** on the plan a lamp that is on is a disc in its own colour, and a picked room's label keeps the
   colour of its reading. Appliances and robots have their drawings.
 - **The Home Map makes its glass darker** the brighter it is outside. Firefox gets no blur, and nearly solid glass.
-- **The small cards** take their colours from Home Assistant's theme, because they lie on any dashboard.
+- **The small cards** use the same buttons and keep the dashboard's theme for their surfaces, text and border radius.
 
 Two checks in `test/behavior/` hold on to it: `sameParts` in `parts.mts` fails when something to tap isn't one of these parts, when it has corners, or
 when a part looks different from the others on its screen, and `readable` in `readable.mts` when a word doesn't stand out from what is behind it.

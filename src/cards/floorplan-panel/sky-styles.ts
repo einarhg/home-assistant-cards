@@ -23,7 +23,7 @@ export const skyCss = [
   '.ground,.lying{visibility:var(--weather,visible)}',
   // Where the side panel lies on the sky, all glass is darker, the more so the brighter it is out there: words on it have to be readable.
   onlyFor(':host(.v2:not(.isport,.stacked))', `
-    {--glass:rgba(21,36,58,calc(.2 + var(--dim,.4)*1.05))}
+    {--glass:rgba(14,29,50,calc(.53 + var(--dim,.4)*.51))}
     .sheet{background:${GLASS}}`),
   // Without blur, rain and snow would run right behind the letters
   withoutBlur(onlyFor(':host(.v2:not(.isport,.stacked))', '{--glass:rgba(21,36,58,.93)}')),

@@ -62,7 +62,7 @@
 
 ## Buttons
 [0] data-act=nav data-path=home ""
-  tap 1: button class "hit"; html -90 +91 44fce94f
+  tap 1: button class "hit"; html -90 +91 de7aaf62
     - <button class="btn round back" aria-label="Back" data-act="nav" data-path="home">
     - <ha-icon icon="mdi:arrow-left"></ha-icon></button>
     - <div class="lights">

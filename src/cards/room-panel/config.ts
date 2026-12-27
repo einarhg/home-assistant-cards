@@ -1,5 +1,6 @@
 // What a dashboard may set on the room panel, and how the thermostat's modes look.
 
+import { ACTIVE, HEAT } from '../../ui/styles.ts';
 import type { Home } from '../../home/home.ts';
 
 export type Page = 'home' | 'lights' | 'covers' | 'alarm' | 'movie' | 'music' | 'rest';
@@ -22,8 +23,8 @@ export const homeWithout = (home: Home, hide: NonNullable<PanelOptions['hide']>)
 export const MODES: Record<string, { icon: string; color: string } | undefined> = {
   off: { icon: 'mdi:power', color: '#8a94ad' },
   auto: { icon: 'mdi:calendar-sync', color: '#4da3ff' },
-  heat: { icon: 'mdi:fire', color: '#ff7a3d' },
-  cool: { icon: 'mdi:snowflake', color: '#4da3ff' },
+  heat: { icon: 'mdi:fire', color: HEAT },
+  cool: { icon: 'mdi:snowflake', color: ACTIVE },
   heat_cool: { icon: 'mdi:sun-snowflake-variant', color: '#8a94ad' },
   dry: { icon: 'mdi:water-percent', color: '#8a94ad' },
   fan_only: { icon: 'mdi:fan', color: '#8a94ad' },

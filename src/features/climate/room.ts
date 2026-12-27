@@ -14,7 +14,7 @@ import { roomReadings } from '../../home/rooms.ts';
 import { attributes, html, nothing } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { HEAT, px, SKY, SOFT, TEXT, TYPE } from '../../ui/styles.ts';
+import { HEAT, px, SKY, SOFT, TEXT, TITLE, TYPE } from '../../ui/styles.ts';
 import { largeChart, partsOf } from './chart.ts';
 import type { Chart, Metric } from './chart.ts';
 import { averages, PERIODS } from './history.ts';
@@ -131,7 +131,7 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
 /** Goes with chartCss. The card gives the box its frame. */
 export const climateRoomCss = `
   .cr-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:${px(4)} ${px(12)};min-height:${px(28)}}
-  .cr-name{display:flex;align-items:center;gap:${px(2)};min-width:0;font-size:${TYPE.title};font-weight:600;line-height:1.2;text-align:left;
+  .cr-name{display:flex;align-items:center;gap:${px(2)};min-width:0;${TITLE};line-height:1.2;text-align:left;
     --mdc-icon-size:${px(20)}}
   .cr-name ha-icon{color:${SOFT}}
   .cr-do{display:flex;align-items:center;gap:${px(6)};flex:none;font-size:${TYPE.small};color:${SOFT};--mdc-icon-size:${px(18)}}

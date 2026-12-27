@@ -1,6 +1,6 @@
 // How the page fits phones, unfolded phones and tall screens.
 
-import { BOTTOM_EDGE, CORNER, EDGE, FAINT, LOOSE, PANEL, px, SHADE, TOP_EDGE, TRAY, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, CORNER, EDGE, FAINT, LOOSE, px, SHADE, TOP_EDGE, TRAY, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
 import { LOWEST_PLAN, PANEL_PEEK } from './layout.ts';
 
 export const layoutCss = [
@@ -24,9 +24,9 @@ export const layoutCss = [
   :host(.narrow) .root{bottom:var(--low)}
   :host(.narrow) .head .panels{display:none}
   :host(.narrow) .low{display:flex;position:absolute;z-index:3;inset:auto 0 0;height:var(--low);align-items:start;
-    padding:4px 6px;border:solid ${EDGE};border-width:1px 0 0;border-radius:0;box-shadow:none;background:${TRAY};
+    padding:4px 6px;border:solid ${EDGE};border-width:1px 0 0;border-radius:0;box-shadow:none;background:${TRAY}f7;
     -webkit-backdrop-filter:none;backdrop-filter:none}
-  :host(.narrow) .low button{flex:1;flex-direction:column;gap:2px;min-width:0;min-height:50px;padding:0;
+  :host(.narrow) .low button{flex:1;flex-direction:column;gap:3px;min-width:0;min-height:50px;padding:0;
     font-size:min(12px,calc(5.8vw/var(--text,1)));white-space:nowrap}
   :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
   :host(.narrow) .toast{bottom:calc(var(--low) + 16px + ${BOTTOM_EDGE})}
@@ -87,10 +87,11 @@ export const layoutCss = [
   :host(.v2:is(.isport,.stacked)) .stage>.floors{left:calc(var(--edge) - var(--column))}
   :host(.v2:is(.isport,.stacked)) .overlay{inset-inline:var(--edge)}
   :host(.v2:is(.isport,.stacked)) .main{gap:0}
-  :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;gap:10px;margin:8px calc(-1*var(--edge)) 0;
-    padding:18px var(--edge) 14px;border-radius:${CORNER} ${CORNER} 0 0;background:linear-gradient(${PANEL}f5,${TRAY}fa);
-    --glass:#d6e8ff12;${LOOSE};
+  :host(.v2:is(.isport,.stacked)) .side{position:relative;z-index:3;flex:auto;margin:8px calc(-1*var(--edge)) 0;
+    padding:18px var(--edge) 14px;border-radius:${CORNER} ${CORNER} 0 0;background:linear-gradient(#132137f5,#0e192cf9);
+    --glass:#afcfff10;${LOOSE};
     border-top:1px solid #f0f7ff30;box-shadow:0 -7px 24px #06132666}
+  :host(.isport) #rc-act .btn{padding-inline:5px}
   .grip{display:none}
   :host(.v2:is(.isport,.stacked)) .grip{display:block;position:absolute;z-index:1;top:-6px;left:50%;
     width:120px;height:26px;margin-left:-60px;border-radius:13px}

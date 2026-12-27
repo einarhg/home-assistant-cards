@@ -11,7 +11,7 @@ import { html, raw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { dragLevel, levelKey, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
 import { panelCss } from '../../ui/panel.ts';
-import { CORNER, onlyFor, px, SKY, SOFT, TYPE } from '../../ui/styles.ts';
+import { onlyFor, px, SKY, SOFT, TYPE } from '../../ui/styles.ts';
 
 const percent = (v: number) => v ? v + '%' : say('Off');
 /** The presets with levels of their own. */
@@ -29,7 +29,7 @@ type Levels = Record<Preset, Record<string, number>>;
 const wideCss = `@media (orientation:landscape){
   :host([wide]),:host([wide]) main,:host([wide]) article{height:100%}
   ${onlyFor(':host([wide])', `
-    article{width:100%;border:0;border-radius:0;background:none;padding:0;display:grid;
+    article{width:100%;border:0;box-shadow:none;border-radius:0;background:none;padding:0;display:grid;
       grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
       gap:${px(8)} ${px(16)}}
     article>header{grid-column:1/-1;min-height:${px(48)};padding-left:${px(60)}}
@@ -37,7 +37,7 @@ const wideCss = `@media (orientation:landscape){
     :is(.scene,.film,.bars){margin:0;grid-area:2/1}
     .scene svg{border-radius:${px(12)}}
     article>nav{grid-area:2/2/4;flex-flow:column nowrap;margin:0}
-    article>nav>button{justify-content:flex-start;padding-left:${px(18)};min-height:${px(48)};border-radius:${CORNER}}
+    article>nav>button{justify-content:flex-start;padding-left:${px(18)};min-height:${px(48)}}
     .follow{grid-area:4/1;padding:0 ${px(6)};min-height:${px(48)}}
     .edit{grid-area:4/2;margin:0;width:100%;min-height:${px(48)}}
     article:has(fieldset){grid-template-columns:1fr 1fr}

@@ -27,7 +27,8 @@ import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from '.
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn'), ...sameParts('settings', 'dock', 'parts-worn')],
   'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films,
-    ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating'), ...sameParts('films-break', 'heating', 'music-idle'), pageWeather('hero-night')],
+    ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating'),
+    ...sameParts('films-break', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
   'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'alarm-off', 'lights'),
     ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'music-playing'), pageWeather('home-now')],
   'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons'), ...sameParts('fine', 'form-buttons', 'form-background', 'texts', 'form-plan')],

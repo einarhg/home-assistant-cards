@@ -520,3 +520,4 @@ The greeting's chips say how many lights are on, how the locks are, which doors 
 is home. Tap one for its details. Tapping an unlocked lock locks it, and to unlock one it opens Home Assistant's own dialog. A
 finished load is marked as emptied with a second tap, so that nobody takes the reminder away who only wants to know more. It is the same on the room
 panel.
+Buttons have a lighter top edge. A coloured outline marks what is selected or on. The main action has a bright blue fill.

@@ -31,7 +31,8 @@ module for it.
 | The Home Map is the one screen for the whole home. The pages Overview and Robot vacuum went in 2.0.0 | They showed what the map shows, and each had to be kept up beside it. A home without a floor plan has the [small cards](cards.md#pages-and-small-cards) |
 | Cleaning everywhere takes two taps on every card, and no card says that a robot cleans until the robot does | From one screen a tap by mistake did nothing, from another it sent the robot through the home. Home Assistant only says that it passed a command on |
 | A few parts for everything: one card, one button, one selector, one level | Each card once drew its own. With the same colours on all of them there were still 35 plain buttons, and nobody could tell a button from a card |
-| The shape says what can be tapped: no corners | Raised grey buttons beside dark trays with choices in them looked like two different designs, and a button with a card's surface passed for a card |
+| The shape says what can be tapped: no corners | A button with a card's surface passed for a card |
+| Ordinary buttons have a slate face lit from above. Choices sit on a darker track | Blue buttons were hard to tell apart from selected options |
 | Larger buttons are squared off a little | Fully round they look like balloons |
 | Only a card's main button is all light blue. What is picked or on is a dark tint with an edge | When tabs, choices, rooms and buttons all had the same bright fill, nothing said where to look first |
 | Home on the map has no button for a robot | It is in Chores, a tap away, where the rooms and the way to clean are picked too |

@@ -11,8 +11,7 @@ import {
 import { armedAttributes, ConfirmTap } from '../../ui/confirm-tap.ts';
 import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { spinKeyframes } from '../../ui/styles.ts';
-import { FancyCard } from './base.ts';
+import { FancyCard, fancyControls } from './base.ts';
 
 class VacuumCard extends FancyCard {
   protected override deviceKind = 'vacuum' as const;
@@ -63,35 +62,25 @@ class VacuumCard extends FancyCard {
       <div class="info" data-act="info" role="button" tabindex="0">${robotSvg(name, v.cleaning, color)}<div class="txt">
         <div class="nm">${name}</div><div class="stt">${armed ? say('Tap again') : this.control.busy(vacuum) || v.text}</div>
         <div class="mt">${level}${progress ? html`<span>${progress}</span>` : ''}</div></div></div>
-      <button class="go${v.cleaning ? ' home' : armed ? ' arm' : ''}" data-act="go" ${attributes(label)} ?disabled=${dead}>
+      <button class="btn ${v.cleaning ? 'on' : armed ? 'arm' : 'go'}" data-act="go" ${attributes(label)} ?disabled=${dead}>
         ${haIcon(`mdi:${v.cleaning ? 'home-import-outline' : armed ? 'alert' : 'play'}`)}<span>${text}</span></button>
     </div></ha-card>`;
   }
 
   /** --c: the colour of what it does. */
   static override styles = `
-          :host{display:block}*{box-sizing:border-box}ha-icon{--mdc-icon-size:20px}
-          ${spinKeyframes}${robotMotionCss}
-          .card{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:14px 16px;
-            border-radius:var(--ha-card-border-radius,16px);color:var(--primary-text-color,#fff);
-            background:linear-gradient(135deg,color-mix(in srgb,var(--c) 18%,var(--card-background-color,#1c1f26)),var(--card-background-color,#1c1f26) 70%);
-            border:1px solid color-mix(in srgb,var(--c) 30%,transparent);
-            font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif)}
+          ${fancyControls}${robotMotionCss}
+          .card{display:flex;align-items:center;gap:14px;padding:14px 16px}
           .info{display:flex;align-items:center;gap:14px;flex:1;min-width:0;cursor:pointer}
           .bot{width:64px;height:64px;flex:none}
           .txt{flex:1;min-width:0}
           .nm{font-size:15px;font-weight:600}
-          .stt{font-size:13px;font-weight:600;color:color-mix(in srgb,var(--c) 72%,var(--primary-text-color,#fff));
+          .stt{font-size:13px;font-weight:600;color:color-mix(in srgb,var(--c) 55%,var(--primary-text-color,#fff));
             margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
           .mt{font-size:12px;opacity:.7;margin-top:2px;display:flex;gap:10px;align-items:center}
           .mt ha-icon{--mdc-icon-size:15px;margin-right:2px;vertical-align:-3px}
-          button{font-family:inherit;border:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s}
-          button:active{transform:scale(.94)}
-          .go{display:flex;align-items:center;gap:6px;flex:none;height:42px;padding:0 16px;border-radius:999px;font-weight:600;
-            font-size:13px;background:#15803d;color:#fff}
-          .go.home{background:#7c3aed}.go.arm{background:#b45309}
-          .go:disabled{opacity:.35;cursor:default}
-          @media(max-width:420px){.go span{display:none}.go{padding:0 12px}}`;
+          .btn{font-size:13px}
+          @media(max-width:420px){.btn span{display:none}.btn{padding:0 12px}}`;
 }
 
 export const vacuum = ['fancy-vacuum-card', VacuumCard, {

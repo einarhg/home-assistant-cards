@@ -1,12 +1,12 @@
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
-import { px, SOFT, stateCss, TYPE } from '../../ui/styles.ts';
+import { px, SOFT, stateCss, TITLE, TYPE } from '../../ui/styles.ts';
 
 export const laundryCss = `
-  .wtop{display:flex;align-items:center;gap:${px(14)}}
+  .wtop{display:flex;align-items:center;gap:${px(12)}}
   .machine{width:${px(96)};height:auto;flex:none}
   ${applianceMotionCss}
   .vt{flex:1;min-width:0;cursor:pointer}
-  .big{font-size:${TYPE.title};font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+  .big{${TITLE};line-height:1.2;overflow-wrap:anywhere}
   .sub{font-size:${TYPE.small};color:${SOFT}}
   .wbar{margin-top:${px(12)}}
   .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:${px(8)};margin-top:${px(10)}}

@@ -25,14 +25,8 @@ class RoomsCard extends FancyCard {
 
   static override styles = `${fancyCss}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
-        .rt{position:relative;overflow:hidden;cursor:pointer;text-align:center;padding:12px 8px 12px;border-radius:22px;
-          color:var(--primary-text-color,#fff);
-          background:color-mix(in srgb,var(--primary-text-color,#fff) 5%,transparent);
-          border:1px solid color-mix(in srgb,var(--primary-text-color,#fff) 10%,transparent);
-          transition:transform .15s,box-shadow .25s}
-        .rt.on{background:linear-gradient(180deg,color-mix(in srgb,var(--g) 24%,transparent),color-mix(in srgb,var(--g) 5%,transparent));
-          border-color:color-mix(in srgb,var(--g) 45%,transparent);
-          box-shadow:0 0 20px color-mix(in srgb,var(--g) 20%,transparent)}
+        .rt{overflow:hidden;cursor:pointer;text-align:center;padding:12px 8px;transition:transform .15s,border-color .25s}
+        .rt.on{border-color:color-mix(in srgb,var(--g) 78%,transparent)}
         .rt.na .bulb{opacity:.35}
         .rt.apart{cursor:default}
         .rt:not(.apart):hover{transform:translateY(-2px)}.rt:not(.apart):active{transform:scale(.97)}

@@ -112,9 +112,9 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-on"></ha-icon><span>1 light on</span></div>
-<button class="chip " data-act="info" data-id="lock.demo_front">
+<button class="btn " data-act="info" data-id="lock.demo_front">
 <ha-icon icon="mdi:lock"></ha-icon><span>Door locked</span></button>
-<button class="chip live" data-act="info" data-id="sensor.demo_washing_machine_operation_state">
+<button class="btn live" data-act="info" data-id="sensor.demo_washing_machine_operation_state">
 <ha-icon icon="mdi:washing-machine"></ha-icon><span>Washing · 1h 15m left</span></button>
 <div class="chip ">
 <ha-icon icon="mdi:account"></ha-icon><span>Away</span></div></div></div></div></ha-card>

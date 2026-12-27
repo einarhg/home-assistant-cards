@@ -9,7 +9,7 @@ import { BAD, GOOD, NAVY, SKY, SKY_INK, SOFT, TEXT, spinKeyframes, k, px, u } fr
 /** What stands on the plan: dark enough for its letters on a sunny floor. */
 const LABEL = `background:${NAVY}eb;border:1px solid #daecff30`;
 /** The label of a room that is picked. The colour of its reading still shows on it. */
-export const CHOSEN_LABEL = `background:color-mix(in srgb,${SKY} 16%,${NAVY});border-color:${SKY};box-shadow:0 0 0 .75px ${SKY},0 2px 6px #06142650`;
+export const CHOSEN_LABEL = `background:#173955;border-color:#8ad9ff;box-shadow:0 0 0 .75px ${SKY},0 2px 6px #06142650`;
 
 /** Rooms, furniture, walls, doors, the glow of the lamps. */
 export const planCss = [
@@ -94,8 +94,8 @@ export const fixturesCss = [
   '.curt .fold{stroke-width:1.5;opacity:.9}',
   // Room chips and badges on the map. The letters grow with the plan, on a screen higher than 1080 pixels further than on others.
   `.rchip{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:44px;gap:2px;padding:4px 7px;border-radius:10px;cursor:pointer;
-    ${LABEL};color:${TEXT};box-shadow:0 2px 6px #06142638;line-height:1.1;transition:border-color .3s,background .3s}
-  .rchip .n{font-size:clamp(12px,${k(18)},max(16px,${u(1.45)}));font-weight:600;white-space:nowrap;display:flex;align-items:center}
+    ${LABEL};border-color:#e2f1ff2b;color:${TEXT};box-shadow:0 2px 6px #06142638;line-height:1.1;transition:border-color .3s,background .3s}
+  .rchip .n{font-size:clamp(12px,${k(18)},max(16px,${u(1.45)}));font-weight:550;white-space:nowrap;display:flex;align-items:center}
   .rchip .v{font-size:clamp(11px,${k(16)},max(14px,${u(1.27)}));white-space:nowrap;font-variant-numeric:tabular-nums}
   .rchip .dot{display:none;width:5px;height:5px;margin-right:5px;border-radius:50%;background:${GOOD}}
   .rchip.occ .dot{display:block;animation:breathe 4s ease-in-out infinite}

@@ -21,7 +21,7 @@ export const overlayCss = `
   .tiles.single{display:flex;flex-direction:column}
   .tiles>*,.others>*{${CARD};transition:background .2s,opacity .2s,border-color .3s}
   .others{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(max(94px,10ch),1fr));grid-auto-rows:4.6em;gap:inherit;font-size:${TYPE.small}}
-  .tiles>.others{background:none;border:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .tiles>.others{background:none;box-shadow:none;border:0;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}
   ${withoutBlur(`.tiles>:not(.others),.others>*{background:${PANEL}ed}`)}
   .sky{position:absolute;inset:0;z-index:30;overflow:hidden;pointer-events:none}
   .side .btn.wide{padding:0 ${px(12)}}

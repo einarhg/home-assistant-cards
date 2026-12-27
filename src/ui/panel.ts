@@ -27,5 +27,5 @@ export const panelCss = `
   button{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
   /* A row that opens or switches something */
   .row{width:100%;padding:${px(8)} 0}
-  button:focus-visible{outline:2px solid ${SKY};outline-offset:2px}
+  button:not(.btn,.pick>button):focus-visible{outline:2px solid ${SKY};outline-offset:2px}
 `;

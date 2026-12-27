@@ -119,5 +119,5 @@ const reminder = (scenario: string, chip: string): Behavior => ({
     assert.equal(await button.getAttribute('aria-label'), null);
   },
 });
-export const reminderOnGreeting = [reminder('hero-golden-fog', '.chip[data-act=emptied]')];
+export const reminderOnGreeting = [reminder('hero-golden-fog', '.chips button[data-act=emptied]')];
 export const reminderOnPanel = [reminder('home-day', '.chips [data-act=emptied]')];

@@ -93,7 +93,7 @@
 <div class="chips">
 <div class="chip ">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>0 lights on</span></div>
-<button class="chip warn" data-act="info" data-id="lock.demo_front">
+<button class="btn warn" data-act="info" data-id="lock.demo_front">
 <ha-icon icon="mdi:lock-question"></ha-icon><span>Lock offline</span></button></div></div></div></ha-card>
 <div class="toast" role="status"></div>
 

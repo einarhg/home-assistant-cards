@@ -38,11 +38,11 @@ export const TRAY = '#101e32';
 export const EDGE = '#f0f7ff1c';
 /** Text, what adds to it, and what is off or matters least. */
 export const TEXT = '#f5f8fc';
-export const SOFT = '#b8c7db';
+export const SOFT = '#c1cfe0';
 export const FAINT = '#9eadc3';
 /** The accent: a link, what plays or runs, and a card's main button, the only thing all in this colour. Text on it is SKY_INK. */
 export const SKY = '#7dd3fc';
-export const SKY_INK = '#062033';
+export const SKY_INK = '#09243c';
 /** Dark text on something light. */
 export const INK = '#10162a';
 /** Fine, needs a look, danger, and heating. */
@@ -61,33 +61,44 @@ export const FROST = 'blur(12px)';
  */
 export const LOOSE = `--tile:${GLASS};--frost:${FROST}`;
 
-/** The corner of a card, and of a button that is larger than most. */
+/** The corner of a card. */
 export const CORNER = px(20);
 /** A card, wherever it is: a panel's, a sheet, a room's tile, a window. No card has another one in it, only lines. */
+export const CARD_EDGE = 'border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09';
 export const CARD = `--tile:transparent;--frost:none;background:${GLASS};-webkit-backdrop-filter:${FROST};backdrop-filter:${FROST};
-    border:1px solid ${EDGE};border-radius:${CORNER}`;
+    ${CARD_EDGE};border-radius:${CORNER}`;
 /** The space between its edge and what is in it. */
 export const INSET = px(16);
+export const TITLE = `font-size:${TYPE.title};letter-spacing:-.018em;font-weight:600`;
 
 /**
  * The shape says what can be tapped: a button, a selector, a list to open and a level have no corners. A larger button is squared off a little
- * (CORNER), or it would look like a balloon.
+ * or it would look like a balloon.
  */
 export const ROUND = px(28);
-/** Clear blue: something to press. Below it is the glass, where it stands on the page itself. */
-export const AZURE = 'linear-gradient(#7dd3fc42,#7dd3fc42),var(--tile,transparent)';
-/** The same, hardly there: what a picked part or a level lies in. */
-export const RAIL = 'linear-gradient(#7dd3fc17,#7dd3fc17),var(--tile,transparent)';
-/** Their edges, which keep them apart from a blue sky and from a dark night. */
-const AZURE_EDGE = '#7dd3fc4d';
-export const RAIL_EDGE = '#7dd3fc21';
-/** What is of `ground`, one of these two, with its edge, the glass and the shape. */
-export const round = (ground: typeof AZURE | typeof RAIL) => `border:1px solid ${ground === AZURE ? AZURE_EDGE : RAIL_EDGE};border-radius:${ROUND};
-    background:${ground};-webkit-backdrop-filter:var(--frost,none);backdrop-filter:var(--frost,none)`;
+/** Raised buttons and lists share a slate face lit from above. A rail is recessed into the card or the glass below it. */
+export const FACE = 'linear-gradient(180deg,#d5edff22,#b1d8ff09) padding-box,#263953cb';
+export const RAIL = 'linear-gradient(#04102485,#04102485),var(--tile,transparent)';
+export const FACE_TEXT = '#f4f8ff';
+export const LIFT = '0 2px 4px #06102024';
+export const round = (ground: typeof FACE | typeof RAIL) => `border-radius:${ROUND};background:${ground};
+    ${ground === FACE ? `border:1px solid #d3e8ff35;border-top-color:#e9f5ff65;box-shadow:${LIFT}` : 'border:1px solid #dceeff1c'};
+    -webkit-backdrop-filter:var(--frost,none);backdrop-filter:var(--frost,none)`;
 
-/** On, picked, running or warning: always this dark tint with this edge, in the colour (--c) of what it is about, and words in it. */
-export const TINT = `background:color-mix(in srgb,var(--c,${SKY}) 26%,#10192b);border-color:color-mix(in srgb,var(--c,${SKY}) 75%,transparent);
-    color:var(--c,${SKY})`;
+/** Shared type, focus and feedback. Pressing a control must still be visible when motion is reduced. */
+export const controlCss = (sel: string) => `
+  ${sel}{font-family:inherit;font-weight:550;letter-spacing:0;cursor:pointer;
+    transition:color .18s,background-color .18s,scale .11s,border-color .18s,filter .18s}
+  ${sel}:focus-visible{outline:2px solid #dcf2ff;outline-offset:2px}
+  @media(hover:hover){${sel}:not(:disabled,.dis):hover{filter:brightness(1.16)}}
+  ${sel}:not(:disabled):active{scale:.97;filter:brightness(.93)}
+  @media(prefers-reduced-motion:reduce){${sel}{transition:none}}`;
+
+/** On, picked, running or warning. The rail draws this edge inside the hit area. */
+export const ACTIVE = '#81d6ff';
+export const TINT_EDGE = `color-mix(in srgb,var(--c,${ACTIVE}) 78%,transparent)`;
+export const TINT = `background:color-mix(in srgb,var(--c,${ACTIVE}) 24%,#101f36);border-color:${TINT_EDGE};box-shadow:none;
+    color:var(--c,${ACTIVE})`;
 /** The classes that say so. */
 const LIVE = '.on,[aria-pressed=true],.run,.sky,.live,.warn,.heat,.bad,.arm,.good';
 /** Rules for the states of `sel`. An element with a colour of its own, such as a lamp's switch, says it as --c in its style. */
@@ -135,7 +146,7 @@ export const controlResetCss = (controls = 'button') =>
 
 /** The page box: font, colours, no text selection; `extra` adds to :host (size, unit). */
 const hostCss = (extra: string) =>
-  `:host{display:block;position:relative;${extra};color:${TEXT};background:${NAVY};overflow:hidden;
+  `:host{display:block;position:relative;${extra};font-variant-numeric:tabular-nums;color:${TEXT};background:${NAVY};overflow:hidden;
     font-family:var(--paper-font-body1_-_font-family,Roboto,-apple-system,sans-serif);
     -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   ${bottomEdgeCss}
@@ -225,14 +236,14 @@ export const labelCss = `
  */
 export const headerCss = `
   .head{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:${u(1.4)} ${u(3)};min-width:0}
-  .h1{font-size:${u(14)};font-weight:300;letter-spacing:-.045em;line-height:.95;font-variant-numeric:tabular-nums;
+  .h1{font-size:${u(14)};font-weight:300;letter-spacing:-.04em;line-height:.95;font-variant-numeric:tabular-nums;
     white-space:nowrap;text-shadow:0 1px 7px ${NAVY}40}
   .h1.name{font-size:${u(9.5)};letter-spacing:-.02em}
   .h2{font-size:${u(3.2)};opacity:.9;margin-top:${u(0.9)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .head .chips{margin-left:auto}
   .hsep{flex:0 0 1px;align-self:stretch;margin:${u(1.4)} 0;background:rgba(255,255,255,.18)}
   .sum{display:flex;flex-direction:column;gap:${u(0.8)};flex:1 1 ${u(18)};min-width:0}
-  .sum .s1{font-size:${u(3.2)};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sum .s1{font-size:${u(3.2)};font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sum .s2{display:flex;align-items:center;gap:${u(1)};font-size:${u(2.5)};opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sum .s2 ha-icon{--mdc-icon-size:${u(3.2)}}
 `;

@@ -3,7 +3,7 @@ import type { Home } from '../../home/home.ts';
 import { attributes, html, live, nothing } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { CARD, INSET, px, SKY, SOFT, TEXT, TYPE } from '../../ui/styles.ts';
+import { CARD, INSET, px, SKY, SOFT, TEXT, TITLE, TYPE } from '../../ui/styles.ts';
 import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
 import { ICONS } from './icons.ts';
@@ -99,6 +99,8 @@ const twoLines = 'white-space:normal;display:-webkit-box;-webkit-box-orient:vert
 export const playerCss = `
   ${musicCss.icons}
   @keyframes eq{0%,100%{height:20%}50%{height:100%}}
+  :is(.pl-ctl,.dk-ctl) .mi{width:${px(20)};height:${px(20)}}
+  :is(.pl-ctl,.dk-ctl) .go .mi{width:${px(24)};height:${px(24)}}
   .pl{container-type:inline-size;min-width:0;width:100%;max-width:576px}
   .pl-in{--s:clamp(.7px,calc(100cqw/372),1.5px);display:flex;flex-direction:column;gap:${px(10)};padding:${INSET};color:${TEXT};${CARD}}
   .pl-top{display:flex;align-items:center;gap:${px(12)};min-width:0}
@@ -111,11 +113,11 @@ export const playerCss = `
   .pl-k span:last-child{overflow:hidden;text-overflow:ellipsis}
   .pl .eq{display:inline-flex;align-items:flex-end;gap:2px;height:${px(12)};flex:none}
   .pl .eq i{width:${px(3)};height:40%;background:${SKY};border-radius:1px;animation:eq .9s ease-in-out infinite}
-  .pl-t{font-size:${TYPE.title};font-weight:600;margin-top:${px(2)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-t{${TITLE};margin-top:${px(2)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pl-s{font-size:${TYPE.small};color:${SOFT};margin-top:${px(1)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pl-prog{display:flex;flex-direction:column;gap:${px(4)}}
   .pl-prog.off{visibility:hidden}
-  .pl-bar{position:relative;height:${px(6)};border-radius:${px(3)};background:#ffffff24;cursor:pointer}
+  .pl-bar{position:relative;height:${px(5)};border-radius:${px(3)};background:#ffffff24;cursor:pointer}
   .pl-bar:focus-visible{outline:2px solid ${SKY};outline-offset:5px}
   .pl-bar:before{content:"";position:absolute;left:0;right:0;top:${px(-11)};bottom:${px(-11)}}
   .pl-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:${SKY};transition:width 1s linear}
@@ -124,7 +126,7 @@ export const playerCss = `
   .pl-ctl{display:flex;align-items:center;justify-content:space-between}
   .pl-prog+.pl-ctl,.pl-pick+.pl-ctl{margin-top:${px(-8)}}
   .pl-vol{display:flex;align-items:center;gap:${px(6)};margin:${px(-6)} 0}
-  .pl .pl-v{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:${px(6)};margin:0 ${px(4)};border:0;border-radius:${px(3)};outline:none;
+  .pl .pl-v{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:${px(5)};margin:0 ${px(4)};border:0;border-radius:${px(3)};outline:none;
     background:linear-gradient(90deg,${SKY} 0%,${SKY} var(--p,0%),#ffffff24 var(--p,0%),#ffffff24 100%)}
   .pl-v::-webkit-slider-thumb{-webkit-appearance:none;width:${px(24)};height:${px(24)};border-radius:50%;background:#fff;border:0}
   .pl-v::-moz-range-thumb{width:${px(24)};height:${px(24)};border-radius:50%;background:#fff;border:0}
@@ -138,7 +140,7 @@ export const playerPageCss = `
   .pl.page .pl-in{--s:inherit;display:grid;grid-template-columns:auto minmax(0,1fr);
     grid-template-areas:"art tt" "art prog" "art ctl" "art vol";
     align-items:center;align-content:center;column-gap:${px(22)};row-gap:0;padding:0;border:0;border-radius:0;
-    background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+    background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   .pl.page .pl-top{display:contents}
   .pl.page .pl-art{grid-area:art;width:min(${px(270)},42vw);height:auto;aspect-ratio:1;box-shadow:0 ${px(11)} ${px(30)} rgba(0,0,0,.55)}
   .pl.page .pl-art ha-icon{--mdc-icon-size:${px(68)}}

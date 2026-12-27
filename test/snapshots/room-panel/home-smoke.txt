@@ -42,7 +42,7 @@
 <button class="btn round" aria-label="Raise" data-act="plus">
 <ha-icon icon="mdi:plus"></ha-icon></button>
 <div class="pick modes" aria-label="Thermostat mode" role="group">
-<button class="mode" aria-label="Heat" aria-pressed="true" data-act="mode" data-mode="heat" style="--c:#ff7a3d">
+<button class="mode" aria-label="Heat" aria-pressed="true" data-act="mode" data-mode="heat" style="--c:#ffa35c">
 <ha-icon icon="mdi:fire"></ha-icon></button>
 <button class="mode" aria-label="Off" aria-pressed="false" data-act="mode" data-mode="off" style="--c:#8a94ad">
 <ha-icon icon="mdi:power"></ha-icon></button></div></div></div>

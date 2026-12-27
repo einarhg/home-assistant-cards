@@ -194,7 +194,7 @@ export class HealthCard extends BaseCard<object, Hass> {
     span{overflow-wrap:anywhere}
     p,footer{color:${SOFT};line-height:1.5;margin:${px(10)} 0;font-size:${TYPE.small}}
     footer{margin:${px(14)} 0 0}
-    :host([embedded]) article{border-width:1px 0 0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+    :host([embedded]) article{border-width:1px 0 0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
     :host([embedded]) nav{margin-top:0}
     :host([embedded]) header+nav{margin-top:${px(12)}}
     @container(max-width:610px){.detail{padding-left:0}nav>button{gap:4px;padding:0 4px;font-size:${TYPE.small}}nav b{padding:1px 5px}}

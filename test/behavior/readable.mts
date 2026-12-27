@@ -130,18 +130,17 @@ export const levelsShow = (scenario: string): Behavior[] => [{
       for (const bar of root.querySelectorAll<HTMLElement>('.lvb.on:not(.plain,.grad)')) {
         const fill = bar.querySelector<HTMLElement>(':scope > b')!, before = bar.style.getPropertyValue('--lp');
         fill.style.transition = 'none';
-        // The fill of a row is round too, and never smaller than a drop below the symbol.
-        bar.style.setProperty('--lp', '0%');
-        const least = fill.getBoundingClientRect().width;
-        for (const level of [1, 50, 99, 100]) {
+        for (const level of [0, 1, 5, 50, 99, 100]) {
           bar.style.setProperty('--lp', `${level}%`);
           const { width, height } = fill.getBoundingClientRect(), mark = /^2px ([\d.]+)%/.exec(getComputedStyle(fill).backgroundSize);
           const say = (what: string) => found.push(`${bar.className} at ${level}%: ${what}`);
-          if (Math.abs(width - Math.max(least, bar.clientWidth * level / 100)) > 0.6) say(`the fill is ${width} of ${bar.clientWidth}`);
+          if (Math.abs(width - bar.clientWidth * level / 100) > 0.6) say(`the fill is ${width} of ${bar.clientWidth}`);
           if (getComputedStyle(fill).opacity !== '1') say('its fill doesn’t show');
-          if (!mark) continue;
+          if (!mark) { say('missing end mark'); continue; }
+          if (level === 0 || level === 100) continue;
           // How high up the round corner hides the end of the fill
-          const round = parseFloat(getComputedStyle(bar).borderRadius), inside = Math.max(0, round - Math.min(width, bar.clientWidth - width + 2));
+          const round = Math.min(height / 2, parseFloat(getComputedStyle(bar).borderRadius));
+          const inside = Math.max(0, round - Math.min(width, bar.clientWidth - width + 2));
           const hidden = round - Math.sqrt(round ** 2 - inside ** 2);
           if (height * Number(mark[1]) / 100 < hidden + 6) say(`its end is hidden up to ${hidden.toFixed(1)}`);
         }

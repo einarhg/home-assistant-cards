@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BAD, FAINT, GOOD, HEAT, NAVY, onlyFor, PANEL, SKY, SKY_INK, SOFT, TEXT, TINT, TRAY, WARN } from '../../src/ui/styles.ts';
+import { ACTIVE, BAD, FAINT, GOOD, HEAT, NAVY, onlyFor, PANEL, SKY, SKY_INK, SOFT, TEXT, TINT, TRAY, WARN } from '../../src/ui/styles.ts';
 
 test('rules for one state of a card each get its selector, however many lines they take', () => {
   assert.equal(onlyFor(':host([wide])', `
@@ -22,10 +22,10 @@ function contrast(a: string, b: string) {
 test('every kind of text can be read on every surface, and in the tint of what is on or warns', () => {
   for (const surface of [NAVY, TRAY, PANEL]) for (const text of [TEXT, SOFT, FAINT, SKY]) assert.ok(contrast(text, surface) >= 4.5, `${text} on ${surface}`);
   assert.ok(contrast(SKY_INK, SKY) >= 7);
-  assert.match(TINT, /color-mix\(in srgb,var\(--c,#7dd3fc\) 26%,#10192b\)/);
+  assert.match(TINT, /color-mix\(in srgb,var\(--c,#81d6ff\) 24%,#101f36\)/);
   const mixed = (colour: string) => `#${[1, 3, 5].map((at) => {
     const part = (hex: string) => parseInt(hex.slice(at, at + 2), 16);
-    return Math.round(part(colour) * 0.26 + part('#10192b') * 0.74).toString(16).padStart(2, '0');
+    return Math.round(part(colour) * 0.24 + part('#101f36') * 0.76).toString(16).padStart(2, '0');
   }).join('')}`;
-  for (const colour of [SKY, WARN, HEAT, BAD, GOOD]) assert.ok(contrast(colour, mixed(colour)) >= 4.5, colour);
+  for (const colour of [ACTIVE, WARN, HEAT, BAD, GOOD]) assert.ok(contrast(colour, mixed(colour)) >= 4.5, colour);
 });

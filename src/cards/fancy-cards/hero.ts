@@ -14,11 +14,11 @@ import { PageWeather, pageWeatherCss } from '../../features/floorplan/outside/pa
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
-import { ConfirmTap, armedAttributes, twoTapCss, twoTapName } from '../../ui/confirm-tap.ts';
+import { ConfirmTap, armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { pageSky, showsPageWeather, skyHtml } from '../../ui/sky.ts';
-import { FancyCard, fancyCss } from './base.ts';
+import { FancyCard, fancyControls } from './base.ts';
 import { skyPhase, skyPicture } from './hero-sky.ts';
 
 class HeroCard extends FancyCard {
@@ -84,7 +84,7 @@ class HeroCard extends FancyCard {
           </div>
           <div class="chips">${homeFacts(hass, home).map(({ icon, text, tone, hint, tap }) => {
             const words = `${text}${hint ? ' · ' + hint : ''}`;
-            const inside = html`${haIcon(icon)}<span>${words}</span>`, look = `chip ${tone}`;
+            const inside = html`${haIcon(icon)}<span>${words}</span>`, look = `${tap ? 'btn' : 'chip'} ${tone}`;
             if (!tap) return html`<div class=${look}>${inside}</div>`;
             if (tap.do !== 'emptied') return html`<button class=${look} data-act=${tap.do} data-id=${tap.entity}>${inside}</button>`;
             const waits = this.confirm.isArmed(emptiedKey(tap.appliance));
@@ -95,8 +95,8 @@ class HeroCard extends FancyCard {
       </div></ha-card>`;
   }
 
-  static override styles = `${fancyCss}${twoTapCss}${pageWeatherCss}
-        .card{min-height:268px;background:#0b1220;box-shadow:0 8px 28px rgba(0,0,0,.28)}
+  static override styles = `${fancyControls}${pageWeatherCss}
+        .card{min-height:268px;background:#0b1220}
         svg.bg{position:absolute;inset:0;width:100%;height:100%}
         .ov{position:relative;z-index:1;min-height:268px;padding:22px 26px 18px;display:flex;flex-direction:column;
           justify-content:space-between;color:#fff;
@@ -109,15 +109,10 @@ class HeroCard extends FancyCard {
         .big{font-size:64px;font-weight:300;line-height:1;letter-spacing:-2px}
         .wx{font-size:14px;opacity:.92;margin-top:2px}
         .chips{display:flex;flex-wrap:wrap;gap:8px}
-        .chip{display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
-          background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-          border:1px solid rgba(255,255,255,.22);font-family:inherit;color:inherit;font-size:13px;font-weight:500;text-shadow:none}
-        .chip.warn{background:rgba(255,170,60,.3);border-color:rgba(255,190,100,.6)}
-        .chip.good{background:rgba(70,220,140,.28);border-color:rgba(120,240,170,.55)}
-        .chip.live{background:rgba(60,190,255,.3);border-color:rgba(120,215,255,.6);animation:flicker 2.2s ease-in-out infinite}
-        .chip[data-act]{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;
-          transition:transform .12s,background .2s}
-        .chip[data-act]:active{transform:scale(.95)}
+        .chips{align-items:center}
+        .chips .btn,.chip{font-size:13px}
+        .chip{display:flex;align-items:center;gap:7px;padding:7px 0;font-weight:500}
+        .btn.live{animation:flicker 2.2s ease-in-out infinite}
         @media(max-width:520px){.big{font-size:48px}.name{font-size:28px}}`;
 
   override onAction({ act, id = '' }: DOMStringMap) {
