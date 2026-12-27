@@ -57,17 +57,21 @@ function radiatorSvg(room: MapRoom) {
     <path class="rad" d="M${x1} ${y1}L${x2} ${y2}"></path>`;
 }
 
-/** A string of lights, a light strip, or the spots or spotlights of a lamp, with a halo below. map-part.ts gives them their light. */
+/**
+ * A string of lights, a light strip, or the spots or spotlights of a lamp, with a halo below. map-part.ts gives them their light. Hidden ones
+ * are there too: only the browser knows where the light of a string comes from.
+ */
 function lampSvg({ key, lamp }: { key: string; lamp: Lamp }) {
   const line = lampPath(lamp);
   if (!line) return '';
+  const unseen = lamp.hideBulbs ? ' unseen' : '';
   // Bulbs in several places can each have a colour, and twinkle or shine on their own.
   const bulbs = bulbPaths(lamp)?.map((d) => svg`<path d=${d}></path>`);
   if (bulbs) {
-    const look = lamp.beams ? ' beams' : lamp.twinkle ? ' spots twinkle' : ' spots';
+    const look = (lamp.beams ? ' beams' : lamp.twinkle && !unseen ? ' spots twinkle' : ' spots') + unseen;
     return svg`<g class="bulbh${look}" id="sh${key}">${bulbs}</g><g class="bulbs${look}" id="st${key}">${bulbs}</g>`;
   }
-  const look = lamp.strip ? ' strip' : '';
+  const look = (lamp.strip ? ' strip' : '') + unseen;
   const tap = lamp.strip ? svg`<path class="strip-tap" data-fx=${key} d=${line}></path>` : '';
   return svg`<path class="bulbh${look}" id="sh${key}" d=${line}></path><path class="bulbs${look}" id="st${key}" d=${line}></path>${tap}`;
 }

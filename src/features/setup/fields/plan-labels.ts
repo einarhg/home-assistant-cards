@@ -20,6 +20,10 @@ const LAMP: LabelsOf<Lamp> = {
   glow: { name: 'How far it shines', hint: '3 m for a ceiling lamp, 1.3 m for a small one. 0 draws no light on the floor.', metres: true },
   colours: { name: 'Colours of its bulbs', hint: 'For a lamp that can’t say them itself, such as one on a plug.', add: 'Add a colour' },
   hide_offline: { name: 'Hide it while it is offline', hint: 'Such as Christmas lights.' },
+  hide_bulbs: {
+    name: 'Hide its bulbs on the map', hint: 'Only its light on the floor shows. For a light strip and a string of lights too.',
+    when: ({ beams, spots, strip, string }) => !!(beams || spots || strip || string),
+  },
   twinkle: { name: 'Its bulbs twinkle', hint: 'As on a Christmas tree.', when: ({ spots }) => !!spots },
   at: { name: 'Its place on the plan', elsewhere: 'plan' },
   strip: { name: 'Where the light strip runs', elsewhere: 'plan' },

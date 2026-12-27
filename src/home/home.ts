@@ -61,6 +61,8 @@ export interface Lamp {
   colours?: readonly string[] | undefined;
   twinkle: boolean;
   hideOffline: boolean;
+  /** Only its light shows, and not its bulbs, strip or string. */
+  hideBulbs: boolean;
 }
 
 /** A room as it is on a floor. */
@@ -273,7 +275,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
           windowless: !!shape.windowless, tiles: shape.tiles, plain: !!shape.plain, joined: !!shape.joined, coloursFrom: shape.colours_from,
           lamps: (shape.lamps ?? []).map((l): Lamp => ({
             name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, strip: l.strip, spots: l.spots,
-            beams: l.beams, colours: l.colours, twinkle: !!l.twinkle, hideOffline: !!l.hide_offline,
+            beams: l.beams, colours: l.colours, twinkle: !!l.twinkle, hideOffline: !!l.hide_offline, hideBulbs: !!l.hide_bulbs,
           })),
         }] : [];
       }),

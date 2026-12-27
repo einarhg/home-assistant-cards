@@ -84,8 +84,8 @@ they go through its values, and a screen reader says them.
 
 The plan shows the light of the lamps and the sun, and each room's temperature and humidity. A lamp with bulbs in several
 places, a light strip or a string of lights is [drawn as it hangs](floor-plan.md#the-steps), and lights the floor
-from there. Spotlights shine in a soft cone each, towards what they point at, with the level and colour of their own bulb. The bulbs of a
-Christmas tree have their own colours and twinkle, unless the device asks for less motion. Each TV with
+from there. Spotlights shine in a soft cone each, towards what they point at, with the level and colour of their own bulb. A lamp with
+`hide_bulbs` in the settings shows only its light. The bulbs of a Christmas tree have their own colours and twinkle, unless the device asks for less motion. Each TV with
 `turn` in the settings is drawn where it stands, and lights the floor in front of it while it is on. [Furniture](settings.md#symbols-for-furniture)
 is drawn for its real size, and the light shows through it. Curtains with `line` in the settings hang in folds from their rail, spread as far as they are closed and
 in a bundle when open. Blinds are a straight band. `colour` is the colour of the cloth. Many motors only say that they start and where they

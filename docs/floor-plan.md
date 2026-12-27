@@ -52,6 +52,7 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    - `strip`: the corners that a light strip runs through, about 10 units off the wall it is on.
    - `string`: the SVG path of a string of lights. Without `glow` only its bulbs are drawn.
 
+   `hide_bulbs: true` leaves all of these undrawn, and keeps their light on the floor and the lamp's button in Lights.
    Home Assistant doesn't know the colour of a lamp on a plug. `colours` says it, and the bulbs of `spots` take turns in them.
    A Christmas tree is the [symbol](settings.md#symbols-for-furniture) `christmas-tree` in `furniture`, and a lamp with `spots` on
    its branches, `colours` and `twinkle: true`. The [townhouse](../config/townhouse/settings.json) has one. `hide_offline` hides

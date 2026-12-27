@@ -34,6 +34,19 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'a lamp can hide its bulbs, and still lights the floor and has its button', scenario: 'lights',
+    async check(page) {
+      const seen = (id: string) => page.evaluate((id) => getComputedStyle(window.testCard().root.getElementById(id)!).visibility, id);
+      // The three globes in the living room, and the spotlights beside them.
+      assert.deepEqual([await seen('sh1-2'), await seen('st1-2'), await seen('st1-1')], ['hidden', 'hidden', 'visible']);
+      assert.ok(await page.locator('#fx1-2').isVisible());
+      const light = () => page.locator('.lm[opacity="1"]').getAttribute('href');
+      const before = await light();
+      for (const n of [1, 2, 3]) await setState(page, `light.demo_hue_filament_bulb_${n}`, 'off');
+      await page.waitForFunction((before) => window.testCard().root.querySelector('.lm[opacity="1"]')?.getAttribute('href') !== before, before, { timeout: 3000 });
+    },
+  },
+  {
     name: 'a light strip is switched where it hangs, only in Lights', scenario: 'lights',
     async check(page) {
       // A finger lands beside the thin line, which is upright here.

@@ -65,6 +65,7 @@ export const planCss = [
   '.beams.bulbs{stroke-width:4.5}',
   '.beams.bulbh{stroke-width:11}',
   ':is(.spots,.beams) path{transition:inherit}',
+  '.unseen{visibility:hidden}',
   // Small bulbs. They dim one after another, never two neighbours at once.
   '.twinkle.bulbs{stroke-width:7}',
   '.twinkle.bulbh{stroke-width:17}',

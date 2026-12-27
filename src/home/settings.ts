@@ -169,6 +169,8 @@ const lamp = object({
     + ' anything else has the first', list(colour, 1))),
   twinkle: maybe(about('Its `spots` are small bulbs that twinkle, as on a Christmas tree', flag)),
   hide_offline: maybe(about('Leaves it out while it is unavailable, such as Christmas lights', flag)),
+  hide_bulbs: maybe(about('Draws no bulbs, strip or string for it, only its light on the floor. For `beams`, `spots`, `strip` and'
+    + ' `string`. New in 2.20.0', flag)),
 });
 
 const lines = (words: string) => maybe(about(words, list(list(point, 2))));

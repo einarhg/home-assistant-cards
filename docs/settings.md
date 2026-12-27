@@ -315,6 +315,7 @@ Every device has a `kind`, an `entity`, and these:
 | `colours` | list of colour, like `#fb923c` | The colours of its bulbs, for a lamp that can't say them itself, such as one on a plug. `spots` take turns in them, and anything else has the first |
 | `twinkle` | `true` or `false` | Its `spots` are small bulbs that twinkle, as on a Christmas tree |
 | `hide_offline` | `true` or `false` | Leaves it out while it is unavailable, such as Christmas lights |
+| `hide_bulbs` | `true` or `false` | Draws no bulbs, strip or string for it, only its light on the floor. For `beams`, `spots`, `strip` and `string`. New in 2.20.0 |
 
 #### `plan.floors[].rooms.<room>.lamps[].beams[]`
 

@@ -243,6 +243,7 @@ to{transform:var(--to)}
 .beams.bulbs{stroke-width:4.5}
 .beams.bulbh{stroke-width:11}
 :is(.spots,.beams) path{transition:inherit}
+.unseen{visibility:hidden}
 .twinkle.bulbs{stroke-width:7}
 .twinkle.bulbh{stroke-width:17}
 .twinkle.on path{animation:twinkle 3.4s ease-in-out infinite}

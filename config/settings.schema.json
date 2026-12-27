@@ -1687,6 +1687,10 @@
                           "hide_offline": {
                             "type": "boolean",
                             "description": "Leaves it out while it is unavailable, such as Christmas lights"
+                          },
+                          "hide_bulbs": {
+                            "type": "boolean",
+                            "description": "Draws no bulbs, strip or string for it, only its light on the floor. For `beams`, `spots`, `strip` and `string`. New in 2.20.0"
                           }
                         },
                         "required": [

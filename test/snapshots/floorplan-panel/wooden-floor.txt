@@ -293,11 +293,11 @@
 <path d="M544 442l-4.3 -2.5" style="stroke: rgba(255, 179, 68, 0.79);"></path>
 <path d="M562 442l0 5" style="stroke: rgba(255, 179, 68, 0.79);"></path>
 <path d="M580 442l2.1 -4.5" style="stroke: rgba(255, 179, 68, 0.79);"></path></g>
-<g id="sh1-2" class="bulbh spots" style="stroke: rgba(255, 147, 40, 0.15);">
+<g id="sh1-2" class="bulbh spots unseen" style="stroke: rgba(255, 147, 40, 0.15);">
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>
-<g id="st1-2" class="bulbs spots on" style="stroke: rgba(255, 147, 40, 0.69);">
+<g id="st1-2" class="bulbs spots unseen on" style="stroke: rgba(255, 147, 40, 0.69);">
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
 <path d="M350 620h0"></path></g>

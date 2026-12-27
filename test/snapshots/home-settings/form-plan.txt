@@ -391,6 +391,9 @@
 <div class="field">
 <label class="tick">
 <input name="plan/floors/0/rooms/living/lamps/1/hide_offline" type="checkbox"><span>Hide it while it is offline<small>Such as Christmas lights.</small></span></label></div>
+<div class="field">
+<label class="tick">
+<input name="plan/floors/0/rooms/living/lamps/1/hide_bulbs" type="checkbox"><span>Hide its bulbs on the map<small>Only its light on the floor shows. For a light strip and a string of lights too.</small></span></label></div>
 <details>
 <summary>More</summary>
 <div class="field">
