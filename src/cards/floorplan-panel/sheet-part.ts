@@ -65,6 +65,15 @@ export class SheetPart {
       if (changed) body.scrollTop = 0;
     } else card.fill('sh-body', nothing);
     this.showRoom(room, sheet);
+    // The raised plan can put buttons behind the sheet or above the viewport. Keep the map tappable.
+    const raised = room && card.matches('.isport,.stacked');
+    const order = raised ? -1 : 0;
+    for (const button of sr.querySelectorAll<HTMLElement>('#plan [tabindex], #plan button')) {
+      if (button.tabIndex !== order) button.tabIndex = order;
+    }
+    if (changed && room && sr.activeElement?.matches('[data-room]:focus-visible')) {
+      sheet.querySelector<HTMLElement>('[data-act=close]')?.focus({ preventScroll: true });
+    }
   }
 
   /** A tap on "More" scenes or "One at a time": what opens may be below the edge of the sheet, and scrolls into view. */

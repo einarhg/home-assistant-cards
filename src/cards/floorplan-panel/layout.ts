@@ -8,7 +8,7 @@ import type { Floor } from '../../home/home.ts';
  * follows. Where a nearly square screen is cramped too, the plan needs that room more, and only the panel's edge shows, with nothing on it to
  * tap by mistake.
  */
-export const PANEL_PEEK = { isport: 92, stacked: 100, cramped: 34 };
+export const PANEL_PEEK = { isport: 106, stacked: 100, cramped: 34 };
 /** What the buttons of the floors keep free between themselves and the plan, in pixels. */
 export const FLOORS_GAP = 4;
 /** The plan is never lower than this on a low screen, where the page scrolls instead, in pixels. */

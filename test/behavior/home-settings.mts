@@ -301,6 +301,11 @@ export const homeSettings: Behavior[] = [
         await page.locator('[data-room=kitchen]').click();
         assert.ok(await page.locator('[data-a=save]').isDisabled());
         await page.locator('input[name=name]').fill('Galley');
+        if (action === 'cancel') {
+          await page.locator('[data-a=cancel]').click();
+          assert.equal(await page.locator('input[name=name]').inputValue(), 'Galley');
+          await page.evaluate(() => { window.confirmAnswer = true; });
+        }
         await page.locator(`[data-a=${action}]`).click();
         await page.locator('[data-a=rooms]').waitFor();
         if (action === 'save') before.rooms.kitchen.name = 'Galley';
@@ -518,6 +523,7 @@ export const homeSettings: Behavior[] = [
       assert.equal(await page.locator('summary', { hasText: 'Your own words' }).count(), 0);
       await page.locator('[type=search]').fill('Dim');
       await page.locator('.text textarea').first().fill('Rökkur');
+      await page.evaluate(() => { window.confirmAnswer = true; });
       await page.locator('[data-a=cancel]').click();
       await page.locator('[data-a=texts]').click();
       assert.equal(await page.locator('[data-a=save]').isDisabled(), true);
@@ -567,6 +573,7 @@ export const homeSettings: Behavior[] = [
       });
       assert.equal(await page.locator('textarea').inputValue(), '{"version": 2');
       assert.match(await page.locator('.check').textContent() ?? '', /isn’t JSON/);
+      await page.evaluate(() => { window.confirmAnswer = true; });
       await page.locator('[data-a=cancel]').click();
       assert.ok(await page.locator('[data-a=draft]').isVisible());
     },

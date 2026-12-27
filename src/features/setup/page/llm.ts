@@ -31,7 +31,7 @@ export function firstStepsHtml() {
     <nav class="btns"><button class="btn go" data-a="ask">${say('Copy this for an LLM')}</button></nav>
     <p>${say('Or start by hand. Everything can be added later, also by an LLM:')}</p>
     <nav class="btns"><button class="btn" data-a="room">${say('Start with one room')}</button><button class="btn"
-        data-a="draft">${say('Make a first version')}</button></nav>`;
+        data-a="draft">${say('Draft from all areas')}</button></nav>`;
 }
 
 export const llmCss = `

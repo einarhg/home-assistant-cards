@@ -66,7 +66,7 @@ export const roomBarsCss = `
   .rooms .lvb-i{grid-area:i;width:${px(44)};height:${px(44)}}
   .rooms .lvb-n{grid-area:n;font-weight:600}
   .rooms .lvb-v{grid-area:v}
-  .rooms .lvb-b{grid-area:b;display:flex;gap:${px(6)};min-height:var(--room-lamp,${px(36)})}
-  .rooms .lamp{flex:0 1 var(--room-lamp,${px(36)});width:auto;min-width:0;height:auto;min-height:0;aspect-ratio:1;align-self:center}
-  .rooms .lamp ha-icon{--mdc-icon-size:calc(var(--room-lamp,${px(36)})*.52)}
+  .rooms .lvb-b{grid-area:b;display:flex;flex-wrap:wrap;gap:${px(6)}}
+  .rooms .lamp{flex:none;width:${px(42)};height:${px(42)}}
+  .rooms .lamp ha-icon{--mdc-icon-size:${px(21)}}
 `;

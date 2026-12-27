@@ -319,7 +319,9 @@ export class HomeSettings extends BaseCard<object, Hass> {
         break;
       case 'back': return void (this.within ? this.within.back() : this.back.goTo());
       case 'shut': return this.within?.close();
-      case 'cancel': this.close(); break;
+      case 'cancel':
+        if (!this.changed || window.confirm(say('Discard unsaved changes?'))) this.close();
+        break;
       case 'copy': {
         const { text } = this.editor, { settings = text } = text === null ? homeStore : this.read();
         return this.copy(typeof settings === 'string' ? settings : print(settings));

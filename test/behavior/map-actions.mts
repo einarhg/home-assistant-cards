@@ -5,6 +5,18 @@ import type { Behavior } from './common.mts';
 
 export const mapActions: Behavior[] = [
   {
+    name: 'keyboard focus follows the room sheet and returns to the map', scenario: 'now',
+    async check(page) {
+      await page.setViewportSize({ width: 360, height: 740 });
+      const room = page.locator('.rchip', { hasText: 'Living room' }).first();
+      await room.press('Enter');
+      await page.locator('#sheet [data-act=close]:focus').waitFor();
+      assert.equal(await page.locator('#plan [tabindex="0"]').count(), 0);
+      await page.keyboard.press('Escape');
+      assert.ok(await room.evaluate((el) => el.matches(':focus')));
+    },
+  },
+  {
     name: 'an unavailable curtain cannot be toggled from the plan', scenario: 'now',
     async check(page) {
       await setState(page, 'cover.demo_curtain', 'unavailable');

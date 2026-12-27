@@ -5,6 +5,15 @@ import type { Behavior } from './common.mts';
 export const lightsPanel: Behavior[] = [
   fitsPhone('now'),
   {
+    name: 'lamp buttons stay finger sized in a crowded room', scenario: 'now',
+    async check(page) {
+      await page.setViewportSize({ width: 360, height: 740 });
+      const lamps = page.locator('.rooms .lamp');
+      await lamps.first().waitFor();
+      assert.ok(await lamps.evaluateAll((buttons) => buttons.every((button) => button.getBoundingClientRect().width >= 40)));
+    },
+  },
+  {
     name: 'keyboard can dim a room and open it without changing a second light', scenario: 'now',
     async check(page) {
       const slider = page.locator('.rooms [data-rooms=bar]').first().getByRole('slider');

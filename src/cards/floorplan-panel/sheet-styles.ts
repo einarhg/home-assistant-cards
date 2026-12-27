@@ -25,6 +25,7 @@ export const roomSheetCss = [
   `.sec[data-shortcut]{cursor:pointer}
   .sec .pick{margin-top:${px(12)}}`,
   `.clim{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:${px(4)}}
+  .temp-label{font-size:${TYPE.small};color:${SOFT};margin-bottom:${px(3)}}
   .clim .big{font-size:${TYPE.number};font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
   .clim .big small{font-size:${TYPE.words};color:${SOFT}}
   .clim .st{display:flex;align-items:center;gap:${px(6)};margin-top:${px(4)};font-size:${TYPE.small};color:${SOFT};--mdc-icon-size:${px(18)}}

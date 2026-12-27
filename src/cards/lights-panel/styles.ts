@@ -34,11 +34,11 @@ export const CSS = [
   .every{display:flex;flex-wrap:wrap;gap:8px}
   .every .btn{flex:1 0 0;min-width:min-content;padding:0 8px}
   .list{display:flex;flex-direction:column}
-  .rooms{flex:1;gap:8px;grid-auto-rows:minmax(74px,104px)}`,
+  .rooms{flex:1;gap:8px;grid-auto-rows:minmax(min-content,auto)}`,
   // An unfolded phone: everything a little tighter, so the open room fits
   `@container(max-width:1100px){.every .btn{flex-basis:40%}}
   @container(min-width:600px) and (max-height:650px){
-    .list{padding:12px}.rooms{gap:6px;grid-auto-rows:minmax(56px,1fr);--room-lamp:27px}
+    .list{padding:12px}.rooms{gap:6px;grid-auto-rows:minmax(min-content,auto)}
     .page .ttl{margin-bottom:8px}
     .rooms .lvb{padding-block:2px;row-gap:1px}
     .detail{gap:10px}.detail .card{padding:12px 14px}

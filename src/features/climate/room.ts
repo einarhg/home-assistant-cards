@@ -136,7 +136,7 @@ export const climateRoomCss = `
   .cr-name ha-icon{color:${SOFT}}
   .cr-do{display:flex;align-items:center;gap:${px(6)};flex:none;font-size:${TYPE.small};color:${SOFT};--mdc-icon-size:${px(18)}}
   .cr-do.heat{color:${HEAT}}.cr-do.cool{color:${SKY}}
-  .cr-now{margin-top:${px(2)};font-size:${TYPE.small};color:${SOFT};font-variant-numeric:tabular-nums}
+  .cr-now{margin-top:${px(4)};font-size:${TYPE.words};color:inherit;font-variant-numeric:tabular-nums}
   .cr-target{display:flex;align-items:center;justify-content:space-between;gap:${px(12)};margin:${px(14)} 0}
   .cr-target>div{text-align:center;min-width:0}
   .cr-target b{display:block;font-size:${TYPE.large};font-weight:300;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}

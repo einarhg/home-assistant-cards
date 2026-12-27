@@ -13,7 +13,9 @@ import { DraftForm } from './form.ts';
 import type { FormField } from './form.ts';
 import type { SetupHass } from './inventory.ts';
 import { hides } from './ignored-form.ts';
-import { ignoredOf, pathsOf, placeHtml, placeOf, withReplaced } from './places.ts';
+import { pathOf } from './fields/paths.ts';
+import { placeName } from './fields/words.ts';
+import { ignoredOf, pathsOf, placeOf, withReplaced } from './places.ts';
 
 /** Nothing in its place. */
 const NONE = '-';
@@ -115,14 +117,14 @@ export class ReplaceForm extends DraftForm {
   private goneHtml() {
     const { hass, source, gone } = this;
     return gone.length ? html`<div class="gone"><strong>${say('This goes from the cards too, because it can’t be without it:')}</strong>
-      <ul>${gone.map((path) => html`<li>${placeHtml(placeOf(source, path, hass.areas))}</li>`)}</ul></div>` : '';
+      <ul>${gone.map((path) => html`<li>${placeName(source, hass.areas, pathOf(path))}</li>`)}</ul></div>` : '';
   }
 
   html() {
     const { hass, source, entity, by, query } = this;
     const { likely, all } = entity ? candidates(hass, source, entity) : { likely: [], all: [] };
     const others = all.filter((id) => !likely.includes(id));
-    const places = entity ? pathsOf(source, entity).map((path) => placeHtml(placeOf(source, path, hass.areas))) : [];
+    const places = entity ? pathsOf(source, entity).map((path) => placeName(source, hass.areas, pathOf(path))) : [];
     const none = html`<option value=${NONE} ?selected=${by === NONE}>${say('Nothing: take it out')}</option>`;
     const matches = query && !all.some((id) => found(hass, id, query));
     return html`<div class="room">

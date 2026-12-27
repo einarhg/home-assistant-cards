@@ -19,6 +19,9 @@ home. Numbers and times look the way Home Assistant shows them: °C or °F, 24 o
 
 On every card, right-click a control that has a long press to run the same action at once.
 
+The map introduces room dimming, lamp controls and music browsing with short hints once per visit.
+The arrow above the phone panel points the way it opens or closes.
+
 A device that asks for less motion gets cards on which nothing moves on and on. What moved to say something says it with a colour, a symbol or words.
 
 The home's buttons (`actions`) do the same on every card. While a script runs its button is lit, and a tap stops it.
@@ -76,7 +79,8 @@ One thing at a time can lie over the plan: every room's lights or climate, or th
 closes it again, and so do its ✕, Back, Escape, another tab and another floor. Meanwhile a keyboard and a screen reader reach
 only what can be seen, and closing it goes back to the button that opened it.
 
-**With a keyboard** Tab goes through the rooms, the lamps and the badges for locks, detectors, appliances, robots and speakers, and Enter or Space presses
+**With a keyboard** opening a room moves focus to its close button. On compact layouts Tab skips the raised plan until the sheet closes.
+Tab goes through the rooms, the lamps and the badges for locks, detectors, appliances, robots and speakers, and Enter or Space presses
 them. Each badge has a name that says how its device is. In a song the arrow keys go five seconds on or back, Page Up and Page Down half a minute. On a graph
 they go through its values, and a screen reader says them.
 
@@ -135,6 +139,7 @@ and strong wind, from 15 m/s, is amber. What the forecast doesn't say is left ou
 A weather entity that has a forecast by the hour and none by the day gets its days from the hours: the lowest and highest temperature, the strongest
 wind, and the weather for most of the day, or what falls when that takes a quarter of it.
 
+When there is maintenance to do, its count replaces the quiet greeting.
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
 it is on, how warm it is, the lamps, the music, and what heats for hours. A headline about a warning has up to two lines, on a small screen in the place
 of that one, and a tap on it opens all warnings. So does [the heart](#the-heart), the button at the top right.
@@ -162,6 +167,7 @@ dialog.
 
 ### The heart
 
+For administrators a small gear on the heart or warning button indicates access to settings.
 The button at the top right shows the number of warnings, or a heart with how many things need attention in [Home health](#home-health). It opens
 a window over the map with
 
@@ -203,6 +209,8 @@ bar of that lamp in its place. In Lights each lamp has its own bar, and its icon
 menu](#one-lamp-or-one-bulb-of-it), and so does holding the lamp on the plan of Lights. The scenes are right below the bar for the whole room: three
 of them, and the rest behind **More**. They start with the room's `favourite_scenes`, whatever their IDs, then come the ones named like the room's
 light, used last first. They keep their places until the room is opened again.
+
+In the room list, lamp buttons wrap onto more rows to stay large enough to tap.
 
 The level of a room or a lamp is the average of its bulbs that are on, the same on every card and in Home Assistant's
 light groups. What can only be on or off, such as a plug, doesn't count. Where nothing else is on, the level is 100%.
@@ -346,7 +354,7 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
 
 ### Every light of the home
 
-**All off** in Lights and a button with `lights-off` turn off every light of the home, also the ones that a room's power button
+**All off** in Lights turns off every light of the home, also the ones that a room's power button
 leaves alone. The headline and the greeting count the same lamps, each of them once. Numbered lights of one kind that aren't on the plan
 are one lamp.
 
@@ -402,6 +410,7 @@ what it is the average of: 15 minutes in a day, where each reading counts for as
 far the radiator was open. A room without a sensor of its own shows only what its thermostat reads now. Tap a room to open it. The history refreshes every
 five minutes.
 
+The dial distinguishes the current reading from the target and emphasizes the target while dragging.
 On every card, a thermostat that keeps a range shows both ends. − and + move them together, and the ring moves the end
 nearest to your finger.
 
@@ -515,7 +524,7 @@ A home without a plan starts with how large it is, and gets its outer walls. [An
 [Start with one room](setup.md#by-hand-start-with-one-room) is the way in for a home without settings.
 
 - **Back**, the arrow at the top or the browser's, goes one page back: from a room to the list of rooms, and from there to the first page. With something
-  changed that isn't saved it asks for a second time first, and so does ✕ over the map. **Cancel** drops it at once.
+  changed that isn't saved it asks for a second time first, and so does ✕ over the map. **Cancel** asks before discarding unsaved edits.
 - **Before saving** the page lists what changes, place by place. The list is open already when something goes, or when a button's second tap changes. A long
   value opens to all of it.
 - **When a save is refused** the reason stays there, and so does what you changed. If somebody else saved meanwhile, **Take in their changes** puts both

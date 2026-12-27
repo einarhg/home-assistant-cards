@@ -36,6 +36,7 @@ export const lightsCss = `
   .on>.mix{display:none}
   .mix i{width:${px(6)};min-width:0;border-radius:3px;background:linear-gradient(0deg,rgb(var(--c)) var(--h),#ffffff26 var(--h))}
   ${cardLevelCss('.over-lights .lvb')}
+  .over-lights .rooms.tiles{grid-auto-rows:minmax(min-content,auto)}
   .over-lights .lvb{min-height:${px(92)};padding:${px(10)} ${px(16)}}
   .over-lights :is(.lvb-n,.lvb-v){align-self:end;font-size:${TYPE.title}}
   .over-lights .lvb-n{font-weight:600}
@@ -56,7 +57,5 @@ export const lightsCss = `
     .over-lights .lvb{grid-template:"i n" auto "i v" auto "b b" auto/auto minmax(0,1fr);gap:0 10px;min-height:100px;padding:8px 10px}
     .over-lights .lvb-n{font-size:15px}
     .over-lights .lvb-v{font-size:14px;justify-self:start;align-self:start}
-    .over-lights .lvb-b{margin-top:9px;gap:4px}
-    .over-lights .lvb-b .btn{position:relative}
-    .over-lights .lvb-b .btn::before{content:"";position:absolute;inset:-6px -2px}`)}
+    .over-lights .lvb-b{margin-top:9px;gap:4px}`)}
 `;

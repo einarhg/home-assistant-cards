@@ -155,6 +155,7 @@ export class TabsPart {
     // One step back from any tab is the first one, as it was with nothing open.
     this.goTo(tab === this.first ? SPARE : `#${tab}`, { instead: !!location.hash });
     this.show(tab);
+    if (tab === 'lights') this.card.lights.hint();
   }
 
   private show(tab: Tab) {

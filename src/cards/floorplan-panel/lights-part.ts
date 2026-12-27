@@ -91,6 +91,12 @@ export class LightsPart {
     card.pick(id, dragging ? undefined : '#lights-room .lvb');
   }
 
+  hint() {
+    const { card } = this;
+    if (this.rows.some((row) => card.floor.rooms.some(({ id }) => id === row.id) &&
+      brightnessTargets(card.hass, roomLights(card.hass, row).ids).length)) card.header.hint(say('Drag a room to dim its lights'));
+  }
+
   get showing() {
     const row = this.open && this.row;
     return row ? { rows: this.rows, row } : undefined;

@@ -16,10 +16,10 @@ For a first look, or without an LLM. It needs no floor plan, token or JSON. An L
    **Make a dashboard** puts it, and a card for everything else in the settings, on a new dashboard in the sidebar. Or add the card to one that you have:
    the page says how. A room with only sensors needs a floor plan to show.
 5. On the settings page there is [a form for everything else](cards.md#home-settings): more rooms, devices, buttons, and [a floor plan to
-   draw](cards.md#the-floor-plan-by-hand). **Make a first version** makes all rooms and devices from your areas at once instead.
+   draw](cards.md#the-floor-plan-by-hand). **Draft from all areas** makes all rooms and devices from your areas at once instead.
 
 **Undo** takes back the last save, while the page that you saved on is open and nobody has saved since. The first save has nothing to go back to: **Change the
-room** opens it again. **Cancel** drops a draft. To remove everything, delete the cards from your dashboards and the dashboard `/home-cards`
+room** opens it again. **Cancel** asks before discarding edits. To remove everything, delete the cards from your dashboards and the dashboard `/home-cards`
 under **Settings → Dashboards**, and then the cards in the Marketplace.
 
 ## Set up the whole home
@@ -74,7 +74,7 @@ to guess.
 
 Without a token, the page `/home-cards` makes the same draft. Ask for a yes first, because this installs something: [the
 cards](#6-install), and the page as it is there, but without `home_cards`. An administrator loads Home Assistant anew,
-opens the page, presses **Make a first version** and saves. `ha_config_get_dashboard(url_path="home-cards")` then gives
+opens the page, presses **Draft from all areas** and saves. `ha_config_get_dashboard(url_path="home-cards")` then gives
 you the draft. What the page had to guess is only on their screen, so ask them to copy it to you before they save.
 
 Or collect the same yourself: areas, and per area the light group, thermostat, temperature, humidity and presence

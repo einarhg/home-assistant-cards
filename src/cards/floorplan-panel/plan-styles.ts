@@ -123,7 +123,7 @@ export const fixturesCss = [
   `.bd.good{color:${GOOD}}`,
   '.bd.warn{color:#ffb347;border-color:rgba(255,179,71,.6)}',
   `.bd.bad{color:${BAD};border-color:${BAD};animation:blink 1s infinite}`,
-  '.bd.act{background:rgba(90,170,255,.45);border-color:rgba(160,210,255,.8)}',
+  '.bd.act{background:#205884;border-color:#96d7ff}',
   '.bd.hot{background:rgba(255,140,90,.45);border-color:rgba(255,190,140,.8)}',
   '.bd.wait{color:#ffb347;border-color:rgba(255,179,71,.75);background:rgba(255,150,60,.22);animation:waitp 4s ease-in-out infinite}',
   '@keyframes waitp{0%,100%{box-shadow:0 0 0 rgba(255,170,60,0)}50%{box-shadow:0 0 calc(var(--k)*18px) rgba(255,170,60,.7)}}',

@@ -73,7 +73,8 @@ export function marksSvg(marks: readonly Mark[], size: number, picked: string) {
       data-do="pick" data-device=${device} data-room=${room} data-lamp=${lamp} data-handle=${keyOf(mark.picked)}></circle>`;
   })}${marks.map((mark) => {
     const { device, room, lamp } = dataOf(mark), on = isPicked(mark, picked);
-    return svg`<g class="mark ${mark.look}${mark.fixed ? ' fixed' : ''}${on ? ' on' : ''}" role="button" tabindex="0" aria-pressed=${on} aria-label=${mark.name}
+    return svg`<g class="mark ${mark.look}${mark.fixed ? ' fixed' : ''}${on ? ' on' : ''}" role="button" tabindex="0" aria-pressed=${on}
+      aria-label=${[mark.name, mark.kind, mark.room].filter(Boolean).join(' · ')}
       data-do="pick" data-device=${device} data-room=${room} data-lamp=${lamp} data-handle=${keyOf(mark.picked)}><title>${mark.name}</title>
       <circle cx=${mark.at[0]} cy=${mark.at[1]} r=${size * (on ? 0.66 : 0.54)}></circle></g>`;
   })}`;

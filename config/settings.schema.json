@@ -165,7 +165,7 @@
               "type": "string",
               "pattern": "^(?:light|switch)\\.[a-z0-9_]+$"
             },
-            "description": "Lights that the room's power button leaves alone, such as an aquarium or a Christmas tree. All others in the room go with it. These keep a button of their own, and `lights-off` still turns them off. New in 2.15.0"
+            "description": "Lights that the room's power button leaves alone, such as an aquarium or a Christmas tree. All others in the room go with it. These keep a button of their own. New in 2.15.0"
           },
           "temperature": {
             "type": "string",
@@ -1320,7 +1320,7 @@
           },
           "run": {
             "type": "string",
-            "description": "A script, scene, button or switch. `lights-off` turns off every light of the home"
+            "description": "A script, scene, button or switch."
           },
           "message": {
             "type": "string",

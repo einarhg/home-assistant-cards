@@ -95,7 +95,9 @@ export const layoutCss = [
   .grip{display:none}
   :host(.v2:is(.isport,.stacked)) .grip{display:block;position:absolute;z-index:1;top:-6px;left:50%;
     width:120px;height:26px;margin-left:-60px;border-radius:13px}
-  .grip i{display:block;width:44px;height:5px;margin:auto;border-radius:3px;background:${FAINT}}
+  .grip i{display:block;width:44px;margin:auto;border-radius:3px;background:${FAINT}}
+  .grip i{height:8px;clip-path:polygon(0 65%,50% 0,100% 65%,100% 100%,50% 43%,0 100%)}
+  .grip[aria-expanded=true] i{transform:rotate(180deg)}
   :host(.stacked.narrow) .main:has(>.floors) .stage{max-height:calc(var(--stH) - max(var(--tools),${PANEL_PEEK.cramped}px));margin-bottom:0}
   :host(.v2.stacked.narrow) .side{padding-top:${PANEL_PEEK.cramped}px}
   .main>.floors{position:relative;z-index:4;bottom:auto;align-self:flex-start;margin:14px 0 calc(-6px - var(--tools))}

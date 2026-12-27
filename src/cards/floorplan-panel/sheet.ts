@@ -112,9 +112,11 @@ function climateSection(model: PlanModel, room: MapRoom, pending: Target | null)
   return html`<div class="sec" data-shortcut=${hasTab(model.home, 'climate') ? 'climate' : nothing}>${
     titleHtml(tabTitle(model.home, 'climate', say('Climate'), say('Open Climate')))}
     <div class="clim ${t.heating ? 'heat' : t.cooling ? 'cool' : ''}">
-      <div><div class="big">${oneDecimal(t.current)}<small>${model.home.units.temperature}</small></div>
+      <div><div class="temp-label">${say('Now')}</div><div class="big">${oneDecimal(t.current)}<small>${model.home.units.temperature}</small></div>
         <div class="st">${haIcon(`mdi:${t.cooling ? 'snowflake' : 'radiator'}`)}${t.word}</div></div>
-      <div class="tgt">${step(-1, say('Lower'), 'minus')}<div class="val" id="tgt-v">${targetText(t.target)}</div>${step(1, say('Higher'), 'plus')}</div></div>
+      <div class="tgt">${step(-1, say('Lower'), 'minus')}
+        <div class="val"><div class="temp-label">${say('Target')}</div><div id="tgt-v">${targetText(t.target)}</div></div>
+        ${step(1, say('Higher'), 'plus')}</div></div>
     ${t.modes.length > 1 ? html`<div class="pick" role="group" aria-label=${say('Thermostat mode')}>${t.modes.map(mode)}</div>` : ''}</div>`;
 }
 

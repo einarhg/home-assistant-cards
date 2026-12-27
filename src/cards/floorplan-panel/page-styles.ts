@@ -25,6 +25,9 @@ export const pageCss = [
   .head .sum .s2{font-size:calc(clamp(13px,1.6vmin,17px)*var(--calm));animation:sfade .7s ease}
   .head button.s1{align-self:start;max-width:100%;text-align:left;white-space:normal;line-height:inherit}
   button.s1 span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  #alc{position:relative}
+  #alc .gear{position:absolute;right:-3px;bottom:-2px;display:grid;padding:2px;border-radius:50%;background:#14243b;color:#dceeff}
+  #alc .gear ha-icon{--mdc-icon-size:14px}
   .head .chips{flex:1 1 0;display:flex;justify-content:flex-end}
   .head .chips .btn{font-size:calc(${px(15)}*var(--calm))}
   .panels{flex:none}

@@ -53,7 +53,10 @@ export class OverlayPart {
 
   toggle(overlay: Overlay) {
     if (this.shown === overlay) this.close();
-    else this.open(overlay);
+    else {
+      this.open(overlay);
+      if (overlay === this.card.lights.overlay && this.box?.querySelector('.lamp:not(.dis)')) this.card.header.hint(say('Hold a lamp for controls'));
+    }
   }
 
   /** `at once` without its way in: it was there a moment ago. */

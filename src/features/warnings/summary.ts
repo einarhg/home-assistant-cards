@@ -17,6 +17,7 @@ import type { Warning } from './warnings.ts';
 
 interface Now {
   hour: number;
+  maintenance?: number;
   warnings: Warning[];
   /** Lamps on. */
   lights: number;
@@ -115,6 +116,7 @@ export function summaryLine(hass: Hass, home: Home, now: Now) {
     ?? appliances(hass, home)
     ?? weatherAhead(hass, home, now)
     ?? timeOfDay(hass, home, now, outside)
-    ?? say('{greeting}. All quiet.', { greeting: greeting(now.hour) });
+    ?? (now.maintenance ? sayCount(now.maintenance, '{n} maintenance item|{n} maintenance items')
+      : say('{greeting}. All quiet.', { greeting: greeting(now.hour) }));
   return { text, outside };
 }

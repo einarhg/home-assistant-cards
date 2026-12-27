@@ -97,6 +97,8 @@ export function dragDial(ev: PointerEvent, ring: SVGElement, targets: Thermostat
 
 /** The glow of a dial whose room is being heated or cooled comes and goes slowly. Goes with dialSvg. */
 export const dialGlowCss = `.halo{animation:thpulse 8s linear infinite}
+  .drag .tg{opacity:1;font-weight:700;font-size:18px}
+  .drag .reading{opacity:.55}
   @keyframes thpulse{0%{opacity:.12}10%{opacity:.133}20%{opacity:.168}30%{opacity:.212}40%{opacity:.247}50%{opacity:.26}
     60%{opacity:.247}70%{opacity:.212}80%{opacity:.168}90%{opacity:.133}100%{opacity:.12}}`;
 
@@ -125,9 +127,10 @@ export function dialSvg(t: Reading, entity?: string, { large = false, ink = '#ff
     ${line(ring, ink, { opacity: '.14' })}
     ${warmth}
     ${ticks}${dots}
-    <text x=${MIDDLE} y="112" text-anchor="middle" font-size=${large ? 50 : 46} font-weight="200" fill=${ink}
+    <text x=${MIDDLE} y="59" text-anchor="middle" font-size="14" fill=${ink}>${say('Now')}</text>
+    <text class="reading" x=${MIDDLE} y="112" text-anchor="middle" font-size=${large ? 50 : 46} font-weight="200" fill=${ink}
       >${t.current == null ? '–' : oneDecimal(t.current)}<tspan font-size="20" dy="-17">°</tspan></text>
-    <text class="tg" x=${MIDDLE} y="136" text-anchor="middle" font-size="15" fill=${ink} opacity=".75"
+    <text class="tg" x=${MIDDLE} y="136" text-anchor="middle" font-size="16" fill=${ink} opacity=".92"
       .textContent=${live(t.off ? t.word.toUpperCase() : caption(t.target))}></text>
     <path class="hit" data-e=${entity ?? ''} d=${ring} fill="none" stroke="transparent" stroke-width="36" stroke-linecap="round" pointer-events="stroke"></path>
   </svg>`;

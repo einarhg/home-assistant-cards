@@ -46,6 +46,18 @@ export class HeaderPart {
     ].filter(Boolean);
   }
 
+  /** Use the rotating line for a short introduction, leaving the controls and command feedback clear. */
+  private hints = new Set<string>();
+  private tip: { text: string; until: number; visible: () => boolean } | undefined;
+  hint(text: string) {
+    const { card } = this;
+    if (this.hints.has(text) || warnings(card.hass, card.home).length) return;
+    const { tab } = card.tabs, { shown } = card.overlay;
+    this.hints.add(text);
+    this.tip = { text, until: Date.now() + 5000, visible: () => tab === card.tabs.tab && shown === card.overlay.shown };
+    this.draw();
+  }
+
   /** The clock, the summary line, the rotating second line and the warnings button. */
   draw() {
     const { card, card: { hass, home } } = this;
@@ -55,12 +67,16 @@ export class HeaderPart {
     card.status.draw();
     const lamps = lampsOf(hass, home).map((lamp) => ({ lamp, state: card.model.lampState(lamp) })).filter(({ lamp, state }) => !lamp.hideOffline || !state.na);
     const lights = lamps.filter(({ state }) => state.on).length;
+    if (card.isConnected) this.health.connect(hass, home);
+    const maintenance = this.health.count(home);
     const line = summaryLine(hass, home, {
-      hour: hourNow(home), warnings: al, lights, forecast: card.forecast(), roomOf: (vacuum) => card.roomOf(vacuum)?.name ?? card.robotRoom(vacuum),
+      maintenance, hour: hourNow(home), warnings: al, lights, forecast: card.forecast(),
+      roomOf: (vacuum) => card.roomOf(vacuum)?.name ?? card.robotRoom(vacuum),
     });
     const facts = this.facts(line.outside, lights, lamps.filter(({ state }) => state.na).length, al);
     // The second line goes through the facts, one every 8 s. Each fades in, so it is an element of its own.
-    const fact = facts[Math.floor(Date.now() / 8000) % facts.length] ?? '';
+    if (this.tip && (al.length || !this.tip.visible() || Date.now() >= this.tip.until)) this.tip = undefined;
+    const fact = this.tip?.text ?? facts[Math.floor(Date.now() / 8000) % facts.length] ?? '';
     // A warning is worth two lines, and leads to all there is to know about it. On a small screen it takes the place of the second line.
     const headline = al.length ? html`<button class="s1" id="sum1" data-alert aria-haspopup="dialog"><span>${line.text}</span></button>`
       : html`<div class="s1" id="sum1">${line.text}</div>`;
@@ -74,17 +90,18 @@ export class HeaderPart {
         }
         this.draw();
       }, 8000);
-    card.fill('chips', this.chipHtml(al));
+    card.fill('chips', this.chipHtml(al, maintenance));
   }
 
   /** The button for the window: a heart, with how many things need attention, or how many warnings there are. */
-  private chipHtml(al: Warning[]) {
-    const { card: { hass, home, isConnected }, health } = this;
-    if (isConnected) health.connect(hass, home);
-    const count = al.length || health.count(home);
-    const label = al.length ? say('Warnings and Home health') : count ? say('Home health: {n} need attention', { n: count }) : say('Home health');
+  private chipHtml(al: Warning[], maintenance: number) {
+    const admin = this.card.hass?.user?.is_admin;
+    const count = al.length || maintenance;
+    const status = al.length ? say('Warnings and Home health') : count ? say('Home health: {n} need attention', { n: count }) : say('Home health');
+    const label = admin ? [status, say('Settings')].join(' · ') : status;
     const look = `${count ? '' : ' round'}${al.some(({ level }) => level >= 3) ? ' bad' : al.length ? ' warn' : ''}`;
-    return html`<button class="btn${look}" id="alc" aria-haspopup="dialog" aria-label=${label} data-alert>${
-      haIcon(al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse')}<b id="al-n">${count || ''}</b></button>`;
+    return html`<button class="btn${look}" id="alc" title=${label} aria-haspopup="dialog" aria-label=${label} data-alert>${
+      haIcon(al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse')}<b id="al-n">${count || ''}</b>
+      ${admin ? html`<span class="gear">${haIcon('mdi:cog-outline')}</span>` : ''}</button>`;
   }
 }

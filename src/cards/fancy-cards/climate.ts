@@ -66,8 +66,7 @@ class ClimateCard extends FancyCard {
         .pm .btn{font-size:22px;line-height:1}
         .hit{cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
         .cell.drag .hit{cursor:grabbing}
-        .cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
-        .cell.drag .tg{opacity:1;font-weight:700}`;
+        .cell.drag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}`;
 }
 
 function dial(t: ReturnType<typeof readThermostat>, room: Room) {

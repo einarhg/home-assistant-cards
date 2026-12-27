@@ -164,6 +164,7 @@ export class MediaPart {
     library.addEventListener('library-play', (ev) => { if (ev instanceof CustomEvent) this.played(ev.detail as Played); });
     card.overlay.open(this.overlay);
     this.show('music');
+    card.header.hint(say('Cover to play · Title for songs'));
     return true;
   }
 

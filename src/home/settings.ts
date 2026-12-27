@@ -31,7 +31,7 @@ const room = object({
   light: maybe(about('The light, or the group of lights, that stands for the room', entity('light', 'switch'))),
   more_lights: maybe(about('Lights in the room that are not in that group', list(entity('light', 'switch')))),
   lights_apart: maybe(about('Lights that the room\'s power button leaves alone, such as an aquarium or a Christmas tree. All others in the room go with it.'
-    + ' These keep a button of their own, and `lights-off` still turns them off. New in 2.15.0', list(entity('light', 'switch')))),
+    + ' These keep a button of their own. New in 2.15.0', list(entity('light', 'switch')))),
   temperature: maybe(entity('sensor')),
   humidity: maybe(entity('sensor')),
   climate: maybe(about('Its thermostat. Also used for the readings when there is no sensor', entity('climate'))),
@@ -143,7 +143,7 @@ const action = object({
   short: maybe(about('A shorter name for the map', text)),
   icon: maybe(icon),
   colour: maybe(colour),
-  run: about('A script, scene, button or switch. `lights-off` turns off every light of the home', runnable),
+  run: about('A script, scene, button or switch.', runnable),
   message: maybe(about('Shown once Home Assistant has accepted it. The name unless set', text)),
   confirm: maybe(about('Needs a second tap', flag)),
   // Overview was a page with the whole home on it.

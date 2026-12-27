@@ -253,7 +253,6 @@
   ],
   "actions": [
     { "name": "Goodnight", "icon": "mdi:weather-night", "colour": "#818cf8", "run": "script.demo_goodnight" },
-    { "name": "All off", "icon": "mdi:power", "run": "lights-off", "message": "All lights off", "show": ["map"] },
     {
       "name": "Open downstairs door",
       "short": "Downstairs",

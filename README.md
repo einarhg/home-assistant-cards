@@ -35,7 +35,7 @@ The same map on phones, folding phones, tablets and computers:
 
 A small touch screen on the wall of a room gets a card of its own:
 
-![The room panel: a thermostat, the room's light, music and four buttons](docs/pictures/panel.webp)
+![The room panel: a thermostat, the room's light, music and its buttons](docs/pictures/panel.webp)
 
 ## Set up your home
 

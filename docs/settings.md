@@ -54,7 +54,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `icon` | icon, like `mdi:sofa` |  |
 | `light` | `light.…`, `switch.…` | The light, or the group of lights, that stands for the room |
 | `more_lights` | list of `light.…`, `switch.…` | Lights in the room that are not in that group |
-| `lights_apart` | list of `light.…`, `switch.…` | Lights that the room's power button leaves alone, such as an aquarium or a Christmas tree. All others in the room go with it. These keep a button of their own, and `lights-off` still turns them off. New in 2.15.0 |
+| `lights_apart` | list of `light.…`, `switch.…` | Lights that the room's power button leaves alone, such as an aquarium or a Christmas tree. All others in the room go with it. These keep a button of their own. New in 2.15.0 |
 | `temperature` | `sensor.…` |  |
 | `humidity` | `sensor.…` |  |
 | `climate` | `climate.…` | Its thermostat. Also used for the readings when there is no sensor |
@@ -233,7 +233,7 @@ Every device has a `kind`, an `entity`, and these:
 | `short` | text | A shorter name for the map |
 | `icon` | icon, like `mdi:sofa` |  |
 | `colour` | colour, like `#fb923c` |  |
-| `run` * | text | A script, scene, button or switch. `lights-off` turns off every light of the home |
+| `run` * | text | A script, scene, button or switch. |
 | `message` | text | Shown once Home Assistant has accepted it. The name unless set |
 | `confirm` | `true` or `false` | Needs a second tap |
 | `show` | list of `map`, `room-panel` | On which screens. All unless set |

@@ -124,7 +124,7 @@ test('cards ask the home for devices, buttons and the main player', () => {
   assert.deepEqual(devicesOf(home, 'cover').map(({ id }) => id), ['curtain-1', 'curtain-2']);
   assert.deepEqual(devicesIn(home, 'entry', 'lock').map(({ entity }) => entity), ['lock.demo_front']);
   assert.equal(mainPlayer(home)?.entity, 'media_player.demo_lounge_audio');
-  assert.deepEqual(actionsOn(home, 'map').map(({ run }) => run), ['script.demo_goodnight', 'lights-off', 'script.demo_open_downstairs_door']);
+  assert.deepEqual(actionsOn(home, 'map').map(({ run }) => run), ['script.demo_goodnight', 'script.demo_open_downstairs_door']);
   assert.deepEqual(actionsOn(home, 'room-panel').map(({ message }) => message), ['Goodnight']);
 });
 
