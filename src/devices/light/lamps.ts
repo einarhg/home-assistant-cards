@@ -28,6 +28,18 @@ export function lampState(hass: HassStates | undefined, { lights, colours }: Bul
   return { on: true, pct: brightnessPct(hass, on), rgb, n: on.length, of: known.length };
 }
 
+/**
+ * What each bulb of a lamp does, by its number. Spotlights that are a light each go by their own, in the order of `lights`. All other
+ * bulbs do what the lamp does.
+ */
+export function bulbStates(hass: HassStates | undefined, lamp: Bulbs & Pick<Lamp, 'beams'>) {
+  const { lights, beams } = lamp, whole = lampState(hass, lamp);
+  return (n: number): LampState => {
+    const state = beams?.length === lights.length ? lampState(hass, { lights: [lights[n]!] }) : whole;
+    return { ...state, rgb: bulbRgb(lamp, n, state.rgb) };
+  };
+}
+
 /** What to switch for a lamp: its light, or the light group with exactly its lights, else all its lights. */
 export function lampTarget(hass: HassStates | undefined, { lights }: Bulbs) {
   if (lights.length === 1) return lights;

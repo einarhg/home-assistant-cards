@@ -112,7 +112,7 @@ If several people will change the settings from different devices, see [coordina
 | 9 | Do you want official weather warnings on the map? | Yes, if an integration has them for where the home is, such as MeteoAlarm in Europe | `home.weather_warnings` |
 | | **Rooms** | | |
 | 10 | Which light or group is "the light" of each room? | The area's group | `light` |
-| 11 | Which lamps are a light strip or a string of lights, or hang in several places with one switch? Where do they run or hang? Which colour has a lamp on a plug? | – | `strip`, `string`, `spots`, `colours` of the [lamp](floor-plan.md#the-steps) |
+| 11 | Which lamps are spotlights, a light strip or a string of lights, or hang in several places with one switch? Where do they run or hang, and what does each spotlight point at? Which colour has a lamp on a plug? | – | `beams`, `strip`, `string`, `spots`, `colours` of the [lamp](floor-plan.md#the-steps) |
 | 12 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
 | 13 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
 | 14 | Which scenes do you use most? | – | `favourite_scenes` |

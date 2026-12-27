@@ -3,10 +3,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bulbRgb, lampState } from '../../src/devices/light/lamps.ts';
+import { bulbRgb, bulbStates, lampState } from '../../src/devices/light/lamps.ts';
 import { WARM_RGB } from '../../src/devices/light/lights.ts';
 import { hanging } from '../../src/features/floorplan/curtain.ts';
-import { crossesWall, lightGrid, segments } from '../../src/features/floorplan/light-grid.ts';
+import { centre, crossesWall, lightGrid, segments } from '../../src/features/floorplan/light-grid.ts';
 import { lampPath, lampShapes } from '../../src/features/floorplan/lamp-shape.ts';
 import { daylight } from '../../src/features/floorplan/daylight.ts';
 import { lampReach, paintLight, sunlight } from '../../src/features/floorplan/lightmap.ts';
@@ -137,6 +137,44 @@ test('a lamp in several places shines in each of them, and not from its button',
   const two = paint('two', apart);
   assert.deepEqual([[640, 700], [880, 700], [760, 700], [700, 440]].map(([x, y]) => two[cellAt(x!, y!) * 4 + 3]! > 0), [true, true, false, false]);
   assert.deepEqual(lampShapes({ x: 0, y: 0, glow: 0, spots: [[640, 700]] }), []);
+});
+
+test('a spotlight shines in a cone towards what it points at, softly, and hardly behind itself', () => {
+  const cell = cellAt(760, 600), [x, y] = centre(g, cell % g.w, Math.floor(cell / g.w));
+  const lamp = { x: 700, y: 440, glow: 200, beams: [{ at: [x, y], to: [x, y + 40] }] as const };
+  const alpha = (px: Uint8ClampedArray, right: number, down: number) => px[cellAt(x + right, y + down) * 4 + 3]!;
+  const down = paint('down', lampShapes(lamp)), around = paint('around', lampShapes({ ...lamp, beams: undefined, spots: [[x, y]] }));
+  const [ahead, beside, behind] = [alpha(down, 0, 80), alpha(down, 80, 0), alpha(down, 0, -80)];
+  assert.ok(ahead > 100, `${ahead} ahead`);
+  assert.ok(beside < ahead / 3 && behind < ahead / 3 && behind > 0, `${beside} beside it and ${behind} behind it`);
+  assert.ok(ahead > alpha(around, 0, 80), 'its light goes one way, so there it is brighter than that of a bulb that shines all around');
+  // Across the cone it fades little by little, the same to both sides.
+  const across = [0, 24, 48, 72].map((right) => alpha(down, right, 80));
+  assert.ok(across.every((v, n) => !n || (v < across[n - 1]! && v > 0)), String(across));
+  assert.ok(Math.abs(alpha(down, -48, 80) - across[2]!) <= 2, `${alpha(down, -48, 80)} on the other side`);
+  assert.equal(lampPath(lamp), `M${x} ${y}l0 5`);
+});
+
+test('each bulb of a fixture has a cone of its own, and no wall lets one through', () => {
+  const { f, px } = paintLamp('living', 'Tri');
+  assert.equal(f.beams!.length, f.lights.length);
+  assert.deepEqual(lampShapes(f).map(({ line, to }) => ({ at: line[0]![0], to })), f.beams);
+  for (const { at, to } of f.beams!) {
+    const [x, y] = [0, 1].map((n) => at[n]! + ((to[n]! - at[n]!) * 40) / Math.hypot(to[0] - at[0], to[1] - at[1])) as [number, number];
+    assert.ok(px[cellAt(x, y) * 4 + 3]! > 120, `dark towards ${to}`);
+  }
+  const wall = paint('wall', lampShapes({ x: 0, y: 0, glow: 300, beams: [{ at: [600, 600], to: [700, 600] }] }));
+  assert.ok(!litRooms(wall).includes('office'), 'the office is behind the wall that it points at');
+});
+
+test('a spotlight goes by its own light when there are as many, and by the whole lamp when not', () => {
+  const on = (brightness: number, rgb_color: number[]) => ({ state: 'on', attributes: { brightness, rgb_color } });
+  const hass = { states: { 'light.a': on(255, [255, 0, 0]), 'light.b': { state: 'off', attributes: {} }, 'light.c': on(51, [0, 0, 255]) } };
+  const beam = { at: [0, 0], to: [0, 9] } as const, lamp = { lights: ['light.a', 'light.b', 'light.c'] };
+  const of = (beams: typeof beam[] | undefined) => [0, 1, 2].map((n) => { const { on: lit, pct, rgb } = bulbStates(hass, { ...lamp, beams })(n); return lit && [pct, rgb]; });
+  assert.deepEqual(of([beam, beam, beam]), [[100, [255, 0, 0]], false, [20, [0, 0, 255]]]);
+  const { pct, rgb } = lampState(hass, lamp);
+  for (const beams of [[beam, beam], undefined]) assert.deepEqual(of(beams), [[pct, rgb], [pct, rgb], [pct, rgb]]);
 });
 
 test('small bulbs that twinkle light the floor together, without bleaching it', () => {

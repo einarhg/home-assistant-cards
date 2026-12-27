@@ -237,10 +237,12 @@ to{transform:var(--to)}
 .bulbs{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:0 16;stroke:rgba(255,255,255,.18);transition:stroke .8s}
 .wsh path{fill:none;stroke:rgba(0,0,0,.2);stroke-linecap:square}
 .bulbh{fill:none;stroke-width:15;stroke-linecap:round;stroke-dasharray:0 16;stroke:transparent;transition:stroke .8s}
-:is(.strip,.spots):is(.bulbs,.bulbh){stroke-dasharray:none;stroke-linejoin:round}
+:is(.strip,.spots,.beams):is(.bulbs,.bulbh){stroke-dasharray:none;stroke-linejoin:round}
 .spots.bulbs{stroke-width:12}
 .spots.bulbh{stroke-width:26}
-.spots path{transition:inherit}
+.beams.bulbs{stroke-width:4.5}
+.beams.bulbh{stroke-width:11}
+:is(.spots,.beams) path{transition:inherit}
 .twinkle.bulbs{stroke-width:7}
 .twinkle.bulbh{stroke-width:17}
 .twinkle.on path{animation:twinkle 3.4s ease-in-out infinite}

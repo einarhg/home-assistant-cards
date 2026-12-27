@@ -94,6 +94,8 @@ test('names that lead nowhere are mistakes: rooms, openings, the TV of the film 
     [(s) => { s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!.strip = [[60, 300]]; }, /kitchen\.lamps\[0\]\.strip: expected a list of at least 2/],
     [(s) => { Object.assign(s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!, { strip: [[60, 300], [60, 400]], string: 'M60 300V400' }); }, /kitchen\.lamps\[0\]: has string and strip\. It can only be one of them/],
     [(s) => { s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!.spots = []; }, /kitchen\.lamps\[0\]\.spots: expected a list of at least 1/],
+    [(s) => { s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!.beams = [{ at: [60, 300], to: [60, 300] }]; }, /kitchen\.lamps\[0\]\.beams\[0\]\.to: is where the bulb hangs/],
+    [(s) => { Object.assign(s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!, { beams: [{ at: [60, 300], to: [60, 400] }], spots: [[60, 300]] }); }, /kitchen\.lamps\[0\]: has spots and beams/],
     [(s) => { s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!.twinkle = true; }, /kitchen\.lamps\[0\]\.twinkle: needs spots/],
     [(s) => { s.plan!.floors[0]!.rooms.kitchen!.lamps![0]!.colours = ['red']; }, /kitchen\.lamps\[0\]\.colours\[0\]: expected a colour like/],
     [(s) => { Object.assign(s.plan!.floors[0]!, { flooring: { colour: '#c4a27a', boards: 'left' } }); }, /flooring\.boards: expected/],

@@ -1099,7 +1099,8 @@
       "width and height must be above 0": "breidd og hæð verða að vera stærri en 0",
       "is too small for a plan of this size": "er of lítið fyrir grunnmynd af þessari stærð",
       "has {shapes}. It can only be one of them": "hefur {shapes}. Það getur aðeins verið eitt af þessu",
-      "needs spots: the places of the bulbs that twinkle": "þarf spots: staði peranna sem tindra"
+      "needs spots: the places of the bulbs that twinkle": "þarf spots: staði peranna sem tindra",
+      "is where the bulb hangs. It has to be what the bulb points at": "er þar sem peran hangir. Það á að vera það sem peran beinist að"
     },
     "Card picker": {
       "Home Map": "Heimiliskort",
@@ -1301,6 +1302,9 @@
       "As on a Christmas tree.": "Eins og á jólatré.",
       "Where the light strip runs": "Hvar ljósaborðinn liggur",
       "Where its bulbs hang": "Hvar perurnar hanga",
+      "Its spotlights": "Kastararnir",
+      "Where it hangs": "Hvar hann hangir",
+      "What it points at": "Hverju hann beinist að",
       "Path of a string of lights": "Ferill ljósaseríu",
       "An SVG path in plan units.": "SVG-ferill í einingum grunnmyndar.",
       "Tiles of this colour": "Flísar í þessum lit",
@@ -1392,6 +1396,7 @@
       "Where it stays": "Þar sem það er fast",
       "Where it ends when closed": "Þar sem það endar þegar það er dregið fyrir",
       "Bulb or corner {n}": "Pera eða horn {n}",
+      "What bulb {n} points at": "Það sem pera {n} beinist að",
       "Drag each bulb to its place.": "Dragðu hverja peru á sinn stað.",
       "One bulb more": "Einni peru fleiri",
       "One bulb less": "Einni peru færri",
@@ -1400,6 +1405,9 @@
       "One corner more": "Einu horni fleira",
       "One corner less": "Einu horni færra",
       "It has bulbs in several places": "Perurnar eru á nokkrum stöðum",
+      "It has spotlights": "Þetta eru kastarar",
+      "Drag each spotlight to where it hangs, and the end of its line to what it points at.": "Dragðu hvern kastara þangað sem hann hangir og endann á línunni að því sem hann beinist að.",
+      "With as many of them as lights, each is one of its lights, in their order.": "Ef þeir eru jafnmargir ljósunum er hver þeirra eitt ljósanna, í sömu röð.",
       "It is a light strip": "Þetta er ljósaborði",
       "Drag its two ends: from the wall where it stays to where it ends when closed.": "Dragðu endana tvo: frá veggnum þar sem það er fast þangað sem það endar þegar dregið er fyrir.",
       "The same place when the plan is turned": "Sami staður þegar grunnmyndinni er snúið",

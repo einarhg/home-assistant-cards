@@ -311,9 +311,17 @@ Every device has a `kind`, an `entity`, and these:
 | `string` | text | Draws a string of lights along this SVG path. `glow` is how far all of it shines |
 | `strip` | list of 2 numbers | A light strip, by the corners it runs through. It is drawn as a line, and `glow` is how far all of it shines. `at` is only its button |
 | `spots` | list of 2 numbers | Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines. `at` is only their button |
+| `beams` | list of fields below | For spotlights, one for each bulb. It shines in a cone, from where it hangs (`at`) in the direction of what it points at (`to`), and `glow` is how far. With as many of them as `lights`, each goes by its own light, in the same order. Else all of them go by the whole lamp. The `at` of the lamp is only their button. New in 2.20.0 |
 | `colours` | list of colour, like `#fb923c` | The colours of its bulbs, for a lamp that can't say them itself, such as one on a plug. `spots` take turns in them, and anything else has the first |
 | `twinkle` | `true` or `false` | Its `spots` are small bulbs that twinkle, as on a Christmas tree |
 | `hide_offline` | `true` or `false` | Leaves it out while it is unavailable, such as Christmas lights |
+
+#### `plan.floors[].rooms.<room>.lamps[].beams[]`
+
+| Field | Value | |
+|---|---|---|
+| `at` * | 2 numbers |  |
+| `to` * | 2 numbers |  |
 
 #### `plan.floors[].flooring`
 

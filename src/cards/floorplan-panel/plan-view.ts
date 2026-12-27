@@ -5,7 +5,7 @@ import { say } from '../../core/say.ts';
 import { filmTv } from '../../devices/player/film.ts';
 import { railPath } from '../../features/floorplan/curtain.ts';
 import { furniture, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
-import { lampPath, spotPath } from '../../features/floorplan/lamp-shape.ts';
+import { bulbPaths, lampPath } from '../../features/floorplan/lamp-shape.ts';
 import { lightGrid } from '../../features/floorplan/light-grid.ts';
 import { flooringSvg } from '../../features/floorplan/flooring.ts';
 import { isDrawn, TV_LIGHT, tvLight, tvScreen } from '../../features/floorplan/tv.ts';
@@ -57,14 +57,14 @@ function radiatorSvg(room: MapRoom) {
     <path class="rad" d="M${x1} ${y1}L${x2} ${y2}"></path>`;
 }
 
-/** A string of lights, a light strip or the spots of a lamp, with a halo below. map-part.ts gives them their light. */
+/** A string of lights, a light strip, or the spots or spotlights of a lamp, with a halo below. map-part.ts gives them their light. */
 function lampSvg({ key, lamp }: { key: string; lamp: Lamp }) {
   const line = lampPath(lamp);
   if (!line) return '';
-  // Bulbs in several places can each have a colour, and twinkle on their own.
-  if (lamp.spots) {
-    const bulbs = lamp.spots.map((p) => svg`<path d=${spotPath(p)}></path>`);
-    const look = lamp.twinkle ? ' spots twinkle' : ' spots';
+  // Bulbs in several places can each have a colour, and twinkle or shine on their own.
+  const bulbs = bulbPaths(lamp)?.map((d) => svg`<path d=${d}></path>`);
+  if (bulbs) {
+    const look = lamp.beams ? ' beams' : lamp.twinkle ? ' spots twinkle' : ' spots';
     return svg`<g class="bulbh${look}" id="sh${key}">${bulbs}</g><g class="bulbs${look}" id="st${key}">${bulbs}</g>`;
   }
   const look = lamp.strip ? ' strip' : '';

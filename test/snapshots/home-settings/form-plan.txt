@@ -299,7 +299,28 @@
 <circle cx="1117.5" cy="755" r="28.800000000000004"></circle></g>
 <g class="mark device" aria-label="Hot tub" aria-pressed="false" data-device="hot-tub" data-do="pick" data-handle="device hot-tub" data-lamp="" data-room="" role="button" tabindex="0">
 <title>Hot tub</title>
-<circle cx="1024" cy="865" r="28.800000000000004"></circle></g></svg>
+<circle cx="1024" cy="865" r="28.800000000000004"></circle></g>
+<path class="run thin" d="M544 442L470 400"></path>
+<path class="run thin" d="M562 442L562 620"></path>
+<path class="run thin" d="M580 442L600 400"></path>
+<g class="grip " aria-label="What bulb 1 points at" aria-pressed="false" data-do="" data-handle="beams/0/to" data-key="beams/0/to" role="button" tabindex="0">
+<circle class="reach" cx="470" cy="400" r="42.66666666666667"></circle>
+<circle cx="470" cy="400" r="16"></circle></g>
+<g class="grip " aria-label="Bulb or corner 1" aria-pressed="false" data-do="" data-handle="beams/0/at" data-key="beams/0/at" role="button" tabindex="0">
+<circle class="reach" cx="544" cy="442" r="42.66666666666667"></circle>
+<circle cx="544" cy="442" r="16"></circle></g>
+<g class="grip " aria-label="What bulb 2 points at" aria-pressed="false" data-do="" data-handle="beams/1/to" data-key="beams/1/to" role="button" tabindex="0">
+<circle class="reach" cx="562" cy="620" r="42.66666666666667"></circle>
+<circle cx="562" cy="620" r="16"></circle></g>
+<g class="grip " aria-label="Bulb or corner 2" aria-pressed="false" data-do="" data-handle="beams/1/at" data-key="beams/1/at" role="button" tabindex="0">
+<circle class="reach" cx="562" cy="442" r="42.66666666666667"></circle>
+<circle cx="562" cy="442" r="16"></circle></g>
+<g class="grip " aria-label="What bulb 3 points at" aria-pressed="false" data-do="" data-handle="beams/2/to" data-key="beams/2/to" role="button" tabindex="0">
+<circle class="reach" cx="600" cy="400" r="42.66666666666667"></circle>
+<circle cx="600" cy="400" r="16"></circle></g>
+<g class="grip " aria-label="Bulb or corner 3" aria-pressed="false" data-do="" data-handle="beams/2/at" data-key="beams/2/at" role="button" tabindex="0">
+<circle class="reach" cx="580" cy="442" r="42.66666666666667"></circle>
+<circle cx="580" cy="442" r="16"></circle></g></svg>
 <div class="mark-icons" aria-hidden="true" style="--mdc-icon-size:2.75cqw"><span class="lamp" style="left:7.66%;top:32.50%">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></span><span class="lamp" style="left:21.25%;top:32.50%">
 <ha-icon icon="mdi:ceiling-light"></ha-icon></span><span class="lamp" style="left:30.31%;top:46.04%">
@@ -398,9 +419,11 @@
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <p>It goes with the room’s power button.
 <br>In the groups Living room</p></div>
+<p>Drag each spotlight to where it hangs, and the end of its line to what it points at. With as many of them as lights, each is one of its lights, in their order.</p>
 <nav class="btns">
-<button class="btn" data-do="more-places" data-list="spots">It has bulbs in several places</button>
-<button class="btn" data-do="more-places" data-list="strip">It is a light strip</button></nav>
+<button class="btn" data-do="more-places" data-list="beams">One bulb more</button>
+<button class="btn" data-do="fewer-places" data-list="beams">One bulb less</button>
+<button class="btn" data-do="one-place" data-list="beams">In one place again</button></nav>
 <nav class="btns">
 <button class="btn" data-do="off-plan">Take it off the plan</button></nav></section>
 <div class="room">

@@ -40,6 +40,9 @@ export interface Room {
   shower: boolean;
 }
 
+/** A bulb that shines in a cone: where it hangs, and what it points at. */
+export interface Beam { at: Point; to: Point }
+
 export interface Lamp {
   name: string;
   icon?: string | undefined;
@@ -52,6 +55,8 @@ export interface Lamp {
   strip?: readonly Point[] | undefined;
   /** It has bulbs in these places. */
   spots?: readonly Point[] | undefined;
+  /** It has spotlights. */
+  beams?: readonly Beam[] | undefined;
   /** What its bulbs take turns in, when Home Assistant doesn't know. */
   colours?: readonly string[] | undefined;
   twinkle: boolean;
@@ -255,16 +260,20 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
         const own = find(id, at);
         if (shape.colours_from) find(shape.colours_from, at + '.colours_from');
         shape.lamps?.forEach((l, n) => {
-          const shapes = (['string', 'strip', 'spots'] as const).filter((name) => l[name]);
+          const shapes = (['string', 'strip', 'spots', 'beams'] as const).filter((name) => l[name]);
           if (shapes.length > 1) problem(`${at}.lamps[${n}]`, say('has {shapes}. It can only be one of them', { shapes: shapes.join(` ${say('and')} `) }));
           if (l.twinkle && !l.spots) problem(`${at}.lamps[${n}].twinkle`, say('needs spots: the places of the bulbs that twinkle'));
+          l.beams?.forEach(({ at: from, to }, i) => {
+            const nowhere = from[0] === to[0] && from[1] === to[1];
+            if (nowhere) problem(`${at}.lamps[${n}].beams[${i}].to`, say('is where the bulb hangs. It has to be what the bulb points at'));
+          });
         });
         return own ? [{
           ...own, outline: shape.outline, label: shape.label, labelPortrait: shape.label_portrait, radiator: shape.radiator,
           windowless: !!shape.windowless, tiles: shape.tiles, plain: !!shape.plain, joined: !!shape.joined, coloursFrom: shape.colours_from,
           lamps: (shape.lamps ?? []).map((l): Lamp => ({
             name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, strip: l.strip, spots: l.spots,
-            colours: l.colours, twinkle: !!l.twinkle, hideOffline: !!l.hide_offline,
+            beams: l.beams, colours: l.colours, twinkle: !!l.twinkle, hideOffline: !!l.hide_offline,
           })),
         }] : [];
       }),

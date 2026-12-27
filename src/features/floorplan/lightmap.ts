@@ -12,6 +12,7 @@
 // room is of glass: light falls in from the threshold on, and as far as through a window. The railing of a balcony and the edge of its
 // roof stand in the sun for its floor and for the rooms behind it.
 
+import { beamAway, beamLight } from './beam.ts';
 import { centre, cross, hitBefore, hitBesides, through } from './light-grid.ts';
 import type { LampCell, LightGrid, Segment } from './light-grid.ts';
 import { shortestWays } from './ways.ts';
@@ -29,9 +30,9 @@ const fall = (x: number) => (x >= 1 ? 0 : x < 0.38 ? 0.85 - 1.2368 * x : (0.38 *
 
 /**
  * What a lamp shines from, and how far (`r`): a line in straight pieces, or a spot, which is a piece without length. `strength`
- * is its share of a whole lamp's light. All of it unless set.
+ * is its share of a whole lamp's light. All of it unless set. `to`: a spot that shines in a cone, towards this place.
  */
-export interface LampShape { r: number; line: readonly Line[]; strength?: number }
+export interface LampShape { r: number; line: readonly Line[]; strength?: number; to?: Point }
 
 const lengthOf = ([[x1, y1], [x2, y2]]: Line) => Math.hypot(x2 - x1, y2 - y1);
 /** Places on a line, so far apart, its two ends among them. */
@@ -54,7 +55,7 @@ const around = ([x, y]: Point): Point[] => [[x, y], [x + 12, y], [x - 12, y], [x
  * distance and how much of the lamp it sees (five points on a spot, or all along a line, so shadow edges
  * are soft), and the shortest way around walls with what gets through on it.
  */
-export function lampReach(g: LightGrid, key: string, { r: R, line }: LampShape) {
+export function lampReach(g: LightGrid, key: string, { r: R, line, to }: LampShape) {
   const cached = g.lamps.get(key);
   if (cached) return cached;
   const length = line.reduce((sum, piece) => sum + lengthOf(piece), 0);
@@ -67,6 +68,7 @@ export function lampReach(g: LightGrid, key: string, { r: R, line }: LampShape) 
   const j0 = Math.max(0, Math.floor((Math.min(...ys) - R - g.y) / g.cell));
   const i1 = Math.min(g.w - 1, Math.ceil((Math.max(...xs) + R - g.x) / g.cell));
   const j1 = Math.min(g.h - 1, Math.ceil((Math.max(...ys) + R - g.y) / g.cell));
+  const beam = to && beamLight(line[0]![0], to, g.cell);
   const cells: LampCell[] = [];
   // from the cells the lamp is in
   const from = new Map<number, number>();
@@ -98,8 +100,9 @@ export function lampReach(g: LightGrid, key: string, { r: R, line }: LampShape) 
       const d = away(at);
       const w = way.get(k);
       if (d >= R && !w) continue;
-      const seen = d < R ? visible(...at) : 0;
-      if (seen || w) cells.push([k, d, seen, w ? w[0] : R, w ? w[1] : 0]);
+      const { straight, round } = beam?.(at) ?? { straight: 1, round: 1 };
+      const seen = d < R && straight ? straight * visible(...at) : 0;
+      if (seen || w) cells.push([k, beam ? beamAway(d, R) : d, seen, w ? w[0] : R, w ? round * w[1] : 0]);
     }
   g.lamps.set(key, cells);
   return cells;

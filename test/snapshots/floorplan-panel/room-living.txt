@@ -97,7 +97,7 @@
 <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
-<image id="lm1" class="lm" height="960" href="data:image/png f853639e" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
+<image id="lm1" class="lm" height="960" href="data:image/png 0cb7d631" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
 <canvas id="lying" class="lying" hidden=""></canvas>
 <svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
@@ -251,6 +251,14 @@
 <path class="rad" d="M925 771L1020 771"></path></g></svg>
 <svg class="walls" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
+<g id="sh1-1" class="bulbh beams">
+<path d="M544 442l-4.3 -2.5" style="stroke: rgba(255, 179, 68, 0.18);"></path>
+<path d="M562 442l0 5" style="stroke: rgba(255, 179, 68, 0.18);"></path>
+<path d="M580 442l2.1 -4.5" style="stroke: rgba(255, 179, 68, 0.18);"></path></g>
+<g id="st1-1" class="bulbs beams on">
+<path d="M544 442l-4.3 -2.5" style="stroke: rgba(255, 179, 68, 0.79);"></path>
+<path d="M562 442l0 5" style="stroke: rgba(255, 179, 68, 0.79);"></path>
+<path d="M580 442l2.1 -4.5" style="stroke: rgba(255, 179, 68, 0.79);"></path></g>
 <g id="sh1-2" class="bulbh spots" style="stroke: rgba(255, 147, 40, 0.15);">
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>
@@ -633,43 +641,43 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Nightlight</div>
 [22] slide data-n=all data-light=bar "All lights 51%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -17 +17 0ff53dc1
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -23 +23 ac11d8dc
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 [23] slide data-n=0 data-light=bar "Ceiling 54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; html -10 +10 cd423a58
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; html -10 +10 b16ead65
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 [24] slide data-n=1 data-light=bar "Tri 54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri 67%"; html -10 +10 da1ba7a3
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri 67%"; html -16 +16 12bfd3dd
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 [25] slide data-n=2 data-light=bar "Globe 32%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe 67%"; html -12 +12 eb14e9f4
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe 67%"; html -12 +12 ad7dba7d
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 [26] slide data-n=3 data-light=bar "Floor lamp 27%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp 67%"; html -10 +10 951191d8
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp 67%"; html -10 +10 448c2022
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 [27] slide data-n=4 data-light=bar "TV backlight 100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight 67%"; html -10 +10 eda61de0
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight 67%"; html -10 +10 f0a83245
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
 [28] slide data-n=5 data-light=bar "Lava lamp 54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp 67%"; html -10 +10 c3ba91ef
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp 67%"; html -10 +10 0b3fa264
     - <div id="around" class="around">
     - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
     - <canvas id="ground1" class="ground"></canvas></div>

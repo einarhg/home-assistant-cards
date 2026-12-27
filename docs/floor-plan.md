@@ -46,6 +46,9 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    a small one. Lamps you can't place from the map: put them where they make sense, and ask. Keep them 60 units apart,
    so a finger finds the right one. A lamp that isn't in one place still has one button, `at`. Its light comes from one of these:
    - `spots`: where each bulb hangs, for a few that are switched as one. `glow` is how far each of them shines.
+   - `beams`: spotlights, which shine in a cone instead of all around. Each bulb of a fixture has one, with where it hangs (`at`) and what it
+     points at (`to`): `{ "at": [190, 400], "to": [110, 330] }`. Only the direction of `to` counts, and `glow` is how far they shine. With as many
+     as `lights`, in the same order, each has the level and the colour of its own bulb. Ask where they point: no map shows it.
    - `strip`: the corners that a light strip runs through, about 10 units off the wall it is on.
    - `string`: the SVG path of a string of lights. Without `glow` only its bulbs are drawn.
 

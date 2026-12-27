@@ -45,7 +45,8 @@ test('rooms are as big as on the map, and mistakes in a drawing are named with a
   floor!.openings!.push({ id: 'lost', type: 'door', from: [300, 200], to: [380, 200] }, { id: 'wide', type: 'door', from: [20, 100], to: [20, 300] });
   floor!.furniture = [{ symbol: 'piano', at: [100, 100] }];
   loft.lamps!.push({ name: 'Shelf', lights: ['light.shelf'], at: [100, 60], strip: [[30, 40], [30, 22], [700, 60]] },
-    { name: 'Globes', lights: ['light.globes'], at: [100, 200], spots: [[100, 260], [690, 260]] });
+    { name: 'Globes', lights: ['light.globes'], at: [100, 200], spots: [[100, 260], [690, 260]] },
+    { name: 'Track', lights: ['light.track'], at: [100, 140], beams: [{ at: [100, 140], to: [690, 140] }, { at: [690, 150], to: [100, 150] }] });
   const { home } = readHome(settings);
   const [{ rooms, problems } = { rooms: [], problems: [] }] = checkPlan(home!, settings.plan!.floors);
   assert.equal(rooms[0]!.squareMetres.toFixed(1), '26.6');
@@ -53,6 +54,7 @@ test('rooms are as big as on the map, and mistakes in a drawing are named with a
   assert.match(problems[1]!, /^\d\.\d m² inside the walls belongs to no room, at \[5\d\d, \d+\]$/);
   assert.deepEqual(problems.slice(2), ['door lost is on no wall, at [300, 200]', 'door wide is 2.35 m wide', 'the label is outside loft, at [600, 100]',
     'the strip Shelf is under a wall, at [30, 22]', 'the strip Shelf is outside loft, at [700, 60]', 'a bulb of Globes is outside loft, at [690, 260]',
+    'a bulb of Track is outside loft, at [690, 150]',
     'there is no symbol "piano"']);
 });
 

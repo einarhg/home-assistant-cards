@@ -1640,6 +1640,37 @@
                             "minItems": 1,
                             "description": "Where its bulbs hang, for a lamp in several places. Each is drawn, and `glow` is how far each shines. `at` is only their button"
                           },
+                          "beams": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "properties": {
+                                "at": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number"
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                },
+                                "to": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "number"
+                                  },
+                                  "minItems": 2,
+                                  "maxItems": 2
+                                }
+                              },
+                              "required": [
+                                "at",
+                                "to"
+                              ]
+                            },
+                            "minItems": 1,
+                            "description": "For spotlights, one for each bulb. It shines in a cone, from where it hangs (`at`) in the direction of what it points at (`to`), and `glow` is how far. With as many of them as `lights`, each goes by its own light, in the same order. Else all of them go by the whole lamp. The `at` of the lamp is only their button. New in 2.20.0"
+                          },
                           "colours": {
                             "type": "array",
                             "items": {

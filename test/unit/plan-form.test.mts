@@ -144,6 +144,25 @@ test('a lamp gets several bulbs or a strip, each with a place of its own, and is
   assert.ok(!('strip' in lamp()), 'a strip with one end is none');
 });
 
+test('a lamp gets a spotlight for each of its lights, and each is dragged to where it hangs and to what it points at', () => {
+  const set = twoRooms(), form = open(set), lamp = () => floorOf(form).rooms.den!.lamps![0]!;
+  form.act({ do: 'pick', room: 'den', lamp: '0' });
+  form.act({ do: 'more-places', list: 'beams' });
+  assert.equal(lamp().beams!.length, lamp().lights.length);
+  form.act({ do: 'more-places', list: 'beams' });
+  form.act({ do: 'more-places', list: 'beams' });
+  const [first] = lamp().beams!, two = lamp().lights.length + 1;
+  drag(form, `beams/${two}/at`, { at: [100, 300] });
+  drag(form, `beams/${two}/to`, { at: [100, 380] });
+  assert.deepEqual([lamp().beams![0], lamp().beams![two]], [first, { at: [100, 300], to: [100, 380] }]);
+  assert.match(textOf(form.html()), new RegExp(`What bulb ${two + 1} points at`));
+  fine(form);
+  form.act({ do: 'fewer-places', list: 'beams' });
+  assert.equal(lamp().beams!.length, two);
+  form.act({ do: 'one-place', list: 'beams' });
+  assert.ok(!('beams' in lamp()));
+});
+
 test('a wall takes along the rooms on both sides, the walls that end at it and the doors in it', () => {
   const form = open(twoRooms());
   form.act({ do: 'mode', mode: 'rooms' });

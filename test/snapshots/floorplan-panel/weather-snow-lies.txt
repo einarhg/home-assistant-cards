@@ -95,7 +95,7 @@
 <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
 <g class="glow" clip-path="url(#cl-floor)">
 <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
-<image id="lm1" class="lm" height="960" href="data:image/png 8e642402" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
+<image id="lm1" class="lm" height="960" href="data:image/png 8af8339d" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></svg>
 <canvas id="lying" class="lying" height="189" width="251"></canvas>
 <svg class="furniture" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
@@ -249,6 +249,14 @@
 <path class="rad" d="M925 771L1020 771"></path></g></svg>
 <svg class="walls" preserveAspectRatio="xMidYMid meet" viewBox="0 0 1280 960">
 <g transform="translate(0 0)">
+<g id="sh1-1" class="bulbh beams">
+<path d="M544 442l-4.3 -2.5" style="stroke: rgba(255, 179, 68, 0.18);"></path>
+<path d="M562 442l0 5" style="stroke: rgba(255, 179, 68, 0.18);"></path>
+<path d="M580 442l2.1 -4.5" style="stroke: rgba(255, 179, 68, 0.18);"></path></g>
+<g id="st1-1" class="bulbs beams on">
+<path d="M544 442l-4.3 -2.5" style="stroke: rgba(255, 179, 68, 0.79);"></path>
+<path d="M562 442l0 5" style="stroke: rgba(255, 179, 68, 0.79);"></path>
+<path d="M580 442l2.1 -4.5" style="stroke: rgba(255, 179, 68, 0.79);"></path></g>
 <g id="sh1-2" class="bulbh spots" style="stroke: rgba(255, 147, 40, 0.15);">
 <path d="M350 500h0"></path>
 <path d="M350 560h0"></path>

@@ -3,7 +3,7 @@
 
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
-import { bulbRgb } from '../../devices/light/lamps.ts';
+import { bulbStates } from '../../devices/light/lamps.ts';
 import { filmOn, filmSetup, filmTv } from '../../devices/player/film.ts';
 import { lampShapes } from '../../features/floorplan/lamp-shape.ts';
 import type { LampShape } from '../../features/floorplan/lightmap.ts';
@@ -67,7 +67,7 @@ export class MapPart {
     // Lights: buttons, glow on the floor, and what is drawn of the lamps themselves
     const lamps: ActiveLamp[] = [];
     model.lamps().forEach(({ key, lamp }) => {
-      const q = model.lampState(lamp);
+      const q = model.lampState(lamp), bulb = bulbStates(model.hass, lamp);
       const rgb = q.rgb.join(',');
       const hidden = lamp.hideOffline && q.na ? 'none' : '';
       const btn = sr.getElementById(`fx${key}`);
@@ -78,22 +78,28 @@ export class MapPart {
         btn.style.setProperty('--lc', rgb);
         btn.title = `${lamp.name}${q.on ? ` · ${q.pct}%` : ''}`;
       }
-      if (q.on) this.shapes.get(key)?.forEach((f, n) => lamps.push({ key: `${key}-${n}`, f, pct: q.pct, rgb: bulbRgb(lamp, n, q.rgb) }));
+      this.shapes.get(key)?.forEach((f, n) => {
+        const { on, pct, rgb } = bulb(n);
+        if (on) lamps.push({ key: `${key}-${n}`, f, pct, rgb });
+      });
       // One stroke for the whole lamp, or one for each bulb when they differ.
-      const light = (el: HTMLElement, strength: number) => {
-        const parts = lamp.colours && lamp.spots ? [...el.children] as SVGElement[] : [el];
-        parts.forEach((part, n) => { part.style.stroke = q.on ? `rgba(${bulbRgb(lamp, n, q.rgb).join(',')},${strength.toFixed(2)})` : ''; });
+      const light = (el: HTMLElement, least: number, more: number) => {
+        const parts = lamp.beams || (lamp.colours && lamp.spots) ? [...el.children] as SVGElement[] : [el];
+        parts.forEach((part, n) => {
+          const { on, pct, rgb } = bulb(n);
+          part.style.stroke = on ? `rgba(${rgb.join(',')},${(least + (more * pct) / 100).toFixed(2)})` : '';
+        });
       };
       const bulbs = sr.getElementById(`st${key}`);
       if (bulbs) {
         bulbs.style.display = hidden;
         bulbs.classList.toggle('on', q.on);
-        light(bulbs, 0.55 + (0.45 * q.pct) / 100);
+        light(bulbs, 0.55, 0.45);
       }
       const halo = sr.getElementById(`sh${key}`);
       if (halo) {
         halo.style.display = hidden;
-        light(halo, 0.1 + (0.15 * q.pct) / 100);
+        light(halo, 0.1, 0.15);
       }
     });
 

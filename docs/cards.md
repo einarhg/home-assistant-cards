@@ -84,7 +84,8 @@ they go through its values, and a screen reader says them.
 
 The plan shows the light of the lamps and the sun, and each room's temperature and humidity. A lamp with bulbs in several
 places, a light strip or a string of lights is [drawn as it hangs](floor-plan.md#the-steps), and lights the floor
-from there. The bulbs of a Christmas tree have their own colours and twinkle, unless the device asks for less motion. Each TV with
+from there. Spotlights shine in a soft cone each, towards what they point at, with the level and colour of their own bulb. The bulbs of a
+Christmas tree have their own colours and twinkle, unless the device asks for less motion. Each TV with
 `turn` in the settings is drawn where it stands, and lights the floor in front of it while it is on. [Furniture](settings.md#symbols-for-furniture)
 is drawn for its real size, and the light shows through it. Curtains with `line` in the settings hang in folds from their rail, spread as far as they are closed and
 in a bundle when open. Blinds are a straight band. `colour` is the colour of the cloth. Many motors only say that they start and where they
@@ -484,7 +485,7 @@ at a time. Nothing counts until it is saved.
 
 | Part | What can be done there |
 |---|---|
-| **Lamps and devices** | Drag each to its place, or pick it on the plan or from the list for its name, its entities and all else. What is too close to another one for a finger is offered beside it. One that stands in another room than its own can be given to that room. **Not on the plan** puts the others there, in their room. A lamp can have bulbs in several places or be a light strip, a curtain has two ends, and a device may have another place for when the plan is turned. A door's sensor is where its door is. A robot that says where it is can be [lined up with the plan](floor-plan.md#a-robot-that-says-where-it-is) |
+| **Lamps and devices** | Drag each to its place, or pick it on the plan or from the list for its name, its entities and all else. What is too close to another one for a finger is offered beside it. One that stands in another room than its own can be given to that room. **Not on the plan** puts the others there, in their room. A lamp can have bulbs in several places, have spotlights that each point somewhere, or be a light strip, a curtain has two ends, and a device may have another place for when the plan is turned. A door's sensor is where its door is. A robot that says where it is can be [lined up with the plan](floor-plan.md#a-robot-that-says-where-it-is) |
 | **Furniture** | Add a piece, drag it, turn it, and give it its real width and depth |
 | **Rooms** | Draw a room, drag its corners or a whole wall, and its name. A wall takes along the rooms on both sides, the walls that end at it, and its doors and windows, unless you untick that. The size is there in metres |
 | **Walls and doors** | Add and drag walls, railings, doors, windows and doorways. A door or a window stays on a wall wherever it is dragged |

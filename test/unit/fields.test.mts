@@ -55,8 +55,9 @@ test('every setting that a home can have has a name on the page, and a field or 
   assert.deepEqual(elsewhere('plan'), [
     '/devices/at', '/devices/at_portrait', '/devices/line', '/plan/floors/furniture', '/plan/floors/furniture/at', '/plan/floors/openings',
     '/plan/floors/openings/from', '/plan/floors/openings/posts', '/plan/floors/openings/to', '/plan/floors/rooms', '/plan/floors/rooms/label',
-    '/plan/floors/rooms/label_portrait', '/plan/floors/rooms/lamps', '/plan/floors/rooms/lamps/at', '/plan/floors/rooms/lamps/spots',
-    '/plan/floors/rooms/lamps/strip', '/plan/floors/rooms/outline', '/plan/floors/rooms/radiator', '/plan/floors/view', '/plan/floors/walls',
+    '/plan/floors/rooms/label_portrait', '/plan/floors/rooms/lamps', '/plan/floors/rooms/lamps/at', '/plan/floors/rooms/lamps/beams',
+    '/plan/floors/rooms/lamps/beams/at', '/plan/floors/rooms/lamps/beams/to', '/plan/floors/rooms/lamps/spots', '/plan/floors/rooms/lamps/strip',
+    '/plan/floors/rooms/outline', '/plan/floors/rooms/radiator', '/plan/floors/view', '/plan/floors/walls',
     '/plan/floors/walls/inner', '/plan/floors/walls/outer', '/plan/floors/walls/railing',
   ]);
 });

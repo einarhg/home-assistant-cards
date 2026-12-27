@@ -9,6 +9,7 @@ import { ROOM } from './room-labels.ts';
 type Plan = NonNullable<Settings['plan']>;
 type PlanRoom = FloorSettings['rooms'][string];
 type Lamp = NonNullable<PlanRoom['lamps']>[number];
+type Beam = NonNullable<Lamp['beams']>[number];
 type Opening = NonNullable<FloorSettings['openings']>[number];
 type Furniture = NonNullable<FloorSettings['furniture']>[number];
 
@@ -23,6 +24,10 @@ const LAMP: LabelsOf<Lamp> = {
   at: { name: 'Its place on the plan', elsewhere: 'plan' },
   strip: { name: 'Where the light strip runs', elsewhere: 'plan' },
   spots: { name: 'Where its bulbs hang', elsewhere: 'plan' },
+  beams: {
+    name: 'Its spotlights', elsewhere: 'plan',
+    inside: { at: { name: 'Where it hangs', elsewhere: 'plan' }, to: { name: 'What it points at', elsewhere: 'plan' } } satisfies LabelsOf<Beam>,
+  },
   string: { name: 'Path of a string of lights', hint: 'An SVG path in plan units.', rare: true },
 };
 
