@@ -142,7 +142,7 @@ text of its own: then two buttons would look like two different things.
 | Card | `CARD`, `cardCss` in `ui/styles.ts` | One dark frosted glass with one corner and one edge: a panel's cards, sheets, windows, the tiles of the rooms. A card has no other card in it, only lines |
 | Button | `buttonCss` in `ui/button.ts` | `.btn`, and with it `.go` for what most people came for (one on a card), `.quiet` for a text link or a flatter key on a player, `.round` for a symbol alone, `.tile` and `.wide` for a symbol above or beside the name |
 | Selector | `selectorCss` in `ui/selector.ts` | `.pick`: one of several is picked. Tabs, floors, robots, modes, periods, speakers, filters. `.small` beside something that matters more. For many choices a `<select>`, which needs no class. What *does* something is a button, also when several stand in a row |
-| Level | `ui/level-bar.ts` | A row to drag along, filled up to the level. With `cardLevelCss` a whole card is one |
+| Level | `ui/level-bar.ts` | A row to drag along, filled up to the level. With `cardLevelCss` a whole card is one. With a `scale`, such as the colour wheel, it shows all of it, and a ring where it is |
 | On, picked, running, warning | `TINT`, `stateCss` in `ui/styles.ts` | Always the same dark tint with an edge and words in the colour (`--c`) of what it is about: blue, a lamp's own, orange for heat, red for danger |
 
 - **The shape says what can be tapped.** A button, a selector, a list to open and a level have no corners (`ROUND`). A button that is larger than most
@@ -200,6 +200,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Send a robot through the whole home, or name every room behind a zone | `VacuumControl.everywhere`, `everywhereText`, `cleanRoomText`, `roomsBehind` in `devices/vacuum/` |
 | React to a long press | `bindHold` |
 | Set brightness, warmth or colour | `ui/level-bar.ts`, `devices/light/brightness.ts` |
+| Know the bulbs of a lamp by short names, or the white or colour that some lights share | `bulbsOf`, `lookOf` in `features/lights/adjusted.ts` |
 | Read, show and set a thermostat | `readThermostat`, `features/climate/dial.ts`, `ThermostatTargets` |
 | Draw a lamp on the plan, know where its light comes from, and what each of its bulbs does | `lampPath` and `lampShapes` in `features/floorplan/lamp-shape.ts`, `beam.ts` there for spotlights, `bulbStates` in `devices/light/lamps.ts` |
 | Light the floor from something upright: the sky in a window, a wall in the sun | `litBy` in `features/floorplan/faces.ts` |

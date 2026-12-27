@@ -898,7 +898,11 @@ export const floorplanPanel: Behavior[] = [
       await page.mouse.down();
       await page.locator('.adjust').waitFor({ timeout: 3000 });
       await page.mouse.up();
-      assert.ok(await page.locator('.adjust').isVisible());
+      const panel = (await page.locator('.adjust').boundingBox())!, plan = (await page.locator('#plan').boundingBox())!;
+      assert.ok(panel.x >= plan.x + plan.width, 'it lies beside the plan, where the light is seen to change');
+      await page.setViewportSize({ width: 768, height: 1024 });
+      await page.waitForFunction(() => window.testCard().root.querySelector('.adjust')!.getBoundingClientRect().bottom === innerHeight - 8, null, { timeout: 3000 });
+      await page.setViewportSize({ width: 1400, height: 900 });
       await page.locator('.adjust [data-light=details]').click();
       assert.equal(await page.locator('.adjust').count(), 0);
       const [event] = await page.evaluate(() => window.events);

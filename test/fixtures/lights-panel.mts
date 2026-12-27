@@ -134,6 +134,18 @@ export default {
       actions: [{ sel: '.adjust [data-lv]', how: 'slide' }],
     },
     {
+      name: 'adjust-bulb',
+      about: 'One bulb of the ceiling lamp, which is white while the others have a colour. It can blink, and another one is offline.',
+      states: at({
+        'light.demo_extended_color_light_8': L('on', 'Living room quad 2', CX, { ...HUE, color_mode: 'color_temp', brightness: 64, rgb_color: [255, 167, 87],
+          hs_color: [28.4, 65.9], color_temp_kelvin: 2702, supported_features: 40 }),
+        'light.demo_extended_color_light_7': L('unavailable', 'Living room quad 4', CX, HUE),
+      }),
+      prep: [{ click: '[data-light=adjust][data-n="0"]' }, { click: '[data-e="light.demo_extended_color_light_8"]' }],
+      controls: '.adjust [data-light]',
+      actions: [{ sel: '.adjust [data-lv]', how: 'slide' }],
+    },
+    {
       name: 'adjust-room',
       about: 'The panel for the whole kitchen.',
       states: base,

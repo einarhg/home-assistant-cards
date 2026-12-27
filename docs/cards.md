@@ -199,8 +199,8 @@ Enter on a room bar opens that room. The same keys adjust brightness, colour, wa
 where those controls are available.
 
 They are the same in the room's sheet on Home and in Lights. **All lights** dims what is on in the room, or everything
-when nothing is. Each lamp has its own bar, and its icon switches it. The button at the end sets warmth, colour and
-effects, and so does holding the lamp on the plan of Lights. The scenes start with the room's `favourite_scenes`,
+when nothing is. Each lamp has its own bar, and its icon switches it. The button at the end opens [the lamp's
+menu](#one-lamp-or-one-bulb-of-it), and so does holding the lamp on the plan of Lights. The scenes start with the room's `favourite_scenes`,
 whatever their IDs, then come the ones named like the room's light, used last first. They keep their places until the
 room is opened again.
 
@@ -219,12 +219,27 @@ Christmas tree, tell your LLM, or open the room on the page `/home-cards` and sw
 A lamp that is drawn in another room and is in this room's group goes with both. Where rooms share one `light`, each lamp goes with the
 room that it is drawn in.
 
+### One lamp, or one bulb of it
+
+The menu of a lamp sets its brightness, white, colour and effect, whatever it has of these. It opens for the whole lamp. A
+lamp with several bulbs has a row to pick one of them, each with a dot in its colour, or a ring while it is off. Then everything in the
+menu is about that bulb, its power button too, until you pick **All**. The bulbs are called what tells them apart: "Kitchen spot 1" and
+"Kitchen spot 2" are 1 and 2. **Blink** shows which one it is, where the light can do that. A bulb that is offline can't be picked. The
+menu of **All lights** is about the whole room.
+
+What the lights have now is marked among the whites and colours, and below these is a scale for the finer choice: how warm the white is, or
+which colour and how strong. While the bulbs differ, nothing is marked, and choosing gives all of them the same. The name at the top opens
+Home Assistant's own details.
+
+On the Home Map the menu lies over the side panel, or at the bottom of a phone or an upright tablet, so that you see the light on the plan
+change.
+
 ### Lights
 
 The **All rooms** list updates brightness even for rooms with no lamps drawn on the plan.
 
-The plan shows only light, with one button for each lamp, however many bulbs it has: tap it to switch the lamp, hold it for its
-colour. A light strip can be tapped and held where it hangs, too. The rooms' names say how bright they are, and rooms without
+The plan shows only light, with one button for each lamp, however many bulbs it has: tap it to switch the lamp, hold it for [its
+menu](#one-lamp-or-one-bulb-of-it). A light strip can be tapped and held where it hangs, too. The rooms' names say how bright they are, and rooms without
 light are darker. Tap a room to open [its
 lights](#a-rooms-lights) beside the plan. Drag sideways across a room to dim it: the light on the plan follows. A folded
 phone has no room for the lamps' buttons, and there a tap on a strip is one on its room.
@@ -234,7 +249,7 @@ On another floor the panel shows a room of that floor. Pick one of another floor
 **All rooms** turns the plan into a list. Each room's label, with its name and level, opens into a bar, left and right as on the
 plan, and closes into the label again on the way back. A device that asks for less motion shows the list at once. Drag a bar to
 dim its room, and everything else steps aside so you see the light change. Its icon switches the room, the small buttons switch
-one lamp, and holding one sets its colour. **Dim**, **Warm** and **Bright** are for every light that is on. The same button, ✕,
+one lamp, and holding one opens its menu. **Dim**, **Warm** and **Bright** are for every light that is on. The same button, ✕,
 Escape or a tap beside the list goes back to the plan. **All off** is always in the panel, and is for the whole home.
 
 ### Climate

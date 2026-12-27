@@ -5,7 +5,8 @@
 //   model.ts           the rooms, their lamps, and what several of them are at together
 //   rooms.ts           the rooms' bars as HTML, and rooms-controls.ts what taps and drags on them do
 //   room.ts            the open room as HTML, and controls.ts what taps and drags in it do
-//   adjust.ts          the panel for one lamp: brightness, warmth, colour, effect; choices.ts has its buttons
+//   adjust.ts          the panel for one lamp or one bulb of it: brightness, warmth, colour, effect; choices.ts has its buttons, and
+//                      adjusted.ts works out what it shows
 //   styles.ts          this page's CSS
 //   panel.ts           this file: the element, which room is open, redrawing
 //

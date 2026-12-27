@@ -107,6 +107,81 @@ export const lightsPanel: Behavior[] = [
     },
   },
   {
+    name: 'a lamp is set as a whole until one of its bulbs is picked, and as a whole again the next time', scenario: 'adjust-bulbs',
+    async check(page) {
+      const bulbs = ['6', '8', '5', '7'].map((n) => `light.demo_extended_color_light_${n}`);
+      const menu = page.locator('.adjust'), picked = menu.locator('.bulbs [aria-pressed=true]');
+      const sent = () => page.evaluate(() => window.calls.splice(0).map((call) => [...call.matchAll(/light\.demo_\w+/g)].map(([id]) => id)));
+      assert.equal(await picked.textContent(), 'All');
+      assert.equal(await menu.locator('.bulbs button').count(), 5);
+      await menu.getByRole('button', { name: 'Blue' }).click();
+      assert.deepEqual((await sent()).flat().sort(), [...bulbs].sort());
+
+      await menu.locator('.bulbs button').nth(2).click();
+      assert.equal(await picked.textContent(), '2');
+      assert.deepEqual(await sent(), [], 'picking one changes nothing');
+      await menu.getByRole('button', { name: 'Blue' }).click();
+      await menu.getByRole('button', { name: 'Candle' }).click();
+      await menu.getByRole('slider', { name: 'Brightness' }).press('ArrowRight');
+      // Another bulb shows at once, also when the last one has just been dimmed.
+      await menu.locator('.bulbs button').nth(3).click();
+      assert.equal(await picked.textContent(), '3');
+      await menu.locator('[data-light=power]').click();
+      assert.deepEqual(await sent(), [[bulbs[1]], [bulbs[1]], [bulbs[1]], [bulbs[2]]]);
+
+      await page.keyboard.press('Escape');
+      await menu.waitFor({ state: 'detached', timeout: 2000 });
+      await page.locator('[data-light=adjust][data-n="0"]').click();
+      assert.equal(await picked.textContent(), 'All');
+    },
+  },
+  {
+    name: 'a bulb that left its lamp is no longer picked, and one that blinks shows which it is', scenario: 'adjust-bulb',
+    async check(page) {
+      const picked = page.locator('.adjust .bulbs [aria-pressed=true]');
+      assert.equal(await picked.textContent(), '2');
+      assert.ok(await page.locator('.adjust .bulbs button').nth(4).isDisabled(), 'an offline one can’t be picked');
+      await page.locator('.adjust [data-light=blink]').click();
+      await page.locator('.adjust [data-lv=brightness]').press('ArrowRight'); // the panel isn't drawn again for a moment after that
+      const [call, dimmed] = await page.evaluate(() => window.calls);
+      assert.match(dimmed!, /brightness_pct/);
+      assert.match(call!, /light\.demo_extended_color_light_8.*"flash":"short"|"flash":"short".*light\.demo_extended_color_light_8/);
+      await page.evaluate(() => {
+        const { card, root } = window.testCard(), { 'light.demo_extended_color_light_8': _gone, ...states } = card.hass.states;
+        card.hass = { ...card.hass, states };
+        root.querySelector<HTMLElement>('.adjust [data-light=white]')!.click();
+      });
+      assert.equal((await page.evaluate(() => window.calls)).length, 2, 'a tap never sets more than the panel shows');
+      await page.waitForFunction(() => window.testCard().root.querySelector('.adjust .bulbs [aria-pressed=true]')?.textContent === 'All', null, { timeout: 2000 });
+    },
+  },
+  {
+    name: 'the ring on a scale is where the finger is, and its colour strength keeps the hue', scenario: 'adjust-bulbs',
+    async check(page) {
+      const at = async (what: string, part: number) => {
+        const bar = page.locator(`.adjust [data-lv=${what}]`), box = (await bar.boundingBox())!;
+        const x = box.x + box.height / 2 + (box.width - box.height) * part;
+        await page.mouse.move(x, box.y + box.height / 2);
+        await page.mouse.down();
+        const ring = await bar.evaluate((el) => {
+          const mark = el.querySelector('b')!;
+          for (const move of mark.getAnimations()) move.finish();
+          const { left, width } = mark.getBoundingClientRect();
+          return left + width / 2;
+        });
+        await page.mouse.up();
+        assert.ok(Math.abs(ring - x) < 2, `${what}: the ring is at ${ring}, the finger at ${x}`);
+      };
+      await at('colour', 0.5);
+      await at('strength', 0.25);
+      const calls = await page.evaluate(() => window.calls.map((call) => JSON.parse(call.match(/"hs_color":(\[[^\]]*\])/)![1]!) as number[]));
+      const [[hue, kept], [same, strength]] = calls as [[number, number], [number, number]];
+      assert.deepEqual([kept, same], [66, 37]);
+      // A step of the strength is a pixel wide, and engines round where the bar is.
+      assert.ok(Math.abs(hue - 180) <= 2 && Math.abs(strength - 25) <= 1, `${hue}, ${strength}`);
+    },
+  },
+  {
     name: 'the open room, its row and its panel say the same, and Escape or a tap beside it closes the panel', scenario: 'now',
     async check(page) {
       const text = (selector: string) => page.locator(selector).textContent();
@@ -130,7 +205,7 @@ export const lightsPanel: Behavior[] = [
       const result = await page.evaluate(() => {
         const { card, root } = window.testCard();
         const bar = () => window.testElement(root, '.adjust [data-lv=ctk]', HTMLElement);
-        const value = () => bar().querySelector('.lvb-v')?.textContent;
+        const value = () => bar().parentElement?.querySelector('output')?.textContent;
         const values = [value()];
         for (const end of ['pointercancel', 'lostpointercapture']) {
           const slider = bar();

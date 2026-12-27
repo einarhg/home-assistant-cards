@@ -3,7 +3,7 @@
 import { openBarCss } from '../../features/covers/open-bar.ts';
 import { adjustCss } from '../../features/lights/adjust.ts';
 import { roomLightsCss } from '../../features/lights/room.ts';
-import { CORNER, EDGE, HEAT, INSET, px, SKY, SOFT, TYPE, u } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, CORNER, EDGE, HEAT, INSET, px, SKY, SOFT, TYPE, u } from '../../ui/styles.ts';
 
 export const roomSheetCss = [
   `.sheet{position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);
@@ -39,6 +39,9 @@ export const roomSheetCss = [
   .tgt{display:flex;align-items:center;gap:${px(2)}}
   .tgt .val{min-width:${px(58)};text-align:center;white-space:nowrap;font-size:${TYPE.title};font-variant-numeric:tabular-nums}`,
   roomLightsCss, adjustCss,
+  // The light on the plan is what it sets, so it lies over the side panel, or at the bottom where that is below the plan.
+  `:host(:not(.compact,.isport,.stacked)) .adjust{width:clamp(340px,var(--rail-width),440px);margin-right:var(--edge)}
+  :host(:is(.isport,.stacked)) .adjust{margin-bottom:calc(8px + ${BOTTOM_EDGE})}`,
   `.kv{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:${px(8)};min-height:${px(44)};font-size:${TYPE.words}}
   .kv+.kv{margin-top:${px(6)}}
   .kv .k{display:flex;align-items:center;gap:${px(10)};min-width:0;overflow-wrap:anywhere}

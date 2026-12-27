@@ -468,8 +468,8 @@
 [6] data-e=media_player.bedroom data-act=more "More"
   tap 1: more-info media_player.bedroom
 [7] data-n=1 data-light=adjust ""
-  tap 1: html -0 +27 c20df7b4
-    + <dialog class="adjust" open="">
-    + <div class="ad-top" style="--g:#ffc861">
+  tap 1: html -0 +32 9b3d76b9
+    + <dialog class="adjust" open="" tabindex="-1">
+    + <div class="ad-top" style="--g:rgb(255,200,97)">
     + <button class="btn round" aria-label="Toggle Bedside" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>

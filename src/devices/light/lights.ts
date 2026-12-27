@@ -87,8 +87,15 @@ export const switchLights = (service: 'turn_on' | 'turn_off' | 'toggle', ids: st
 /** Has a white from warm to cool. */
 export const hasColorTemp = (hass: StateSource, id?: string) => colorModes(hass, id).indexOf('color_temp') > -1;
 
+const COLOURS = ['xy', 'hs', 'rgb', 'rgbw', 'rgbww'];
 /** Has colours. */
-export const hasColor = (hass: StateSource, id?: string) => colorModes(hass, id).some((m) => ['xy', 'hs', 'rgb', 'rgbw', 'rgbww'].indexOf(m) > -1);
+export const hasColor = (hass: StateSource, id?: string) => colorModes(hass, id).some((m) => COLOURS.includes(m));
+/** Shows a colour now, and not one of its whites. */
+export const showsColor = (hass: StateSource, id?: string) => COLOURS.includes(String(attrOf(hass, id, 'color_mode')));
+
+/** Can blink to show which one it is, and goes back to what it did (LightEntityFeature.FLASH). */
+export const canBlink = (hass: StateSource, id?: string) => !!(Number(attrOf(hass, id, 'supported_features')) & 8);
+export const blink = (id: string): Call => ['light', 'turn_on', { entity_id: id, flash: 'short' }];
 
 /** The light's effects, if it can turn them off again. */
 export function effectsOf(hass: StateSource, id?: string) {

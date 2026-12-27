@@ -34,7 +34,7 @@
 <button class="btn" data-act="lamps">
 <ha-icon icon="mdi:power"></ha-icon>All on</button></div>
 <div class="lside">
-<div id="warm" class="lvb grad warm dis" style="--lc:255,200,140;--lp:0%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)"><b></b><span class="lvb-i">
+<div id="warm" class="lvb grad warm dis" style="--lc:255,200,140;--lp:0%;--scale:linear-gradient(90deg,#ffa657 var(--end),#ffe3c2,#d6e6ff calc(100% - var(--end)))"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:thermometer"></ha-icon></span><span class="lvb-n">Warmth</span><span class="lvb-v"></span></div>
 <div class="lsc">
 <button class="btn" data-act="scene" data-ent="scene.demo_living_room_chill_2">

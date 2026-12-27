@@ -151,51 +151,90 @@
 <button class="btn" data-rooms="alloff">
 <ha-icon icon="mdi:power"></ha-icon><span>All off</span></button></div></div></div></div></div>
 <div class="toast" role="status"></div>
-<dialog class="adjust" open="">
+<dialog class="adjust" open="" tabindex="-1">
 <div class="ad-top" style="--g:rgb(255,189,86)">
 <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
 <ha-icon icon="mdi:power"></ha-icon></button>
-<button class="ad-name" data-light="details"><b>Ceiling</b><span>4 lights · 54%</span></button>
+<button class="ad-name" data-light="details"><b>Ceiling
+<ha-icon icon="mdi:chevron-right"></ha-icon></b><span>4 lights · 54%</span></button>
 <button class="btn round x" aria-label="Close" data-light="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
+<div class="pick bulbs" aria-label="Bulbs" role="group" style="--n:1">
+<button aria-pressed="true" data-e="" data-light="bulb">All</button>
+<button aria-label="Living room quad 1" aria-pressed="false" data-e="light.demo_extended_color_light_6" data-light="bulb" title="Living room quad 1"><i class="dot" style="--c:rgb(255,189,86)"></i><span>1</span></button>
+<button aria-label="Living room quad 2" aria-pressed="false" data-e="light.demo_extended_color_light_8" data-light="bulb" title="Living room quad 2"><i class="dot" style="--c:rgb(255,189,86)"></i><span>2</span></button>
+<button aria-label="Living room quad 3" aria-pressed="false" data-e="light.demo_extended_color_light_5" data-light="bulb" title="Living room quad 3"><i class="dot" style="--c:rgb(255,189,86)"></i><span>3</span></button>
+<button aria-label="Living room quad 4" aria-pressed="false" data-e="light.demo_extended_color_light_7" data-light="bulb" title="Living room quad 4"><i class="dot" style="--c:rgb(255,189,86)"></i><span>4</span></button></div>
 <div class="lvb on" aria-label="Brightness" aria-valuenow="54" data-lv="brightness" role="slider" style="--lc:255,189,86;--lp:54%" tabindex="0"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:brightness-6"></ha-icon></span><span class="lvb-n">Brightness</span><span class="lvb-v">54%</span></div>
-<div class="lvb grad" aria-label="Colour temperature" aria-valuemax="4000" aria-valuemin="2202" aria-valuenow="3101" data-hi="4000" data-lo="2202" data-lv="ctk" data-step="50" role="slider" style="--lc:255,200,140;--lp:50%;--scale:linear-gradient(90deg,#ffa657,#ffe3c2 45%,#d6e6ff)" tabindex="0"><b></b><span class="lvb-i">
-<ha-icon icon="mdi:thermometer"></ha-icon></span><span class="lvb-n">Warmth<small>2202K – 4000K</small></span><span class="lvb-v">3101K</span></div>
-<div class="wb">
-<button data-k="2200" data-light="white" style="background:rgb(253,169,94)">Candle</button>
-<button data-k="2700" data-light="white" style="background:rgb(249,176,113)">Warm</button>
-<button data-k="4000" data-light="white" style="background:rgb(237,194,162)">Neutral</button></div>
-<div class="lvb grad" aria-label="Colour" aria-valuemax="360" aria-valuemin="0" aria-valuenow="37" data-hi="360" data-lo="0" data-lv="colour" role="slider" style="--lc:255,200,140;--lp:10%;--scale:linear-gradient(90deg,hsl(0,90%,55%),hsl(60,90%,55%),hsl(120,90%,55%),hsl(180,90%,55%),hsl(240,90%,60%),hsl(300,90%,55%),hsl(360,90%,55%))" tabindex="0"><b></b><span class="lvb-i">
-<ha-icon icon="mdi:palette"></ha-icon></span><span class="lvb-n">Colour</span><span class="lvb-v"></span></div>
-<div class="sw">
-<button class="swb" aria-label="Colour" data-h="30" data-light="colour" data-s="92" style="background:hsl(30,92%,58%)"></button>
-<button class="swb" aria-label="Colour" data-h="8" data-light="colour" data-s="90" style="background:hsl(8,90%,58%)"></button>
-<button class="swb" aria-label="Colour" data-h="340" data-light="colour" data-s="80" style="background:hsl(340,80%,58%)"></button>
-<button class="swb" aria-label="Colour" data-h="300" data-light="colour" data-s="65" style="background:hsl(300,65%,58%)"></button>
-<button class="swb" aria-label="Colour" data-h="265" data-light="colour" data-s="75" style="background:hsl(265,75%,58%)"></button>
-<button class="swb" aria-label="Colour" data-h="230" data-light="colour" data-s="85" style="background:hsl(230,85%,58%)"></button>
-<button class="swb" aria-label="Colour" data-h="195" data-light="colour" data-s="85" style="background:hsl(195,85%,58%)"></button>
-<button class="swb" aria-label="Colour" data-h="160" data-light="colour" data-s="70" style="background:hsl(160,70%,58%)"></button>
-<button class="swb" aria-label="Colour" data-h="120" data-light="colour" data-s="70" style="background:hsl(120,70%,58%)"></button>
-<button class="swb" aria-label="Colour" data-h="55" data-light="colour" data-s="90" style="background:hsl(55,90%,58%)"></button></div></dialog>
+<div class="look">
+<div class="pick whites" aria-label="White" role="group">
+<button aria-pressed="false" data-k="2200" data-light="white"><i class="dot" style="--c:rgb(253,169,94)"></i>Candle</button>
+<button aria-pressed="false" data-k="2700" data-light="white"><i class="dot" style="--c:rgb(249,176,113)"></i>Warm</button>
+<button aria-pressed="false" data-k="4000" data-light="white"><i class="dot" style="--c:rgb(237,194,162)"></i>Neutral</button></div>
+<div class="sw" aria-label="Colour" role="group">
+<button class="swb" aria-label="Red" aria-pressed="false" data-h="5" data-light="colour" data-s="90" title="Red"><i style="background:hsl(5,90%,58%)"></i></button>
+<button class="swb" aria-label="Orange" aria-pressed="false" data-h="28" data-light="colour" data-s="92" title="Orange"><i style="background:hsl(28,92%,58%)"></i></button>
+<button class="swb" aria-label="Yellow" aria-pressed="false" data-h="52" data-light="colour" data-s="90" title="Yellow"><i style="background:hsl(52,90%,58%)"></i></button>
+<button class="swb" aria-label="Green" aria-pressed="false" data-h="120" data-light="colour" data-s="70" title="Green"><i style="background:hsl(120,70%,58%)"></i></button>
+<button class="swb" aria-label="Turquoise" aria-pressed="false" data-h="185" data-light="colour" data-s="80" title="Turquoise"><i style="background:hsl(185,80%,58%)"></i></button>
+<button class="swb" aria-label="Blue" aria-pressed="false" data-h="228" data-light="colour" data-s="85" title="Blue"><i style="background:hsl(228,85%,58%)"></i></button>
+<button class="swb" aria-label="Purple" aria-pressed="false" data-h="272" data-light="colour" data-s="75" title="Purple"><i style="background:hsl(272,75%,58%)"></i></button>
+<button class="swb" aria-label="Pink" aria-pressed="false" data-h="325" data-light="colour" data-s="75" title="Pink"><i style="background:hsl(325,75%,58%)"></i></button></div>
+<div class="fine">
+<div class="sc"><span>Colour</span>
+<output></output>
+<div class="lvb on grad" aria-label="Colour" aria-valuemax="360" aria-valuemin="0" aria-valuenow="37" data-h="37" data-hi="360" data-lo="0" data-lv="colour" data-s="66" role="slider" style="--lc:255,200,140;--lp:10%;--scale:linear-gradient(90deg,hsl(0,90%,55%) var(--end),hsl(60,90%,55%),hsl(120,90%,55%),hsl(180,90%,55%),hsl(240,90%,60%),hsl(300,90%,55%),hsl(360,90%,55%) calc(100% - var(--end)))" tabindex="0"><b></b></div></div>
+<div class="sc"><span>Strength</span>
+<output>66%</output>
+<div class="lvb on grad" aria-label="Strength" aria-valuemax="100" aria-valuemin="0" aria-valuenow="66" data-h="37" data-hi="100" data-lo="0" data-lv="strength" data-s="66" role="slider" style="--lc:255,200,140;--lp:66%;--scale:linear-gradient(90deg,#fff var(--end),hsl(37,90%,55%) calc(100% - var(--end)))" tabindex="0"><b></b></div></div></div></div></dialog>
 
 ## Buttons
 [0] data-light=details "Ceiling 4 lights · 54%"
-  tap 1: more-info light.demo_extended_color_light_6; html -43 +0 e996480f
-    - <dialog class="adjust" open="">
+  tap 1: more-info light.demo_extended_color_light_6; html -66 +0 7652b29a
+    - <dialog class="adjust" open="" tabindex="-1">
     - <div class="ad-top" style="--g:rgb(255,189,86)">
     - <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
     - <ha-icon icon="mdi:power"></ha-icon></button>
-[1] slide data-lv=brightness "Brightness 54%"
+[1] data-e= data-light=bulb "All"
+  tap 1: nothing
+[2] data-e=light.demo_extended_color_light_6 data-light=bulb "1"
+  tap 1: html -4 +4 84409d8a
+    - <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
+    + <button class="btn round on" aria-label="Toggle Living room quad 1" data-light="power" style="--c:var(--g)">
+    - <span>4 lights · 54%</span></button>
+    + <span>Living room quad 1</span></button>
+[3] data-e=light.demo_extended_color_light_8 data-light=bulb "2"
+  tap 1: html -4 +4 02bbff40
+    - <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
+    + <button class="btn round on" aria-label="Toggle Living room quad 2" data-light="power" style="--c:var(--g)">
+    - <span>4 lights · 54%</span></button>
+    + <span>Living room quad 2</span></button>
+[4] data-e=light.demo_extended_color_light_5 data-light=bulb "3"
+  tap 1: html -4 +4 e0e5a598
+    - <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
+    + <button class="btn round on" aria-label="Toggle Living room quad 3" data-light="power" style="--c:var(--g)">
+    - <span>4 lights · 54%</span></button>
+    + <span>Living room quad 3</span></button>
+[5] data-e=light.demo_extended_color_light_7 data-light=bulb "4"
+  tap 1: html -4 +4 fa43e1ee
+    - <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
+    + <button class="btn round on" aria-label="Toggle Living room quad 4" data-light="power" style="--c:var(--g)">
+    - <span>4 lights · 54%</span></button>
+    + <span>Living room quad 4</span></button>
+[6] slide data-lv=brightness "Brightness 54%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Brightness 67%"; html -2 +2
     - <div class="lvb on" aria-label="Brightness" aria-valuenow="54" data-lv="brightness" role="slider" style="--lc:255,189,86;--lp:54%" tabindex="0">
     + <div class="lvb on" aria-label="Brightness" aria-valuenow="67" data-lv="brightness" role="slider" style="--lc: 255,189,86; --lp: 67%;" tabindex="0">
     - <span class="lvb-v">54%</span></div>
     + <span class="lvb-v">67%</span></div>
-[2] slide data-hi=4000 data-lo=2202 data-lv=ctk data-step=50 "Warmth2202K – 4000K 3101K"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"color_temp_kelvin":3402}; button text "Warmth2202K – 4000K 3402K"; html -2 +2 db73187e
-    - <div class="lvb grad" aria-label="Colour temperature" aria-valuemax="4000" aria-valuemin="2202" aria-valuenow="3101" data-hi="4000" data-lo="2202" data-lv="ct…
-    + <div class="lvb grad" aria-label="Colour temperature" aria-valuemax="4000" aria-valuemin="2202" aria-valuenow="3402" data-hi="4000" data-lo="2202" data-lv="ct…
-    - <span class="lvb-v">3101K</span></div>
-    + <span class="lvb-v">3402K</span></div>
+[7] slide data-h=37 data-hi=360 data-lo=0 data-lv=colour data-s=66 ""
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"hs_color":[254,66]}; html -1 +1 1170326a
+    - <div class="lvb on grad" aria-label="Colour" aria-valuemax="360" aria-valuemin="0" aria-valuenow="37" data-h="37" data-hi="360" data-lo="0" data-lv="colour" d…
+    + <div class="lvb on grad" aria-label="Colour" aria-valuemax="360" aria-valuemin="0" aria-valuenow="254" data-h="37" data-hi="360" data-lo="0" data-lv="colour" …
+[8] slide data-h=37 data-hi=100 data-lo=0 data-lv=strength data-s=66 ""
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"hs_color":[37,76]}; html -2 +2 a3430bed
+    - <output>66%</output>
+    - <div class="lvb on grad" aria-label="Strength" aria-valuemax="100" aria-valuemin="0" aria-valuenow="66" data-h="37" data-hi="100" data-lo="0" data-lv="strengt…
+    + <output>76%</output>
+    + <div class="lvb on grad" aria-label="Strength" aria-valuemax="100" aria-valuemin="0" aria-valuenow="76" data-h="37" data-hi="100" data-lo="0" data-lv="strengt…

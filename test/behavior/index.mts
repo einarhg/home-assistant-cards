@@ -34,7 +34,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons', 'form-room', 'form-devices', 'plan-furniture'),
     ...sameParts('fine', 'form-buttons', 'form-background', 'texts', 'form-plan', 'rooms', 'form-room', 'form-devices', 'form-devices-add', 'form-home', 'form-films',
       'plan-furniture', 'plan-rooms', 'plan-walls', 'plan-floors', 'plan-start')],
-  'lights-panel': [...lightsPanel, ...levelsShow('now'), ...readable('now', 'adjust-lamp'), ...sameParts('now', 'adjust-lamp'), pageWeather('now')],
+  'lights-panel': [...lightsPanel, ...levelsShow('now'), ...readable('now', 'adjust-lamp', 'adjust-bulb'), ...sameParts('now', 'adjust-lamp', 'adjust-bulb'), pageWeather('now')],
   'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health'), ...sameParts('health')],
   'laundry-panel': [...laundryPanel, ...readable('waiting', 'error'), ...sameParts('ready', 'waiting')],
   'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,

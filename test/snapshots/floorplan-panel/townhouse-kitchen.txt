@@ -532,9 +532,9 @@
 
 ## Buttons
 [0] data-n=all data-light=adjust ""
-  tap 1: html -0 +9 3b8c56fa
-    + <dialog class="adjust" open="">
-    + <div class="ad-top" style="--g:#ffc861">
+  tap 1: html -0 +10 e72d2b9f
+    + <dialog class="adjust" open="" tabindex="-1">
+    + <div class="ad-top" style="--g:rgb(255,200,97)">
     + <button class="btn round on" aria-label="Toggle Kitchen" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [1] data-e=sensor.feeder_scale data-act=more "More"
@@ -556,9 +556,9 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the kitchen</div>
 [7] data-n=0 data-light=adjust ""
-  tap 1: html -0 +27 5aed9406
-    + <dialog class="adjust" open="">
-    + <div class="ad-top" style="--g:#ffc861">
+  tap 1: html -0 +40 aea783b5
+    + <dialog class="adjust" open="" tabindex="-1">
+    + <div class="ad-top" style="--g:rgb(255,200,97)">
     + <button class="btn round" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [8] data-n=1 data-light=switch "On"

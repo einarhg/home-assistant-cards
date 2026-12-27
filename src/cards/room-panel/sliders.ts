@@ -3,7 +3,7 @@
 
 import { dragBrightness } from '../../devices/light/brightness.ts';
 import { dragDial } from '../../features/climate/dial.ts';
-import { bindLevelKeys, dragLevel } from '../../ui/level-bar.ts';
+import { bindLevelKeys, dragLevel, scaleEnds } from '../../ui/level-bar.ts';
 import { amountText } from './alarm.ts';
 import type { RoomPanel } from './index.ts';
 
@@ -45,7 +45,7 @@ export class Sliders {
       else if (bar.id === 'warm' && warmth) this.hold((done) => {
         ev.preventDefault();
         dragLevel(bar, ev, {
-          lo: warmth.lo, hi: warmth.hi, step: 50,
+          lo: warmth.lo, hi: warmth.hi, step: 50, ends: scaleEnds(bar),
           onEnd: (kelvin) => {
             if (kelvin != null) void card.call('light', 'turn_on', { entity_id: warmth.ids, color_temp_kelvin: kelvin });
             done(kelvin != null);

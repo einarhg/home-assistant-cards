@@ -187,7 +187,7 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
   const scenes = m.scenes.map(({ id, icon, name }) =>
     html`<button class="btn${columns > 2 ? ' tile' : ''}" data-act="scene" data-ent=${id}>${haIcon(icon)}<span>${cap(name)}</span></button>`);
   const warmth = levelBarHtml({
-    disabled: !m.warmth, range: m.warmth ?? undefined,
+    disabled: !m.warmth, on: !!m.warmth, range: m.warmth ?? undefined,
     level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: say('Warmth'), value: '',
     cls: m.warmth ? 'warm' : 'warm dis', attrs: { id: 'warm' },
   });

@@ -133,8 +133,10 @@ button:not(.btn,.pick>button):focus-visible{outline:2px solid #7dd3fc;outline-of
 .lvb-n small{display:block;font-size:calc(var(--s,1px)*13);font-weight:400;color:#c1cfe0;font-variant-numeric:tabular-nums}
 .lvb-v{font-size:calc(var(--s,1px)*15);font-weight:600;font-variant-numeric:tabular-nums;text-align:right;color:#c1cfe0}
 .lvb.on .lvb-v{color:inherit}
-.lvb.grad{background:var(--scale);border-color:rgba(255,255,255,.2);color:#10162a;text-shadow:0 0 4px rgba(255,255,255,.6)}
-.lvb.grad>b{opacity:1;background:none;box-shadow:inset -3px 0 0 #fff,2px 0 8px rgba(0,0,0,.35)}
+.lvb.grad{--end:calc(var(--lvb-h,calc(var(--s,1px)*46))/2);background:var(--scale);border-color:rgba(255,255,255,.2);color:#10162a;text-shadow:0 0 4px rgba(255,255,255,.6)}
+.lvb.grad>b{left:var(--lp,0%);translate:calc(var(--lp,0%)*-1);width:auto;height:100%;aspect-ratio:1;background:none;box-shadow:none;transition:left .35s,translate .35s,opacity .2s}
+.lvb.grad.drag>b{transition:none}
+.lvb.grad>b::after{content:'';position:absolute;inset:calc(var(--s,1px)*4);border-radius:50%;border:calc(var(--s,1px)*3) solid #fff;box-shadow:0 1px 5px #0008,inset 0 0 0 1px #0003}
 .lvb.grad :is(.lvb-i,.lvb-v,small){color:inherit}
 .film{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 6px;font-size:14px}
 .film img{width:24%;height:118px;object-fit:cover;border-radius:12px}

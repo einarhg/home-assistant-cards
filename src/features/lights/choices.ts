@@ -2,18 +2,16 @@
 
 import type { Word } from '../../core/languages.ts';
 
-/** Colour buttons in the adjust sheet: [hue, saturation]. */
-export const SWATCHES: readonly [number, number][] = [
-  [30, 92],
-  [8, 90],
-  [340, 80],
-  [300, 65],
-  [265, 75],
-  [230, 85],
-  [195, 85],
-  [160, 70],
-  [120, 70],
-  [55, 90],
+/** Colour buttons in the adjust sheet, in the order of the rainbow: [hue, strength, name]. */
+export const SWATCHES: readonly [number, number, Word][] = [
+  [5, 90, 'Red'],
+  [28, 92, 'Orange'],
+  [52, 90, 'Yellow'],
+  [120, 70, 'Green'],
+  [185, 80, 'Turquoise'],
+  [228, 85, 'Blue'],
+  [272, 75, 'Purple'],
+  [325, 75, 'Pink'],
 ];
 
 /** White buttons in the adjust sheet: [kelvin, name]; a light shows those within its range. */

@@ -6,21 +6,20 @@ import type { ServiceData } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { dragBrightness, sameLightTargets } from '../../devices/light/brightness.ts';
 import { lampState, lampTarget, roomLights } from '../../devices/light/lamps.ts';
-import { lightMembers, switchLights } from '../../devices/light/lights.ts';
+import { blink, switchLights } from '../../devices/light/lights.ts';
 import { lampsIn } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
-import type { HomeLamp } from '../../home/home.ts';
 import type { CardHost } from '../../ui/host.ts';
 import { draw } from '../../ui/html.ts';
-import { bindLevelKeys, dragLevel } from '../../ui/level-bar.ts';
+import { bindLevelKeys, dragLevel, scaleEnds } from '../../ui/level-bar.ts';
 import { adjustHtml } from './adjust.ts';
-import { asOneLight } from './model.ts';
+import { adjusted, bulbsOf } from './adjusted.ts';
+import type { Lights } from './adjusted.ts';
 
 export type LightHost = Pick<CardHost, 'home' | 'hass' | 'call' | 'report' | 'toast' | 'shadowRoot'> & EventTarget & {
   /** Shows some lights at another level before they are at it, while a bar is held. `null`: it was let go. */
   previewLights?(ids: readonly string[] | null, level?: number): void;
 };
-type Lights = Pick<HomeLamp, 'name' | 'lights'>;
 
 /** Anything on turns the room off, else every lamp that answers goes on. The home may have taken every lamp out of that: then none is offline. */
 export function toggleRoom(card: LightHost, row: Pick<LightRow, 'name' | 'lamps' | 'groups'>) {
@@ -46,8 +45,9 @@ export class LightControls {
   private released: () => void;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private dialog: HTMLDialogElement | null = null;
-  /** What the panel sets. */
-  private shown: (() => Lights) | null = null;
+  /** What the panel is about, and the one bulb of it that is picked. Without one it sets all of them. */
+  private about: (() => Lights) | null = null;
+  private bulb: string | undefined;
 
   /** `open`: the room that is open. `released`: the bars may be drawn again. */
   constructor(card: LightHost, open: () => LightRow | undefined, released: () => void) {
@@ -76,7 +76,7 @@ export class LightControls {
 
   /** Everything that waits is dropped: the card leaves the page or its room is gone. */
   reset() {
-    clearTimeout(this.timer);
+    this.stopWaiting();
     this.dragging = false;
     this.close();
   }
@@ -85,7 +85,15 @@ export class LightControls {
   private lamp(n?: string): Lights | undefined {
     const row = this.open();
     if (n !== 'all') return row && lampsIn(row)[Number(n)];
-    return row && { name: row.name, lights: roomLights(this.card.hass, row).ids };
+    return row && { name: row.name, lights: roomLights(this.card.hass, row).ids, whole: true };
+  }
+
+  /** What the panel sets now. Nothing, when the picked bulb has just left the lamp: never more than the panel shows. */
+  private get shown(): Lights | undefined {
+    const lamp = this.about?.();
+    if (!lamp || lamp.whole || !this.bulb) return lamp;
+    const picked = bulbsOf(this.card.hass, lamp.lights).find(({ id }) => id === this.bulb);
+    return picked && { name: picked.full, lights: [picked.id] };
   }
 
   private action({ light, n, e, k, h, s }: DOMStringMap, text: string) {
@@ -103,7 +111,13 @@ export class LightControls {
         // What is on in the room can change while the panel is open.
         if (lamp) this.adjust(n === 'all' ? () => this.lamp(n) ?? lamp : () => lamp);
         return;
-      case 'power': return this.shown ? toggleLamp(card, this.shown()) : undefined;
+      case 'power': return this.shown && toggleLamp(card, this.shown);
+      case 'bulb':
+        // What was let go shows until Home Assistant has said it, but another bulb shows at once.
+        if (this.timer) this.release();
+        this.bulb = e || undefined;
+        return this.draw();
+      case 'blink': return this.bulb ? void card.call(...blink(this.bulb)) : undefined;
       case 'white': return this.set({ color_temp_kelvin: Number(k) });
       case 'colour': return this.set({ hs_color: [Number(h), Number(s)] });
       case 'close': return this.close();
@@ -117,7 +131,8 @@ export class LightControls {
   }
 
   private targets() {
-    return this.shown ? lampTarget(this.card.hass, this.shown()) : [];
+    const { shown } = this;
+    return shown ? lampTarget(this.card.hass, shown) : [];
   }
 
   private set(data: ServiceData) {
@@ -125,42 +140,46 @@ export class LightControls {
     if (ids.length) void this.card.call('light', 'turn_on', { entity_id: ids, ...data });
   }
 
-  /** Opens the panel for a lamp. */
+  /** Opens the panel for a lamp: for all of it, whichever bulb was picked the last time. */
   adjust(lamp: () => Lights) {
     this.close();
     const dialog = document.createElement('dialog');
     dialog.className = 'adjust';
+    dialog.tabIndex = -1;
     this.dialog = dialog;
-    this.shown = lamp;
+    this.about = lamp;
     dialog.addEventListener('close', () => { if (this.dialog === dialog) this.close(); });
     this.card.shadowRoot.append(dialog);
     this.draw();
-    if (this.dialog) dialog.showModal();
+    if (!this.dialog) return;
+    dialog.showModal();
+    dialog.focus(); // and not its first button, which would look picked
   }
 
   close() {
     this.dialog?.remove();
-    this.dialog = this.shown = null;
+    this.dialog = this.about = null;
+    this.bulb = undefined;
   }
 
   /** Draws the panel. The card says when: with each update that isn't held back by a drag. */
   draw() {
-    const { card: { hass }, dialog } = this;
-    if (!dialog || !this.shown || this.dragging) return;
-    const { name, lights } = this.shown();
-    const light = asOneLight(hass, lampTarget(hass, { lights }));
-    if (!light) return this.close();
-    draw(adjustHtml(name, light, lightMembers(hass, lights).length), dialog);
+    const { about, dialog } = this;
+    if (!dialog || !about || this.dragging) return;
+    const shown = adjusted(this.card.hass, about(), this.bulb);
+    if (!shown) return this.close();
+    this.bulb = shown.picked?.id;
+    draw(adjustHtml(shown), dialog);
   }
 
   /** Press or drag along a bar; sets the lights when it is let go. Brightness under 2 % is off. */
   private drag(bar: HTMLElement, ev: PointerEvent | KeyboardEvent) {
     const { card } = this;
     const { light, lv, n } = bar.dataset;
-    const lamp = light ? this.lamp(n) : this.shown?.();
+    const lamp = light ? this.lamp(n) : this.shown;
     if (!lamp?.lights.length) return;
     const ids = lampTarget(card.hass, lamp);
-    clearTimeout(this.timer);
+    this.stopWaiting();
     this.dragging = true;
     if (light || lv === 'brightness') {
       return dragBrightness(bar, ev, card, ids, {
@@ -174,26 +193,39 @@ export class LightControls {
     ev.preventDefault();
     const unchanged = sameLightTargets(card, ids);
     const num = (name: string, fallback: number) => Number(bar.dataset[name] ?? fallback);
-    const value = bar.querySelector('.lvb-v');
+    const value = bar.parentElement?.querySelector('output');
+    const [hue, strength] = [num('h', 0), num('s', 100)];
+    // On a colour as pale as white nobody would see another hue.
+    const colour = (v: number) => (lv === 'strength' ? [hue, v] : [v, strength < 10 ? 100 : strength]);
+    const data = (v: number): ServiceData => (lv === 'ctk' ? { color_temp_kelvin: v } : { hs_color: colour(v) });
     return dragLevel(bar, ev, {
-      lo: num('lo', 0), hi: num('hi', 100), step: num('step', 1),
+      lo: num('lo', 0), hi: num('hi', 100), step: num('step', 1), ends: scaleEnds(bar),
       onMove: (v) => {
-        if (value) value.textContent = lv === 'ctk' ? v + 'K' : '';
+        bar.classList.add('on');
+        if (value) value.textContent = lv === 'ctk' ? `${v}K` : lv === 'strength' ? `${v}%` : '';
       },
       onEnd: (v) => {
         const valid = v != null && bar.isConnected && unchanged();
-        if (valid) void card.call('light', 'turn_on', { entity_id: ids, ...(lv === 'ctk' ? { color_temp_kelvin: v } : { hs_color: [v, 100] }) });
+        if (valid) void card.call('light', 'turn_on', { entity_id: ids, ...data(v) });
         this.finish(valid ? v : null);
       },
     });
   }
 
+  private stopWaiting() {
+    clearTimeout(this.timer);
+    this.timer = undefined;
+  }
+
+  /** The bars may be drawn again. */
+  private release() {
+    this.stopWaiting();
+    this.dragging = false;
+    this.released();
+  }
+
   private finish(value: number | null) {
-    const release = () => {
-      this.dragging = false;
-      this.released();
-    };
-    if (value == null) release();
-    else this.timer = setTimeout(release, 700);
+    if (value == null) this.release();
+    else this.timer = setTimeout(() => this.release(), 700);
   }
 }
