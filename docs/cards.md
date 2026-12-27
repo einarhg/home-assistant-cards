@@ -110,7 +110,7 @@ rain, snow and fog are all round it, and stay out of the rooms. A room that is
   asks for the weather of the last seven days, so Home Assistant has to keep the history of the weather entity. Otherwise it knows only
   what it has seen itself.
 - **The sun** lies on the floor in the shape of the windows, with [their posts](floor-plan.md#the-steps) once it is 15° up. A low one passes over
-  the floor and shines on the walls at the back, which light up the floor in front of them.
+  the floor and shines on the walls at the back. They light up the floor in front of them, and the whole room a little.
 - **Daylight** comes in at every window, whichever way it faces, with the sun or without. A spot on the floor is as light as the piece of sky that it
   sees: bright by the glass, darker beside the window and further in, with some of it through an open doorway, and less below the
   [roof of a balcony](floor-plan.md#the-steps). The walls throw a little of it into every room. It starts at dawn as a glow by the windows, while the

@@ -25,7 +25,8 @@ const room = (id: string) => rooms[idx(id)]!;
 const cellAt = (x: number, y: number) => Math.floor((y - g.y) / g.cell) * g.w + Math.floor((x - g.x) / g.cell);
 /** Sun or moon from compass bearing `az` (0 north, 90 east), `el` degrees up, strength k. */
 const sky = (az: number, el: number, k = 0.5) => ({ sx: Math.sin((az * Math.PI) / 180), sy: -Math.cos((az * Math.PI) / 180), el, k });
-/** How many cells of each room the light reaches: { kitchen: 12, ... }, rooms with none left out. */
+/** How many cells of each room the light reaches: { kitchen: 12, ... }, rooms with none left out. `RAYS`: without what the walls throw around. */
+const RAYS = 0.15;
 function litCells(a: Float32Array, min = 0.02) {
   const out: Record<string, number> = {};
   for (let k = 0; k < a.length; k++) if (a[k]! > min && g.room[k]! >= 0) out[rooms[g.room[k]!]!.id] = (out[rooms[g.room[k]!]!.id] || 0) + 1;
@@ -63,14 +64,14 @@ test('a slanted wall stops light and the robot’s track like a straight one, an
 
 test('moonlight from the west does not leak through the kitchen window past the wall below it', () => {
   // the bug fixed in ea5b4e3: walls beyond the opening were not checked, so 63 kitchen cells were lit
-  const lit = litCells(sunlight(g, sky(260, 15)));
+  const lit = litCells(sunlight(g, sky(260, 15)), RAYS);
   assert.equal(lit.kitchen, undefined, `kitchen cells lit: ${lit.kitchen}`);
   assert.ok((lit.living ?? 0) > 0 && (lit.balcony ?? 0) > 0, 'the light still comes in where it should');
 });
 
 test('a high sun does not leak past that wall either, onto floor that is further from it than the sun reaches in', () => {
   for (const el of [42, 50]) {
-    const lit = litCells(sunlight(g, sky(260, el)));
+    const lit = litCells(sunlight(g, sky(260, el)), RAYS);
     assert.equal(lit.kitchen, undefined, `${el}° up, kitchen cells lit: ${lit.kitchen}`);
     assert.ok((lit.living ?? 0) > 0 && (lit.balcony ?? 0) > 0, 'the light still comes in where it should');
   }
@@ -265,8 +266,8 @@ test('the settings outdoor and windowless, not the room ids, decide how the sun 
   for (const az of [90, 200, 260]) assert.deepEqual(sunlight(renamed, sky(az, 12)), sunlight(g, sky(az, 12)), `az ${az}`);
   // without outdoor the balcony is treated as a room behind windows: less of it is lit
   const indoors = lightGrid({ ...floor, rooms: rooms.map((r) => ({ ...r, outdoor: false })) });
-  const sunny = (grid: typeof g) => litCells(sunlight(grid, sky(200, 12)), 0.2).balcony ?? 0;
-  assert.ok(sunny(indoors) < 0.8 * sunny(g), 'beside what the walls throw back');
+  const sunny = (grid: typeof g) => litCells(sunlight(grid, sky(200, 12)), 0.3).balcony ?? 0;
+  assert.ok(sunny(indoors) < 0.9 * sunny(g), 'in the rays');
 });
 
 test('the light of the sky is brightest at the windows, and gets around walls into every room', () => {
@@ -336,9 +337,25 @@ test('a low sun passes over the floor behind a railing, and the wall at the back
   assert.equal(Math.max(...sunlight(grid, sky(0, 6, 1))), 0, 'no window faces a sun in the north');
   const closed = at(180, 6, segments([hanging([200, 580, 200, 0], 0, true)], 0));
   assert.ok(closed(300, 30) < 0.02, `${closed(300, 30)} with the curtain closed`);
-  // Of the two sides of the wall between the rooms, the sun is on one
+  // Of the two sides of the wall between the rooms, the sun is on one. The other room gets only what comes through the door
   const west = at(150, 6);
-  assert.ok(west(30, 250) > 0.05 && west(620, 480) < 0.02, `${west(30, 250)} in front of the lit side, ${west(620, 480)} behind another wall`);
+  assert.ok(west(30, 250) > 4 * west(620, 480), `${west(30, 250)} in front of the lit side, ${west(620, 480)} behind another wall`);
+  // The wall lights the whole room a little, evenly, and the next one less
+  const [corner, next] = [low(30, 560), low(900, 560)];
+  assert.ok(corner > 0.02 && corner < 0.4 * low(300, 30) && next > 0 && next < 0.9 * corner, `${corner} in a far corner, ${next} in the next room`);
+});
+
+test('a slanted edge of the sun has no steps: its cells are partly in the sun', () => {
+  const slant = 12, grid = twoRooms(), at = reading(grid, sunlight(grid, { ...sky(180 + slant, 30, 1), sharp: true }));
+  // Down the rows, where the light on the way from the shade into the sun is half of what it is there, in cells from the left
+  const rows = Array.from({ length: 24 }, (_, n) => 340 + 8 * n), edge = rows.map((y) => {
+    const row = Array.from({ length: 74 }, (_, i) => at(i * 8 + 4, y)), half = Math.max(...row) / 2, i = row.findLastIndex((v) => v > half);
+    return i + (row[i]! - half) / (row[i]! - row[i + 1]!);
+  });
+  // How far each is off the straight line that the ray draws
+  const off = edge.map((x, n) => x + n * Math.tan((slant * Math.PI) / 180)), middle = off.reduce((sum, v) => sum + v, 0) / off.length;
+  const most = Math.max(...off.map((v) => Math.abs(v - middle)));
+  assert.ok(most < 0.2, `${most.toFixed(2)} of a cell off a straight edge`);
 });
 
 test('daylight adds to the lamps like light does, and more of it is brighter', () => {

@@ -2,19 +2,19 @@
 // it faces. A spot is as light as the piece of sky that it sees: a lot by the window, little to the side of it and further in, some through an open
 // doorway, and less below the roof of a balcony. What the walls and the ceiling throw back gets around corners, into every room.
 
-import { EXPOSED, inPieces, litBy } from './faces.ts';
+import { carried } from './bounce.ts';
+import { EXPOSED, inPieces, litBy, shared } from './faces.ts';
 import type { Lit } from './faces.ts';
 import { cross, veiled } from './light-grid.ts';
 import type { LightGrid, Segment } from './light-grid.ts';
 import { spread } from './lightmap.ts';
 import { HEAD, STOREY } from './sunlight.ts';
-import { shortestWays } from './ways.ts';
 import type { Point } from '../../home/plan.ts';
 
 /** Its colour on the floor, and how much of it any floor throws back, whatever its own colour. */
 export const DAYLIGHT = { rgb: [255, 243, 222], shine: 0.45 };
-/** What walls and ceilings throw back: this share of the light, half of it so many metres in. */
-const THROWN = { share: 0.3, half: 8 };
+/** What walls and ceilings throw back: this share of the light. */
+const THROWN = 0.3;
 /** So many ways to look out of a window. */
 const WAYS = 60;
 
@@ -90,14 +90,13 @@ export function daylight(g: LightGrid, cloths: Segment[] = []) {
     for (const { cell } of open) from.set(cell, 0);
     if (open.length) for (const [cell, much] of sky) seen[cell]! += (much * open.length) / spots.length;
   }
-  const outdoors = (cell: number) => g.outdoor[g.room[cell]!] === 1;
+  const soft = shared(g, seen), outdoors = (cell: number) => g.outdoor[g.room[cell]!] === 1;
   // Outside it is as light as at the window, so that no dark edge comes in when the light is softened
   const light = Float32Array.from(g.room, (_, cell) => (outdoors(cell) ? 1 : 0));
-  for (const [cell, [length, through]] of shortestWays(g, from, Infinity)) {
-    if (outdoors(cell)) continue;
+  carried(g, from).forEach((share, cell) => {
+    if (!share) return;
     const { all, open } = windows[g.room[cell]!]!, uncovered = all ? VEILED + (1 - VEILED) * (open / all) : 1;
-    const thrown = (uncovered * through * THROWN.share) / (1 + (length / g.unitsPerMetre / THROWN.half) ** 2);
-    light[cell] = 1 - (1 - thrown) * Math.exp(-EXPOSED * seen[cell]!);
-  }
+    light[cell] = 1 - (1 - THROWN * uncovered * share) * Math.exp(-EXPOSED * soft[cell]!);
+  });
   return spread(g, light, 4).map((v, cell) => (g.room[cell]! < 0 || outdoors(cell) || g.dark[g.room[cell]!] ? 0 : v));
 }

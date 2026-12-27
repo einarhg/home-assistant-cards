@@ -90,11 +90,11 @@ export function lampReach(g: LightGrid, key: string, { r: R, line, to }: LampSha
       if (g.room[k]! < 0) continue;
       const at = centre(g, i, j);
       const d = away(at);
-      const w = way.get(k);
-      if (d >= R && !w) continue;
+      const reached = way.length[k]! < Infinity;
+      if (d >= R && !reached) continue;
       const { straight, round } = beam?.(at) ?? { straight: 1, round: 1 };
       const seen = d < R && straight ? straight * visible(...at) : 0;
-      if (seen || w) cells.push([k, beam ? beamAway(d, R) : d, seen, w ? w[0] : R, w ? round * w[1] : 0]);
+      if (seen || reached) cells.push([k, beam ? beamAway(d, R) : d, seen, reached ? way.length[k]! : R, reached ? round * way.through[k]! : 0]);
     }
   g.lamps.set(key, cells);
   return cells;
