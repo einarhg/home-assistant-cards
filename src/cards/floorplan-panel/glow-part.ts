@@ -4,10 +4,11 @@
 import { DAYLIGHT, daylight } from '../../features/floorplan/daylight.ts';
 import { lightGrid, segments } from '../../features/floorplan/light-grid.ts';
 import type { LightGrid, Segment } from '../../features/floorplan/light-grid.ts';
-import { behindCloths, lampReach, paintLight, sunlight } from '../../features/floorplan/lightmap.ts';
+import { behindCloths, lampReach, paintLight } from '../../features/floorplan/lightmap.ts';
 import type { LampShape, SkyPixels } from '../../features/floorplan/lightmap.ts';
 import { floorColours, thrownBack } from '../../features/floorplan/flooring.ts';
 import { skyLight } from '../../features/floorplan/sky-light.ts';
+import { sunlight } from '../../features/floorplan/sunlight.ts';
 import type { HomeMap } from './card.ts';
 import { stateObj } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';

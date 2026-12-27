@@ -1,10 +1,11 @@
-// The light of the whole sky in the rooms. Not the rays of the sun (lightmap.ts), but the soft light that comes in at every window, whichever way
+// The light of the whole sky in the rooms. Not the rays of the sun (sunlight.ts), but the soft light that comes in at every window, whichever way
 // it faces. A spot is as light as the piece of sky that it sees: a lot by the window, little to the side of it and further in, some through an open
 // doorway, and less below the roof of a balcony. What the walls and the ceiling throw back gets around corners, into every room.
 
 import { centre, cross, hitBefore, veiled } from './light-grid.ts';
 import type { LightGrid, Segment } from './light-grid.ts';
-import { HEAD, spread, STOREY } from './lightmap.ts';
+import { spread } from './lightmap.ts';
+import { HEAD, STOREY } from './sunlight.ts';
 import { shortestWays } from './ways.ts';
 import type { Point } from '../../home/plan.ts';
 
