@@ -36,9 +36,10 @@ In [the settings document](settings.md#home) the choice is `home.background_styl
 |---|---|
 | **Classic** (`classic`, the default) | The detailed [weather behind the map](#what-it-is-like-outside), the house and hills on the greeting, and a sky that follows the sun on the room panel and Lights page |
 | **Abstract weather** (`abstract`) | Live weather on all four. Rings around the sun or moon, clouds in layers of colour, rain in short strokes and snow in soft dots. The wind still carries them. On the map you can also see rain or snow approaching |
+| **Subtle weather** (`subtle`) | Soft shifts in light and cloud cover, fine rain and sparse flakes. Storms darken the sky without flashes of lightning |
 | **Ribbons** (`ribbons`) | Still curves that change colour with the light of day. On the map the weather also colours them. There are no moving clouds or falling rain or snow |
 
-All three keep the light and shadows on the plan, snow on the ground, the forecast and warnings. A room panel playing music
+All four keep the light and shadows on the plan, snow on the ground, the forecast and warnings. A room panel playing music
 still shows the cover of the album when it has one.
 
 ## Home Map
@@ -93,7 +94,7 @@ or beside it](#phones-folding-screens-tablets-and-large-screens). Robots, warnin
 
 #### What it is like outside
 
-Behind the plan, on every tab, is the sky over the home. In the [Classic and Abstract weather styles](#background-style),
+Behind the plan, on every tab, is the sky over the home. In the [three weather styles](#background-style),
 rain, snow and fog are all round it, and stay out of the rooms. A room that is
 [`outdoor`](floor-plan.md#the-steps), such as a balcony, is open to them.
 

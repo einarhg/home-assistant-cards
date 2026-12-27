@@ -1,5 +1,5 @@
 # home-settings / form-background
-# The three skies on a phone, with the classic one selected by default.
+# The four skies on a phone, with the classic one selected by default.
 
 ## HTML
 <style></style>
@@ -15,6 +15,8 @@
 <input name="background_style" type="radio" value="classic">Classic</span></label>
 <label class=""><span class="sample" style="background:radial-gradient(23cqw circle at 72% 38%,rgba(255,198,138,1) 0%,rgba(255,198,138,0.84) 28%,rgba(255,198,138,0.38) 28.5%,rgba(255,198,138,0.25) 46%,rgba(255,198,138,0.18) 46.5%,rgba(255,198,138,0.12) 69%,rgba(255,198,138,0.07) 69.5%,rgba(255,198,138,0.03) 99.5%,transparent 100%),linear-gradient(180deg,rgba(28,45,95,1),rgba(81,75,125,1) 55%,rgba(169,105,98,1))"></span><span class="tick">
 <input name="background_style" type="radio" value="abstract">Abstract weather</span></label>
+<label class=""><span class="sample" style="background:radial-gradient(ellipse 84% 94% at 72% 38%,rgba(255,198,138,0.45),rgba(255,198,138,0.144) 44%,transparent 100%),linear-gradient(180deg,rgba(26,43,87,1),rgba(67,66,109,1) 55%,rgba(123,85,87,1))"></span><span class="tick">
+<input name="background_style" type="radio" value="subtle">Subtle weather</span></label>
 <label class=""><span class="sample" style="background:none">
 <svg class="ribbons" aria-hidden="true" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:linear-gradient(180deg,rgba(28,45,95,1),rgba(81,75,125,1) 55%,rgba(169,105,98,1))" viewBox="0 0 1000 640">
 <defs>

@@ -2,6 +2,7 @@
 // more they go with it, the faster they are and the longer the streaks they leave, until a storm chases them sideways in squalls.
 
 import { between, clamp, smooth } from '../../../core/num.ts';
+import type { BackgroundStyle } from '../../../home/settings.ts';
 import type { Look } from './look.ts';
 import { drifting } from './clouds.ts';
 import { BEAT, gliding } from './motion.ts';
@@ -14,6 +15,7 @@ type Kind = 'rain' | 'snow';
 /** What falls in one layer. The nearer it is, the larger, the faster and the fewer. */
 export interface Layer {
   kind: Kind;
+  style: BackgroundStyle;
   /** Degrees from straight down, to the right. */
   angle: number;
   /** Pixels in a second. */
@@ -53,7 +55,7 @@ export function slant(kind: Kind, wind: number, along: Way) {
 export const haste = (kind: Kind, wind: number) => (kind === 'snow' ? 1 + (wind / 5.5) ** 1.7 : 1 + 0.9 * (wind / 20) ** 1.5);
 
 /** Everything that falls, layer by layer from the furthest. */
-export function layersOf({ rain, snow, wind: { speed } }: Pick<Outside, 'rain' | 'snow' | 'wind'>, along: Way, abstract = false): Layer[] {
+export function layersOf({ rain, snow, wind: { speed } }: Pick<Outside, 'rain' | 'snow' | 'wind'>, along: Way, style: BackgroundStyle = 'classic'): Layer[] {
   const storm = smooth(8, 20, speed);
   const layers = (kind: Kind, much: number) => (!much ? [] : DEPTHS[kind].map((depth, n): Layer => {
     const pace = depth.pace * haste(kind, speed);
@@ -66,8 +68,14 @@ export function layersOf({ rain, snow, wind: { speed } }: Pick<Outside, 'rain' |
     const count = depth.count * much * (1 + speed / 16);
     // What is fast comes round again soon. Twice as long a picture hides that a squall is the same one
     const loop = depth.loop * (speed > 9 ? 2 : 1);
-    const layer = { ...depth, kind, angle, pace, size, long, alpha, count, loop, squalls: 0.85 * smooth(7, 17, speed) };
-    if (!abstract) return layer;
+    const layer = { ...depth, style, kind, angle, pace, size, long, alpha, count, loop, squalls: 0.85 * smooth(7, 17, speed) };
+    if (style === 'subtle') {
+      // Cap the motion in a storm. Wind still sets the slant, but the sky stays in the background.
+      const size = depth.size * (kind === 'snow' ? 0.75 : 1);
+      return { ...layer, size, long: kind === 'snow' ? size : Math.min(27, long * 0.68),
+        pace: depth.pace * (0.42 + 0.35 * smooth(0, 22, speed)), alpha: depth.alpha * 0.74, count: depth.count * much * (0.25 + storm * 0.12) };
+    }
+    if (style !== 'abstract') return layer;
     // Leave air between the marks. Even in high winds, flakes stay round and rain falls in short strokes.
     return { ...layer, count: count * 0.5, pace: pace * 0.6, size: size * 1.35, long: kind === 'snow' ? size : Math.min(42, long * 0.85) };
   }));
@@ -75,7 +83,8 @@ export function layersOf({ rain, snow, wind: { speed } }: Pick<Outside, 'rain' |
 }
 
 /** One of them, drawn from (0, 0) downwards, as a small picture to stamp. */
-function streak({ kind, size, long, alpha }: Layer, abstract: boolean) {
+function streak(layer: Layer) {
+  const { kind, size, long, alpha } = layer, abstract = layer.style === 'abstract';
   const [width, height] = [Math.ceil(size + 2), Math.ceil(long + size + 2)];
   const stamp = canvas(width, height);
   const context = stamp.getContext('2d');
@@ -114,20 +123,20 @@ function streak({ kind, size, long, alpha }: Layer, abstract: boolean) {
 }
 
 /** A layer over an area of this size: a picture that repeats the way it falls, and slides until it is where it was. */
-export function fallingPicture(layer: Layer, [width, height]: readonly [number, number], seed: number, abstract = false) {
+export function fallingPicture(layer: Layer, [width, height]: readonly [number, number], seed: number) {
   const { angle, loop, pace, count, squalls, scale } = layer;
   const [sin, cos] = [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)];
   const across = Math.ceil(Math.abs(width * cos) + Math.abs(height * sin)), down = Math.ceil(Math.abs(width * sin) + Math.abs(height * cos));
-  const stamp = streak(layer, abstract);
+  const stamp = streak(layer);
   const once = canvas(across / scale, loop / scale), context = once.getContext('2d');
   context?.scale(1 / scale, 1 / scale);
-  const { ranks } = field(abstract);
+  const ranks = squalls ? field(layer.style).ranks : undefined;
   const random = randoms(seed);
   const all = Math.round((count * (1 + 0.7 * squalls) * across * loop) / (1660 * 620));
   for (let i = 0; i < all; i++) {
     const [x, y, chance] = [random() * across, random() * loop, random()];
     // Squalls are drawn out along the wind. They repeat with the picture.
-    if (chance < squalls * (1 - smooth(0.35, 0.75, valueAt(ranks, Math.round(x / 3.4), Math.round((y / loop) * FIELD))))) continue;
+    if (ranks && chance < squalls * (1 - smooth(0.35, 0.75, valueAt(ranks, Math.round(x / 3.4), Math.round((y / loop) * FIELD))))) continue;
     for (const again of y + stamp.height > loop ? [0, loop] : [0]) context?.drawImage(stamp, x - stamp.width / 2, y - again);
   }
   const picture = canvas(across / scale, (down + loop) / scale), whole = picture.getContext('2d');

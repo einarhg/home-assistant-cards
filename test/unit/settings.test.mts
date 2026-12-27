@@ -29,8 +29,9 @@ test('the examples have no mistakes, and the smallest home needs only a room wit
   assert.deepEqual([home?.main?.id, home?.devices, home?.floors, home?.actions], ['kitchen', [], [], []]);
 });
 
-test('the sky stays classic unless a home chooses abstract weather or ribbons', () => {
-  assert.equal(loadHome('studio').backgroundStyle, 'classic');
+test('the sky stays classic unless a home chooses abstract weather, subtle weather or ribbons', () => {
+  assert.equal(loadHome('example').backgroundStyle, 'classic');
+  assert.equal(loadHome('studio').backgroundStyle, 'subtle');
   assert.equal(loadHome('townhouse').backgroundStyle, 'abstract');
   assert.deepEqual(problemsOf((s) => { s.home!.background_style = 'classic'; }), []);
   assert.deepEqual(problemsOf((s) => { s.home!.background_style = 'ribbons'; }), []);

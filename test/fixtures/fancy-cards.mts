@@ -110,6 +110,8 @@ export default {
     } },
     { name: 'hero-offline', about: 'No entities at all.', tag: 'fancy-hero-card', states: {} },
     { name: 'hero-townhouse', about: 'Abstract weather, °F, two locks, two appliances, two people.', tag: 'fancy-hero-card', ...elsewhere },
+    { name: 'hero-subtle', about: 'Soft cloud cover and light snow in the greeting.', states: at({ ...sky(12, 180), ...weather('snowy') }),
+      home(set) { set.home!.background_style = 'subtle'; }, controls: '[data-a=none]' },
     { name: 'hero-ribbons', about: 'Still ribbons at sunset, without a weather entity.', states: at(sky(2, 210)),
       home(set) { set.home!.background_style = 'ribbons'; delete set.home!.weather; }, controls: '[data-a=none]' },
 

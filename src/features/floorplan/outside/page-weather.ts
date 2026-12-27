@@ -2,7 +2,7 @@
 
 import type { HassStates } from '../../../core/ha.ts';
 import type { CardHost } from '../../../ui/host.ts';
-import { pageSky } from '../../../ui/sky.ts';
+import { pageSky, showsPageWeather } from '../../../ui/sky.ts';
 import { Backdrop, backdropCss, sceneOf } from './backdrop.ts';
 import { readOutside } from './outside.ts';
 import type { Place } from './place.ts';
@@ -24,7 +24,7 @@ export class PageWeather {
   /** Called after drawing and when the card comes back on screen. A player may be showing cover art instead. */
   draw() {
     const { home, shadowRoot, hass, isConnected } = this.card;
-    const place = isConnected && home.backgroundStyle === 'abstract' ? shadowRoot.querySelector<HTMLElement>('.weather-sky') : null;
+    const place = isConnected && showsPageWeather(home.backgroundStyle) ? shadowRoot.querySelector<HTMLElement>('.weather-sky') : null;
     if (this.place && this.place !== place) this.stop();
     if (!place) return;
     if (!this.place) {

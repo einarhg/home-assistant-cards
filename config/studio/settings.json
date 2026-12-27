@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "home": { "time_zone": "Europe/Paris" },
+  "home": { "time_zone": "Europe/Paris", "background_style": "subtle" },
   "rooms": {
     "loft": {
       "name": "Loft",

@@ -36,9 +36,10 @@
           "enum": [
             "classic",
             "abstract",
+            "subtle",
             "ribbons"
           ],
-          "description": "The sky on the Home Map, room panel, Lights page and greeting. `classic` unless set. Choose `abstract` for simplified live weather or `ribbons` for still bands of colour. New in 2.17.0"
+          "description": "The sky on the Home Map, room panel, Lights page and greeting. `classic` unless set. Choose `abstract` for simplified weather, `subtle` for soft light and gentle motion, or `ribbons` for still bands of colour. New in 2.17.0"
         },
         "weather": {
           "type": "string",

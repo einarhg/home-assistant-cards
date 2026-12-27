@@ -1,4 +1,4 @@
-// The previews use the same low sun in all three skies, so the choice is visible at any hour.
+// The previews use the same low sun in every sky, so the choice is visible at any hour.
 
 import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
@@ -6,16 +6,19 @@ import { BACKGROUND_STYLES } from '../../home/settings.ts';
 import type { BackgroundStyle } from '../../home/settings.ts';
 import { html, live } from '../../ui/html.ts';
 import { ribbons } from '../../ui/ribbons.ts';
-import { downwards, halo, skyColours } from '../../ui/sky.ts';
+import { downwards, halo, skyColours, subtleSky } from '../../ui/sky.ts';
 import { SKY } from '../../ui/styles.ts';
 import { DraftForm } from './form.ts';
 
-const NAMES: Record<BackgroundStyle, Word> = { classic: 'Classic', abstract: 'Abstract weather', ribbons: 'Ribbons' };
+const NAMES: Record<BackgroundStyle, Word> = {
+  classic: 'Classic', abstract: 'Abstract weather', subtle: 'Subtle weather', ribbons: 'Ribbons',
+};
 const colours = skyColours(2);
 const gradient = downwards(colours);
 const previews = {
   classic: `radial-gradient(circle at 72% 38%,#ffc58999,transparent 52%),${gradient}`,
   abstract: `${halo('72% 38%', '23cqw', [255, 198, 138], 1)},${gradient}`,
+  subtle: subtleSky(colours, '72% 38%', [255, 198, 138], 0.45),
   ribbons: 'none',
 };
 

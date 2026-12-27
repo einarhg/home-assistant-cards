@@ -17,7 +17,7 @@ import { outsideReading } from '../../home/rooms.ts';
 import { ConfirmTap, armedAttributes, twoTapCss, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { pageSky, skyHtml } from '../../ui/sky.ts';
+import { pageSky, showsPageWeather, skyHtml } from '../../ui/sky.ts';
 import { FancyCard, fancyCss } from './base.ts';
 import { skyPhase, skyPicture } from './hero-sky.ts';
 
@@ -50,7 +50,7 @@ class HeroCard extends FancyCard {
     const elevation = attrOf(hass, home.sun, 'elevation');
     return JSON.stringify([
       hourNow(home), stateOf(hass, home.weather), outsideReading(hass, home), stateOf(hass, home.sun),
-      home.backgroundStyle === 'abstract' && this.sigOf(hass, [home.sun, home.weather]),
+      showsPageWeather(home.backgroundStyle) && this.sigOf(hass, [home.sun, home.weather]),
       elevation == null ? '' : Math.round(2 * parseFloat(String(elevation))), homeFacts(hass, home), this.confirm.armed,
     ]);
   }

@@ -152,7 +152,7 @@ export const screens = {
   home: map('sunny'),
   lights: { ...map('rain'), prep: [{ click: '.head [data-tab="lights"]' }] },
   climate: { ...map('snow'), prep: [{ click: '.head [data-tab="climate"]' }] },
-  chores: { ...map('clouds'), prep: [{ click: '.head [data-tab="chores"]' }, { click: '#rc0' }, { click: '#rc1' }] },
+  chores: { ...map('clouds', 'subtle'), prep: [{ click: '.head [data-tab="chores"]' }, { click: '#rc0' }, { click: '#rc1' }] },
   music: { ...map('storm', 'classic'), prep: [{ click: '#rc-mu .pl-art' }, { wait: 800 }] },
   'phone-night': { ...map('night'), viewport: 'phone' },
   phone: { ...map('sunset', 'ribbons'), viewport: 'phone' },

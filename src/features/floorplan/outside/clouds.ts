@@ -2,6 +2,7 @@
 // the wind. In a strong wind they race, drawn out along it.
 
 import { between, clamp, smooth } from '../../../core/num.ts';
+import type { BackgroundStyle } from '../../../home/settings.ts';
 import type { Rgb } from '../../../ui/blend.ts';
 import type { Look } from './look.ts';
 import { gliding } from './motion.ts';
@@ -11,7 +12,7 @@ import { canvas, free, paint, shade } from './picture.ts';
 import type { Way } from './place.ts';
 
 interface Kind {
-  abstract?: boolean;
+  style?: BackgroundStyle;
   cover: number;
   light: Rgb;
   dark: Rgb;
@@ -29,13 +30,13 @@ interface Band extends Kind {
 }
 
 /** A square of clouds that repeats at its edges. `towards`: where the light is, in this picture. */
-function tile({ cover, light, dark, alpha, soft, relief, abstract }: Kind, [right, down]: Way) {
-  const { heights, ranks } = field(abstract);
+function tile({ cover, light, dark, alpha, soft, relief, style }: Kind, [right, down]: Way) {
+  const { heights, ranks } = field(style);
   const edge = 1 - cover;
   const [aside, below] = [Math.round(right * 5), Math.round(down * 5)];
   return paint(canvas(FIELD, FIELD), (x, y) => {
     const rank = valueAt(ranks, x, y);
-    if (abstract) {
+    if (style === 'abstract') {
       // Three overlapping contours, brightest on the side facing the light. Mist has wider, softer edges.
       const width = soft > 0.8 ? 0.18 : 0.024;
       const contour = (at: number) => smooth(at - width, at + width, rank);
@@ -72,11 +73,17 @@ export function drifting({ scale, stretch, pace, ...kind }: Band, along: Way, to
 /** Pixels in a second: a breeze takes minutes to blow a cloud over the page, a storm much less than one. */
 export const cloudPace = (wind: number) => 1.5 + 0.5 * wind + 0.06 * wind ** 2;
 
-export function cloudBands({ cover, snow, fog, thunder, wind: { speed } }: Outside, { cloud: { light, dark, alpha }, day }: Look, abstract = false): Band[] {
+export function cloudBands(
+  { cover, snow, fog, thunder, wind: { speed } }: Outside, { cloud: { light, dark, alpha }, day }: Look, style: BackgroundStyle,
+): Band[] {
   const pace = cloudPace(speed), stretch = 1 + 1.4 * smooth(6, 24, speed);
   if (cover < 0.04) return [];
-  if (abstract) {
-    const band = { abstract, cover, light, dark, alpha, soft: fog ? 1 : 0, relief: 0, scale: 4, stretch: stretch * 1.45, pace };
+  if (style === 'subtle') {
+    return [{ style, cover, light, dark, alpha: alpha * (fog ? 0.64 : 0.46), soft: 1, relief: 0.5,
+      scale: fog ? 13 : 7, stretch: 1.48, pace: pace * (fog ? 0.15 : 0.34) }];
+  }
+  if (style === 'abstract') {
+    const band = { style, cover, light, dark, alpha, soft: fog ? 1 : 0, relief: 0, scale: 4, stretch: stretch * 1.45, pace };
     return fog ? [{ ...band, stretch: stretch * 2, scale: 6, pace: pace * 0.45 }, band] : [band];
   }
   if (fog) {
@@ -93,10 +100,10 @@ export function cloudBands({ cover, snow, fog, thunder, wind: { speed } }: Outsi
 
 /** Rain or snow on its way: a dark bank on the side that the wind comes from, further over the page every hour. Still. */
 export function bankAhead(
-  { hours, snow }: NonNullable<Outside['ahead']>, along: Way, { day }: Look, [width, height]: readonly [number, number], abstract = false,
+  { hours, snow }: NonNullable<Outside['ahead']>, along: Way, { day }: Look, [width, height]: readonly [number, number], style: BackgroundStyle,
 ) {
   const near = clamp(1 - hours / 6, 0, 1), cell = 7;
-  const { heights, ranks } = field(abstract);
+  const { heights, ranks } = field(style);
   const half = (Math.abs(along[0]) * width + Math.abs(along[1]) * height) / 2;
   const light = shade([92, 108, 140], snow ? [214, 222, 236] : [148, 162, 188], day), dark = shade([10, 13, 28], snow ? [96, 110, 138] : [24, 34, 54], day);
   const edge = 1.12 - near * 1.75;
@@ -105,11 +112,11 @@ export function bankAhead(
     /** 1 at the side that it comes from, -1 at the other. */
     const side = -((x * cell - width / 2) * along[0] + (y * cell - height / 2) * along[1]) / half;
     const front = side + (valueAt(ranks, x, y) - 0.5) * 0.62;
-    const there = abstract ? 0.52 * smooth(edge, edge + 0.06, front) + 0.48 * smooth(edge + 0.27, edge + 0.33, front)
+    const there = style === 'abstract' ? 0.52 * smooth(edge, edge + 0.06, front) + 0.48 * smooth(edge + 0.27, edge + 0.33, front)
       : smooth(edge - 0.1, edge + 0.62, front);
     if (!there) return undefined;
     const lit = clamp(0.42 + 5 * (valueAt(heights, x, y) - valueAt(heights, x + aside, y + below)), 0, 1) * (1 - 0.55 * there);
-    return [shade(dark, light, lit), 0.86 * there];
+    return [shade(dark, light, lit), (style === 'subtle' ? 0.32 : 0.86) * there];
   });
   picture.style.cssText = `transform-origin:0 0;transform:scale(${cell})`;
   return picture;

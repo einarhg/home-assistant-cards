@@ -2,6 +2,7 @@
 // something needs it.
 
 import { between } from '../../../core/num.ts';
+import type { BackgroundStyle } from '../../../home/settings.ts';
 
 /** Cells along each side of the field. */
 export const FIELD = 256;
@@ -47,14 +48,15 @@ function hills(random: () => number, sizes: number[]) {
 
 const fields = new Map<boolean, Field>();
 
-/** For the abstract sky, keep the broad curves and leave out the fine curls. */
-export function field(abstract = false): Field {
-  const made = fields.get(abstract);
+/** For abstract and subtle weather, keep the broad curves and leave out the fine curls. */
+export function field(style: BackgroundStyle = 'classic'): Field {
+  const broad = style === 'abstract' || style === 'subtle';
+  const made = fields.get(broad);
   if (made) return made;
   const random = randoms(20261225);
-  const sizes = abstract ? [4, 8] : [4, 8, 16, 32, 64];
+  const sizes = broad ? [4, 8] : [4, 8, 16, 32, 64];
   const [height, right, down] = [hills(random, sizes), hills(random, sizes), hills(random, sizes)];
-  const warp = abstract ? 0.045 : 0.16;
+  const warp = broad ? 0.045 : 0.16;
   // Pushed aside by two others, the hills get the ragged edges of clouds.
   const heights = Float32Array.from({ length: FIELD * FIELD }, (_, k) => {
     const [x, y] = [(k % FIELD) / FIELD, Math.floor(k / FIELD) / FIELD];
@@ -64,7 +66,7 @@ export function field(abstract = false): Field {
   const ranks = new Float32Array(heights.length);
   order.forEach((k, place) => { ranks[k] = place / heights.length; });
   const result = { heights, ranks };
-  fields.set(abstract, result);
+  fields.set(broad, result);
   return result;
 }
 

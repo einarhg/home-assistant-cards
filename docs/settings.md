@@ -25,7 +25,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `language` | `en`, `is` | The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that |
 | `time_zone` | text | Like Europe/Paris. Home Assistant's own unless set |
 | `clock` | `12`, `24` | 12 or 24 hours. As in the Home Assistant profile unless set |
-| `background_style` | `classic`, `abstract`, `ribbons` | The sky on the Home Map, room panel, Lights page and greeting. `classic` unless set. Choose `abstract` for simplified live weather or `ribbons` for still bands of colour. New in 2.17.0 |
+| `background_style` | `classic`, `abstract`, `subtle`, `ribbons` | The sky on the Home Map, room panel, Lights page and greeting. `classic` unless set. Choose `abstract` for simplified weather, `subtle` for soft light and gentle motion, or `ribbons` for still bands of colour. New in 2.17.0 |
 | `weather` | `weather.…` |  |
 | `weather_warnings` | `sensor.…`, `binary_sensor.…` | Official weather warnings for where the home is: an entity that has them the way docs/cards.md says. The Home Map shows them among its warnings |
 | `outside` | ID | The room whose sensors are the outside reading |

@@ -21,7 +21,7 @@ type Size = readonly [width: number, height: number];
 
 export interface Scene {
   outside: Outside;
-  abstract: boolean;
+  style: BackgroundStyle;
   look: Look;
   /** The page's background as CSS. */
   sky: string;
@@ -38,8 +38,8 @@ export function sceneOf(outside: Outside, page: Size, now: number, place: Place,
   const sun = { way: wayTo(outside.sun.from, lies), height: outside.sun.height };
   const moon = moonAt(now, place, sun.height, lies);
   const look = lookOf(outside, moon.light);
-  const abstract = style === 'abstract', sky = skyCss(look, outside, sun.way, moon, page, abstract);
-  return { outside, abstract, look, sky, sun, moon, page, along: wayTo(outside.wind.from + 180, lies), light: moon.light > 0.05 ? moon.way : sun.way };
+  const sky = skyCss(look, outside, sun.way, moon, page, style);
+  return { outside, style, look, sky, sun, moon, page, along: wayTo(outside.wind.from + 180, lies), light: moon.light > 0.05 ? moon.way : sun.way };
 }
 
 const FADE = 1500;
@@ -74,26 +74,27 @@ const box = (look: string, background = '') => {
 
 /** What is on each layer, by what it depends on. Rounded, so that it isn't painted again for a change that nobody sees. */
 function layersIn(scene: Scene): Record<Layer, [key: string, paint: () => Element[]]> {
-  const { outside, look, sky, along, light, abstract } = scene;
+  const { outside, look, sky, along, light, style } = scene;
+  const abstract = style === 'abstract', subtle = style === 'subtle';
   const page = roomy(scene.page);
   const { sun: { height }, cover, rain, snow, fog, thunder, wind: { speed }, ahead } = outside;
   const near = (v: number, step: number) => Math.round(v / step);
   const lit = [near(height, height < 20 ? 1 : 5), near(scene.moon.light, 0.1), light.map((v) => near(v, 0.1))];
   const wind = [near(speed, 1), along.map((v) => near(v, 0.05))];
-  const starry = smooth(-5, -12, height) * (1 - smooth(0.1, 0.85, cover)) * (1 - fog);
+  const starry = smooth(-5, -12, height) * (1 - smooth(0.1, 0.85, cover)) * (1 - fog) * (subtle ? 0.32 : 1);
   return {
     sky: [sky, () => [box('', sky)]],
     stars: [starry < 0.02 ? '' : String([page, near(starry, 0.1)]), () => [starsOver(page, starry, abstract)]],
     clouds: [String([page, lit, wind, near(cover, 0.04), rain, snow, fog, thunder]), () =>
-      cloudBands(outside, look, abstract).map((band) => drifting(band, along, light, page))],
+      cloudBands(outside, look, style).map((band) => drifting(band, along, light, page))],
     ahead: [ahead ? String([page, wind, ahead.snow, near(ahead.hours, 0.25), near(look.day, 0.1)]) : '', () =>
-      (ahead ? [bankAhead(ahead, along, look, page, abstract)] : [])],
+      (ahead ? [bankAhead(ahead, along, look, page, style)] : [])],
     fall: [rain || snow ? String([page, wind, rain, snow, near(look.day, 0.2)]) : '', () => {
-      const layers = layersOf(outside, along, abstract);
-      const blown = !abstract && veil(outside, layers, look, page);
-      return [...(blown ? [blown] : []), ...layers.map((layer, n) => fallingPicture(layer, page, 991 + 77 * n, abstract))];
+      const layers = layersOf(outside, along, style);
+      const blown = style === 'classic' && veil(outside, layers, look, page);
+      return [...(blown ? [blown] : []), ...layers.map((layer, n) => fallingPicture(layer, page, 991 + 77 * n))];
     }],
-    flash: [thunder ? 'on' : '', () => [box('lightning')]],
+    flash: [thunder && !subtle ? 'on' : '', () => [box('lightning')]],
   };
 }
 

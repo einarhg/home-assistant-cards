@@ -48,15 +48,25 @@ export function halo(at: string, radius: string, colour: Rgb, strength: number) 
     + `${tint(0.18)} 46.5%,${tint(0.12)} 69%,${tint(0.07)} 69.5%,${tint(0.03)} 99.5%,transparent 100%)`;
 }
 
-/** The sky behind the room panel and the Lights page. */
+/** A wide pool of light, fading into a cooler sky. No visible edge, even at sunrise. */
+export function subtleSky([top, middle, bottom]: SkyColours, at: string, light: Rgb, strength: number) {
+  const cool: Rgb = [18, 36, 58];
+  const colours = downwards([blend(top, cool, 0.21), blend(middle, cool, 0.22), blend(bottom, cool, 0.29)]);
+  return `radial-gradient(ellipse 84% 94% at ${at},${rgba(light, strength)},${rgba(light, 0.32 * strength)} 44%,transparent 100%),${colours}`;
+}
+
+/** The page styles that draw live weather even without a map. */
+export const showsPageWeather = (style: Home['backgroundStyle']) => style === 'abstract' || style === 'subtle';
+
+/** The sky behind the room panel, Lights page and greeting. */
 export function pageSky(hass: HassStates | undefined, home: Home) {
   const style = home.backgroundStyle;
-  if (style === 'abstract') return { style, sun: stateObj(hass, home.sun), weather: stateObj(hass, home.weather) } as const;
+  if (showsPageWeather(style)) return { style, sun: stateObj(hass, home.sun), weather: stateObj(hass, home.weather) } as const;
   return { style, colours: skyColours(sunHeight(attrOf(hass, home.sun, 'elevation'))) } as const;
 }
 
 export function skyHtml({ style, colours }: ReturnType<typeof pageSky>) {
-  if (style === 'abstract') return html`<div class="bg weather-sky" aria-hidden="true"></div><div class="shade"></div>`;
+  if (!colours) return html`<div class="bg weather-sky" aria-hidden="true"></div><div class="shade"></div>`;
   const background = downwards(colours);
   const picture = style === 'ribbons' ? ribbons(background, colours[2]) : html`<div class="bg" style="background:${background}"></div>`;
   return html`${picture}<div class="shade"></div>`;

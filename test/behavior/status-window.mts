@@ -52,7 +52,7 @@ export const statusWindow: Behavior[] = [
       assert.equal(await page.locator('#bg canvas').count(), 0);
       await form.locator('[data-a=background]').click();
       assert.ok(await choose('ribbons').isChecked());
-      await choose('abstract').check();
+      await choose('subtle').check();
       await save.click();
       await page.locator('#bg .layer-sky div').first().waitFor();
       await form.locator('[data-a=undo]').click();
