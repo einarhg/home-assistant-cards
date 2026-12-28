@@ -20,6 +20,7 @@ const css = `${planCss}${fixturesCss}${liveCss}
   .plan{overflow:visible;transform:none}
   .rchip .ck,.rchip .v,.rchip .dot{display:none!important}
   .rchip .n{font-family:inherit}
+  .strip-tap{display:none}
   .rchip:focus-visible,.link:focus-visible{outline:3px solid ${SKY}}
   .link{display:grid;place-items:center;min-width:36px;height:36px;background:none;border:none;color:${TEXT};padding:0;cursor:pointer}
   .link ha-icon{display:grid;place-items:center;--mdc-icon-size:15px;padding:3px;background:${NAVY};border-radius:50%;border:2px dashed ${TEXT}}

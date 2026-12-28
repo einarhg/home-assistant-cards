@@ -21,6 +21,14 @@ async function middleOf(one: Locator) {
 
 export const setupForms: Behavior[] = [
   {
+    name: 'where a light strip takes a tap on the Home Map, the plan of the settings shows nothing', scenario: 'fine',
+    async check(page) {
+      const tap = page.locator('home-plan-preview .strip-tap').first();
+      await tap.waitFor({ state: 'attached' });
+      assert.equal(await tap.evaluate((el) => getComputedStyle(el).display), 'none');
+    },
+  },
+  {
     name: 'the light on the plan stays while a lamp is dragged, and follows when it is let go', scenario: 'fine',
     async check(page) {
       await page.setViewportSize({ width: 1200, height: 900 });
