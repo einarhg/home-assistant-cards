@@ -8,10 +8,13 @@ import type { Settings } from '../../../home/settings.ts';
 import { homeStore } from '../../../home/store.ts';
 import { copyText } from '../../../ui/clipboard.ts';
 import { html } from '../../../ui/html.ts';
+import { readHome } from '../../../home/home.ts';
+import { RoomEditor } from '../room-editor.ts';
+import { compareHtml } from './compare.ts';
 import { draft } from '../draft.ts';
 import { changesInWords } from '../fields/words.ts';
 import type { FormField, SetupForm } from '../form.ts';
-import { differences } from '../merge.ts';
+import { differences, revert, same } from '../merge.ts';
 import type { PlanPictures } from '../plan/mode.ts';
 import { textsHtml } from '../texts-view.ts';
 import { HomeTexts } from '../texts.ts';
@@ -38,14 +41,37 @@ export class HomeSettings extends Editing {
     step: () => (!this.unsaved ? 0 : this.fromRooms ? 2 : 1), saving: () => this.saving, changed: () => this.changed,
     show: (step) => {
       this.close();
-      if (step) this.form = 'rooms';
+      if (step) { this.form = 'rooms'; this.first.active = 'rooms'; }
     },
   });
 
   constructor() {
     super();
     listen(this, this.first);
+    this.first.overview.open = room => void this.onAction({ a: 'room', room, topic: 'lights' });
+    this.shadowRoot.addEventListener('keydown', event => {
+      if (!(event instanceof KeyboardEvent) || event.defaultPrevented || this.shadowRoot.querySelector('dialog[open]')) return;
+      if (event.key === '/' && !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement ||
+        event.target instanceof HTMLSelectElement) && this.first.context) {
+        event.preventDefault();
+        void this.onAction({ a: 'search' });
+      } else if (event.target instanceof HTMLInputElement && event.target.name === 'task-search') this.searchKey(event);
+    });
   }
+
+  private searchKey(event: KeyboardEvent) {
+    if (event.key === 'Escape' && this.first.query) {
+      event.preventDefault();
+      void this.onAction({ a: 'clear-query' });
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      this.shadowRoot.querySelector<HTMLElement>('.searching :is(select,button)')?.focus();
+    }
+  }
+
+  private comparing = false;
+  private sample = -1;
+  private get comparison() { return this.shadowRoot.querySelector<HTMLDialogElement>('.compare'); }
 
   get drags() { return this.saving ? undefined : this.opened?.drags; }
   dragged() {
@@ -57,7 +83,11 @@ export class HomeSettings extends Editing {
     if (this.saving) return;
     this.refusal.outdated();
     const { texts, opened, editor, beside } = this, { value } = field;
-    if (opened) opened.input(field);
+    if (field.name === 'compare') this.sample = Number(value);
+    else if (field.closest('.instant') && this.first.quick) {
+      this.first.quick.input(field);
+      this.carry(this.first.quick.settings());
+    } else if (opened) opened.input(field);
     else if (field instanceof HTMLTextAreaElement) {
       if (texts) texts.type(field.dataset.text!, field.dataset.form!, value);
       else editor.type(field);
@@ -116,20 +146,98 @@ export class HomeSettings extends Editing {
     return JSON.stringify([homeStore.trouble.kind, !!hass?.states, this.mayEdit]);
   }
 
-  override async onAction(data: DOMStringMap) {
-    const { a, keep } = data;
+  private carry(settings: Settings) {
+    if (!this.pending) this.from = homeStore.settings;
+    this.pending = same(this.from, settings) ? undefined : settings;
+    this.saved = null;
+  }
+
+  private visit(task: string) {
+    if (!this.stage()) return;
+    this.first.reset();
+    this.redraw();
+    const root = this.shadowRoot;
+    const target = task === 'search' ? '.lookup input' : task === 'menu' ? '.task-list button' : task === 'request' ? '.request summary' : '.intro';
+    const el = root.querySelector<HTMLElement>(target);
+    if (task === 'request' && el?.parentElement instanceof HTMLDetailsElement) el.parentElement.open = true;
+    el?.focus();
+    el?.scrollIntoView({ block: task === 'menu' ? 'start' : 'nearest' });
+  }
+
+  private revertOne(index: number) {
+    const settings = this.read().settings as Settings, diff = differences(this.from, settings)[index];
+    if (!diff) return;
+    const next = revert(this.from as Settings, settings, diff);
+    const check = readHome(next, { areas: this.hass?.areas, timeZone: this.hass?.config?.time_zone });
+    if (check.problems.length || check.missing.length) {
+      this.comparison?.close();
+      this.toast(say('Another change depends on this one. Revert that change first.'));
+      return;
+    }
+    this.close(true);
+    this.sample = -1;
+    this.pending = same(this.from, next) ? undefined : next;
+    if (!this.pending) this.comparison?.close();
+    this.redraw();
+  }
+
+  override async onAction(input: DOMStringMap): Promise<void> {
     if (this.saving) return;
+    const root = this.shadowRoot, create = root.querySelector<HTMLDialogElement>('.create');
+    if (input.a === 'create') return create?.showModal();
+    if (create?.open) create.close();
+    if (input.a === 'hide-create') return;
+    const task = input.a === 'visit' ? input.task : input.a;
+    const add = task === 'new-button' || task === 'new-device';
+    const a = task === 'new-button' ? 'buttons' : task === 'new-device' ? 'devices' : task === 'draw' ? 'plan' : task;
+    const data = { ...input, a } as DOMStringMap, { keep } = data;
+    if (['overview', 'search', 'request', 'menu'].includes(a ?? '')) return this.visit(a!);
+    if (a === 'review') {
+      if (!this.checked().canSave) return;
+      this.comparing = true;
+      this.sample = -1;
+      this.redraw();
+      return this.comparison?.showModal();
+    }
+    if (a === 'resume' || a === 'apply') this.comparing = false;
+    if (a === 'resume') return this.comparison?.close();
+    if (a === 'revert') return this.revertOne(Number(data.n));
+    if (a === 'apply') {
+      this.comparison?.close();
+      return this.onAction({ a: 'save' });
+    }
+    if (a === 'link' && data.id && data.lights && this.mayEdit) {
+      const edit = new RoomEditor(this.source, data.id, this.hass ?? {});
+      edit.goes(data.lights.split(','), input.linked !== 'true');
+      this.carry(edit.settings());
+      return this.redraw();
+    }
+    if (a === 'level') this.first.overview.floor = Number(data.level);
+    if (a === 'view') this.first.overview.list = data.list === 'true';
     if (a === 'rooms') this.first.roomTopic = data.topic;
     const target = a === 'room' && this.form === 'rooms' && this.first.roomTopic ? { ...data, topic: this.first.roomTopic } : data;
-    const form = formFor(a, (homeStore.settings ?? { version: 2, rooms: {} }) as Settings, this.hass ?? {}, target, this.pictures);
-    if (form || a && ['rooms', 'draft', 'edit', 'texts', 'dashboard'].includes(a)) this.back.remember(data);
+    const launching = a && ['rooms', 'room', 'order', 'devices', 'buttons', 'home', 'films', 'background', 'replace', 'ignored', 'plan',
+      'draft', 'edit', 'texts', 'dashboard'].includes(a);
+    const fromRooms = this.form === 'rooms';
+    if (launching) {
+      if (!this.mayEdit) return;
+      this.back.remember(input);
+      if (!this.stage()) return;
+      if (!this.pending) this.from = homeStore.settings;
+      this.first.active = a === 'room' || a === 'order' ? 'rooms' : a;
+      this.saved = null;
+    }
+    const form = formFor(a, this.source, this.hass ?? {}, target, this.pictures);
     if (form) {
-      this.first.target = data.topic;
-      this.from = homeStore.settings;
-      this.fromRooms = this.form === 'rooms';
+      if (form instanceof RoomEditor) form.refresh = () => this.dragged();
+      if (add) form.act?.({ do: 'add' });
+      if (data.n && 'listKey' in form && form.listKey) form.act?.({ do: 'reveal', n: data.n });
+      if (a === 'plan' && Number(data.level) > 0) form.act?.({ do: 'floor', floor: data.level! });
+      this.first.target = target.topic;
+      this.fromRooms = fromRooms && (a === 'room' || a === 'order');
       this.form = form;
     }
-    if (form || a && ['rooms', 'draft', 'edit', 'texts', 'done'].includes(a)) this.saved = null;
+    if (a === 'done') this.saved = null;
     switch (a) {
       case 'clear-query': {
         const input = this.shadowRoot.querySelector<HTMLInputElement>('.lookup input');
@@ -162,9 +270,9 @@ export class HomeSettings extends Editing {
         this.edit(settings, questions);
         break;
       }
-      case 'edit': this.edit(homeStore.settings); break;
+      case 'edit': this.edit(this.pending ?? homeStore.settings); break;
       case 'texts':
-        this.texts = new HomeTexts(() => homeStore.settings);
+        this.texts = new HomeTexts(() => this.pending ?? homeStore.settings);
         break;
       case 'add':
         this.texts?.add();
@@ -180,7 +288,7 @@ export class HomeSettings extends Editing {
       case 'keep':
       case 'discard': return this.back.answer(a === 'discard');
       case 'copy': {
-        const { text } = this.editor, { settings = text } = text === null ? homeStore : this.read();
+        const { text } = this.editor, { settings = text } = text === null && !this.pending ? homeStore : this.read();
         return this.copy(typeof settings === 'string' ? settings : print(settings));
       }
       case 'save': {
@@ -191,42 +299,73 @@ export class HomeSettings extends Editing {
     this.redraw();
     if (form || a === 'rooms' || this.unsaved && ['texts', 'edit', 'draft', 'dashboard'].includes(a ?? '')) {
       this.scrollTop = 0;
-      focusEditor(this.shadowRoot, this.opened?.takeFocus?.() || undefined, target.topic);
+      this.shadowRoot.querySelector('.body')?.scrollTo(0, 0);
+      this.shadowRoot.querySelector('.scroll')?.scrollTo(0, 0);
+      focusEditor(this.shadowRoot, this.opened?.takeFocus?.() || undefined, target.topic, data.lamp);
     }
   }
 
   private async copy(text: string, done: 'Copied' | 'Copied. Give it to an LLM that can reach your Home Assistant' = 'Copied') {
     this.toast(say(await copyText(text) ? done : 'Could not copy'));
   }
+  private get reviewable() {
+    return !!this.first.context && !!this.from && this.changed;
+  }
+
   private editorHtml() {
     const { box, canSave } = this.checked(), { settings = this.from } = this.read();
     return html`<div class="scroll">${this.editor.html()}</div><div class="save">
       ${box}${this.from === undefined ? '' : changesHtml(differences(this.from, settings))}${
-        this.refusal.html(this.stale)}${saveHtml(canSave, { copy: true })}</div>`;
+        this.refusal.html(this.stale)}${saveHtml(canSave, { copy: true, review: this.reviewable })}</div>`;
   }
   private textsPage(texts: HomeTexts) {
     const { box, canSave } = this.checked();
-    return html`<div class="scroll">${textsHtml(texts, this.listed)}</div><div class="save">${this.refusal.html(this.stale)}${box}${saveHtml(canSave)}</div>`;
+    return html`<div class="scroll">${textsHtml(texts, this.listed)}</div>
+      <div class="save">${this.refusal.html(this.stale)}${box}${saveHtml(canSave, { review: this.reviewable })}</div>`;
   }
 
   /** The rooms to pick one from, or the open form with what it changes. */
   private formPage(form: SetupForm | 'rooms') {
-    if (form === 'rooms') return roomsHtml(homeStore.home);
+    if (form === 'rooms') return roomsHtml(this.first.context?.home ?? homeStore.home);
     const { box, canSave } = this.checked(), settings = form.settings(), from = this.from as Settings | undefined;
-    const changes = !form.changed ? html`<small>${say('No changes')}</small>` : form.review?.() ?? (!from ? ''
+    const changes = this.pending ? this.pendingChanges() : !form.changed ? html`<small>${say('No changes')}</small>` : form.review?.() ?? (!from ? ''
       : changesHtml(differences(from, settings), changesInWords(from, settings, this.hass ?? {}), form));
-    return html`<div class="scroll">${form.html()}</div><div class="save">${box}${changes}${this.refusal.html(this.stale)}${saveHtml(canSave)}</div>`;
+    return html`<div class="scroll">${form.html()}</div>
+      <div class="save">${box}${changes}${this.refusal.html(this.stale)}${saveHtml(canSave, { review: this.reviewable })}</div>`;
+  }
+
+  private pendingChanges() {
+    const from = this.from as Settings, to = this.read().settings as Settings;
+    return changesHtml(differences(from, to), changesInWords(from, to, this.hass ?? {}), this.opened ?? undefined);
+  }
+
+  private pendingBar() {
+    if (!this.pending || this.opened || this.texts || this.editor.text !== null) return '';
+    const { canSave, box } = this.checked();
+    return html`<div class="save">${box}${this.pendingChanges()}${this.refusal.html(this.stale)}${saveHtml(canSave, { review: true })}</div>`;
   }
 
   override render() {
     const { home, trouble } = homeStore;
     const title = this.saving ? say('Saving…') : this.form ? this.opened?.title ?? say('Rooms') : this.beside.planning ? say('Make a dashboard')
       : this.texts ? say('Texts') : this.editor.text !== null ? say('JSON editor') : '';
-    const state = trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Configured') : '';
-    return html`<main><article ?inert=${this.saving}>${this.back.headerHtml(title || state, this.fromRooms)}
-      ${this.form ? this.formPage(this.form) : this.texts ? this.textsPage(this.texts)
-        : this.editor.text !== null ? this.editorHtml() : this.beside.planning && home ? this.beside.planHtml(home)
-          : this.first.html(this.hass, this.mayEdit, this.beside, this.saved)}</article></main>`;
+    const state = this.pending ? say('Draft')
+      : trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Configured') : '';
+    const current = this.pending ? readHome(this.pending, { areas: this.hass?.areas, timeZone: this.hass?.config?.time_zone }).home : home;
+    this.first.context = this.mayEdit && current && trouble.kind !== 'wrong' ? { home: current, hass: this.hass ?? {}, settings: this.source } : undefined;
+    const editing = !!this.opened || !!this.texts || this.editor.text !== null;
+    const content = this.form ? this.formPage(this.form) : this.texts ? this.textsPage(this.texts)
+      : this.editor.text !== null ? this.editorHtml() : this.beside.planning && home ? this.beside.planHtml(home)
+        : this.first.html(this.hass, this.mayEdit, this.beside, this.saved);
+    const work = this.first.context ? this.first.active === 'plan' ? 'canvas' : this.first.active ? 'workspace editing' : 'workspace' : '';
+    return html`<main><article class=${work} ?inert=${this.saving}>
+      ${this.back.headerHtml(title || state, this.fromRooms, this.first.tools, !!this.first.context && !this.first.active)}
+      <div class="body">${this.first.rail()}
+        <div class="content">${editing ? content : html`<div class="scroll">${content}</div>`}</div></div>
+      ${this.pendingBar()}${this.first.navigation()}
+      <dialog class="compare" aria-label=${say('Changes to review')} @close=${() => { if (!this.comparison?.open) this.comparing = false; }}>
+        ${this.comparing && this.reviewable ? compareHtml(this.from as Settings, this.read().settings as Settings, this.hass ?? {}, this.sample) : ''}
+      </dialog></article></main>`;
   }
 
   override afterRender() {

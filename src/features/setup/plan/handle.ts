@@ -55,6 +55,9 @@ export class PlanDrags implements Drags {
     this.plan = plan;
   }
 
+  /** Something on the plan is being dragged. */
+  get moving() { return !!this.held?.moved && !!this.held.handle; }
+
   private handleOf(target: EventTarget | null) {
     const key = target instanceof Element ? target.closest<SVGElement>('[data-handle]')?.dataset.handle : undefined;
     return key ? this.plan.handles().find((handle) => handle.key === key) : undefined;

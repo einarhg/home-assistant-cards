@@ -1,5 +1,8 @@
 // The forms for the home as a whole: its languages, weather and tabs, the order of its rooms, and the lights for films.
 
+import { filmPreview } from './preview.ts';
+import type { Phase } from './preview.ts';
+import type { FormField } from './form.ts';
 import { Sections, topics } from './topics.ts';
 import { say } from '../../core/say.ts';
 import type { Settings } from '../../home/settings.ts';
@@ -42,10 +45,18 @@ export class OrderForm extends DraftForm {
 
 export class FilmsForm extends DraftForm {
   readonly lighting = true;
+  private phase: Phase = 'film';
+
+  override input(field: FormField) {
+    if (field.dataset.level === undefined) return super.input(field);
+    const lamp = this.draft.films?.lamps[Number(field.dataset.level)];
+    if (lamp) lamp[this.phase] = Number(field.value);
+  }
   readonly title = say('Movie night');
 
   override act(data: DOMStringMap) {
-    if (data.do === 'start') this.draft = { ...this.draft, films: { lamps: [] } as unknown as NonNullable<Settings['films']> };
+    if (data.do === 'phase') this.phase = data.phase === 'film' ? 'film' : 'intermission';
+    else if (data.do === 'start') this.draft = { ...this.draft, films: { lamps: [] } as unknown as NonNullable<Settings['films']> };
     else if (data.do === 'end') {
       const { films: _, ...others } = this.draft;
       this.draft = others;
@@ -72,7 +83,7 @@ export class FilmsForm extends DraftForm {
       ${say('A script in Home Assistant does that. A blueprint makes it:')} <a href=${guide} target="_blank" rel="noreferrer">${
         say('the blueprints')}</a>.</p>`;
     if (!this.draft.films) return html`${about}<nav class="btns"><button class="btn" data-do="start">${say('Set it up')}</button></nav>`;
-    return html`${about}<div class="room">
+    return html`${filmPreview(this.settings(), this.hass, this.phase)}${about}<div class="room">
       ${topics.films.map(({ title, keys, id }) => html`<section data-group-id=${id} class="room"><h3>${say(title)}</h3>
         ${this.fields.html('films', { only: keys })}</section>`)}
       <nav class="btns"><button class="btn" data-do="end">${

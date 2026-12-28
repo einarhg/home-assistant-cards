@@ -20,7 +20,7 @@ export const statusCss = `
   .status .li small{display:block;margin-top:${px(2)};font-size:${TYPE.small};line-height:1.4;color:${SOFT}}
   .status .to-settings>ha-icon:first-child{color:${SKY}}
   .status .to-settings{flex:none;font-weight:600;border-top:1px solid ${EDGE}}
-  .status.settings{width:min(94vw,920px);height:min(92dvh,940px);max-height:none}
+  .status.settings{width:min(96vw,1140px);height:min(92dvh,940px);max-height:none}
   .status home-settings-card{flex:1;min-height:0;overflow:auto}
   @media(max-width:640px),(max-height:520px){
     .status.settings{width:100vw;max-width:none;height:100dvh;border:0;border-radius:0;padding:${TOP_EDGE} 0 ${BOTTOM_EDGE}}

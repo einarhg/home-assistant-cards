@@ -3,6 +3,7 @@
 
 import { say } from '../../../core/say.ts';
 import { closeButton } from '../../../ui/close.ts';
+import type { Html } from '../../../ui/html.ts';
 import { html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { CARD, INSET, PANEL, SKY, SOFT, TEXT } from '../../../ui/styles.ts';
@@ -39,8 +40,9 @@ export class Back {
     this.page = page;
     this.open = open;
     page.shadowRoot.addEventListener('keydown', (event) => {
-      if (event instanceof KeyboardEvent && event.key === 'Escape' && !event.defaultPrevented &&
-          !page.within && open.step() && !this.dialog?.open) {
+      if (!(event instanceof KeyboardEvent) || event.key !== 'Escape' || event.defaultPrevented) return;
+      if (page.shadowRoot.querySelector('dialog[open]')) return event.stopPropagation();
+      if (!page.within && open.step() && !page.shadowRoot.querySelector('.searching')) {
         event.preventDefault();
         this.goTo();
       }
@@ -54,7 +56,7 @@ export class Back {
     this.dialog?.close();
   }
   remember(data: DOMStringMap) {
-    const selector = ['a', 'room', 'entity', 'topic'].filter((key) => data[key] !== undefined)
+    const selector = ['a', 'task', 'room', 'entity', 'topic', 'n', 'lamp'].filter((key) => data[key] !== undefined)
       .map((key) => `[data-${key}="${CSS.escape(data[key]!)}"]`).join('');
     this.origins.set(this.open.step(), { selector, top: this.page.shadowRoot.host.scrollTop });
   }
@@ -104,13 +106,13 @@ export class Back {
   }
 
   /** The arrow, or the page's own symbol where there is nothing to go back to. `about`: what is open, or how the settings are. */
-  headerHtml(about: string, fromRooms: boolean) {
+  headerHtml(about: string, fromRooms: boolean, tools?: Html, overview = false) {
     const { within } = this.page, inside = this.open.step() > 0;
     return html`<header>${inside || within ? html`<button class="btn round back" data-a="back" aria-label=${say('Back')}>${
-      haIcon('mdi:arrow-left')}</button>` : ''}<h2>${inside || within ? '' : haIcon('mdi:cog-outline')}${inside ? about : say('Settings')}</h2>
-      <span>${inside ? html`<button class="row" data-a="directory">${say('Settings')}</button>
+      haIcon('mdi:arrow-left')}</button>` : ''}<h2>${inside || within ? '' : haIcon('mdi:cog-outline')}${inside && !overview ? about : say('Settings')}</h2>
+      <span>${inside && !overview ? html`<button class="row" data-a="directory">${say('Settings')}</button>
         ${fromRooms ? html`<button class="row" data-a="parent">${say('Rooms')}</button>` : ''}` : about}</span>
-      ${within ? closeButton({ 'data-a': 'shut' }) : ''}</header>
+      ${tools ?? ''}${within ? closeButton({ 'data-a': 'shut' }) : ''}</header>
       ${inside ? html`<dialog class="discard" aria-labelledby="discard-title"><h2 id="discard-title">${say('Discard unsaved changes?')}</h2>
         <nav class="btns"><button autofocus class="btn go" data-a="keep">${say('Keep editing')}</button>
           <button class="btn" data-a="discard">${say('Discard')}</button></nav></dialog>` : ''}`;

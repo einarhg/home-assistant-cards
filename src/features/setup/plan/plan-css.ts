@@ -5,7 +5,7 @@ import { marksCss } from './marks.ts';
 
 export const planCss = `
   .workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-  .plan-box{position:relative;container-type:inline-size;width:min(100%,calc(76dvh*var(--shape)));margin:8px auto;border-radius:12px;overflow:hidden;
+  .plan-box{position:relative;container-type:inline-size;width:min(100%,calc(96dvh*var(--shape)));margin:8px auto;border-radius:12px;overflow:hidden;
     background:${WELL}}
   .plan{display:block;width:100%;aspect-ratio:var(--shape);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
   .closer .plan{touch-action:none;cursor:move}
@@ -14,12 +14,12 @@ export const planCss = `
   .plan .floor.on{fill:${SKY}2e;stroke:${SKY}}
   .plan .floor[data-do=room]{cursor:pointer}
   .plan text{fill:#dce8ff;text-anchor:middle;pointer-events:none}
-  .plan .drawn{pointer-events:none}
-  .plan .outer{stroke:#cfe3ff;stroke-width:4}
-  .plan .inner{stroke:#cfe3ffb0;stroke-width:3}
-  .plan .windows{stroke:${SKY};stroke-width:4}
-  .plan .railing{stroke:#cfe3ff80;stroke-width:2;stroke-dasharray:6 4}
-  .plan .door{stroke:#cfe3ff80;stroke-width:1.5}
+  .underlay{position:absolute;pointer-events:none;--preview-width:100%}
+  .plan-box>.plan{position:relative}
+  .plan-top{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px}
+  .plan-top nav{margin:0}
+  .plan-tools .btn{min-width:44px;padding-inline:4px}
+  .plan text{paint-order:stroke;stroke:${NAVY};stroke-width:3px}
   .plan .metre{stroke:#ffffff14;stroke-width:1}
   .plan .run{stroke:#ffc861;stroke-width:3;stroke-linecap:round;pointer-events:none}
   .plan .run.thin{stroke-width:1.5;stroke-dasharray:4 4}
@@ -39,7 +39,7 @@ export const planCss = `
   .grip.label text{font-weight:600}
   .grip.label:is(:hover,.on,:focus-visible) .reach{fill:${SKY}26}
   ${marksCss}
-  .plan-tools{display:flex;justify-content:flex-end;gap:6px;margin-top:10px}
+  .plan-tools{display:flex;justify-content:flex-end;gap:4px;margin-left:auto;flex-wrap:wrap}
   .pick+.pick{margin-top:8px}
   .nudge{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
   .nudge span{font-size:${TYPE.small};color:${SOFT};margin-left:6px}

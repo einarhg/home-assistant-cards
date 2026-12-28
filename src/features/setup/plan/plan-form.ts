@@ -6,7 +6,8 @@ import { readHome } from '../../../home/home.ts';
 import type { Floor, Home } from '../../../home/home.ts';
 import type { Point } from '../../../home/plan.ts';
 import type { Settings } from '../../../home/settings.ts';
-import { guard, html, rawSvg, svg } from '../../../ui/html.ts';
+import { pictureHtml } from '../preview.ts';
+import { guard, html, svg } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { floorName } from '../fields/words.ts';
 import { DraftForm } from '../form.ts';
@@ -32,6 +33,8 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   floor = 0;
   /** The settings before each step, the last one at the end. */
   private past: Settings[] = [];
+  /** What Undo took back, for Redo. */
+  private future: Settings[] = [];
   /** The settings before what is going on now: it is one step, however long somebody drags. */
   private begun: Settings | undefined;
   private zoom = 0;
@@ -61,6 +64,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   /** Each change is a step back for Undo, and all of a drag is one. */
   change(settings: Settings) {
     if (settings === this.draft) return;
+    this.future = [];
     const before = this.begun ?? this.draft;
     if (this.past.slice(-1)[0] !== before) this.past = [...this.past, before].slice(-STEPS);
     this.draft = settings;
@@ -84,6 +88,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   protected override restarted() {
     for (const mode of this.modes) mode.clear();
     this.past = [];
+    this.future = [];
     if (!this.draft.plan?.floors[this.floor]) this.floor = 0;
   }
   override startFrom(source: Settings, keep?: Keep) {
@@ -130,6 +135,8 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
         if (!this.zoom) this.centre = undefined;
         return;
       case 'undo': return this.undo();
+      case 'redo': return this.undo(true);
+      case 'fit': this.zoom = 0; this.centre = undefined; return;
       case 'nudge': {
         const handle = this.handles().find((one) => one.key === key), [x = 0, y = 0] = way.split(',').map(Number);
         return handle && this.nudge(handle, [x, y]);
@@ -145,10 +152,10 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     if (!this.mode.act(data)) super.act(data);
   }
 
-  private undo() {
-    const last = this.past.slice(-1)[0];
+  private undo(redo = false) {
+    const last = (redo ? this.future : this.past).pop();
     if (!last) return;
-    this.past = this.past.slice(0, -1);
+    (redo ? this.past : this.future).push(this.draft);
     this.draft = last;
     if (!last.plan?.floors[this.floor]) this.floor = 0;
     this.mode.clear();
@@ -168,33 +175,35 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   }
 
   private drawing(floor: Floor, size: number) {
-    const { mode, pictures, unitsPerMetre: metre } = this, view = this.viewOf(floor), { x, y, w, h } = view, { outer, inner, windows, railing } = floor.paths;
+    const { mode, unitsPerMetre: metre } = this, view = this.viewOf(floor), { x, y, w, h } = view;
     const things = mode instanceof ThingsMode ? mode : undefined, marks = things?.marks.filter((mark) => mark.floor === this.floor) ?? [];
     const rooms = floor.rooms.map((room) => svg`<path class="floor${room.id === mode.room ? ' on' : ''}" d=${
       `M${room.outline.map((at) => at.join(' ')).join('L')}Z`}
         data-do=${mode instanceof RoomsMode ? 'room' : ''} data-key=${room.id}></path>
       ${mode instanceof RoomsMode ? '' : svg`<text x=${room.label[0]} y=${room.label[1]} font-size=${size * 0.72}>${room.name.replace(/\u00ad/g,
         '')}</text>`}`);
-    const set = this.draft.plan!.floors[this.floor]!;
+    const full = floor.view, { moving } = this.drags;
+    const position = `left:${100 * (full.x - x) / w}%;top:${100 * (full.y - y) / h}%;width:${100 * full.w / w}%`;
     // A metre for each square, where somebody measures.
     const grid = !things && svg`<defs><pattern id="metres" width=${metre} height=${metre} patternUnits="userSpaceOnUse"><path class="metre" d=${
       `M${metre} 0H0V${metre}`}></path></pattern></defs>
       <rect x=${floor.view.x} y=${floor.view.y} width=${floor.view.w} height=${floor.view.h} fill="url(#metres)"></rect>`;
-    return html`<div class="plan-box${this.enlarged ? ' closer' : ''}" style=${`--shape:${(w / h).toFixed(4)}`}><svg class="plan" viewBox=${[x, y, w,
+    return html`<div class="plan-box${this.enlarged ? ' closer' : ''}" style=${`--shape:${(w / h).toFixed(4)}`}>
+      <div class="underlay" style=${position}>${guard([floor, moving], () => pictureHtml({ home: this.home, floor, hass: this.hass, moving }))}</div>
+      <svg class="plan" viewBox=${[x, y, w,
       h].join(' ')} role="group" aria-label=${say('Floor plan')}>
-      ${grid || ''}${rooms}<g class="drawn">${pictures ? guard([set.furniture, set.artwork, metre], () => rawSvg(pictures.furniture(floor))) : ''}
-      <path class="windows" d=${windows}></path><path class="outer" d=${outer}></path><path class="inner" d=${inner}></path><path class="railing" d=${
-        railing}></path>${
-        floor.doors.map(({ leaf, arc }) => svg`<path class="door" d=${`${leaf}${arc}`}></path>`)}</g>${mode.svg(size)}</svg>
+      ${grid || ''}${rooms}${mode.svg(size)}</svg>
       ${things ? markIconsHtml(marks, size, view) : ''}</div>`;
   }
 
   private barHtml() {
     const tool = (what: string, icon: string, name: string, off: boolean) =>
       html`<button class="btn round" data-do=${what} aria-label=${name} title=${name} ?disabled=${off}>${haIcon(icon)}</button>`;
-    return html`<div class="plan-tools">${tool('undo', 'mdi:undo', say('Undo the last step'), !this.past.length)}${tool('further', 'mdi:magnify-minus-outline',
-      say('Look from further away'), !this.zoom)}${
-      tool('closer', 'mdi:magnify-plus-outline', say('Look closer'), this.zoom === ZOOMS.length - 1)}</div>`;
+    return html`<div class="plan-tools">${tool('undo', 'mdi:undo', say('Undo the last step'), !this.past.length)}
+      ${tool('redo', 'mdi:redo', say('Redo the last step'), !this.future.length)}
+      ${tool('further', 'mdi:magnify-minus-outline', say('Look from further away'), !this.zoom)}
+      <button class="btn quiet" data-do="fit" aria-label=${say('Fit floor plan')}>${ZOOMS[this.zoom]}×</button>
+      ${tool('closer', 'mdi:magnify-plus-outline', say('Look closer'), this.zoom === ZOOMS.length - 1)}</div>`;
   }
 
   html() {
@@ -209,9 +218,10 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     const size = Math.max(view.w, view.h) / 24;
     const floors = this.draft.plan!.floors.map((one, n) => html`<button data-do="floor" data-floor=${n} aria-pressed=${n === this.floor}>${
       floorName(one)}</button>`);
-    return html`<nav class="pick modes" aria-label=${say('What to change')}>${modes.map(({ id, name }) =>
-        html`<button data-do="mode" data-mode=${id} aria-pressed=${id === mode.id}>${say(name)}</button>`)}</nav>
-      ${floors.length > 1 ? html`<nav class="pick">${floors}</nav>` : ''}${this.barHtml()}
-      <div class="workbench">${this.drawing(floor, size)}<div>${mode.html(size)}</div></div>`;
+    return html`<div class="plan-top">${floors.length > 1 ? html`<nav class="pick">${floors}</nav>` : ''}${this.barHtml()}</div>
+      <div class="workbench">${this.drawing(floor, size)}<div>
+        <nav class="pick modes" aria-label=${say('What to change')}>${modes.map(({ id, name }) =>
+          html`<button data-do="mode" data-mode=${id} aria-pressed=${id === mode.id}>${say(name)}</button>`)}</nav>
+        ${mode.html(size)}</div></div>`;
   }
 }

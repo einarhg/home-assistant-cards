@@ -1,38 +1,55 @@
+// The directory stays beside the current editor. Only its search results change while typing.
 import { say } from '../../../core/say.ts';
+import type { Home } from '../../../home/home.ts';
 import { homeStore } from '../../../home/store.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { haIcon } from '../../../ui/icon.ts';
-import { draw, html, live } from '../../../ui/html.ts';
+import { draw, html, live, nothing } from '../../../ui/html.ts';
+import { HomeForm } from '../home-form.ts';
 import type { SetupHass } from '../inventory.ts';
 import { versionHtml } from './beside.ts';
 import type { Beside } from './beside.ts';
 import type { Saved } from './outcome.ts';
 import { requestHtml } from './llm.ts';
-import { found, requestFor, restHtml, statusHtml } from './status.ts';
+import { nextHtml, found, requestFor, restHtml, statusHtml } from './status.ts';
 import { tasksHtml } from './tasks.ts';
+import { searchHome } from './search.ts';
+import { Overview } from './overview.ts';
+
+interface Context { home: Home; hass: SetupHass; settings: Settings }
+const action = (task: string, icon: string, text: string, current = false) =>
+  html`<button class="row" aria-current=${current ? 'page' : nothing} data-a="visit" data-task=${task}>${haIcon(icon)}${text}</button>`;
 
 export class FirstPage {
+  readonly overview = new Overview();
   target: string | undefined;
   roomTopic: string | undefined;
   query = '';
   advanced = false;
+  active = '';
+  context: Context | undefined;
+  quick: HomeForm | undefined;
 
-  /** Only refresh this small list when typing. The report scans the entire home. */
   filter(root: ShadowRoot, query = this.query) {
     const list = root.querySelector<HTMLElement>('.task-list');
-    if (!list) return;
-    // Native toggle events may still be queued when a keystroke replaces the disclosure.
+    if (!list || !this.context) return;
     this.advanced = list.querySelector<HTMLDetailsElement>('.advanced')?.open ?? this.advanced;
     this.query = query;
-    draw(tasksHtml(homeStore.home, true, query, this.advanced), list);
+    const { home, settings, hass } = this.context;
+    const text = this.active ? '' : query.trim();
+    this.quick = text ? new HomeForm(settings, hass) : undefined;
+    const results = this.quick && searchHome(home, settings, hass, text, this.quick);
+    const entries = results?.entries ?? [];
+    list.classList.toggle('searching', !!text);
+    draw(html`${results?.field ?? ''}${entries.length ? html`<section class="matches">${entries}</section>` : ''}
+      ${tasksHtml(home, true, text, this.advanced, entries.length, this.active)}
+      ${!text ? action('request', 'mdi:creation', say('Ask an LLM')) : ''}`, list);
   }
 
-  /** The map retains this instance, including its DOM, for Undo after reopening. */
   leave(root: ShadowRoot) {
     this.reset();
     const input = root.querySelector<HTMLInputElement>('.lookup input');
-    if (!input) return;
-    input.value = '';
+    if (input) input.value = '';
     const advanced = root.querySelector<HTMLDetailsElement>('.advanced');
     if (advanced) advanced.open = false;
     this.filter(root);
@@ -40,29 +57,51 @@ export class FirstPage {
 
   reset() {
     this.query = '';
+    this.active = '';
     this.advanced = false;
+    this.quick = undefined;
   }
 
-  private buttonsHtml(mayEdit: boolean, all: ReturnType<typeof found>) {
-    const { home, trouble } = homeStore;
-    if (!mayEdit) return html`<p>${say('An administrator can change them.')}</p>`;
-    if (!home && trouble.kind === 'missing') return ''; // firstStepsHtml() has them
-    // With a mistake in the settings nothing else in them can be saved.
-    const request = requestHtml(requestFor(all));
-    if (!home || trouble.kind === 'wrong') return html`${request}${tasksHtml(home, false)}`;
+  get tools() {
+    if (!this.context) return undefined;
     const label = say('Find a setting');
-    return html`${request}<div class="lookup">${haIcon('mdi:magnify')}
-      <input type="search" name="task-search" aria-label=${label} placeholder=${label} autocomplete="off" .value=${live(this.query)}>
-      <button class="btn quiet" data-a="clear-query" aria-label=${say('Clear [button]')}>${haIcon('mdi:close')}</button>
-      </div><div class="task-list"></div>`;
+    return html`${this.active ? html`<button class="btn quiet round" data-a="search" aria-label=${label}>${haIcon('mdi:magnify')}</button>`
+      : html`<div class="lookup">${haIcon('mdi:magnify')}
+        <input type="search" name="task-search" aria-label=${label} placeholder=${label} autocomplete="off" .value=${live(this.query)}>
+        <button class="btn quiet" data-a="clear-query" aria-label=${say('Clear [button]')}>${haIcon('mdi:close')}</button>
+      </div>`}
+      <button class="btn plus" data-a="create" aria-label=${say('Add')}>${haIcon('mdi:plus')}<b>${say('Add')}</b></button>`;
   }
 
-  /** What has to be repaired comes first, then what can be changed, and what can wait at the end. */
+  rail() {
+    return this.context && this.active !== 'plan' ? html`<aside class="task-list"></aside>` : '';
+  }
+
+  navigation() {
+    if (!this.context) return '';
+    const tab = (task: string, icon: string, text: string) => action(task, icon, text, (this.active || 'overview') === task);
+    return html`<nav class="dock">
+        ${tab('overview', 'mdi:home-outline', say('Home [tab]'))}${tab('rooms', 'mdi:sofa-outline', say('Rooms'))}
+        ${tab('devices', 'mdi:devices', say('Devices'))}${tab('background', 'mdi:palette-outline', say('Style [tab]'))}
+        ${tab('menu', 'mdi:dots-horizontal', say('More'))}
+      </nav>
+      <dialog class="create" aria-label=${say('Add')}>
+        ${action('room', 'mdi:sofa-outline', say('Add room'))}${action('new-device', 'mdi:devices', say('Add a device'))}
+        ${action('new-button', 'mdi:gesture-tap-button', say('Add a button'))}
+        <button class="btn quiet" data-a="hide-create">${say('Cancel')}</button>
+      </dialog>`;
+  }
+
   html(current: SetupHass | undefined, mayEdit: boolean, beside: Beside, saved: Saved | null) {
-    const { home } = homeStore, hass = current ?? {}, lock = (homeStore.settings as Settings | undefined)?.home?.settings_lock;
-    const all = found(hass);
-    return html`${saved?.html(current, mayEdit, beside)}${statusHtml(hass, mayEdit, all)}${this.buttonsHtml(mayEdit, all)}${
-      mayEdit && home ? beside.html() : ''}${
-      restHtml(hass, mayEdit, all)}${mayEdit && home ? beside.extrasHtml(home) : ''}${versionHtml(lock)}`;
+    const { home, trouble } = homeStore, hass = current ?? {}, lock = (homeStore.settings as Settings | undefined)?.home?.settings_lock;
+    const all = found(hass, this.context);
+    const request = !mayEdit ? html`<p>${say('An administrator can change them.')}</p>`
+      : !home && trouble.kind === 'missing' ? '' : requestHtml(requestFor(all));
+    const tools = mayEdit && (!home && trouble.kind !== 'missing' || trouble.kind === 'wrong') ? tasksHtml(home, false) : '';
+    const map = this.context && this.overview.html(this.context.home, hass);
+    return html`${saved?.html(current, mayEdit, beside)}${map}
+      ${map && this.context && all.length ? nextHtml(hass, this.context.settings, all) : ''}
+      ${statusHtml(hass, mayEdit, all, this.context?.settings)}${tools}${restHtml(hass, mayEdit, all)}${mayEdit && home ? beside.html() : ''}
+      ${request}${mayEdit && home ? beside.extrasHtml(home) : ''}${versionHtml(lock)}`;
   }
 }

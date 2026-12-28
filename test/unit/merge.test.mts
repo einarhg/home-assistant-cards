@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { brief, differences as found, merge } from '../../src/features/setup/merge.ts';
+import { brief, differences as found, merge, revert } from '../../src/features/setup/merge.ts';
+
+test('revert one change in a draft by key, preserving unrelated edits, dots and list order', () => {
+  const before = { actions: [{ run: 'script.first', name: 'One' }, { run: 'script.next', name: 'Two' }], lamps: ['a', 'b'] };
+  const after = { actions: [{ run: 'script.first', name: 'New' }, { run: 'script.more', name: 'Three' }], lamps: ['a', 'c'] };
+  const undo = (path: string) => revert(before, after, found(before, after).find(item => item.path === path)!);
+  assert.deepEqual(undo('actions.script.first.name').actions, [before.actions[0], after.actions[1]]);
+  assert.deepEqual(undo('actions.script.next').actions, [after.actions[0], before.actions[1], after.actions[1]]);
+  assert.deepEqual(undo('actions.script.more').actions, [after.actions[0]]);
+  assert.deepEqual(undo('lamps[1]'), { ...after, lamps: before.lamps });
+  const reversed = { ...after, actions: [...after.actions].reverse() };
+  assert.deepEqual(revert(after, reversed, found(after, reversed)[0]!), after);
+  assert.equal(after.actions[0]!.name, 'New');
+});
 
 /** Without the parts of each path: they say the same as the path. */
 const differences = (before: unknown, after: unknown) => found(before, after).map(({ steps: _, ...one }) => one);

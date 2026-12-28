@@ -1,5 +1,8 @@
 // How the page of the settings looks.
 
+import { simulationCss } from '../preview.ts';
+import { compareCss } from './compare.ts';
+import { workspaceCss } from './workspace-styles.ts';
 import { topicCss } from '../topics.ts';
 import { formCss } from '../form-styles.ts';
 import { textsCss } from '../texts-view.ts';
@@ -16,17 +19,9 @@ import { tasksCss } from './tasks.ts';
 export const CSS = `${panelCss}
   main:has(.scroll){height:${pageHeight('100dvh', '56px')};grid-template-rows:minmax(0,1fr);padding-block:8px}
   :host([embedded]) main:has(.scroll){height:100%;padding:0}
-  article:has(>.scroll){display:flex;flex-direction:column;height:100%;min-height:0;padding-bottom:8px}
-  article:has(>.scroll)>header{flex:none}
   .scroll{overflow:auto;min-height:0;flex:1;padding:4px;margin-inline:-4px;scroll-padding:6px}
   .save{border-top:1px solid ${EDGE};padding-top:8px;display:flex;flex-direction:column;max-height:45%}
   .save .row{overflow-wrap:anywhere;min-height:44px;color:${SKY};text-align:left}
-  @media(max-height:520px){
-    article:has(>.scroll){overflow:auto}
-    article:has(>.scroll) .scroll{flex:none;overflow:visible}
-    article:has(>.scroll) .save{position:sticky;bottom:0;max-height:none;background:${TRAY};z-index:1}
-    :host([embedded]) article:has(>.scroll)>header{position:static}
-  }
   .save .check{margin:0;padding:4px 14px}
   .save .check:empty{display:none}
   .save>.refused{overflow:auto}
@@ -63,19 +58,6 @@ export const CSS = `${panelCss}
   :is(.repair,.away,.more,.advanced,.request)>summary ha-icon{--mdc-icon-size:${px(20)};flex:none}
   :is(.repair,.away,.more,.advanced,.request){padding:0}
   .advanced>summary>span{flex:1}
-  article:has(.task-list)>p{font-size:${TYPE.small};color:${SOFT};margin:${px(12)} 0}
-  @container(min-width:640px){
-    article:has(.task-list),:host([embedded]) article:has(.task-list){padding-inline:${px(24)}}
-    :host([embedded]) article:has(.task-list)>header{margin-inline:${px(-24)};padding-inline:${px(24)}}
-  }
-  @container(width < 480px){
-    article:has(.task-list)>header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px}
-    article:has(.task-list)>header h2{grid-column:2}
-    article:has(.task-list)>header span{grid-area:2/2;text-align:left;overflow-wrap:anywhere}
-    article:has(.task-list)>header button{grid-row:1/3}
-    article:has(.task-list)>header .x{grid-column:3}
-    :host(:not([embedded])) article:has(.task-list)>header{grid-template-columns:0 minmax(0,1fr) 0}
-  }
   ${formCss}
   ${topicCss}
   ${tasksCss}
@@ -85,4 +67,7 @@ export const CSS = `${panelCss}
   ${besideCss}
   ${statusCss}
   ${reviewCss}
-  ${outcomeCss}`;
+  ${outcomeCss}
+  ${simulationCss}
+  ${compareCss}
+  ${workspaceCss}`;

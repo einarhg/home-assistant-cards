@@ -35,9 +35,9 @@ export class MapPart {
   }
 
   /** Builds the plan for the current orientation. */
-  build(model: PlanModel) {
+  build(model: PlanModel, preview = false) {
     const plan = this.root.getElementById('plan');
-    if (plan) draw(planHtml(model), plan, { anew: true });
+    if (plan) draw(planHtml(model, preview), plan, { anew: true });
     this.shapes = new Map(model.lamps().map(({ key, lamp }) => [key, lampShapes(lamp, this.root.querySelector<SVGPathElement>(`#st${key}`))]));
   }
 
@@ -60,7 +60,7 @@ export class MapPart {
   }
 
   /** `selected`: the room that the side panel or the sheet shows. */
-  draw(model: PlanModel, view: PlanView, selected: MapRoom | undefined) {
+  draw(model: PlanModel, view: PlanView, selected: MapRoom | undefined, preview = false) {
     const sr = this.root;
     const { floor } = model;
 
@@ -134,7 +134,7 @@ export class MapPart {
       }
     });
 
-    this.drawShower(model);
+    if (!preview) this.drawShower(model);
     drawBadges(sr, model);
     return lamps;
   }

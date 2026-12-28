@@ -4,7 +4,7 @@
 ## HTML
 <style></style>
 <main>
-<article>
+<article class="">
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
@@ -15,6 +15,8 @@
 <nav class="btns">
 <button class="btn go" autofocus="" data-a="keep">Keep editing</button>
 <button class="btn" data-a="discard">Discard</button></nav></dialog>
+<div class="body">
+<div class="content">
 <div class="scroll">
 <div class="room">
 <div class="topics" style="--rows:5">
@@ -45,6 +47,7 @@
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights &amp; scenes <small></small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button>
 <div id="part-lights" class="room part" hidden="">
+<div class="power"></div>
 <div class="field">
 <div aria-label="Light or switch" role="group"><span>Light or switch</span>
 <div class="picker">
@@ -125,7 +128,8 @@
 <button class="row" data-do="jump" data-path="rooms/item/name">Enter a room name to save.</button></div><small>No changes</small>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
-<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></div></div>
+<dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

@@ -4,36 +4,42 @@
 ## HTML
 <style></style>
 <main>
-<article>
+<article class="canvas">
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <h2>Floor plan</h2><span>
-<button class="row" data-a="directory">Settings</button></span></header>
+<button class="row" data-a="directory">Settings</button></span>
+<button class="btn quiet round" aria-label="Find a setting" data-a="search">
+<ha-icon icon="mdi:magnify"></ha-icon></button>
+<button class="btn plus" aria-label="Add" data-a="create">
+<ha-icon icon="mdi:plus"></ha-icon><b>Add</b></button></header>
 <dialog class="discard" aria-labelledby="discard-title">
 <h2 id="discard-title">Discard unsaved changes?</h2>
 <nav class="btns">
 <button class="btn go" autofocus="" data-a="keep">Keep editing</button>
 <button class="btn" data-a="discard">Discard</button></nav></dialog>
+<div class="body">
+<div class="content">
 <div class="scroll">
-<nav class="pick modes" aria-label="What to change">
-<button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
-<button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
-<button aria-pressed="false" data-do="mode" data-mode="rooms">Rooms</button>
-<button aria-pressed="false" data-do="mode" data-mode="walls">Walls and doors</button>
-<button aria-pressed="true" data-do="mode" data-mode="floor">Floors</button></nav>
+<div class="plan-top">
 <nav class="pick">
 <button aria-pressed="false" data-do="floor" data-floor="0">Downstairs</button>
 <button aria-pressed="true" data-do="floor" data-floor="1">Upstairs</button></nav>
 <div class="plan-tools">
 <button class="btn round" aria-label="Undo the last step" data-do="undo" disabled="" title="Undo the last step">
 <ha-icon icon="mdi:undo"></ha-icon></button>
+<button class="btn round" aria-label="Redo the last step" data-do="redo" disabled="" title="Redo the last step">
+<ha-icon icon="mdi:redo"></ha-icon></button>
 <button class="btn round" aria-label="Look from further away" data-do="further" disabled="" title="Look from further away">
 <ha-icon icon="mdi:magnify-minus-outline"></ha-icon></button>
+<button class="btn quiet" aria-label="Fit floor plan" data-do="fit">1×</button>
 <button class="btn round" aria-label="Look closer" data-do="closer" title="Look closer">
-<ha-icon icon="mdi:magnify-plus-outline"></ha-icon></button></div>
+<ha-icon icon="mdi:magnify-plus-outline"></ha-icon></button></div></div>
 <div class="workbench">
 <div class="plan-box" style="--shape:0.8000">
+<div class="underlay" style="left:0%;top:0%;width:100%">
+<home-plan-preview style="--ground: rgba(5,12,35,0.95); --k: 1.0161764705882352;"></home-plan-preview></div>
 <svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 680 850">
 <defs>
 <pattern id="metres" height="85" patternUnits="userSpaceOnUse" width="85">
@@ -48,139 +54,14 @@
 <path class="floor" d="M40 430L350 430L350 805L40 805Z" data-do="" data-key="bedroom"></path>
 <text font-size="25.499999999999996" x="195" y="740">bedroom</text>
 <path class="floor" d="M350 430L635 430L635 700L530 805L350 805Z" data-do="" data-key="kids"></path>
-<text font-size="25.499999999999996" x="480" y="740">kids</text>
-<g class="drawn">
-<defs>
-<radialGradient id="furniture-soft">
-<stop stop-color="#e1ebff" stop-opacity=".2"></stop>
-<stop offset="1" stop-color="#e1ebff" stop-opacity=".07"></stop></radialGradient></defs>
-<defs>
-<g id="furniture-1">
-<rect height="35.7" rx="10.9" transform="translate(528 134) rotate(285)" width="35.7" x="-17.8" y="-17.8"></rect></g>
-<g id="furniture-2">
-<rect height="63.8" rx="4.3" transform="translate(80 130) rotate(270)" width="144.5" x="-72.3" y="-31.9"></rect>
-<path d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z" transform="translate(95 300) rotate(180)"></path>
-<rect height="40.8" rx="2.5" transform="translate(225 110) rotate(90)" width="68" x="-34" y="-20.4"></rect>
-<rect height="59.5" rx="2.5" transform="translate(590 130) rotate(90)" width="119" x="-59.5" y="-29.7"></rect>
-<rect height="26" rx="1.3" transform="translate(270 180) rotate(270)" width="140" x="-70" y="-13"></rect>
-<rect height="170" rx="5.1" transform="translate(260 620) rotate(90)" width="136" x="-68" y="-85"></rect>
-<rect height="34" rx="2.5" transform="translate(328 531) rotate(90)" width="38.3" x="-19.1" y="-17"></rect>
-<rect height="34" rx="2.5" transform="translate(328 709) rotate(90)" width="38.3" x="-19.1" y="-17"></rect>
-<rect height="51" rx="1.7" transform="translate(70 560) rotate(270)" width="153" x="-76.5" y="-25.5"></rect>
-<rect height="170" rx="5.1" transform="translate(590 540)" width="76.5" x="-38.3" y="-85"></rect>
-<rect height="190" transform="translate(520 380) rotate(90)" width="85" x="-42.5" y="-95"></rect></g>
-<mask id="furniture-floor" height="150%" width="150%" x="-25%" y="-25%">
-<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
-<use href="#furniture-1"></use>
-<use href="#furniture-2"></use></mask>
-<mask id="furniture-free" height="150%" width="150%" x="-25%" y="-25%">
-<path d="M-9999-9999H9999V9999H-9999Z" fill="#fff"></path>
-<use href="#furniture-2"></use></mask></defs>
-<g mask="url(#furniture-floor)">
-<g transform="translate(445 630)">
-<circle class="f rug" cx="0" cy="0" r="68"></circle>
-<circle class="f fine" cx="0" cy="0" r="62.9"></circle>
-<circle class="f fine" cx="0" cy="0" r="59.5"></circle>
-<circle class="f fine" cx="0" cy="0" r="44.2"></circle></g>
-<g class="shade" transform="translate(0 4)">
-<use href="#furniture-1"></use>
-<use href="#furniture-2"></use></g></g>
-<g mask="url(#furniture-free)">
-<g transform="translate(528 134) rotate(285)">
-<rect class="f base" height="35.7" rx="10.9" width="35.7" x="-17.8" y="-17.8"></rect>
-<path class="f thin" d="M9.9 -13.6L14 -19.3M16 5.2L22.6 7.4M0 16.9L0 23.8M-16 5.2L-22.6 7.4M-9.9 -13.6L-14 -19.3"></path>
-<circle class="f thin" cx="15.7" cy="-21.7" r="3"></circle>
-<circle class="f thin" cx="25.5" cy="8.3" r="3"></circle>
-<circle class="f thin" cx="0" cy="26.8" r="3"></circle>
-<circle class="f thin" cx="-25.5" cy="8.3" r="3"></circle>
-<circle class="f thin" cx="-15.7" cy="-21.7" r="3"></circle>
-<rect class="f soft" height="27.8" rx="9.9" width="29.7" x="-14.9" y="-10.9"></rect>
-<rect class="f pad" height="20.8" rx="3" width="5.9" x="-21.8" y="-8.9"></rect>
-<rect class="f pad" height="20.8" rx="3" width="5.9" x="15.9" y="-8.9"></rect>
-<path class="f pad" d="M-16.9 -12.9Q0 -26.8 16.9 -12.9Q17.8 -8.9 13.9 -8.9Q0 -17.8 -13.9 -8.9 Q-17.8 -8.9 -16.9 -12.9Z"></path></g></g>
-<g transform="translate(80 130) rotate(270)">
-<rect class="f base" height="63.8" rx="4.3" width="144.5" x="-72.3" y="-31.9"></rect>
-<rect class="f top" height="63.8" rx="4.3" width="144.5" x="-72.3" y="-31.9"></rect>
-<path class="f hollow" d="M-63.8 -20Q-63.8 -26.8 -57 -26.8L41.7 -26.8Q67.2 -26.8 67.2 -1.3L67.2 1.3Q67.2 26.8 41.7 26.8L-57 26.8Q-63.8 26.8 -63.8 20Z"></path>
-<circle class="f thin" cx="-50.2" cy="0" r="2.5"></circle>
-<path class="f rod" d="M-68 0h10.2"></path>
-<circle class="f knob" cx="-68" cy="-6.8" r="1.7"></circle>
-<circle class="f knob" cx="-68" cy="6.8" r="1.7"></circle></g>
-<g transform="translate(95 300) rotate(180)">
-<path class="f base" d="M-17 -25.1Q-17 -27.6 -14.4 -27.6L14.4 -27.6Q17 -27.6 17 -25.1L17 -14.7Q17 -12.2 14.4 -12.2L-14.4 -12.2Q-17 -12.2 -17 -14.7ZM-15.6 7.2a15.6 20.4 0 1 1 31.3 0a15.6 20.4 0 1 1 -31.3 0Z"></path>
-<ellipse class="f soft" cx="0" cy="7.2" rx="15.6" ry="20.4"></ellipse>
-<ellipse class="f hollow" cx="0" cy="8.9" rx="10" ry="13.5"></ellipse>
-<rect class="f pad" height="15.5" rx="2.5" width="34" x="-17" y="-27.6"></rect>
-<circle class="f thin" cx="0" cy="-19.9" r="2"></circle></g>
-<g transform="translate(225 110) rotate(90)">
-<rect class="f base" height="40.8" rx="2.5" width="68" x="-34" y="-20.4"></rect>
-<rect class="f top" height="40.8" rx="2.5" width="68" x="-34" y="-20.4"></rect>
-<ellipse class="f hollow" cx="0" cy="3.3" rx="22.9" ry="12.6"></ellipse>
-<circle class="f thin" cx="0" cy="4.1" r="2.2"></circle>
-<path class="f rod" d="M0 -16.1v9.8"></path>
-<circle class="f knob" cx="0" cy="-16.1" r="2.2"></circle></g>
-<g transform="translate(590 130) rotate(90)">
-<rect class="f base" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
-<rect class="f wood" height="59.5" rx="2.5" width="119" x="-59.5" y="-29.7"></rect>
-<path class="f fine" d="M-56.1 -23.8H22.4M-28 -11.9H56.1M-50.5 0H42.1M-16.8 11.9H56.1M-56.1 23.8H33.7"></path>
-<rect class="f thin" height="11" rx="2.5" width="20.4" x="-10.2" y="-22.1"></rect>
-<rect class="f pad" height="4.3" rx="1.7" width="52.7" x="-26.3" y="-21.2"></rect>
-<g transform="translate(-3.4 11.9) rotate(0)">
-<rect class="f pad" height="11" rx="1.7" width="35.7" x="-17.8" y="-5.5"></rect>
-<rect class="f pad" height="8.5" rx="2.5" width="5.1" x="22.1" y="-4.3"></rect>
-<path class="f fine" d="M-15.3 -2.1h30.6m0 3.4h-30.6"></path></g></g>
-<g transform="translate(270 180) rotate(270)">
-<rect class="f base" height="26" rx="1.3" width="140" x="-70" y="-13"></rect>
-<rect class="f wood" height="26" rx="1.3" width="140" x="-70" y="-13"></rect>
-<path class="f fine" d="M-68.3 -11.3h4.3v16.1h-4.3ZM-64 -11.3h4.3v19.2h-4.3ZM-59.8 -11.3h4.3v18.2h-4.3ZM-55.5 -11.3h4.3v17.2h-4.3ZM-51.2 -11.3h4.3v14.3h-4.3ZM-47 -11.3h4.3v18.2h-4.3ZM-42.7 -11.3h4.3v16.1h-4.3ZM-34.1 -11.3h4.3v19.2h-4.3ZM-29.9 -11.3h4.3v16.1h-4.3ZM-25.6 -11.3h4.3v19.2h-4.3ZM-21.3 -11.3h4.3v18.2h-4.3ZM-17.1 -11.3h4.3v17.2h-4.3ZM-12.8 -11.3h4.3v14.3h-4.3ZM-8.5 -11.3h4.3v18.2h-4.3ZM-4.3 -11.3h4.3v16.1h-4.3ZM4.3 -11.3h4.3v19.2h-4.3ZM8.5 -11.3h4.3v16.1h-4.3ZM12.8 -11.3h4.3v19.2h-4.3ZM17.1 -11.3h4.3v18.2h-4.3ZM21.3 -11.3h4.3v17.2h-4.3ZM25.6 -11.3h4.3v14.3h-4.3ZM29.9 -11.3h4.3v18.2h-4.3ZM34.1 -11.3h4.3v16.1h-4.3ZM42.7 -11.3h4.3v19.2h-4.3ZM47 -11.3h4.3v16.1h-4.3ZM51.2 -11.3h4.3v19.2h-4.3ZM55.5 -11.3h4.3v18.2h-4.3ZM59.8 -11.3h4.3v17.2h-4.3ZM64 -11.3h4.3v14.3h-4.3Z"></path></g>
-<g transform="translate(260 620) rotate(90)">
-<rect class="f base" height="170" rx="5.1" width="136" x="-68" y="-85"></rect>
-<rect class="f pad" height="6.8" rx="2.5" width="136" x="-68" y="-85"></rect>
-<rect class="f soft" height="34" rx="9.3" width="60.4" x="-62.9" y="-74.8"></rect>
-<rect class="f soft" height="34" rx="9.3" width="60.4" x="2.6" y="-74.8"></rect>
-<rect class="f soft" height="122.4" rx="7.6" width="132.6" x="-66.3" y="-39.1"></rect>
-<path class="f fine" d="M-54.4 77.3q6 -23.8 0 -46.8M13.6 77.3q-7.6 -23.8 0 -46.8M55.3 77.3q-6.8 -23.8 0 -46.8"></path>
-<path class="f pad" d="M-66.3 -34.9Q-66.3 -39.1 -62 -39.1L62 -39.1Q66.3 -39.1 66.3 -34.9L66.3 -26.4Q66.3 -22.1 62.1 -21.9L43.3 -21.3Q20.4 -20.4 -22.9 -21.7L-62.1 -22.8Q-66.3 -23 -66.3 -27.2Z"></path></g>
-<g transform="translate(328 531) rotate(90)">
-<rect class="f base" height="34" rx="2.5" width="38.3" x="-19.1" y="-17"></rect>
-<rect class="f wood" height="34" rx="2.5" width="38.3" x="-19.1" y="-17"></rect>
-<path class="f fine" d="M-15.7 -12H6.3M-7.9 -2.1H15.7M-14.2 7.8H11.8"></path>
-<path class="f thin" d="M-17.4 12.8H17.4"></path>
-<circle class="f knob" cx="0" cy="14.9" r="1"></circle></g>
-<g transform="translate(328 709) rotate(90)">
-<rect class="f base" height="34" rx="2.5" width="38.3" x="-19.1" y="-17"></rect>
-<rect class="f wood" height="34" rx="2.5" width="38.3" x="-19.1" y="-17"></rect>
-<path class="f fine" d="M-15.7 -12H6.3M-7.9 -2.1H15.7M-14.2 7.8H11.8"></path>
-<path class="f thin" d="M-17.4 12.8H17.4"></path>
-<circle class="f knob" cx="0" cy="14.9" r="1"></circle></g>
-<g transform="translate(70 560) rotate(270)">
-<rect class="f base" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
-<rect class="f top" height="51" rx="1.7" width="153" x="-76.5" y="-25.5"></rect>
-<path class="f fine" d="M-68.4 -19.4L-68.4 13.3M-63.8 -19.4L-61.1 13.3M-57 -19.4L-56 13.3M-49.6 -19.4L-51.6 13.3M-45.3 -19.4L-43.9 13.3M-38.3 -19.4L-39 13.3M-34.3 -19.4L-31.2 13.3M-26.8 -19.4L-26.8 13.3M-22.2 -19.4L-19.5 13.3M-15.4 -19.4L-14.4 13.3M-7.9 -19.4L-9.9 13.3M-3.7 -19.4L-2.3 13.3M3.3 -19.4L2.6 13.3M7.4 -19.4L10.5 13.3M14.9 -19.4L14.9 13.3M19.5 -19.4L22.2 13.3M26.3 -19.4L27.3 13.3M33.7 -19.4L31.7 13.3M38 -19.4L39.4 13.3M45 -19.4L44.3 13.3M49 -19.4L52.1 13.3M56.5 -19.4L56.5 13.3M61.1 -19.4L63.8 13.3M67.9 -19.4L68.9 13.3"></path>
-<path class="f thin" d="M-73.1 -3.1H73.1"></path>
-<rect class="f pad" height="4.3" rx="0.8" width="51" x="-76.5" y="21.3"></rect>
-<rect class="f pad" height="4.3" rx="0.8" width="51" x="-25.5" y="21.3"></rect>
-<rect class="f pad" height="4.3" rx="0.8" width="51" x="25.5" y="21.3"></rect></g>
-<g transform="translate(590 540)">
-<rect class="f base" height="170" rx="5.1" width="76.5" x="-38.3" y="-85"></rect>
-<rect class="f pad" height="6.8" rx="2.5" width="76.5" x="-38.3" y="-85"></rect>
-<rect class="f soft" height="34" rx="9.3" width="66.3" x="-33.1" y="-74.8"></rect>
-<rect class="f soft" height="122.4" rx="7.6" width="73.1" x="-36.5" y="-39.1"></rect>
-<path class="f fine" d="M-24.6 77.3q6 -23.8 0 -46.8M7.7 77.3q-7.6 -23.8 0 -46.8M25.5 77.3q-6.8 -23.8 0 -46.8"></path>
-<path class="f pad" d="M-36.5 -34.9Q-36.5 -39.1 -32.3 -39.1L32.3 -39.1Q36.5 -39.1 36.5 -34.9L36.5 -26.4Q36.5 -22.1 32.3 -21.8L24 -21.3Q11.5 -20.4 -12.5 -21.7L-32.3 -22.7Q-36.5 -23 -36.5 -27.2Z"></path></g>
-<g transform="translate(520 380) rotate(90)">
-<rect class="f base" height="190" width="85" x="-42.5" y="-95"></rect>
-<path class="f thin" d="M-42.5 -73.9H42.5M-42.5 -52.8H42.5M-42.5 -31.7H42.5M-42.5 -10.6H42.5M-42.5 10.6H42.5M-42.5 31.7H42.5M-42.5 52.8H42.5M-42.5 73.9H42.5M-38.3 -95V95M38.3 -95V95"></path>
-<path class="f" d="M0 83.6V-83.6M-10.2 -71.7L0 -83.6L10.2 -71.7"></path></g>
-<path class="windows" d="M100 40H190 M340 40H540 M100 805H290 M614 721L551 784"></path>
-<path class="outer" d="M40 40H100 M190 40H340 M540 40H635V700L614 721 M551 784L530 805H290 M100 805H40V40"></path>
-<path class="inner" d="M40 330H150 M220 330H300 M375 330H635 M40 430H230 M305 430H390 M465 430H635 M250 40V330 M350 430V805"></path>
-<path class="railing" d=""></path>
-<path class="door" d="M150 330V260M220 330A70 70 0 0 0 150 260"></path>
-<path class="door" d="M300 330H375M375 330A75 75 0 0 0 300 255"></path>
-<path class="door" d="M230 430V505M305 430A75 75 0 0 1 230 505"></path>
-<path class="door" d="M390 430H465M465 430A75 75 0 0 1 390 505"></path></g></svg></div>
+<text font-size="25.499999999999996" x="480" y="740">kids</text></svg></div>
 <div>
+<nav class="pick modes" aria-label="What to change">
+<button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
+<button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
+<button aria-pressed="false" data-do="mode" data-mode="rooms">Rooms</button>
+<button aria-pressed="false" data-do="mode" data-mode="walls">Walls and doors</button>
+<button aria-pressed="true" data-do="mode" data-mode="floor">Floors</button></nav>
 <p>What the floors are called and what they look like.</p>
 <div class="room">
 <div class="field">
@@ -226,7 +107,27 @@
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
-<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></div></div>
+<nav class="dock">
+<button class="row" data-a="visit" data-task="overview">
+<ha-icon icon="mdi:home-outline"></ha-icon>Home</button>
+<button class="row" data-a="visit" data-task="rooms">
+<ha-icon icon="mdi:sofa-outline"></ha-icon>Rooms</button>
+<button class="row" data-a="visit" data-task="devices">
+<ha-icon icon="mdi:devices"></ha-icon>Devices</button>
+<button class="row" data-a="visit" data-task="background">
+<ha-icon icon="mdi:palette-outline"></ha-icon>Style</button>
+<button class="row" data-a="visit" data-task="menu">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
+<dialog class="create" aria-label="Add">
+<button class="row" data-a="visit" data-task="room">
+<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<button class="row" data-a="visit" data-task="new-device">
+<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<button class="row" data-a="visit" data-task="new-button">
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
+<dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

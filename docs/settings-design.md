@@ -2,7 +2,8 @@
 
 **The design behind the editors.** The [card guide](cards.md#home-settings) says what they do now.
 This proposal extends the [menu design](menu-design.md) from the Settings directory into its editors,
-both behind the heart and on `/home-cards`. It leaves Home health and the map controls alone.
+both behind the heart and on `/home-cards`. The first page has since become the home's floor plan, with the directory beside
+it and one draft for all pages. The card guide has that. It leaves Home health and the map controls alone.
 All examples are fictional. No new home settings, dashboard, permissions or services are needed.
 
 ## A room's power button

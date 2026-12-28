@@ -14,7 +14,7 @@ import { TRAY } from '../../../ui/styles.ts';
 /** So many places are listed at once. The others are one tap further. */
 const LISTED = 12;
 /** A value in a few words. One that is cut short opens to all of it. */
-function valueHtml(value: unknown) {
+export function valueHtml(value: unknown) {
   if (value === undefined) return say('nothing');
   const short = brief(value);
   return short === (typeof value === 'string' ? value : JSON.stringify(value)) ? short
@@ -49,8 +49,11 @@ export function changesHtml(changes: readonly Difference[], inWords?: (changes: 
 }
 
 /** The buttons below whatever is open. `copy`: its text can be copied too. */
-export const saveHtml = (canSave: boolean, { copy = false } = {}) => html`<nav class="btns"><button class="btn" data-a="cancel">${say('Cancel')}</button>${
-  copy ? html`<button class="btn" data-a="copy">${say('Copy')}</button>` : ''}<button class="btn go" data-a="save" ?disabled=${!canSave}>${
+export const saveHtml = (canSave: boolean, { copy = false, review = false } = {}) => html`<nav class="btns">
+  <button class="btn" data-a="cancel">${say('Cancel')}</button>${
+  copy ? html`<button class="btn" data-a="copy">${say('Copy')}</button>` : ''}
+  ${review && canSave ? html`<button class="btn" data-a="review">${say('Review')}</button>` : ''}
+  <button class="btn go" data-a="save" ?disabled=${!canSave}>${
     say('Save')}</button></nav>`;
 
 /** A save that didn't happen, until somebody does something about it. */

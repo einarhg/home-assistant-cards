@@ -4,10 +4,13 @@
 ## HTML
 <style></style>
 <main>
-<article>
+<article class="">
 <header>
 <h2>
 <ha-icon icon="mdi:cog-outline"></ha-icon>Settings</h2><span>Configured</span></header>
+<div class="body">
+<div class="content">
+<div class="scroll">
 <p>9 rooms, 13 devices, 1 floor</p>
 <details class="repair">
 <summary>
@@ -187,7 +190,6 @@
 <li><b>Office</b>
 <div><span>Desk strip on the plan 
 <code>light.demo_hue_lightstrip_plus_1</code></span></div></li></ul></details></details>
-<p>An administrator can change them.</p>
 <details class="more">
 <summary>
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon>Suggestions <b>11</b></summary>
@@ -214,9 +216,11 @@
 <ul>
 <li>switch.demo_coffee_machine</li>
 <li>switch.demo_office_fan</li></ul></details></details>
+<p>An administrator can change them.</p>
 <footer class="version">Version 
 <a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 
-<a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></article></main>
+<a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></div></div></div>
+<dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

@@ -6,7 +6,7 @@ import { filmTv } from '../../devices/player/film.ts';
 import { railPath } from '../../features/floorplan/curtain.ts';
 import { furniture, RADIATOR_GLOW, wallsSvg } from '../../features/floorplan/drawing.ts';
 import { bulbPaths, lampPath } from '../../features/floorplan/lamp-shape.ts';
-import { lightGrid } from '../../features/floorplan/light-grid.ts';
+import { gridPlace } from '../../features/floorplan/light-grid.ts';
 import { flooringSvg } from '../../features/floorplan/flooring.ts';
 import { isDrawn, TV_LIGHT, tvLight, tvScreen } from '../../features/floorplan/tv.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -44,7 +44,7 @@ function tvLights({ floor }: PlanModel, tvs: Parameters<typeof tvLight>[0][]) {
 
 /** Light on the floor: two pictures, the new one fades in over the old one. */
 function lightImages(floor: Floor) {
-  const { x, y, w, h, cell } = lightGrid(floor);
+  const { x, y, w, h, cell } = gridPlace(floor);
   return [0, 1].map((n) =>
     svg`<image class="lm" id="lm${n}" x=${x} y=${y} width=${w * cell} height=${h * cell} preserveAspectRatio="none" opacity="0"></image>`);
 }
@@ -128,7 +128,7 @@ function drawingsHtml(model: PlanModel) {
 }
 
 /** On top of the drawings: the rooms' names, a button for each lamp, the menu for films on its TV, and badges. */
-function overlayHtml(model: PlanModel) {
+function overlayHtml(model: PlanModel, roomsOnly: boolean) {
   const { home, floor, portrait } = model;
   const { films } = home;
   const menu = films?.name ?? say('Movie night');
@@ -138,6 +138,7 @@ function overlayHtml(model: PlanModel) {
       <div class="n"><ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>${nameHtml(room.name, home.rooms)}</div>
       <div class="v" id="rv${i}"></div></div>`;
   });
+  if (roomsOnly) return labels;
   const screen = films && model.placed('tv').find((tv) => tv === filmTv(home))?.at;
   const cinema = screen && html`<button class="cinema" data-media="film" title=${menu} aria-label=${menu} style=${model.planStyle(...screen)}>${
     haIcon('mdi:movie-open-outline')}</button>`;
@@ -147,4 +148,5 @@ function overlayHtml(model: PlanModel) {
   return [labels, cinema, buttons, badgesHtml(model)];
 }
 
-export const planHtml = (model: PlanModel) => html`${drawingsHtml(model)}<div class="over" id="over">${overlayHtml(model)}</div>`;
+export const planHtml = (model: PlanModel, preview = false) =>
+  html`${drawingsHtml(model)}<div class="over" id="over">${overlayHtml(model, preview)}</div>`;

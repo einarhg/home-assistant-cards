@@ -34,5 +34,8 @@
 
 import { defineCard } from '../../ui/base-card.ts';
 import { HomeMap } from './card.ts';
+import { PlanPreview } from './preview.ts';
+
+if (!customElements.get('home-plan-preview')) customElements.define('home-plan-preview', PlanPreview);
 
 defineCard('floorplan-panel-card', HomeMap, { name: 'Home Map', description: 'A live floor plan with lights, heat, doors, robots and room controls' });

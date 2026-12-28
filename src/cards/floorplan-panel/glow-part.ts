@@ -25,8 +25,10 @@ export interface ActiveLamp {
   rgb: number[];
 }
 
+type Surface = Pick<HomeMap, 'shadowRoot' | 'home' | 'model' | 'floor' | 'hass'>;
+
 export class GlowPart {
-  card: HomeMap;
+  card: Surface;
   grid: LightGrid | null;
   sun: (SkyPixels & { key: string }) | null;
   sunKey: string | null;
@@ -46,7 +48,7 @@ export class GlowPart {
   /** A lamp is being dimmed: its light follows at once. Fades that overlap would darken every lamp, because all are in one picture. */
   live = false;
 
-  constructor(card: HomeMap) {
+  constructor(card: Surface) {
     this.card = card;
     this.grid = null; // the plan as a light grid (lightmap.ts)
     this.sun = null; // { key, rgb, a: light per cell } or null

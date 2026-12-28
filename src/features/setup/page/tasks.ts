@@ -41,9 +41,9 @@ export function formFor(task: string | undefined, settings: Settings, hass: Setu
 }
 
 /** The ways to change something by hand. `forms`: the settings can be read, so there is something to change with one. */
-export function tasksHtml(home: Home | undefined, forms: boolean, query = '', advanced = false) {
+export function tasksHtml(home: Home | undefined, forms: boolean, query = '', advanced = false, extra = 0, active = '') {
   const words = plain(query.trim()).split(/\s+/).filter(Boolean);
-  let total = 0;
+  let total = extra;
   const button = (task: string, icon: string, name: Word, about: Word) => ({ task, icon, name: say(name), about: say(about) });
   const group = (name: Word, ...buttons: (ReturnType<typeof button> | undefined)[]) => {
     const label = say(name);
@@ -64,10 +64,11 @@ export function tasksHtml(home: Home | undefined, forms: boolean, query = '', ad
       if (home && item.task === 'background') hint = say(NAMES[home.backgroundStyle]);
       if (home && item.task === 'films') hint = say(home.films ? 'Groups of lamps' : 'Set it up');
       if (home && item.task === 'plan' && !home.floors.length) hint = say('Draw your first floor');
-      const entry = (section?: Topic) => html`<button class="row" data-a=${item.task} data-topic=${section?.id ?? nothing}>${haIcon(item.icon)}
+      const entry = (section?: Topic) => html`<button class="row" aria-current=${active === item.task ? 'page' : nothing}
+        data-a=${active ? 'visit' : item.task} data-task=${active ? item.task : nothing} data-topic=${section?.id ?? nothing}>${haIcon(item.icon)}
         <span>${item.name}<small>
           ${section ? say(section.title) : hint}</small></span>
-        ${count ?? ''}${item.task === 'copy' ? '' : haIcon('mdi:chevron-right')}</button>`;
+        ${count === undefined ? '' : html`<b>${count}</b>`}${item.task === 'copy' ? '' : haIcon('mdi:chevron-right')}</button>`;
       total += found.length || 1;
       return found.length ? found.map(entry) : entry();
     }).filter(Boolean);
@@ -92,7 +93,9 @@ export function tasksHtml(home: Home | undefined, forms: boolean, query = '', ad
       button('dashboard', 'mdi:view-dashboard-outline', 'Make a dashboard', 'With the map or the small cards'))}
     ${group('Advanced', ...all)}`;
   const status = total ? sayCount(total, '{n} result|{n} results') : say('Nothing found');
-  return html`<small role="status">${words.length ? status : ''}</small><div class="directory">${groups}</div>`;
+  return html`<small role="status">${words.length ? status : ''}</small><div class="directory">
+    ${!words.length ? html`<button class="row overview-link" data-a="overview"
+    aria-current=${active ? nothing : 'page'}>${haIcon('mdi:home-variant-outline')}${say('Overview')}</button>` : ''}${groups}</div>`;
 }
 
 export const tasksCss = `
@@ -116,5 +119,5 @@ export const tasksCss = `
   .lookup input:placeholder-shown+.btn{display:none}
   .directory>.advanced{margin-top:${px(10)};border:none}
   .advanced[open] summary small{display:none}
-  @container(min-width:640px){.directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 `;

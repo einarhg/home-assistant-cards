@@ -21,6 +21,137 @@ async function middleOf(one: Locator) {
 
 export const setupForms: Behavior[] = [
   {
+    name: 'the light on the plan stays while a lamp is dragged, and follows when it is let go', scenario: 'fine',
+    async check(page) {
+      await page.setViewportSize({ width: 1200, height: 900 });
+      await page.locator('.tasks [data-a=plan]').click();
+      const light = () => page.evaluate(() => {
+        const preview = window.testCard().root.querySelector('home-plan-preview')?.shadowRoot;
+        return preview?.querySelector('.lm[opacity="1"]')?.getAttribute('href') ?? '';
+      });
+      const until = async (done: (now: string) => boolean) => {
+        for (let i = 0; i < 100 && !done(await light()); i++) await page.waitForTimeout(50);
+        assert.ok(done(await light()));
+      };
+      await until((now) => !!now);
+      const before = await light(), lamp = await middleOf(page.locator('.mark[aria-label^="Ceiling"][aria-label*="Kitchen"]').first());
+      await page.mouse.move(lamp.x, lamp.y);
+      await page.mouse.down();
+      for (const by of [20, 45, 70]) {
+        await page.mouse.move(lamp.x + by, lamp.y + by);
+        assert.equal(await light(), before);
+      }
+      await page.mouse.up();
+      await until((now) => !!now && now !== before);
+    },
+  },
+  {
+    name: 'a room on the Home Map previews lights locally and carries its change to review with another section', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('.atlas .rchip').filter({ hasText: 'Living room' }).click();
+      await page.locator('[data-do=simulate]').click();
+      await page.locator('.simulation [data-lamp="light.demo_lava_lamp"]').click();
+      assert.match(await page.locator('.effect').innerText(), /Lava lamp stays on/);
+      await page.locator('.task-list [data-task=background]').click();
+      await page.locator('[value=abstract]').check();
+      await page.locator('[data-a=review]').click();
+      const dialog = page.locator('dialog.compare[open]');
+      assert.equal(await dialog.locator('.difference').count(), 2);
+      await dialog.locator('select').selectOption({ index: 1 });
+      if (!await dialog.locator('.effect').count()) await dialog.locator('select').selectOption({ index: 0 });
+      assert.equal(await dialog.locator('.effect').count(), 2);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await dialog.locator('.difference').filter({ hasText: /abstract/i }).locator('[data-a=revert]').click();
+      assert.equal(await dialog.locator('.difference').count(), 1);
+      await dialog.locator('[data-a=apply]').click();
+      await page.locator('.saved').waitFor();
+      assert.deepEqual((await saved(page)).rooms.living!.lights_apart, ['light.demo_lava_lamp']);
+      assert.equal(await page.evaluate(() => (window.settings as { home: { background_style?: string } }).home.background_style), undefined);
+    },
+  },
+  {
+    name: 'find a lamp and change its room switch on a phone without opening an editor', scenario: 'fine',
+    async check(page) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await keepSaved(page);
+      await page.locator('.lookup input').fill('lava lamp');
+      const link = page.locator('.hit [data-a=link]');
+      assert.equal(await link.getAttribute('aria-pressed'), 'true');
+      await link.click();
+      assert.equal(await link.getAttribute('aria-pressed'), 'false');
+      await save(page);
+      assert.deepEqual((await saved(page)).rooms.living!.lights_apart, ['light.demo_lava_lamp']);
+    },
+  },
+  {
+    name: 'a quick clock edit survives switching sections and Escape dismisses review first', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.keyboard.press('/');
+      await page.locator('.lookup input').fill('clock');
+      await page.locator('.instant select[name="home/clock"]').selectOption('12');
+      await page.locator('.lookup input').press('Escape');
+      await page.locator('.tasks [data-a=rooms]').click();
+      await page.locator('[data-a=review]').click();
+      await page.keyboard.press('Escape');
+      await page.locator('dialog.compare').waitFor({ state: 'hidden' });
+      assert.equal(await page.locator('dialog[open]').count(), 0);
+      await save(page);
+      assert.equal(String(await page.evaluate(() => (window.settings as { home: { clock: number } }).home.clock)), '12');
+    },
+  },
+  {
+    name: 'movie lighting previews adjust the chosen phase only and send no commands', scenario: 'form-films',
+    async check(page) {
+      await keepSaved(page);
+      const first = page.locator('.levels input').first(), film = await first.inputValue();
+      await page.locator('[data-phase=intermission]').click();
+      await first.fill('47');
+      await page.locator('[data-phase=film]').click();
+      assert.equal(await first.inputValue(), film);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await save(page);
+      assert.equal(await page.evaluate(() => (window.settings as { films: { lamps: { intermission: number }[] } }).films.lamps[0]!.intermission), 47);
+    },
+  },
+  ...[390, 1200].map((width): Behavior => ({
+    name: `the full-width plan pans and zooms with the underlying drawing at ${width} pixels`, scenario: 'fine',
+    async check(page) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.locator('[data-a=draw]').click();
+      const svg = page.locator('.plan-box > svg'), drawing = page.locator('.underlay .viewport');
+      const view = () => svg.getAttribute('viewBox'), start = await view();
+      const size = async (el: Locator) => (await el.boundingBox())!.width;
+      assert.ok(await size(svg) > width * .86);
+      for (let i = 0; i < 3; i++) await page.locator('[data-do=closer]').click();
+      assert.ok(Math.abs(await size(drawing) / await size(svg) - 3.2) < .01);
+      const close = await view();
+      assert.notEqual(close, start);
+      await svg.scrollIntoViewIfNeeded();
+      const point = await svg.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const root = el.getRootNode() as ShadowRoot;
+        for (let x = box.left + 55; x < box.right; x += 15) {
+          const y = box.top + box.height / 2;
+          const at = root.elementFromPoint(x, y);
+          if (at && el.contains(at) && !at.closest('[data-handle]')) return { x, y };
+        }
+        throw Error('no free floor');
+      });
+      const left = (await drawing.boundingBox())!.x;
+      await page.mouse.move(point.x, point.y);
+      await page.mouse.down();
+      await page.mouse.move(point.x - 40, point.y);
+      await page.mouse.up();
+      assert.notEqual(await view(), close);
+      assert.ok(Math.abs((await drawing.boundingBox())!.x - left + 40) < 2);
+      await page.locator('[data-do=fit]').click();
+      assert.equal(await view(), start);
+      assert.ok(await page.locator('[data-a=save]').isDisabled());
+    },
+  })),
+  {
     name: 'the directory filters translated hints and restores the launching row and Advanced', scenario: 'directory',
     async check(page) {
       const input = page.locator('.lookup input');
@@ -38,8 +169,8 @@ export const setupForms: Behavior[] = [
       assert.equal(await input.inputValue(), 'power button');
       await input.fill('zzzz');
       assert.equal(await page.locator('.task-list [role=status]').textContent(), 'Nothing found');
-      assert.ok(await page.locator('.repair').isVisible());
       await page.locator('[data-a=clear-query]').click();
+      assert.ok(await page.locator('.repair').isVisible());
       assert.ok(await input.evaluate(el => el.matches(':focus')));
       assert.ok(await page.locator('.advanced[open]').isVisible());
       await page.locator('.advanced summary').click();
@@ -191,7 +322,10 @@ export const setupForms: Behavior[] = [
       for (let n = 0; n < count; n++) {
         const mark = marks.nth(n), name = await mark.getAttribute('aria-label') ?? '';
         const picked = () => mark.getAttribute('aria-pressed');
-        await mark.scrollIntoViewIfNeeded();
+        await mark.evaluate((el) => {
+          const scroll = el.closest('.scroll')!, at = el.getBoundingClientRect(), view = scroll.getBoundingClientRect();
+          if (at.top < view.top || at.bottom > view.bottom) scroll.scrollTop += at.top - view.top - view.height / 2; // Firefox scrolls to no part of a drawing
+        });
         const box = (await mark.boundingBox())!;
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
         if (await picked() !== 'true') {
@@ -205,6 +339,21 @@ export const setupForms: Behavior[] = [
         assert.equal(await picked(), 'false', `${name} by key`);
       }
       assert.ok(shared <= 2, `${shared} are below others`);
+      // Tab first: after a click Firefox doesn't take a focus for one by the keyboard.
+      const seen = (el: SVGElement | HTMLElement) => {
+        const at = el.getBoundingClientRect(), view = el.closest('.scroll')!.getBoundingClientRect();
+        return at.top >= view.top - 1 && at.bottom <= view.bottom + 1;
+      };
+      await marks.first().evaluate((el) => { el.closest('.scroll')!.scrollTop = 0; });
+      const [first, last] = await marks.evaluateAll((all) => {
+        const tops = all.map((el) => el.getBoundingClientRect().top);
+        return [tops.indexOf(Math.min(...tops)), tops.indexOf(Math.max(...tops))];
+      });
+      await page.keyboard.press('Tab');
+      for (const n of [first!, last!, first!]) {
+        await marks.nth(n).focus();
+        assert.ok(await marks.nth(n).evaluate(seen), 'what the keyboard goes to is in sight');
+      }
       await page.locator('[name=find]').fill('backlight');
       const [, option] = await page.locator('[name=pick] option').evaluateAll((all) => all.map((one) => (one as HTMLOptionElement).value));
       await page.locator('[name=pick]').selectOption(option!);
@@ -313,6 +462,9 @@ export const setupForms: Behavior[] = [
       assert.equal(await at(), start + 10 - 25);
       await page.locator('[data-do=undo]').click();
       assert.equal(await at(), start + 10);
+      await page.locator('[data-do=redo]').click();
+      assert.equal(await at(), start + 10 - 25);
+      await page.locator('[data-do=undo]').click();
       await page.locator('[data-do=undo]').click();
       await page.locator('[data-do=undo]').click();
       assert.equal(await at(), start);

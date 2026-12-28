@@ -1,6 +1,7 @@
 // The form for one room: its name, its area, and everything else that it can have. It keeps the room's ID, and a room can be taken out
 // here, with all that names it.
 
+import { powerPreview } from './preview.ts';
 import { jump } from './page/reveal.ts';
 import { Sections, topics } from './topics.ts';
 import { areaOf } from '../../core/ha.ts';
@@ -33,6 +34,8 @@ const OF_AREA = { temperature: 'temperature_entity_id', humidity: 'humidity_enti
 
 export class RoomEditor implements SetupForm {
   get title() { return this.id ? roomName(this.source, this.hass.areas, this.id) : say('Add room'); }
+  private off = false;
+  refresh?: () => void;
   readonly sections = new Sections();
   readonly id: string;
   private original: RoomSettings;
@@ -64,6 +67,7 @@ export class RoomEditor implements SetupForm {
   }
   act(data: DOMStringMap) {
     if (data.do === 'topic') this.sections.selected = data.topic ?? '';
+    else if (data.do === 'simulate') this.off = !this.off;
     else if (data.do === 'leave') this.leaving = !this.leaving;
     else this.fields.act(data);
   }
@@ -238,7 +242,15 @@ export class RoomEditor implements SetupForm {
     const summary = lamps ? say('{n} of {total} with room power', { n: lamps.lamps.length, total: lampsIn(lamps).length }) : '';
     return html`<div class="room">${this.sections.html(topics.rooms, ({ id, keys }) => {
       if (id === 'details') return details;
-      if (id === 'lights') return html`${part('light', 'more_lights')}${lamps ? powerLightsHtml(this.hass, lamps) : ''}${part('favourite_scenes', 'scenes')}`;
+      if (id === 'lights') {
+        const toggle = (lights: string) => {
+          this.goes(lights.split(','), !!lamps?.apart.some(lamp => lamp.lights.join() === lights));
+          this.refresh?.();
+        };
+        const preview = lamps && this.sections.selected === 'lights' ? powerPreview(this.withRoom(), this.hass, lamps, this.off, toggle) : '';
+        return html`<div class="power">${preview}${lamps ? powerLightsHtml(this.hass, lamps) : ''}</div>
+          ${part('light', 'more_lights', 'favourite_scenes', 'scenes')}`;
+      }
       return part(...keys);
     }, { details: this.title, lights: summary, alarm: room.alarm ? say('Configured') : say('Set it up') })}
       </div>`;

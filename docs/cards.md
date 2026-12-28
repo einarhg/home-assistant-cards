@@ -485,7 +485,7 @@ map and for when the map can't draw. [The settings are kept there](../config/REA
 
 The home's settings, in three parts. **Needs repair** has what leads nowhere: what is no longer in Home Assistant, or a robot's map that no longer fits.
 **Offline now** has what doesn't answer at the moment. The rest works, and could do more: lights that are missing on the plan or in no room, rooms that
-share a light, and devices that could be added, that only have the basics, or that no card shows. An administrator adds them there with a tap. Expand **Needs repair** or **Offline now** above the forms for details. **Suggestions** is below the forms. Mistakes in the settings come before all of it, with their place. Whatever is on no screen is named here, apart from:
+share a light, and devices that could be added, that only have the basics, or that no card shows. An administrator adds them there with a tap. Expand **Needs repair**, **Offline now** or **Suggestions** below the plan for details. **Next steps** has the first thing to repair and the first device to add, one tap away. Mistakes in the settings come before all of it, with their place. Whatever is on no screen is named here, apart from:
 
 - plain sensors, and whatever is hidden in Home Assistant
 - the options of a device: the switches of a lamp, a thermostat, a sensor that notices people or a hub
@@ -499,17 +499,29 @@ what somebody else saved meanwhile.
 **Ask an LLM** is the recommended way to change anything. Open it to review the request, including repairs and the guide link. **Copy this for an LLM** puts it on the clipboard. Add what
 you want, and give it to an LLM that can reach your Home Assistant.
 
-For manual changes, choose **Home**, **Appearance & behaviour** or **Maintenance**. **Advanced** contains the JSON editor and **Copy all settings**.
+**Your home** is the first page: the floor plan as the Home Map draws it, with the light that is on now. Tap a room to change it. **List** has the
+rooms that are not on the plan too, and a home with several floors has a button for each. **Edit floor plan** opens [the plan to drag things on](#the-floor-plan-by-hand).
+For everything else there is the list beside it, on a phone the bar at the bottom and **More**: the home, **Appearance & behaviour**, **Maintenance**, and **Advanced**
+with the JSON editor and **Copy all settings**. **Add** makes a room, a device or a button from any page.
 **Find a setting** searches group names, page names, hints and the headings and fields of grouped forms.
 Try “clock” for **General → Language & time**, “power button” for **Rooms → Lights & scenes** or “JSON”
-for the editor. Results include matching tools from **Advanced** even when it was closed. Back from a form
-keeps the search. Clear, saving the settings or leaving Settings brings back the whole list.
+for the editor. Results include matching tools from **Advanced** even when it was closed. It finds rooms, lamps, devices and buttons by their names as well.
+A lamp can be linked to its room's power button right there, and the clock, the language, the main room and the outside reading can be changed there. The key **/** goes to the search,
+and Escape empties it. Back from a form keeps the search. Clear, saving the settings or leaving Settings brings back the whole list.
+
+**Changes from several pages are saved together.** Going from one page to another keeps what was changed, unless something on it is wrong or missing: that is
+said, and the page stays open. **Review** lists every change, shows a room's lights, the films' lamps, the plan or the sky before and after, and can take back one change alone.
+**Save** writes all of it at once.
+
+**Previews never touch the home.** A room shows its lamps on the plan: tap one to link it to the room's power button, and **Room off** shows what stays on.
+**Movie night** shows the lamps during the film and the intermission, with a slider for each group. **Background style** shows each sky by day, at dusk and at night.
+
 Rooms, devices and buttons have their Add control above the list. Rooms also have their order control there.
 Choose a section in a room or General to see its fields beside the list on wide cards or underneath on phones.
 Devices and Buttons use the same space for the selected item. Switching sections or items keeps the whole draft.
 The review below the fields includes changes in other sections. Links in the review and validation messages reopen the relevant fields in grouped forms. A changed lamp in the room review leads back
 to its checkbox. The checkbox selects which lights follow the room power button and leaves the lights as they are.
-The floor plan uses the full width available above the selected item's controls, up to 76% of the screen height.
+The floor plan has the whole width, without the list beside it, above the selected item's controls.
 Back returns to the previous choice.
 Cancel, Back, Escape and Close offer **Keep editing** or **Discard** when a draft has changes. An entity is picked from what fits: what is
 in the same room comes first, and a search finds it by its name, room or ID. What few homes need is under **More**. Editors scroll between the heading and a separate **Save** bar that reports changes and problems.
@@ -531,9 +543,9 @@ in the same room comes first, and a search finds it by its name, room or ID. Wha
 
 ### The floor plan by hand
 
-The plan has its walls and its furniture, and what is on it can be dragged with a finger or a mouse. The arrow keys, and the buttons with an arrow, move what
-is picked by 6 cm. **Look closer** enlarges the plan round what is picked, and then a finger on the floor moves the plan. **Undo** takes back a step
-at a time. Nothing counts until it is saved.
+The plan looks as on the Home Map, and what is on it can be dragged with a finger or a mouse. The arrow keys, and the buttons with an arrow, move what
+is picked by 6 cm. **Look closer** enlarges the plan round what is picked, up to 3.2 times, and then a finger on the floor moves the plan. The number beside it shows all of
+the plan again. **Undo** takes back a step at a time, and **Redo** brings it back. The light stays as it is while something is dragged, and follows when it is let go. Nothing counts until it is saved.
 
 | Part | What can be done there |
 |---|---|

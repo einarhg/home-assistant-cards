@@ -1,0 +1,302 @@
+# home-settings / power-preview
+# A room switch preview with one light left on.
+
+## HTML
+<style></style>
+<main>
+<article class="workspace editing">
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Living room</h2><span>
+<button class="row" data-a="directory">Settings</button>
+<button class="row" data-a="parent">Rooms</button></span>
+<button class="btn quiet round" aria-label="Find a setting" data-a="search">
+<ha-icon icon="mdi:magnify"></ha-icon></button>
+<button class="btn plus" aria-label="Add" data-a="create">
+<ha-icon icon="mdi:plus"></ha-icon><b>Add</b></button></header>
+<dialog class="discard" aria-labelledby="discard-title">
+<h2 id="discard-title">Discard unsaved changes?</h2>
+<nav class="btns">
+<button class="btn go" autofocus="" data-a="keep">Keep editing</button>
+<button class="btn" data-a="discard">Discard</button></nav></dialog>
+<div class="body">
+<aside class="task-list"><small role="status"></small>
+<div class="directory">
+<button class="row overview-link" data-a="overview">
+<ha-icon icon="mdi:home-variant-outline"></ha-icon>Overview</button>
+<section>
+<h3>Home</h3>
+<div class="tasks">
+<button class="row" aria-current="page" data-a="visit" data-task="rooms">
+<ha-icon icon="mdi:sofa"></ha-icon><span>Rooms<small> Lights, heating, sensors, an alarm</small></span><b>9</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="devices">
+<ha-icon icon="mdi:devices"></ha-icon><span>Devices<small> Add, change and take out</small></span><b>13</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="plan">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Floor plan<small> Drag things where they are</small></span><b>1</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="buttons">
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Buttons<small> Scripts and scenes for a tap</small></span><b>2</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
+<section>
+<h3>Appearance &amp; behaviour</h3>
+<div class="tasks">
+<button class="row" data-a="visit" data-task="home">
+<ha-icon icon="mdi:home-outline"></ha-icon><span>General<small> Language, clock, weather, tabs</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="background">
+<ha-icon icon="mdi:palette-outline"></ha-icon><span>Background style<small> Classic</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Movie night<small> Set it up</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="texts">
+<ha-icon icon="mdi:translate"></ha-icon><span>Texts<small> Every word on the screen</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
+<section>
+<h3>Maintenance</h3>
+<div class="tasks">
+<button class="row" data-a="visit" data-task="replace">
+<ha-icon icon="mdi:swap-horizontal"></ha-icon><span>Replace an entity<small> A new sensor or lamp for an old one</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard<small> With the map or the small cards</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
+<details class="advanced">
+<summary><span>Advanced<small>JSON editor · Copy all settings</small></span></summary>
+<div class="tasks">
+<button class="row" data-a="visit" data-task="edit">
+<ha-icon icon="mdi:code-json"></ha-icon><span>JSON editor<small> As text, for whoever knows JSON</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="copy">
+<ha-icon icon="mdi:content-copy"></ha-icon><span>Copy all settings<small> To keep, or for an LLM</small></span></button></div></details></div>
+<button class="row" data-a="visit" data-task="request">
+<ha-icon icon="mdi:creation"></ha-icon>Ask an LLM</button></aside>
+<div class="content">
+<div class="scroll">
+<div class="room">
+<div class="topics" style="--rows:5">
+<section class="topic">
+<button class="row" aria-controls="part-details" aria-expanded="false" data-do="topic" data-topic="details">
+<ha-icon icon="mdi:door"></ha-icon><span>Room details <small>Living room</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-details" class="room part" hidden="">
+<label>Area in Home Assistant
+<select name="area">
+<option selected="" value="">None</option>
+<option value="kitchen">Kitchen</option></select></label>
+<label>Room name
+<input name="name" required=""></label>
+<div class="field">
+<div aria-label="Icon" role="group"><span>Icon</span>
+<div class="picker icon">
+<div>
+<ha-icon icon="mdi:sofa"></ha-icon>
+<label><span class="sr">Icon</span>
+<input autocomplete="off" name="rooms/living/icon" placeholder="mdi:…"></label>
+<button class="btn" aria-expanded="false" data-at="rooms/living/icon" data-do="f-open">Choose</button></div></div></div></div>
+<div class="field">
+<label class="tick">
+<input name="rooms/living/outdoor" type="checkbox"><span>It is a balcony, terrace or garden</span></label></div>
+<button class="btn" data-do="leave">Take the room out</button></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-lights" aria-expanded="true" data-do="topic" data-topic="lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights &amp; scenes <small>8 of 9 with room power</small></span>
+<ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<div id="part-lights" class="room part">
+<div class="power">
+<div class="simulation">
+<home-plan-preview style="--ground: rgba(5,12,35,0.95); --k: 0.49921875;"></home-plan-preview>
+<div class="effect" role="status">Lava lamp stays on</div>
+<div class="try"><small>Preview only. Your lights won’t change.</small>
+<button class="btn" aria-pressed="true" data-do="simulate">
+<ha-icon icon="mdi:power"></ha-icon>Reset preview</button></div></div>
+<fieldset class="goes">
+<legend>Lights that go with its power button</legend>
+<label>
+<input name="goes" type="checkbox" value="light.demo_extended_color_light_6,light.demo_extended_color_light_8,light.demo_extended_color_light_5,light.demo_extended_color_light_7"><span>Ceiling</span><small>On</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_extended_color_light_5_2,light.demo_extended_color_light_1_2,light.demo_extended_color_light_6_2"><span>Tri</span><small>On</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_hue_filament_bulb_1,light.demo_hue_filament_bulb_2,light.demo_hue_filament_bulb_3"><span>Globe</span><small>On</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_hue_color_lamp_3"><span>Floor lamp</span><small>On</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_tv_backlight"><span>TV backlight</span><small>On</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_extended_color_light_2_2"><span>Light.demo_extended_color_light_2_</span><small>On</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_extended_color_light_3_2"><span>Light.demo_extended_color_light_3_</span><small>On</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_extended_color_light_4_2"><span>Light.demo_extended_color_light_4_</span><small>On</small></label>
+<label>
+<input name="goes" type="checkbox" value="light.demo_lava_lamp"><span>Lava lamp</span><small>On</small></label>
+<p>One that you switch off here keeps a button of its own, such as an aquarium or a Christmas tree.</p></fieldset></div>
+<div class="field">
+<div aria-label="Light or switch" role="group"><span>Light or switch</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Light or switch: Living room" data-at="rooms/living/light" data-do="f-open"><span>Living room<small>On · light.demo_living_room</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/living/light" class="hint">A group with all lights of the room works best.</p></div>
+<div class="field">
+<div aria-label="More lights" role="group"><span>More lights</span>
+<div class="rows"></div>
+<div class="picker">
+<button class="btn none" aria-expanded="false" aria-label="More lights: Add a light" data-at="rooms/living/more_lights" data-do="f-open"><span>Add a light</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/living/more_lights" class="hint">Lights in the room that are not in that group.</p></div>
+<div class="field">
+<div aria-label="Scenes to show first" role="group"><span>Scenes to show first</span>
+<div class="item">
+<button class="btn" aria-expanded="false" data-at="rooms/living/favourite_scenes/0" data-do="f-item"><span>Chill</span>
+<ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<div class="item">
+<button class="btn" aria-expanded="false" data-at="rooms/living/favourite_scenes/1" data-do="f-item"><span>Energize</span>
+<ha-icon icon="mdi:lightbulb-alert"></ha-icon>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<button class="btn" data-at="rooms/living/favourite_scenes" data-do="f-add">
+<ha-icon icon="mdi:plus"></ha-icon>Add a scene</button></div></div>
+<details>
+<summary>More</summary>
+<div class="field">
+<label><span>How the IDs of its scenes start</span>
+<input aria-describedby="hint-rooms/living/scenes" autocomplete="off" name="rooms/living/scenes"></label>
+<p id="hint-rooms/living/scenes" class="hint">Without “scene.”. Needed only when they don’t start like the light.</p></div></details></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-climate" aria-expanded="false" data-do="topic" data-topic="climate">
+<ha-icon icon="mdi:thermometer"></ha-icon><span>Climate <small>Thermostat · Temperature</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-climate" class="room part" hidden="">
+<div class="field">
+<div aria-label="Thermostat" role="group"><span>Thermostat</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Thermostat: Living room thermostat" data-at="rooms/living/climate" data-do="f-open"><span>Living room thermostat<small>22.4° · climate.demo_living_room_thermostat</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<div aria-label="Temperature" role="group"><span>Temperature</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Temperature: sensor.demo_living_room_air_temperature" data-at="rooms/living/temperature" data-do="f-open"><span>sensor.demo_living_room_air_temperature<small>22.38 °C</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<div aria-label="Humidity" role="group"><span>Humidity</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Humidity: sensor.demo_living_room_air_humidity" data-at="rooms/living/humidity" data-do="f-open"><span>sensor.demo_living_room_air_humidity<small>38.95 %</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<label class="tick">
+<input name="rooms/living/shower" type="checkbox"><span>Show steam while somebody showers<small>It goes by the humidity.</small></span></label></div>
+<details>
+<summary>More</summary>
+<div class="field">
+<div aria-label="How far the radiator is open" role="group"><span>How far the radiator is open</span>
+<div class="picker">
+<button class="btn none" aria-expanded="false" aria-label="How far the radiator is open: None" data-at="rooms/living/valve" data-do="f-open"><span>None</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/living/valve" class="hint">A sensor in percent.</p></div></details></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-presence" aria-expanded="false" data-do="topic" data-topic="presence">
+<ha-icon icon="mdi:motion-sensor"></ha-icon><span>Presence <small>Sensors that notice people</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-presence" class="room part" hidden="">
+<div class="field">
+<div aria-label="Sensors that notice people" role="group"><span>Sensors that notice people</span>
+<div class="rows">
+<div>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Sensors that notice people: binary_sensor.demo_living_room_presence_occupancy" data-at="rooms/living/presence/0" data-do="f-open"><span>binary_sensor.demo_living_room_presence_occupancy<small>Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<button class="btn round" aria-label="Take out binary_sensor.demo_living_room_presence_occupancy" data-at="rooms/living/presence/0" data-do="f-drop">
+<ha-icon icon="mdi:close"></ha-icon></button></div></div>
+<div class="picker">
+<button class="btn none" aria-expanded="false" aria-label="Sensors that notice people: Add a sensor" data-at="rooms/living/presence" data-do="f-open"><span>Add a sensor</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-rooms/living/presence" class="hint">Somebody is in the room while any of them is on.</p></div></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-alarm" aria-expanded="false" data-do="topic" data-topic="alarm">
+<ha-icon icon="mdi:alarm"></ha-icon><span>Wake-up alarm <small>Set it up</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-alarm" class="room part" hidden="">
+<fieldset>
+<legend>Wake-up alarm</legend>
+<p class="hint">It shows on the room’s own panel. It needs helpers and an automation in Home Assistant, which a blueprint makes.</p>
+<button class="btn" data-at="rooms/living/alarm" data-do="f-group">Set it up</button></fieldset></div></section></div></div></div>
+<div class="save">
+<div class="check" role="status"></div>
+<details class="changes">
+<summary>Changes to review <b>1</b></summary>
+<div role="status">
+<ul>
+<li>
+<button class="row" data-do="topic" data-lamp="light.demo_lava_lamp" data-topic="lights"> Lava lamp: on its own</button></li></ul></div></details>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn" data-a="review">Review</button>
+<button class="btn go" data-a="save">Save</button></nav></div></div></div>
+<nav class="dock">
+<button class="row" data-a="visit" data-task="overview">
+<ha-icon icon="mdi:home-outline"></ha-icon>Home</button>
+<button class="row" aria-current="page" data-a="visit" data-task="rooms">
+<ha-icon icon="mdi:sofa-outline"></ha-icon>Rooms</button>
+<button class="row" data-a="visit" data-task="devices">
+<ha-icon icon="mdi:devices"></ha-icon>Devices</button>
+<button class="row" data-a="visit" data-task="background">
+<ha-icon icon="mdi:palette-outline"></ha-icon>Style</button>
+<button class="row" data-a="visit" data-task="menu">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
+<dialog class="create" aria-label="Add">
+<button class="row" data-a="visit" data-task="room">
+<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<button class="row" data-a="visit" data-task="new-device">
+<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<button class="row" data-a="visit" data-task="new-button">
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
+<dialog class="compare" aria-label="Changes to review"></dialog></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+[0] data-a=back ""
+  tap 1: only the screen changed
+[1] data-a=directory "Settings"
+  tap 1: only the screen changed
+[2] data-a=parent "Rooms"
+  tap 1: only the screen changed
+[3] data-a=search ""
+  tap 1: button text "Keep editing"; button class "btn go"
+[4] data-a=keep "Keep editing"
+  tap 1: nothing
+[5] data-a=discard "Discard"
+  tap 1: nothing
+[6] data-a=visit data-task=rooms "Rooms Lights, heating, sensors, an alarm 9"
+  tap 1: button text "Devices Add, change and take out 13"
+[7] data-a=visit data-task=devices "Devices Add, change and take out 13"
+  tap 1: button text "Floor plan Drag things where they are 1"
+[8] data-a=visit data-task=plan "Floor plan Drag things where they are 1"
+  tap 1: button text "Rooms"
+[9] data-a=visit data-task=buttons "Buttons Scripts and scenes for a tap 2"
+  tap 1: button text "General Language, clock, weather, tabs"
+[10] data-a=visit data-task=home "General Language, clock, weather, tabs"
+  tap 1: button text "Background style Classic"
+[11] data-a=visit data-task=background "Background style Classic"
+  tap 1: button text "Movie night Set it up"
+[12] data-a=visit data-task=films "Movie night Set it up"
+  tap 1: button text "Texts Every word on the screen"
+[13] data-a=visit data-task=texts "Texts Every word on the screen"
+  tap 1: button text "Replace an entity A new sensor or lamp for an old one"
+[14] data-a=visit data-task=replace "Replace an entity A new sensor or lamp for an old one"
+  tap 1: button text "Make a dashboard With the map or the small cards"
+[15] data-a=visit data-task=dashboard "Make a dashboard With the map or the small cards"
+  tap 1: button text "JSON editor As text, for whoever knows JSON"
+[16] data-a=visit data-task=edit "JSON editor As text, for whoever knows JSON"
+  tap 1: button text "Copy all settings To keep, or for an LLM"
+[17] data-a=visit data-task=copy "Copy all settings To keep, or for an LLM"
+  tap 1: toast "Copied"
+[18] data-a=cancel "Cancel"
+  tap 1: only the screen changed
+[19] data-a=review "Review"
+  tap 1: only the screen changed
+[20] data-a=save "Save"
+  tap 1: toast "Saved. Every dashboard shows it now"; button text "Replace"; button class "btn"

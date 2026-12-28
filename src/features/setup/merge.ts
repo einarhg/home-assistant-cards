@@ -46,6 +46,30 @@ export function differences(before: unknown, after: unknown, path = '', steps: r
   return found.length ? found : [{ path, steps, before, after }]; // only their order is another one
 }
 
+/** Reverse just one change, including a keyed item which may have moved. A removed item returns in its old place. */
+export function revert<T>(original: T, current: T, change: Difference): T {
+  const restore = (before: unknown, after: unknown, [key, ...rest]: readonly string[]): unknown => {
+    if (key === undefined) return before;
+    const data = inside([before, after]);
+    if (!data) {
+      if (!Array.isArray(before) || !Array.isArray(after)) return after;
+      const out = [...after];
+      out[Number(key)] = restore(before[Number(key)], after[Number(key)], rest);
+      return out;
+    }
+    const [old, now] = data.parts as [Fields, Fields];
+    const keys = Object.keys(now);
+    if (!keys.includes(key)) {
+      const own = Object.keys(old), previous = own.slice(0, own.indexOf(key)).reverse().find(k => keys.includes(k));
+      keys.splice(previous === undefined ? 0 : keys.indexOf(previous) + 1, 0, key);
+    }
+    const next = restore(old[key], now[key], rest);
+    const out = Object.fromEntries(keys.filter(k => k !== key || next !== undefined).map(k => [k, k === key ? next : now[k]]));
+    return data.list ? Object.values(out) : out;
+  };
+  return restore(original, current, change.steps) as T;
+}
+
 /** The items that two people have, in the order of whoever moved some. `clash`: both did, each in another way. */
 function inOrder(base: string[], mine: string[], theirs: string[], prefer: 'mine' | 'theirs') {
   const shared = (some: string[], others: string[]) => some.filter((key) => others.includes(key));

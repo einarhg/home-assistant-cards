@@ -2,6 +2,7 @@
 
 import { say } from '../../core/say.ts';
 import type { ActionSettings } from '../../home/settings.ts';
+import { haIcon } from '../../ui/icon.ts';
 import { html } from '../../ui/html.ts';
 import { describeEntity } from './entities.ts';
 import { roomName } from './fields/words.ts';
@@ -38,8 +39,9 @@ export class ButtonsForm extends ListForm<ActionSettings> {
   }
 
   protected override notes(button: ActionSettings) {
-    const where = this.where(button);
-    return where ? html`<p class="note">${where}</p>` : '';
+    const { name, icon } = this.row(button), where = this.where(button);
+    return html`<div class="simulation"><small>${say('Preview')}</small>
+      <div class="try"><span class="btn">${haIcon(icon)}${name}</span>${where ? html`<small>${where}</small>` : ''}</div></div>`;
   }
 
   protected addHtml() { return html`<button class="btn" data-do="add">${say('Add a button')}</button>`; }

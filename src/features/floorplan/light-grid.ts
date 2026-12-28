@@ -123,6 +123,10 @@ const MOVES: [number, number][] = [
   [-1, 1],
 ];
 
+/** Where the cells of a floor are, without working out the light between them. */
+export const gridPlace = ({ view, cell }: Pick<LitFloor, 'view' | 'cell'>) =>
+  ({ x: view.x + 0.5, y: view.y + 0.5, w: Math.ceil(view.w / cell), h: Math.ceil(view.h / cell), cell });
+
 const grids = new WeakMap<LitFloor, LightGrid>();
 
 /**
@@ -133,16 +137,14 @@ const grids = new WeakMap<LitFloor, LightGrid>();
 export function lightGrid(floor: LitFloor): LightGrid {
   const cached = grids.get(floor);
   if (cached) return cached;
-  const { view, cell, unitsPerMetre, rooms } = floor;
-  const w = Math.ceil(view.w / cell);
-  const h = Math.ceil(view.h / cell);
+  const { unitsPerMetre, rooms } = floor, place = gridPlace(floor), { w, h, cell } = place;
   const closets = tallPieces(floor.furniture ?? [], unitsPerMetre).map((corners) => {
     const sides = corners.map((corner, n): Line => [corner, corners[(n + 1) % corners.length]!]);
     return { corners, sides: segments(sides, 0) };
   });
   const walls = segments(floor.walls, 5);
   const g: LightGrid = {
-    x: view.x + .5, y: view.y + .5, w, h, cell, unitsPerMetre,
+    ...place, unitsPerMetre,
     walls, windows: segments(floor.windows, 0), closets, solid: [...walls, ...closets.flatMap(({ sides }) => sides)], posts: floor.posts, lamps: new Map(),
     room: new Int16Array(w * h).fill(-1), closet: new Int16Array(w * h).fill(-1), pass: new Float32Array(w * h * 4), openings: [],
     outdoor: Uint8Array.from(rooms, (r) => (r.outdoor ? 1 : 0)),

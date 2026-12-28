@@ -182,7 +182,9 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Command a robot | `VacuumControl` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
-| Compose the settings report and search the directory of tools | `FirstPage` in `features/setup/page/first-page.ts` and `tasksHtml` in `tasks.ts` |
+| Compose the settings report and search the directory of tools | `FirstPage` in `features/setup/page/first-page.ts`, `tasksHtml` in `tasks.ts`, and `searchHome` in `search.ts` for the names in a home |
+| Show the plan of the Home Map in the settings, or what a change would look like | `pictureHtml`, `roomPicture`, `comparison` in `features/setup/preview.ts`. The Home Map draws it: `PlanPreview` in `cards/floorplan-panel/preview.ts`, which can't call Home Assistant |
+| Keep changes from one page of the settings to the next until they are saved | `pending` and `stage` in `features/setup/page/editing.ts` |
 | Group settings fields and match their names in directory search | `features/setup/topics.ts`. Review and error links use `page/reveal.ts` |
 | Make a form for a part of the settings | `DraftForm` in `features/setup/form.ts`, or `ListForm` in `list-form.ts` for a list, and a line in `page/tasks.ts`. Its `fields.html('rooms/kitchen')` draws a field for each setting there, from the rules in `home/settings.ts` and the labels in `features/setup/fields/` |
 | Let somebody pick an entity or an icon | `Fields.entity` in `features/setup/fields/fields.ts`, `picker.ts` there |
@@ -194,7 +196,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Let somebody drag something on the plan in the settings | A `Handle` in a `Mode` (`features/setup/plan/`), with what moves along in `shapes.ts` |
 | Work out how a robot's map lies on the plan | `fitMatrix` in `devices/vacuum/fit.ts` |
 | Say what is about to be saved, and why it wasn't | `changesHtml`, `Refusal` in `features/setup/page/review.ts` |
-| Compare two versions of the settings, or put together what two people changed | `differences`, `merge` in `features/setup/merge.ts` |
+| Compare two versions of the settings, or put together what two people changed, or take back one change | `differences`, `merge`, `revert` in `features/setup/merge.ts` |
 | Run one of the home's buttons, or lock a door | `runAction`, `lockDoor` in `features/actions/` |
 | Say in a header what goes on in the home | `homeFacts` in `features/warnings/facts.ts` |
 | Draw a light bulb, or a room as a tile | `ui/bulb.ts`, `features/lights/tile.ts` |

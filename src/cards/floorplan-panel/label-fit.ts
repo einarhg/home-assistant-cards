@@ -2,6 +2,7 @@
 // What it changes are rules by ID at the end of the card's style, so the parts that draw them don't have to know. On a cramped plan the labels
 // are .cramped as well (plan-styles.ts).
 
+import type { PlanModel } from './model.ts';
 import { isCramped, makeRoom } from '../../features/floorplan/label-room.ts';
 import type { Label, Space } from '../../features/floorplan/label-room.ts';
 
@@ -35,6 +36,13 @@ export class LabelFit {
 
   constructor(root: ShadowRoot) {
     this.root = root;
+  }
+
+  onPlan(model: PlanModel, scale: string, reading: boolean) {
+    const rooms = model.floor.rooms.map(({ outline, outdoor }) => ({
+      outdoor, outline: outline.map((corner) => model.placeOnScreen(...corner)).map(([x, y]) => [x * Number(scale), y * Number(scale)] as const),
+    }));
+    this.fit(scale, rooms, reading);
   }
 
   /**

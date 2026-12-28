@@ -16,6 +16,8 @@ interface Page {
   /** Something was dragged, and is somewhere else now. */
   dragged(): void;
 }
+/** Between what the keyboard goes to and the edge, in pixels. */
+const SPACE = 12;
 const isField = (target: EventTarget | null): target is FormField =>
   target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement;
 
@@ -63,6 +65,13 @@ export function listen(page: Page, first: FirstPage) {
     if (after) ev.stopPropagation();
     after = false;
   }, true);
+  // Firefox doesn't scroll to a part of a drawing that the keyboard goes to.
+  root.addEventListener('focusin', ({ target }) => {
+    const box = target instanceof SVGElement && target.matches(':focus-visible') && target.closest('.scroll');
+    if (!box) return;
+    const at = target.getBoundingClientRect(), { top, bottom } = box.getBoundingClientRect();
+    box.scrollTop += Math.min(0, at.top - top - SPACE) + Math.max(0, at.bottom - bottom + SPACE);
+  });
   // Safari on a phone doesn't know touch-action inside a drawing.
   root.addEventListener('touchmove', (ev) => { if (held && ev.cancelable) ev.preventDefault(); }, { passive: false });
   root.addEventListener('keydown', (ev) => {

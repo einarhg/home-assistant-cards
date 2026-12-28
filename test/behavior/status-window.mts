@@ -31,6 +31,25 @@ const openSettings = async (page: Page) => {
 
 export const statusWindow: Behavior[] = [
   {
+    name: 'settings use the window beside the tools and the floor plan editor uses its full width', scenario: 'now',
+    async check(page) {
+      await show(page, {});
+      await openSettings(page);
+      const form = settings(page), size = async (sel: string) => (await form.locator(sel).boundingBox())!.width;
+      const width = (await dialog(page).boundingBox())!.width;
+      assert.ok(await size('.atlas') > width / 2);
+      await form.locator('[data-a=draw]').click();
+      assert.ok(await size('.plan-box') > width * .9);
+      await form.locator('[data-do=closer]').click();
+      assert.equal(await form.locator('[data-do=fit]').textContent(), '1.5×');
+      await form.locator('[data-a=back]').click();
+      await form.locator('[data-a=create]').click();
+      await page.keyboard.press('Escape');
+      await form.locator('.create').waitFor({ state: 'hidden' });
+      assert.ok(await form.locator('.atlas').isVisible());
+    },
+  },
+  {
     name: 'the background picker previews, saves and restores the sky behind the open settings window', scenario: 'now',
     async check(page) {
       await show(page, {});
@@ -208,7 +227,7 @@ export const statusWindow: Behavior[] = [
     async check(page) {
       await show(page, {});
       await keepSaved(page);
-      const name = page.locator('.rchip .n').filter({ hasText: 'Den' });
+      const name = page.locator('#stage .rchip .n').filter({ hasText: 'Den' });
       await openSettings(page);
       await settings(page).locator('[data-a=rooms]').click();
       await settings(page).locator('[data-room=living]').click();

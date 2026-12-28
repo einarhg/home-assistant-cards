@@ -3,7 +3,7 @@
 
 import type { Word } from '../../../core/languages.ts';
 import { say } from '../../../core/say.ts';
-import type { Floor, Home } from '../../../home/home.ts';
+import type { Home } from '../../../home/home.ts';
 import type { Point } from '../../../home/plan.ts';
 import type { FloorSettings, Settings } from '../../../home/settings.ts';
 import { html, svg } from '../../../ui/html.ts';
@@ -16,7 +16,6 @@ import type { Handle } from './handle.ts';
 
 /** How furniture is drawn. The floor plan's own feature knows, and the card brings the two together. */
 export interface PlanPictures {
-  furniture(floor: Floor): string;
   /** Each symbol: how wide and deep it usually is, in metres, and what it looks like then, as the inside of an <svg>. */
   symbols: Readonly<Record<string, { size: readonly [w: number, h: number]; draw(unitsPerMetre: number): string }>>;
 }

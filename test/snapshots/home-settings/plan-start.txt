@@ -4,17 +4,23 @@
 ## HTML
 <style></style>
 <main>
-<article>
+<article class="canvas">
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <h2>Floor plan</h2><span>
-<button class="row" data-a="directory">Settings</button></span></header>
+<button class="row" data-a="directory">Settings</button></span>
+<button class="btn quiet round" aria-label="Find a setting" data-a="search">
+<ha-icon icon="mdi:magnify"></ha-icon></button>
+<button class="btn plus" aria-label="Add" data-a="create">
+<ha-icon icon="mdi:plus"></ha-icon><b>Add</b></button></header>
 <dialog class="discard" aria-labelledby="discard-title">
 <h2 id="discard-title">Discard unsaved changes?</h2>
 <nav class="btns">
 <button class="btn go" autofocus="" data-a="keep">Keep editing</button>
 <button class="btn" data-a="discard">Discard</button></nav></dialog>
+<div class="body">
+<div class="content">
 <div class="scroll">
 <p>This home has no floor plan. An LLM can draw one with you from a picture, and measures as it goes.</p>
 <p>Or draw it by hand: how large is the home, from outer wall to outer wall?</p>
@@ -30,7 +36,27 @@
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
-<button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></div></div>
+<nav class="dock">
+<button class="row" data-a="visit" data-task="overview">
+<ha-icon icon="mdi:home-outline"></ha-icon>Home</button>
+<button class="row" data-a="visit" data-task="rooms">
+<ha-icon icon="mdi:sofa-outline"></ha-icon>Rooms</button>
+<button class="row" data-a="visit" data-task="devices">
+<ha-icon icon="mdi:devices"></ha-icon>Devices</button>
+<button class="row" data-a="visit" data-task="background">
+<ha-icon icon="mdi:palette-outline"></ha-icon>Style</button>
+<button class="row" data-a="visit" data-task="menu">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
+<dialog class="create" aria-label="Add">
+<button class="row" data-a="visit" data-task="room">
+<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<button class="row" data-a="visit" data-task="new-device">
+<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<button class="row" data-a="visit" data-task="new-button">
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
+<dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons

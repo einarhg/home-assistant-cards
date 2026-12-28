@@ -19,7 +19,7 @@ import { textOf } from './text-of.mts';
 
 const example = () => structuredClone(readSettings('example')) as Settings;
 const PICTURES: PlanPictures = {
-  furniture: () => '', symbols: Object.fromEntries(Object.entries(SYMBOLS).map(([id, { size }]) => [id, { size, draw: (units) => symbolSvg(id, units) }])),
+  symbols: Object.fromEntries(Object.entries(SYMBOLS).map(([id, { size }]) => [id, { size, draw: (units) => symbolSvg(id, units) }])),
 };
 const open = (settings = example(), hass: SetupHass = {}) => new PlanForm(settings, hass, PICTURES);
 const type = (form: PlanForm, name: string, value: string, checked = false) => form.input({ name, value, checked, dataset: {} } as unknown as FormField);

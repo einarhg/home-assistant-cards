@@ -18,6 +18,15 @@ import type { Rgb } from '../../ui/blend.ts';
 import { ribbons } from '../../ui/ribbons.ts';
 import type { HomeMap } from './card.ts';
 
+/** The same ground in the main view and in a settings preview. */
+export function colourFloor(card: Pick<HomeMap, 'floor' | 'shadowRoot' | 'style' | 'glow'>, look: ReturnType<typeof sceneOf>['look'], plain = false) {
+  const { floor, shadowRoot: root } = card;
+  const ground = (colour: Rgb) => floorCss(look, plain ? PLAIN : colour);
+  card.style.setProperty('--ground', ground(floorColour(floor)));
+  floorColours(floor).forEach((colour, i) => { if (colour) root.getElementById(`own-${i}`)?.style.setProperty('fill', ground(colour)); });
+  card.glow.setDaylight(look.daylight, look.colourful);
+}
+
 export class SkyPart {
   card: HomeMap;
   private backdrop = new Backdrop();
@@ -59,11 +68,7 @@ export class SkyPart {
     else this.backdrop.draw(background, scene);
     card.style.setProperty('--sky', sky); // the top bar has it too where there is no blur
     // In Climate the floors have the colour of their temperature, which their own would change
-    const ground = (colour: Rgb) => floorCss(look, card.matches('.climate') ? PLAIN : colour);
-    card.style.setProperty('--ground', ground(floorColour(floor)));
-    // Rooms with a floor of their own
-    floorColours(floor).forEach((colour, i) => { if (colour) root.getElementById(`own-${i}`)?.style.setProperty('fill', ground(colour)); });
-    card.glow.setDaylight(look.daylight, look.colourful);
+    colourFloor(card, look, card.matches('.climate'));
     card.style.setProperty('--dim', glassOf(look).toFixed(2));
     const casts = sun.height > 0 ? { ...sun, light: Math.min(1, sun.height / 6) } : { ...moon, light: 0.8 * moon.light };
     this.drawGround({ ...casts, light: casts.light * look.clear }, look.day);

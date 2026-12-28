@@ -4,23 +4,19 @@
 ## HTML
 <style></style>
 <main>
-<article>
+<article class="">
 <header>
 <h2>
 <ha-icon icon="mdi:cog-outline"></ha-icon>Settings</h2><span>2 mistakes</span></header>
+<div class="body">
+<div class="content">
+<div class="scroll">
 <p>The cards wait until this is right:</p>
 <ul class="wrong">
 <li>
 <code>rooms.kitchen.light</code> expected an entity ID that starts with light. or switch., got "kitchen"</li>
 <li>
 <code>rooms.office.temp</code> is not a setting. Known here: area, name, icon, light, more_lights, lights_apart, temperature, humidity, climate, valve, presence, scenes, favourite_scenes, alarm, outdoor, roofed, railing_height, shower</li></ul>
-<details class="request">
-<summary>
-<ha-icon icon="mdi:creation"></ha-icon>Ask an LLM<small>Copy a request</small></summary>
-<p>Review the request and any repair details before copying.</p>
-<pre class="ask">Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard home-cards under the key home_cards. Follow https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md#changing-it-later, and ask me before you change anything. The cards are version main. This is what their page says now: Mistakes - rooms.kitchen.light expected an entity ID that starts with light. or switch., got "kitchen" - rooms.office.temp is not a setting. Known here: area, name, icon, light, more_lights, lights_apart, temperature, humidity, climate, valve, presence, scenes, favourite_scenes, alarm, outdoor, roofed, railing_height, shower What I want: </pre>
-<nav class="btns">
-<button class="btn go" data-a="ask">Copy this for an LLM</button></nav></details>
 <section>
 <h3>Advanced</h3>
 <div class="tasks">
@@ -29,13 +25,21 @@
 <ha-icon icon="mdi:chevron-right"></ha-icon></button>
 <button class="row" data-a="copy">
 <ha-icon icon="mdi:content-copy"></ha-icon><span>Copy all settings<small> To keep, or for an LLM</small></span></button></div></section>
+<details class="request">
+<summary>
+<ha-icon icon="mdi:creation"></ha-icon>Ask an LLM<small>Copy a request</small></summary>
+<p>Review the request and any repair details before copying.</p>
+<pre class="ask">Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard home-cards under the key home_cards. Follow https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md#changing-it-later, and ask me before you change anything. The cards are version main. This is what their page says now: Mistakes - rooms.kitchen.light expected an entity ID that starts with light. or switch., got "kitchen" - rooms.office.temp is not a setting. Known here: area, name, icon, light, more_lights, lights_apart, temperature, humidity, climate, valve, presence, scenes, favourite_scenes, alarm, outdoor, roofed, railing_height, shower What I want: </pre>
+<nav class="btns">
+<button class="btn go" data-a="ask">Copy this for an LLM</button></nav></details>
 <footer class="version">Version 
 <a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 
-<a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></article></main>
+<a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></div></div></div>
+<dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons
 [0] data-a=edit "JSON editor As text, for whoever knows JSON"
-  tap 1: button text "Settings"
+  tap 1: button text ""; button class "btn round back"
 [1] data-a=copy "Copy all settings To keep, or for an LLM"
   tap 1: toast "Copied"

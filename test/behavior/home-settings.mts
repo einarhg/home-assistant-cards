@@ -84,7 +84,7 @@ export const homeSettings: Behavior[] = [
       const under = async (group: string) => (await page.locator('details.' + group).allTextContents()).join();
       await show('gone');
       await page.waitForFunction(() => /Kitchen\s*Light or switch light\.demo_kitchen\s*Replace/.test(window.testCard().root.querySelector('details.repair')?.textContent ?? ''));
-      assert.match(await page.locator('article > details > summary').first().textContent() ?? '', /Needs repair/);
+      assert.match(await page.locator('.content .scroll > details > summary').first().textContent() ?? '', /Needs repair/);
       await show('unavailable');
       await page.waitForFunction(() => /Kitchen\s*Light or switch light\.demo_kitchen\s*Replace/.test(window.testCard().root.querySelector('details.away')?.textContent ?? ''));
       assert.doesNotMatch(await under('repair'), /light\.demo_kitchen\b(?!_)/);
