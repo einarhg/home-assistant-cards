@@ -24,7 +24,7 @@ const MATTERS: readonly (readonly [Matter, Word])[] = [['repair', 'Needs repair'
 export const linesHtml = (items: readonly (Html | string)[], look = '') =>
   html`<ul class=${look || nothing}>${items.map((item) => html`<li>${item}</li>`)}</ul>`;
 /** `nameOf`: what a place is called in a form, instead of its path. */
-export const problemsHtml = (problems: readonly Problem[], nameOf?: (path: string) => string) => linesHtml(problems.map(({ path, message }) =>
+export const problemsHtml = (problems: readonly Problem[], nameOf?: (path: string) => string | Html) => linesHtml(problems.map(({ path, message }) =>
   html`${nameOf ? html`<b>${nameOf(path)}</b>` : html`<code>${path || say('settings')}</code>`} ${message}`), 'wrong');
 
 export function found(hass: SetupHass) {

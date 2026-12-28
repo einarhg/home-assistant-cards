@@ -128,6 +128,7 @@ export const statusWindow: Behavior[] = [
       await search.fill('sensors');
       await settings(page).locator('[data-a=rooms]').click();
       await settings(page).locator('[data-room=living]').click();
+      await settings(page).locator('[data-topic=lights]').click();
       await settings(page).locator('.goes label').first().click();
       await back(page);
       await settings(page).locator('.discard[open]').waitFor({ timeout: 3000 });

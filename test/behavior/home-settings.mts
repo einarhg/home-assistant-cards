@@ -152,7 +152,7 @@ export const homeSettings: Behavior[] = [
       assert.match(await page.locator('.refused').textContent() ?? '', /rooms\.kitchen\.name\s+Yours: Galley\s*Theirs: Scullery/);
       assert.ok(await page.locator('[data-a=save]').isDisabled(), 'first somebody decides');
       await page.locator('[data-keep=mine]').click();
-      assert.match(await page.locator('.room [role=status]').textContent() ?? '', /Scullery → Galley/);
+      assert.match(await page.locator('.changes [role=status]').textContent() ?? '', /Scullery → Galley/);
       await page.locator('[data-a=save]').click();
       await page.locator('.saved').waitFor({ timeout: 2000 });
       const { rooms } = await page.evaluate(() => window.settings as Rooms);
@@ -243,7 +243,10 @@ export const homeSettings: Behavior[] = [
     async check(page) {
       await keepSaved(page);
       await page.locator('input[name=name]').fill('Nook');
-      for (const [field, id] of Object.entries(picks)) await pickEntity(page, field, id);
+      for (const [field, id] of Object.entries(picks)) {
+        await page.locator(field === 'light' ? '[data-topic=lights]' : '[data-topic=climate]').click();
+        await pickEntity(page, field, id);
+      }
       await page.locator('[data-a=save]').click();
       const saved = page.locator('.saved');
       await saved.waitFor({ timeout: 2000 });
@@ -280,13 +283,15 @@ export const homeSettings: Behavior[] = [
       const save = page.getByRole('button', { name: 'Save', exact: true });
       assert.ok(await save.isDisabled());
       await name.fill('Reading nook');
+      await enterOnButton(page.locator('[data-topic=lights]'));
       await enterOnButton(page.getByRole('button', { name: 'Light or switch: None' }));
       const search = page.getByRole('searchbox', { name: 'Search' });
       assert.ok(await search.evaluate((el) => el.matches(':focus')), 'the search has the keyboard');
       await search.fill('demo_kitchen');
       await enterOnButton(page.locator('[data-do=f-choose][data-value="light.demo_kitchen"]'));
       assert.ok(await page.getByRole('button', { name: /^Light or switch: (?!None)/ }).evaluate((el) => el.matches(':focus')), 'and then its field again');
-      assert.match(await page.locator('.room').ariaSnapshot(), /Changes to review[\s\S]*light\.demo_kitchen/);
+      await enterOnButton(page.locator('.changes summary'));
+      assert.match(await page.locator('.changes').ariaSnapshot(), /Changes to review[\s\S]*light\.demo_kitchen/);
       assert.ok(await page.locator('article').evaluate((el) => el.scrollWidth <= el.clientWidth));
       await enterOnButton(save);
       await page.locator('[data-a=rooms]').waitFor();

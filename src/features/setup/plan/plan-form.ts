@@ -211,6 +211,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
       floorName(one)}</button>`);
     return html`<nav class="pick modes" aria-label=${say('What to change')}>${modes.map(({ id, name }) =>
         html`<button data-do="mode" data-mode=${id} aria-pressed=${id === mode.id}>${say(name)}</button>`)}</nav>
-      ${floors.length > 1 ? html`<nav class="pick">${floors}</nav>` : ''}${this.barHtml()}${this.drawing(floor, size)}${mode.html(size)}`;
+      ${floors.length > 1 ? html`<nav class="pick">${floors}</nav>` : ''}${this.barHtml()}
+      <div class="workbench">${this.drawing(floor, size)}<div>${mode.html(size)}</div></div>`;
   }
 }

@@ -44,14 +44,14 @@ test('a light is taken out of the room’s power button with a tick, and what so
   editor.goes(['light.tank_1', 'light.tank_2'], false);
   editor.goes(['switch.tree'], false);
   assert.deepEqual(editor.settings().rooms.den!.lights_apart, ['light.tank_1', 'light.tank_2', 'switch.tree']);
-  assert.match(textOf(editor.html()), /Changes to review.*Tank: on its own.*Tree: on its own/s);
+  assert.match(textOf(editor.review()!), /Changes to review.*Tank: on its own.*Tree: on its own/s);
   editor.goes(['switch.tree'], true);
   editor.startFrom({ version: 2, rooms: { den: { ...source.rooms.den, icon: 'mdi:sofa', lights_apart: ['switch.tree'] } } });
   assert.deepEqual(editor.settings().rooms.den, { ...source.rooms.den, icon: 'mdi:sofa', lights_apart: ['switch.tree', 'light.tank_1', 'light.tank_2'] });
   editor.goes(['switch.tree'], true);
   editor.goes(['light.tank_1', 'light.tank_2'], true);
   assert.ok(!('lights_apart' in editor.settings().rooms.den!), 'nothing stays of it once all of them go with the button');
-  assert.match(textOf(editor.html()), /Tree: with the room’s power button/);
+  assert.match(textOf(editor.review()!), /Tree: with the room’s power button/);
 });
 
 const HOUSE = {
@@ -73,7 +73,7 @@ test('a new room takes what its area has, and says so among the changes', () => 
   assert.equal(editor.savedId, 'den');
   // The area knows its temperature itself
   assert.deepEqual(editor.settings().rooms, { den: { area: 'den', light: 'light.lamp', climate: 'climate.den' } });
-  const text = textOf(editor.html());
+  const text = textOf(editor.html()) + textOf(editor.review()!);
   assert.match(text, /Changes to review.*Area in Home Assistant · None → Den.*Light or switch · None → Lamp · On · light\.lamp/s);
   assert.match(text, /As the area: Wall · 21\.3 °C · sensor\.wall/);
 });
@@ -102,7 +102,7 @@ test('what somebody else saved meanwhile is taken in, and what was changed here 
   assert.deepEqual(editor.settings().rooms, { den: { name: 'Study', light: 'light.lamp' } }, 'nothing happens until somebody decides');
   assert.deepEqual(editor.startFrom(theirs, 'mine'), []);
   assert.deepEqual(editor.settings().rooms, { den: { name: 'Study', light: 'switch.fan' }, attic: { name: 'Attic' } });
-  assert.match(textOf(editor.html()), /Room name · Library → Study/);
+  assert.match(textOf(editor.review()!), /Room name · Library → Study/);
 });
 
 test('a room that somebody else took out comes back only when somebody says so', () => {

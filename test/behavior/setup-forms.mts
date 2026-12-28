@@ -30,6 +30,12 @@ export const setupForms: Behavior[] = [
       await page.locator('[data-a=back]').click();
       assert.equal(await input.inputValue(), 'clóck weather');
       assert.ok(await page.locator('.tasks [data-a=home]').evaluate(el => el.matches(':focus')));
+      await input.fill('power button');
+      await page.locator('[data-a=rooms][data-topic=lights]').click();
+      await page.locator('[data-room=living]').click();
+      assert.ok(await page.locator('.goes').isVisible());
+      await page.locator('[data-a=cancel]').click();
+      assert.equal(await input.inputValue(), 'power button');
       await input.fill('zzzz');
       assert.equal(await page.locator('.task-list [role=status]').textContent(), 'Nothing found');
       assert.ok(await page.locator('.repair').isVisible());
@@ -79,6 +85,7 @@ export const setupForms: Behavior[] = [
       await page.locator('[data-a=rooms]').click();
       await rooms.click();
       const open = await title();
+      await page.locator('[data-topic=lights]').click();
       await page.locator('.goes label', { hasText: 'Lava lamp' }).click();
       await back();
       await page.locator('.discard[open]').waitFor({ timeout: 3000 });
@@ -136,7 +143,9 @@ export const setupForms: Behavior[] = [
       const name = page.locator('[name="actions/1/name"]');
       await name.fill('');
       assert.match(await page.locator('.check').textContent() ?? '', /needs a name/);
-      await name.fill('');
+      await page.locator('[data-do=open]').first().click();
+      await page.locator('.check [data-do=jump]').click();
+      assert.ok(await name.evaluate(el => el.matches(':focus')));
       await name.pressSequentially('Lights out');
       const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       assert.equal(wide, false);
@@ -206,10 +215,14 @@ export const setupForms: Behavior[] = [
       await keepSaved(page);
       await page.locator('[data-a=rooms]').click();
       await page.locator('[data-room=living]').click();
+      await page.locator('[data-topic=lights]').click();
       const lava = page.locator('.goes label', { hasText: 'Lava lamp' });
       assert.ok(await lava.locator('input').isChecked());
       await lava.click();
-      assert.match(await page.locator('.room [role=status]').textContent() ?? '', /Lava lamp: on its own/);
+      await page.locator('.changes summary').click();
+      await page.locator('.changes [data-lamp]').click();
+      assert.ok(await lava.locator('input').evaluate(el => el.matches(':focus')));
+      assert.match(await page.locator('.changes [role=status]').textContent() ?? '', /Lava lamp: on its own/);
       await save(page);
       assert.deepEqual((await saved(page)).rooms.living!.lights_apart, ['light.demo_lava_lamp']);
     },

@@ -12,6 +12,8 @@ import { found, requestFor, restHtml, statusHtml } from './status.ts';
 import { tasksHtml } from './tasks.ts';
 
 export class FirstPage {
+  target: string | undefined;
+  roomTopic: string | undefined;
   query = '';
   advanced = false;
 
@@ -48,7 +50,7 @@ export class FirstPage {
     // With a mistake in the settings nothing else in them can be saved.
     const request = requestHtml(requestFor(all));
     if (!home || trouble.kind === 'wrong') return html`${request}${tasksHtml(home, false)}`;
-    const label = say('Find a settings page');
+    const label = say('Find a setting');
     return html`${request}<div class="lookup">${haIcon('mdi:magnify')}
       <input type="search" name="task-search" aria-label=${label} placeholder=${label} autocomplete="off" .value=${live(this.query)}>
       <button class="btn quiet" data-a="clear-query" aria-label=${say('Clear [button]')}>${haIcon('mdi:close')}</button>

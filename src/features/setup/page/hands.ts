@@ -1,6 +1,7 @@
 // What somebody does on the page: typing, pressing, opening a group, and dragging on a form's drawing. It says what that was, and the page
 // decides what comes of it.
 
+import { reveal } from './reveal.ts';
 import type { FirstPage } from './first-page.ts';
 import type { Drags, FormField } from '../form.ts';
 
@@ -26,7 +27,11 @@ export function listen(page: Page, first: FirstPage) {
   });
   root.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest<HTMLElement | SVGElement>('[data-do]') : null;
-    if (button?.dataset.do) page.pressed(button.dataset);
+    if (!button?.dataset.do) return;
+    if (button.dataset.do === 'jump') return reveal(root, button.dataset.path ?? '', action => page.pressed(action));
+    if (button.dataset.do === 'topic' && button.getAttribute('aria-expanded') === 'true'
+      && getComputedStyle(button.lastElementChild!).display !== 'none') page.pressed({ do: 'topic', topic: '-' });
+    else page.pressed(button.dataset);
   });
   // A group of texts is filled when it opens. That event doesn't bubble.
   root.addEventListener('toggle', ({ target }) => {

@@ -13,7 +13,11 @@ export class ButtonsForm extends ListForm<ActionSettings> {
   readonly title = say('Buttons');
   protected readonly key = 'actions';
 
-  get lacks() { return this.list.some(({ name, run }) => !name?.trim() || !run) ? say('A button needs a name, and something to run.') : ''; }
+  get missingPath() {
+    const n = this.list.findIndex(({ name, run }) => !name?.trim() || !run);
+    return n < 0 ? '' : `actions/${n}/${this.list[n]?.name?.trim() ? 'run' : 'name'}`;
+  }
+  get lacks() { return this.missingPath ? say('A button needs a name, and something to run.') : ''; }
 
   override act(data: DOMStringMap) {
     if (data.do === 'add') this.put({} as ActionSettings);

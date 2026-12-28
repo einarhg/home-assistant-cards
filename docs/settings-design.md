@@ -1,6 +1,6 @@
 # Finding and changing a setting
 
-**Design proposal.** The [card guide](cards.md#home-settings) describes the released cards.
+**The design behind the editors.** The [card guide](cards.md#home-settings) says what they do now.
 This proposal extends the [menu design](menu-design.md) from the Settings directory into its editors,
 both behind the heart and on `/home-cards`. It leaves Home health and the map controls alone.
 All examples are fictional. No new home settings, dashboard, permissions or services are needed.

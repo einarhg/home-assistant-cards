@@ -1,6 +1,8 @@
 // The form for one room: its name, its area, and everything else that it can have. It keeps the room's ID, and a room can be taken out
 // here, with all that names it.
 
+import { jump } from './page/reveal.ts';
+import { Sections, topics } from './topics.ts';
 import { areaOf } from '../../core/ha.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { lampsIn } from '../../devices/light/room-lights.ts';
@@ -31,6 +33,7 @@ const OF_AREA = { temperature: 'temperature_entity_id', humidity: 'humidity_enti
 
 export class RoomEditor implements SetupForm {
   get title() { return this.id ? roomName(this.source, this.hass.areas, this.id) : say('Add room'); }
+  readonly sections = new Sections();
   readonly id: string;
   private original: RoomSettings;
   private room: RoomSettings;
@@ -51,8 +54,7 @@ export class RoomEditor implements SetupForm {
     this.fields = new Fields({ hass, settings: () => this.withRoom(), change: (settings) => this.take(settings.rooms[this.savedId] ?? {}) });
   }
 
-  /** It lists its changes itself, but not what goes with a room. */
-  get reviews() { return !this.leaving; }
+  review() { return this.leaving ? undefined : this.changesHtml(); }
 
   input(field: FormField) {
     const { name, value } = field;
@@ -61,7 +63,8 @@ export class RoomEditor implements SetupForm {
     else this.fields.input(field);
   }
   act(data: DOMStringMap) {
-    if (data.do === 'leave') this.leaving = !this.leaving;
+    if (data.do === 'topic') this.sections.selected = data.topic ?? '';
+    else if (data.do === 'leave') this.leaving = !this.leaving;
     else this.fields.act(data);
   }
   takeFocus() { return this.fields.takeFocus(); }
@@ -118,6 +121,7 @@ export class RoomEditor implements SetupForm {
   /** Somebody else took the room out of the settings, and nothing here is to bring it back. */
   private get gone() { return !!this.id && !this.source.rooms[this.id] && !this.changed; }
 
+  get missingPath() { return this.gone ? '' : 'rooms/' + this.savedId + '/name'; }
   get lacks() {
     if (this.gone) return say('This room is no longer in the settings.');
     return this.leaving || this.room.area || this.room.name?.trim() ? '' : say('Enter a room name to save.');
@@ -190,12 +194,20 @@ export class RoomEditor implements SetupForm {
       (value === undefined ? this.empty(key) : key === 'area' ? this.hass.areas?.[value]?.name ?? value
         : key === 'name' ? value : describeEntity(this.hass, value));
     const { original, room, hass, savedId } = this, settings = this.withRoom();
-    const more = changedPlaces(settings, hass, differences({ rooms: { [savedId]: others(original) } }, { rooms: { [savedId]: others(room) } }), 1);
-    return html`<strong>${say('Changes to review')}</strong>
-      <ul>${this.changedFields.map((key) => html`<li>${say(ROOM[key].name)} · ${words(key, original[key])} → ${words(key, room[key])}</li>`)}${
-        this.moved.map(({ name, apart }) => html`<li>${say(apart ? '{name}: on its own' : '{name}: with the room’s power button', { name })}</li>`)}${
-        more.map(({ name, before, after }) => html`<li>${name} · ${before === undefined && after === undefined ? say('changed')
-          : `${before ?? '…'} → ${after ?? '…'}`}</li>`)}</ul>`;
+    const extra = differences({ rooms: { [savedId]: others(original) } }, { rooms: { [savedId]: others(room) } });
+    const more = changedPlaces(settings, hass, extra, 1);
+    const moved = this.moved;
+    return html`<details class="changes" ?open=${this.changedFields.some(key => !room[key]) || extra.some(one => one.after === undefined)}>
+      <summary>${say('Changes to review')} <b>${this.changedFields.length + moved.length + more.length}</b></summary><div role="status">
+      <ul>${this.changedFields.map(key => {
+        const description = `${say(ROOM[key].name)} · ${words(key, original[key])} → ${words(key, room[key])}`;
+        return html`<li>${jump('rooms/' + savedId + '/' + key, description)}</li>`;
+      })}${
+        moved.map(({ name, apart, lights }) => html`<li><button class="row" data-do="topic" data-topic="lights" data-lamp=${lights.join(',')}>
+          ${say(apart ? '{name}: on its own' : '{name}: with the room’s power button', { name })}</button></li>`)}${
+        more.map(({ name, before, after }, n) => html`<li>${jump(extra[n]!.steps.join('/'), name)}
+          · ${before === undefined && after === undefined ? say('changed')
+          : `${before ?? '…'} → ${after ?? '…'}`}</li>`)}</ul></div></details>`;
   }
 
   private leavingHtml() {
@@ -212,21 +224,23 @@ export class RoomEditor implements SetupForm {
     const rows = Object.entries(areas).flatMap(([id, area]) => (area ? [[id, area.name] as const] : [])).sort(([, a], [, b]) => a.localeCompare(b));
     const notes = Object.fromEntries(entities.map((key) => [key, this.elsewhere(key)]));
     const empty = { temperature: this.empty('temperature'), humidity: this.empty('humidity') };
-    const part = (...only: (keyof RoomSettings)[]) => this.fields.html(`rooms/${this.savedId}`, { only, notes, empty });
+    const part = (...only: string[]) => this.fields.html(`rooms/${this.savedId}`, { only, notes, empty });
     if (shared) notes.light = html`${notes.light}<p class="note">${say('The same light as {rooms}: a tap on one switches the other too.',
       { rooms: shared })}</p>`;
-    return html`<div class="room">
+    const details = html`
       ${rows.length ? html`<label>${say(ROOM.area.name)}<select name="area">
         <option value="" ?selected=${!room.area}>${say('None')}</option>${rows.map(([id, name]) =>
           html`<option value=${id} ?selected=${room.area === id}>${name}</option>`)}</select></label>` : ''}
       <label>${say(ROOM.name.name)}<input name="name" .value=${live(room.name ?? '')}
         placeholder=${room.area ? this.empty('name') : nothing} ?required=${!room.area}></label>
-      ${part('icon')}
-      <h3>${say('Lights')}</h3>${part('light', 'more_lights')}${lamps ? powerLightsHtml(this.hass, lamps) : ''}${part('favourite_scenes', 'scenes')}
-      <h3>${say('Climate')}</h3>${part('climate', 'temperature', 'humidity', 'valve')}
-      <h3>${say('The room itself')}</h3>${part('presence', 'outdoor', 'roofed', 'railing_height', 'shower', 'alarm')}
-      <div role="status">${this.changed ? this.changesHtml() : ''}</div>
-      ${id ? html`<button class="btn" data-do="leave">${say('Take the room out')}</button>` : ''}
-    </div>`;
+      ${part('icon', 'outdoor', 'roofed', 'railing_height')}
+      ${id ? html`<button class="btn" data-do="leave">${say('Take the room out')}</button>` : ''}`;
+    const summary = lamps ? say('{n} of {total} with room power', { n: lamps.lamps.length, total: lampsIn(lamps).length }) : '';
+    return html`<div class="room">${this.sections.html(topics.rooms, ({ id, keys }) => {
+      if (id === 'details') return details;
+      if (id === 'lights') return html`${part('light', 'more_lights')}${lamps ? powerLightsHtml(this.hass, lamps) : ''}${part('favourite_scenes', 'scenes')}`;
+      return part(...keys);
+    }, { details: this.title, lights: summary, alarm: room.alarm ? say('Configured') : say('Set it up') })}
+      </div>`;
   }
 }

@@ -8,7 +8,8 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Replace an entity</h2><span>Settings</span></header>
+<h2>Replace an entity</h2><span>
+<button class="row" data-a="directory">Settings</button></span></header>
 <dialog class="discard" aria-labelledby="discard-title">
 <h2 id="discard-title">Discard unsaved changes?</h2>
 <nav class="btns">
@@ -222,7 +223,7 @@
 <option value="switch.demo_office_fan">switch.demo_office_fan · Off</option>
 <option value="switch.demo_washing_machine_power">switch.demo_washing_machine_power · Off</option></optgroup></select></label></div></div>
 <div class="save">
-<div class="check" role="status"></div>
+<div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
 <button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>

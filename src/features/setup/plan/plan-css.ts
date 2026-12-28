@@ -4,6 +4,10 @@ import { NAVY, SKY, SOFT, TYPE, WELL } from '../../../ui/styles.ts';
 import { marksCss } from './marks.ts';
 
 export const planCss = `
+  @container(min-width:800px){
+    .workbench{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+    .workbench .plan-box{position:sticky;top:0}
+  }
   .plan-box{position:relative;container-type:inline-size;width:min(100%,calc(min(58vh,600px)*var(--shape)));margin:8px auto;border-radius:12px;overflow:hidden;
     background:${WELL}}
   .plan{display:block;width:100%;aspect-ratio:var(--shape);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}

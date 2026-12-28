@@ -183,6 +183,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
 | Compose the settings report and search the directory of tools | `FirstPage` in `features/setup/page/first-page.ts` and `tasksHtml` in `tasks.ts` |
+| Group settings fields and match their names in directory search | `features/setup/topics.ts`. Review and error links use `page/reveal.ts` |
 | Make a form for a part of the settings | `DraftForm` in `features/setup/form.ts`, or `ListForm` in `list-form.ts` for a list, and a line in `page/tasks.ts`. Its `fields.html('rooms/kitchen')` draws a field for each setting there, from the rules in `home/settings.ts` and the labels in `features/setup/fields/` |
 | Let somebody pick an entity or an icon | `Fields.entity` in `features/setup/fields/fields.ts`, `picker.ts` there |
 | Read or change one place in the settings by its path, or say in words what it is | `valueAt`, `withValue`, `withoutItem`, `knownAt` in `features/setup/fields/paths.ts`, `placeName`, `changedPlaces` in `words.ts` |

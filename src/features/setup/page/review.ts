@@ -1,6 +1,8 @@
 // What somebody is about to save, all of it on demand, and why a save was refused and how to go on without typing anything again.
 
 import { say, sayCount } from '../../../core/say.ts';
+import { destination, jump } from './reveal.ts';
+import type { SetupForm } from '../form.ts';
 import type { Keep } from '../form.ts';
 import { brief, same } from '../merge.ts';
 import type { Conflict, Difference } from '../merge.ts';
@@ -24,15 +26,18 @@ const matters = ({ path, before, after }: Difference) => after === undefined || 
   || Array.isArray(before) && Array.isArray(after) && after.length < before.length;
 
 /** What is different from the settings in Home Assistant, before it is saved. `inWords`: for a form, whose user never sees the settings themselves. */
-export function changesHtml(changes: readonly Difference[], inWords?: (changes: readonly Difference[]) => readonly ChangedPlace[]) {
+export function changesHtml(changes: readonly Difference[], inWords?: (changes: readonly Difference[]) => readonly ChangedPlace[],
+  form?: SetupForm) {
   if (!changes.length) return '';
   const first = changes.filter(matters), all = [...first, ...changes.filter((one) => !first.includes(one))];
   const shown = Math.max(LISTED, first.length), rest = all.slice(shown);
-  const placeHtml = ({ path, before, after }: Difference, words?: ChangedPlace) => {
+  const placeHtml = ({ path, steps, before, after }: Difference, words?: ChangedPlace) => {
     if (!words) return html`<code>${path || say('settings')}</code> ${valueHtml(before)} → ${valueHtml(after)}`;
     // A place on the plan is a pair of numbers. That it moved is all that they say.
     const isPlace = [before, after].every((value) => Array.isArray(value) && value.every((n) => typeof n === 'number' || Array.isArray(n)));
-    return html`<b>${words.name}</b> ${isPlace ? say('moved') : html`${words.before ?? valueHtml(before)} → ${words.after ?? valueHtml(after)}`}`;
+    const link = form ? destination(form, steps.join('/')) : '';
+    return html`<b>${jump(link, words.name)}</b>
+      ${isPlace ? say('moved') : html`${words.before ?? valueHtml(before)} → ${words.after ?? valueHtml(after)}`}`;
   };
   const list = (some: readonly Difference[]) => {
     const words = inWords?.(some);

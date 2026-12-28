@@ -8,7 +8,8 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Make a dashboard</h2><span>Settings</span></header>
+<h2>Make a dashboard</h2><span>
+<button class="row" data-a="directory">Settings</button></span></header>
 <dialog class="discard" aria-labelledby="discard-title">
 <h2 id="discard-title">Discard unsaved changes?</h2>
 <nav class="btns">

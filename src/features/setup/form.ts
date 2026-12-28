@@ -15,11 +15,15 @@ export type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaEleme
 
 export interface SetupForm {
   readonly title: string;
+  readonly sections?: { selected: string };
+  readonly listKey?: string;
+  readonly lighting?: boolean;
+  readonly missingPath?: string;
   readonly changed: boolean;
   /** What has to be filled in before it can be saved. */
   readonly lacks?: string;
   /** It lists what changes itself. */
-  readonly reviews?: boolean;
+  review?(): Html | undefined;
   /** The room it is about, by the ID that it has once it is saved. */
   readonly savedId?: string;
   settings(): Settings;

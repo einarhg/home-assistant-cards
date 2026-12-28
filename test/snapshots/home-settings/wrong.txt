@@ -25,17 +25,17 @@
 <h3>Advanced</h3>
 <div class="tasks">
 <button class="row" data-a="edit">
-<ha-icon icon="mdi:code-json"></ha-icon><span>JSON editor<small>As text, for whoever knows JSON</small></span>
+<ha-icon icon="mdi:code-json"></ha-icon><span>JSON editor<small> As text, for whoever knows JSON</small></span>
 <ha-icon icon="mdi:chevron-right"></ha-icon></button>
 <button class="row" data-a="copy">
-<ha-icon icon="mdi:content-copy"></ha-icon><span>Copy all settings<small>To keep, or for an LLM</small></span></button></div></section>
+<ha-icon icon="mdi:content-copy"></ha-icon><span>Copy all settings<small> To keep, or for an LLM</small></span></button></div></section>
 <footer class="version">Version 
 <a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 
 <a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md#coordinating-settings-saves" rel="noreferrer" target="_blank">set up a lock</a>.</footer></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=edit "JSON editorAs text, for whoever knows JSON"
-  tap 1: button text "Keep editing"; button class "btn go"
-[1] data-a=copy "Copy all settingsTo keep, or for an LLM"
+[0] data-a=edit "JSON editor As text, for whoever knows JSON"
+  tap 1: button text "Settings"
+[1] data-a=copy "Copy all settings To keep, or for an LLM"
   tap 1: toast "Copied"

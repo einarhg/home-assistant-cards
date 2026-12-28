@@ -11,9 +11,10 @@ import { CORNER, EDGE, px, TINT } from '../../ui/styles.ts';
 import { DraftForm } from './form.ts';
 import type { FormField } from './form.ts';
 
-const NAMES: Record<BackgroundStyle, Word> = {
+export const NAMES: Record<BackgroundStyle, Word> = {
   classic: 'Classic', abstract: 'Abstract weather', subtle: 'Subtle weather', ribbons: 'Ribbons',
 };
+const motion = { classic: 'Detailed moving sky', abstract: 'Moving rings and clouds', subtle: 'Gentle motion', ribbons: 'Still colours' } as const;
 const colours = skyColours(2);
 const gradient = downwards(colours);
 const previews = {
@@ -41,6 +42,7 @@ export class BackgroundForm extends DraftForm {
         html`<label class=${style === chosen ? 'chosen' : ''}>
           <span class="sample" style="background:${previews[style]}">${style === 'ribbons' ? ribbons(gradient, colours[2]) : ''}</span>
           <span class="tick"><input type="radio" name="background_style" value=${style} .checked=${live(style === chosen)}>${say(NAMES[style])}</span>
+          <small>${say(motion[style])}</small>
         </label>`)}</div>`;
   }
 }

@@ -8,14 +8,20 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>General</h2><span>Settings</span></header>
+<h2>General</h2><span>
+<button class="row" data-a="directory">Settings</button></span></header>
 <dialog class="discard" aria-labelledby="discard-title">
 <h2 id="discard-title">Discard unsaved changes?</h2>
 <nav class="btns">
 <button class="btn go" autofocus="" data-a="keep">Keep editing</button>
 <button class="btn" data-a="discard">Discard</button></nav></dialog>
 <div class="scroll">
-<div class="room">
+<div class="topics" style="--rows:6">
+<section class="topic">
+<button class="row" aria-controls="part-time" aria-expanded="true" data-do="topic" data-topic="time">
+<ha-icon icon="mdi:clock-outline"></ha-icon><span>Language &amp; time <small>Language · Clock</small></span>
+<ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<div id="part-time" class="room part">
 <div class="field">
 <label><span>Language</span>
 <select name="home/language">
@@ -28,6 +34,17 @@
 <option selected="" value="">What each person has in their profile</option>
 <option value="12">12 hours</option>
 <option value="24">24 hours</option></select></label></div>
+<details open="">
+<summary>More</summary>
+<div class="field">
+<label><span>Time zone</span>
+<input aria-describedby="hint-home/time_zone" autocomplete="off" name="home/time_zone" placeholder="As in Home Assistant"></label>
+<p id="hint-home/time_zone" class="hint">Like Europe/Paris.</p></div></details></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-map" aria-expanded="false" data-do="topic" data-topic="map">
+<ha-icon icon="mdi:home-outline"></ha-icon><span>Home Map <small>Main room · Tabs of the Home Map</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-map" class="room part" hidden="">
 <div class="field">
 <label><span>Main room</span>
 <select aria-describedby="hint-home/main_room" name="home/main_room">
@@ -42,31 +59,6 @@
 <option value="laundry">Laundry</option>
 <option value="balcony">Balcony</option></select></label>
 <p id="hint-home/main_room" class="hint">It is open first, and on a room panel without a room of its own.</p></div>
-<div class="field">
-<label><span>Room with the outside reading</span>
-<select aria-describedby="hint-home/outside" name="home/outside">
-<option value="">None</option>
-<option value="living">Living room</option>
-<option value="kitchen">Kitchen</option>
-<option value="bedroom">Bedroom</option>
-<option value="office">Office</option>
-<option value="bathroom">Bathroom</option>
-<option value="entry">Entry</option>
-<option value="hallway">Hallway</option>
-<option value="laundry">Laundry</option>
-<option selected="" value="balcony">Balcony</option></select></label>
-<p id="hint-home/outside" class="hint">A balcony, terrace or garden with a sensor.</p></div>
-<div class="field">
-<div aria-label="Weather" role="group"><span>Weather</span>
-<div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Weather: Home" data-at="home/weather" data-do="f-open"><span>Home<small>Partlycloudy · weather.demo_forecast_home</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
-<div class="field">
-<div aria-label="Official weather warnings" role="group"><span>Official weather warnings</span>
-<div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Official weather warnings: sensor.demo_weather_warnings" data-at="home/weather_warnings" data-do="f-open"><span>sensor.demo_weather_warnings<small>Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-home/weather_warnings" class="hint">An entity that has the warnings for where the home is.</p></div>
 <div class="field">
 <div aria-label="Switch for guests" role="group"><span>Switch for guests</span>
 <div class="picker">
@@ -107,7 +99,42 @@
 <div>
 <label class="tick">
 <input data-value="security" name="home/tabs" type="checkbox"><span>Security</span></label></div></div></div>
-<p id="hint-home/tabs" class="hint">One shows only when the home has something for it. Security is still empty.</p></div>
+<p id="hint-home/tabs" class="hint">One shows only when the home has something for it. Security is still empty.</p></div></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-weather" aria-expanded="false" data-do="topic" data-topic="weather">
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><span>Weather <small>Room with the outside reading · Official weather warnings</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-weather" class="room part" hidden="">
+<div class="field">
+<label><span>Room with the outside reading</span>
+<select aria-describedby="hint-home/outside" name="home/outside">
+<option value="">None</option>
+<option value="living">Living room</option>
+<option value="kitchen">Kitchen</option>
+<option value="bedroom">Bedroom</option>
+<option value="office">Office</option>
+<option value="bathroom">Bathroom</option>
+<option value="entry">Entry</option>
+<option value="hallway">Hallway</option>
+<option value="laundry">Laundry</option>
+<option selected="" value="balcony">Balcony</option></select></label>
+<p id="hint-home/outside" class="hint">A balcony, terrace or garden with a sensor.</p></div>
+<div class="field">
+<div aria-label="Weather" role="group"><span>Weather</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Weather: Home" data-at="home/weather" data-do="f-open"><span>Home<small>Partlycloudy · weather.demo_forecast_home</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="field">
+<div aria-label="Official weather warnings" role="group"><span>Official weather warnings</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="Official weather warnings: sensor.demo_weather_warnings" data-at="home/weather_warnings" data-do="f-open"><span>sensor.demo_weather_warnings<small>Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-home/weather_warnings" class="hint">An entity that has the warnings for where the home is.</p></div></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-lights" aria-expanded="false" data-do="topic" data-topic="lights">
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights &amp; climate <small>Lights that stay apart · Modes of the thermostats that have a button</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-lights" class="room part" hidden="">
 <div class="field">
 <div aria-label="Modes of the thermostats that have a button" role="group"><span>Modes of the thermostats that have a button</span>
 <div class="ticks">
@@ -126,13 +153,14 @@
 <div class="field">
 <label><span>Lights that stay apart</span>
 <textarea aria-describedby="hint-home/separate_lights" autocomplete="off" name="home/separate_lights" rows="3" spellcheck="false"></textarea></label>
-<p id="hint-home/separate_lights" class="hint">Lights named like “Bed 1” and “Bed 2” count as one, unless “Bed” is here. One on each line.</p></div>
+<p id="hint-home/separate_lights" class="hint">Lights named like “Bed 1” and “Bed 2” count as one, unless “Bed” is here. One on each line.</p></div></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-panels" aria-expanded="false" data-do="topic" data-topic="panels">
+<ha-icon icon="mdi:tablet"></ha-icon><span>Where the room panels lead <small>The home button · The music</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-panels" class="room part" hidden="">
 <details open="">
 <summary>More</summary>
-<div class="field">
-<label><span>Time zone</span>
-<input aria-describedby="hint-home/time_zone" autocomplete="off" name="home/time_zone" placeholder="As in Home Assistant"></label>
-<p id="hint-home/time_zone" class="hint">Like Europe/Paris.</p></div>
 <fieldset>
 <legend>Where the room panels lead</legend>
 <div class="field">
@@ -140,15 +168,22 @@
 <input autocomplete="off" name="home/pages/panel_home" placeholder="/home-map/home"></label></div>
 <div class="field">
 <label><span>The music</span>
-<input autocomplete="off" name="home/pages/panel_music" placeholder="/home-map/home"></label></div></fieldset>
+<input autocomplete="off" name="home/pages/panel_music" placeholder="/home-map/home"></label></div></fieldset></details></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-lock" aria-expanded="false" data-do="topic" data-topic="lock">
+<ha-icon icon="mdi:lock-outline"></ha-icon><span>Settings lock <small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-lock" class="room part" hidden="">
+<details open="">
+<summary>More</summary>
 <div class="field">
 <div aria-label="Settings lock" role="group"><span>Settings lock</span>
 <div class="picker">
 <button class="btn none" aria-expanded="false" aria-label="Settings lock: None" data-at="home/settings_lock" data-do="f-open"><span>None</span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-home/settings_lock" class="hint">A script that keeps two people from saving at the same time. A blueprint makes it.</p></div></details></div></div>
+<p id="hint-home/settings_lock" class="hint">A script that keeps two people from saving at the same time. A blueprint makes it.</p></div></details></div></section></div></div>
 <div class="save">
-<div class="check" role="status"></div>
+<div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
 <button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>

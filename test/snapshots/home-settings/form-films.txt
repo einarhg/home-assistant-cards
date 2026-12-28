@@ -8,7 +8,8 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Movie night</h2><span>Settings</span></header>
+<h2>Movie night</h2><span>
+<button class="row" data-a="directory">Settings</button></span></header>
 <dialog class="discard" aria-labelledby="discard-title">
 <h2 id="discard-title">Discard unsaved changes?</h2>
 <nav class="btns">
@@ -18,9 +19,44 @@
 <p>A menu for films: it dims the lights, raises them in a break, and brings them back. A script in Home Assistant does that. A blueprint makes it: 
 <a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md" rel="noreferrer" target="_blank">the blueprints</a>.</p>
 <div class="room">
+<section class="room" data-group-id="play">
+<h3>Playback</h3>
 <div class="field">
 <label><span>What the menu is called</span>
 <input autocomplete="off" name="films/name" placeholder="Movie night"></label></div>
+<div class="field">
+<label><span>Room</span>
+<select name="films/room">
+<option value="">None</option>
+<option selected="" value="living">Living room</option>
+<option value="kitchen">Kitchen</option>
+<option value="bedroom">Bedroom</option>
+<option value="office">Office</option>
+<option value="bathroom">Bathroom</option>
+<option value="entry">Entry</option>
+<option value="hallway">Hallway</option>
+<option value="laundry">Laundry</option>
+<option value="balcony">Balcony</option></select></label></div>
+<div class="field">
+<label><span>TV</span>
+<select name="films/tv">
+<option value="">The first TV</option>
+<option selected="" value="tv">TV</option></select></label></div>
+<div class="field">
+<div aria-label="What plays the film" role="group"><span>What plays the film</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="What plays the film: media_player.demo_plex" data-at="films/player" data-do="f-open"><span>media_player.demo_plex<small>Not in Home Assistant</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-films/player" class="hint">A player with its own progress, or the TV itself.</p></div>
+<details open="">
+<summary>More</summary>
+<div class="field">
+<label><span>Module of that player</span>
+<select name="films/module">
+<option value="">The basics</option>
+<option selected="" value="plex">Plex</option></select></label></div></details></section>
+<section class="room" data-group-id="lights">
+<h3>Lighting</h3>
 <div class="field">
 <div aria-label="Script that sets the lights" role="group"><span>Script that sets the lights</span>
 <div class="picker">
@@ -86,38 +122,11 @@
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn" data-at="films/lamps" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add a group</button></div>
-<p id="hint-films/lamps" class="hint">The script has the same list. When you change it here, change it there too.</p></div>
-<div class="field">
-<label><span>Room</span>
-<select name="films/room">
-<option value="">None</option>
-<option selected="" value="living">Living room</option>
-<option value="kitchen">Kitchen</option>
-<option value="bedroom">Bedroom</option>
-<option value="office">Office</option>
-<option value="bathroom">Bathroom</option>
-<option value="entry">Entry</option>
-<option value="hallway">Hallway</option>
-<option value="laundry">Laundry</option>
-<option value="balcony">Balcony</option></select></label></div>
-<div class="field">
-<label><span>TV</span>
-<select name="films/tv">
-<option value="">The first TV</option>
-<option selected="" value="tv">TV</option></select></label></div>
-<div class="field">
-<div aria-label="What plays the film" role="group"><span>What plays the film</span>
-<div class="picker">
-<button class="btn" aria-expanded="false" aria-label="What plays the film: media_player.demo_plex" data-at="films/player" data-do="f-open"><span>media_player.demo_plex<small>Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-films/player" class="hint">A player with its own progress, or the TV itself.</p></div>
+<p id="hint-films/lamps" class="hint">The script has the same list. When you change it here, change it there too.</p></div></section>
+<section class="room" data-group-id="more">
+<h3>More</h3>
 <details open="">
 <summary>More</summary>
-<div class="field">
-<label><span>Module of that player</span>
-<select name="films/module">
-<option value="">The basics</option>
-<option selected="" value="plex">Plex</option></select></label></div>
 <div class="field">
 <div aria-label="Where changed levels are kept" role="group"><span>Where changed levels are kept</span>
 <div class="picker">
@@ -133,11 +142,11 @@
 <div class="field">
 <label><span>Your own drawing</span>
 <textarea aria-describedby="hint-films/artwork" autocomplete="off" name="films/artwork" rows="6" spellcheck="false"></textarea></label>
-<p id="hint-films/artwork" class="hint">An SVG of the room. Without it the menu shows bars.</p></div></details>
+<p id="hint-films/artwork" class="hint">An SVG of the room. Without it the menu shows bars.</p></div></details></section>
 <nav class="btns">
 <button class="btn" data-do="end">Take the films out</button></nav></div></div>
 <div class="save">
-<div class="check" role="status"></div>
+<div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
 <button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>

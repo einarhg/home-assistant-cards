@@ -491,10 +491,16 @@ what somebody else saved meanwhile.
 you want, and give it to an LLM that can reach your Home Assistant.
 
 For manual changes, choose **Home**, **Appearance & behaviour** or **Maintenance**. **Advanced** contains the JSON editor and **Copy all settings**.
-**Find a settings page** searches the group names, page names and hints. Try “clock” for **General** or “JSON”
+**Find a setting** searches group names, page names, hints and the headings and fields of grouped forms.
+Try “clock” for **General → Language & time**, “power button” for **Rooms → Lights & scenes** or “JSON”
 for the editor. Results include matching tools from **Advanced** even when it was closed. Back from a form
 keeps the search. Clear, saving the settings or leaving Settings brings back the whole list.
-Rooms, devices and buttons have their Add control above the list. Back returns to the previous choice.
+Rooms, devices and buttons have their Add control above the list. Rooms also have their order control there.
+Choose a section in a room or General to see its fields beside the list on wide cards or underneath on phones.
+Devices and Buttons use the same space for the selected item. Switching sections or items keeps the whole draft.
+The review below the fields includes changes in other sections. Links in the review and validation messages reopen the relevant fields in grouped forms. A changed lamp in the room review leads back
+to its checkbox. The checkbox selects which lights follow the room power button and leaves the lights as they are.
+On wide cards the floor plan stays beside the controls for the selected item. Back returns to the previous choice.
 Cancel, Back, Escape and Close offer **Keep editing** or **Discard** when a draft has changes. An entity is picked from what fits: what is
 in the same room comes first, and a search finds it by its name, room or ID. What few homes need is under **More**. Editors scroll between the heading and a separate **Save** bar that reports changes and problems.
 

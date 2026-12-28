@@ -8,7 +8,8 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Buttons</h2><span>Settings</span></header>
+<h2>Buttons</h2><span>
+<button class="row" data-a="directory">Settings</button></span></header>
 <dialog class="discard" aria-labelledby="discard-title">
 <h2 id="discard-title">Discard unsaved changes?</h2>
 <nav class="btns">
@@ -17,22 +18,20 @@
 <div class="scroll">
 <div class="listed">
 <button class="btn" data-do="add">Add a button</button>
+<div class="picker-list" style="--rows:2">
 <section>
-<button class="btn wide" aria-expanded="true" data-do="open" data-n="0">
-<ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight<small>Goodnight · script.demo_goodnight</small></span>
+<button class="row" aria-expanded="true" data-do="open" data-n="0">
+<ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight <small>Goodnight · script.demo_goodnight</small></span>
 <ha-icon icon="mdi:chevron-up"></ha-icon></button>
-<div class="room">
+<div class="room part">
+<section class="room" data-group-id="look">
+<h3>Appearance</h3>
 <div class="field">
 <label><span>Name</span>
 <input autocomplete="off" name="actions/0/name"></label></div>
 <div class="field">
 <label><span>Shorter name for the map</span>
 <input autocomplete="off" name="actions/0/short"></label></div>
-<div class="field">
-<div aria-label="What it runs" role="group"><span>What it runs</span>
-<div class="picker">
-<button class="btn" aria-expanded="false" aria-label="What it runs: Goodnight" data-at="actions/0/run" data-do="f-open"><span>Goodnight<small>script.demo_goodnight</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
 <div class="field">
 <div aria-label="Icon" role="group"><span>Icon</span>
 <div class="picker icon">
@@ -45,13 +44,24 @@
 <div aria-label="Colour" role="group"><span>Colour</span><span class="colour">
 <input aria-label="Colour" name="actions/0/colour" type="color"><span>#818cf8</span>
 <button class="btn round" aria-label="Take out #818cf8" data-at="actions/0/colour" data-do="f-clear">
-<ha-icon icon="mdi:close"></ha-icon></button></span></div></div>
+<ha-icon icon="mdi:close"></ha-icon></button></span></div></div></section>
+<section class="room" data-group-id="run">
+<h3>What it runs</h3>
+<div class="field">
+<div aria-label="What it runs" role="group"><span>What it runs</span>
+<div class="picker">
+<button class="btn" aria-expanded="false" aria-label="What it runs: Goodnight" data-at="actions/0/run" data-do="f-open"><span>Goodnight<small>script.demo_goodnight</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
 <div class="field">
 <label><span>What it says once it has run</span>
-<input autocomplete="off" name="actions/0/message" placeholder="Its name"></label></div>
+<input autocomplete="off" name="actions/0/message" placeholder="Its name"></label></div></section>
+<section class="room" data-group-id="confirm">
+<h3>Confirmation</h3>
 <div class="field">
 <label class="tick">
-<input name="actions/0/confirm" type="checkbox"><span>Needs a second tap</span></label></div>
+<input name="actions/0/confirm" type="checkbox"><span>Needs a second tap</span></label></div></section>
+<section class="room" data-group-id="show">
+<h3>Where it shows</h3>
 <div class="field">
 <div aria-label="Where it shows" role="group"><span>Where it shows</span>
 <div class="ticks">
@@ -90,17 +100,17 @@
 <input data-value="laundry" name="actions/0/rooms" type="checkbox"><span>Laundry</span></label></div>
 <div>
 <label class="tick">
-<input data-value="balcony" name="actions/0/rooms" type="checkbox"><span>Balcony</span></label></div></div></div></div>
+<input data-value="balcony" name="actions/0/rooms" type="checkbox"><span>Balcony</span></label></div></div></div></div></section>
 <nav class="btns">
 <button class="btn" data-do="up" data-n="0" disabled="">Earlier</button>
 <button class="btn" data-do="down" data-n="0">Later</button>
 <button class="btn" data-do="delete" data-n="0">Delete</button></nav></div></section>
 <section>
-<button class="btn wide" aria-expanded="false" data-do="open" data-n="1">
-<ha-icon icon="mdi:door-open"></ha-icon><span>Open downstairs door<small>Open downstairs door · script.demo_open_downstairs_door</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section></div></div>
+<button class="row" aria-expanded="false" data-do="open" data-n="1">
+<ha-icon icon="mdi:door-open"></ha-icon><span>Open downstairs door <small>Open downstairs door · script.demo_open_downstairs_door</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section></div></div></div>
 <div class="save">
-<div class="check" role="status"></div>
+<div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
 <button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>

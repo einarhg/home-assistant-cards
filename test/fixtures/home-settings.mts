@@ -47,7 +47,7 @@ export default {
       prep: [{ click: '[data-a=background]' }] },
     { name: 'rooms', about: 'The rooms to pick one from, on a phone.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=rooms]' }] },
     { name: 'form-room', about: 'Everything that a bedroom can have, with the lights to pick from open.', viewport: 'phone', states, hass: HASS,
-      prep: [{ click: '[data-a=rooms]' }, { click: '[data-room=bedroom]' }, { click: '[data-do=f-open][data-at="rooms/bedroom/light"]' }] },
+      prep: [{ click: '[data-a=rooms]' }, { click: '[data-room=bedroom]' }, { click: '[data-topic=lights]' }, { click: '[data-do=f-open][data-at="rooms/bedroom/light"]' }] },
     { name: 'form-devices', about: 'The devices, with the fields of the washer.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }] },
     { name: 'form-devices-add', about: 'What Home Assistant has and the settings don’t, and every kind of device.', states, hass: HASS, prep: [{ click: '[data-a=devices]' }, { click: '[data-do=add]' }] },
     { name: 'form-home', about: 'The language, the weather, the tabs and the other settings of the home as a whole.', states, hass: HASS, prep: [{ click: '[data-a=home]' }] },

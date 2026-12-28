@@ -11,9 +11,10 @@ export function roomsHtml(home: Home | undefined) {
     light && say('light'), climate && say('thermostat'), home?.floors.length && !drawn.has(id) && say('not on the plan'),
   ].filter(Boolean).join(' · ');
   return html`<div class="listed"><button class="btn" data-a="room">${haIcon('mdi:plus')}${say('Add room')}</button>
-    ${home?.rooms.map((room) => html`<button class="btn wide" data-a="room" data-room=${room.id}>${
+    ${(home?.rooms.length ?? 0) > 1 ? html`<button class="btn" data-a="order">${haIcon('mdi:swap-vertical')}${say('Order of the rooms')}</button>` : ''}
+    ${home?.rooms.map((room) => html`<button class="row" data-a="room" data-room=${room.id}>${
     haIcon(room.icon ?? 'mdi:floor-plan')}
       <span>${room.name}<small>${aboutOf(room)}</small></span>${haIcon('mdi:chevron-right')}</button>`)}
-    ${(home?.rooms.length ?? 0) > 1 ? html`<button class="btn" data-a="order">${haIcon('mdi:swap-vertical')}${say('Order of the rooms')}</button>` : ''}</div>
+    </div>
     <nav class="btns"><button class="btn" data-a="cancel">${say('Cancel')}</button></nav>`;
 }

@@ -8,7 +8,8 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>JSON editor</h2><span>Settings</span></header>
+<h2>JSON editor</h2><span>
+<button class="row" data-a="directory">Settings</button></span></header>
 <dialog class="discard" aria-labelledby="discard-title">
 <h2 id="discard-title">Discard unsaved changes?</h2>
 <nav class="btns">
@@ -40,15 +41,17 @@
 ## Buttons
 [0] data-a=back ""
   tap 1: button text "Copy this for an LLM"; button class "btn go"
-[1] data-a=keep "Keep editing"
+[1] data-a=directory "Settings"
+  tap 1: button text "Start with one room"; button class "btn"
+[2] data-a=keep "Keep editing"
   tap 1: nothing
-[2] data-a=discard "Discard"
+[3] data-a=discard "Discard"
   tap 1: nothing
-[3] data-a=module "Add a module"
+[4] data-a=module "Add a module"
   tap 1: toast "A name has small letters, digits and dashes, and starts with a letter"
-[4] data-a=cancel "Cancel"
+[5] data-a=cancel "Cancel"
   tap 1: only the screen changed
-[5] data-a=copy "Copy"
+[6] data-a=copy "Copy"
   tap 1: toast "Copied"
-[6] data-a=save "Save"
-  tap 1: toast "Saved. Every dashboard shows it now"; button text "ButtonsScripts and scenes for a tap"; button class "row"
+[7] data-a=save "Save"
+  tap 1: toast "Saved. Every dashboard shows it now"; button text "General Language, clock, weather, tabs"; button class "row"

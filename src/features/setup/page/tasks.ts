@@ -1,10 +1,12 @@
 // What an administrator can change by hand without the whole of the settings on the screen: a form for each thing.
 
+import { topics } from '../topics.ts';
+import type { Topic } from '../topics.ts';
 import { EDGE, FAINT, px, SKY, SOFT, TEXT, TYPE, WELL } from '../../../ui/styles.ts';
 import { plain } from '../texts.ts';
 import { say, sayCount } from '../../../core/say.ts';
 import type { Word } from '../../../core/languages.ts';
-import { BackgroundForm } from '../background-form.ts';
+import { BackgroundForm, NAMES } from '../background-form.ts';
 import { ButtonsForm } from '../buttons-form.ts';
 import { DevicesForm } from '../devices-form.ts';
 import type { SetupForm } from '../form.ts';
@@ -17,18 +19,18 @@ import { ReplaceForm } from '../replace-form.ts';
 import { RoomEditor } from '../room-editor.ts';
 import type { Home } from '../../../home/home.ts';
 import type { Settings } from '../../../home/settings.ts';
-import { html } from '../../../ui/html.ts';
+import { html, nothing } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 
 /** The form that a button of the page opens, by its data-a. `room` and `entity`: what it is about, if the button says. */
-export function formFor(task: string | undefined, settings: Settings, hass: SetupHass, { room = '', entity }: DOMStringMap,
+export function formFor(task: string | undefined, settings: Settings, hass: SetupHass, { room = '', entity, topic }: DOMStringMap,
   pictures?: PlanPictures): SetupForm | undefined {
   switch (task) {
-    case 'room': return new RoomEditor(settings, room, hass);
+    case 'room': { const form = new RoomEditor(settings, room, hass); form.sections.selected = topic ?? ''; return form; }
     case 'order': return new OrderForm(settings, hass);
     case 'devices': return new DevicesForm(settings, hass, entity);
     case 'buttons': return new ButtonsForm(settings, hass);
-    case 'home': return new HomeForm(settings, hass);
+    case 'home': { const form = new HomeForm(settings, hass); form.sections.selected = topic ?? ''; return form; }
     case 'films': return new FilmsForm(settings, hass);
     case 'background': return new BackgroundForm(settings, hass);
     case 'replace': return new ReplaceForm(settings, hass, entity);
@@ -47,11 +49,27 @@ export function tasksHtml(home: Home | undefined, forms: boolean, query = '', ad
     const label = say(name);
     const rows = buttons.map((item) => {
       if (!item) return '';
-      const text = plain([label, item.name, item.about].join(' '));
-      if (!words.every((word) => text.includes(word))) return '';
-      total++;
-      return html`<button class="row" data-a=${item.task}>${haIcon(item.icon)}
-        <span>${item.name}<small>${item.about}</small></span>${item.task === 'copy' ? '' : haIcon('mdi:chevron-right')}</button>`;
+      const base = label + ' ' + item.name;
+      const matches = (about: string) => {
+        const text = plain(base + ' ' + about);
+        return words.every(word => text.includes(word));
+      };
+      const sections: Topic[] = topics[item.task as keyof typeof topics] ?? [];
+      const found = matches('') ? [] : sections.filter(section => matches([section.title, ...section.names].map(name => say(name)).join(' ')));
+      if (!found.length && !matches(item.about)) return '';
+      const count = home && ({ rooms: home.rooms.length, devices: home.devices.length, buttons: home.actions.length,
+        plan: home.floors.length || undefined, films: home.films?.lamps.length, ignored: home.ignoredFindings.length } as
+          Record<string, number | undefined>)[item.task];
+      let hint = item.about;
+      if (home && item.task === 'background') hint = say(NAMES[home.backgroundStyle]);
+      if (home && item.task === 'films') hint = say(home.films ? 'Groups of lamps' : 'Set it up');
+      if (home && item.task === 'plan' && !home.floors.length) hint = say('Draw your first floor');
+      const entry = (section?: Topic) => html`<button class="row" data-a=${item.task} data-topic=${section?.id ?? nothing}>${haIcon(item.icon)}
+        <span>${item.name}<small>
+          ${section ? say(section.title) : hint}</small></span>
+        ${count ?? ''}${item.task === 'copy' ? '' : haIcon('mdi:chevron-right')}</button>`;
+      total += found.length || 1;
+      return found.length ? found.map(entry) : entry();
     }).filter(Boolean);
     if (!rows.length) return '';
     const list = html`<div class="tasks">${rows}</div>`;

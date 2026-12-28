@@ -5,7 +5,7 @@ import { say } from '../../../core/say.ts';
 import { closeButton } from '../../../ui/close.ts';
 import { html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
-import { CARD, INSET, PANEL, TEXT } from '../../../ui/styles.ts';
+import { CARD, INSET, PANEL, SKY, SOFT, TEXT } from '../../../ui/styles.ts';
 import { Steps } from '../../../ui/steps.ts';
 
 /** The window that the page is in. */
@@ -54,7 +54,7 @@ export class Back {
     this.dialog?.close();
   }
   remember(data: DOMStringMap) {
-    const selector = ['a', 'room', 'entity'].filter((key) => data[key] !== undefined)
+    const selector = ['a', 'room', 'entity', 'topic'].filter((key) => data[key] !== undefined)
       .map((key) => `[data-${key}="${CSS.escape(data[key]!)}"]`).join('');
     this.origins.set(this.open.step(), { selector, top: this.page.shadowRoot.host.scrollTop });
   }
@@ -104,11 +104,13 @@ export class Back {
   }
 
   /** The arrow, or the page's own symbol where there is nothing to go back to. `about`: what is open, or how the settings are. */
-  headerHtml(about: string) {
+  headerHtml(about: string, fromRooms: boolean) {
     const { within } = this.page, inside = this.open.step() > 0;
     return html`<header>${inside || within ? html`<button class="btn round back" data-a="back" aria-label=${say('Back')}>${
       haIcon('mdi:arrow-left')}</button>` : ''}<h2>${inside || within ? '' : haIcon('mdi:cog-outline')}${inside ? about : say('Settings')}</h2>
-      <span>${inside ? say('Settings') : about}</span>${within ? closeButton({ 'data-a': 'shut' }) : ''}</header>
+      <span>${inside ? html`<button class="row" data-a="directory">${say('Settings')}</button>
+        ${fromRooms ? html`<button class="row" data-a="parent">${say('Rooms')}</button>` : ''}` : about}</span>
+      ${within ? closeButton({ 'data-a': 'shut' }) : ''}</header>
       ${inside ? html`<dialog class="discard" aria-labelledby="discard-title"><h2 id="discard-title">${say('Discard unsaved changes?')}</h2>
         <nav class="btns"><button autofocus class="btn go" data-a="keep">${say('Keep editing')}</button>
           <button class="btn" data-a="discard">${say('Discard')}</button></nav></dialog>` : ''}`;
@@ -118,6 +120,9 @@ export class Back {
 export const backCss = `
   .discard{${CARD};background:${PANEL};color:${TEXT};width:min(92vw,380px);padding:20px}
   .discard::backdrop{background:#04081499;backdrop-filter:blur(6px)}
+  header span:has(.row){display:flex;flex-wrap:wrap;justify-content:end}
+  header span .row{color:${SKY};min-height:44px;width:auto;padding-inline:6px}
+  header span .row+.row::before{content:"/";color:${SOFT};margin-right:12px}
   header h2{min-width:0;overflow-wrap:anywhere}
   .back+h2{margin-right:auto}
   button[data-a]{scroll-margin-top:80px}

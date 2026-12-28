@@ -36,7 +36,11 @@ export class DevicesForm extends ListForm<Device> {
     if (found) this.take(this.found.find(({ entity }) => entity === found));
   }
 
-  get lacks() { return this.list.some(({ entity }) => !entity) ? say('Each device needs an entity.') : ''; }
+  get missingPath() {
+    const n = this.list.findIndex(({ entity }) => !entity);
+    return n < 0 ? '' : `devices/${n}/entity`;
+  }
+  get lacks() { return this.missingPath ? say('Each device needs an entity.') : ''; }
 
   override input(field: FormField) {
     if (field.name === 'wanted') this.wanted = field.value;

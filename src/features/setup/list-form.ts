@@ -1,5 +1,7 @@
 // A form for a list in the settings, such as the buttons or the devices: a row for each, and the fields of the one that is open.
 
+import { same } from './merge.ts';
+import { identity, topics } from './topics.ts';
 import { say } from '../../core/say.ts';
 import { html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
@@ -13,6 +15,7 @@ const MANY = 10;
 export abstract class ListForm<T extends object> extends DraftForm {
   /** Its name in the settings. */
   protected abstract readonly key: 'actions' | 'devices';
+  get listKey() { return this.key; }
   protected open: number | undefined;
   private added = false;
   private find = '';
@@ -66,6 +69,7 @@ export abstract class ListForm<T extends object> extends DraftForm {
   override act(data: DOMStringMap) {
     const n = Number(data.n);
     switch (data.do) {
+      case 'reveal': return this.show(n);
       case 'open': return this.show(this.open === n ? undefined : n);
       case 'up': return this.move(n, n - 1);
       case 'down': return this.move(n, n + 1);
@@ -77,10 +81,19 @@ export abstract class ListForm<T extends object> extends DraftForm {
   }
 
   private openHtml(item: T, n: number) {
-    return html`<div class="room">${this.notes(item)}${this.fields.html(`${this.key}/${n}`)}
+    return html`<div class="room part">${this.notes(item)}${this.key === 'actions'
+      ? topics.buttons.map(({ title, keys, id }) => html`<section class="room" data-group-id=${id}><h3>${say(title)}</h3>
+        ${this.fields.html(`actions/${n}`, { only: keys })}</section>`)
+      : topics.devices.map(({ title, id }) => html`<section class="room" data-group-id=${id}><h3>${say(title)}</h3>
+        ${this.fields.html(`devices/${n}`, id === 'identity' ? { only: identity } : { without: identity })}</section>`)}
       <nav class="btns"><button class="btn" data-do="up" data-n=${n} ?disabled=${!n}>${say('Earlier')}</button>
         <button class="btn" data-do="down" data-n=${n} ?disabled=${n === this.list.length - 1}>${say('Later')}</button>
         <button class="btn" data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
+  }
+
+  private changedAt(item: T, n: number) {
+    const before = this.source[this.key]?.[n];
+    return !same(before, item);
   }
 
   html() {
@@ -89,10 +102,12 @@ export abstract class ListForm<T extends object> extends DraftForm {
       .filter(({ n, name, about }) => n === open || words.every((word) => `${name} ${about}`.toLowerCase().includes(word)));
     return html`${list.length > MANY ? html`<div class="room"><label>${say('Search')}<input type="search" name="find" .value=${find} autocomplete="off"
         placeholder=${say('Name, kind or room')}></label></div>` : ''}
-      <div class="listed">${this.addHtml()}
-        ${rows.map(({ item, n, icon, name, about }) => html`<section><button class="btn wide" data-do="open" data-n=${n} aria-expanded=${
+      <div class="listed">${this.addHtml()}<div class="picker-list" style=${`--rows:${rows.length}`}>
+        ${rows.map(({ item, n, icon, name, about }) => html`<section><button class="row" data-do="open" data-n=${n} aria-expanded=${
         open === n}>
-        ${haIcon(icon)}<span>${name}<small>${about}</small></span>${haIcon(`mdi:chevron-${open === n ? 'up' : 'down'}`)}</button>${
-        open === n ? this.openHtml(item, n) : ''}</section>`)}${rows.length || !find ? '' : html`<p>${say('Nothing found')}</p>`}</div>`;
+        ${haIcon(icon)}<span>${name}
+          ${this.changedAt(item, n) ? html`<small>${haIcon('mdi:pencil')}${say('changed')}</small>` : ''}<small>${about}</small></span>
+          ${haIcon(`mdi:chevron-${open === n ? 'up' : 'down'}`)}</button>${
+        open === n ? this.openHtml(item, n) : ''}</section>`)}</div>${rows.length || !find ? '' : html`<p>${say('Nothing found')}</p>`}</div>`;
   }
 }

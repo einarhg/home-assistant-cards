@@ -1,5 +1,6 @@
 // The forms for the home as a whole: its languages, weather and tabs, the order of its rooms, and the lights for films.
 
+import { Sections, topics } from './topics.ts';
 import { say } from '../../core/say.ts';
 import type { Settings } from '../../home/settings.ts';
 import { html } from '../../ui/html.ts';
@@ -11,7 +12,12 @@ import { roomNames } from './fields/words.ts';
 
 export class HomeForm extends DraftForm {
   readonly title = say('General');
-  html() { return html`<div class="room">${this.fields.html('home')}</div>`; }
+  readonly sections = new Sections();
+  override act(data: DOMStringMap) {
+    if (data.do === 'topic') this.sections.selected = data.topic ?? '';
+    else super.act(data);
+  }
+  html() { return this.sections.html(topics.home, ({ keys }) => this.fields.html('home', { only: keys })); }
 }
 
 export class OrderForm extends DraftForm {
@@ -35,6 +41,7 @@ export class OrderForm extends DraftForm {
 }
 
 export class FilmsForm extends DraftForm {
+  readonly lighting = true;
   readonly title = say('Movie night');
 
   override act(data: DOMStringMap) {
@@ -65,7 +72,10 @@ export class FilmsForm extends DraftForm {
       ${say('A script in Home Assistant does that. A blueprint makes it:')} <a href=${guide} target="_blank" rel="noreferrer">${
         say('the blueprints')}</a>.</p>`;
     if (!this.draft.films) return html`${about}<nav class="btns"><button class="btn" data-do="start">${say('Set it up')}</button></nav>`;
-    return html`${about}<div class="room">${this.fields.html('films')}<nav class="btns"><button class="btn" data-do="end">${
+    return html`${about}<div class="room">
+      ${topics.films.map(({ title, keys, id }) => html`<section data-group-id=${id} class="room"><h3>${say(title)}</h3>
+        ${this.fields.html('films', { only: keys })}</section>`)}
+      <nav class="btns"><button class="btn" data-do="end">${
       say('Take the films out')}</button></nav></div>`;
   }
 }

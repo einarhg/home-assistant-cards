@@ -26,7 +26,8 @@ function rowHtml(language: string, { text, own, boxes }: TextRow) {
   const name = english(text);
   return html`<div class="text${own ? ' own' : ''}"><span>${name}</span>${boxes.map(({ form, cards, words }) => {
     const numbers = form && numbersOf(language, form);
-    return html`<label>${numbers ? html`<small>${numbers}</small>` : ''}<textarea rows=${Math.ceil((words || cards).length / 44)} lang=${language}
+    return html`${cards !== name ? html`<small>${cards}</small>` : ''}
+      <label>${numbers ? html`<small>${numbers}</small>` : ''}<textarea rows=${Math.ceil((words || cards).length / 44)} lang=${language}
       data-text=${text} data-form=${form} placeholder=${cards}
       aria-label=${numbers ? `${name} (${numbers})` : name} .value=${live(words)}>${words}</textarea></label>`;
   })}</div>`;

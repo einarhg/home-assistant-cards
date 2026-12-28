@@ -8,7 +8,8 @@
 <header>
 <button class="btn round back" aria-label="Back" data-a="back">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
-<h2>Floor plan</h2><span>Settings</span></header>
+<h2>Floor plan</h2><span>
+<button class="row" data-a="directory">Settings</button></span></header>
 <dialog class="discard" aria-labelledby="discard-title">
 <h2 id="discard-title">Discard unsaved changes?</h2>
 <nav class="btns">
@@ -28,6 +29,7 @@
 <ha-icon icon="mdi:magnify-minus-outline"></ha-icon></button>
 <button class="btn round" aria-label="Look closer" data-do="closer" title="Look closer">
 <ha-icon icon="mdi:magnify-plus-outline"></ha-icon></button></div>
+<div class="workbench">
 <div class="plan-box" style="--shape:1.3333">
 <svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 1280 960">
 <defs>
@@ -231,6 +233,7 @@
 <g class="grip radiator" aria-label="End of the radiator" aria-pressed="false" data-do="grip" data-handle="radiator 1" data-key="radiator 1" role="button" tabindex="0">
 <circle class="reach" cx="450" cy="771" r="42.66666666666667"></circle>
 <circle cx="450" cy="771" r="16"></circle></g></svg></div>
+<div>
 <section aria-live="polite">
 <p><b>Living room</b> · 3.41 × 4.59 m, 15.7 m²</p>
 <p>Drag a corner, or the middle of a wall to move all of it.</p>
@@ -269,9 +272,9 @@
 <button class="btn" data-do="off-plan">Take it off the plan</button></nav>
 <p class="note">Its lamps go off the plan with it: Ceiling, Tri, Globe, Floor lamp, TV backlight, Lava lamp.</p></div></section>
 <div class="room">
-<p class="hint">Every room is on the plan. A new one is made under “Rooms” in the settings, and then drawn here.</p></div></div>
+<p class="hint">Every room is on the plan. A new one is made under “Rooms” in the settings, and then drawn here.</p></div></div></div></div>
 <div class="save">
-<div class="check" role="status"></div>
+<div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
 <button class="btn go" data-a="save" disabled="">Save</button></nav></div></article></main>
