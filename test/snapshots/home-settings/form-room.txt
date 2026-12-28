@@ -108,7 +108,7 @@
 <div id="part-lights" class="room part">
 <div class="power">
 <div class="simulation">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95); --k: 0.38671875;"></home-plan-preview>
+<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview>
 <div class="effect" role="status">All lights on</div>
 <div class="try"><small>Preview only. Your lights won’t change.</small>
 <button class="btn" aria-pressed="false" data-do="simulate">

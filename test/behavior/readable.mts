@@ -127,6 +127,8 @@ export const levelsShow = (scenario: string): Behavior[] => [{
     const wrong = await page.evaluate(() => {
       const found: string[] = [];
       const { root } = window.testCard();
+      // The rows of an opening panel come in one by one, each a little smaller at first.
+      for (const moving of root.getAnimations()) if (moving.effect?.getComputedTiming().endTime !== Infinity) moving.finish();
       for (const bar of root.querySelectorAll<HTMLElement>('.lvb.on:not(.plain,.grad)')) {
         const fill = bar.querySelector<HTMLElement>(':scope > b')!, before = bar.style.getPropertyValue('--lp');
         fill.style.transition = 'none';

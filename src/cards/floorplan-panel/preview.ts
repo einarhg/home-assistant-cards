@@ -77,7 +77,7 @@ export class PlanPreview extends HTMLElement {
     const plan = this.shadowRoot.getElementById('plan');
     if (!plan?.clientWidth) return;
     const scale = String(plan.clientWidth / this.floor.view.w);
-    this.style.setProperty('--k', scale);
+    plan.style.setProperty('--k', scale);
     if (this.current?.open) this.fit.onPlan(this.model, scale, false);
   }
 

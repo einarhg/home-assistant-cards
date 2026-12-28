@@ -81,7 +81,7 @@
 <button aria-pressed="false" data-a="view" data-list="true">
 <ha-icon icon="mdi:format-list-bulleted"></ha-icon>List</button></div></div>
 <div class="atlas">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95); --k: 0.27578125;"></home-plan-preview></div>
+<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
 <div class="map-tools"><small>
 <ha-icon icon="mdi:layers-outline"></ha-icon> Home</small>
 <button class="btn quiet" data-a="draw" data-level="0">
