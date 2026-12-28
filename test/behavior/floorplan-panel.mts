@@ -673,6 +673,33 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'recent covers and media shortcuts fit with larger text on folded and unfolded phones', scenario: 'music-rest',
+    async check(page) {
+      await largerText(page, 2);
+      for (const [width, height, layout] of [[360, 800, 'isport'], [560, 680, 'stacked']] as const) {
+        await page.setViewportSize({ width, height });
+        await page.locator(`floorplan-panel-card.${layout}`).waitFor();
+        const shortcuts = page.locator('#rc-mu .rest-tile');
+        assert.equal(await shortcuts.count(), 2);
+        const problems = await shortcuts.evaluateAll((buttons) => buttons.flatMap((button) => {
+          const { top, right, bottom, left } = button.getBoundingClientRect();
+          const icon = button.querySelector('ha-icon')!.getBoundingClientRect();
+          const label = [...button.querySelector('span')!.childNodes].find((node) => node.nodeType === Node.TEXT_NODE)!;
+          const range = document.createRange();
+          const contains = (rect: DOMRect) => rect.top >= top && rect.bottom <= bottom && rect.left >= left && rect.right <= right;
+          return [...label.textContent!.matchAll(/\S+/g)].flatMap(({ 0: word, index }) => {
+            range.setStart(label, index);
+            range.setEnd(label, index + word.length);
+            const lines = range.getClientRects();
+            return contains(icon) && lines.length === 1 && contains(lines[0]!) ? [] : [word];
+          });
+        }));
+        assert.deepEqual(problems, [], layout);
+        assert.equal(await page.locator('#rc-mu .rest-cover').count(), 3);
+      }
+    },
+  },
+  {
     name: 'the library lies over the plan: a cover plays and the plan comes back, a name shows the songs, a song can be queued', scenario: 'library',
     async check(page) {
       const library = page.locator('home-music-library');

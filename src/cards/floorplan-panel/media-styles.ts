@@ -47,8 +47,6 @@ export const mediaCss = `
     .pl.rest .pl-in{padding:12px}
     .rest .pl-art{width:56px;height:56px}
     .rest-row{max-width:none}`)}
-  ${onlyFor(':host(.stacked)', `
-    .pl.rest .pl-in{display:grid;grid-template-columns:minmax(0,1fr) 332px;align-items:center;gap:18px}`)}
   ${onlyFor(':host(:is(.isport,.stacked))', `${SMALL_DECK}
   [data-opened=film]>#rc-act{order:2}`)}
 `;

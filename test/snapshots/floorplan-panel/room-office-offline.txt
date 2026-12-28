@@ -408,8 +408,9 @@
 <div class="pl-t">Nothing playing</div>
 <div class="pl-s">Pick a playlist, station or album</div></div></div>
 <div class="rest-row">
+<div class="rest-actions">
 <button class="btn tile rest-tile" data-pl="lib">
-<ha-icon icon="mdi:music-box-multiple"></ha-icon><span>All music</span></button></div></div></div></div>
+<ha-icon icon="mdi:music-box-multiple"></ha-icon><span>All music</span></button></div></div></div></div></div>
 <div id="rc-wx" class="card rc">
 <div class="wx-now" data-more="weather.demo_forecast_home" role="button" tabindex="0">
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>

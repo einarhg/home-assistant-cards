@@ -60,10 +60,10 @@ export class RecentMusic {
   }
 }
 
-/** How many covers fit beside the two other tiles. */
+/** How many recent covers to show. */
 const COVERS = 3;
 
-/** One of the square buttons beside the covers. `tap`: how the card knows a tap on it. */
+/** A shortcut by the recent covers. `tap` tells the card what to open. */
 export const restTile = (tap: Attributes, icon: string, name: string) =>
   html`<button class="btn tile rest-tile" ${attributes(tap)}>${haIcon(icon)}<span>${name}</span></button>`;
 
@@ -86,15 +86,22 @@ export function restHtml(
       <div class="pl-tt" data-pl="lib" role="button" tabindex="0"><div class="pl-k"><span>${p.status}${name ? ` · ${name}` : ''}</span></div>
         <div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
       ${p.idle ? '' : html`<button class="btn round go" data-pl="pp" aria-label=${say('Play')}>${ICONS.play}</button>`}</div>
-    ${covers.length || tiles.length ? html`<div class="rest-row">${covers}${tiles}</div>` : ''}</div></div>`;
+    ${covers.length || tiles.length ? html`<div class="rest-row">
+      ${covers.length ? html`<div class="rest-covers">${covers}</div>` : ''}
+      ${tiles.length ? html`<div class="rest-actions">${tiles}</div>` : ''}
+    </div>` : ''}</div></div>`;
 }
 
 /** Goes after playerCss. */
 export const restCss = `
-  .rest-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:${px(8)};max-width:${px(400)}}
-  .pl .rest-cover{-webkit-appearance:none;appearance:none;aspect-ratio:1;margin:0;padding:0;border:0;border-radius:${px(12)};
+  .rest-row,.rest-actions{display:flex;flex-wrap:wrap;gap:${px(8)}}
+  .rest-row{align-items:center;max-width:${px(400)}}
+  .rest-covers{display:flex;gap:inherit;max-width:100%}
+  .rest-actions{flex:1 1 auto;min-width:0}
+  .pl .rest-cover{-webkit-appearance:none;appearance:none;width:${px(48)};aspect-ratio:1;margin:0;padding:0;border:0;border-radius:${px(12)};
     background:#ffffff14 center/cover;box-shadow:inset 0 0 0 1px ${EDGE};color:${SOFT};cursor:pointer;transition:scale .12s}
   .rest-cover:active{scale:.95}
-  /* Square beside the covers. Alone they would be as high as the panel is wide. */
-  .rest-cover~.rest-tile.btn{aspect-ratio:1;min-height:0;padding:${px(2)};font-size:${px(12)};line-height:1.12}
+  .rest-actions>.rest-tile.btn{flex:1 1 auto;max-width:100%}
+  .rest-tile.btn>span{max-width:100%;overflow-wrap:break-word}
+  .rest-covers+.rest-actions>.rest-tile.btn{min-height:${px(48)};padding:${px(4)} ${px(6)};font-size:${px(12)}}
 `;

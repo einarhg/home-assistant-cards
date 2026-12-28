@@ -785,7 +785,7 @@ export default {
     },
     {
       name: 'music-rest',
-      about: 'Home with nothing playing: the last song, what was played lately, all music and Movie night.',
+      about: 'Home with nothing playing: the last song, three recent covers, and shortcuts to all music and Movie night.',
       home: withFilms,
       states: { ...base, ...films() },
       hass: hass(NOW, null, LIBRARY),

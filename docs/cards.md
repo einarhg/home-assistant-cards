@@ -185,7 +185,8 @@ After a change of player or a refresh, the latest request decides what was playe
 If the library cannot answer, the card can try again on a later update.
 
 One card in the side panel on Home. While nothing plays, it has the last song with a button to go on, and what was played or
-added last, one tap each. While music plays, it is the player with its volume. While a film plays or is paused on the TV, its
+added last, one tap each. When space is tight, the library and film shortcuts wrap below the recent covers. Their buttons grow
+with the labels. While music plays, it is the player with its volume. While a film plays or is paused on the TV, its
 controls and progress take the place of the music, with the lights for it below, and that TV on the plan glows. When the film
 stops, the music comes back.
 
