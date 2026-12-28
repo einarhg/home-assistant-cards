@@ -1,0 +1,175 @@
+// The lifetime of an edit, from opening a form to checking, merging, saving and undoing it.
+import type { HassRegistry, HassStates, HassServices } from '../../../core/ha.ts';
+import { say } from '../../../core/say.ts';
+import { loadModules } from '../../../home/modules.ts';
+import { isRecord } from '../../../home/rules.ts';
+import { FirstPage } from './first-page.ts';
+import type { Settings } from '../../../home/settings.ts';
+import { homeStore, saveSettings } from '../../../home/store.ts';
+import type { Ask, SettingsHass } from '../../../home/store.ts';
+import { BaseCard } from '../../../ui/base-card.ts';
+import { html } from '../../../ui/html.ts';
+import { draft } from '../draft.ts';
+import { placeName } from '../fields/words.ts';
+import { pathOf } from '../fields/paths.ts';
+import type { SetupForm } from '../form.ts';
+import { merge, same } from '../merge.ts';
+import { HomeTexts } from '../texts.ts';
+import { Beside } from './beside.ts';
+import { Editor } from './editor.ts';
+import { Saved } from './outcome.ts';
+import { together } from './read.ts';
+import { jump, destination } from './reveal.ts';
+import { Refusal } from './review.ts';
+import { problemsHtml } from './status.ts';
+
+export type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: { is_admin?: boolean } };
+
+export abstract class Editing extends BaseCard<object, Hass> {
+  protected editor = new Editor();
+  /** The settings there were when it or a form was opened. */
+  protected from: unknown;
+  /** The cards' texts, while somebody corrects them. */
+  protected texts: HomeTexts | null = null;
+  /** Counts how often their list was to be drawn again. */
+  protected listed = 0;
+  protected saving = false;
+  /** A form for a part of the settings, or the list of rooms to pick one from. */
+  protected form: SetupForm | 'rooms' | null = null;
+  /** The form was picked in the list of rooms, and Back goes there. */
+  protected fromRooms = false;
+  /** Why the last save was refused, until the next one. */
+  protected refusal = new Refusal();
+  /** The last save here. */
+  protected saved: Saved | null = null;
+  /** What there is in Home Assistant beside the settings: dashboards and automations. */
+  protected first = new FirstPage();
+  protected beside = new Beside();
+
+  override get unsaved() { return this.editor.text !== null || !!this.texts || !!this.form || this.beside.planning; }
+  /** The open form. */
+  protected get opened() { return this.form === 'rooms' ? null : this.form; }
+  /** Closing what is open would lose something. */
+  protected get changed() {
+    const { opened, texts, editor: { text } } = this;
+    return opened?.changed ?? texts?.changed ?? (text !== null && !same(this.read(text).settings, this.from ?? draft(this.hass ?? {}).settings));
+  }
+  /** Only administrators may change dashboards, and the settings are in one. */
+  protected get mayEdit() { return !!this.hass?.user?.is_admin; }
+
+  /** Opens the editor with these settings. */
+  protected edit(settings: unknown, questions?: string[]) {
+    this.editor.open(settings, questions);
+    this.from = homeStore.settings;
+  }
+
+  /** Somebody else has saved since the editor was opened. */
+  protected get stale() {
+    return (this.editor.text !== null || !!this.opened) && !same(homeStore.settings, this.from);
+  }
+
+  protected close() {
+    this.refusal.clear();
+    this.form = null;
+    this.fromRooms = false;
+    this.texts = null;
+    this.editor.close();
+    this.beside.planning = false;
+  }
+
+  /** The settings as they are in the open form or the editor. */
+  protected read(text = this.editor.text ?? '') {
+    return together(() => (this.opened ? this.opened.settings() : JSON.parse(text)), this.editor.codes, this.hass);
+  }
+
+  protected checked() {
+    const { texts, opened } = this;
+    if (opened?.lacks) return { canSave: false, box: html`<div class="check" role="status">
+      ${jump(opened.missingPath ?? '', opened.lacks)}</div>` };
+    const { problems } = texts ?? this.read();
+    // Only whoever sees the settings themselves wants to hear about their format.
+    const fine = () => (texts || opened ? '' : say('The format has no mistakes'));
+    const nameOf = opened ? (path: string) => jump(destination(opened, pathOf(path)), placeName(opened.settings(), this.hass?.areas, pathOf(path))) : undefined;
+    return {
+      canSave: !this.saving && !this.stale && !problems.length && texts?.changed !== false && opened?.changed !== false,
+      box: html`<div class="check" role="status">${problems.length ? problemsHtml(problems.slice(0, 12), nameOf) : fine()}</div>`,
+    };
+  }
+
+  /** Saves what is open, and closes it. */
+  protected async save() {
+    const { texts, opened } = this;
+    const [before, room] = [homeStore.settings, opened?.savedId];
+    let warning: string | undefined;
+    this.refusal.clear();
+    const done = await this.during(async () => {
+      warning = texts ? await homeStore.change((settings) => texts.putIn(settings)) : await this.saveEditor();
+    }, (why) => { this.refusal.why = why; });
+    if (!done) return homeStore.load(); // somebody else may have been first
+    this.close();
+    this.first.reset();
+    this.saved = new Saved(before, homeStore.settings, room);
+    this.redraw();
+    this.toast(warning ?? say('Saved. Every dashboard shows it now'));
+  }
+
+  /** Puts the settings back as they were before the last save here. Not over what somebody else has saved since. */
+  protected async undo() {
+    const { saved } = this;
+    if (!saved || !this.hass?.callWS) return;
+    await this.during(async () => {
+      const warning = await saveSettings(this.ask, saved.before, { settings: saved.after });
+      this.saved = null;
+      this.toast(warning ?? say('The settings are as they were before'));
+    });
+    await homeStore.load();
+    this.redraw();
+  }
+
+  /** Changes something in Home Assistant, while nothing on the page can be pressed. False when that was refused, and `refused` hears why. */
+  protected async during(change: () => Promise<unknown>, refused?: (why: string) => void) {
+    this.saving = true;
+    this.redraw();
+    try {
+      await change();
+      return true;
+    } catch (error) {
+      const why = error instanceof Error ? error.message : say('Home Assistant refused');
+      refused?.(why);
+      this.toast(say('Not saved: {why}', { why }));
+      return false;
+    } finally {
+      this.saving = false;
+      this.redraw();
+    }
+  }
+
+  protected ask = (message: Parameters<Ask>[0]) => this.hass!.callWS!(message);
+
+  /** Takes in what somebody else saved meanwhile. Where both changed the same, `keep` decides, and without it the page asks. */
+  protected takeIn(keep?: string) {
+    const { opened, refusal } = this, theirs = homeStore.settings;
+    const side = refusal.chosen(keep, theirs);
+    refusal.clear();
+    if (opened) {
+      const conflicts = opened.startFrom((theirs ?? { version: 2, rooms: {} }) as Settings, side);
+      if (conflicts.length) refusal.ask(conflicts, theirs);
+      else this.from = theirs;
+      return;
+    }
+    const { settings: mine } = this.read();
+    if (mine === undefined) return this.toast(say('First mend what isn’t JSON'));
+    const { settings, conflicts } = merge(this.from, mine, theirs, side);
+    if (conflicts.length && !side) refusal.ask(conflicts, theirs);
+    else this.edit(settings);
+  }
+
+  protected async saveEditor() {
+    const { settings } = this.read();
+    const broken = !this.opened && [...(await loadModules(isRecord(settings) ? settings.modules : undefined)).values()].find(({ trouble }) => trouble);
+    if (broken) throw new Error(say('the module {id} doesn’t run: {why}', { id: broken.id, why: broken.trouble! }));
+    const warning = await saveSettings(this.ask, settings, { settings: this.from });
+    await homeStore.load();
+    return warning;
+  }
+}
