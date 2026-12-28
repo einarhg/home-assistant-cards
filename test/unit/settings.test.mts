@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
 import { actionsOn, devicesIn, devicesOf, mainPlayer, readHome, unknownOption } from '../../src/home/home.ts';
+import { readHeater, restoreHeater } from '../../src/devices/heater.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
 import { privateModule, useModules } from '../../src/home/modules.ts';
@@ -14,6 +15,44 @@ import { reference, schema } from '../../tools/reference.mts';
 import { differences } from '../../tools/settings.mts';
 import { withFilms } from '../states.mts';
 import { exampleHome } from '../example.mts';
+
+test('a manual-reset heater requires sustained readings and distinguishes interruptions from missing data', () => {
+  const h = devicesOf(loadHome('townhouse'), 'heater')[0]!;
+  const read = (minute: number, state: string, relay = 'on', report = minute) => readHeater({ states: {
+    [h.entity]: { state: relay }, [h.power!]: { state, last_updated: new Date(report * 60000).toISOString() },
+  } }, h, minute * 60000);
+  assert.equal(read(1, '800').heating, false);
+  assert.equal(read(2, '850').heating, true);
+  assert.equal(read(3, '20').heating, false);
+  assert.equal(read(4, 'unknown').attention, false);
+  assert.equal(read(5, '0', 'off').on, false);
+  assert.equal(read(6, '0').check, true);
+  assert.equal(read(12, '1').attention, false);
+  assert.equal(read(16, '1').attention, true);
+  assert.equal(read(17, '25').check, true);
+  assert.equal(read(19, '25').check, false);
+  assert.equal(read(31, '850', 'on', 19).power, '');
+  restoreHeater(h, [{ at: 1, state: 'on' }], [{ at: 32 * 60000, state: '850' }]);
+  assert.equal(read(34, '900').heating, true);
+  assert.equal(read(35, '0', 'unavailable').check, false);
+});
+
+test('a heater that draws nothing is noticed although a browser hears of the same number only once', () => {
+  const read = (state: string, reported: number, now: number, relay = 'on', since = 0, h = devicesOf(loadHome('townhouse'), 'heater')[0]!) => readHeater({ states: {
+    [h.entity]: { state: relay, last_changed: new Date(since * 60000).toISOString() },
+    [h.power!]: { state, last_changed: new Date(reported * 60000).toISOString(), last_updated: new Date(reported * 60000).toISOString() },
+  } }, h, now * 60000);
+  assert.deepEqual([read('0', 100, 109).attention, read('0', 100, 109).power], [false, '0 W']);
+  assert.equal(read('0', 100, 135).attention, true, 'also for a page that was opened only now');
+  assert.equal(read('0', 100, 135, 'on', 130).attention, false, 'the time counts from when the plug came on');
+  assert.equal(read('0', 100, 145, 'on', 130).attention, true, 'and needs no new number');
+  assert.equal(read('unavailable', 100, 135).attention, false, 'lost contact is no power cut');
+  assert.equal(read('40', 100, 135).power, '', 'a draw that stands still has lost contact');
+  const h = devicesOf(loadHome('townhouse'), 'heater')[0]!;
+  assert.equal(read('0', 100, 120, 'on', 0, h).attention, true);
+  assert.deepEqual([read('1', 120, 121, 'on', 0, h).attention, read('40', 122, 122, 'on', 0, h).check], [true, true]);
+  assert.equal(read('41', 124, 124, 'on', 0, h).check, false, 'two minutes of draw clear it');
+});
 
 const problemsOf = (change: (settings: Settings) => void, home = 'example') => {
   const settings = readSettings(home) as Settings;

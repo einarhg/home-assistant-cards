@@ -163,6 +163,14 @@ doors, curtains, heaters, appliances, [whatever else there is](devices.md#any-ot
 One row moves all the curtains of a room, and **One at a time** has a row for each. Then comes **Vacuum this room**, for rooms the robot
 can clean on their own. Where it knows two rooms as one, the button names both.
 
+For a [heater](settings.md#kind-heater) with **Manual reset after power loss**, the badge and room show readings only.
+Open the badge or expand the row for six or 24 hours of estimated high draw. Stripes mark lost contact.
+Steam and the rotating line follow a minute above the heating threshold. This cannot tell you the water temperature.
+Energy totals and plug readings appear when configured. After an off-to-on transition check the reset at the device.
+With a no-draw limit configured, ten minutes at or below it while on adds a reminder. Two minutes of draw clear
+the reset prompt. Lost contact breaks the timers. While there is a draw its number keeps moving, so one that stands still for five
+minutes, unless configured otherwise, has lost contact. No draw may be the same number for hours.
+
 Lock a door from its room. To unlock it, tap the lock on the plan or **More** in the room, and use Home Assistant's own
 dialog.
 

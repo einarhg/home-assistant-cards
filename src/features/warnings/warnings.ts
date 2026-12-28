@@ -7,6 +7,7 @@ import { dateText, HOUR, timeText } from '../../core/time.ts';
 import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
+import { readHeater } from '../../devices/heater.ts';
 import { troubleOf } from '../../devices/other/index.ts';
 import { mapChange, readVacuum } from '../../devices/vacuum/index.ts';
 import { weatherAlerts } from '../../devices/weather-alerts.ts';
@@ -81,6 +82,11 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
     ...home.rooms.map((room) => climateWarning(hass, room, now)),
     ...vacuums.filter((vacuum) => readVacuum(hass, vacuum).error)
       .map((vacuum): Warning => ({ level: 2, text: say('{name} needs help', { name: robotName(vacuum) }), entity: vacuum.entity })),
+    ...devicesOf(home, 'heater').map((heater): Warning | undefined => {
+      if (!heater.manual_reset) return;
+      const status = readHeater(hass, heater, now);
+      return status.attention ? { level: 1, text: status.word!, about: status.hint, ...(heater.room && { room: heater.room.id }) } : undefined;
+    }),
     ...devicesOf(home, 'other').map((device): Warning | undefined => {
       const trouble = troubleOf(hass, device);
       return trouble && { level: trouble.level, text: trouble.text, entity: device.entity };

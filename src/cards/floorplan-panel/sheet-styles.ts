@@ -44,7 +44,7 @@ export const roomSheetCss = [
   .kv .k ha-icon{flex:none;--mdc-icon-size:${px(20)};color:${SOFT}}
   .kv:has([data-act=svc]){flex-wrap:nowrap}.kv [data-act=svc]{min-width:${px(44)};padding:0}
   .facts{margin:${px(4)} 0 ${px(8)};font-size:${TYPE.small};line-height:1.4;color:${SOFT};overflow-wrap:anywhere}
-  .each summary{min-height:${px(44)};display:flex;align-items:center;cursor:pointer;color:${SKY};font-size:${TYPE.words}}`,
+  .each summary{min-height:${px(44)};display:flex;align-items:center;gap:${px(10)};cursor:pointer;color:${SKY};font-size:${TYPE.words}}`,
   // A name, and a bar for how far each is open. The bars get what the name leaves, or go below it, so it never breaks inside a word for them.
   '.kv .k:has(.how-open),.how-open,.minis{flex:1}',
   `.how-open{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:${px(6)} ${px(8)}}.minis{display:flex;gap:${px(8)}}`,

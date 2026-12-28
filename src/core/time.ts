@@ -46,7 +46,7 @@ export function hourText(at: Moment, { timeZone, units: { hour12, language } }: 
     : new Intl.DateTimeFormat('en-GB', { hour: '2-digit', timeZone }).format(date);
 }
 
-const MINUTE = 60000, DAY = 86400000;
+export const MINUTE = 60000, DAY = 86400000;
 
 /** The midnights between two times where the home is, also when the clocks change on the way. */
 export function midnights(start: number, end: number, { timeZone }: Pick<When, 'timeZone'>) {

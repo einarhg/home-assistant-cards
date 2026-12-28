@@ -1149,6 +1149,45 @@
                 "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
                 "description": "Its power in watts"
               },
+              "manual_reset": {
+                "type": "boolean",
+                "description": "It needs a reset by hand after a power cut. Then the cards only show readings, and never switch it"
+              },
+              "no_load_watts": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Up to this many watts it draws nothing. Ten minutes of that ask for a look at the device. No reminder unless set"
+              },
+              "report_minutes": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Minutes without a new number before a draw counts as lost contact. 5 unless set"
+              },
+              "energy_today": {
+                "type": "string",
+                "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
+                "description": "Energy today"
+              },
+              "energy_yesterday": {
+                "type": "string",
+                "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
+                "description": "Energy yesterday"
+              },
+              "energy_month": {
+                "type": "string",
+                "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
+                "description": "Energy this month"
+              },
+              "current": {
+                "type": "string",
+                "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
+                "description": "Current"
+              },
+              "voltage": {
+                "type": "string",
+                "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
+                "description": "Voltage"
+              },
               "heating_watts": {
                 "type": "number",
                 "exclusiveMinimum": 0,

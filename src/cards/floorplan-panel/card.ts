@@ -210,8 +210,8 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     clearInterval(this.side.progressTimer ?? undefined);
     this.header.timer = this.side.progressTimer = null;
   }
-
   resetData() {
+    this.sheet.meters.stop();
     this.sheet.lights.reset();
     this.overlay.close({ atOnce: true });
     clearTimeout(this.previewing);

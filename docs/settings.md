@@ -209,6 +209,14 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `entity` * | `switch.…`, `climate.…`, `water_heater.…` | A hot tub or another heater |
 | `power` | `sensor.…` | Its power in watts |
+| `manual_reset` | `true` or `false` | It needs a reset by hand after a power cut. Then the cards only show readings, and never switch it |
+| `no_load_watts` | number above 0 | Up to this many watts it draws nothing. Ten minutes of that ask for a look at the device. No reminder unless set |
+| `report_minutes` | number above 0 | Minutes without a new number before a draw counts as lost contact. 5 unless set |
+| `energy_today` | `sensor.…` | Energy today |
+| `energy_yesterday` | `sensor.…` | Energy yesterday |
+| `energy_month` | `sensor.…` | Energy this month |
+| `current` | `sensor.…` | Current |
+| `voltage` | `sensor.…` | Voltage |
 | `heating_watts` | number above 0 | It is heating above this. 200 unless set |
 
 ### Kind `person`

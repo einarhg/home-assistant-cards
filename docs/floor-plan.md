@@ -115,7 +115,7 @@ were made for: the page `/home-cards` says which one it has now. Then the cards 
 | `defs` | Gradients and patterns for the others |
 | `furniture` | Drawn with the symbols |
 | `tv` | Only for TVs without [`turn`](#the-steps), which the cards don't draw: a line `class="tv"` that glows while any of them on this floor is on, and `id="tvl"` for the light on the floor |
-| `tub` | `id="tub"` and `id="steam"`, shown while a heater on this floor is on |
+| `tub` | `id="tub"` and `id="steam"`, shown while a heater on this floor is on. A [manual-reset heater](cards.md#home) drives steam only when heating alone on its floor |
 | `shower` | `id="shsteam"`, shown while somebody showers in the room with `shower: true` |
 
 A drawing without layers is all furniture. Nothing in it may run code or load anything: the check refuses scripts, links,

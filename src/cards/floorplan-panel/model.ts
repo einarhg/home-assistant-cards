@@ -38,7 +38,7 @@ function watched(device: Device): (string | undefined)[] {
   switch (device.kind) {
     case 'vacuum': return moduleOf(device).watches(device);
     case 'appliance': return watches(device);
-    case 'heater': return [device.entity, device.power];
+    case 'heater': return [device.entity, device.power, device.current, device.voltage, device.energy_today, device.energy_yesterday, device.energy_month];
     case 'tv': return [device.entity, ...(device.also ?? [])];
     case 'other': return watchesOther(device);
     default: return [device.entity];
@@ -73,6 +73,7 @@ export class PlanModel {
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
     return JSON.stringify([
       this.floor.id, room?.id, list?.row.id, this.portrait, outsideReading(hass, home),
+      devicesOf(home, 'heater').filter(h => h.manual_reset).map(h => [Math.floor(Date.now() / 30000), hass?.states?.[h.power ?? '']?.last_reported]),
       devicesOf(home, 'appliance').map((appliance) => this.applianceText(appliance)),
       devicesOf(home, 'vacuum').map((vacuum) => isDelayed(hass, vacuum)),
       home.rooms.filter((r) => r.outdoor).map((r) => roomReadings(hass, r).temp),

@@ -77,7 +77,19 @@ export function wireActions(card: HomeMap) {
     alert: () => card.status.open(),
     status: (_el, what) => (what === 'settings' ? card.status.openSettings() : card.status.close()),
     menu: () => openMenu(card),
-    warningroom: (_el, id) => card.showRoom(id),
+    warningroom: (_el, id) => {
+      card.showRoom(id);
+      const heater = devicesOf(card.home, 'heater').find((h) => h.room?.id === id && h.manual_reset);
+      if (heater) card.sheet.meters.open(heater);
+    },
+    heater: (_el, id) => {
+      const heater = devicesOf(card.home, 'heater').find((h) => h.id === id && h.manual_reset);
+      if (heater?.room) {
+        card.showRoom(heater.room.id);
+        card.sheet.meters.open(heater);
+      } else if (heater?.power) openMoreInfo(card, heater.power);
+    },
+    periodheat: (el, value) => card.sheet.meters.period(el.dataset.id!, Number(value)),
     dock(_el, id) {
       if (!card.clean.open && card.tabs.has('chores')) return card.tabs.open('chores');
       const robot = vacuum(id);
@@ -124,7 +136,10 @@ export function wireActions(card: HomeMap) {
     // Its edge, where the panel slides over the plan
     if (ev.target.closest('.grip') || (ev.target.id === 'rail' && card.matches('.isport,.stacked'))) return slidePanel(root);
     const summary = ev.target.closest('#sheet summary');
-    if (summary) return card.sheet.unfold(summary);
+    if (summary) {
+      card.sheet.meters.toggle(summary);
+      return card.sheet.unfold(summary);
+    }
     const el = ev.target.closest(selector);
     if (!el && card.room && ev.target.closest('#stage')) {
       card.showRoom(undefined);

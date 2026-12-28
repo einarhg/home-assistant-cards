@@ -505,7 +505,7 @@ to{transform:var(--to)}
 .kv:has([data-act=svc]){flex-wrap:nowrap}
 .kv [data-act=svc]{min-width:calc(var(--s,1px)*44);padding:0}
 .facts{margin:calc(var(--s,1px)*4) 0 calc(var(--s,1px)*8);font-size:calc(var(--s,1px)*13);line-height:1.4;color:#c1cfe0;overflow-wrap:anywhere}
-.each summary{min-height:calc(var(--s,1px)*44);display:flex;align-items:center;cursor:pointer;color:#7dd3fc;font-size:calc(var(--s,1px)*15)}
+.each summary{min-height:calc(var(--s,1px)*44);display:flex;align-items:center;gap:calc(var(--s,1px)*10);cursor:pointer;color:#7dd3fc;font-size:calc(var(--s,1px)*15)}
 .kv .k:has(.how-open),.how-open,.minis{flex:1}
 .how-open{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--s,1px)*6) calc(var(--s,1px)*8)}
 .minis{display:flex;gap:calc(var(--s,1px)*8)}

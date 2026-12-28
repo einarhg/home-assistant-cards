@@ -11,6 +11,7 @@ import { buttonsOf, callOf } from '../../devices/other/index.ts';
 import { roomsBehind } from '../../devices/vacuum/index.ts';
 import { lockDoor } from '../../features/actions/actions.ts';
 import { LightControls } from '../../features/lights/controls.ts';
+import { HeaterMeters } from './heater-meters.ts';
 import { pressKey, sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
@@ -20,6 +21,8 @@ import type { HomeMap } from './card.ts';
 
 export class SheetPart {
   card: HomeMap;
+  /** What the plugs of heaters report. */
+  meters = new HeaterMeters(() => this.card);
   /** The open room's lamps, here and in Lights, and the panel for one lamp. */
   lights: LightControls;
   private open: LightRow | undefined;
@@ -34,6 +37,7 @@ export class SheetPart {
   }
 
   draw() {
+    this.meters.connect(this.card.hass);
     this.lights.draw();
     if (this.lights.dragging) return;
     const { card } = this;
@@ -59,7 +63,7 @@ export class SheetPart {
     if (room && this.open) {
       card.fill('sh-head', sheetHeadHtml(card.model, room, this.open));
       card.fill('sh-body', html`${keyed(room.id, sheetBodyHtml(card.model, room, {
-        row: this.open, scenes: this.scenes.of(hass, room), target: room.climate ? card.targets.get(room.climate) : null,
+        meters: this.meters, row: this.open, scenes: this.scenes.of(hass, room), target: room.climate ? card.targets.get(room.climate) : null,
         at: (vacuum) => card.roomOf(vacuum)?.id, armed: card.confirm.armed,
       }))}`);
       if (changed) body.scrollTop = 0;

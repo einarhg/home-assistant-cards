@@ -19,6 +19,7 @@
     "garden": { "name": "Garden", "icon": "mdi:flower", "temperature": "sensor.garden_temperature", "outdoor": true }
   },
   "devices": [
+    { "id": "boiler", "kind": "heater", "room": "landing", "entity": "switch.boiler", "manual_reset": true, "power": "sensor.boiler_power", "heating_watts": 750, "no_load_watts": 3, "report_minutes": 8, "energy_today": "sensor.boiler_today" },
     { "id": "robot-down", "kind": "vacuum", "name": "Dusty", "room": "kitchen", "entity": "vacuum.downstairs", "at": [600, 330] },
     { "id": "robot-up", "kind": "vacuum", "name": "Sweeps", "room": "landing", "entity": "vacuum.upstairs", "entities": { "battery": "sensor.upstairs_battery" }, "at": [70, 380] },
     { "id": "dishwasher", "kind": "appliance", "type": "dishwasher", "room": "kitchen", "at": [330, 75], "entity": "sensor.dishwasher_status", "entities": { "time_left": "sensor.dishwasher_remaining_time", "stop": "button.dishwasher_stop" }, "waiting": "input_boolean.dishes_waiting" },

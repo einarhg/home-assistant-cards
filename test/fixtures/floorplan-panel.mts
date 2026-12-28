@@ -2,6 +2,7 @@ import { humanize } from '../../src/core/text.ts';
 import { crowded, crowdedStates } from '../crowded.mts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
+import type { Settings } from '../../config/load.mts';
 import { averagesBefore, episode, films, PLEX, thermostatDay, TV, withFilms } from '../states.mts';
 import type { TestState, TestStates } from '../states.mts';
 
@@ -400,6 +401,31 @@ const allRooms: Omit<Fixture['scenarios'][number], 'name' | 'about'> = {
   } }),
 };
 
+/** The hot tub as one that needs a reset by hand after a power cut. `rows`: the watts so many minutes ago, repeated each minute while it draws. */
+const metered = (name: string, about: string, watts: string, since: number, rows: [number, string][], plug = 'on') => ({
+  name, about,
+  home: (settings: Settings) => {
+    Object.assign(settings.devices!.find(({ kind }) => kind === 'heater')!, { manual_reset: true, heating_watts: 1500, no_load_watts: 3,
+      energy_today: 'sensor.demo_hot_tub_today', energy_yesterday: 'sensor.demo_hot_tub_yesterday', voltage: 'sensor.demo_hot_tub_voltage' });
+  },
+  states: states({
+    'switch.demo_hot_tub': s(plug, { friendly_name: 'Hot tub' }, { last_changed: ago(plug === 'on' ? 3000 : 5) }),
+    'sensor.demo_hot_tub_power': s(watts, { unit_of_measurement: 'W', device_class: 'power' }, { last_changed: ago(since), last_updated: ago(since) }),
+    'sensor.demo_hot_tub_today': s('3.45', { unit_of_measurement: 'kWh' }), 'sensor.demo_hot_tub_yesterday': s('7.8', { unit_of_measurement: 'kWh' }),
+    'sensor.demo_hot_tub_voltage': s('229.4', { unit_of_measurement: 'V' }),
+  }),
+  hass: hass(NOW, null, { 'history/history_during_period': {
+    'switch.demo_hot_tub': [{ s: 'on', lu: NOW / 1e3 - 3000 * 60 }, ...(plug === 'on' ? [] : [{ s: plug, lu: NOW / 1e3 - 300 }])],
+    'sensor.demo_hot_tub_power': rows.flatMap(([from, watt], i) => {
+      const until = rows[i + 1]?.[0] ?? from - 1, repeated = Number(watt) > 0 ? from - until : 1;
+      return Array.from({ length: repeated }, (_, n) => ({ s: watt, lu: NOW / 1e3 - (from - n) * 60 }));
+    }),
+  } }),
+  prep: [{ click: '[data-heater]' }],
+  controls: SHEET,
+  actions: [],
+});
+
 export default {
   tag: 'floorplan-panel-card',
   controls:
@@ -596,6 +622,11 @@ export default {
       controls: SHEET,
       actions: [],
     },
+    metered('heater-heating', 'A heater that needs a reset by hand, heating for half an hour. Nothing here switches it.', '2140', 0,
+      [[300, '40'], [240, '2100'], [200, '40'], [90, 'unavailable'], [70, '40'], [30, '2140'], [0, '2140']]),
+    metered('heater-check', 'The same one without any draw for 35 minutes: a flat 0 that Home Assistant told once.', '0', 35,
+      [[300, '40'], [240, '2100'], [200, '40'], [35, '0']]),
+    metered('heater-off', 'The same one with its plug off.', '0', 5, [[300, '40'], [5, '0']], 'off'),
     {
       name: 'room-office-offline',
       about: 'Office sheet with the thermostat and lights offline.',

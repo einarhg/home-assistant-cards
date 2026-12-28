@@ -27,7 +27,7 @@ export function badgesHtml(model: PlanModel) {
   const badge = (device: Device, symbol: string, tap: Attributes = { 'data-more': device.entity }) => {
     const at = place(device);
     return at && html`<div class="bd" role="button" tabindex="0" id="bd-${device.id}" data-kind=${device.kind} ?data-alone=${alone(device)} ${attributes(tap)}
-      style=${model.planStyle(...at)}>${haIcon(symbol)}</div>`;
+      style=${model.planStyle(...at)}>${haIcon(symbol)}${device.kind === 'heater' && device.manual_reset ? html`<span class="lbl"></span>` : ''}</div>`;
   };
   const robot = (vacuum: Device<'vacuum'>) => {
     const at = place(vacuum);
@@ -48,7 +48,7 @@ export function badgesHtml(model: PlanModel) {
     model.placed('lock').map((device) => badge(device, 'mdi:lock')),
     model.placed('appliance').map((machine) => badge(machine, machine.icon ?? wordsOf(machine).icon, { 'data-wash': machine.id })),
     model.placed('vacuum').map(robot),
-    model.placed('heater').map((device) => badge(device, heaterIcon(device))),
+    model.placed('heater').map((device) => badge(device, heaterIcon(device), device.manual_reset ? { 'data-heater': device.id } : undefined)),
     model.here().filter(isDetector).map((device) => badge(device, device.icon ?? detectorWords(device).icon)),
     // One with a line is drawn as it hangs.
     model.placed('cover').filter(({ line }) => !line).map((device) => badge(device, 'mdi:curtains', { 'data-cover': device.id })),
@@ -83,7 +83,12 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     if (el) drawCloth(el, hass, cover, model.floor.unitsPerMetre);
   },
   heater(root, hass, heater) {
-    const { on } = readHeater(hass, heater);
+    const { on, heating, word, power, attention } = readHeater(hass, heater);
+    if (word) {
+      const label = toned(root, heater, attention ? 'warn' : heating ? 'hot' : '', [word, power].filter(Boolean).join(' · '))?.querySelector('.lbl');
+      if (label) write(label, attention ? '!' : power || '–');
+      return;
+    }
     toned(root, heater, on ? 'hot' : '', say(isMissing(stateOf(hass, heater.entity)) ? 'Offline' : on ? 'On' : 'Off'));
   },
   ...Object.fromEntries(Object.keys(DETECTORS).map((kind) => [kind, drawDetector])),
@@ -146,6 +151,10 @@ export function drawBadges(root: ShadowRoot, model: PlanModel) {
     for (const device of model.placed(kind)) DRAW[kind]?.(root, hass, device, model);
   };
   for (const kind of Object.keys(DRAW) as Device['kind'][]) drawAll(kind);
-  const steaming = model.placed('heater').some((heater) => readHeater(hass, heater).on);
+  const heaters = model.placed('heater');
+  const steaming = heaters.some((heater) => {
+    const status = readHeater(hass, heater);
+    return heater.manual_reset ? heaters.length === 1 && status.heating : status.on;
+  });
   for (const id of ['tub', 'steam']) root.getElementById(id)?.classList.toggle('on', steaming);
 }

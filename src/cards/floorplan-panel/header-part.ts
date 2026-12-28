@@ -42,7 +42,8 @@ export class HeaderPart {
       [average && say('{temp}° inside', { temp: average }), outside && say('{temp} outside', { temp: outside })].filter(Boolean).join(' · '),
       lights ? sayCount(lights, '{n} light on|{n} lights on') : offline ? say('{n} offline', { n: offline }) : say('All lights off'),
       player && stateOf(hass, player) === 'playing' ? (area ? say('Music in the {room:lower}', { room: area }) : say('Music playing')) : '',
-      ...devicesOf(home, 'heater').filter((heater) => readHeater(hass, heater).heating).map(({ name }) => say('{name} is heating', { name })),
+      ...devicesOf(home, 'heater').filter((heater) => readHeater(hass, heater).heating)
+        .map(({ name, manual_reset }) => say(manual_reset ? '{name} is likely heating' : '{name} is heating', { name })),
     ].filter(Boolean);
   }
 

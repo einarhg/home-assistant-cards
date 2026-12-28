@@ -39,6 +39,7 @@ import { sectionHtml, titleHtml } from '../../ui/section.ts';
 import { HEAT } from '../../ui/styles.ts';
 import { LIT } from './lights-styles.ts';
 import type { PlanModel } from './model.ts';
+import type { HeaterMeters } from './heater-meters.ts';
 import { tabsOf } from './tabs-part.ts';
 
 type Part = Html | string;
@@ -90,6 +91,7 @@ export function sheetBodyHtml(model: PlanModel, room: MapRoom, x: {
   scenes: readonly RoomScene[];
   target: Target | null;
   at(vacuum: Vacuum): string | undefined;
+  meters: HeaterMeters;
   armed: string | null;
 }) {
   const { hass, home, home: { films } } = model;
@@ -98,7 +100,7 @@ export function sheetBodyHtml(model: PlanModel, room: MapRoom, x: {
   const lights = lampsIn(row).length ? tabTitle(home, 'lights', say('Lights'), say('Open Lights')) : '';
   // Each lamp is on the Lights tab. Only a home without it has them here.
   return html`${roomMainHtml(hass, row, x.scenes, lights)}${films && room.id === films.room ? sectionHtml('', menu()) : ''}
-    ${climateSection(model, room, x.target)}${deviceSections(model, room, x.armed)}${cleanSection(model, room, x.at)}
+    ${climateSection(model, room, x.target)}${deviceSections(model, room, x.armed, x.meters)}${cleanSection(model, room, x.at)}
     ${hasTab(home, 'lights') ? '' : eachLampHtml(hass, row)}`;
 }
 
@@ -196,7 +198,7 @@ function detectorRow(hass: HassStates | undefined, detector: Detector) {
 }
 
 /** The room's own devices: locks and doors, curtains, heaters, appliances, whatever else there is, speakers and detectors. */
-function deviceSections(model: PlanModel, room: MapRoom, armed: string | null) {
+function deviceSections(model: PlanModel, room: MapRoom, armed: string | null, meters: HeaterMeters) {
   const { hass, home } = model;
   const own = <K extends Parameters<typeof devicesIn>[2]>(kind: K) => devicesIn(home, room.id, kind);
   const doors = [...own('lock').map((lock) => lockRow(hass, lock)), ...own('door').map((door, _, all) => doorRow(hass, door, all.length > 1))];
@@ -206,7 +208,7 @@ function deviceSections(model: PlanModel, room: MapRoom, armed: string | null) {
   return [
     rows(say('Door'), doors),
     rows(coversName(hass, own('cover').map(({ entity }) => entity)), coverRows(hass, own('cover'))),
-    rows(say('Heating [title]'), own('heater').map((heater) => heaterRow(hass, heater))),
+    rows(say('Heating [title]'), own('heater').map((heater) => heater.manual_reset ? meters.row(heater) : heaterRow(hass, heater))),
     machines, own('other').map((device) => otherSection(hass, device, armed)),
     rows(say('Music'), own('player').map((player) => speakerRow(hass, player))),
     rows(say('Detectors'), detectors.map((one) => detectorRow(hass, one))),
