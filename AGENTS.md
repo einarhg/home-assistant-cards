@@ -84,7 +84,11 @@ A change is done when all of this is true:
 - It sits where [rule 1](#1-decide-where-it-belongs) puts it, and the owner knows what became general.
 - Without the device or setting, its part of the screen is hidden and everything else works.
 - `npm test` passes, and there is a test for what is new.
-- You have read every changed snapshot in `git diff` before `npm run test:update`, and each change is intended.
+- Keep each test run's full stdout and stderr in a log under `test/out/`. Check the test command's exit status and
+  read only the summary and the log excerpts needed to diagnose failures. Keep the full log on disk.
+- Before `npm run test:update`, list the changed snapshots and review every one. Compare each `.new` candidate with
+  its baseline using `git diff --no-index`, or use `git diff -- <path>` for changes already in tracked snapshots.
+  Read the diffs one file or a few files at a time and check that every change is intended.
 - The docs say what is true now, in the same commit:
 
 | You changed | Update |
