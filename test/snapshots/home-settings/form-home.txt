@@ -153,7 +153,11 @@
 <div class="field">
 <label><span>Lights that stay apart</span>
 <textarea aria-describedby="hint-home/separate_lights" autocomplete="off" name="home/separate_lights" rows="3" spellcheck="false"></textarea></label>
-<p id="hint-home/separate_lights" class="hint">Lights named like “Bed 1” and “Bed 2” count as one, unless “Bed” is here. One on each line.</p></div></div></section>
+<p id="hint-home/separate_lights" class="hint">Lights named like “Bed 1” and “Bed 2” count as one, unless “Bed” is here. One on each line.</p></div>
+<div class="field">
+<label><span>Low battery in thermostats and radiators</span><span class="unit">
+<input aria-describedby="hint-home/thermostat_low_battery" autocomplete="off" inputmode="decimal" name="home/thermostat_low_battery"><span>%</span></span></label>
+<p id="hint-home/thermostat_low_battery" class="hint">20 without a choice.</p></div></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-panels" aria-expanded="false" data-do="topic" data-topic="panels">
 <ha-icon icon="mdi:tablet"></ha-icon><span>Where the room panels lead <small>The home button · The music</small></span>

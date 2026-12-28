@@ -22,6 +22,7 @@ export const HOME: LabelsOf<HomeSettings> = {
   separate_lights: {
     name: 'Lights that stay apart', hint: 'Lights named like “Bed 1” and “Bed 2” count as one, unless “Bed” is here. One on each line.',
   },
+  thermostat_low_battery: { name: 'Low battery in thermostats and radiators', hint: '20 without a choice.', unit: '%' },
   time_zone: { name: 'Time zone', hint: 'Like Europe/Paris.', empty: 'As in Home Assistant', rare: true },
   pages: {
     name: 'Where the room panels lead', rare: true,

@@ -34,6 +34,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `guest_mode` | `input_boolean.…` | The switch for having guests. The Home Map says when it is on. For a button, put it in `actions` |
 | `climate_modes` | list of text | Which thermostat modes get a button. All of Home Assistant's own that the thermostat has unless set |
 | `separate_lights` | list of text | Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2". Names in this list, like "Bed", stay apart |
+| `thermostat_low_battery` | whole number, 0–100 | From how many percent down Home health calls the battery of a thermostat or a radiator's valve low. 20 unless set, as for all other batteries |
 | `tabs` | list of `home`, `lights`, `climate`, `chores`, `security` | Which tabs the Home Map has, in order. All there is something for unless set, without `security`, which is still empty |
 | `ignored_findings` | list of text | Home health ignores an entity for one kind of issue, e.g. `sensor.cell#battery`. The kinds are `battery`, `offline`, `stale`, `disabled` and `failed`. An outage covers the device. Older IDs without a suffix cover every kind |
 | `pages` | fields below | Where the cards link to |

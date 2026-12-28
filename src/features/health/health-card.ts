@@ -18,7 +18,6 @@ const labels = { attention: 'Needs attention', review: 'Review', off: 'Power off
 const icon = { offline:'lan-disconnect', stale:'clock-alert-outline', battery:'battery-alert', failed:'robot-dead', disabled:'robot-off-outline' };
 
 const EXPLAINED: Partial<Record<Finding['issues'][number]['kind'], Word>> = {
-  battery: 'A battery is at 20% or less or reports low. Check the battery and confirm the reading after charging or replacement.',
   stale: 'A room reading has no visible update for six hours. A steady reading can look stale. Check the sensor history and connectivity.',
   failed: 'The latest completed run on record failed. Open the trace and inspect the last action.',
   disabled: 'This automation is switched off. It may be intentional. Check the trigger and schedule before enabling it.',
@@ -26,6 +25,11 @@ const EXPLAINED: Partial<Record<Finding['issues'][number]['kind'], Word>> = {
 
 function explain(g: Finding) {
   if (g.power) return say('The appliance reports power off. Some controls are unavailable until it turns on. Check again after powering up.');
+  const battery = g.issues.find(({ kind }) => kind === 'battery');
+  if (battery) {
+    return say('A battery is at {level}% or less or reports low. Check the battery and confirm the reading after charging or replacement.',
+      { level: battery.level! });
+  }
   for (const [kind, text] of Object.entries(EXPLAINED)) if (g.issues.some((issue) => issue.kind === kind)) return say(text);
   if (g.issues[0]?.id.startsWith('automation.')) return say('Home Assistant cannot load this automation. Check its configuration and linked devices.');
   if (g.integration) {

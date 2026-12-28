@@ -13,18 +13,24 @@ const day = 24 * hour;
 export const week = 7 * day;
 export type Category = 'attention' | 'review' | 'off' | 'ignored';
 type Kind = 'battery' | 'offline' | 'stale' | 'disabled' | 'failed';
-interface Issue { id: string; name: string; kind: Kind; since: number; value: string }
+interface Issue {
+  id: string; name: string; kind: Kind; since: number; value: string;
+  /** For a battery: from how many percent down it counts as low. */
+  level?: number;
+}
 export interface Finding {
   key: string; name: string; area: string; device?: string | undefined;
   category: Category; issues: Issue[]; working: number; power?: string | undefined;
   integration: boolean;
 }
 
-function lowBattery(id: string, s: HassState) {
+/** From how many percent down a battery is low, unless the home says otherwise. */
+const LOW = 20;
+function lowBattery(id: string, s: HassState, level: number) {
   if (s.attributes?.device_class !== 'battery') return;
   if (id.startsWith('binary_sensor.') && s.state === 'on') return 'low';
   const pct = parseFloat(s.state);
-  if (id.startsWith('sensor.') && pct >= 0 && pct <= 20) return Math.round(pct) + '%';
+  if (id.startsWith('sensor.') && pct >= 0 && pct <= level) return Math.round(pct) + '%';
   return undefined;
 }
 
@@ -110,22 +116,29 @@ function sleepingAppliances(h: Hass, home: Home, deviceOf: (id?: string) => stri
   return out;
 }
 
+/** The devices that are a thermostat or a radiator's valve. One that a room goes by may only steer them, and has no battery. */
+const thermostats = (h: Hass) =>
+  new Set(Object.entries(h.entities ?? {}).flatMap(([id, e]) => (id.startsWith('climate.') && e?.device_id ? [e.device_id] : [])));
+
 interface Seen {
   history?: HistoryResult | undefined;
   /** When the latest run of an automation failed, by its ID. */
   failures?: Map<string, number> | null | undefined;
   /** The sensors that say how warm and humid the rooms are. */
   climate: ReadonlySet<string | undefined>;
+  /** From how many percent down the battery of an entity's device is low. */
+  lowAt: (id: string) => number;
   now: number;
 }
 
 /** What is wrong with an entity, if anything. */
-function issueOf(h: Hass, id: string, s: HassState, { history, failures, climate, now }: Seen): Issue | undefined {
+function issueOf(h: Hass, id: string, s: HassState, { history, failures, climate, lowAt, now }: Seen): Issue | undefined {
   const issue = (kind: Kind, value: string, since = Date.parse(s.last_changed ?? '')) =>
     ({ id, name: String(s.attributes?.friendly_name || id), kind, since, value });
   if (s.state === 'unavailable') return issue('offline', say('Unavailable'), offlineSince(id, s, history));
-  const battery = lowBattery(id, s);
-  if (battery) return issue('battery', battery === 'low' ? say('low') : battery);
+  const level = lowAt(id);
+  const battery = lowBattery(id, s, level);
+  if (battery) return { ...issue('battery', battery === 'low' ? say('low') : battery), level };
   if (id.startsWith('automation.')) {
     if (s.state === 'off') return issue('disabled', say('Disabled'));
     const failure = failures?.get(String(s.attributes?.id ?? ''));
@@ -180,7 +193,10 @@ export function findings(h: Hass, home: Home, history?: HistoryResult, failures?
   const deviceOf = (id?: string) => (id && h.entities?.[id]?.device_id) || undefined;
   const sleeping = sleepingAppliances(h, home, deviceOf);
   const ignored = new Set(home.ignoredFindings);
-  const seen = { history, failures, now, climate: new Set(home.rooms.flatMap((room) => [room.temperature, room.humidity])) };
+  const { thermostatLowBattery = LOW } = home;
+  const valves = thermostatLowBattery === LOW ? undefined : thermostats(h);
+  const lowAt = (id: string) => (valves?.has(deviceOf(id) ?? '') ? thermostatLowBattery : LOW);
+  const seen = { history, failures, now, lowAt, climate: new Set(home.rooms.flatMap((room) => [room.temperature, room.humidity])) };
 
   const states = Object.entries(h.states ?? {});
   for (const [id, s] of states) {

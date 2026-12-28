@@ -86,6 +86,12 @@
           },
           "description": "Lights that are no lamp on the plan count as one when they are named like \"Bed 1\" and \"Bed 2\". Names in this list, like \"Bed\", stay apart"
         },
+        "thermostat_low_battery": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "From how many percent down Home health calls the battery of a thermostat or a radiator's valve low. 20 unless set, as for all other batteries"
+        },
         "tabs": {
           "type": "array",
           "items": {

@@ -35,7 +35,7 @@ export const topics = {
     general('time', 'Language & time', 'clock-outline', 'language', 'clock', 'time_zone'),
     general('map', 'Home Map', 'home-outline', 'main_room', 'tabs', 'guest_mode'),
     general('weather', 'Weather', 'weather-partly-cloudy', 'outside', 'weather', 'weather_warnings'),
-    general('lights', 'Lights & climate', 'lightbulb-outline', 'separate_lights', 'climate_modes'),
+    general('lights', 'Lights & climate', 'lightbulb-outline', 'separate_lights', 'climate_modes', 'thermostat_low_battery'),
     general('panels', 'Where the room panels lead', 'tablet', 'pages'),
     general('lock', 'Settings lock', 'lock-outline', 'settings_lock'),
   ],

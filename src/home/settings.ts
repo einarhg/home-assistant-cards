@@ -288,6 +288,8 @@ export const settings = object({
     climate_modes: maybe(about('Which thermostat modes get a button. All of Home Assistant\'s own that the thermostat has unless set', list(text))),
     separate_lights: maybe(about('Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2".'
       + ' Names in this list, like "Bed", stay apart', list(text))),
+    thermostat_low_battery: maybe(about('From how many percent down Home health calls the battery of a thermostat or a radiator\'s valve low.'
+      + ' 20 unless set, as for all other batteries', percent)),
     // Media was a tab until its music and films moved to Home.
     tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set, without `security`, which is still'
       + ' empty', list(formerly(oneOf(...TABS), 'media')))),

@@ -122,6 +122,8 @@ export interface Home {
   actions: Action[];
   climateModes: string[];
   separateLights: string[];
+  /** From how many percent down the battery of a thermostat or a radiator's valve is low, when the home says so. */
+  thermostatLowBattery?: number | undefined;
   ignoredFindings: string[];
   pages: NonNullable<NonNullable<Settings['home']>['pages']>;
   tabs?: Tab[] | undefined;
@@ -301,7 +303,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
       ...a, show, message: message ?? a.name, key: all.findIndex(({ run }) => a.run === run) === i ? a.run : a.run + '#' + i,
     })),
     climateModes: set.home?.climate_modes ?? MODES, separateLights: set.home?.separate_lights ?? [],
-    ignoredFindings: set.home?.ignored_findings ?? [],
+    thermostatLowBattery: set.home?.thermostat_low_battery, ignoredFindings: set.home?.ignored_findings ?? [],
     pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab) => TABS.includes(tab)),
   };
   return problems.length ? { problems, missing } : { home, problems, missing };

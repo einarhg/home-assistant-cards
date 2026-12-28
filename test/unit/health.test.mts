@@ -88,6 +88,21 @@ test('stale room readings, low battery and the latest failed run need attention,
   assert.equal(rows.find(g=>g.key==='automation.optional')?.category,'review');
 });
 
+test('a home has its own level for the batteries of radiators, and only for those', () => {
+  const cell = (state: string) => ({ state, attributes: { device_class: 'battery' }, last_changed: old });
+  // The room goes by a thermostat that steers the valve: the battery is in the valve, which has a climate entity of its own.
+  const entities = { 'climate.valve': { device_id: 'valve' }, 'sensor.valve': { device_id: 'valve' }, 'binary_sensor.valve': { device_id: 'valve' }, 'sensor.remote': { device_id: 'remote' } };
+  const low = (at: number | undefined, valve: string, flag = 'off') => findings({ entities, states: {
+    'climate.valve': { state: 'heat' }, 'sensor.valve': cell(valve), 'binary_sensor.valve': cell(flag), 'sensor.remote': cell('20'), 'sensor.lone': cell('20'),
+  } }, exampleHome((s) => { if (at !== undefined) s.home!.thermostat_low_battery = at; })).flatMap(({ issues }) => issues.map(({ id, level }) => [id, level])).sort();
+  const others = [['sensor.lone', 20], ['sensor.remote', 20]];
+  assert.deepEqual(low(undefined, '20'), [...others, ['sensor.valve', 20]]);
+  assert.deepEqual(low(15, '16'), others);
+  assert.deepEqual(low(15, '15'), [...others, ['sensor.valve', 15]]);
+  assert.deepEqual(low(30, '25'), [...others, ['sensor.valve', 30]]);
+  assert.deepEqual(low(15, '50', 'on'), [['binary_sensor.valve', 15], ...others]);
+});
+
 test('ignoring a low battery does not also ignore the next outage of that sensor', () => {
   const low = { state: '8', attributes: { device_class: 'battery' }, last_changed: old };
   const [known] = findings({ states: { 'sensor.cell': low } }, home);
