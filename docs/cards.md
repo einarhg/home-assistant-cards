@@ -121,7 +121,8 @@ rain, snow and fog are all round it, and stay out of the rooms. A room that is
   [roof of a balcony](floor-plan.md#the-steps). The walls throw a little of it into every room. It starts at dawn as a glow by the windows, while the
   rest of an unlit room stays dark until the sun is high or shines in, and there is less of it through clouds, rain and fog. In Climate and Chores only the floors get
   lighter. A home can have [floors with a colour, boards or tiles](floor-plan.md#the-steps), and daylight brings that colour out.
-- **The lamps** shine out of the windows after dark, in their own colour, on Home and in Lights.
+- **The lamps** shine through windows onto a balcony or other outdoor floor drawn on the plan. On Home and Lights, each lamp
+  casts its own colour as far as its glow reaches. Glass lets half the light through.
 - **Curtains and blinds** with a place on the plan stop all of it as far as they are closed: the sun, daylight and moonlight on the way in,
   and the lamps on the way out.
 

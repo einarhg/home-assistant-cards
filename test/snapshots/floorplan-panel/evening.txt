@@ -1,5 +1,5 @@
 # floorplan-panel / evening
-# Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light and guest mode on.
+# Clear night with the moon up and lamps on inside: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light and guest mode on.
 
 ## HTML
 <style></style>

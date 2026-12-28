@@ -424,7 +424,7 @@ export default {
     },
     {
       name: 'evening',
-      about: 'Clear night with the moon up: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light and guest mode on.',
+      about: 'Clear night with the moon up and lamps on inside: front door open, washer done and laundry waiting, vacuum heading home, music paused, Christmas light and guest mode on.',
       time: iso(EVE),
       states: evening,
       hass: hass(EVE),

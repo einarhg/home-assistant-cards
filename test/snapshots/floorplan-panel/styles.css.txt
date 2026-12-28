@@ -149,7 +149,6 @@ to{transform:var(--to)}
 :host(:is(.isport,.stacked)) .around{inset-inline:calc(-1*var(--column)) 0}
 .ground{position:absolute;opacity:0;transition:opacity 1.2s}
 .ground.front{opacity:1}
-.live .ground{transition:none}
 .lying{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ground,.lying{visibility:var(--weather,visible)}
 :host(.v2:not(.isport,.stacked)){--glass:rgba(14,29,50,calc(.53 + var(--dim,.4)*.51))}

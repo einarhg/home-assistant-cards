@@ -209,7 +209,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Draw a TV on the plan, with its light | `features/floorplan/tv.ts` |
 | Draw a curtain or a blind on the plan, as far as it is open, also while it moves | `drawCloth` in `features/floorplan/curtain.ts`, `coverTravel` in `devices/cover.ts` |
 | Know what it is like outside, as numbers: clouds, rain, snow, wind in m/s, and what is on its way | `readOutside` in `features/floorplan/outside/outside.ts` |
-| Paint the weather behind a plan, or the shadow and the light around a home | `sceneOf`, `Backdrop`, `paintGround`, `paintLying` in `features/floorplan/outside/` |
+| Paint the weather behind a plan, or the shadow around a home | `sceneOf`, `Backdrop`, `paintGround`, `paintLying` in `features/floorplan/outside/` |
 | Know which way north, the wind or the sun is on the screen | `wayTo` in `features/floorplan/outside/place.ts` |
 | Colour a page like the sky | `pageSky`, `skyHtml` and `skyColours` in `ui/sky.ts`, `ribbons` in `ui/ribbons.ts` |
 | Show live weather on a card without a plan | `PageWeather` and `pageWeatherCss` in `features/floorplan/outside/page-weather.ts`. Draw on start and after rendering, stop with the card |

@@ -1,4 +1,4 @@
-// What is around the plan: the weather behind it, the shadow and the lamplight that the home throws, and the snow that lies outside. How
+// What is around the plan: the weather behind it, the shadow of the home, and the snow that lies outside. How
 // each looks is in features/floorplan/outside/.
 
 import { stateObj } from '../../core/ha.ts';
@@ -17,7 +17,6 @@ import { floorColour, floorColours, PLAIN } from '../../features/floorplan/floor
 import type { Rgb } from '../../ui/blend.ts';
 import { ribbons } from '../../ui/ribbons.ts';
 import type { HomeMap } from './card.ts';
-import type { ActiveLamp } from './glow-part.ts';
 
 export class SkyPart {
   card: HomeMap;
@@ -67,19 +66,16 @@ export class SkyPart {
     card.glow.setDaylight(look.daylight, look.colourful);
     card.style.setProperty('--dim', glassOf(look).toFixed(2));
     const casts = sun.height > 0 ? { ...sun, light: Math.min(1, sun.height / 6) } : { ...moon, light: 0.8 * moon.light };
-    // Where the plan shows something else than the lamps, no light falls out of the windows either
-    const lamps = card.matches('.climate,.chores') ? [] : card.glow.lamps;
-    this.drawGround(lamps, { ...casts, light: casts.light * look.clear }, look.day, Math.max(outside.fog, outside.snow, 0.5 * outside.rain));
+    this.drawGround({ ...casts, light: casts.light * look.clear }, look.day);
     this.drawLying(look.day, now);
   }
 
-  /** The shadow and the light out of the windows: two pictures, the new one fades in over the old one, like the light on the floor. */
-  private drawGround(on: readonly ActiveLamp[], light: MoonOrSun, day: number, mist: number) {
+  /** The new shadow fades in over the old one. */
+  private drawGround(light: MoonOrSun, day: number) {
     const { floor, portrait, shadowRoot: root } = this.card;
     const round = (v: number) => Math.round(v * 20);
-    const lamps = day < 0.8 ? on.map(({ key, pct, rgb }) => [key, pct, rgb]) : [];
-    const casts = [...light.way.map(round), round(light.light), Math.round(light.height), round(day), round(mist)];
-    const key = JSON.stringify([floor.id, portrait, casts, lamps, lamps.length && this.card.glow.clothsKey]);
+    const casts = [...light.way.map(round), round(light.light), Math.round(light.height), round(day)];
+    const key = JSON.stringify([floor.id, portrait, casts]);
     if (this.drawn.ground === key) return;
     const first = !this.drawn.ground;
     this.drawn.ground = key;
@@ -87,9 +83,8 @@ export class SkyPart {
     const pictures = [0, 1].map((n) => root.getElementById(`ground${n}`));
     const picture = pictures[this.front];
     if (!(picture instanceof HTMLCanvasElement)) return;
-    paintGround(picture, floor, !!portrait, { lamps: on, light, day, mist, cloths: this.card.glow.cloths });
+    paintGround(picture, floor, !!portrait, light, day);
     picture.style.cssText = groundPlace(floor, !!portrait);
-    root.getElementById('around')?.classList.toggle('live', this.card.glow.live);
     pictures.forEach((one, n) => one?.classList.toggle('front', n === this.front));
   }
 

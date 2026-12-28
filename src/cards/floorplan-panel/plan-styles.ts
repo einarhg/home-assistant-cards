@@ -25,7 +25,7 @@ export const planCss = [
   .cinema ha-icon{display:grid;place-items:center;background:${NAVY}eb;border:1px solid ${SKY}88;border-radius:50%;width:24px;height:24px;--mdc-icon-size:15px}
   .cinema:hover ha-icon{background:#34516e}
   :host(.turned) .cinema{height:38px;width:max(44px,${k(180)})}`,
-  // The rooms are solid, so that the weather stays outside. What is below them is around the home: its shadow and its light.
+  // The rooms are solid, so that the weather stays outside. The shadow lies underneath.
   `.solid{fill:var(--ground,${NAVY})}`,
   '.flooring :is(.seams,.grain,.joints){fill:none;stroke:rgba(0,0,0,.13);stroke-width:1.1}',
   '.flooring .grain{stroke:rgba(0,0,0,.03)}',
