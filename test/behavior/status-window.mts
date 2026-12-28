@@ -39,6 +39,7 @@ export const statusWindow: Behavior[] = [
       const form = settings(page);
       const choose = (style: string) => form.locator(`[name=background_style][value=${style}]`);
       const save = form.locator('[data-a=save]');
+      await form.locator('.lookup input').fill('sky');
       await form.locator('[data-a=background]').click();
       assert.ok(await choose('classic').isChecked());
       await choose('abstract').check();
@@ -49,6 +50,7 @@ export const statusWindow: Behavior[] = [
       assert.equal(await page.locator('#bg .ribbons').count(), 0, 'a draft does not change the map');
       await save.click();
       await page.locator('#bg .ribbons').waitFor();
+      assert.equal(await form.locator('.lookup input').inputValue(), '');
       assert.equal(await page.locator('#bg canvas').count(), 0);
       await form.locator('[data-a=background]').click();
       assert.ok(await choose('ribbons').isChecked());
@@ -83,7 +85,7 @@ export const statusWindow: Behavior[] = [
       const health = dialog(page).locator('home-health-card');
       assert.match(await dialog(page).locator('.warning-list').textContent() ?? '', /Smoke/);
       await health.locator('header', { hasText: 'Home health' }).waitFor({ timeout: 3000 });
-      assert.equal(await health.locator('[aria-pressed=true]').getAttribute('data-filter'), 'review');
+      assert.match(await health.locator('h3[data-filter=review]').textContent() ?? '', /Review/);
       await health.locator('.row', { hasText: 'Lights' }).waitFor({ timeout: 3000 });
       await show(page, { ...smoke, ...off, ...battery });
       await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ timeout: 3000 });
@@ -122,6 +124,8 @@ export const statusWindow: Behavior[] = [
       await comeFromElsewhere(page);
       await openSettings(page);
       await hash(page, '#open');
+      const search = settings(page).locator('.lookup input');
+      await search.fill('sensors');
       await settings(page).locator('[data-a=rooms]').click();
       await settings(page).locator('[data-room=living]').click();
       await settings(page).locator('.goes label').first().click();
@@ -136,6 +140,9 @@ export const statusWindow: Behavior[] = [
       await settings(page).locator('.tasks').first().waitFor({ timeout: 3000 });
       await settings(page).locator('[data-a=back]').click();
       await dialog(page).locator('.to-settings').waitFor({ timeout: 3000 });
+      await dialog(page).locator('.to-settings').click();
+      assert.equal(await search.inputValue(), '');
+      await settings(page).locator('[data-a=back]').click();
       await back(page);
       await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
       await hash(page, '');
@@ -146,7 +153,7 @@ export const statusWindow: Behavior[] = [
   {
     name: 'the settings are as wide as their window, with nothing to scroll sideways, on a phone and on a wide screen', scenario: 'now',
     async check(page) {
-      for (const width of [390, 700, 1400]) {
+      for (const width of [320, 390, 480, 600, 640, 700, 920, 1400]) {
         await page.setViewportSize({ width, height: 844 });
         await show(page, {});
         await openSettings(page);

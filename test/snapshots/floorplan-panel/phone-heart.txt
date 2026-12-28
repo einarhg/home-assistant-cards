@@ -1,5 +1,5 @@
 # floorplan-panel / phone-heart
-# Behind the heart on a phone: a warning, Home health below it, and the way to the settings for an administrator.
+# Behind the heart on a phone, warnings come before the health groups and the admin shortcut stays below.
 
 ## HTML
 <dialog class="status" aria-label="Warnings · 5" closedby="none" open="">
@@ -538,7 +538,9 @@
     - <button class="btn round x" aria-label="Close" data-status="close">
 
 ## CSS
-.status{padding:0;color:#f5f8fc;width:min(94vw,520px);max-height:84vh;overflow:hidden;--tile:transparent;--frost:none;background:var(--glass,#15243a99);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:calc(var(--s,1px)*20);background:#15243a}
+.status{padding:0;color:#f5f8fc;width:min(94vw,680px);max-height:min(84dvh,calc(100dvh - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px)));overflow:hidden;--tile:transparent;--frost:none;background:var(--glass,#15243a99);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:calc(var(--s,1px)*20);background:#15243a}
+.status>header>ha-icon{color:#7dd3fc;margin-right:calc(var(--s,1px)*12)}
+.status>header>span{flex:1;overflow-wrap:anywhere}
 .status[open]{display:flex;flex-direction:column}
 .status::backdrop{background:#04081499;backdrop-filter:blur(6px)}
 .status>header{flex:none;display:flex;align-items:center;justify-content:space-between;font-size:calc(var(--s,1px)*19);font-weight:600;padding:calc(var(--s,1px)*8) calc(var(--s,1px)*8) calc(var(--s,1px)*8) calc(var(--s,1px)*16)}
@@ -588,7 +590,8 @@
 .status .li:active{background:#ffffff14}
 .status .li:focus-visible{outline:2px solid #7dd3fc;outline-offset:-3px}
 .status .li small{display:block;margin-top:calc(var(--s,1px)*2);font-size:calc(var(--s,1px)*13);line-height:1.4;color:#c1cfe0}
-.status .to-settings{flex:none;border-top:1px solid #f0f7ff1c}
+.status .to-settings>ha-icon:first-child{color:#7dd3fc}
+.status .to-settings{flex:none;font-weight:600;border-top:1px solid #f0f7ff1c}
 .status.settings{width:min(94vw,920px);height:min(92dvh,940px);max-height:none}
 .status home-settings-card{flex:1;min-height:0;overflow:auto}
 @media(max-width:640px),(max-height:520px){.status.settings{width:100vw;max-width:none;height:100dvh;border:0;border-radius:0;padding:var(--safe-area-inset-top,0px) 0 var(--safe-area-inset-bottom,0px)}

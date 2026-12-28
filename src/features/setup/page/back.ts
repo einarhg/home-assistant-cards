@@ -65,7 +65,7 @@ export class Back {
     const origin = this.origins.get(step);
     if (!origin) return;
     const root = this.page.shadowRoot;
-    const target = root.querySelector<HTMLElement>(origin.selector);
+    const target = root.querySelector<HTMLElement>(origin.selector) ?? root.querySelector<HTMLInputElement>('.lookup input');
     for (let node = target?.parentElement; node; node = node.parentElement) {
       if (node instanceof HTMLDetailsElement) node.open = true;
     }

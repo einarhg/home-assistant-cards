@@ -51,4 +51,4 @@
 [5] data-a=copy "Copy"
   tap 1: toast "Copied"
 [6] data-a=save "Save"
-  tap 1: toast "Saved. Every dashboard shows it now"; button text "GeneralLanguage, clock, weather, tabs"; button class "btn wide"
+  tap 1: toast "Saved. Every dashboard shows it now"; button text "ButtonsScripts and scenes for a tap"; button class "row"

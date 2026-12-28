@@ -7,7 +7,7 @@ import { say, sayCount } from '../../../core/say.ts';
 import { loadModules } from '../../../home/modules.ts';
 import { print } from '../../../home/print.ts';
 import { isRecord } from '../../../home/rules.ts';
-import type { Home } from '../../../home/home.ts';
+import { FirstPage } from './first-page.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { homeStore, saveSettings } from '../../../home/store.ts';
 import type { Ask, SettingsHass } from '../../../home/store.ts';
@@ -24,18 +24,18 @@ import { textsHtml } from '../texts-view.ts';
 import { HomeTexts } from '../texts.ts';
 import { Back } from './back.ts';
 import type { Within } from './back.ts';
-import { Beside, versionHtml } from './beside.ts';
+import { Beside } from './beside.ts';
 import { Editor } from './editor.ts';
 import { listen } from './hands.ts';
-import { requestHtml, setupRequest } from './llm.ts';
+import { setupRequest } from './llm.ts';
 import { Saved } from './outcome.ts';
 import { together } from './read.ts';
 import { Refresh } from './refresh.ts';
 import { changesHtml, Refusal, saveHtml } from './review.ts';
 import { roomsHtml } from './rooms-page.ts';
-import { found, problemsHtml, requestFor, restHtml, statusHtml } from './status.ts';
+import { problemsHtml } from './status.ts';
 import { CSS } from './styles.ts';
-import { formFor, tasksHtml } from './tasks.ts';
+import { formFor } from './tasks.ts';
 
 type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { user?: { is_admin?: boolean } };
 
@@ -72,11 +72,12 @@ export class HomeSettings extends BaseCard<object, Hass> {
   /** The last save here. */
   private saved: Saved | null = null;
   /** What there is in Home Assistant beside the settings: dashboards and automations. */
+  private first = new FirstPage();
   private beside = new Beside();
 
   constructor() {
     super();
-    listen(this);
+    listen(this, this.first);
   }
 
   get drags() { return this.saving ? undefined : this.opened?.drags; }
@@ -147,7 +148,8 @@ export class HomeSettings extends BaseCard<object, Hass> {
 
   override start() { this.back.start(); }
 
-  override stop() {
+  override stop(leaving: boolean) {
+    if (leaving) this.first.leave(this.shadowRoot);
     this.back.stop();
     this.idle.stop();
   }
@@ -206,6 +208,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
     }, (why) => { this.refusal.why = why; });
     if (!done) return homeStore.load(); // somebody else may have been first
     this.close();
+    this.first.reset();
     this.saved = new Saved(before, homeStore.settings, room);
     this.redraw();
     this.toast(warning ?? say('Saved. Every dashboard shows it now'));
@@ -283,6 +286,15 @@ export class HomeSettings extends BaseCard<object, Hass> {
     }
     if (form || a && ['rooms', 'draft', 'edit', 'texts', 'done'].includes(a)) this.saved = null;
     switch (a) {
+      case 'clear-query': {
+        const input = this.shadowRoot.querySelector<HTMLInputElement>('.lookup input');
+        if (input) {
+          input.value = '';
+          this.first.filter(this.shadowRoot, '');
+          input.focus();
+        }
+        return;
+      }
       case 'merge': this.takeIn(keep); break;
       case 'undo': return this.mayEdit ? this.undo() : undefined;
       case 'ask': return this.copy(homeStore.trouble.kind === 'missing' ? setupRequest() : this.shadowRoot.querySelector('pre.ask')?.textContent ?? '',
@@ -362,14 +374,6 @@ export class HomeSettings extends BaseCard<object, Hass> {
     return html`<div class="scroll">${form.html()}</div><div class="save">${box}${changes}${this.refusal.html(this.stale)}${saveHtml(canSave)}</div>`;
   }
 
-  private buttonsHtml(all: ReturnType<typeof found>) {
-    const { home, trouble } = homeStore;
-    if (!this.mayEdit) return html`<p>${say('An administrator can change them.')}</p>`;
-    if (!home && trouble.kind === 'missing') return ''; // firstStepsHtml() has them
-    // With a mistake in the settings nothing else in them can be saved.
-    return html`${requestHtml(requestFor(all))}${tasksHtml(home, trouble.kind !== 'wrong')}`;
-  }
-
   override render() {
     const { home, trouble } = homeStore;
     const title = this.saving ? say('Saving…') : this.form ? this.opened?.title ?? say('Rooms') : this.beside.planning ? say('Make a dashboard')
@@ -378,18 +382,12 @@ export class HomeSettings extends BaseCard<object, Hass> {
     return html`<main><article ?inert=${this.saving}>${this.back.headerHtml(title || state)}
       ${this.form ? this.formPage(this.form) : this.texts ? this.textsPage(this.texts)
         : this.editor.text !== null ? this.editorHtml() : this.beside.planning && home ? this.beside.planHtml(home)
-          : this.firstPage(home)}</article></main>`;
-  }
-
-  /** What has to be repaired comes first, then what can be changed, and what can wait at the end. */
-  private firstPage(home: Home | undefined) {
-    const { hass = {}, mayEdit, beside, saved } = this, lock = (homeStore.settings as Settings | undefined)?.home?.settings_lock;
-    const all = found(hass);
-    return html`${saved?.html(this.hass, mayEdit, beside)}${statusHtml(hass, mayEdit, all)}${this.buttonsHtml(all)}${mayEdit && home ? beside.html() : ''}${
-      restHtml(hass, mayEdit, all)}${mayEdit && home ? beside.extrasHtml(home) : ''}${versionHtml(lock)}`;
+          : this.first.html(this.hass, this.mayEdit, this.beside, this.saved)}</article></main>`;
   }
 
   override afterRender() {
+    if (!this.mayEdit) this.first.reset();
+    this.first.filter(this.shadowRoot);
     this.back.drawn();
     const { hass } = this, { home } = homeStore;
     if (!this.mayEdit || !home || !hass?.callWS || this.saving) return;

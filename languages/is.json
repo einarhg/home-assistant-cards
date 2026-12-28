@@ -786,6 +786,8 @@
       "This is what their page says now:": "Þetta stendur á síðunni núna:",
       "What I want:": "Það sem ég vil:",
       "Copy a request": "Afrita beiðni",
+      "Find a settings page": "Finna stillingasíðu",
+      "{n} result|{n} results": { "one": "{n} niðurstaða", "other": "{n} niðurstöður" },
       "Ask an LLM": "Spyrja gervigreind",
       "Copied. Give it to an LLM that can reach your Home Assistant": "Afritað. Láttu gervigreind með aðgang að Home Assistant fá það",
       "This home has no settings yet. The best way to make them is an LLM that can reach your Home Assistant.": "Þetta heimili hefur engar stillingar enn. Best er að gervigreind með aðgang að Home Assistant búi þær til.",

@@ -3,7 +3,7 @@
 import { formCss } from '../form-styles.ts';
 import { textsCss } from '../texts-view.ts';
 import { panelCss } from '../../../ui/panel.ts';
-import { EDGE, GOOD, SKY, SOFT, TEXT, TRAY, TYPE, pageHeight } from '../../../ui/styles.ts';
+import { EDGE, GOOD, SKY, SOFT, TEXT, TRAY, TYPE, WARN, px, pageHeight } from '../../../ui/styles.ts';
 import { backCss } from './back.ts';
 import { besideCss } from './beside.ts';
 import { llmCss } from './llm.ts';
@@ -47,7 +47,27 @@ export const CSS = `${panelCss}
   summary::before{content:"›";color:${SKY};font-size:20px}
   details[open]>summary::before{transform:rotate(90deg)}
   .texts summary::before{display:none}
-  .repair>summary{color:#f8cf9c}
+  .repair>summary{color:${WARN}}
+  :is(.repair,.away,.more,.advanced,.request)>summary{min-height:max(44px,${px(48)});font-size:${TYPE.words};font-weight:550;overflow-wrap:anywhere}
+  :is(.repair,.away,.more,.advanced,.request)>summary::before{display:none}
+  :is(.repair,.away,.more,.advanced,.request)>summary::after{content:'⌄';color:${SOFT};font-size:${TYPE.title}}
+  :is(.repair,.away,.more,.advanced,.request)[open]>summary::after{transform:rotate(180deg)}
+  :is(.repair,.away,.more,.advanced,.request)>summary ha-icon{--mdc-icon-size:${px(20)};flex:none}
+  :is(.repair,.away,.more,.advanced,.request){padding:0}
+  .advanced>summary>span{flex:1}
+  article:has(.task-list)>p{font-size:${TYPE.small};color:${SOFT};margin:${px(12)} 0}
+  @container(min-width:640px){
+    article:has(.task-list),:host([embedded]) article:has(.task-list){padding-inline:${px(24)}}
+    :host([embedded]) article:has(.task-list)>header{margin-inline:${px(-24)};padding-inline:${px(24)}}
+  }
+  @container(width < 480px){
+    article:has(.task-list)>header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px}
+    article:has(.task-list)>header h2{grid-column:2}
+    article:has(.task-list)>header span{grid-area:2/2;text-align:left;overflow-wrap:anywhere}
+    article:has(.task-list)>header button{grid-row:1/3}
+    article:has(.task-list)>header .x{grid-column:3}
+    :host(:not([embedded])) article:has(.task-list)>header{grid-template-columns:0 minmax(0,1fr) 0}
+  }
   ${formCss}
   ${tasksCss}
   ${textsCss}

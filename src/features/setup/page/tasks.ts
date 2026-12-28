@@ -1,6 +1,8 @@
 // What an administrator can change by hand without the whole of the settings on the screen: a form for each thing.
 
-import { say } from '../../../core/say.ts';
+import { EDGE, FAINT, px, SKY, SOFT, TEXT, TYPE, WELL } from '../../../ui/styles.ts';
+import { plain } from '../texts.ts';
+import { say, sayCount } from '../../../core/say.ts';
 import type { Word } from '../../../core/languages.ts';
 import { BackgroundForm } from '../background-form.ts';
 import { ButtonsForm } from '../buttons-form.ts';
@@ -37,14 +39,30 @@ export function formFor(task: string | undefined, settings: Settings, hass: Setu
 }
 
 /** The ways to change something by hand. `forms`: the settings can be read, so there is something to change with one. */
-export function tasksHtml(home: Home | undefined, forms: boolean) {
-  const button = (task: string, icon: string, name: Word, about: Word) =>
-    html`<button class="btn wide" data-a=${task}>${haIcon(icon)}<span>${say(name)}<small>${say(about)}</small></span></button>`;
-  const group = (name: Word, ...buttons: unknown[]) => html`<h3>${say(name)}</h3><div class="tasks">${buttons}</div>`;
+export function tasksHtml(home: Home | undefined, forms: boolean, query = '', advanced = false) {
+  const words = plain(query.trim()).split(/\s+/).filter(Boolean);
+  let total = 0;
+  const button = (task: string, icon: string, name: Word, about: Word) => ({ task, icon, name: say(name), about: say(about) });
+  const group = (name: Word, ...buttons: (ReturnType<typeof button> | undefined)[]) => {
+    const label = say(name);
+    const rows = buttons.map((item) => {
+      if (!item) return '';
+      const text = plain([label, item.name, item.about].join(' '));
+      if (!words.every((word) => text.includes(word))) return '';
+      total++;
+      return html`<button class="row" data-a=${item.task}>${haIcon(item.icon)}
+        <span>${item.name}<small>${item.about}</small></span>${item.task === 'copy' ? '' : haIcon('mdi:chevron-right')}</button>`;
+    }).filter(Boolean);
+    if (!rows.length) return '';
+    const list = html`<div class="tasks">${rows}</div>`;
+    if (name !== 'Advanced' || words.length || !forms || !home) return html`<section><h3>${label}</h3>${list}</section>`;
+    return html`<details class="advanced" ?open=${advanced}><summary><span>${label}<small>${
+      buttons.map((item) => item?.name).join(' · ')}</small></span></summary>${list}</details>`;
+  };
   const all = [button('edit', 'mdi:code-json', 'JSON editor', 'As text, for whoever knows JSON'), button('copy', 'mdi:content-copy', 'Copy all settings',
     'To keep, or for an LLM')];
   if (!forms || !home) return group('Advanced', ...all);
-  return html`${group('Home [tab]', button('rooms', 'mdi:sofa', 'Rooms', 'Lights, heating, sensors, an alarm'),
+  const groups = html`${group('Home [tab]', button('rooms', 'mdi:sofa', 'Rooms', 'Lights, heating, sensors, an alarm'),
       button('devices', 'mdi:devices', 'Devices', 'Add, change and take out'), button('plan', 'mdi:floor-plan', 'Floor plan', 'Drag things where they are'),
       button('buttons', 'mdi:gesture-tap-button', 'Buttons', 'Scripts and scenes for a tap'))}
     ${group('Appearance & behaviour', button('home', 'mdi:home-outline', 'General', 'Language, clock, weather, tabs'),
@@ -52,14 +70,33 @@ export function tasksHtml(home: Home | undefined, forms: boolean) {
         'Lights for films'),
       button('texts', 'mdi:translate', 'Texts', 'Every word on the screen'))}
     ${group('Maintenance', button('replace', 'mdi:swap-horizontal', 'Replace an entity', 'A new sensor or lamp for an old one'),
-      home.ignoredFindings.length ? button('ignored', 'mdi:eye-off-outline', 'Ignored problems', 'Show a problem again') : '',
+      home.ignoredFindings.length ? button('ignored', 'mdi:eye-off-outline', 'Ignored problems', 'Show a problem again') : undefined,
       button('dashboard', 'mdi:view-dashboard-outline', 'Make a dashboard', 'With the map or the small cards'))}
-    <details class="advanced"><summary>${say('Advanced')}</summary><div class="tasks">${all}</div></details>`;
+    ${group('Advanced', ...all)}`;
+  const status = total ? sayCount(total, '{n} result|{n} results') : say('Nothing found');
+  return html`<small role="status">${words.length ? status : ''}</small><div class="directory">${groups}</div>`;
 }
 
 export const tasksCss = `
-  .advanced{margin-top:20px}
-  .tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,195px),1fr));gap:8px}
-  @container(max-width:560px){.tasks{grid-template-columns:repeat(2,minmax(0,1fr))}.tasks .btn{padding-inline:12px;gap:8px}}
-  @container(max-width:340px){.tasks{grid-template-columns:minmax(0,1fr)}}
+  .directory{display:grid;grid-template-columns:minmax(0,1fr);column-gap:${px(24)};padding-bottom:${px(12)}}
+  .directory h3{margin:${px(20)} 0 ${px(8)}}
+  .tasks .row{display:flex;align-items:center;gap:${px(12)};min-height:max(44px,${px(60)});text-align:left;line-height:1.4;
+    font-weight:550;font-size:${TYPE.words};width:100%}
+  .tasks .row+.row{border-top:1px solid ${EDGE}}
+  .tasks .row>span{flex:1;min-width:0;overflow-wrap:anywhere}
+  .tasks ha-icon,.lookup ha-icon{flex:none;--mdc-icon-size:${px(20)};color:${SKY}}
+  .tasks ha-icon:last-child{color:${FAINT}}
+  .tasks small,.advanced small{display:block;margin-top:${px(2)};font-weight:400}
+  .tasks .row:is(:hover,:active){color:${SKY}}
+  .lookup{display:flex;align-items:center;gap:${px(10)};margin:${px(16)} 0 0;padding:0 ${px(12)};
+    background:${WELL};border:1px solid ${EDGE};border-radius:${px(14)}}
+  .lookup input{flex:1;min-width:0;background:none;color:${TEXT};border:0;font:inherit;font-size:max(16px,${TYPE.words});min-height:${px(48)}}
+  .lookup input::placeholder{color:${SOFT}}
+  .lookup input::-webkit-search-cancel-button{display:none}
+  .lookup:focus-within{border-color:${SKY}}
+  .lookup .btn{min-width:44px;padding:0}
+  .lookup input:placeholder-shown+.btn{display:none}
+  .directory>.advanced{margin-top:${px(10)};border:none}
+  .advanced[open] summary small{display:none}
+  @container(min-width:640px){.directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;

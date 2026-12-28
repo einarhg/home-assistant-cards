@@ -3,6 +3,7 @@
 import { say, sayParts } from '../../../core/say.ts';
 import type { Problem } from '../../../home/rules.ts';
 import { SETTINGS_KEY, SETTINGS_PAGE } from '../../../home/store.ts';
+import { haIcon } from '../../../ui/icon.ts';
 import { html } from '../../../ui/html.ts';
 import { SKY, TEXT, TRAY } from '../../../ui/styles.ts';
 import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
@@ -38,7 +39,7 @@ export function firstStepsHtml() {
 
 /** The request stays on this page until the administrator copies it. */
 export function requestHtml(text: string) {
-  return html`<details class="request"><summary>${say('Ask an LLM')}<small>${say('Copy a request')}</small></summary>
+  return html`<details class="request"><summary>${haIcon('mdi:creation')}${say('Ask an LLM')}<small>${say('Copy a request')}</small></summary>
     <p>${say('Review the request and any repair details before copying.')}</p>
     <pre class="ask">${text}</pre>
     <nav class="btns"><button class="btn go" data-a="ask">${say('Copy this for an LLM')}</button></nav></details>`;

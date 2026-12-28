@@ -13,10 +13,12 @@ import type { Settings } from '../../../home/settings.ts';
 import { homeStore } from '../../../home/store.ts';
 import { html, nothing } from '../../../ui/html.ts';
 import type { Html } from '../../../ui/html.ts';
+import { haIcon } from '../../../ui/icon.ts';
 import { EDGE } from '../../../ui/styles.ts';
 import { changeRequest, firstStepsHtml } from './llm.ts';
 
 /** What the page finds, by what it asks of somebody. */
+const symbols = { repair: 'mdi:wrench-outline', away: 'mdi:wifi-off', more: 'mdi:lightbulb-outline' };
 const MATTERS: readonly (readonly [Matter, Word])[] = [['repair', 'Needs repair'], ['away', 'Offline now'], ['more', 'Suggestions']];
 
 export const linesHtml = (items: readonly (Html | string)[], look = '') =>
@@ -64,7 +66,8 @@ const detailsHtml = (hass: SetupHass, mayEdit: boolean, open: boolean) => ({ tit
 const partsHtml = (hass: SetupHass, mayEdit: boolean, ones: readonly Found[], matters: readonly Matter[]) => MATTERS.filter(([matter]) =>
   matters.includes(matter))
   .map(([matter, name]) => ({ matter, name, some: ones.filter((one) => one.matter === matter) })).filter(({ some }) => some.length)
-  .map(({ matter, name, some }) => html`<details class=${matter}><summary>${say(name)} <b>${some.reduce((n, item) => n + item.lines.length, 0)}</b></summary>
+  .map(({ matter, name, some }) => html`<details class=${matter}><summary>${haIcon(symbols[matter])}${say(name)}
+    <b>${some.reduce((n, item) => n + item.lines.length, 0)}</b></summary>
     ${some.map(detailsHtml(hass, mayEdit, some.length === 1))}</details>`);
 const isRead = () => !!homeStore.home && !['wrong', 'unreachable'].includes(homeStore.trouble.kind);
 

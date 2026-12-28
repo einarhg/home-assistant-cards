@@ -21,6 +21,32 @@ async function middleOf(one: Locator) {
 
 export const setupForms: Behavior[] = [
   {
+    name: 'the directory filters translated hints and restores the launching row and Advanced', scenario: 'directory',
+    async check(page) {
+      const input = page.locator('.lookup input');
+      await input.fill('clóck weather');
+      assert.deepEqual(await page.locator('.tasks button').evaluateAll(rows => rows.map(row => row.getAttribute('data-a'))), ['home']);
+      await page.locator('.tasks [data-a=home]').click();
+      await page.locator('[data-a=back]').click();
+      assert.equal(await input.inputValue(), 'clóck weather');
+      assert.ok(await page.locator('.tasks [data-a=home]').evaluate(el => el.matches(':focus')));
+      await input.fill('zzzz');
+      assert.equal(await page.locator('.task-list [role=status]').textContent(), 'Nothing found');
+      assert.ok(await page.locator('.repair').isVisible());
+      await page.locator('[data-a=clear-query]').click();
+      assert.ok(await input.evaluate(el => el.matches(':focus')));
+      assert.ok(await page.locator('.advanced[open]').isVisible());
+      await page.locator('.advanced summary').click();
+      await input.fill('JSON');
+      await input.press('Enter');
+      await page.locator('.tasks [data-a=edit]').click();
+      assert.equal(await page.locator('.new input').inputValue(), '');
+      await page.locator('[data-a=back]').click();
+      await input.fill('');
+      assert.equal(await page.locator('.advanced[open]').count(), 0);
+    },
+  },
+  {
     name: 'Back goes one page back, asks before it drops a change, and leaves only from the first page', scenario: 'fine',
     async check(page) {
       const title = () => page.locator('header h2').textContent();
