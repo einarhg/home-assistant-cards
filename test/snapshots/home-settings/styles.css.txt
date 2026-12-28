@@ -186,10 +186,15 @@ details[open]>summary::before{transform:rotate(90deg)}
 .room details[open]{display:grid;gap:14px;padding-bottom:8px}
 .item{display:grid;gap:12px}
 .room h3{margin:8px 0 0}
-.workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-.plan-box{position:relative;container-type:inline-size;width:min(100%,calc(96dvh*var(--shape)));margin:8px auto;border-radius:12px;overflow:hidden;background:#08101e8c}
+/* The space left after the title, toolbar and save bar. The inspector below scrolls with the drawing. */ .canvas .scroll:has(.workbench){display:flex;flex-direction:column;gap:12px;padding-block:12px}
+.plan-top{flex:none}
+.workbench{flex:1;min-height:min(120px,55%);container-type:size}
+.workbench>.plan-box+div{padding-block:16px}
+.plan-box{position:relative;container-type:inline-size;width:min(100%,calc(100cqh * var(--shape)));margin:auto;border-radius:12px;overflow:clip;background:#08101e8c}
 .plan{display:block;width:100%;aspect-ratio:var(--shape);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
-.closer .plan{touch-action:none;cursor:move}
+.closer,.closer .plan{touch-action:none;cursor:grab;overscroll-behavior:contain}
+.closer .plan:active{cursor:grabbing}
+.closer.pan .plan *{pointer-events:none}
 .plan path{fill:none;vector-effect:non-scaling-stroke}
 .plan .floor{fill:#ffffff0a;stroke:#b1d7ff40;stroke-width:1}
 .plan .floor.on{fill:#7dd3fc2e;stroke:#7dd3fc}
@@ -231,7 +236,16 @@ details[open]>summary::before{transform:rotate(90deg)}
 .mark-icons .na{color:#ffb347}
 .close-by{align-items:center;margin:0 0 8px}
 .close-by small{display:block}
-.plan-tools{display:flex;justify-content:flex-end;gap:4px;margin-left:auto;flex-wrap:wrap}
+.plan-tools{display:flex;justify-content:flex-end;gap:6px;margin-left:auto;flex-wrap:wrap}
+.plan-tools [data-do=redo]{margin-right:8px}
+.workbench .modes{margin:0 0 12px}
+@container(width < 380px){.plan-tools{gap:2px;justify-content:space-between;width:100%}
+.plan-tools [data-do=redo]{margin-right:0}
+}
+/* Keep the map still when the first move replaces the empty status with a review summary. */ @container(min-width:620px){.canvas .save:has(.check:empty):not(:has(.refused,.changes[open])){display:grid;grid-template-columns:minmax(0,1fr) minmax(52%,max-content);align-items:center;gap:16px}
+.canvas .save>.changes:not([open]){border:0;padding:0}
+.canvas .save>small{min-height:44px;align-content:center}
+}
 .pick+.pick{margin-top:8px}
 .nudge{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
 .nudge span{font-size:calc(var(--s,1px)*13);color:#c1cfe0;margin-left:6px}
@@ -354,8 +368,14 @@ button[data-a]{scroll-margin-top:80px}
 article{display:grid;min-height:0;height:100%;width:min(100%,1090px);padding:0;overflow:hidden;grid-template: auto minmax(0,1fr) / minmax(0,1fr);background:#0b1424}
 :host([embedded]) article{padding:0;background:#0b1424}
 article.canvas{width:100%}
-article>header,:host([embedded]) article>header{grid-column:1/-1;margin:0;min-width:0;padding:12px 18px;gap:10px;background:#15243a;border-bottom:1px solid #f0f7ff1c;position:static;flex-wrap:wrap}
-header>h2{font-size:calc(var(--s,1px)*19);min-width:0;flex:1 1 110px}
+article>header,:host([embedded]) article>header{grid-column:1/-1;margin:0;min-width:0;padding:12px 18px;gap:10px;background:#15243a;border-bottom:1px solid #f0f7ff1c;position:relative;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start}
+header>h2{font-size:calc(var(--s,1px)*19);min-width:0;flex:1 1 110px;min-height:44px;line-height:1.25}
+article>header>span{display:flex;align-items:center;min-height:44px}
+:host([embedded]) article>header{padding-inline:74px}
+:host([embedded]) header>:is(.back,.x){position:absolute;top:12px}
+:host([embedded]) header>.back{left:18px}
+:host([embedded]) header>.x{right:18px}
+header>[data-a=search]{margin-left:auto}
 header>h2 ha-icon{color:#7dd3fc;flex:none}
 header>.lookup{flex:1 1 35%;min-width:130px;margin:0;gap:6px;padding:0 10px}
 .lookup input{width:100%;min-height:44px}
@@ -408,7 +428,15 @@ article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:3
 .content :is(.repair,.away,.more)>summary b{color:inherit;font-size:calc(var(--s,1px)*13);background:#08101e8c}
 .content .request{margin-top:14px}
 .canvas .scroll{padding-inline:4px}
-.save{padding-block:8px;flex:none;overflow:auto;background:#0b1424}
+.save{padding-block:10px;gap:8px;flex:none;overflow:auto;background:#0b1424}
+.save>.btns{gap:10px}
+.scroll>.listed:first-child,.scroll>.room:first-child{margin-top:0}
+.scroll>.listed+.btns,.scroll>.simulation+.room,.scroll>.room+.btns{margin-top:18px}
+.scroll>.simulation+.simulation{margin-top:12px}
+.scroll .power{display:grid;gap:16px;min-width:0}
+.scroll .power fieldset{min-width:0;margin:0;padding:10px 14px 14px}
+.scroll .power legend{padding-inline:6px}
+.scroll .power label+label{border-top:1px solid #f0f7ff1c}
 .dock{display:none}
 .create{width:min(340px,92vw)}
 .create>.btn{margin:10px auto 0;display:flex}
@@ -438,18 +466,24 @@ article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:3
 .dock .row[aria-current]{position:relative;isolation:isolate;color:#7dd3fc}
 .dock .row[aria-current]::before{content:'';position:absolute;inset:0;border-radius:12px;background:color-mix(in srgb,var(--c,#81d6ff) 24%,#101f36);border-color:color-mix(in srgb,var(--c,#81d6ff) 78%,transparent);box-shadow:none;color:var(--c,#81d6ff);z-index:-1}
 .dock ha-icon{--mdc-icon-size:20px;color:#7dd3fc}
-article>header,:host([embedded]) article>header{gap:5px;padding:8px 10px}
-article>header h2{flex-basis:85px}
-article>header h2 ha-icon,.plus b,header>span:not(:has(button)){display:none}
+article>header,:host([embedded]) article>header{gap:8px;padding:8px 10px}
+:host([embedded]) article>header{padding-inline:64px}
+:host([embedded]) header>:is(.back,.x){top:8px}
+:host([embedded]) header>.back{left:10px}
+:host([embedded]) header>.x{right:10px}
+article>header h2{flex-basis:68px}
+article>header h2 ha-icon,.plus b,article>header>span:not(:has(button)){display:none}
 .plus{min-width:44px}
-header .back+h2{margin-left:6px}
 .content{padding:0 12px}
 .scroll{padding-block:12px}
 .workspace .save .btns{gap:5px}
 .workspace .save .btns .btn{padding-inline:8px}
 .atlas{padding:2px 0;margin-inline:-6px}
 }
-@container(width < 500px){header>.lookup{order:5;flex-basis:100%}
+@container(width < 600px){header>.lookup{order:5;flex-basis:100%}
+:host([embedded]) header>.lookup{margin-inline:-54px;flex-basis:calc(100% + 108px)}
+header>.plus{margin-left:auto}
+header>[data-a=search]+.plus{margin-left:0}
 header>span:has(button){order:4;flex-basis:100%}
 article>header>span:has([data-a=directory]:only-child){display:none}
 header>span:has(button) .row{min-width:44px;min-height:44px}
@@ -461,9 +495,11 @@ header h2{font-size:calc(var(--s,1px)*15)}
 .dock .row{font-size:12px}
 }
 @media(max-height:540px){.workspace:not(:has(.searching)) .dock{display:none}
-.content{overflow:auto}
-.content .scroll{flex:none;overflow:visible}
-.content .save{position:sticky;bottom:0;z-index:1;max-height:42dvh}
+article:not(.canvas) .content{overflow:auto}
+article:not(.canvas) .content .scroll{flex:none;overflow:visible}
+article:not(.canvas) .content .save{position:sticky;bottom:0;z-index:1;max-height:42dvh}
+.canvas .save{max-height:32%;padding-block:4px}
+.canvas .save>small{display:none}
 }
 .f{fill:none;stroke:rgba(225,235,255,.32);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .f.solid{fill:rgba(255,255,255,.045)}

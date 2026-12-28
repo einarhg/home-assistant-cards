@@ -124,14 +124,16 @@ export const setupForms: Behavior[] = [
     },
   },
   ...[390, 1200].map((width): Behavior => ({
-    name: `the full-width plan pans and zooms with the underlying drawing at ${width} pixels`, scenario: 'fine',
+    name: `the fitted plan pans and zooms with the underlying drawing at ${width} pixels`, scenario: 'fine',
     async check(page) {
       await page.setViewportSize({ width, height: 900 });
       await page.locator('[data-a=draw]').click();
       const svg = page.locator('.plan-box > svg'), drawing = page.locator('.underlay .viewport');
       const view = () => svg.getAttribute('viewBox'), start = await view();
       const size = async (el: Locator) => (await el.boundingBox())!.width;
-      assert.ok(await size(svg) > width * .86);
+      const box = (await svg.boundingBox())!, bar = (await page.locator('.save').boundingBox())!;
+      assert.ok(box.y + box.height <= bar.y + 1 && box.y >= 0, 'the entire map is visible above Save');
+      assert.ok(box.width > width * .86 || bar.y - box.y - box.height < 24, 'fills the available width or height');
       for (let i = 0; i < 3; i++) await page.locator('[data-do=closer]').click();
       assert.ok(Math.abs(await size(drawing) / await size(svg) - 3.2) < .01);
       const close = await view();
@@ -150,10 +152,21 @@ export const setupForms: Behavior[] = [
       const left = (await drawing.boundingBox())!.x;
       await page.mouse.move(point.x, point.y);
       await page.mouse.down();
-      await page.mouse.move(point.x - 40, point.y);
+      await page.mouse.move(point.x - 40, point.y, { steps: 8 });
       await page.mouse.up();
       assert.notEqual(await view(), close);
       assert.ok(Math.abs((await drawing.boundingBox())!.x - left + 40) < 2);
+      await page.mouse.wheel(24, 36);
+      await page.waitForFunction(x => Math.abs(window.testCard().card.shadowRoot!.querySelector('.underlay')!.getBoundingClientRect().x - x) < 2,
+        left - 64, { timeout: 2000 });
+      assert.ok(Math.abs((await drawing.boundingBox())!.x - left + 64) < 2);
+      await page.locator('[data-do=pan]').click();
+      const middle = await middleOf(svg);
+      await page.mouse.move(middle.x, middle.y);
+      await page.mouse.down();
+      await page.mouse.move(middle.x + 45, middle.y + 24, { steps: 6 });
+      await page.mouse.up();
+      assert.ok(Math.abs((await drawing.boundingBox())!.x - left + 19) < 2);
       await page.locator('[data-do=fit]').click();
       assert.equal(await view(), start);
       assert.ok(await page.locator('[data-a=save]').isDisabled());
@@ -322,7 +335,8 @@ export const setupForms: Behavior[] = [
       await page.setViewportSize({ width, height: 900 });
       await page.locator('.tasks [data-a=plan]').click();
       const drawing = page.locator('.plan-box');
-      assert.ok(await drawing.evaluate(el => el.clientWidth >= el.parentElement!.clientWidth - 2), 'the plan fills the editor width');
+      assert.ok(await drawing.evaluate(el => el.clientWidth >= el.parentElement!.clientWidth - 2 ||
+        el.clientHeight >= el.parentElement!.clientHeight - 2), 'the plan uses all available space');
       const marks = page.locator('.mark'), about = page.locator('section[aria-live]');
       const count = await marks.count();
       assert.ok(count > 20);
@@ -446,7 +460,9 @@ export const setupForms: Behavior[] = [
       await page.mouse.move(from.x + 30, from.y + 10, { steps: 4 });
       await page.mouse.move(from.x + 60, from.y + 24, { steps: 4 });
       await page.mouse.up();
-      const to = await middleOf(lamp);
+      // Measure before any scrolling. Firefox can re-centre a visible SVG mark when asked to scroll it into view.
+      const box = (await lamp.boundingBox())!;
+      const to = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
       assert.ok(Math.abs(to.x - from.x - 60) < 2 && Math.abs(to.y - from.y - 24) < 2, `it is under the mouse: ${to.x - from.x}, ${to.y - from.y}`);
       assert.equal(await lamp.getAttribute('aria-pressed'), 'true', 'and picked');
       await page.locator('.changes summary').click();

@@ -7,8 +7,14 @@ export const workspaceCss = `
   :host([embedded]) article{padding:0;background:${NAVY}}
   article.canvas{width:100%}
   article>header,:host([embedded]) article>header{grid-column:1/-1;margin:0;min-width:0;padding:12px 18px;gap:10px;
-    background:${PANEL};border-bottom:1px solid ${EDGE};position:static;flex-wrap:wrap}
-  header>h2{font-size:${TYPE.title};min-width:0;flex:1 1 110px}
+    background:${PANEL};border-bottom:1px solid ${EDGE};position:relative;flex-wrap:wrap;justify-content:flex-start;align-items:flex-start}
+  header>h2{font-size:${TYPE.title};min-width:0;flex:1 1 110px;min-height:44px;line-height:1.25}
+  article>header>span{display:flex;align-items:center;min-height:44px}
+  :host([embedded]) article>header{padding-inline:74px}
+  :host([embedded]) header>:is(.back,.x){position:absolute;top:12px}
+  :host([embedded]) header>.back{left:18px}
+  :host([embedded]) header>.x{right:18px}
+  header>[data-a=search]{margin-left:auto}
   header>h2 ha-icon{color:${SKY};flex:none}
   header>.lookup{flex:1 1 35%;min-width:130px;margin:0;gap:6px;padding:0 10px}
   .lookup input{width:100%;min-height:44px}
@@ -64,7 +70,15 @@ export const workspaceCss = `
   .content :is(.repair,.away,.more)>summary b{color:inherit;font-size:${TYPE.small};background:${WELL}}
   .content .request{margin-top:14px}
   .canvas .scroll{padding-inline:4px}
-  .save{padding-block:8px;flex:none;overflow:auto;background:${NAVY}}
+  .save{padding-block:10px;gap:8px;flex:none;overflow:auto;background:${NAVY}}
+  .save>.btns{gap:10px}
+  .scroll>.listed:first-child,.scroll>.room:first-child{margin-top:0}
+  .scroll>.listed+.btns,.scroll>.simulation+.room,.scroll>.room+.btns{margin-top:18px}
+  .scroll>.simulation+.simulation{margin-top:12px}
+  .scroll .power{display:grid;gap:16px;min-width:0}
+  .scroll .power fieldset{min-width:0;margin:0;padding:10px 14px 14px}
+  .scroll .power legend{padding-inline:6px}
+  .scroll .power label+label{border-top:1px solid ${EDGE}}
   .dock{display:none}
   .create{width:min(340px,92vw)}
   .create>.btn{margin:10px auto 0;display:flex}
@@ -100,19 +114,25 @@ export const workspaceCss = `
     .dock .row[aria-current]{position:relative;isolation:isolate;color:${SKY}}
     .dock .row[aria-current]::before{content:'';position:absolute;inset:0;border-radius:12px;${TINT};z-index:-1}
     .dock ha-icon{--mdc-icon-size:20px;color:${SKY}}
-    article>header,:host([embedded]) article>header{gap:5px;padding:8px 10px}
-    article>header h2{flex-basis:85px}
-    article>header h2 ha-icon,.plus b,header>span:not(:has(button)){display:none}
+    article>header,:host([embedded]) article>header{gap:8px;padding:8px 10px}
+    :host([embedded]) article>header{padding-inline:64px}
+    :host([embedded]) header>:is(.back,.x){top:8px}
+    :host([embedded]) header>.back{left:10px}
+    :host([embedded]) header>.x{right:10px}
+    article>header h2{flex-basis:68px}
+    article>header h2 ha-icon,.plus b,article>header>span:not(:has(button)){display:none}
     .plus{min-width:44px}
-    header .back+h2{margin-left:6px}
     .content{padding:0 12px}
     .scroll{padding-block:12px}
     .workspace .save .btns{gap:5px}
     .workspace .save .btns .btn{padding-inline:8px}
     .atlas{padding:2px 0;margin-inline:-6px}
   }
-  @container(width < 500px){
+  @container(width < 600px){
     header>.lookup{order:5;flex-basis:100%}
+    :host([embedded]) header>.lookup{margin-inline:-54px;flex-basis:calc(100% + 108px)}
+    header>.plus{margin-left:auto}
+    header>[data-a=search]+.plus{margin-left:0}
     header>span:has(button){order:4;flex-basis:100%}
     article>header>span:has([data-a=directory]:only-child){display:none}
     header>span:has(button) .row{min-width:44px;min-height:44px}
@@ -125,8 +145,10 @@ export const workspaceCss = `
   }
   @media(max-height:540px){
     .workspace:not(:has(.searching)) .dock{display:none}
-    .content{overflow:auto}
-    .content .scroll{flex:none;overflow:visible}
-    .content .save{position:sticky;bottom:0;z-index:1;max-height:42dvh}
+    article:not(.canvas) .content{overflow:auto}
+    article:not(.canvas) .content .scroll{flex:none;overflow:visible}
+    article:not(.canvas) .content .save{position:sticky;bottom:0;z-index:1;max-height:42dvh}
+    .canvas .save{max-height:32%;padding-block:4px}
+    .canvas .save>small{display:none}
   }
 `;

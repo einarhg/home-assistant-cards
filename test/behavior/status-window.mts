@@ -1,7 +1,7 @@
 // The window behind the heart of the Home Map: warnings, Home health, and the home's settings.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { overPhone } from './common.mts';
+import { overPhone, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 import { keepSaved } from './home-settings.mts';
 
@@ -31,15 +31,22 @@ const openSettings = async (page: Page) => {
 
 export const statusWindow: Behavior[] = [
   {
-    name: 'settings use the window beside the tools and the floor plan editor uses its full width', scenario: 'now',
+    name: 'the editor fits above Save with Back and Close in the same corners as the overview', scenario: 'now',
     async check(page) {
       await show(page, {});
       await openSettings(page);
       const form = settings(page), size = async (sel: string) => (await form.locator(sel).boundingBox())!.width;
       const width = (await dialog(page).boundingBox())!.width;
+      const corners = () => form.locator('header .back,header .x').evaluateAll(buttons =>
+        buttons.map(el => { const { x, y } = el.getBoundingClientRect(); return [x, y]; }));
+      const positions = await corners();
+      assert.equal(positions.length, 2);
       assert.ok(await size('.atlas') > width / 2);
       await form.locator('[data-a=draw]').click();
-      assert.ok(await size('.plan-box') > width * .9);
+      assert.deepEqual(await corners(), positions);
+      const box = (await form.locator('.plan-box').boundingBox())!;
+      const bottom = (await form.locator('.save').boundingBox())!.y;
+      assert.ok(box.y + box.height <= bottom + 1 && box.height > (bottom - box.y) * .94);
       await form.locator('[data-do=closer]').click();
       assert.equal(await form.locator('[data-do=fit]').textContent(), '1.5×');
       await form.locator('[data-a=back]').click();
@@ -47,6 +54,20 @@ export const statusWindow: Behavior[] = [
       await page.keyboard.press('Escape');
       await form.locator('.create').waitFor({ state: 'hidden' });
       assert.ok(await form.locator('.atlas').isVisible());
+    },
+  },
+  {
+    name: 'a finger pans the enlarged plan in the settings window without moving an item', scenario: 'phone-settings', finger: true,
+    async check(page) {
+      const form = settings(page), drawing = form.locator('.plan-box > svg');
+      await form.locator('[data-a=draw]').click();
+      await form.locator('[data-do=closer]').click();
+      await form.locator('[data-do=pan]').click();
+      const before = await drawing.getAttribute('viewBox'), box = await drawing.boundingBox();
+      await swipe(page, '.plan-box', [.55, .55], [.38, .41]);
+      assert.notEqual(await drawing.getAttribute('viewBox'), before);
+      assert.deepEqual(await drawing.boundingBox(), box);
+      assert.ok(await form.locator('[data-a=save]').isDisabled());
     },
   },
   {

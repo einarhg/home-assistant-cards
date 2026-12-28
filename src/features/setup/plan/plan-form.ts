@@ -38,6 +38,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   /** The settings before what is going on now: it is one step, however long somebody drags. */
   private begun: Settings | undefined;
   private zoom = 0;
+  private hand = false;
   private centre: Point | undefined;
   private readonly modes: readonly Mode[];
   private mode: Mode;
@@ -132,11 +133,12 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
       }
       case 'further':
         this.zoom = Math.max(0, this.zoom - 1);
-        if (!this.zoom) this.centre = undefined;
+        if (!this.zoom) this.fit();
         return;
       case 'undo': return this.undo();
       case 'redo': return this.undo(true);
-      case 'fit': this.zoom = 0; this.centre = undefined; return;
+      case 'fit': return this.fit();
+      case 'pan': this.hand = !this.hand; return;
       case 'nudge': {
         const handle = this.handles().find((one) => one.key === key), [x = 0, y = 0] = way.split(',').map(Number);
         return handle && this.nudge(handle, [x, y]);
@@ -164,6 +166,28 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
 
   // The plan
 
+  private fit() {
+    this.zoom = 0;
+    this.centre = undefined;
+    this.hand = false;
+  }
+
+  /** Two-finger scrolling on a trackpad moves the enlarged drawing. At the edge, let the page scroll. */
+  private wheel = (event: WheelEvent) => {
+    if (!this.enlarged || event.ctrlKey || event.metaKey || this.drags.moving) return;
+    const svg = event.currentTarget as SVGSVGElement;
+    const floor = this.home.floors[this.floor]!, before = this.middleOf(floor);
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? svg.clientHeight : 1;
+    const scale = unit * svg.viewBox.baseVal.width / svg.clientWidth;
+    const dx = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+    this.pan([-dx * scale, event.shiftKey ? 0 : -event.deltaY * scale]);
+    const after = this.middleOf(floor);
+    if (before[0] === after[0] && before[1] === after[1]) return;
+    event.preventDefault();
+    this.refresh?.();
+  };
+  refresh?: () => void;
+
   private middleOf({ view: { x, y, w, h } }: Floor): Point {
     const wide = w / ZOOMS[this.zoom]! / 2, high = h / ZOOMS[this.zoom]! / 2, [cx, cy] = this.centre ?? [x + w / 2, y + h / 2];
     return [Math.max(x + wide, Math.min(x + w - wide, cx)), Math.max(y + high, Math.min(y + h - high, cy))];
@@ -188,10 +212,10 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     const grid = !things && svg`<defs><pattern id="metres" width=${metre} height=${metre} patternUnits="userSpaceOnUse"><path class="metre" d=${
       `M${metre} 0H0V${metre}`}></path></pattern></defs>
       <rect x=${floor.view.x} y=${floor.view.y} width=${floor.view.w} height=${floor.view.h} fill="url(#metres)"></rect>`;
-    return html`<div class="plan-box${this.enlarged ? ' closer' : ''}" style=${`--shape:${(w / h).toFixed(4)}`}>
+    const look = this.hand ? ' closer pan' : this.enlarged ? ' closer' : '';
+    return html`<div class="plan-box${look}" style=${`--shape:${(w / h).toFixed(4)}`}>
       <div class="underlay" style=${position}>${guard([floor, moving], () => pictureHtml({ home: this.home, floor, hass: this.hass, moving }))}</div>
-      <svg class="plan" viewBox=${[x, y, w,
-      h].join(' ')} role="group" aria-label=${say('Floor plan')}>
+      <svg class="plan" @wheel=${this.wheel} viewBox=${[x, y, w, h].join(' ')} role="group" aria-label=${say('Floor plan')}>
       ${grid || ''}${rooms}${mode.svg(size)}</svg>
       ${things ? markIconsHtml(marks, size, view) : ''}</div>`;
   }
@@ -201,6 +225,8 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
       html`<button class="btn round" data-do=${what} aria-label=${name} title=${name} ?disabled=${off}>${haIcon(icon)}</button>`;
     return html`<div class="plan-tools">${tool('undo', 'mdi:undo', say('Undo the last step'), !this.past.length)}
       ${tool('redo', 'mdi:redo', say('Redo the last step'), !this.future.length)}
+      ${this.enlarged ? html`<button class="btn round" data-do="pan" aria-pressed=${this.hand}
+        title=${say('Pan floor plan')} aria-label=${say('Pan floor plan')}>${haIcon('mdi:hand-back-right-outline')}</button>` : ''}
       ${tool('further', 'mdi:magnify-minus-outline', say('Look from further away'), !this.zoom)}
       <button class="btn quiet" data-do="fit" aria-label=${say('Fit floor plan')}>${ZOOMS[this.zoom]}×</button>
       ${tool('closer', 'mdi:magnify-plus-outline', say('Look closer'), this.zoom === ZOOMS.length - 1)}</div>`;

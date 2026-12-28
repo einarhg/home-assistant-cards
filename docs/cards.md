@@ -521,7 +521,7 @@ Choose a section in a room or General to see its fields beside the list on wide 
 Devices and Buttons use the same space for the selected item. Switching sections or items keeps the whole draft.
 The review below the fields includes changes in other sections. Links in the review and validation messages reopen the relevant fields in grouped forms. A changed lamp in the room review leads back
 to its checkbox. The checkbox selects which lights follow the room power button and leaves the lights as they are.
-The floor plan has the whole width, without the list beside it, above the selected item's controls.
+The floor plan fills the available space between the toolbar and Save. Scroll down for the selected item's controls.
 Back returns to the previous choice.
 Cancel, Back, Escape and Close offer **Keep editing** or **Discard** when a draft has changes. An entity is picked from what fits: what is
 in the same room comes first, and a search finds it by its name, room or ID. What few homes need is under **More**. Editors scroll between the heading and a separate **Save** bar that reports changes and problems.
@@ -544,7 +544,8 @@ in the same room comes first, and a search finds it by its name, room or ID. Wha
 ### The floor plan by hand
 
 The plan looks as on the Home Map, and what is on it can be dragged with a finger or a mouse. The arrow keys, and the buttons with an arrow, move what
-is picked by 6 cm. **Look closer** enlarges the plan round what is picked, up to 3.2 times, and then a finger on the floor moves the plan. The number beside it shows all of
+is picked by 6 cm. **Look closer** enlarges the plan around the selection up to 3.2 times. Drag empty floor or scroll with two fingers on a trackpad to pan.
+Turn on **Pan floor plan** to drag anywhere, even over furniture or lamps. Turn it off to move items again. The zoom number shows all of
 the plan again. **Undo** takes back a step at a time, and **Redo** brings it back. The light stays as it is while something is dragged, and follows when it is let go. Nothing counts until it is saved.
 
 | Part | What can be done there |

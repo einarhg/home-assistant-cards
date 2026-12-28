@@ -4,11 +4,17 @@ import { NAVY, SKY, SOFT, TYPE, WELL } from '../../../ui/styles.ts';
 import { marksCss } from './marks.ts';
 
 export const planCss = `
-  .workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-  .plan-box{position:relative;container-type:inline-size;width:min(100%,calc(96dvh*var(--shape)));margin:8px auto;border-radius:12px;overflow:hidden;
+  /* The space left after the title, toolbar and save bar. The inspector below scrolls with the drawing. */
+  .canvas .scroll:has(.workbench){display:flex;flex-direction:column;gap:12px;padding-block:12px}
+  .plan-top{flex:none}
+  .workbench{flex:1;min-height:min(120px,55%);container-type:size}
+  .workbench>.plan-box+div{padding-block:16px}
+  .plan-box{position:relative;container-type:inline-size;width:min(100%,calc(100cqh * var(--shape)));margin:auto;border-radius:12px;overflow:clip;
     background:${WELL}}
   .plan{display:block;width:100%;aspect-ratio:var(--shape);user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y}
-  .closer .plan{touch-action:none;cursor:move}
+  .closer,.closer .plan{touch-action:none;cursor:grab;overscroll-behavior:contain}
+  .closer .plan:active{cursor:grabbing}
+  .closer.pan .plan *{pointer-events:none}
   .plan path{fill:none;vector-effect:non-scaling-stroke}
   .plan .floor{fill:#ffffff0a;stroke:#b1d7ff40;stroke-width:1}
   .plan .floor.on{fill:${SKY}2e;stroke:${SKY}}
@@ -39,7 +45,20 @@ export const planCss = `
   .grip.label text{font-weight:600}
   .grip.label:is(:hover,.on,:focus-visible) .reach{fill:${SKY}26}
   ${marksCss}
-  .plan-tools{display:flex;justify-content:flex-end;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .plan-tools{display:flex;justify-content:flex-end;gap:6px;margin-left:auto;flex-wrap:wrap}
+  .plan-tools [data-do=redo]{margin-right:8px}
+  .workbench .modes{margin:0 0 12px}
+  @container(width < 380px){
+    .plan-tools{gap:2px;justify-content:space-between;width:100%}
+    .plan-tools [data-do=redo]{margin-right:0}
+  }
+  /* Keep the map still when the first move replaces the empty status with a review summary. */
+  @container(min-width:620px){
+    .canvas .save:has(.check:empty):not(:has(.refused,.changes[open])){
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(52%,max-content);align-items:center;gap:16px}
+    .canvas .save>.changes:not([open]){border:0;padding:0}
+    .canvas .save>small{min-height:44px;align-content:center}
+  }
   .pick+.pick{margin-top:8px}
   .nudge{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
   .nudge span{font-size:${TYPE.small};color:${SOFT};margin-left:6px}
