@@ -1,0 +1,41 @@
+# home-health / battery
+# A single group with its remedy and household action open.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</h2><small>Live status · 7-day history</small></header>
+<p>Automation traces unavailable.</p>
+<h3 data-filter="attention"><b>1</b> Needs attention</h3>
+<section class="attention">
+<button class="row" aria-expanded="true" data-a="expand" data-key="sensor.demo_battery"><span class="orb">
+<ha-icon icon="mdi:battery-alert"></ha-icon></span><span class="name">Window sensor</span><span class="status">Battery 12%<small></small></span>
+<ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<div class="detail">
+<p>Replace or charge the battery.</p>
+<div class="do">
+<button class="btn" data-a="info" data-entity="sensor.demo_battery">View history ↗</button></div>
+<details>
+<summary>Technical details</summary>
+<p>A battery is at 20% or less or reports low. Check the battery and confirm the reading after charging or replacement.</p>
+<button class="item" data-a="info" data-entity="sensor.demo_battery"><span>Window sensor<small>sensor.demo_battery</small></span><span>12% ↗</span></button></details>
+<div class="scope">
+<p>Ignore hides these problems for everyone in this home.</p>
+<button class="btn" data-a="ignore" data-key="sensor.demo_battery">Ignore</button></div></div></section>
+<details>
+<summary>About these checks</summary>
+<p>Power-off groups are excluded from alerts. </p></details></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+[0] data-a=expand data-key=sensor.demo_battery "Window sensor Battery 12%"
+  tap 1: only the screen changed
+[1] data-a=info data-entity=sensor.demo_battery "View history ↗"
+  tap 1: more-info sensor.demo_battery
+[2] data-a=info data-entity=sensor.demo_battery "Window sensorsensor.demo_battery 12% ↗"
+  tap 1: more-info sensor.demo_battery
+[3] data-a=ignore data-key=sensor.demo_battery "Ignore"
+  tap 1: toast "Window sensor is ignored"; button text "Window sensorsensor.demo_battery 12% ↗"; button class "item"

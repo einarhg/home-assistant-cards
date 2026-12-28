@@ -7,30 +7,30 @@
 <article>
 <header>
 <h2>
-<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</h2><span>Live status · 7-day history</span></header>
-<nav class="pick">
-<button aria-pressed="true" data-a="filter" data-filter="attention">Needs attention <b>2</b></button>
-<button aria-pressed="false" data-a="filter" data-filter="review">Review <b>8</b></button></nav>
-<section class="attention">
-<button class="row" aria-expanded="false" data-a="expand" data-key="dev_bathroom_radiator">
-<ha-icon icon="mdi:battery-alert"></ha-icon><span>Bathroom radiator Battery<small>2 entities</small></span><span class="status">Battery 20%<small>+1 more</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
-<section class="attention">
-<button class="row" aria-expanded="false" data-a="expand" data-key="dev_outside_sensor">
-<ha-icon icon="mdi:battery-alert"></ha-icon><span>Outside temp hum sensor Battery low</span><span class="status">Battery low<small></small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</h2><small>Live status · 7-day history</small></header>
 <p>Automation traces unavailable.</p>
+<nav class="pick">
+<button aria-pressed="true" data-a="filter" data-filter="attention"><b>2</b> Needs attention</button>
+<button aria-pressed="false" data-a="filter" data-filter="review"><b>8</b> Review</button></nav>
+<section class="attention">
+<button class="row" aria-expanded="false" data-a="expand" data-key="dev_bathroom_radiator"><span class="orb">
+<ha-icon icon="mdi:battery-alert"></ha-icon></span><span class="name">Bathroom radiator Battery</span><span class="status">Battery 20%<small>+1 more</small></span><small class="area">2 entities</small>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<section class="attention">
+<button class="row" aria-expanded="false" data-a="expand" data-key="dev_outside_sensor"><span class="orb">
+<ha-icon icon="mdi:battery-alert"></ha-icon></span><span class="name">Outside temp hum sensor Battery low</span><span class="status">Battery low<small></small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
 <details>
 <summary>About these checks</summary>
 <p>Power-off groups are excluded from alerts. </p></details></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=filter data-filter=attention "Needs attention 2"
+[0] data-a=filter data-filter=attention "2 Needs attention"
   tap 1: nothing
-[1] data-a=filter data-filter=review "Review 8"
+[1] data-a=filter data-filter=review "8 Review"
   tap 1: only the screen changed
-[2] data-a=expand data-key=dev_bathroom_radiator "Bathroom radiator Battery2 entities Battery 20%+1 more"
+[2] data-a=expand data-key=dev_bathroom_radiator "Bathroom radiator Battery Battery 20%+1 more 2 entities"
   tap 1: only the screen changed
 [3] data-a=expand data-key=dev_outside_sensor "Outside temp hum sensor Battery low Battery low"
   tap 1: only the screen changed

@@ -1,6 +1,7 @@
 // What somebody does on the page: typing, pressing, opening a group, and dragging on a form's drawing. It says what that was, and the page
 // decides what comes of it.
 
+import type { FirstPage } from './first-page.ts';
 import type { Drags, FormField } from '../form.ts';
 
 interface Page {
@@ -17,15 +18,22 @@ interface Page {
 const isField = (target: EventTarget | null): target is FormField =>
   target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement;
 
-export function listen(page: Page) {
+export function listen(page: Page, first: FirstPage) {
   const { shadowRoot: root } = page;
-  root.addEventListener('input', ({ target }) => { if (isField(target)) page.typed(target); });
+  root.addEventListener('input', ({ target }) => {
+    if (target instanceof HTMLInputElement && target.name === 'task-search') first.filter(root, target.value);
+    else if (isField(target)) page.typed(target);
+  });
   root.addEventListener('click', ({ target }) => {
     const button = target instanceof Element ? target.closest<HTMLElement | SVGElement>('[data-do]') : null;
     if (button?.dataset.do) page.pressed(button.dataset);
   });
   // A group of texts is filled when it opens. That event doesn't bubble.
-  root.addEventListener('toggle', ({ target }) => { if (target instanceof HTMLDetailsElement) page.toggled(target); }, true);
+  root.addEventListener('toggle', ({ target }) => {
+    if (!(target instanceof HTMLDetailsElement)) return;
+    if (target.matches('.advanced') && root.contains(target)) first.advanced = target.open;
+    else page.toggled(target);
+  }, true);
 
   /** A finger is on something that can be dragged: the page doesn't scroll under it. */
   let held = false;

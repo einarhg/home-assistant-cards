@@ -861,7 +861,7 @@ export default {
     },
     {
       name: 'phone-heart',
-      about: 'Behind the heart on a phone: a warning, Home health below it, and the way to the settings for an administrator.',
+      about: 'Behind the heart on a phone, warnings come before the health groups and the admin shortcut stays below.',
       viewport: 'phone', time: iso(DAY), states: states({ 'binary_sensor.demo_door_sensor_contact': s('on'),
         'sensor.demo_remote_battery': s('5', { device_class: 'battery', friendly_name: 'Remote battery' }) }),
       hass: { ...hass(DAY), user: { is_admin: true } },

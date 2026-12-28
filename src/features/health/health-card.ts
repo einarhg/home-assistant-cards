@@ -10,7 +10,7 @@ import { say, sayCount } from '../../core/say.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { panelCss } from '../../ui/panel.ts';
-import { EDGE, FAINT, NAVY, px, SKY, SOFT, TYPE, WARN } from '../../ui/styles.ts';
+import { EDGE, FAINT, px, SKY, SOFT, TYPE, WARN } from '../../ui/styles.ts';
 import { HealthWatch } from './watch.ts';
 
 type Hass = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
@@ -91,6 +91,7 @@ export class HealthCard extends BaseCard<object, Hass> {
     if (this.saving || !this.hass?.user?.is_admin || (!found && !(undo && previous))) return;
     const name = found?.name ?? previous!.name;
     let ids: string[] = [];
+    const trigger = this.shadowRoot.activeElement;
     this.saving = true;
     try {
       const warning = await homeStore.change((settings) => {
@@ -114,6 +115,11 @@ export class HealthCard extends BaseCard<object, Hass> {
     } finally {
       this.saving = false;
       this.redraw();
+      const root = this.shadowRoot;
+      if (trigger && !trigger.isConnected && !root.activeElement) {
+        const next = root.querySelector<HTMLElement>('[data-a=undo]') ?? root.querySelector<HTMLElement>('[aria-pressed=true],.row,summary');
+        next?.focus();
+      }
     }
   }
 
@@ -146,19 +152,19 @@ export class HealthCard extends BaseCard<object, Hass> {
     const primary = g.issues.find((issue) => issue.kind === 'battery') ?? g.issues[0]!;
     const buttons = [
       html`<button class="btn" data-a="info" data-entity=${primary.id}>${say('View history')} ↗</button>`,
-      g.power && html`<button class="btn" data-a="info" data-entity=${g.power}>${say('Check appliance power')} ↗</button>`,
-      admin && path && html`<button class="btn" data-a="nav" data-path=${path}>${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
-      admin && html`<button class="btn" data-a=${act} data-key=${g.key}>${word}</button>`,
+      g.power && html`<button class="btn quiet" data-a="info" data-entity=${g.power}>${say('Check appliance power')} ↗</button>`,
+      admin && path && html`<button class="btn quiet" data-a="nav" data-path=${path}>${say(g.device ? 'Open device' : 'View traces')} ↗</button>`,
     ].filter(Boolean);
     const scope = admin && act === 'ignore'
       ? html`<p>${say('Ignore hides these problems for everyone in this home.')}</p>` : '';
     return html`<div class="detail"><p>${primary.kind === 'battery' ? say('Replace or charge the battery.') : explain(g)}</p>
       ${buttons.length ? html`<div class="do">${buttons}</div>` : ''}
-      ${scope}<details><summary>${say('Technical details')}</summary>
+      <details><summary>${say('Technical details')}</summary>
       ${primary.kind === 'battery' ? html`<p>${explain(g)}</p>` : ''}
       ${g.issues.map((item) => html`<button class="item" data-a="info" data-entity=${item.id}>
         <span>${item.name}<small>${item.id}</small></span>
-        <span>${item.value}${g.power || item.kind === 'battery' ? '' : ` · ${age(item.since, now)}`} ↗</span></button>`)}</details></div>`;
+        <span>${item.value}${g.power || item.kind === 'battery' ? '' : ` · ${age(item.since, now)}`} ↗</span></button>`)}</details>
+      ${admin ? html`<div class="scope">${scope}<button class="btn" data-a=${act} data-key=${g.key}>${word}</button></div>` : ''}</div>`;
   }
 
   private row(g: Finding, now: number) {
@@ -166,8 +172,9 @@ export class HealthCard extends BaseCard<object, Hass> {
     const open = this.expanded.has(g.key);
     const area = [g.area, g.issues.length > 1 && !g.power ? sayCount(g.issues.length, '{n} entity|{n} entities') : ''].filter(Boolean).join(' · ');
     return html`<section class=${g.category}><button class="row" data-a="expand" data-key=${g.key} aria-expanded=${open}>
-      ${haIcon(`mdi:${symbol}`)}<span>${g.name}${area ? html`<small>${area}</small>` : ''}</span>
-      <span class="status">${label}<small>${duration}</small></span>${haIcon(`mdi:chevron-${open ? 'up' : 'down'}`)}
+      <span class="orb">${haIcon(`mdi:${symbol}`)}</span><span class="name">${g.name}</span>
+      <span class="status">${label}<small>${duration}</small></span>
+      ${area ? html`<small class="area">${area}</small>` : ''}${haIcon(`mdi:chevron-${open ? 'up' : 'down'}`)}
       </button>${open ? this.detail(g, now) : ''}</section>`;
   }
 
@@ -181,22 +188,25 @@ export class HealthCard extends BaseCard<object, Hass> {
     const { rows, shown, belowWarnings } = this;
     const now = Date.now(), embedded = this.hasAttribute('embedded');
     if (belowWarnings && !this.undo && rows.length === this.count('ignored')) return html``;
-    const tabs = Object.entries(labels).filter(([key]) => this.count(key as Category)).map(([key, label]) =>
-      html`<button data-a="filter" data-filter=${key} aria-pressed=${shown === key}>${say(label)} <b>${this.count(key as Category)}</b></button>`);
+    const groups = Object.entries(labels).filter(([key]) => this.count(key as Category));
+    const tabs = groups.map(([key, label]) => {
+      const count = html`<b>${this.count(key as Category)}</b>`;
+      return groups.length === 1 ? html`<h3 data-filter=${key}>${count} ${say(label)}</h3>`
+        : html`<button data-a="filter" data-filter=${key} aria-pressed=${shown === key}>${count} ${say(label)}</button>`;
+    });
     const { history, failures } = this.watch;
     const runs = say(failures === null ? 'Automation traces unavailable.'
       : failures ? 'Only the latest retained completed run per automation is checked.' : 'Checking automation traces…');
-    // The window that it is in has its name already, unless that is what the warnings are called.
+    const caption = history?.err ? '' : html`<small>${say('Live status · 7-day history')}</small>`;
     return html`<main><article>
-      ${embedded && !belowWarnings ? '' : html`<header><h2>${haIcon('mdi:heart-pulse')}${say('Home health')}</h2>
-        <span>${say('Live status · 7-day history')}</span></header>`}
+      ${embedded && !belowWarnings ? caption : html`<header><h2>${haIcon('mdi:heart-pulse')}${say('Home health')}</h2>${caption}</header>`}
       ${this.undo && this.hass?.user?.is_admin ? html`<div class="do" role="status">${say('{name} is ignored', { name: this.undo.name })}
         <button class="btn" data-a="undo">${say('Undo')}</button></div>` : ''}
-      ${rows.length ? html`<nav class="pick">${tabs}</nav>
-        ${rows.filter((g) => shown === g.category).map((g) => this.row(g, now))}`
-        : html`<div class="healthy">${haIcon('mdi:heart-outline')}${say('Nothing needs attention')}</div>`}
       ${history?.err ? html`<p>${say('History unavailable. Times use current states.')}</p>` : ''}
       ${failures ? '' : html`<p>${runs}</p>`}
+      ${rows.length ? html`${groups.length === 1 ? tabs : html`<nav class="pick">${tabs}</nav>`}
+        ${rows.filter((g) => shown === g.category).map((g) => this.row(g, now))}`
+        : html`<div class="healthy">${haIcon('mdi:heart-outline')}${say('Nothing needs attention')}</div>`}
       <details><summary>${say('About these checks')}</summary><p>${say('Power-off groups are excluded from alerts.')}
         ${failures ? runs : ''}</p></details></article></main>`;
   }
@@ -205,21 +215,35 @@ export class HealthCard extends BaseCard<object, Hass> {
     main{align-content:start}
     .healthy{display:grid;justify-items:center;gap:10px;padding:12px;font-size:${TYPE.title}}
     .healthy ha-icon{color:${SKY};--mdc-icon-size:34px}
-    summary{cursor:pointer;line-height:44px;font-size:${TYPE.small};color:${SKY}}
-    @container(max-width:480px){.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:22px}
-      .pick>button{min-width:0;white-space:normal;text-align:center;overflow-wrap:anywhere}
-      .pick>button:only-child{grid-column:1/-1}}
-    nav{margin:${px(14)} 0 ${px(6)}}
-    nav b{font-size:${TYPE.small};font-weight:600;padding:${px(2)} ${px(7)};background:${NAVY}80;border-radius:${px(10)}}
+    article{max-width:680px}
+    summary{cursor:pointer;min-height:48px;line-height:1.4;font-size:${TYPE.small};color:${SKY};display:flex;align-items:center}
+    summary::after{content:'⌄';margin-left:auto}
+    details[open]>summary::after{transform:rotate(180deg)}
+    nav{margin:${px(16)} 0 ${px(6)}}
+    .pick>button{min-width:0;white-space:normal;text-align:center;overflow-wrap:anywhere;font-size:${TYPE.small};padding:0 4px}
+    .pick>button:first-child{flex-grow:1.45}
+    nav b{font-size:${TYPE.words}}
+    @container(width < 600px){.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:22px}
+      .pick>button:first-child:nth-last-child(3){grid-column:1/-1}}
     section{--tone:${SKY};border-bottom:1px solid ${EDGE}}
     .attention{--tone:${WARN}}
-    .off{--tone:${FAINT}}
-    section>.row{display:grid;grid-template-columns:${px(24)} minmax(0,1fr) auto ${px(18)};align-items:center;gap:${px(10)};min-height:${px(60)};
-      font-size:${TYPE.words};font-weight:500}
-    .row ha-icon,.status{color:var(--tone);--mdc-icon-size:${px(20)}}
-    .status{font-size:${TYPE.small};text-align:right}
+    .off,.ignored{--tone:${FAINT}}
+    section>.row{display:grid;grid-template-columns:${px(36)} minmax(0,1fr) minmax(0,auto) ${px(20)};align-items:center;
+      grid-template-areas:"icon name state arrow" "icon meta state arrow";gap:0 ${px(12)};min-height:${px(68)};
+      font-size:${TYPE.words};font-weight:550;line-height:1.4}
+    .orb{grid-area:icon;display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:color-mix(in srgb,var(--tone) 13%,transparent)}
+    .row>ha-icon{grid-area:arrow;color:${FAINT}}
+    .name{grid-area:name;align-self:end}
+    .name:nth-last-child(3){grid-row:1/3;align-self:center}
+    .area{grid-area:meta;align-self:start;overflow-wrap:anywhere}
+    .orb,.status{color:var(--tone);--mdc-icon-size:${px(20)}}
+    .status{grid-area:state;text-align:right}
     small{display:block;margin-top:${px(2)};font-weight:400}
-    .detail{padding:0 0 ${px(14)} ${px(34)}}
+    .detail{padding:0 0 ${px(14)} ${px(48)}}
+    .scope{display:flex;gap:${px(8)};align-items:center;flex-wrap:wrap;padding-top:${px(10)};border-top:1px solid ${EDGE}}
+    .scope p{flex:1 1 160px;margin:0}
+    .detail .btn{max-width:100%;overflow-wrap:anywhere}
+    .detail>p:first-child{color:inherit;font-size:${TYPE.words}}
     .do{display:flex;align-items:center;flex-wrap:wrap;gap:${px(8)};margin-bottom:${px(8)}}
     .item{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;align-items:center;min-height:${px(44)};border-top:1px solid ${EDGE};
       font-size:${TYPE.words};color:${SKY}}
@@ -227,8 +251,13 @@ export class HealthCard extends BaseCard<object, Hass> {
     span{overflow-wrap:anywhere}
     p{color:${SOFT};line-height:1.5;margin:${px(10)} 0;font-size:${TYPE.small}}
     :host([embedded]) article{border-width:1px 0 0;border-radius:0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-    :host([embedded]) nav{margin-top:0}
-    :host([embedded]) header+nav{margin-top:${px(12)}}
-    @container(max-width:610px){.detail{padding-left:0}nav>button{gap:4px;padding:0 4px;font-size:${TYPE.small}}nav b{padding:1px 5px}}
+    @container(width < 480px){
+      section>.row{grid-template-columns:36px minmax(0,1fr) 20px;grid-template-areas:"icon name arrow" "icon state arrow" "icon meta arrow"}
+      .name:nth-last-child(3){grid-row:1}
+      .status{text-align:left;font-size:${TYPE.small}}
+      .status small{display:inline}.status small:not(:empty)::before{content:" · "}
+      .detail{padding-left:0}
+    }
+    @container(min-width:640px){article,:host([embedded]) article{padding:${px(24)}}}
   `;
 }

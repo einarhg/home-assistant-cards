@@ -133,7 +133,7 @@ export class StatusPart {
     this.health.hass = hass;
     this.health.belowWarnings = items.length > 0;
     draw(html`<style>${statusCss}</style>
-      <header><span>${title}</span>${closeButton({ 'data-status': 'close' })}</header>
+      <header>${items.length ? '' : haIcon('mdi:heart-pulse')}<span>${title}</span>${closeButton({ 'data-status': 'close' })}</header>
       <div class="inside"><div class="warning-list">${items.map(warningHtml)}</div>${this.health}</div>
       ${hass?.user?.is_admin ? html`<button class="li to-settings" data-status="settings">${haIcon('mdi:cog-outline')}<span>${
         say('Settings')}</span>${haIcon('mdi:chevron-right')}</button>` : ''}`, dialog);

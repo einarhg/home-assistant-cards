@@ -29,7 +29,7 @@ export const english = (text: string) => text.replace('|', ' / ');
 const inForm = (wording: Wording | undefined, form: string) => (typeof wording === 'object' ? wording[form] : wording);
 const tidy = (words: string) => words.replace(/\s*\n\s*/g, ' ').trim();
 /** Small letters without their accents, so "lysing" finds "Lýsing". */
-const plain = (words: string) => words.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export const plain = (words: string) => words.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export class HomeTexts {
   language = spoken();

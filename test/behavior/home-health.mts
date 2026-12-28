@@ -4,6 +4,47 @@ import type { Behavior } from './common.mts';
 
 export const homeHealth: Behavior[] = [
   {
+    name: 'power links only inspect the appliance and a disappearing group gives way', scenario: 'groups',
+    async check(page) {
+      const groups = page.locator('nav [data-filter]');
+      assert.equal(await groups.count(), 4);
+      await page.locator('[data-filter=off]').click();
+      await page.locator('.row').click();
+      await page.locator('.do [data-entity="sensor.demo_washing_machine_power_state"]').click();
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await page.evaluate(() => {
+        const { card } = window.testCard(), h = card.hass;
+        const states = { ...h.states };
+        delete states['select.demo_program'];
+        card.hass = { ...h, states };
+      });
+      await page.locator('[data-filter=off]').waitFor({ state: 'detached' });
+      assert.equal(await groups.count(), 3);
+      assert.equal(await page.locator('[aria-pressed=true]').getAttribute('data-filter'), 'attention');
+    },
+  },
+  {
+    name: 'an unavailable check stays visible with no findings', scenario: 'quiet',
+    async check(page) {
+      assert.ok(await page.locator('.healthy').isVisible());
+      assert.ok(await page.getByText('Automation traces unavailable.').isVisible());
+      assert.equal(await page.locator('[data-filter]').count(), 0);
+    },
+  },
+  {
+    name: 'the shared action follows the diagnostics and a refused ignore keeps the finding', scenario: 'battery',
+    async check(page) {
+      assert.ok(await page.locator('h3[data-filter=attention]').isVisible());
+      await page.locator('.detail summary').click();
+      assert.ok(await page.locator('.item').isVisible());
+      await page.evaluate(() => { window.testCard().card.hass.callWS = () => Promise.reject(new Error('Refused')); });
+      await page.locator('details + .scope [data-a=ignore]').click();
+      await page.locator('.toast.on').waitFor();
+      assert.ok(await page.locator('.row[aria-expanded=true]').isVisible());
+      assert.equal(await page.locator('[data-a=undo]').count(), 0);
+    },
+  },
+  {
     name: 'Home health starts with what needs attention, and an administrator can ignore a finding', scenario: 'health',
     async check(page) {
       assert.equal(await page.locator('nav [aria-pressed=true]').getAttribute('data-filter'), 'attention');

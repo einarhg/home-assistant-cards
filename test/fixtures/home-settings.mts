@@ -23,6 +23,8 @@ export default {
     { name: 'fine', about: 'No mistakes, and what could be added or built.', states, hass: HASS },
     { name: 'request-preview', about: 'The repair request before copying.', states, hass: HASS, viewport: 'phone',
       prep: [{ click: '.request summary' }] },
+    { name: 'directory', about: 'Advanced tools expanded in the narrow settings directory.', states, hass: HASS,
+      viewport: 'phone', prep: [{ click: '.advanced summary' }] },
     { name: 'area-gone', about: 'Somebody deleted the area that names a room: the cards work on, and the page says what to add.', home: (set) => { delete set.rooms.office!.name; set.rooms.office!.area = 'study'; }, states, hass: HASS },
     { name: 'resident', about: 'Somebody who is not an administrator reads, and changes nothing.', states, hass: { ...HASS, user: { is_admin: false } } },
     { name: 'phone-draft', about: 'The first version in the editor, on a phone, with what to look at.', viewport: 'phone', home: null, states, hass: HASS, prep: [{ click: '[data-a=draft]' }] },

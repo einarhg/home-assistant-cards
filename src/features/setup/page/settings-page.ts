@@ -77,7 +77,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
 
   constructor() {
     super();
-    listen(this);
+    listen(this, this.first);
   }
 
   get drags() { return this.saving ? undefined : this.opened?.drags; }
@@ -148,7 +148,8 @@ export class HomeSettings extends BaseCard<object, Hass> {
 
   override start() { this.back.start(); }
 
-  override stop() {
+  override stop(leaving: boolean) {
+    if (leaving) this.first.leave(this.shadowRoot);
     this.back.stop();
     this.idle.stop();
   }
@@ -207,6 +208,7 @@ export class HomeSettings extends BaseCard<object, Hass> {
     }, (why) => { this.refusal.why = why; });
     if (!done) return homeStore.load(); // somebody else may have been first
     this.close();
+    this.first.reset();
     this.saved = new Saved(before, homeStore.settings, room);
     this.redraw();
     this.toast(warning ?? say('Saved. Every dashboard shows it now'));
@@ -284,6 +286,15 @@ export class HomeSettings extends BaseCard<object, Hass> {
     }
     if (form || a && ['rooms', 'draft', 'edit', 'texts', 'done'].includes(a)) this.saved = null;
     switch (a) {
+      case 'clear-query': {
+        const input = this.shadowRoot.querySelector<HTMLInputElement>('.lookup input');
+        if (input) {
+          input.value = '';
+          this.first.filter(this.shadowRoot, '');
+          input.focus();
+        }
+        return;
+      }
       case 'merge': this.takeIn(keep); break;
       case 'undo': return this.mayEdit ? this.undo() : undefined;
       case 'ask': return this.copy(homeStore.trouble.kind === 'missing' ? setupRequest() : this.shadowRoot.querySelector('pre.ask')?.textContent ?? '',
@@ -375,6 +386,8 @@ export class HomeSettings extends BaseCard<object, Hass> {
   }
 
   override afterRender() {
+    if (!this.mayEdit) this.first.reset();
+    this.first.filter(this.shadowRoot);
     this.back.drawn();
     const { hass } = this, { home } = homeStore;
     if (!this.mayEdit || !home || !hass?.callWS || this.saving) return;

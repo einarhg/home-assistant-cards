@@ -438,7 +438,9 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 
 Lists what is offline, low on battery or silent, by device. It is behind [the heart](#the-heart) of the Home Map, which has the number of findings
 that need attention. For a home without a map there is the card. It starts with what needs attention, or else with what only needs a look. Each new visit starts with the most urgent populated group. Empty groups stay hidden.
-Expand a row for the next action and **View history**. **Technical details** lists the individual entities.
+Choose a group by its count and name. With just one group its name appears above the list.
+Expand any number of rows for their next steps and **View history**. **Technical details** lists each entity
+and opens its history. Administrators can ignore a finding below these details. The change applies throughout the home.
 **About these checks** explains the scope. Unavailable checks stay visible even when nothing needs attention.
 
 - **Needs attention:** complete outages of 15 minutes or more, low batteries (20% or a low flag), room temperature or
@@ -487,6 +489,9 @@ what somebody else saved meanwhile.
 you want, and give it to an LLM that can reach your Home Assistant.
 
 For manual changes, choose **Home**, **Appearance & behaviour** or **Maintenance**. **Advanced** contains the JSON editor and **Copy all settings**.
+**Find a settings page** searches the group names, page names and hints. Try “clock” for **General** or “JSON”
+for the editor. Results include matching tools from **Advanced** even when it was closed. Back from a form
+keeps the search. Clear, saving the settings or leaving Settings brings back the whole list.
 Rooms, devices and buttons have their Add control above the list. Back returns to the previous choice.
 Cancel, Back, Escape and Close offer **Keep editing** or **Discard** when a draft has changes. An entity is picked from what fits: what is
 in the same room comes first, and a search finds it by its name, room or ID. What few homes need is under **More**. Editors scroll between the heading and a separate **Save** bar that reports changes and problems.

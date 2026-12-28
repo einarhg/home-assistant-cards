@@ -10,7 +10,8 @@
 <ha-icon icon="mdi:cog-outline"></ha-icon>Settings</h2><span>Configured</span></header>
 <p>9 rooms, 13 devices, 1 floor</p>
 <details class="repair">
-<summary>Needs repair <b>48</b></summary>
+<summary>
+<ha-icon icon="mdi:wrench-outline"></ha-icon>Needs repair <b>48</b></summary>
 <details open="">
 <summary>Not in Home Assistant <b>48</b></summary>
 <ul class="places">
@@ -162,7 +163,8 @@
 <div><span>Christmas on the plan 
 <code>light.demo_christmas_light</code></span></div></li></ul></details></details>
 <details class="away">
-<summary>Offline now <b>6</b></summary>
+<summary>
+<ha-icon icon="mdi:wifi-off"></ha-icon>Offline now <b>6</b></summary>
 <details open="">
 <summary>Unavailable right now <b>6</b></summary>
 <ul class="places">
@@ -187,7 +189,8 @@
 <code>light.demo_hue_lightstrip_plus_1</code></span></div></li></ul></details></details>
 <p>An administrator can change them.</p>
 <details class="more">
-<summary>Suggestions <b>11</b></summary>
+<summary>
+<ha-icon icon="mdi:lightbulb-outline"></ha-icon>Suggestions <b>11</b></summary>
 <details>
 <summary>Lights that are not on the plan <b>5</b></summary>
 <ul>

@@ -1,0 +1,20 @@
+# home-health / quiet
+# No findings, without access to automation traces.
+
+## HTML
+<style></style>
+<main>
+<article>
+<header>
+<h2>
+<ha-icon icon="mdi:heart-pulse"></ha-icon>Home health</h2><small>Live status · 7-day history</small></header>
+<p>Automation traces unavailable.</p>
+<div class="healthy">
+<ha-icon icon="mdi:heart-outline"></ha-icon>Nothing needs attention</div>
+<details>
+<summary>About these checks</summary>
+<p>Power-off groups are excluded from alerts. </p></details></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+
