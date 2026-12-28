@@ -9,7 +9,7 @@ import { devicesOf } from '../../home/home.ts';
 import type { Device } from '../../home/home.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { HEAT } from '../../ui/styles.ts';
+import { EDGE, HEAT, px, SOFT, TYPE, WARN, WELL } from '../../ui/styles.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
 
@@ -86,13 +86,12 @@ export class HeaterMeters {
     const end = Date.now(), width = hours * HOUR, start = end - width;
     const spans = [];
     let total = 0, cursor = start;
-    const bar = (from: number, to: number, color: string) => html`<i style=${'position:absolute;inset-block:0;left:' +
-      100 * (from - start) / width + '%;width:' + 100 * (to - from) / width + '%;background:' + color}></i>`;
-    const gap = 'repeating-linear-gradient(45deg,transparent 0 3px,#ffffff55 3px 5px)';
+    const bar = (from: number, to: number, look: 'high' | 'gap') => html`<i class=${look} style=${
+      `left:${100 * (from - start) / width}%;width:${100 * (to - from) / width}%`}></i>`;
     let high = 0;
     const finish = () => {
       if (high && cursor - high >= MINUTE) {
-        spans.push(bar(high, cursor, HEAT));
+        spans.push(bar(high, cursor, 'high'));
         total += cursor - high;
       }
       high = 0;
@@ -102,44 +101,84 @@ export class HeaterMeters {
       if (!s.state.trim() || !Number.isFinite(Number(s.state)) || to <= from) continue;
       if (from > cursor) {
         finish();
-        spans.push(bar(cursor, from, gap));
+        spans.push(bar(cursor, from, 'gap'));
       }
       if (Number(s.state) > threshold(h)) high ||= from;
       else finish();
       cursor = to;
     }
     finish();
-    if (cursor < end) spans.push(bar(cursor, end, gap));
+    if (cursor < end) spans.push(bar(cursor, end, 'gap'));
     const label = say('Above {n} W', { n: threshold(h) });
-    return html`<div class="kv">${label}<div class="pick small" role="group" aria-label=${label}>${[6, 24].map(n =>
-      html`<button data-periodheat=${n} data-id=${h.id} aria-pressed=${hours === n}>${say('{n} h [period]', { n })}</button>`)}</div></div>
-      ${cursor === start ? say('No readings') : html`<div style="height:22px;position:relative;background:#0004" aria-hidden="true">${spans}</div>
-        <div class="kv"><span>${timeText(start, this.card().home)}</span>
-          <span>≈ ${total ? durationText(total) : say('{n} min', { n: 0 })}</span><span>${timeText(end, this.card().home)}</span></div>`}`;
+    const known = cursor !== start, { home } = this.card();
+    return html`<div class="hours"><div><small>${label}</small><b>${!known ? say('No readings')
+        : total ? `≈ ${durationText(total)}` : say('{n} min', { n: 0 })}</b></div>
+      <div class="pick small" role="group" aria-label=${label}>${[6, 24].map((n) =>
+        html`<button data-periodheat=${n} data-id=${h.id} aria-pressed=${hours === n}>${say('{n} h [period]', { n })}</button>`)}</div></div>
+      ${known ? html`<div class="track" aria-hidden="true">${spans}</div>
+        <div class="ends"><span>${timeText(start, home)}</span><span>${timeText(end, home)}</span></div>` : ''}`;
+  }
+
+  /** How it is, in a line and what goes with it. */
+  private saysHtml(h: Heater, s: ReturnType<typeof readHeater>) {
+    const { home } = this.card();
+    const since = s.heating ? highSince(h, this.records.get(h.id)?.rows ?? []) : s.low;
+    const lasting = (word: string) => (since ? `${word} · ${durationText(Date.now() - since)}` : word);
+    const [line, note] = s.check ? [s.hint, since ? lasting(say('No draw')) : '']
+      : s.heating || since ? [lasting(s.word ?? ''), '']
+      : [s.word, s.hint || (!s.power && s.at ? say('Last reading at {time}', { time: timeText(s.at, home) })
+        : s.last ? say('Last high draw ended at {time}', { time: timeText(s.last, home) }) : '')];
+    return html`<span class="says"><b>${h.name}</b><span class="st">${line}</span>${note ? html`<small>${note}</small>` : ''}</span>`;
   }
 
   row(h: Heater) {
-    const { hass, home } = this.card();
+    const { hass } = this.card();
     const s = readHeater(hass, h);
     const fact = (id: string | undefined, name: string) => {
       const v = numberOf(hass, id);
-      if (v == null) return '';
-      return html`<div class="kv">${name}<span>${numberText(String(+v.toFixed(2)))} ${stateObj(hass, id)?.attributes?.unit_of_measurement ?? ''}</span></div>`;
+      return v == null ? '' : html`<div><small>${name}</small><b>${numberText(String(+v.toFixed(2)))} ${
+        stateObj(hass, id)?.attributes?.unit_of_measurement ?? ''}</b></div>`;
     };
     const relay = stateOf(hass, h.entity);
-    const since = s.heating ? highSince(h, this.records.get(h.id)?.rows ?? []) : s.low;
-    return html`<details class="each" id=${'meter-' + h.id} data-meter=${h.id}>
-      <summary>${haIcon(heaterIcon(h))}<span>${[s.attention ? '' : h.name, s.word, s.power].filter(Boolean).join(' · ')}</span></summary>
-      <div>${s.hint ? html`<div>${s.hint}</div>` : ''}
-        ${since ? `${s.heating ? s.word : say('No draw')} · ${durationText(Date.now() - since)}`
-          : !s.power && s.at ? say('Last reading at {time}', { time: timeText(s.at, home) })
-          : s.last ? say('Last high draw ended at {time}', { time: timeText(s.last, home) }) : ''}
-        ${this.history(h)}
-        ${fact(h.energy_today, say('Energy today'))}${fact(h.energy_yesterday, say('Energy yesterday'))}
-        <details class="each"><summary>${say('Plug readings')} · ${say('Read only')}</summary>
-          <div>${relay === 'on' ? say('Plug on') : relay === 'off' ? say('Plug off') : say('Offline')}
+    const [watts, unit] = s.power?.split(' ') ?? [];
+    return html`<details class="meter ${s.check ? 'check' : s.heating ? 'heat' : ''}" id=${'meter-' + h.id} data-meter=${h.id}>
+      <summary>${haIcon(heaterIcon(h))}${this.saysHtml(h, s)}${watts ? html`<span class="big">${watts}<small> ${unit}</small></span>` : ''}${
+        haIcon('mdi:chevron-down')}</summary>
+      ${this.history(h)}
+      <div class="amounts">${fact(h.energy_today, say('Energy today'))}${fact(h.energy_yesterday, say('Energy yesterday'))}</div>
+      <details class="each"><summary>${say('Plug readings')} · ${say('Read only')}</summary>
+        <div class="amounts"><div><small>${h.name}</small><b>${
+          relay === 'on' ? say('Plug on') : relay === 'off' ? say('Plug off') : say('Offline')}</b></div>
           ${fact(h.current, say('Current'))}${fact(h.voltage, say('Voltage'))}${fact(h.energy_month, say('Energy this month'))}</div>
-        </details>
-      </div></details>`;
+      </details></details>`;
   }
 }
+
+export const meterCss = `
+  .meter small{font-size:${TYPE.small};font-weight:400;color:${SOFT}}
+  .meter b{font-size:${TYPE.words};font-weight:600}
+  .meter>summary{display:flex;align-items:center;gap:${px(12)};min-height:${px(52)};cursor:pointer;list-style:none}
+  .meter>summary::-webkit-details-marker{display:none}
+  .meter>summary>ha-icon{flex:none;color:${SOFT};--mdc-icon-size:${px(24)}}
+  .meter>summary>ha-icon:last-child{--mdc-icon-size:${px(20)};transition:transform .2s}
+  .meter[open]>summary>ha-icon:last-child{transform:rotate(180deg)}
+  .meter .says{flex:1;min-width:0;display:flex;flex-direction:column;gap:${px(2)};overflow-wrap:anywhere}
+  .meter .st{font-size:${TYPE.small};color:${SOFT}}
+  .meter .big{flex:none;font-size:${TYPE.page};font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+  .meter.heat :is(.st,summary>ha-icon:first-child){color:${HEAT}}
+  .meter.check :is(.st,summary>ha-icon:first-child){color:${WARN}}
+  .meter .hours{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:${px(8)};margin-top:${px(14)}}
+  .meter :is(.hours>div:first-child,.amounts>div){display:flex;flex-direction:column;gap:${px(2)};min-width:0}
+  .meter .hours .pick{margin:0}
+  .meter .track{position:relative;overflow:hidden;height:${px(16)};margin-top:${px(10)};border-radius:${px(8)};background:${WELL}}
+  .meter .track i{position:absolute;inset-block:0;min-width:2px;border-radius:${px(3)}}
+  .meter .high{background:${HEAT}}
+  .meter .gap{background:repeating-linear-gradient(45deg,transparent 0 3px,#ffffff2e 3px 5px)}
+  .meter .ends{display:flex;justify-content:space-between;margin-top:${px(4)};font-size:${TYPE.small};color:${SOFT};font-variant-numeric:tabular-nums}
+  .meter .amounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(${px(120)},1fr));gap:${px(8)};margin-top:${px(14)}}
+  .meter .amounts:empty{display:none}
+  .meter .amounts>div{padding:${px(10)} ${px(12)};border:1px solid ${EDGE};border-radius:${px(12)};background:${WELL}}
+  .meter .each{margin-top:${px(6)}}
+  .meter .each .amounts{margin-top:${px(2)}}
+  .meter .each summary{font-size:${TYPE.small}}
+  @media(prefers-reduced-motion:reduce){.meter ha-icon{transition:none!important}}`;

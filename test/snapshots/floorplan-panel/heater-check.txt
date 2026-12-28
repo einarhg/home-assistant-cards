@@ -504,23 +504,25 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></button><span class="lvb-n" aria-label="String lights brightness" aria-valuenow="1" role="slider" tabindex="0">String lights</span><span class="lvb-v">1%</span></div></div></div>
 <div class="sec">
 <div class="h">Heating</div>
-<details id="meter-hot-tub" class="each" data-meter="hot-tub" open="">
+<details id="meter-hot-tub" class="meter check" data-meter="hot-tub" open="">
 <summary>
-<ha-icon icon="mdi:hot-tub"></ha-icon><span>Check Hot tub · 0 W</span></summary>
-<div>
-<div>Check the reset at the device</div> No draw · 35 min 
-<div class="kv">Above 1500 W
+<ha-icon icon="mdi:hot-tub"></ha-icon><span class="says"><b>Hot tub</b><span class="st">Check the reset at the device</span><small>No draw · 35 min</small></span><span class="big">0<small> W</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></summary>
+<div class="hours">
+<div><small>Above 1500 W</small><b>≈ 40 min</b></div>
 <div class="pick small" aria-label="Above 1500 W" role="group">
 <button aria-pressed="true" data-id="hot-tub" data-periodheat="6">6 h</button>
 <button aria-pressed="false" data-id="hot-tub" data-periodheat="24">24 h</button></div></div>
-<div aria-hidden="true" style="height:22px;position:relative;background:#0004"><i style="position:absolute;inset-block:0;left:0%;width:16.666666666666668%;background:repeating-linear-gradient(45deg,transparent 0 3px,#ffffff55 3px 5px)"></i><i style="position:absolute;inset-block:0;left:33.333333333333336%;width:11.11111111111111%;background:#ffa35c"></i></div>
-<div class="kv"><span>22:15</span><span>≈ 40 min</span><span>04:15</span></div>
-<div class="kv">Energy today<span>3.45 kWh</span></div>
-<div class="kv">Energy yesterday<span>7.8 kWh</span></div>
+<div class="track" aria-hidden="true"><i class="gap" style="left:0%;width:16.666666666666668%"></i><i class="high" style="left:33.333333333333336%;width:11.11111111111111%"></i></div>
+<div class="ends"><span>22:15</span><span>04:15</span></div>
+<div class="amounts">
+<div><small>Energy today</small><b>3.45 kWh</b></div>
+<div><small>Energy yesterday</small><b>7.8 kWh</b></div></div>
 <details class="each">
 <summary>Plug readings · Read only</summary>
-<div>Plug on 
-<div class="kv">Voltage<span>229.4 V</span></div></div></details></div></details></div></div></div>
+<div class="amounts">
+<div><small>Hot tub</small><b>Plug on</b></div>
+<div><small>Voltage</small><b>229.4 V</b></div></div></details></details></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
 <button class="btn round x" aria-label="Close" data-act="wclose">
