@@ -41,8 +41,8 @@
 <div class="main">
 <div id="stage" class="stage">
 <div id="around" class="around">
-<canvas id="ground0" class="ground" height="201" style="left: calc(50% + calc(var(--k)*-735px)); width: calc(var(--k)*1472.6px); top: calc(50% + calc(var(--k)*-895px)); height: calc(var(--k)*1793.9px);" width="165"></canvas>
-<canvas id="ground1" class="ground front" height="201" style="left: calc(50% + calc(var(--k)*-735px)); width: calc(var(--k)*1472.6px); top: calc(50% + calc(var(--k)*-895px)); height: calc(var(--k)*1793.9px);" width="165"></canvas></div>
+<canvas id="ground0" class="ground front" height="201" style="left: calc(50% + calc(var(--k)*-735px)); width: calc(var(--k)*1472.6px); top: calc(50% + calc(var(--k)*-895px)); height: calc(var(--k)*1793.9px);" width="165"></canvas>
+<canvas id="ground1" class="ground"></canvas></div>
 <div id="plan" class="plan sensors" style="width: 390px; height: 520px;">
 <svg class="map" preserveAspectRatio="xMidYMid meet" viewBox="0 0 960 1280">
 <g transform="translate(0 1280) rotate(-90) translate(0 0)">

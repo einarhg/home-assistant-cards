@@ -626,8 +626,8 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the bedroom</div>
 [11] slide data-n=all data-light=bar "All lights 47%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "All lights 67%"; html -11 +11 3677727c
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_spot_1","light.demo_hue_color_spot_2"],"brightness_pct":67}; button text "All lights 67%"; html -8 +8 adb9d43d
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
+    + <div id="plan" class="plan live" style="width: 939px; height: 704.25px;">
+    - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
+    - <image id="lm1" class="lm" height="960" href="data:image/png 906b519e" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…

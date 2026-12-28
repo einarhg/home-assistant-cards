@@ -615,11 +615,11 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the living room</div>
 [16] slide data-n=all data-light=bar "All lights 51%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -23 +23 c329d190
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -20 +20 92895b97
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
+    + <div id="plan" class="plan live" style="width: 939px; height: 704.25px;">
+    - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
+    - <image id="lm1" class="lm" height="960" href="data:image/png f66fd181" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
 [17] data-act=temp data-d=-1 ""
   tap 1: call climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":21.5}; html -1 +1
     - <div id="tgt-v">22.0°</div></div>

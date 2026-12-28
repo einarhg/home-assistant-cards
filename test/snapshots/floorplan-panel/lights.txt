@@ -666,38 +666,38 @@
     + <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [39] slide data-n=0 data-light=bar "Ceiling 54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; html -12 +12 190571b9
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; html -9 +9 25c9af4c
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
+    + <div id="plan" class="plan live" style="width: 939px; height: 704.25px;">
+    - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
+    - <image id="lm1" class="lm" height="960" href="data:image/png f0168981" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
 [40] slide data-n=1 data-light=bar "Tri 54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri 67%"; html -18 +18 ed8af30c
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"],"brightness_pct":67}; button text "Tri 67%"; html -15 +15 d64eb81b
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
+    + <div id="plan" class="plan live" style="width: 939px; height: 704.25px;">
+    - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
+    - <image id="lm1" class="lm" height="960" href="data:image/png f0168981" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
 [41] slide data-n=2 data-light=bar "Globe 32%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe 67%"; html -14 +14 81d3721e
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"],"brightness_pct":67}; button text "Globe 67%"; html -11 +11 6911e6fd
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
+    + <div id="plan" class="plan live" style="width: 939px; height: 704.25px;">
+    - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
+    - <image id="lm1" class="lm" height="960" href="data:image/png f0168981" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
 [42] slide data-n=3 data-light=bar "Floor lamp 27%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp 67%"; html -12 +12 64bb6b35
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_hue_color_lamp_3"],"brightness_pct":67}; button text "Floor lamp 67%"; html -9 +9 4603a61c
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
+    + <div id="plan" class="plan live" style="width: 939px; height: 704.25px;">
+    - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
+    - <image id="lm1" class="lm" height="960" href="data:image/png f0168981" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
 [43] slide data-n=4 data-light=bar "TV backlight 100%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight 67%"; html -12 +12 b46db4ad
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_tv_backlight"],"brightness_pct":67}; button text "TV backlight 67%"; html -9 +9 76af18b4
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
+    + <div id="plan" class="plan live" style="width: 939px; height: 704.25px;">
+    - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
+    - <image id="lm1" class="lm" height="960" href="data:image/png f0168981" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
 [44] slide data-n=5 data-light=bar "Lava lamp 54%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp 67%"; html -12 +12 feef579f
-    - <div id="around" class="around">
-    - <canvas id="ground0" class="ground front" height="165" style="left: calc(50% + calc(var(--k)*-895px)); width: calc(var(--k)*1793.9px); top: calc(50% + calc(va…
-    - <canvas id="ground1" class="ground"></canvas></div>
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_lava_lamp"],"brightness_pct":67}; button text "Lava lamp 67%"; html -9 +9 44b97e8e
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
+    + <div id="plan" class="plan live" style="width: 939px; height: 704.25px;">
+    - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>
+    - <image id="lm1" class="lm" height="960" href="data:image/png f0168981" opacity="1" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image></g></g></s…
