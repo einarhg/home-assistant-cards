@@ -88,6 +88,17 @@ export function restoreHeater(h: Heater, switches: Sample[], watts: Sample[]) {
   meters.set(h, m);
 }
 
+/** Since when it has drawn above the threshold without a break, or undefined when that began before these readings. */
+export function highSince(h: Heater, watts: readonly Sample[]) {
+  let since: number | undefined;
+  for (let i = watts.length - 1; i >= 0; i--) {
+    const { at, state } = watts[i]!, next = watts[i + 1];
+    if (!(Number(state) > threshold(h)) || next && next.at - at > lifetime(h, Number(state))) return since;
+    since = at;
+  }
+  return undefined;
+}
+
 export function readHeater(hass: HassStates | undefined, h: Heater, now = Date.now()) {
   const state = stateOf(hass, h.entity);
   const on = !['off', 'unavailable', 'unknown'].includes(state);
@@ -117,6 +128,6 @@ export function readHeater(hass: HassStates | undefined, h: Heater, now = Date.n
     : attention ? say('Check {name}', { name: h.name }) : heating ? say('Likely heating')
     : m.low != null ? say('No draw') : say('Drawing power');
   const power = fresh && !conflict ? powerText(w) : '';
-  return { on, heating, attention, check, word, power, at, last: m.last, since: heating ? m.high : m.low,
+  return { on, heating, attention, check, word, power, at, last: m.last, low: m.low,
     hint: conflict ? '' : check ? say('Check the reset at the device') : state === 'off' ? say('Reset manually after power returns') : '' };
 }

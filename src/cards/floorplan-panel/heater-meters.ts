@@ -4,7 +4,7 @@ import { HistoryRequest } from '../../core/history.ts';
 import type { Sample } from '../../core/history.ts';
 import { numberText, say } from '../../core/say.ts';
 import { durationText, HOUR, MINUTE, timeText } from '../../core/time.ts';
-import { heaterIcon, lifetime, readHeater, restoreHeater, threshold } from '../../devices/heater.ts';
+import { heaterIcon, highSince, lifetime, readHeater, restoreHeater, threshold } from '../../devices/heater.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Device } from '../../home/home.ts';
 import { html } from '../../ui/html.ts';
@@ -127,10 +127,11 @@ export class HeaterMeters {
       return html`<div class="kv">${name}<span>${numberText(String(+v.toFixed(2)))} ${stateObj(hass, id)?.attributes?.unit_of_measurement ?? ''}</span></div>`;
     };
     const relay = stateOf(hass, h.entity);
+    const since = s.heating ? highSince(h, this.records.get(h.id)?.rows ?? []) : s.low;
     return html`<details class="each" id=${'meter-' + h.id} data-meter=${h.id}>
       <summary>${haIcon(heaterIcon(h))}<span>${[s.attention ? '' : h.name, s.word, s.power].filter(Boolean).join(' · ')}</span></summary>
       <div>${s.hint ? html`<div>${s.hint}</div>` : ''}
-        ${s.since ? `${s.heating ? s.word : say('No draw')} · ${durationText(Date.now() - s.since)}`
+        ${since ? `${s.heating ? s.word : say('No draw')} · ${durationText(Date.now() - since)}`
           : !s.power && s.at ? say('Last reading at {time}', { time: timeText(s.at, home) })
           : s.last ? say('Last high draw ended at {time}', { time: timeText(s.last, home) }) : ''}
         ${this.history(h)}

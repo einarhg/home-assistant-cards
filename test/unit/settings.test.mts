@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
 import { actionsOn, devicesIn, devicesOf, mainPlayer, readHome, unknownOption } from '../../src/home/home.ts';
-import { readHeater, restoreHeater } from '../../src/devices/heater.ts';
+import { highSince, readHeater, restoreHeater } from '../../src/devices/heater.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
 import { privateModule, useModules } from '../../src/home/modules.ts';
@@ -35,6 +35,19 @@ test('a manual-reset heater requires sustained readings and distinguishes interr
   restoreHeater(h, [{ at: 1, state: 'on' }], [{ at: 32 * 60000, state: '850' }]);
   assert.equal(read(34, '900').heating, true);
   assert.equal(read(35, '0', 'unavailable').check, false);
+});
+
+test('how long a heater has been heating is only said when the readings show where it began', () => {
+  const h = devicesOf(loadHome('townhouse'), 'heater')[0]!;
+  const since = (...rows: [minute: number, state: string][]) => {
+    const at = highSince(h, rows.map(([minute, state]) => ({ at: minute * 60000, state })));
+    return at && at / 60000;
+  };
+  assert.equal(since([0, '20'], [5, '800'], [10, '820'], [15, '810']), 5);
+  assert.equal(since([0, '800'], [5, '820']), undefined, 'it may have begun before');
+  assert.equal(since([0, '20'], [1, '800'], [30, '810'], [35, '820']), 30, 'nobody knows what happened while contact was lost');
+  assert.equal(since([0, '20'], [1, '800'], [2, 'unavailable'], [3, '810']), 3);
+  assert.equal(since([0, '800'], [5, '20']), undefined);
 });
 
 test('a heater that draws nothing is noticed although a browser hears of the same number only once', () => {
