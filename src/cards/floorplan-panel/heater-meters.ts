@@ -12,6 +12,7 @@ import { haIcon } from '../../ui/icon.ts';
 import { EDGE, HEAT, px, SOFT, TYPE, WARN, WELL } from '../../ui/styles.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
+import { bringInto } from './page.ts';
 
 type Heater = Device<'heater'>;
 interface Recordings { request: HistoryRequest; hours: number; rows: Sample[] }
@@ -51,11 +52,13 @@ export class HeaterMeters {
   }
 
   open(h: Heater) {
-    const target = this.card().shadowRoot.getElementById('meter-' + h.id);
+    const { shadowRoot } = this.card();
+    const target = shadowRoot.getElementById('meter-' + h.id);
     if (target instanceof HTMLDetailsElement) {
       target.open = true;
       this.period(h.id, 6);
-      target.scrollIntoView({ block: 'nearest' });
+      // The sheet may still be on its way in from beyond the edge. scrollIntoView would drag the whole card there.
+      bringInto(shadowRoot.getElementById('sh-body')!, target);
     }
   }
 

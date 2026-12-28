@@ -5,6 +5,32 @@ import type { Behavior } from './common.mts';
 
 export const mapActions: Behavior[] = [
   {
+    name: 'a tap on the badge of a metered heater slides in its room, and the screen stays where it is', scenario: 'heater-heating',
+    async check(page) {
+      const badge = page.locator('[data-heater]'), sheet = page.locator('#sheet');
+      for (const [width, height] of [[1400, 900], [667, 375], [390, 844]] as const) {
+        await page.setViewportSize({ width, height });
+        if (await sheet.evaluate((el) => el.matches('.open'))) await page.keyboard.press('Escape');
+        await page.waitForFunction(() => {
+          const el = window.testCard().root.getElementById('sheet')!;
+          return !el.matches('.open') && !el.getAnimations().length;
+        });
+        const farthest = await badge.evaluate(async (el) => {
+          const root = el.getRootNode() as ShadowRoot;
+          el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+          let left = 0;
+          for (let frame = 0; frame < 30; frame++) {
+            left = Math.max(left, ...[root.host, ...root.querySelectorAll('*')].map(({ scrollLeft }) => scrollLeft));
+            await new Promise(requestAnimationFrame);
+          }
+          return left;
+        });
+        assert.equal(farthest, 0, `at ${width} pixels`);
+        assert.ok(await page.locator('.meter[open]').count(), 'its readings are open');
+      }
+    },
+  },
+  {
     name: 'keyboard focus follows the room sheet and returns to the map', scenario: 'now',
     async check(page) {
       await page.setViewportSize({ width: 360, height: 740 });
