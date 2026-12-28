@@ -509,7 +509,8 @@ Choose a section in a room or General to see its fields beside the list on wide 
 Devices and Buttons use the same space for the selected item. Switching sections or items keeps the whole draft.
 The review below the fields includes changes in other sections. Links in the review and validation messages reopen the relevant fields in grouped forms. A changed lamp in the room review leads back
 to its checkbox. The checkbox selects which lights follow the room power button and leaves the lights as they are.
-On wide cards the floor plan stays beside the controls for the selected item. Back returns to the previous choice.
+The floor plan uses the full width available above the selected item's controls, up to 76% of the screen height.
+Back returns to the previous choice.
 Cancel, Back, Escape and Close offer **Keep editing** or **Discard** when a draft has changes. An entity is picked from what fits: what is
 in the same room comes first, and a search finds it by its name, room or ID. What few homes need is under **More**. Editors scroll between the heading and a separate **Save** bar that reports changes and problems.
 

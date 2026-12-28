@@ -182,6 +182,8 @@ export const setupForms: Behavior[] = [
     async check(page) {
       await page.setViewportSize({ width, height: 900 });
       await page.locator('.tasks [data-a=plan]').click();
+      const drawing = page.locator('.plan-box');
+      assert.ok(await drawing.evaluate(el => el.clientWidth >= el.parentElement!.clientWidth - 2), 'the plan fills the editor width');
       const marks = page.locator('.mark'), about = page.locator('section[aria-live]');
       const count = await marks.count();
       assert.ok(count > 20);

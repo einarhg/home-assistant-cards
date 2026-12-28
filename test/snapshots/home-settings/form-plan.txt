@@ -1,5 +1,5 @@
 # home-settings / form-plan
-# The floor plan with a lamp picked: its room, its groups and its lights.
+# The full-width floor plan above the selected lamp’s room, groups and lights.
 
 ## HTML
 <style></style>
