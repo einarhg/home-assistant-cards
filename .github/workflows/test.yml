@@ -39,7 +39,8 @@ jobs:
 
   cards:
     runs-on: windows-latest
-    timeout-minutes: 15
+    # The same work takes 9 minutes on one of GitHub's machines and more than 15 on another.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
