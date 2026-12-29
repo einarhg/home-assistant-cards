@@ -16,6 +16,7 @@ import type { FoundDevice, SetupHass } from './inventory.ts';
 import { privateModules } from './private.ts';
 import type { PrivateReport } from './private.ts';
 import { asOther, isDevice, isNowhere, momentsOf, moreOf, readingsOf, WHY, whyNot } from './left-out.ts';
+import { isRestart } from '../../devices/strays.ts';
 import { mixedIn } from './replace-device.ts';
 import { robotMaps } from './robot-maps.ts';
 import type { RobotMaps } from './robot-maps.ts';
@@ -35,6 +36,8 @@ export interface SetupReport {
   roomless: string[];
   /** Entities of a device in the settings that are another machine's of the same kind, such as the button of the old washer. */
   mixed: { device: Device; entity: string; other: string }[];
+  /** Buttons for a program that would start the device itself anew. */
+  restarts: { device: Device; entity: string }[];
   /** Devices the settings don't have yet, that a card could show. */
   addable: { device: FoundDevice; room?: string | undefined }[];
   /** Devices in the settings that a module could do more with than now. */
@@ -109,6 +112,8 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
     }),
     roomless: roomEntities(hass).filter((id) => !used.has(id) && !groups.includes(id) && !lamps.includes(id) && !isCovered(hass, home, id)),
     mixed: mixedIn(found, home.devices),
+    restarts: devicesOf(home, 'appliance').flatMap((device) =>
+      Object.values(device.entities ?? {}).filter((entity) => isRestart(hass, entity)).map((entity) => ({ device, entity }))),
     addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: roomOf(device) })),
     better: settled.filter((device) => {
       const now = moduleNow(device);
@@ -174,9 +179,13 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     { title: 'A robot’s map has changed, so it may clean the wrong room', matter: 'repair', lines: r.maps.changed },
     { title: 'Not in Home Assistant', matter: 'repair', ...namedLines(r.gone) },
     {
-      title: 'Two machines in one device, so a button may start the wrong one', matter: 'repair',
+      title: 'Two machines in one device. The buttons of the other one are left out until one is chosen', matter: 'repair',
       lines: r.mixed.map(({ device, entity, other }) => say('{name}: {entity} belongs to {other}', { name: device.name, entity, other })),
       remedy: { machines: [...new Set(r.mixed.map(({ device }) => device))] },
+    },
+    {
+      title: 'A button that starts the device itself anew, and no program. It is left out', matter: 'repair',
+      lines: r.restarts.map(({ device, entity }) => `${device.name}: ${entity}`), remedy: { devices: r.restarts.map(({ device }) => device) },
     },
     {
       title: 'Private modules that don’t work. Their devices work as without them', matter: 'repair',

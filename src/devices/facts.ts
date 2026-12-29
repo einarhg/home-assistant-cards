@@ -1,5 +1,7 @@
 // What the setup and the device report know about a device, and how a module finds its entities among them.
 
+import { stateObj } from '../core/ha.ts';
+import type { HassRegistry, HassStates } from '../core/ha.ts';
 import type { Word } from '../core/languages.ts';
 
 /** One entity as Home Assistant's registries and states describe it. */
@@ -108,6 +110,19 @@ export const findRoles = (roles: Readonly<Record<string, Role>>, device: DeviceF
 
 export const usesPlatform = ({ entities }: DeviceFacts, ...platforms: string[]) => entities.some((e) => platforms.includes(e.platform));
 export const hasDomain = ({ entities }: DeviceFacts, domain: string) => entities.some((e) => e.id.startsWith(domain + '.') && !e.disabled);
+
+/** What Home Assistant has of a device, its hidden entities and its details too. */
+export function factsOf(hass: (HassStates & HassRegistry) | undefined, device: string): DeviceFacts {
+  const about = hass?.devices?.[device];
+  const entities = Object.entries(hass?.entities ?? {}).filter(([, one]) => one?.device_id === device).map(([id, one]): EntityFacts => {
+    const { device_class: deviceClass, source_type: source } = stateObj(hass, id)?.attributes ?? {};
+    return {
+      id, platform: one?.platform ?? '', key: one?.translation_key ?? undefined, deviceClass: deviceClass ? String(deviceClass) : undefined,
+      detail: !!one?.entity_category, ...(source === 'gps' && { gps: true }),
+    };
+  });
+  return { name: about?.name_by_user || about?.name || device, manufacturer: about?.manufacturer ?? undefined, model: about?.model ?? undefined, entities };
+}
 
 /** What every module of every kind says about itself. */
 export interface Described {

@@ -2,7 +2,7 @@
 
 import { Pending } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
-import { markEmptied, moduleOf, offerOf } from '../../devices/appliance/index.ts';
+import { accepts, choicesOf, commandOf, markEmptied, offerOf } from '../../devices/appliance/index.ts';
 import type { Appliance, ApplianceCommand, Press } from '../../devices/appliance/index.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
@@ -36,13 +36,13 @@ export class Laundry {
   }
 
   private send(command: ApplianceCommand) {
-    const call = moduleOf(this.appliance).call(this.host.hass, this.appliance, command);
+    const call = commandOf(this.host.hass, this.appliance, command);
     return call ? this.host.call(...call) : Promise.resolve(false);
   }
 
   /** The program's own list comes first. */
   private get programId() {
-    return moduleOf(this.appliance).choices(this.host.hass, this.appliance)[0]?.id;
+    return choicesOf(this.host.hass, this.appliance)[0]?.id;
   }
 
   render() {
@@ -90,7 +90,7 @@ export class Laundry {
       this.options.drop(this.wanted.id);
       this.wanted = null;
     }
-    if (moduleOf(this.appliance).accepts(this.host.hass, this.appliance, id, el.value)) this.choose(id, el.value);
+    if (accepts(this.host.hass, this.appliance, id, el.value)) this.choose(id, el.value);
     else {
       // The machine's lists are out of date: refresh them, and choose once it offers the value (retry), within 25 s.
       this.options.set(id, el.value, 25e3);
@@ -123,7 +123,7 @@ export class Laundry {
       this.wanted = null;
       this.options.drop(wanted.id);
       this.host.toast(say('The machine did not accept that setting'));
-    } else if (moduleOf(this.appliance).accepts(hass, this.appliance, wanted.id, wanted.value)) {
+    } else if (accepts(hass, this.appliance, wanted.id, wanted.value)) {
       this.wanted = null;
       this.choose(wanted.id, wanted.value);
     }

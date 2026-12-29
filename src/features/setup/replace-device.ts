@@ -3,8 +3,11 @@
 
 import { stateObj } from '../../core/ha.ts';
 import { ownNames } from '../../devices/facts.ts';
+import type { EntityFacts } from '../../devices/facts.ts';
+import { doesSomething, isRestart } from '../../devices/strays.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions, usedEntities } from '../../home/used.ts';
+import { rolesOf } from './fields/device-parts.ts';
 import { inventory } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
 
@@ -90,9 +93,11 @@ export function replacedBy(hass: SetupHass, settings: Settings, n: number, found
   else delete next.module;
   if (found.type) next.type = found.type;
 
-  const roles: Record<string, string> = {};
+  const roles: Record<string, string> = {}, known = rolesOf({ kind: before.kind, module: found.module });
+  /** Of a button that the module knows, the search for devices has the last word: where it wasn't sure, somebody has to choose. */
+  const decided = (role: string, entity: string) => role in known && doesSomething(entity);
   for (const [role, entity] of Object.entries(before.entities ?? {})) {
-    const now = found.roles[role] ?? (goes(entity) ? like(entity) : entity);
+    const now = found.roles[role] ?? (!goes(entity) ? entity : decided(role, entity) ? undefined : like(entity));
     if (now) roles[role] = now;
     put(`entities/${role}`, entity, now);
   }
@@ -129,19 +134,24 @@ export function replacedBy(hass: SetupHass, settings: Settings, n: number, found
   }
   if (before.waiting) put('waiting', before.waiting, before.waiting);
   const gone = named.filter((entity) => !exists(entity) && !hass.entities?.[entity]);
-  const known = [...old].flatMap((id) => (all.filter((one) => one.id === id).length > 1 ? named.filter((entity) => machineOf(hass, entity) === id)
+  const stillThere = [...old].flatMap((id) => (all.filter((one) => one.id === id).length > 1 ? named.filter((entity) => machineOf(hass, entity) === id)
     : hass.devices?.[id] || exists(id) ? [id] : []));
-  return { device: next as unknown as Device, exchanges, drops, old: [...new Set([...known, ...gone])], unsure: found.unsure ?? [] };
+  return { device: next as unknown as Device, exchanges, drops, old: [...new Set([...stillThere, ...gone])],
+    unsure: (found.unsure ?? []).filter((id) => !Object.values(roles).includes(id)) };
 }
 
-/** Finds what the new machine has for an entity of the old one: the same in name, whatever the two devices are called. Of several, none. */
+/**
+ * Finds what the new machine has for an entity of the old one: the same in name, whatever the two devices are called. Of several, none. What does
+ * something is never what starts the machine itself anew, nor a setting of it unless the old one was a setting too.
+ */
 function counterparts(hass: SetupHass, all: readonly FoundDevice[], found: FoundDevice) {
   const theirs = ownNames(found);
   return (entity: string) => {
     const [domain, id = ''] = entity.split('.'), machine = all.find((one) => one.id === machineOf(hass, entity));
     const fact = machine?.entities.find((one) => one.id === entity);
     const names = machine && fact && ownNames(machine)(fact);
-    const fits = found.entities.filter((one) => one.id.startsWith(`${domain}.`) && theirs(one).some((name) => (names ? names.includes(name)
+    const isSafe = (one: EntityFacts) => !doesSomething(one.id) || (!isRestart(hass, one.id) && (!one.detail || !!fact?.detail));
+    const fits = found.entities.filter((one) => one.id.startsWith(`${domain}.`) && isSafe(one) && theirs(one).some((name) => (names ? names.includes(name)
       // The old one is gone, and with it what it was called. For what only says something the end of its ID has to do.
       : /sensor$/.test(domain!) && id.endsWith(`_${name}`))));
     return fits.length === 1 ? fits[0]!.id : undefined;

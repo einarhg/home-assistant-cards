@@ -8,7 +8,7 @@ import { attributes, html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { optionHtml } from '../../ui/option.ts';
-import { applianceColour, applianceSvg, isWaiting, moduleOf, offerOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
+import { applianceColour, applianceSvg, choicesOf, isWaiting, offerOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
 import type { Appliance, ApplianceState, Press, ProgramChoice } from '../../devices/appliance/index.ts';
 
 export interface LaundryView {
@@ -25,7 +25,7 @@ export interface LaundryView {
 export function laundrySection(hass: HassStates | undefined, appliance: Appliance, x: LaundryView) {
   const st = readAppliance(hass, appliance);
   const busy = st.running || st.paused || st.scheduled;
-  const [program, ...others] = moduleOf(appliance).choices(hass, appliance, busy ? undefined : x.program);
+  const [program, ...others] = choicesOf(hass, appliance, busy ? undefined : x.program);
   const picked = program?.options.find(({ value }) => value === (x.program ?? x.shown(program.id)));
   const name = busy || !program ? st.program : picked?.label ?? '';
   // Its switch is beside its state, and so is the only button of one without a switch.

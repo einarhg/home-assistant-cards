@@ -8,7 +8,7 @@ import { posix } from 'node:path';
 const LAYERS = ['core', 'home', 'ui', 'devices', 'features', 'cards'];
 /** In these, each folder stands alone: the layers after them put them together. */
 const APART = ['devices', 'features', 'cards'];
-const SHARED = new Set(['devices/registry.ts', 'devices/facts.ts']);
+const SHARED = new Set(['devices/registry.ts', 'devices/facts.ts', 'devices/strays.ts']);
 /** Words of one brand, integration or model. They belong in that brand's device module. */
 const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly/;
 /** Lines in a file, and characters in a line. */

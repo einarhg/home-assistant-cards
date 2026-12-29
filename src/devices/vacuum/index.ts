@@ -9,7 +9,9 @@ import { areaText } from '../../core/units.ts';
 import type { Units } from '../../core/units.ts';
 import { floorOf } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
+import { hasDomain } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
+import { isStray } from '../strays.ts';
 import { general } from './general.ts';
 import type { Hass, Vacuum, VacuumCommand, VacuumModule, VacuumState } from './types.ts';
 import { xiaomiMiot } from './xiaomi-miot.ts';
@@ -168,7 +170,8 @@ export class VacuumControl {
       if (!command.zones.length || change?.another || change && command.zones.some((id) => !change.now.zones.includes(id))) return false;
     }
     const call = moduleOf(vacuum).call(card.hass, vacuum, command);
-    if (!call) return false;
+    // A button of another robot that the settings name for this one by mistake.
+    if (!call || isStray(card.hass, vacuum.entity, String(call[2].entity_id ?? ''), (device) => hasDomain(device, 'vacuum'))) return false;
     const before = this.doing(vacuum);
     const request = card.call(...call);
     const word = PRESSED[command.do];

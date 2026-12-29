@@ -3,7 +3,7 @@
 
 import { say, sayCount } from '../../core/say.ts';
 import {
-  applianceColour, applianceMotionCss, applianceSvg, isWaiting, markEmptied, moduleOf, offerOf, readAppliance, statusWord, timeLeft, watches, wordsOf,
+  applianceColour, applianceMotionCss, applianceSvg, isWaiting, markEmptied, factsAbout, offerOf, readAppliance, statusWord, timeLeft, watches, wordsOf,
 } from '../../devices/appliance/index.ts';
 import type { Press } from '../../devices/appliance/index.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -45,13 +45,12 @@ class WasherCard extends FancyCard {
   override render() {
     const { appliance, hass } = this;
     if (!appliance) return html`<div>${say('This home has no appliance in its settings')}</div>`;
-    const module = moduleOf(appliance);
     const w = readAppliance(hass, appliance);
     const words = wordsOf(appliance);
     const left = timeLeft(w.secondsLeft);
     const color = applianceColour(w, '#7b8aa6');
     const waiting = isWaiting(hass, appliance) && !w.running;
-    const facts = [...module.facts(hass, appliance), w.cycles && sayCount(Number(w.cycles), '{n} cycle|{n} cycles', { n: w.cycles })].filter(Boolean);
+    const facts = [...factsAbout(hass, appliance), w.cycles && sayCount(Number(w.cycles), '{n} cycle|{n} cycles', { n: w.cycles })].filter(Boolean);
 
     /** A round button; greyed out while its entity is away, left out when there is nothing to ask for now. */
     const button = (press: Press, icon: string, title: string, cls: string) => {
