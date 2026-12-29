@@ -8,7 +8,7 @@ import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
 import { readHeater } from '../../devices/heater.ts';
-import { alarmRests, isAlarmPanel, isContact, readOther, troubleOf } from '../../devices/other/index.ts';
+import { alarmRests, isAlarmPanel, isContact, isSiren, readOther, troubleOf } from '../../devices/other/index.ts';
 import type { Other } from '../../devices/other/index.ts';
 import { mapChange, readVacuum } from '../../devices/vacuum/index.ts';
 import { weatherAlerts } from '../../devices/weather-alerts.ts';
@@ -67,32 +67,38 @@ function otherWarning(hass: HassStates | undefined, device: Other): Warning | un
   return trouble && { level: trouble.level, text: trouble.text, entity: device.entity, ...(trouble.level === 3 && { icon: trouble.icon }) };
 }
 
+/** Whether a device that guards the home answers and rests. One on Security that says nothing may be a window that stands open. */
+function rests(hass: HassStates | undefined, device: Other) {
+  const { entity, module, tab } = device, state = stateOf(hass, entity), said = readOther(hass, device);
+  if (tab === 'security') {
+    if (said.offline) return false;
+    // The home's own module knows best what it means.
+    if (module) return ['', 'good'].includes(said.tone);
+    // A window on Security is one that has to be closed. One that only shows in its room may stand open.
+    if (isContact(hass, entity)) return state === 'off';
+  }
+  return isAlarmPanel(entity) ? alarmRests(state) : isSiren(entity) ? state !== 'on' : !entity.startsWith('cover.') || state === 'closed';
+}
+
 /**
  * Whether everything that guards the home answers, and is locked or closed. Not being so is no warning: a door may be unlocked all day. But
  * nobody may be told that all is quiet.
  */
 export const isCalm = (hass: HassStates | undefined, home: Home) => devicesOf(home, 'lock').every(({ entity }) => stateOf(hass, entity) === 'locked')
-  && devicesOf(home, 'other').every((device) => {
-    const { entity, module, tab } = device, state = stateOf(hass, entity);
-    // The home's own module knows best what it means.
-    if (tab === 'security' && module) return ['', 'good'].includes(readOther(hass, device).tone);
-    // A window on Security is one that has to be closed. One that only shows in its room may stand open.
-    if (tab === 'security' && isContact(hass, entity)) return state === 'off';
-    return isAlarmPanel(entity) ? alarmRests(state) : !entity.startsWith('cover.') || state === 'closed';
-  });
+  && devicesOf(home, 'other').every((device) => rests(hass, device));
 
 /** Worst first. */
 export function warnings(hass: HassStates | undefined, home: Home, now = Date.now()): Warning[] {
   const detectors = detectorsOf(hass, home), doors = devicesOf(home, 'door'), vacuums = devicesOf(home, 'vacuum');
   const on = ({ entity }: { entity: string }) => stateOf(hass, entity) === 'on';
   const offline = ({ entity }: { entity: string }) => !['on', 'off'].includes(stateOf(hass, entity));
-  const others = devicesOf(home, 'other'), locks = devicesOf(home, 'lock');
+  const others = devicesOf(home, 'other'), locks = devicesOf(home, 'lock'), sounds = ({ entity }: Other) => isAlarmPanel(entity) || isSiren(entity);
   const { outside } = home;
   const robotName = ({ name }: { name: string }) => (vacuums.length > 1 ? name : say('Vacuum'));
   const found: (Warning | false | '' | undefined)[] = [
     ...detectors.filter(({ says }) => says === 'danger').map(({ detector: { entity }, text, icon }): Warning => ({ level: 3, text, entity, icon })),
-    // An alarm that waits for its code goes off in a moment: before an open door.
-    ...others.filter(({ entity }) => isAlarmPanel(entity)).map((panel) => otherWarning(hass, panel)),
+    // An alarm that waits for its code goes off in a moment: before an open door. So does a siren that sounds.
+    ...others.filter(sounds).map((device) => otherWarning(hass, device)),
     ...locks.filter(({ entity }) => stateOf(hass, entity) === 'jammed')
       .map(({ name, entity }): Warning => ({ level: 2, text: say('{name} jammed', { name }), entity })),
     // A door between rooms may stay open.
@@ -114,7 +120,7 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
       const status = readHeater(hass, heater, now);
       return status.attention ? { level: 1, text: status.word!, about: status.hint, ...(heater.room && { room: heater.room.id }) } : undefined;
     }),
-    ...others.filter(({ entity }) => !isAlarmPanel(entity)).map((device) => otherWarning(hass, device)),
+    ...others.filter((device) => !sounds(device)).map((device) => otherWarning(hass, device)),
     // It cleans, but maybe another room than the one that was tapped.
     ...vacuums.filter((vacuum) => mapChange(hass, vacuum))
       .map((vacuum): Warning => ({ level: 1, text: say('{name}’s map has changed', { name: robotName(vacuum) }), settings: true })),

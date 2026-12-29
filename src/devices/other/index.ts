@@ -6,7 +6,7 @@ import { moduleFinder } from '../registry.ts';
 import { general } from './general.ts';
 import type { Hass, Other, OtherModule, Tone } from './types.ts';
 
-export { alarmRests, isAlarmPanel } from './alarm-panel.ts';
+export { alarmRests, isAlarmPanel, isSiren } from './alarm-panel.ts';
 export { isContact } from './contact.ts';
 export { controlsOf, setCall } from './controls.ts';
 export type { Control } from './controls.ts';

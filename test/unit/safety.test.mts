@@ -76,10 +76,11 @@ test('a lock that doesn’t answer is a warning at once, as a door’s sensor is
 
 test('all is quiet only while everything that guards the home answers, and is locked or closed', () => {
   assert.equal(says({}), 'Good afternoon. All quiet.');
-  for (const calm of ['disarmed', 'armed_away', 'armed_custom_bypass']) assert.equal(says({ 'alarm_control_panel.a': calm }), 'Good afternoon. All quiet.');
+  for (const calm of ['disarmed', 'armed_away', 'armed_home', 'armed_vacation']) assert.equal(says({ 'alarm_control_panel.a': calm }), 'Good afternoon. All quiet.');
   assert.equal(says({ 'lawn_mower.m': 'unavailable' }), 'Good afternoon. All quiet.', 'a mower guards nothing');
   for (const changes of [{ 'lock.l': 'unlocked' }, { 'lock.l': 'unlocking' }, { 'cover.g': 'open' }, { 'cover.g': 'opening' }, { 'cover.g': 'unavailable' },
-    { 'alarm_control_panel.a': 'arming' }, { 'alarm_control_panel.a': 'disarming' }] as Record<string, string>[]) assert.equal(says(changes), 'Good afternoon.', JSON.stringify(changes));
+    { 'alarm_control_panel.a': 'arming' }, { 'alarm_control_panel.a': 'disarming' },
+    { 'alarm_control_panel.a': 'armed_custom_bypass' }] as Record<string, string>[]) assert.equal(says(changes), 'Good afternoon.', JSON.stringify(changes));
 });
 
 test('a window that has to be closed keeps a home from being quiet, and one that only shows in its room doesn’t', () => {
@@ -89,6 +90,21 @@ test('a window that has to be closed keeps a home from being quiet, and one that
     return summaryLine(hass, one, { hour: 14, warnings: warnings(hass, one), lights: 0, forecast: [], roomOf: () => '' }).text;
   };
   assert.deepEqual([line({}), line({ tab: 'energy' }), line({ tab: 'security' })], ['Good afternoon. All quiet.', 'Good afternoon. All quiet.', 'Good afternoon.']);
+});
+
+test('what guards a home and says nothing keeps it from being quiet, also when it is gone from Home Assistant', () => {
+  const line = (entity: string, state: object | undefined, about: object = { tab: 'security' }) => {
+    const one = home([{ id: 'g', kind: 'other', name: 'Guard', entity, ...about }]), hass = { states: state ? { [entity]: state } : {} } as never;
+    return summaryLine(hass, one, { hour: 14, warnings: warnings(hass, one), lights: 0, forecast: [], roomOf: () => '' }).text;
+  };
+  const window = (state: string) => ({ state, attributes: { device_class: 'window' } }), quiet = 'Good afternoon. All quiet.';
+  assert.deepEqual(['off', 'on', 'unavailable', 'unknown'].map((state) => line('binary_sensor.g', window(state))), [quiet, 'Good afternoon.', 'Good afternoon.', 'Good afternoon.']);
+  assert.equal(line('binary_sensor.g', undefined), 'Good afternoon.', 'without it nobody knows what it was');
+  assert.equal(line('camera.g', { state: 'unavailable', attributes: {} }), 'Good afternoon.');
+  assert.equal(line('event.g', { state: 'unknown', attributes: {} }), quiet, 'a bell that nobody has rung is there');
+  assert.equal(line('binary_sensor.g', window('unavailable'), {}), quiet, 'one that only shows in its room guards nothing');
+  for (const about of [{ tab: 'security' }, {}]) assert.equal(line('siren.g', { state: 'on', attributes: {} }, about), 'Guard · Sounding.', 'a siren is heard wherever it is in the settings');
+  assert.equal(line('siren.g', { state: 'off', attributes: {} }), quiet);
 });
 
 test('covers and heaters are called what they are', () => {

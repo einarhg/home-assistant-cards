@@ -5,7 +5,7 @@ import { numberText, say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
 import { momentText } from '../../core/time.ts';
 import type { When } from '../../core/time.ts';
-import { alarmTone, isAlarmPanel } from './alarm-panel.ts';
+import { alarmTone, isAlarmPanel, isSiren } from './alarm-panel.ts';
 import { contactIcon, isContact } from './contact.ts';
 import type { Hass, Other, OtherModule, Tone } from './types.ts';
 
@@ -39,6 +39,7 @@ function happened(hass: Hass, id: string, when: When | undefined) {
 function valueOf(hass: Hass, id: string) {
   const state = stateOf(hass, id);
   if (isContact(hass, id)) return humanize(state === 'on' ? 'open' : 'closed');
+  if (isSiren(id) && state === 'on') return say('Sounding');
   if (!/^-?\d+(?:\.\d+)?$/.test(state)) return humanize(state);
   const unit = String(attrOf(hass, id, 'unit_of_measurement') ?? '');
   return `${numberText(Math.round(Number(state) * 10) / 10)}${/^[%°]/.test(unit) ? '' : ' '}${unit}`.trim();
@@ -65,7 +66,8 @@ export const general: OtherModule = {
     const state = stateOf(hass, entity);
     const offline = isEvent ? state === 'unavailable' : isMissing(state);
     const says = () => (isEvent ? happened(hass, entity, when) : isTime(hass, entity) ? (when && momentText(state, when)) ?? '' : valueOf(hass, entity));
-    const tone: Tone = isAlarmPanel(entity) ? alarmTone(state) : PROBLEM.test(state) ? 'problem' : ACTIVE.test(state) ? 'active' : '';
+    const isWrong = PROBLEM.test(state) || (isSiren(entity) && state === 'on');
+    const tone: Tone = isAlarmPanel(entity) ? alarmTone(state) : isWrong ? 'problem' : ACTIVE.test(state) ? 'active' : '';
     return {
       offline, says: offline ? say('Offline') : says(), tone, facts: factsOf(hass, device, when),
       icon: String(attrOf(hass, entity, 'icon') ?? contactIcon(hass, entity) ?? ICONS[domainOf(entity)] ?? 'mdi:shape-outline'),

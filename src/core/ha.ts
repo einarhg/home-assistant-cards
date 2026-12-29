@@ -117,7 +117,7 @@ export const STATE_WORDS = [
   'On', 'Off', 'Open', 'Closed', 'Opening', 'Closing', 'Locking', 'Unlocking', 'Cleaning', 'Docked', 'Idle', 'Paused', 'Returning', 'Error', 'Unavailable',
   'Unknown', 'Mowing', 'Recording', 'Streaming', 'Charging', 'Running', 'Active', 'Problem', 'Heat', 'Cool', 'Auto', 'Fan', 'Quiet', 'Standard', 'Turbo', 'Max',
   'Sleep', 'Eco', 'Normal',
-  'Disarmed', 'Armed home', 'Armed away', 'Armed night', 'Armed vacation', 'Arming', 'Disarming', 'Pending', 'Triggered',
+  'Disarmed', 'Armed home', 'Armed away', 'Armed night', 'Armed vacation', 'Armed custom bypass', 'Arming', 'Disarming', 'Pending', 'Triggered',
   'Battery', 'Power', 'Energy', 'Temperature', 'Humidity', 'Status', 'Mode', 'Progress',
 ] as const satisfies readonly Word[];
 
