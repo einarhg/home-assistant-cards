@@ -381,7 +381,8 @@ export const setupForms: Behavior[] = [
       await seeCopies(page);
       const shown = await page.locator('pre.ask').innerText();
       assert.match(shown, /It is about this device:\n- Washer/);
-      assert.match(shown, /What the cards lack for it:/);
+      assert.match(shown, /What it has in Home Assistant, and says now:\n- sensor\./);
+      assert.doesNotMatch(shown, /What the cards lack for it:/, 'this one has an entity for everything');
       await page.locator('[data-a=ask]').click();
       const toast = page.locator('.toast.on');
       await toast.waitFor({ timeout: 2000 });

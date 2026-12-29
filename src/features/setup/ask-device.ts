@@ -3,7 +3,7 @@
 
 import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import { say, sayWord } from '../../core/say.ts';
-import type { EntityFacts } from '../../devices/facts.ts';
+import type { EntityFacts, Role } from '../../devices/facts.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions } from '../../home/used.ts';
 import { html } from '../../ui/html.ts';
@@ -36,7 +36,10 @@ const entityLine = (hass: SetupHass) => (one: EntityFacts) =>
 /** What the cards lack for a device. */
 function lacksOf(hass: SetupHass, found: FoundDevice | undefined, device?: NonNullable<Settings['devices']>[number]) {
   const why = found && !device ? whyNot(found) : undefined, own = device as { module?: string; entities?: Record<string, string> } | undefined;
-  const nothing = device ? Object.entries(rolesOf(device)).filter(([role]) => !own?.entities?.[role]).map(([, { about }]) => sayWord(about)) : [];
+  // What stands for the device has its role by that.
+  const isMain = ({ domain, ends }: Role) => !!device?.entity.startsWith(`${domain}.`) && ends.test(device.entity);
+  const nothing = !device ? [] : Object.entries(rolesOf(device)).filter(([role, one]) => !own?.entities?.[role] && !isMain(one))
+    .map(([, { about }]) => sayWord(about));
   const gone = device ? mentions(device).map(({ entity }) => entity).filter((id) => !stateObj(hass, id)) : [];
   return [
     ...(why ? [say(WHY[why])] : []),

@@ -167,6 +167,8 @@ test('what an LLM is told about a device has its states and what it lacks, and n
   assert.match(about, /In the settings:\n- \{"id":"washer",(?!.*"at")/);
   assert.match(about, /What the cards lack for it:\n- Works with the basics.*\n- Not in Home Assistant: button\.gone\n- No entity for: .*Starts it/);
   assert.match(about, /What I want: $/);
+  const connected = requestAbout({}, undefined, { id: 'washer', kind: 'appliance', type: 'washer', module: 'home-connect', entity: 'sensor.w_operation_state' } as never);
+  assert.match(connected, /No entity for: (?!.*What it is doing).*Starts it/, 'what stands for it is there');
 });
 
 test('the form shows the request before it is copied, and Back leads to the device again', () => {
