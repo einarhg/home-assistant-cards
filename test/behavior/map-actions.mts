@@ -39,23 +39,27 @@ export const mapActions: Behavior[] = [
       assert.doesNotMatch(await caption.textContent() ?? '', /W$/);
       for (const [width, height] of [[1280, 800], [390, 844]] as const) {
         await page.setViewportSize({ width, height });
-        await page.waitForFunction((wide) => window.testCard().root.host.clientWidth === wide, width);
-        await page.waitForTimeout(200);
-        assert.equal(await badge.evaluate((el) => getComputedStyle(el).translate), 'none', `it stays where the tub is, at ${width} pixels`);
-        const { x, width: w } = (await caption.boundingBox())!;
-        assert.ok(x >= 0 && x + w <= width, `its words end at ${x + w} of ${width}`);
+        // It stays where the tub is, and its words end on the screen, once the card has its layout for this size.
+        await page.waitForFunction((wide) => {
+          const { root } = window.testCard(), own = root.getElementById('bd-hot-tub')!, { left, right } = own.querySelector('.lbl')!.getBoundingClientRect();
+          return root.host.clientWidth === wide && root.host.matches('.isport') === wide < 600 && getComputedStyle(own).translate === 'none' && left >= 0 && right <= wide;
+        }, width);
       }
     },
   },
   {
     name: 'what a hot tub was doing is above its draw, for the same hours', scenario: 'heater-in-use',
     async check(page) {
-      const doing = page.locator('.meter .track.parts'), draw = page.locator('.meter .track:not(.parts)');
+      const doing = page.locator('.meter .track.parts');
       for (const [width, height] of [[1280, 800], [390, 844]] as const) {
         await page.setViewportSize({ width, height });
-        const [above, below] = [(await doing.boundingBox())!, (await draw.boundingBox())!];
-        assert.deepEqual([above.x, above.width], [below.x, below.width]);
-        assert.ok(above.y + above.height < below.y);
+        // Both at the same moment: the card changes its layout some time after the screen has.
+        const [above, below] = await page.locator('.meter .track').evaluateAll((all) => all.map((el) => {
+          const { x, width: wide, top, bottom } = el.getBoundingClientRect();
+          return { place: [x, wide], top, bottom };
+        }));
+        assert.deepEqual(above!.place, below!.place);
+        assert.ok(above!.bottom < below!.top);
       }
       assert.equal(await page.locator('.meter [data-periodheat]').count(), 2, 'one choice of hours for both');
       const parts = () => doing.locator('i').evaluateAll((all) => all.map((el) => [el.getAttribute('title'), Math.round(parseFloat((el as HTMLElement).style.width))] as const));
