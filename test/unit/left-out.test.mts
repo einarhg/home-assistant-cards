@@ -141,6 +141,42 @@ test('the search finds a device by any word about it, and all that has no kind w
   assert.ok(['Solar array', 'Phone', 'Doorbell', 'camera.garden', 'Alarm'].every((name) => listed().includes(name)));
 });
 
+test('one camera of a big recorder is found by its own name, what is called just that comes first, and all that fits can be shown', () => {
+  const recorder = homeWith({ hall: 'Hall' }, { Recorder: ['hall', 'examplecam', ...Array.from({ length: 18 }, (_, i): Entity => [`camera.channel_${i + 1}`, 'idle'])] });
+  const settings = { version: 2, rooms: {} } as Settings, finder = new DeviceFinder();
+  const listed = (hass: SetupHass) => [...textOf(finder.html(hass, settings)).matchAll(/data-entity=([\w.]+)/g)].map(([, id]) => id);
+  finder.toggle();
+  finder.look('camera.channel_17');
+  assert.deepEqual(listed(recorder), ['camera.channel_17']);
+  finder.look('camera.channel_1');
+  assert.equal(listed(recorder)[0], 'camera.channel_1', 'before 10 to 18, which have it in their names');
+  finder.look('recorder channel_12');
+  assert.deepEqual(listed(recorder), ['camera.channel_12'], 'also by the device that it belongs to');
+  finder.look('outlet');
+  assert.equal(listed(big()).length, 12);
+  assert.match(textOf(finder.html(big(), settings)), /data-do="whole">Show 28 more</);
+  finder.showWhole();
+  assert.equal(listed(big()).length, 40);
+  finder.look('outlet_3');
+  assert.equal(listed(big()).length, 11, 'another word starts from the beginning');
+});
+
+test('what a device in use still has is offered: the other readings of a room’s thermometer, and the windows of an alarm system', () => {
+  const hass = homeWith({ hall: 'Hall' }, {
+    Air: ['hall', 'zha', ['sensor.air_temperature', '21', being('temperature', '°C')], ['sensor.air_co', '3', being('carbon_monoxide', 'ppm')], ['sensor.air_co2', '600', being('carbon_dioxide', 'ppm')]],
+    Plain: ['hall', 'zha', ['sensor.plain_temperature', '21', being('temperature', '°C')], ['sensor.plain_humidity', '40', being('humidity', '%')]],
+    House: ['hall', 'examplealarm', ['alarm_control_panel.house', 'disarmed'], ...['door', 'window', 'garage_door', 'opening'].map((sort): Entity => [`binary_sensor.zone_${sort}`, 'off', being(sort)])],
+  });
+  const settings = { version: 2, rooms: { hall: { area: 'hall', temperature: 'sensor.air_temperature' }, den: { name: 'Den', temperature: 'sensor.plain_temperature' } } } as Settings;
+  const offered = (set: Settings) => offersOf(hass, set).flatMap(({ as }) => (as ? [`${as.kind} ${as.entity} ${as.tab ?? ''}`.trim()] : []));
+  assert.deepEqual(offered(settings).sort(), [
+    'door binary_sensor.zone_door', 'other alarm_control_panel.house security', 'other binary_sensor.zone_garage_door security', 'other binary_sensor.zone_opening security',
+    'other binary_sensor.zone_window security', 'other sensor.air_co',
+  ]);
+  const taken = { ...settings, devices: [{ id: 'air', kind: 'other', entity: 'sensor.air_co2' }] } as unknown as Settings;
+  assert.ok(!offered(taken).includes('other sensor.air_co'), 'one that is a device already has the rest in its fields');
+});
+
 test('a device without a room, a place and a tab that the home has is only in the list of all devices', () => {
   const lamp = (device: object) => ({ kind: 'other', ...device });
   assert.deepEqual([{}, { room: 'hall' }, { at: [1, 2] }, { tab: 'energy' }, { tab: 'security' }].map((one) => isNowhere(['home', 'energy'], lamp(one))), [true, false, false, false, true]);

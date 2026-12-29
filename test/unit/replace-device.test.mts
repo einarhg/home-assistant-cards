@@ -181,6 +181,20 @@ test('the form shows each entity before and after, and what still uses the old o
   assert.doesNotMatch(textOf(form.html()), /Another one in the place of/);
 });
 
+test('no answer about what uses the old one isn’t taken for “nothing uses it”', async () => {
+  const says = async (answer: unknown) => {
+    const { form } = swapping(home(washer), answer);
+    if (answer === undefined) form.ask = () => Promise.reject(new Error('no'));
+    form.input(field('swap', 'sensor.new_washer_machine_state'));
+    await new Promise((done) => { setTimeout(done); });
+    return textOf(form.html());
+  };
+  assert.match(await says({}), /names no automation, script or scene/);
+  const silent = await says(undefined);
+  assert.match(silent, /didn’t say what else uses the old one/);
+  assert.doesNotMatch(silent, /names no automation/);
+});
+
 test('one part of another machine is warned of where a single entity is replaced, and in the report', () => {
   const hass = laundry(), settings = home(washer), form = new ReplaceForm(settings, hass, 'button.old_washer_start');
   assert.match(textOf(form.html()), /This is one part of Laundry\. Is the whole machine new\?.*?data-a="devices" data-n=0 data-swap="true"/s);

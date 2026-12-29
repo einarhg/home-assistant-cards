@@ -40,8 +40,9 @@ export class DeviceSwap {
   private query = '';
   private by = '';
   private made: Replacement | undefined;
-  /** What uses the old one, once Home Assistant has said. */
+  /** What uses the old one, once Home Assistant has said. `silent`: it didn't, or not of everything. */
   private users: User[] | undefined;
+  private silent = false;
 
   constructor(form: Around, n: number) {
     this.form = form;
@@ -81,7 +82,8 @@ export class DeviceSwap {
     if (!ask) return;
     const answers = await Promise.all(made.old.map((id) => relatedTo(ask, id, hass.devices?.[id] ? 'device' : 'entity')));
     if (this.made !== made) return;
-    const all = (['automation', 'script', 'scene'] as const).flatMap((what) => answers.flatMap((answer) => answer?.(what) ?? []));
+    this.silent = answers.some(({ silent }) => silent);
+    const all = (['automation', 'script', 'scene'] as const).flatMap((what) => answers.flatMap(({ named }) => named(what)));
     this.users = [...new Set(all)].map((id) => {
       const [domain, name] = id.split('.') as [string, string], own = domain === 'script' ? name : attrOf(hass, id, 'id');
       return { id, name: entityName(hass, id), page: own ? `/config/${domain}/edit/${encodeURIComponent(String(own))}` : undefined };
@@ -108,12 +110,15 @@ export class DeviceSwap {
   }
 
   private usersHtml() {
-    const { users } = this;
+    const { users, silent } = this;
     if (!users) return '';
+    const unheard = silent ? html`<div class="gone"><strong>${
+      say('Home Assistant didn’t say what else uses the old one. Look for it there before you take the old one away.')}</strong></div>` : '';
     if (!users.length) {
+      if (silent) return unheard;
       return html`<p>${say('Home Assistant names no automation, script or scene that uses the old one. It misses what reads it only in a template.')}</p>`;
     }
-    return html`<div class="gone"><strong>${say('These use the old one. Change them in Home Assistant:')}</strong>
+    return html`${unheard}<div class="gone"><strong>${say('These use the old one. Change them in Home Assistant:')}</strong>
       <ul>${users.map(({ name, page }) => html`<li>${page ? html`<a href=${page} target="_blank">${name}</a>` : name}</li>`)}</ul></div>`;
   }
 

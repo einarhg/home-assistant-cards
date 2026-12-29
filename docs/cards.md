@@ -133,7 +133,9 @@ That is also the way to spare a slow wall tablet.
 With no room selected, the side panel begins with the home's buttons (`actions`), followed by [music and films](#music-and-films) and weather.
 A running script shows **Stop**. Holding Enter cannot confirm a command. Press again after releasing the key.
 Going back through the controls with Shift+Tab brings the map into view before operating a covered badge. A robot is started in [Chores](#chores). A button with `confirm` waits three seconds for a second tap on that same button, even when another runs the same action, and says its whole
-`name` meanwhile, clear of the button. It keeps its size and place, and any other tap cancels it. On every card, cleaning everywhere takes two taps too, and says which floor
+`name` meanwhile, clear of the button. It keeps its size and place, and any other tap cancels it.
+It only confirms what the first tap meant. When somebody else was faster and the button would do something else by then, the second tap does nothing. That
+goes for every button with two taps: a switch, a script, a robot or a washer. On every card, cleaning everywhere takes two taps too, and says which floor
 in a home with several.
 
 The temperature is marked **At home** for a local reading or **Forecast** for the weather service. The forecast lists wind and precipitation units.
@@ -144,7 +146,8 @@ A weather entity that has a forecast by the hour and none by the day gets its da
 wind, and the weather for most of the day, or what falls when that takes a quarter of it.
 
 When there is maintenance to do, its count replaces the quiet greeting. "All quiet" shows only while every lock is locked, every garage door and
-gate closed, and an alarm system armed or disarmed. While one of them is open, moves or doesn't answer the greeting leaves that out.
+gate closed, no siren sounds, and an alarm system is disarmed or armed without a bypass. What is on Security has to answer too: a window there that lost its
+connection may stand open. While one of them is open, moves or doesn't answer the greeting leaves that out. A siren that sounds is a warning, on every tab.
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
 it is on, how warm it is, the lamps, the music, and what heats for hours. A headline about a warning has up to two lines, on a small screen in the place
 of that one, and a tap on it opens all warnings. So does [the heart](#the-heart), the button at the top right.
@@ -463,8 +466,8 @@ button of what the lights are set for is lit. Opening it never changes the light
 Assistant, and `lamps`, `script` and `saved` in [`films`](settings.md#films).
 
 Without them the menu only shows the film, which takes no more than `films.player`. A film is on while its player plays, waits or loads, and the TV isn't off. A TV that
-only says that it is on counts too, until the player has been paused for three hours. Plex can say for ever that it plays, so there the TV has to show Plex. When
-nothing shows, the menu says why: nothing is on, the player is offline, or it plays and the TV is off. Pause, Stop and the others are only there when the player can do them.
+only says that it is on counts too, until the player has been paused for three hours. Plex can say for ever that it plays, so there the TV has to show Plex.
+With several TVs it is the one in `films.tv`, or the only one in the room for films. Else any of them may show it. Music is no film. When nothing shows, the menu says why: nothing is on, the player is offline, or it plays and the TV is off. Pause, Stop and the others are only there when the player can do them.
 
 - **Film** and **Intermission** set the lights. The first of them saves the lights as they were, and **Restore** brings
   them back. Restarting Home Assistant or reloading scenes clears what was saved.
@@ -574,7 +577,7 @@ in the same room comes first, and a search finds it by its name, room or ID. Wha
 | Form | What it does |
 |---|---|
 | **Rooms** | Everything about a room: its area, name and icon, its lights and which of them go with its power button, its thermostat and sensors, its scenes and its [wake-up alarm](#room-panel). Pick the area first: a new room gets the area's light and thermostat, and gets others when you change the area, except for what you picked yourself. A note says when something you picked is in another area. Clear a sensor to get the area's own again. Renaming keeps the room's ID and its place on the plan. **Take the room out** also takes out what names it: its place on the plan with its lamps, and its place in buttons and robots. **Order of the rooms** is for every list |
-| **Devices** | Each device with all that its kind can have. **Add a device** lists what Home Assistant has and the settings don't, with its room, module and entities filled in, and every kind to start from nothing. Its search takes the maker, the integration and each entity with its class and unit too. **Show what has no kind too** lists the rest. What only has readings is added as [any other device](devices.md#any-other-device), with its best reading, up to four others and its tab, and nothing that switches something. **Ask an LLM** shows a request about one device before it is copied: what it says, how it is set up and what the cards lack for it. Only its numbers go in, and words from a fixed list, such as "on" or "docked". Texts of its own, such as the name of a network, places and times stay out. **Fill in what Home Assistant has** finds the other entities of a device later. [**Replaced by another one**](#another-machine-in-the-place-of-one) is for a new washer, robot or lock |
+| **Devices** | Each device with all that its kind can have. **Add a device** lists what Home Assistant has and the settings don't, with its room, module and entities filled in, and every kind to start from nothing. Its search takes the maker, the integration and each entity with its class and unit too, and has what is called just that first. What a device that is in use still has is there as well, such as the other readings of a room's thermometer. **Show what has no kind too** lists the rest. What only has readings is added as [any other device](devices.md#any-other-device), with its best reading, up to four others and its tab, and nothing that switches something. **Ask an LLM** shows a request about one device before it is copied: what it says, how it is set up and what the cards lack for it. Only its numbers go in, and words from a fixed list, such as "on" or "docked". Texts of its own, such as the name of a network, places and times stay out. **Fill in what Home Assistant has** finds the other entities of a device later. [**Replaced by another one**](#another-machine-in-the-place-of-one) is for a new washer, robot or lock |
 | **Floor plan** | [The plan to drag things on](#the-floor-plan-by-hand) |
 | **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |
 | **General** | The language and the clock, the main room and the one with the outside reading, the weather, which tabs the Home Map has and their order, the modes of the thermostats, and the rest of [`home`](settings.md#home) |
@@ -594,12 +597,13 @@ first. Choose one, and look before you save:
 - **Each entity before and after.** The device keeps its ID, name, room, icon, places and reminder of a finished load. Its other entities become the ones
   of the new machine that do the same. A plug or a helper that isn't a part of the old machine stays.
 - **What still uses the old one** in Home Assistant: its automations, scripts and scenes, each a link to where it is changed. The cards don't change those.
-  Home Assistant doesn't know what reads an entity only in a template.
+  Home Assistant doesn't know what reads an entity only in a template. When it doesn't answer, the page says so.
 - **What goes,** because the new machine has nothing like it, or because it was only true of the old one, such as the place of a robot's map.
 - **What nobody can tell apart,** such as two buttons that both seem to pause it. None is taken until you choose one.
 
 No command goes to either machine. **Keep the old one** takes it all back, and so does **Undo** after a save. When a device has parts of two machines, the
-page says so under **Needs repair**, and either of them can be chosen here.
+page says so under **Needs repair**, and either of them can be chosen here. Until then the buttons of the other machine are left out on every card, and so is
+one that restarts the device instead of starting a program. A plug, a helper or something that presses a button may serve any machine.
 
 ### The floor plan by hand
 

@@ -12,7 +12,7 @@ import { entityName, entitySays } from './entities.ts';
 import { DEVICE_ICONS, KINDS } from './fields/device-labels.ts';
 import { inventory } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
-import { asOther, bellsOf, moreOf, QUIET, WHY, whyNot } from './left-out.ts';
+import { asOther, bellsOf, moreOf, QUIET, restOf, WHY, whyNot } from './left-out.ts';
 import type { Why } from './left-out.ts';
 
 /** So many are listed at once. */
@@ -28,41 +28,65 @@ export function offersOf(hass: SetupHass, settings: Settings): Offer[] {
   const used = usedEntities(settings), all = inventory(hass);
   const isFree = ({ entity }: FoundDevice) => !!entity && !used.has(entity);
   const more = all.flatMap((device) => [...moreOf(hass, device), ...bellsOf(hass, device)]);
-  const rest = all.filter(({ kind, entities }) => !kind && !entities.some(({ id }) => used.has(id)));
+  const ofDevices = usedEntities({ devices: settings.devices });
+  const rest = all.filter(({ kind }) => !kind).flatMap((device) => restOf(device, used, ofDevices));
   return [
     ...all.filter((device) => device.kind && isFree(device)).map((device) => ({ device, as: device })),
     ...more.filter(isFree).map((device) => ({ device, as: device })),
     ...rest.map((device): Offer => ({ device, as: asOther(device), why: whyNot(device) })).sort((a, b) => placeOf(a) - placeOf(b)),
   ];
 }
-/** All that somebody could look for it by: its names, its maker, its integration, and each entity with its class and unit. */
-const wordsOf = (hass: SetupHass, { device, as }: Offer) => [
-  device.name, device.manufacturer, device.model, as?.kind && say(KINDS[as.kind]), hass.areas?.[device.area ?? '']?.name,
-  ...device.entities.flatMap(({ id, platform, deviceClass, unit }) => [id, entityName(hass, id), platform, platform.replace(/_/g, ' '), deviceClass, unit]),
-].filter(Boolean).join(' ').toLowerCase();
+/**
+ * All that somebody could look for each by: its names, its maker, its integration, and each entity with its class and unit. What has a row of
+ * its own is only found there: one of eighteen cameras of a recorder isn't all of them.
+ */
+function wordsOf(hass: SetupHass, offers: readonly Offer[]) {
+  const apart = new Set(offers.flatMap(({ as }) => as?.entity ?? [])), seen = new Set<string>();
+  return new Map(offers.map((offer) => {
+    const { device, as } = offer, isFirst = !seen.has(device.id), about = hass.devices?.[device.id];
+    seen.add(device.id);
+    const own = device.entities.filter(({ id }) => id === as?.entity || (isFirst && !apart.has(id)));
+    const entities = own.flatMap(({ id, platform, deviceClass, unit }) => [id, entityName(hass, id), platform, platform.replace(/_/g, ' '), deviceClass, unit]);
+    return [offer, [device.name, about?.name_by_user || about?.name, device.manufacturer, device.model, as?.kind && say(KINDS[as.kind]),
+      hass.areas?.[device.area ?? '']?.name, ...entities].filter(Boolean).join(' ').toLowerCase()] as const;
+  }));
+}
+/** What fits every word, and first what is called just that. */
+function matching(hass: SetupHass, offers: readonly Offer[], wanted: string) {
+  const words = wanted.split(/\s+/), all = wordsOf(hass, offers);
+  const isIt = ({ device, as }: Offer) => [as?.entity, device.name.toLowerCase()].includes(wanted) || device.entities.some(({ id }) => id === wanted && !as);
+  const found = offers.filter((offer) => words.every((word) => all.get(offer)!.includes(word)));
+  return [...found.filter(isIt), ...found.filter((offer) => !isIt(offer))];
+}
 
 export class DeviceFinder {
   open = false;
   private wanted = '';
   /** What has no kind is listed too, also without a word to look for. */
   private every = false;
+  /** All that fits what somebody looks for, however much that is. */
+  private whole = false;
 
   toggle(open = !this.open) {
     this.open = open;
     this.wanted = '';
-    this.every = false;
+    this.every = this.whole = false;
   }
-  look(wanted: string) { this.wanted = wanted; }
+  look(wanted: string) {
+    this.wanted = wanted;
+    this.whole = false;
+  }
   showEvery() { this.every = true; }
+  showWhole() { this.whole = true; }
 
   html(hass: SetupHass, settings: Settings): Html {
-    const { open, wanted, every } = this;
+    const { open, wanted, every, whole } = this;
     const start = html`<button class="btn" data-do="add" aria-expanded=${open}>${haIcon('mdi:plus')}${say('Add a device')}</button>`;
     if (!open) return start;
-    const offers = offersOf(hass, settings), known = offers.filter(({ why }) => !why), words = wanted.toLowerCase().split(/\s+/).filter(Boolean);
-    const listed = words.length ? offers.filter((offer) => { const text = wordsOf(hass, offer); return words.every((word) => text.includes(word)); })
+    const offers = offersOf(hass, settings), known = offers.filter(({ why }) => !why), text = wanted.trim().toLowerCase();
+    const listed = text ? matching(hass, offers, text)
       : every ? offers.filter(({ why }) => why !== 'nothing') : known;
-    const shown = every && !words.length ? listed : listed.slice(0, LISTED), hidden = offers.filter(({ why }) => why && why !== 'nothing').length;
+    const shown = whole || (every && !text) ? listed : listed.slice(0, LISTED), hidden = offers.filter(({ why }) => why && why !== 'nothing').length;
     const areaOf = ({ area }: FoundDevice) => hass.areas?.[area ?? '']?.name ?? '';
     const row = ({ device, as, why }: Offer) => {
       const about = [why ? say(WHY[why]) : say(KINDS[as!.kind!]), areaOf(device), as && entitySays(hass, as.entity!)].filter(Boolean).join(' · ');
@@ -78,9 +102,10 @@ export class DeviceFinder {
       ${offers.length ? html`<label>${say('Search')}<input type="search" name="wanted" .value=${wanted} autocomplete="off"
         placeholder=${say('Name, kind, room, integration or entity')}></label>` : ''}
       <div class="listed">${shown.map(row)}</div>
-      ${listed.length > shown.length ? html`<p>${say('And {n} more.', { n: listed.length - shown.length })}</p>` : words.length && !listed.length
+      ${listed.length > shown.length ? html`<nav class="btns"><button class="btn" data-do="whole">${
+        say('Show {n} more', { n: listed.length - shown.length })}</button></nav>` : text && !listed.length
         ? html`<p>${say('Nothing found. What isn’t in Home Assistant yet has to be connected there first.')}</p>` : ''}
-      ${hidden && !every && !words.length ? html`<nav class="btns"><button class="btn" data-do="every">${
+      ${hidden && !every && !text ? html`<nav class="btns"><button class="btn" data-do="every">${
         say('Show what has no kind too: {n}', { n: hidden })}</button></nav>` : ''}
       <h3>${say('Or choose what it is')}</h3><div class="tasks">${(Object.keys(KINDS) as Kind[])
         .filter((kind) => kind !== 'person' || Object.keys(settings.rooms).length).map((kind) =>

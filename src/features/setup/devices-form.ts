@@ -65,6 +65,7 @@ export class DevicesForm extends ListForm<Device> {
       this.show(undefined);
       this.focus = '[data-do=add]';
     } else if (what === 'every') this.finder.showEvery();
+    else if (what === 'whole') this.finder.showWhole();
     else if (what === 'ask') this.askAbout(data);
     else if (what === 'asked') {
       this.asking = undefined;

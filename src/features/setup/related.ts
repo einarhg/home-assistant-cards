@@ -3,9 +3,12 @@
 import { isRecord } from '../../home/rules.ts';
 import type { Ask } from '../../home/store.ts';
 
-/** By what it is: its automations, say. Nothing when Home Assistant doesn't answer, or knows nothing about it. */
+/** By what it is: its automations, say. `silent`: Home Assistant didn't answer, so nobody knows. Nothing at all is an answer too: nothing uses it. */
 export async function relatedTo(ask: Ask, id: string, is: 'entity' | 'device' = 'entity') {
   const related = await Promise.resolve(ask({ type: 'search/related', item_type: is, item_id: id })).catch(() => undefined);
-  if (!isRecord(related) || !Object.keys(related).length) return undefined;
-  return (what: 'automation' | 'script' | 'scene') => (Array.isArray(related[what]) ? related[what].map(String) : []);
+  const found = isRecord(related) ? related : {};
+  return {
+    silent: !isRecord(related), knows: Object.keys(found).length > 0,
+    named: (what: 'automation' | 'script' | 'scene') => (Array.isArray(found[what]) ? found[what].map(String) : []),
+  };
 }

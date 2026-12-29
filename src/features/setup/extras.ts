@@ -58,11 +58,11 @@ async function check(ask: Ask, hass: HassStates, { name, helpers, drives, beside
   if (!drives) return is('works', say('Its script and helpers are there.'));
   const about = (ids: (string | undefined)[] = []) => Promise.all(ids.flatMap((id) => (id ? [relatedTo(ask, id)] : [])));
   const [answers, others] = await Promise.all([about(drives), about(beside)]);
-  if (answers.every((answer) => !answer)) {
+  if (answers.every(({ knows }) => !knows)) {
     return is('unknown', say('Its helpers are there. Home Assistant doesn’t say whether an automation uses them.'));
   }
-  const automations = [...new Set(answers.flatMap((answer) => answer?.('automation') ?? []))]
-    .filter((id) => !beside || others.some((other) => other?.('automation').includes(id)));
+  const automations = [...new Set(answers.flatMap(({ named }) => named('automation')))]
+    .filter((id) => !beside || others.some(({ named }) => named('automation').includes(id)));
   const called = (id: string) => String(attrOf(hass, id, 'friendly_name') ?? id);
   const on = automations.filter((id) => stateOf(hass, id) === 'on');
   if (!automations.length) {

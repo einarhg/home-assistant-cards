@@ -82,7 +82,7 @@ export default ({ base, stateOf, isMissing }) => ({
 
 - **`base.read`** gives the facts already: "Office open", "Bedroom closed".
 - **`tone`** says how much it matters: `''` or `good` is nothing, `active` colours the badge, `attention` is a reminder, `problem` a warning, and `danger` is the red
-  banner on the map. On Security everything but `''` and `good` also keeps the headline from saying "All quiet".
+  banner on the map. On Security everything but `''` and `good` also keeps the headline from saying "All quiet", and so does `offline`.
 - **`wattsOf(hass, id)`** gives a power in watts, whatever unit the sensor has, and nothing for a reading that is missing or that is an energy.
   **`powerText(watts)`** writes it. [All helpers](devices.md#writing-a-private-module).
 - Every entity it reads has to be in `entities`: the screen follows only those.

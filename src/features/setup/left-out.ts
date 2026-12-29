@@ -73,15 +73,30 @@ export function asOther(device: FoundDevice): FoundDevice | undefined {
   return { id, name, area, manufacturer, model, entities, kind: 'other', entity, support: 'basics', roles: Object.fromEntries(facts.slice(0, FACTS)), tab };
 }
 
-/** What a device has besides what stands for it, and that could be on the screens by itself: the other cameras of a recorder, or its siren. */
+/**
+ * A device without a kind, or what is left of it when it gives a room its temperature or humidity: what else it measures is on no screen yet. One
+ * that is in the settings as a device of its own has the rest in its fields.
+ */
+export function restOf(device: FoundDevice, used: ReadonlyMap<string, string>, ofDevices: ReadonlyMap<string, string>): FoundDevice[] {
+  const entities = device.entities.filter(({ id }) => !used.has(id));
+  if (entities.length === device.entities.length) return [device];
+  if (device.entities.some(({ id }) => ofDevices.has(id))) return [];
+  const rest = { ...device, entities };
+  const isNew = readingsOf(rest).some(({ deviceClass = '' }) => !['temperature', 'humidity', 'battery'].includes(deviceClass));
+  return isNew && whyNot(rest) === 'readings' ? [rest] : [];
+}
+
+/** What a device has besides what stands for it, and that could be on the screens by itself: the other cameras of a recorder, its siren, or a window. */
 export function moreOf(hass: SetupHass, device: FoundDevice): FoundDevice[] {
   const { kind, entity = '', entities } = device, [domain = ''] = entity.split('.');
   if (kind !== 'other') return [];
   // Each camera, fan or valve is one. The readings of a device are its facts.
   const domains = ['camera', 'siren', ...(/sensor$|^device_tracker$/.test(domain) ? [] : [domain])];
   const nameOf = (id: string) => String(hass.states?.[id]?.attributes?.friendly_name ?? id);
-  return entities.filter((one) => one.id !== entity && isIn(...domains)(one)).map(({ id }) => ({
-    ...device, name: nameOf(id), entity: id, roles: {}, tab: /^(?:camera|siren)\./.test(id) ? 'security' : device.tab,
+  /** A window or a gate that an alarm system watches. */
+  const isOpening = (one: EntityFacts) => isIn('binary_sensor')(one) && ['window', 'garage_door', 'opening'].includes(one.deviceClass ?? '');
+  return entities.filter((one) => one.id !== entity && (isIn(...domains)(one) || isOpening(one))).map(({ id }) => ({
+    ...device, name: nameOf(id), entity: id, roles: {}, tab: /^(?:camera|siren|binary_sensor)\./.test(id) ? 'security' : device.tab,
   }));
 }
 /** The bell of a doorbell that is known by its camera, as a device of its own. */
