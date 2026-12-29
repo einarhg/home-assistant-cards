@@ -17,7 +17,8 @@ function lampButton(lamp: LightRow['lamps'][number], { on, na, rgb }: ReturnType
   const { name } = lamp;
   return html`<button class="btn round lamp${on ? ' on' : ''}${na ? ' dis' : ''}" style="--c:rgb(${rgb.join(',')})"
     ?disabled=${na} data-rooms="lamp" data-i=${row} data-n=${n}
-    title=${name} aria-label=${na ? say('{name} is offline', { name }) : say(on ? '{name} off [tap]' : '{name} on [tap]', { name })}>${haIcon(lamp.icon || 'mdi:lightbulb')}</button>`;
+    title=${name} aria-label=${na ? say('{name} is offline', { name }) : say(on ? '{name} off [tap]' : '{name} on [tap]', { name })}
+    >${haIcon(lamp.icon || 'mdi:lightbulb')}</button>`;
 }
 
 /** A room's bar. `i` is its place in the list of rooms, `shown` whether it is the open one. */
