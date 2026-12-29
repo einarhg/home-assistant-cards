@@ -60,6 +60,16 @@ export const deviceTabs: Behavior[] = [
       assert.deepEqual(await facts(), ['Solar panels unknown', 'Battery takes 800 W', 'Of that the car 3.60 kW']);
       await setState(page, 'sensor.grid_power', '-650');
       assert.match(await house.innerText(), /House · Giving back 650 W/);
+      await setState(page, 'sensor.grid_power', '0');
+      assert.match(await house.innerText(), /House · Nothing to or from the grid/, 'nothing isn’t given back');
+      await setState(page, 'sensor.solar_power', '4.2');
+      await setState(page, 'sensor.grid_power', '-4500');
+      assert.deepEqual(await facts(), ['Solar panels 4.20 kW', 'Battery takes 800 W', 'These don’t add up, so one of them is wrong', 'Of that the car 3.60 kW'], 'no house uses less than nothing');
+      await page.evaluate(() => {
+        const { card } = window.testCard(), old = card.hass!.states!['sensor.solar_power']!;
+        card.hass = { ...card.hass, states: { ...card.hass!.states, 'sensor.solar_power': { ...old, last_updated: '2026-11-01T12:00:00Z' } } } as typeof card.hass;
+      });
+      assert.deepEqual(await facts(), ['Solar panels unknown', 'Battery takes 800 W', 'Of that the car 3.60 kW'], 'power that stands still for weeks is no reading');
     },
   },
   {
@@ -187,8 +197,8 @@ export const deviceTabs: Behavior[] = [
             return {
               chip: box(root.querySelector('#alc')!), sum: box(root.querySelector('#sum')!).width,
               found: Array.from(nav.children, (el) => {
-                const all = box(el), text = box(el.querySelector('span')!);
-                return { name: el.textContent, ...all, open: el.hasAttribute('aria-current'), sign: text.width <= 1, cut: text.width > all.width + 1 };
+                const all = box(el), name = el.querySelector('span')!, text = box(name), sign = text.width <= 1;
+                return { name: el.textContent, ...all, open: el.hasAttribute('aria-current'), sign, cut: text.width > all.width + 1 || (!sign && name.scrollWidth > name.clientWidth) };
               }),
             };
           });

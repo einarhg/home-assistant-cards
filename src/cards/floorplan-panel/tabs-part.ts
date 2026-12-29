@@ -154,18 +154,22 @@ export class TabsPart {
 
   /**
    * With many tabs or large text there isn't room for every name, on a phone beside each other and in the top bar beside the summary. First each
-   * tab is as narrow as its own name, and then only the open one keeps its name, and the others are symbols.
+   * tab is as narrow as its own name, and then only the open one keeps its name, and the others are symbols. On the smallest phones that name is
+   * as large as there is room for.
    */
   fit() {
     const { shadowRoot: root } = this.card, sum = root.getElementById('sum');
     for (const nav of root.querySelectorAll<HTMLElement>('.panels')) {
       nav.classList.remove('snug', 'signs');
+      nav.style.removeProperty('--fit');
       if (!nav.clientWidth) continue;
       const names = [...nav.children].map((button) => ({ button, name: button.querySelector('span')! }));
       const isFull = (least: number) => names.some(({ button, name }) => name.getBoundingClientRect().width > button.clientWidth)
         || !nav.matches('.low') && (sum?.clientWidth ?? 0) < least;
       if (isFull(this.card.clientWidth > WIDE ? SENTENCE : LEAST_SUMMARY)) nav.classList.add('snug');
       if (isFull(LEAST_SUMMARY)) nav.classList.add('signs');
+      const { scrollWidth: needs = 0, clientWidth: has = 0 } = nav.querySelector('[aria-current] span') ?? {};
+      if (has && needs > has) nav.style.setProperty('--fit', String(Math.floor(98 * has / needs) / 100));
     }
   }
 
