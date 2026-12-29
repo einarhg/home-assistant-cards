@@ -1043,6 +1043,7 @@
       "Area: {name}": "Svæði: {name}",
       "In the settings:": "Í stillingunum:",
       "What it has in Home Assistant, and says now:": "Það sem það á í Home Assistant og segir núna:",
+      "a text": "texti",
       "What the cards lack for it:": "Það sem spjöldin vantar fyrir það:",
       "Ask an LLM about {name}": "Spyrja gervigreind: {name}",
       "This is all that is copied, and nothing is sent. Add what you want at the end, where you paste it.": "Þetta er allt sem er afritað og ekkert er sent. Bættu því sem þú vilt við í lokin, þar sem þú límir það inn.",

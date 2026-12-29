@@ -1,5 +1,5 @@
 // A request for an LLM about one device: what it is, what it says now, how it is in the settings, and what the cards lack for it. Somebody reads it
-// before it is copied. Texts that a device brings, such as a network's name, stay out: only numbers and Home Assistant's own words go in.
+// before it is copied. Texts that a device brings, such as a network's name, stay out: only numbers go in, and words that are one of a fixed list.
 
 import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import { say, sayWord } from '../../core/say.ts';
@@ -15,16 +15,20 @@ import { WHY, whyNot } from './left-out.ts';
 import { deviceRequest } from './page/llm.ts';
 
 /** Where somebody is, what is on a screen and what somebody wrote are nobody's business. */
-const PRIVATE = /^(?:device_tracker|person|camera|image|text|input_text|calendar|todo|media_player|event)\./;
-const PLAIN = /^(?:-?\d+(?:\.\d+)?|[a-z][a-z_]{0,24})$/;
+const PRIVATE = /^(?:device_tracker|person|camera|image|text|input_text|input_select|select|calendar|todo|media_player|event)\./;
+const PLACE = /latitude|longitude|location|gps/;
+const NUMBER = /^-?\d+(?:\.\d+)?$/;
 /** So many entities are named. The rest of a big device says nothing new. */
 const NAMED = 40;
 
-/** What an entity says, if that is a number or one of Home Assistant's own words. */
+/** What an entity says, if that is a number or a word that somebody else could see too: a sensor may say anything, unless it has a list of its words. */
 function sayingOf(hass: SetupHass, { id, detail }: EntityFacts) {
-  const state = stateOf(hass, id);
-  if (detail || PRIVATE.test(id) || !PLAIN.test(state)) return '';
-  return `${state}${/^-?\d/.test(state) ? ` ${String(attrOf(hass, id, 'unit_of_measurement') ?? '')}` : ''}`.trim();
+  const state = stateOf(hass, id), options = attrOf(hass, id, 'options');
+  // When somebody last pressed a button is a time, and tells about people.
+  if (detail || PRIVATE.test(id) || PLACE.test(id) || /^\d{4}-\d\d-\d\d/.test(state)) return '';
+  if (NUMBER.test(state)) return `${state} ${String(attrOf(hass, id, 'unit_of_measurement') ?? '')}`.trim();
+  if (!id.startsWith('sensor.') || ['unknown', 'unavailable'].includes(state) || (Array.isArray(options) && options.includes(state))) return state;
+  return `(${say('a text')})`;
 }
 const entityLine = (hass: SetupHass) => (one: EntityFacts) =>
   [one.id, [one.deviceClass, one.key].filter(Boolean).join(', '), sayingOf(hass, one)].filter(Boolean).join(' · ');

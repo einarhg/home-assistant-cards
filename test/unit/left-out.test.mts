@@ -148,7 +148,9 @@ test('a device without a room, a place and a tab that the home has shows nowhere
 
 test('what an LLM is told about a device has its states and what it lacks, and no texts of its own', () => {
   const hass = homeWith({ hall: 'Hall' }, {
-    Router: ['hall', 'examplenet', ['sensor.router_network', 'Our Secret Wifi'], ['sensor.router_speed', '94.5', { unit_of_measurement: 'Mbit/s' }], ['sensor.router_state', 'connected'],
+    Router: ['hall', 'examplenet', ['sensor.router_network', 'Our Secret Wifi'], ['sensor.router_speed', '94.5', { unit_of_measurement: 'Mbit/s' }], ['sensor.router_state', 'connected', { options: ['connected', 'away'] }],
+      ['sensor.router_guests', 'hiddenplace'], ['sensor.router_latitude', '64.1'], ['select.router_channel', 'myroom'], ['switch.router_guest_net', 'on'],
+      ['button.router_ring', '2026-12-20T03:12:00Z'],
       ['device_tracker.router_phone', 'home'], ['sensor.router_address', '10.1.2.3', {}, DETAIL], ['camera.router', 'idle']],
     Washer: ['hall', 'smartthings', ['sensor.washer_machine_state', 'run'], ['button.washer_start', 'unknown']],
   });
@@ -158,7 +160,9 @@ test('what an LLM is told about a device has its states and what it lacks, and n
   assert.match(text, /It is about this device:\n- Router, Example One\n- Integration: examplenet\n- Area: Hall\n/);
   assert.match(text, /sensor\.router_speed · 94\.5 Mbit\/s\n/);
   assert.match(text, /sensor\.router_state · connected\n/);
-  assert.doesNotMatch(text, /Secret|10\.1\.2\.3|router_phone · |camera\.router · /);
+  assert.match(text, /switch\.router_guest_net · on\n/);
+  assert.match(text, /sensor\.router_network · \(a text\)\n/, 'it is there, and what it says isn’t');
+  assert.doesNotMatch(text, /Secret|10\.1\.2\.3|hiddenplace|myroom|64\.1|03:12|router_phone · |camera\.router · /);
   const about = requestAbout(hass, washer, { id: 'washer', kind: 'appliance', type: 'washer', entity: 'sensor.washer_machine_state', at: [1, 2], entities: { pause: 'button.gone' } } as never);
   assert.match(about, /In the settings:\n- \{"id":"washer",(?!.*"at")/);
   assert.match(about, /What the cards lack for it:\n- Works with the basics.*\n- Not in Home Assistant: button\.gone\n- No entity for: .*Starts it/);
