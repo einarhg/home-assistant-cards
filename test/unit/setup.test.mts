@@ -9,25 +9,13 @@ import type { SetupHass } from '../../src/features/setup/inventory.ts';
 import { report, reportLines } from '../../src/features/setup/report.ts';
 import { readHome } from '../../src/home/home.ts';
 import { usedEntities } from '../../src/home/used.ts';
+import { homeWith } from './made-home.mts';
+import type { Entity } from './made-home.mts';
 
 /** Somebody hid an entity in Home Assistant. */
 function withHidden(id: string, hass: SetupHass): SetupHass {
   Object.assign(hass.entities![id]!, { hidden: true });
   return hass;
-}
-/** A made-up flat: [device, area, integration, its entities with a state and attributes]. */
-type Entity = [id: string, state?: string, attributes?: Record<string, unknown>, registry?: Record<string, unknown>];
-function homeWith(areas: Record<string, string>, devices: Record<string, [area: string | null, platform: string, ...entities: Entity[]]>): SetupHass {
-  const hass = { states: {} as Record<string, unknown>, entities: {} as Record<string, unknown>, devices: {} as Record<string, unknown>, areas: {} as Record<string, unknown> };
-  for (const [id, name] of Object.entries(areas)) hass.areas[id] = { name, icon: null, temperature_entity_id: null, humidity_entity_id: null };
-  for (const [name, [area, platform, ...entities]] of Object.entries(devices)) {
-    hass.devices[name] = { name, area_id: area, manufacturer: 'Example', model: 'One' };
-    for (const [id, state = 'on', attributes = {}, registry = {}] of entities) {
-      hass.states[id] = { state, attributes };
-      hass.entities[id] = { device_id: name, platform, area_id: null, ...registry };
-    }
-  }
-  return hass as SetupHass;
 }
 const flat = () => withHidden('light.stue', homeWith({ stue: 'Stüe', bath: 'Bathroom' }, {
   'Ceiling group': [null, 'group', ['light.stue', 'on', { entity_id: ['light.a', 'light.c'] }], ['light.everything', 'on', { entity_id: ['light.a', 'light.c', 'light.bath'] }]],
