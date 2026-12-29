@@ -73,6 +73,9 @@ It needs no credentials or HTTP listener. It uses real service calls, helpers, t
 light and simulated sensor changes. Allow a little over two minutes for both power thresholds.
 This job runs separately from the Node checks.
 
+What a hot tub is doing is worked out twice, by the cards and by an automation. Both have to give the answers in
+`test/fixtures/heater-phases.json`: a unit test asks the cards, and this one the automation. Change a rule in both, and add a case.
+
 ## Tests
 
 Run `npm test` before pushing. The build, type checks and unit tests run together. The interaction and snapshot

@@ -52,6 +52,7 @@ It needn't be exact. How warm it is outside comes from [`outside`](settings.md#h
 - The power sensor needs long-term statistics, which it has with a `state_class`. The cards read three days of them.
 - It fits a tub that heats often and briefly. One that is insulated so well that it rests for hours on end needs a larger `cycle_minutes`.
 - In a hard frost, where it takes nearly all of its power only to stay warm, it can't be seen that somebody is in it.
+- The cards keep nothing of it. [An automation](../home-assistant/README.md#what-a-hot-tub-was-doing) writes it in a calendar, also while no card is open.
 
 ### Any other device
 

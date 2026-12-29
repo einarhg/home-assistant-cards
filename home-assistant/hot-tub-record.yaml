@@ -1,0 +1,315 @@
+blueprint:
+  name: What a hot tub is doing
+  description: >-
+    Works out from a hot tub's power whether it is heating up, staying warm, in use or cooling down, also while no card is
+    open, and writes each of them down in a calendar with when it began and ended. The rules are those of the cards.
+    Run it once by hand to write down what Home Assistant still knows of the last days.
+  domain: automation
+  author: einarhg
+  source_url: https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/hot-tub-record.yaml
+  homeassistant:
+    min_version: "2025.6.0"
+  input:
+    power:
+      name: Power
+      description: The same as `power` of the heater in the settings of the cards. It needs long-term statistics.
+      selector:
+        entity:
+          domain: sensor
+          device_class: power
+    outside:
+      name: Temperature outside
+      description: A sensor with long-term statistics. Without one the two temperatures can't always be told apart.
+      default: ""
+      selector:
+        entity:
+          domain: sensor
+          device_class: temperature
+    state:
+      name: What it is doing
+      description: >-
+        A drop-down with the options Heating up, Ready, Standby, Keeping warm, In use, Cooling down and Unknown.
+      selector:
+        entity:
+          domain: input_select
+    since:
+      name: Since when
+      description: A date and time. The next entry in the calendar begins there.
+      selector:
+        entity:
+          domain: input_datetime
+    calendar:
+      name: Calendar
+      description: Where to write it down, such as a local calendar for only this. Nothing is written without one.
+      default: []
+      selector:
+        entity:
+          domain: calendar
+          multiple: true
+    heating_watts:
+      name: It is heating above
+      default: 200
+      selector:
+        number:
+          min: 1
+          max: 20000
+          mode: box
+          unit_of_measurement: W
+    use_temperature:
+      name: Temperature for use
+      selector:
+        number:
+          min: 0
+          max: 120
+          step: 0.5
+          mode: box
+    standby_temperature:
+      name: Temperature on standby
+      description: The same as for use, if it has only one.
+      selector:
+        number:
+          min: 0
+          max: 120
+          step: 0.5
+          mode: box
+    watts_per_degree:
+      name: Power for each degree warmer than outside
+      description: 0 if nobody knows it.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 0.1
+          mode: box
+          unit_of_measurement: W
+    cycle_minutes:
+      name: Longest heating only to stay warm
+      default: 20
+      selector:
+        number:
+          min: 5
+          max: 240
+          mode: box
+          unit_of_measurement: minutes
+    no_load_watts:
+      name: No draw up to
+      description: Up to this it has no power at all. 0 if it draws nothing between two bursts of heat.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 1000
+          step: 0.1
+          mode: box
+          unit_of_measurement: W
+
+mode: single
+max_exceeded: silent
+trace:
+  stored_traces: 2
+trigger_variables:
+  cycle_minutes: !input cycle_minutes
+# When it ran says nothing about when something began: that is in the statistics. So it only runs when the power says that something else may
+# have begun. Home Assistant adds five minutes to the statistics some seconds after each of them, hence the six minutes more.
+triggers:
+  - trigger: numeric_state
+    entity_id: !input power
+    value_template: &watts >-
+      {% set scale = {'W': 1, 'kW': 1000}.get(state.attributes.get('unit_of_measurement')) -%}
+      {{ state.state | float * scale if scale and is_number(state.state) else none }}
+    above: !input heating_watts
+    for:
+      minutes: "{{ cycle_minutes + 6 }}"
+  - trigger: numeric_state
+    entity_id: !input power
+    value_template: *watts
+    above: !input heating_watts
+    for:
+      minutes: 131
+  - trigger: numeric_state
+    entity_id: !input power
+    value_template: *watts
+    below: !input heating_watts
+    for:
+      minutes: "{{ (cycle_minutes * 1.5) | int + 6 }}"
+  - trigger: numeric_state
+    id: turned
+    entity_id: !input power
+    value_template: *watts
+    above: !input heating_watts
+  - trigger: numeric_state
+    id: turned
+    entity_id: !input power
+    value_template: *watts
+    below: !input heating_watts
+  - trigger: time_pattern
+    hours: "/3"
+    minutes: "2"
+conditions:
+  - alias: While it stays warm the heat goes on and off all the time
+    condition: or
+    conditions:
+      - condition: template
+        value_template: "{{ trigger.id != 'turned' }}"
+      - condition: state
+        entity_id: !input state
+        state:
+          - Heating up
+          - In use
+          - Cooling down
+variables:
+  power: !input power
+  outside: !input outside
+  state: !input state
+  since: !input since
+  calendar: !input calendar
+  limit: !input heating_watts
+  use: !input use_temperature
+  standby: !input standby_temperature
+  loss: !input watts_per_degree
+  cycle_minutes: !input cycle_minutes
+  nothing: !input no_load_watts
+  # By hand it reads as far back as Home Assistant usually keeps such readings.
+  hours: "{{ 72 if trigger.platform else 240 }}"
+actions:
+  - if:
+      - condition: trigger
+        id: turned
+    then:
+      - alias: Until these five minutes are in the statistics
+        delay:
+          minutes: 5
+          seconds: 40
+  - action: recorder.get_statistics
+    data:
+      statistic_ids: "{{ [power, outside] | select | list }}"
+      start_time: "{{ (now() - timedelta(hours=hours)).isoformat() }}"
+      period: 5minute
+      types:
+        - mean
+        - min
+        - max
+      units:
+        power: W
+    response_variable: read
+  - variables:
+      # The same steps as phaseOf in src/devices/heater/phase.ts, which says why. test/fixtures/heater-phases.json holds both to the same answers.
+      # Gives [what, since when] of each phase, oldest first. Nobody saw the beginning of one that has 0.
+      phases: >-
+        {%- set rows = read.statistics.get(power, []) -%}
+        {%- set air = read.statistics.get(outside, []) -%}
+        {%- set warm = dict(zip(air | map(attribute='start') | list, air | map(attribute='mean') | list)) -%}
+        {%- set cycle = cycle_minutes * 60 -%}
+        {%- set two = standby < use -%}
+        {%- set ns = namespace(list=[], is='', level='', since=0, next='', look='', begun=0, start=0, last=0, air=[], new=false) -%}
+        {%- for row in rows -%}
+          {%- set i = loop.index0 -%}
+          {%- set at = as_timestamp(row.start) | int -%}
+          {%- set end = at + 300 -%}
+          {%- set outdoors = warm.get(row.start) -%}
+          {%- set ns.air = ns.air + [outdoors] -%}
+          {%- set ns.new = false -%}
+          {%- set idle = nothing > 0 and row.max <= nothing -%}
+          {%- if idle or i == 0 or at - ns.last > cycle + 300 -%}
+            {%- set ns.new = i == 0 or ns.is != '' -%}
+            {%- set ns.since = at if idle or i == 0 else ns.last + 300 -%}
+            {%- set ns.is = '' -%}{%- set ns.level = '' -%}{%- set ns.next = '' -%}{%- set ns.look = '' -%}
+            {%- set ns.start = i + 1 if idle else i -%}
+          {%- endif -%}
+          {%- set ns.last = at -%}
+          {%- if not idle -%}
+            {%- set look = 'heat' if row.min > limit else 'rest' if row.max <= limit else 'both' -%}
+            {%- if look != ns.look -%}{%- set ns.look = look -%}{%- set ns.begun = at -%}{%- endif -%}
+            {%- set lasts = end - ns.begun -%}
+            {%- if (ns.is == 'heating' and look != 'heat') or (ns.is == 'in use' and look != 'heat') or (ns.is == 'cooling' and look != 'rest') -%}
+              {%- set ns.level = 'use' if ns.is == 'in use' else 'standby' if ns.is == 'cooling' else ns.next -%}
+              {%- set ns.is = 'keeping' -%}{%- set ns.since = at -%}{%- set ns.start = i -%}{%- set ns.new = true -%}
+            {%- elif ns.is == '' and i + 1 - ns.start >= 12 -%}
+              {%- set ns.is = 'keeping' -%}{%- set ns.new = true -%}
+              {%- set ns.since = 0 if ns.start == 0 else as_timestamp(rows[ns.start].start) | int -%}
+            {%- endif -%}
+            {%- if ns.is == 'keeping' and (look == 'both' or lasts <= 600) -%}
+              {%- if not two -%}
+                {%- set ns.level = 'use' -%}
+              {%- else -%}
+                {%- set a = [ns.start, i - 35] | max -%}
+                {%- set known = ns.air[a:i + 1] | reject('none') | list -%}
+                {%- if loss > 0 and known and i + 1 - a >= 12 -%}
+                  {%- set doubt = 0 if ns.level == '' else (use - standby) / 5 * (-1 if ns.level == 'use' else 1) -%}
+                  {%- set guess = known | average + rows[a:i + 1] | map(attribute='mean') | average / loss -%}
+                  {%- set ns.level = 'use' if guess > (use + standby) / 2 + doubt else 'standby' -%}
+                {%- endif -%}
+              {%- endif -%}
+            {%- endif -%}
+            {%- set ready = ns.is == 'keeping' and ns.level == 'use' -%}
+            {%- if look == 'heat' and lasts >= cycle -%}
+              {%- if ready and loss > 0 and outdoors is not none and (use - outdoors) * loss > 0.9 * row.mean -%}
+              {%- elif ready -%}
+                {%- set ns.is = 'in use' -%}{%- set ns.level = '' -%}{%- set ns.since = ns.begun -%}{%- set ns.new = true -%}
+              {%- elif ns.is == 'in use' and lasts > 7200 -%}
+                {%- set ns.is = 'heating' -%}{%- set ns.next = 'use' -%}
+              {%- elif ns.is not in ['in use', 'heating'] -%}
+                {%- set ns.next = 'use' if ns.level == 'standby' else '' -%}
+                {%- set ns.is = 'heating' -%}{%- set ns.level = '' -%}{%- set ns.new = true -%}
+                {%- set ns.since = 0 if ns.begun == as_timestamp(rows[0].start) | int else ns.begun -%}
+              {%- endif -%}
+            {%- elif ready and two and look == 'rest' and lasts >= 1.5 * cycle -%}
+              {%- set ns.is = 'cooling' -%}{%- set ns.level = '' -%}{%- set ns.since = ns.begun -%}{%- set ns.new = true -%}
+            {%- endif -%}
+          {%- endif -%}
+          {%- set word = {'heating': 'Heating up', 'in use': 'In use', 'cooling': 'Cooling down', '': 'Unknown'}.get(ns.is)
+            or {'use': 'Ready', 'standby': 'Standby'}.get(ns.level, 'Keeping warm') -%}
+          {%- if ns.new or not ns.list -%}
+            {%- set ns.list = ns.list + [[word, ns.since]] -%}
+          {%- elif ns.list[-1][0] != word -%}
+            {%- set ns.list = ns.list[:-1] + [[word, ns.list[-1][1]]] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if not rows or as_timestamp(now()) - ns.last > 1500 -%}
+          {%- set ns.list = ns.list + [['Unknown', ns.last + 300 if rows else 0]] -%}
+        {%- endif -%}
+        {{ ns.list }}
+      # The phase that began here isn't in the calendar yet.
+      open: "{{ state_attr(since, 'timestamp') | int(0) if has_value(since) else 0 }}"
+  - variables:
+      ended: >-
+        {%- set ns = namespace(list=[]) -%}
+        {%- for word, begun in phases[:-1] -%}
+          {%- set begin = [begun, open] | max -%}
+          {%- set end = phases[loop.index][1] -%}
+          {%- if word != 'Unknown' and begin > 0 and end > begin -%}
+            {%- set ns.list = ns.list + [[word, begin, end]] -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ ns.list }}
+  - repeat:
+      for_each: "{{ ended if calendar else [] }}"
+      sequence:
+        - action: calendar.create_event
+          target:
+            entity_id: !input calendar
+          data:
+            summary: "{{ repeat.item[0] }}"
+            start_date_time: "{{ repeat.item[1] | timestamp_custom('%Y-%m-%d %H:%M:%S') }}"
+            end_date_time: "{{ repeat.item[2] | timestamp_custom('%Y-%m-%d %H:%M:%S') }}"
+        - alias: So that it is never written twice
+          action: input_datetime.set_datetime
+          target:
+            entity_id: !input since
+          data:
+            timestamp: "{{ repeat.item[2] }}"
+  - if: "{{ phases[-1][1] > open }}"
+    then:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: !input since
+        data:
+          timestamp: "{{ phases[-1][1] }}"
+  - if: "{{ states(state) != phases[-1][0] }}"
+    then:
+      - action: input_select.select_option
+        target:
+          entity_id: !input state
+        data:
+          option: "{{ phases[-1][0] }}"

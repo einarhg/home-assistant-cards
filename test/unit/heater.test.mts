@@ -1,6 +1,7 @@
 // What a heater with a thermostat of its own is doing, from nothing but its power. All numbers are made up.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { fiveMinutes } from '../../src/core/history.ts';
 import { HeaterFeed } from '../../src/devices/heater/feed.ts';
 import { readHeater } from '../../src/devices/heater/heater.ts';
@@ -24,23 +25,20 @@ const says = (rows: readonly Draw[], h: Parameters<typeof phaseOf>[0] = tub) => 
   const phase = phaseOf(h, rows);
   return phase && [phase.is, phase.level, phase.since === undefined ? undefined : (phase.since - start) / 60000];
 };
-/** Three hours at 18° when it is 3° outside: ten minutes of heat, twenty of rest. */
-const standby = Array.from({ length: 6 }, () => [[5, 'both', 1000], [10, 'heat', 2020], [15, 'rest', 40]] as [number, keyof typeof LOOKS, number][]).flat();
 const warm = [180, 'both', 1400] as [number, keyof typeof LOOKS, number];
 
+/** The automation that writes it down has to say the same: test/integration/core.py asks it for the same cases. */
 test('a heater warms up, stays warm, is used, cools down and is on standby, all from its power', () => {
-  assert.equal(says(draws([30, 'heat', 2020]).slice(0, 2)), undefined, 'two readings say nothing');
-  assert.deepEqual(says(draws(...standby)), ['keeping', 'standby', undefined], 'and nobody saw when that began');
-  assert.deepEqual(says(draws(...standby, [15, 'heat', 2020])), ['keeping', 'standby', undefined], 'a burst is no change');
-  assert.deepEqual(says(draws(...standby, [600, 'heat', 2020])), ['heating', undefined, 180]);
-  assert.deepEqual(says(draws(...standby, [600, 'heat', 2020], [5, 'both', 1400])), ['keeping', 'use', 780], 'from standby it can only have become warm');
-  assert.deepEqual(says(draws(...standby, [600, 'heat', 2020], warm, [30, 'heat', 2020])), ['in-use', undefined, 960]);
-  assert.deepEqual(says(draws(...standby, [600, 'heat', 2020], warm, [30, 'heat', 2020], [10, 'both', 1400])), ['keeping', 'use', 990]);
-  assert.deepEqual(says(draws(...standby, [600, 'heat', 2020], warm, [180, 'heat', 2020])), ['heating', undefined, 960], 'nobody bathes for three hours');
-  assert.deepEqual(says(draws(warm, [15, 'rest', 40])), ['keeping', 'use', undefined]);
-  assert.deepEqual(says(draws(warm, [600, 'rest', 40])), ['cooling', undefined, 180]);
-  assert.deepEqual(says(draws(warm, [600, 'rest', 40], [10, 'heat', 2020])), ['keeping', 'standby', 780]);
-  assert.deepEqual(says(draws(...standby, [60, 'rest', 40])), ['keeping', 'standby', undefined], 'on standby a long rest is a mild day');
+  type Part = [minutes: number, look: keyof typeof LOOKS, mean: number];
+  const shared = JSON.parse(readFileSync('test/fixtures/heater-phases.json', 'utf8')) as {
+    heater: typeof tub; outside: number; looks: typeof LOOKS; standby: Part[];
+    cases: { about: string; outside?: number | null; draws: (Part | 'standby')[]; says: [string, string | null, number | null] | null }[];
+  };
+  assert.deepEqual(shared.looks, LOOKS);
+  for (const { about, outside = shared.outside, draws: parts, says: expected } of shared.cases) {
+    const rows = draws(...parts.flatMap((part) => (part === 'standby' ? shared.standby : [part]))).map((draw) => ({ ...draw, outside: outside ?? undefined }));
+    assert.deepEqual(says(rows, shared.heater) ?? null, expected && expected.map((one) => one ?? undefined), about);
+  }
 });
 
 test('which temperature it keeps goes by the average and how warm it is outside', () => {

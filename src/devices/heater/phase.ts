@@ -3,6 +3,8 @@
 // While it warms up it draws without a pause. Then its thermostat turns the heat on and off, and the average of that says how warm it is kept: what it
 // loses goes with the difference to outside. No heat for long, after the warmer temperature, is the way down to the other one. And a draw without a
 // pause where it was warm already means that people are in it, with the cover off.
+//
+// home-assistant/hot-tub-record.yaml has the same rules, for when no card is open. test/fixtures/heater-phases.json holds both to the same answers.
 
 import { numberText, say } from '../../core/say.ts';
 import { HOUR, MINUTE } from '../../core/time.ts';
