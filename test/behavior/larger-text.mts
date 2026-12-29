@@ -175,7 +175,14 @@ export const largerTextOnMap: Behavior[] = [{
       const before = await room.boundingBox();
       await room.click({ timeout: 3000 });
       await page.locator('.rchip.chosen', { hasText: 'Wohnzimmer' }).waitFor({ timeout: 3000 });
-      if (cramped) assert.deepEqual(await room.boundingBox(), before);
+      if (cramped) {
+        const after = await room.boundingBox();
+        assert.ok(before && after, 'the room label remains visible');
+        assert.deepEqual({ width: after.width, height: after.height }, { width: before.width, height: before.height });
+        // Sticky layout and scroll positions can differ by a fraction of a CSS pixel between browsers.
+        assert.ok(Math.abs(after.x - before.x) < 0.5 && Math.abs(after.y - before.y) < 0.5,
+          `the selected label stays in place: ${JSON.stringify({ before, after })}`);
+      }
       await room.click({ timeout: 3000 });
     }
   },
