@@ -94,22 +94,24 @@ interface Nature {
   thermostat?: boolean;
   /** It notices people, or other devices are connected through it. */
   more?: boolean;
+  vehicle?: boolean;
 }
-function natureOf(hass: SetupHass, entities: readonly string[], isHub: boolean): Nature {
+function natureOf(hass: SetupHass, all: EntityFacts[], isHub: boolean): Nature {
+  const entities = all.filter(({ detail }) => !detail).map(({ id }) => id);
   const senses = (id: string) =>
     id.startsWith('binary_sensor.') && ['motion', 'occupancy', 'presence'].includes(String(stateObj(hass, id)?.attributes?.device_class));
   return {
     light: entities.some((id) => id.startsWith('light.')), thermostat: entities.some((id) => id.startsWith('climate.')),
-    more: isHub || entities.some(senses),
+    more: isHub || entities.some(senses), vehicle: isVehicle({ name: '', entities: all }),
   };
 }
 
 /** Everything that a device is. */
-function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, more }: Nature): Thing[] {
+function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, more, vehicle }: Nature): Thing[] {
   const own = byModule(device);
   if (own) return [own];
   // Its locks and its climate are details of the one thing that it is.
-  if (isVehicle(device)) return [{ kind: 'other', entity: vehicleEntity(device), support: 'basics' }];
+  if (vehicle) return [{ kind: 'other', entity: vehicleEntity(device), support: 'basics' }];
   const nameOf = (id: string) => String(stateObj(hass, id)?.attributes?.friendly_name ?? id);
   const things: Thing[] = device.entities.flatMap((entity) => {
     const kind = SIMPLE.find((simple) => suits(entity, simple))?.kind;
@@ -130,29 +132,29 @@ function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, mor
   return things.length ? named : [switches.length ? { switches } : {}];
 }
 
-/** The entities of each device that nobody has hidden, and `everything`: the hidden ones too, without the details. */
+/** The entities of each device that nobody has hidden, and `everything`: the hidden ones too. */
 function byDevice(hass: SetupHass) {
   const entities = new Map<string, EntityFacts[]>();
-  const everything = new Map<string, string[]>();
+  const everything = new Map<string, EntityFacts[]>();
   for (const [id, state] of Object.entries(hass.states ?? {})) {
     const e = hass.entities?.[id];
     const { entity_id: members, device_class: deviceClass, unit_of_measurement: unit, supported_features: features } = state?.attributes ?? {};
     const device = e?.device_id || id;
-    if (!e?.entity_category) everything.set(device, [...(everything.get(device) ?? []), id]);
-    // A group is what its members are.
-    if (e?.hidden || (!e?.device_id && Array.isArray(members))) continue;
-    entities.set(device, [...(entities.get(device) ?? []), {
+    const facts: EntityFacts = {
       id, platform: e?.platform ?? '', key: e?.translation_key ?? undefined, deviceClass: deviceClass ? String(deviceClass) : undefined,
       unit: unit as string | undefined, features: Number(features) || undefined, detail: !!e?.entity_category,
       ...(state?.attributes?.source_type === 'gps' && { gps: true }),
-    }]);
+    };
+    everything.set(device, [...(everything.get(device) ?? []), facts]);
+    // A group is what its members are.
+    if (!e?.hidden && (e?.device_id || !Array.isArray(members))) entities.set(device, [...(entities.get(device) ?? []), facts]);
   }
   return { entities, everything };
 }
 
 /** The entities of cars and the like: none of them is one of the room where they stand. */
 export function vehicleEntities(hass: SetupHass): ReadonlySet<string> {
-  const all = [...byDevice(hass).entities].map(([name, entities]) => ({ name, entities }));
+  const all = [...byDevice(hass).everything].map(([name, entities]) => ({ name, entities }));
   return new Set(all.filter(isVehicle).flatMap(({ entities }) => entities.map(({ id }) => id)));
 }
 

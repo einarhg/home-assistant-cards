@@ -236,14 +236,31 @@ test('a car is one device of its own: none of its parts is the room’s, or the 
   assert.deepEqual(seen(others), ['Phone: none: ', 'Thermostat: none: ']);
 });
 
+test('a car stays a car when somebody hides where it is, or when it doesn’t say, and the lock of its cable is no door', () => {
+  const parts: Entity[] = [['sensor.car_battery', '62', being('battery')], ['climate.car_cabin', 'off'], ['sensor.car_inside_temperature', '9', being('temperature')], ['lock.car_doors', 'locked']];
+  const garage = (...entities: Entity[]) => homeWith({ garage: 'Garage' }, { Car: ['garage', 'x', ...entities] });
+  for (const hass of [garage(...parts, ['device_tracker.car', 'home', { source_type: 'gps' }]),
+    garage(...parts, ['device_tracker.car', 'home', { source_type: 'gps' }, { hidden: true }]), garage(...parts)]) {
+    assert.deepEqual(seen(hass), ['Car: other: sensor.car_battery']);
+    assert.deepEqual(draft(hass).settings.rooms, { garage: { area: 'garage' } }, 'nothing of it is the garage’s');
+  }
+  assert.deepEqual(seen(garage(['lock.ev_charge_cable', 'locked'], ['sensor.ev_charge_level', '40', being('battery')], ['binary_sensor.ev_plugged_in', 'on', being('plug')])), ['Car: other: sensor.ev_charge_level']);
+  // A lock with a battery of its own and a thermostat with one are no cars.
+  assert.deepEqual(seen(garage(['lock.front_door', 'locked'], ['sensor.front_door_battery', '80', being('battery')])), ['Car: lock: lock.front_door']);
+  assert.equal(draft(garage(['climate.hall', 'heat'], ['sensor.hall_battery', '80', being('battery')])).settings.rooms.garage?.climate, 'climate.hall');
+});
+
 test('a washer that reads one machine and has the buttons of another needs repair, and one on a plug of its own doesn’t', () => {
   const machine = (id: string): [string, string, ...Entity[]] => ['cellar', 'x', [`sensor.${id}_machine_state`, 'ready'], [`button.${id}_start`, 'unknown'], [`sensor.${id}_remaining_time`, '4']];
   const hass = homeWith({ cellar: 'Cellar' }, { 'Old washer': machine('old_washer'), 'New washer': machine('new_washer'), Plug: ['cellar', 'zha', ['switch.plug']] });
   const washer = (entity: string, entities: object) => ({ version: 2, rooms: { cellar: { area: 'cellar' } }, devices: [{ id: 'washer', kind: 'appliance', type: 'washer', name: 'Washer', entity, entities }] });
   const repairs = (settings: unknown) => say(hass, settings).filter((line) => line.startsWith('Two machines'));
   assert.deepEqual(repairs(washer('sensor.new_washer_machine_state', { start: 'button.old_washer_start', time_left: 'sensor.new_washer_remaining_time' })),
-    ['Two machines in one device, so a button may start the wrong one: Washer: button.old_washer_start belongs to Old washer']);
+    ['Two machines in one device. The buttons of the other one are left out until one is chosen: Washer: button.old_washer_start belongs to Old washer']);
   assert.deepEqual(repairs(washer('sensor.new_washer_machine_state', { start: 'button.new_washer_start', power: 'switch.plug' })), []);
+  (hass.states as Record<string, unknown>)['button.new_washer_start'] = { state: 'unknown', attributes: { device_class: 'restart' } };
+  const restarts = say(hass, washer('sensor.new_washer_machine_state', { start: 'button.new_washer_start' })).filter((line) => line.startsWith('A button that starts'));
+  assert.match(restarts.join('\n'), /^[^\n]*: Washer: button\.new_washer_start$/);
 });
 
 test('the first draft asks about buttons whose names don’t say what they do', () => {
