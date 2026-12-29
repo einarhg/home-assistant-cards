@@ -1,8 +1,9 @@
 // What a tap on the row of a device does: locks a door, presses a button of a device, or sets what a home lets its cards set.
 
-import { canLock, stateOf } from '../../core/ha.ts';
+import { canLock, openMoreInfo, stateOf } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
+import { coverPosition } from '../../devices/cover.ts';
 import { buttonsOf, callOf, controlsOf, setCall } from '../../devices/other/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { ConfirmTap } from '../../ui/confirm-tap.ts';
@@ -17,7 +18,7 @@ export function lockDoor(card: Pick<CardHost, 'hass' | 'report' | 'call'>, entit
 
 /** The devices of no kind that a card lists: what can be pressed or set on them. */
 export class DeviceControls {
-  private readonly card: Pick<CardHost, 'home' | 'hass' | 'isConnected' | 'call' | 'report' | 'redraw'>;
+  private readonly card: Pick<CardHost, 'home' | 'hass' | 'isConnected' | 'call' | 'report' | 'redraw'> & EventTarget;
   private readonly confirm: ConfirmTap;
   /** What was just set here, until Home Assistant says the same. Then quick taps on a number add up. */
   private pending = new Pending();
@@ -39,6 +40,26 @@ export class DeviceControls {
     const { card: { hass, home }, pending, confirm: { armed } } = this;
     pending.settle(hass);
     return { when: home, armed, state: (id) => pending.value(hass, id) };
+  }
+
+  /** A tap on what has a data-act in a row. False when that is something else. */
+  tap({ act, e: entity = '', id, s: command = '', set, to, button }: DOMStringMap) {
+    const { card } = this;
+    switch (act) {
+      case 'lock': lockDoor(card, entity); break;
+      case 'press': this.press(id, button); break;
+      case 'set': this.set(id, set, to); break;
+      case 'spk': void card.call('media_player', 'media_play_pause', { entity_id: entity }); break;
+      case 'more': if (entity) openMoreInfo(card, entity); break;
+      case 'svc': {
+        const [domain, service] = command.split('.');
+        const entities = entity.split(',').filter((one) => domain !== 'cover' || coverPosition(card.hass, one) !== null);
+        if (domain && service && entities.length) void card.call(domain, service, { entity_id: entities.length > 1 ? entities : entities[0] });
+        break;
+      }
+      default: return false;
+    }
+    return true;
   }
 
   private device(id: string | undefined) { return devicesOf(this.card.home, 'other').find((other) => other.id === id); }

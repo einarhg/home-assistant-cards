@@ -176,7 +176,10 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Show, read or command a device without a kind of its own | `readOther`, `buttonsOf`, `callOf`, `troubleOf` in `devices/other/` |
 | Tell a car or an electric bike from what belongs to a room | `isVehicle` in `devices/vehicle.ts` |
 | Know whether everything that guards the home is closed and answers | `isCalm` in `features/warnings/warnings.ts` |
-| List devices that belong to no single room, each with its name, its facts and its buttons | `deviceSections` in `features/device-list/rows.ts` |
+| List devices of any kind, each with its name, its facts, its buttons and what can be set on it | `deviceSections` in `features/device-list/rows.ts`, by room `devicesHtml` in `list.ts`. `DeviceControls` in `actions.ts` does what a tap on a row says |
+| Let a home set something on a device of no kind | `controlsOf`, `setCall` in `devices/other/controls.ts` |
+| Say when something was or will be | `momentText` in `core/time.ts` |
+| Know which film is on, or why none is | `readFilm` in `devices/player/film.ts`, `canDo` in `player.ts` for what a player can do |
 | Know which devices belong on Security or Energy | `tabOf`, `devicesOn` in `home/home.ts` |
 | Read a power in any unit, or write one | `wattsOf`, `powerText` in `core/power.ts` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |
@@ -197,7 +200,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Take a room out of the settings, with all that names it | `withoutRoom` in `features/setup/take-out.ts` |
 | Say where in the settings an entity is, or put another in its place | `placeOf`, `pathsOf`, `replaceEntity`, `ignoredOf`, and `withReplaced` for what goes with it, in `features/setup/places.ts`, `candidates` in `replace-form.ts` |
 | Put another machine in the place of a device, or see whether a device has parts of two | `candidatesFor`, `replacedBy`, `mixedIn` in `features/setup/replace-device.ts`. `DeviceSwap` in `device-swap.ts` shows it |
-| Say why the cards have no kind for a device, what it can be added as, and whether one shows nowhere | `whyNot`, `asOther`, `moreOf`, `isNowhere` in `features/setup/left-out.ts`. The report, the first draft and the search share them |
+| Say why the cards have no kind for a device, what it can be added as, and whether the map has no place for one | `whyNot`, `asOther`, `moreOf`, `isNowhere` in `features/setup/left-out.ts`. The report, the first draft and the search share them |
 | Find a device to add by any word about it | `DeviceFinder`, `offersOf` in `features/setup/device-finder.ts` |
 | Write what an LLM is told | `changeRequest`, `tabRequest`, `deviceRequest` in `features/setup/page/llm.ts`, and `requestAbout` in `ask-device.ts` for one device |
 | Ask Home Assistant which automations, scripts or scenes use an entity or a device | `relatedTo` in `features/setup/related.ts` |

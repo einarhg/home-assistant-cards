@@ -68,7 +68,7 @@ All are in one file. [docs/cards.md](docs/cards.md) says what each does.
 | Films | The lights for a film, and the player | `custom:movie-night-card` |
 | Home health | What is offline, silent or low on battery | `custom:home-health-card` |
 | Home settings | What needs repair, what could be added, a request to give an LLM, a form for every setting, and the floor plan to drag things on | `custom:home-settings-card` |
-| Small cards for any dashboard | Greeting, washer, climate, rooms, robot vacuum, music | `custom:fancy-hero-card`, `custom:fancy-washer-card`, `custom:fancy-climate-card`, `custom:fancy-rooms-card`, `custom:fancy-vacuum-card`, `custom:fancy-music-card` |
+| Small cards for any dashboard | Greeting, washer, climate, rooms, robot vacuum, music, all devices | `custom:fancy-hero-card`, `custom:fancy-washer-card`, `custom:fancy-climate-card`, `custom:fancy-rooms-card`, `custom:fancy-vacuum-card`, `custom:fancy-music-card`, `custom:fancy-devices-card` |
 
 ## Documentation
 

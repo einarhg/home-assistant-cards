@@ -141,7 +141,7 @@ test('the search finds a device by any word about it, and all that has no kind w
   assert.ok(['Solar array', 'Phone', 'Doorbell', 'camera.garden', 'Alarm'].every((name) => listed().includes(name)));
 });
 
-test('a device without a room, a place and a tab that the home has shows nowhere, and the page says so', () => {
+test('a device without a room, a place and a tab that the home has is only in the list of all devices', () => {
   const lamp = (device: object) => ({ kind: 'other', ...device });
   assert.deepEqual([{}, { room: 'hall' }, { at: [1, 2] }, { tab: 'energy' }, { tab: 'security' }].map((one) => isNowhere(['home', 'energy'], lamp(one))), [true, false, false, false, true]);
   assert.equal(isNowhere(undefined, { kind: 'vacuum' }), false, 'a robot has Chores');

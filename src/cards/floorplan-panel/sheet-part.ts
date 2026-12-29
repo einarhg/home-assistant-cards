@@ -1,14 +1,12 @@
 // Selected room controls replace the rail on wide screens and slide up on phones, where the plan makes room for them.
 
-import { openMoreInfo } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { say, sayList } from '../../core/say.ts';
-import { coverPosition } from '../../devices/cover.ts';
 import { lightRow } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
 import { roomsBehind } from '../../devices/vacuum/index.ts';
-import { DeviceControls, lockDoor } from '../../features/device-list/actions.ts';
+import { DeviceControls } from '../../features/device-list/actions.ts';
 import { LightControls } from '../../features/lights/controls.ts';
 import { HeaterMeters } from './heater-meters.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
@@ -125,7 +123,8 @@ export class SheetPart {
   action(el: HTMLElement | SVGElement) {
     const { card } = this;
     const { room } = card;
-    const { act, e: entity = '', id: zone, s: command = '' } = el.dataset;
+    if (this.devices.tap(el.dataset)) return;
+    const { act, id: zone } = el.dataset;
     const vacuum = devicesOf(card.home, 'vacuum').find(({ id }) => id === el.dataset.robot);
     switch (act) {
       case 'cleanroom':
@@ -142,19 +141,6 @@ export class SheetPart {
         return;
       case 'mode':
         if (room?.climate) void card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.dataset.m });
-        return;
-      case 'lock': return lockDoor(card, entity);
-      case 'press': return this.devices.press(zone, el.dataset.button);
-      case 'set': return this.devices.set(zone, el.dataset.set, el.dataset.to);
-      case 'svc': {
-        const [domain, service] = command.split('.');
-        const entities = entity.split(',').filter((id) => domain !== 'cover' || coverPosition(card.hass, id) !== null);
-        if (!entities.length) return;
-        if (domain && service) void card.call(domain, service, { entity_id: entities.length > 1 ? entities : entities[0] });
-        return;
-      }
-      case 'more':
-        if (entity) openMoreInfo(card, entity);
         return;
       default:
     }

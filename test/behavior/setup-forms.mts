@@ -365,13 +365,13 @@ export const setupForms: Behavior[] = [
       assert.equal(await page.locator('.adding [data-do=found]').count(), 0);
       await find.fill('solar');
       await page.locator('[data-do=found]').click();
-      assert.match(await page.locator('.part .note').first().innerText(), /shows nowhere yet/);
+      assert.match(await page.locator('.part .note').first().innerText(), /Only the list of all devices has it/);
       await save(page);
       const added = (await saved(page)).devices.at(-1)!;
       assert.deepEqual(added, { id: 'solar-array', name: 'Solar array', kind: 'other', tab: 'energy', entity: 'sensor.demo_solar_power', entities: { today: 'sensor.demo_solar_today' } });
       await page.locator('[data-a=done]').click();
       await page.locator('details.more > summary').click();
-      assert.match(await page.locator('details.more').innerText(), /Shown nowhere, unless there is a warning/);
+      assert.match(await page.locator('details.more').innerText(), /Only in the list of all devices/);
       assert.doesNotMatch(await page.locator('details.more').innerText(), /Solar array[^\n]*Power, Today/, 'it is no longer among what is on no screen');
     },
   },

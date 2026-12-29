@@ -200,6 +200,8 @@ export default {
     },
 
     // Room tiles.
+    { name: 'devices-townhouse', about: 'Every device of a home by room, what needs a look first.', tag: 'fancy-devices-card', ...elsewhere },
+    { name: 'devices-none', about: 'A home without devices in its settings.', tag: 'fancy-devices-card', home: (set) => { set.devices = []; delete set.films; delete set.plan; }, states: {} },
     { name: 'rooms-now', about: 'Real states: living room and kitchen on.', tag: 'fancy-rooms-card', states: base },
     { name: 'rooms-apart', about: 'The kitchen’s lights each have only a button of their own, so its tile switches nothing.', tag: 'fancy-rooms-card', states: base,
       home: (set) => { set.rooms.kitchen!.lights_apart = [set.rooms.kitchen!.light!, ...(set.plan!.floors[0]!.rooms.kitchen!.lamps ?? []).flatMap(({ lights }) => lights)]; } },

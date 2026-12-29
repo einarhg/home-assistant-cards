@@ -5,6 +5,7 @@
 import { say } from '../../core/say.ts';
 import type { Word } from '../../core/languages.ts';
 import { tabRequest } from '../../features/setup/page/llm.ts';
+import { devicesHtml } from '../../features/device-list/list.ts';
 import { deviceSections } from '../../features/device-list/rows.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { devicesOn } from '../../home/home.ts';
@@ -14,6 +15,8 @@ import { copyText } from '../../ui/clipboard.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
+import { backToMap } from './overlay-part.ts';
+import type { Overlay } from './overlay-part.ts';
 
 const EMPTY: Readonly<Record<DeviceTab, Word>> = {
   security: 'Nothing is on this tab yet. It is for locks, doors, detectors, windows, an alarm system and cameras.',
@@ -46,6 +49,17 @@ export class DeviceTabPart {
     return html`<p class="dt-empty">${say(EMPTY[tab])}</p>${this.card.hass?.user?.is_admin
       ? html`<button class="btn wide" data-request=${tab}>${haIcon('mdi:creation')}${say('Copy this for an LLM')}</button>` : ''}`;
   }
+
+  /** Every device of the home over the plan, also those that are on no plan. */
+  readonly overlay: Overlay = {
+    name: 'over-devices',
+    title: () => say('All devices'),
+    html: () => {
+      const { card: { hass, home, sheet } } = this;
+      return html`<div class="over-head"><b>${say('All devices')}</b><span></span>${backToMap()}</div>
+        <div class="tiles by-room">${devicesHtml(hass, home, warnings(hass, home), sheet.devices.look)}</div>`;
+    },
+  };
 
   async copyRequest(tab: string) {
     const copied = await copyText(tabRequest(tab as DeviceTab));

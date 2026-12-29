@@ -497,13 +497,13 @@
 
 ## Buttons
 [0] data-alert= "Smoke detected (+8 more)."
-  tap 1: button text "Smoke detected"; button class "li bad"; html -0 +44 98622a3b
+  tap 1: button text "Smoke detected"; button class "li bad"; html -0 +48 4045e70e
     + <dialog class="status" aria-label="Warnings · 9" closedby="none" open="">
     + <header>
     + <span>Warnings · 9</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "9"
-  tap 1: button text "Home"; button class "null"; html -0 +44 98622a3b
+  tap 1: button text "Home"; button class "null"; html -0 +48 4045e70e
     + <dialog class="status" aria-label="Warnings · 9" closedby="none" open="">
     + <header>
     + <span>Warnings · 9</span>

@@ -182,7 +182,7 @@ Show what you are about to make, and wait for a yes:
    | For | Card |
    |---|---|
    | Phone, computer, wall tablet | `custom:floorplan-panel-card` |
-   | The same without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, and `custom:lights-panel-card`, `custom:heating-history-card` and `custom:home-health-card` each in a view of the type `panel`. The map has Home health behind its heart |
+   | The same without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, with `custom:fancy-devices-card` for all that has no card of its own, and `custom:lights-panel-card`, `custom:heating-history-card` and `custom:home-health-card` each in a view of the type `panel`. The map has Home health behind its heart |
    | A small touch screen in one room | `custom:room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music`. In a room without speaker and TV `hide: [films, music]` instead |
 
    Keep the map's dashboard to this one view, and never add the map to a dashboard that has views already: make a new one.

@@ -983,5 +983,13 @@ export default {
       prep: [{ click: '.head [data-tab="energy"]' }],
       controls: '#device-tab button', actions: [],
     },
+    {
+      name: 'townhouse-devices',
+      about: 'All devices over the map, by room: the rooms with a warning first, and what is in no room at the end.',
+      base: 'townhouse', hass: townhouse, time: '2026-12-20T15:20:00Z',
+      states: { ...townhouseStates(), 'binary_sensor.living_room_window': s('on', { device_class: 'window' }), 'alarm_control_panel.house': s('pending') },
+      prep: [{ click: '#alc' }, { click: '[data-status=devices]' }],
+      controls: '#overlay button', actions: [],
+    },
   ],
 } satisfies Fixture;

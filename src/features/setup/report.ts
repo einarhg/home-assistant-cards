@@ -202,7 +202,7 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     },
     { title: 'A washer, dryer or dishwasher?', lines: r.unclear.map(label) },
     {
-      title: 'Shown nowhere, unless there is a warning. Give each a room, a place on the plan or a tab', lines: r.unseen.map(({ name }) => name),
+      title: 'Only in the list of all devices. With a room, a place on the plan or a tab the map has them too', lines: r.unseen.map(({ name }) => name),
     },
     { title: 'More of a device that is here already', ...offered(r.more.map((as) => ({ as, line: `${label(as)}: ${as.entity!}` }))) },
     { title: 'Only readings, on no screen yet', ...offered(readings.map(({ device, as }) => ({ as, line: readingsLine(device, as) }))) },

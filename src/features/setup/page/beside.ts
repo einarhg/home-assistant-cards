@@ -17,7 +17,7 @@ import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
 /** The cards that show the home, and not only its settings. */
 const SHOWS = [
   'floorplan-panel-card', 'room-panel-card', 'living-room-panel-card', 'lights-panel-card', 'heating-history-card', 'home-health-card', 'movie-night-card',
-  'fancy-hero-card', 'fancy-washer-card', 'fancy-climate-card', 'fancy-rooms-card', 'fancy-vacuum-card', 'fancy-music-card',
+  'fancy-hero-card', 'fancy-washer-card', 'fancy-climate-card', 'fancy-rooms-card', 'fancy-vacuum-card', 'fancy-music-card', 'fancy-devices-card',
 ];
 
 export class Beside {

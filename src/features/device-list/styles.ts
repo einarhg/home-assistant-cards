@@ -1,6 +1,16 @@
 // How the rows of devices look (rows.ts). A card with them has the look of buttons, selectors, sections, second taps and the bar of a curtain too.
 
-import { px, SKY, SOFT, TYPE } from '../../ui/styles.ts';
+import { px, SKY, SOFT, TYPE, WARN } from '../../ui/styles.ts';
+
+/** The boxes of list.ts, each as high as what is in it. The card gives them their place. */
+export const deviceListCss = `
+  .dev-room{padding:${px(12)} ${px(14)};min-width:0}
+  .dev-room>h3{margin:0 0 ${px(6)};font-size:${TYPE.words};font-weight:600;overflow-wrap:anywhere}
+  .dev-room.warns>h3{color:${WARN}}
+  .dev-room .kv{flex-wrap:nowrap}
+  .dev-room .kv .btns{flex:none}
+  .dev-room .facts div+div{margin-top:${px(2)}}
+`;
 
 export const deviceRowsCss = [
   `.kv{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:${px(8)};min-height:${px(44)};font-size:${TYPE.words}}

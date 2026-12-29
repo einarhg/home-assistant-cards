@@ -189,6 +189,8 @@ a window over the map with
 
 - the warnings, each of which leads to its room or device
 - all of Home health. Below a warning it leaves itself out when there is nothing to look at, so that nobody reads it as an all-clear
+- **All devices:** every device of the settings in a list over the plan, by room, with what each says and what can be done there. The rooms with a warning come
+  first. It has the devices of every floor, and also the ones that are in no room and not on the plan. Lights and thermostats have lists of their own
 - for administrators, **Settings**: [the settings of the home](#home-settings), in the same window. It stays open after a save, while the map behind it
   shows what changed. What was saved last can still be undone after a look at the map.
 
@@ -523,7 +525,7 @@ share a light, and devices that could be added, that only have the basics, or th
 - a device that only has readings, such as a meter, solar panels or an air monitor, with the tab where it could go
 - a doorbell or anything else that only tells when something happens, and a player without a type
 - the other cameras, valves or fans of a device that is on the cards, and its siren
-- a device in the settings that shows nowhere, because it has no room, no place on the plan and no tab
+- a device in the settings that is only in [the list of all devices](#the-heart), because it has no room, no place on the plan and no tab
 
 These aren't named. **Add a device** finds them, with the reason:
 
@@ -653,6 +655,7 @@ These work on any dashboard.
 | `custom:fancy-rooms-card` | Room tiles with their lights. A tap switches the lights that go with the room's power button | |
 | `custom:fancy-vacuum-card` | A robot: start, or stop and go home | `device` |
 | `custom:fancy-music-card` | A player, with the music library | `device`, `name` |
+| `custom:fancy-devices-card` | Every device by room, what needs a look first, with what can be done there. New in 2.29.0 | `name` |
 
 A card with `device` set accepts only an ID of the right kind. Leave it out to use the default. Home Assistant's list of cards has these with **Fancy** in
 front of their names.

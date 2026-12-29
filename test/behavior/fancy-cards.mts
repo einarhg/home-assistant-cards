@@ -2,6 +2,22 @@ import assert from 'node:assert/strict';
 import type { Behavior } from './common.mts';
 
 export const fancyCards: Behavior[] = [{
+  name: 'the list of all devices locks a door, asks twice before a switch, and leaves the rest to Home Assistant’s details', scenario: 'devices-townhouse',
+  async check(page) {
+    const room = (name: string) => page.locator('.dev-room', { has: page.locator('h3', { hasText: name }) });
+    const calls = () => page.evaluate(() => window.calls.splice(0));
+    await room('Garage').getByRole('button', { name: 'Lock' }).click();
+    const power = room('Garage').getByRole('switch');
+    await power.click();
+    assert.deepEqual(await calls(), ['lock.lock {"entity_id":"lock.garage_side"}']);
+    await power.click();
+    assert.deepEqual(await calls(), ['switch.turn_off {"entity_id":"switch.car_charger"}']);
+    await room('Garage').locator('select').selectOption('fast');
+    assert.deepEqual(await calls(), ['select.select_option {"entity_id":"select.car_charger_mode","option":"fast"}']);
+    await room('Kitchen').locator('.kv', { hasText: 'Dishwasher' }).getByRole('button', { name: 'More' }).click();
+    assert.equal((await page.evaluate(() => window.events)).at(-1), 'more-info sensor.dishwasher_status');
+  },
+}, {
   name: 'the phone keeps a name on the icon-only vacuum command', scenario: 'vacuum-docked',
   async check(page) {
     await page.setViewportSize({ width: 390, height: 844 });

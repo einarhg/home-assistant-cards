@@ -519,7 +519,7 @@
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [4] data-alert= ""
-  tap 1: html -0 +9 db84173e
+  tap 1: html -0 +13 90634f1d
     + <dialog class="status" aria-label="Home health" closedby="none" open="">
     + <header>
     + <ha-icon icon="mdi:heart-pulse"></ha-icon>

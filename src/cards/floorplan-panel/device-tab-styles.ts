@@ -2,6 +2,7 @@
 // badges only those of its devices show.
 
 import { DEVICE_TABS } from '../../home/settings.ts';
+import { deviceListCss } from '../../features/device-list/styles.ts';
 import { onlyFor, px } from '../../ui/styles.ts';
 
 const OPEN = `:is(${DEVICE_TABS.map((tab) => `.${tab}`).join()})`;
@@ -17,5 +18,9 @@ export const deviceTabCss = `
   .dt .kv{flex-wrap:nowrap}
   .dt .kv .btns{flex:none}
   .dt .facts div+div{margin-top:${px(2)}}
+  ${deviceListCss}
+  /* Each room as high as its devices, on any screen: not the even tiles of the other lists. */
+  .overlay.open.over-devices .tiles.by-room{grid-template-columns:repeat(auto-fill,minmax(min(100%,${px(300)}),1fr));grid-auto-rows:max-content;
+    align-items:start;max-height:none;font-size:inherit}
   .dt-empty{margin:0 0 ${px(12)};line-height:1.45}
 `;

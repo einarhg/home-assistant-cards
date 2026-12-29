@@ -1,4 +1,4 @@
-// Six small cards for any dashboard.
+// Seven small cards for any dashboard.
 //
 //   hero.ts      fancy-hero-card      sky, weather, greeting and house chips
 //   washer.ts    fancy-washer-card    animated washing machine with controls
@@ -6,14 +6,16 @@
 //   rooms.ts     fancy-rooms-card     room tiles with glowing bulbs
 //   vacuum.ts    fancy-vacuum-card    robot vacuum: start, or stop and go home
 //   music.ts     fancy-music-card     now playing, with the music library
+//   devices.ts   fancy-devices-card   every device by room, what needs a look first
 //   base.ts      their base class and shared look
 
 import { defineCard } from '../../ui/base-card.ts';
 import { hero } from './hero.ts';
 import { washer } from './washer.ts';
 import { climate } from './climate.ts';
+import { devices } from './devices.ts';
 import { rooms } from './rooms.ts';
 import { vacuum } from './vacuum.ts';
 import { music } from './music.ts';
 
-[hero, washer, climate, rooms, vacuum, music].forEach(([tag, cardClass, info]) => defineCard(tag, cardClass, info));
+[hero, washer, climate, rooms, vacuum, music, devices].forEach(([tag, cardClass, info]) => defineCard(tag, cardClass, info));

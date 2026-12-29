@@ -48,6 +48,7 @@ doing:
   all that they offer: the picture of a camera, the target of a humidifier, the buttons of a mower.
 - **In its room** on the Home Map it says what it is doing. What `entities` names are its facts, such as "Battery 62%" or "Finished at 05:40", except
   a button, a script or a scene: that becomes a button, "Cut edges", which waits for a second tap.
+- **In the list of all devices** behind [the heart](cards.md#the-heart), and on the small card `custom:fancy-devices-card`, it is in any case.
 - **To set something** on it, name it in `controls`: `{ "charging": "switch.charger", "limit": "number.charger_limit", "mode": "select.charger_mode" }`. A number goes in steps
   within its bounds, a choice is a list, and a switch waits for a second tap. Nothing else can be set, also not what `entities` names. A lock or an alarm system can't be here.
 - **What only tells when something happens,** such as `event.front_doorbell`, says when that was: "Ring at 12:04".

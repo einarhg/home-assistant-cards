@@ -29,8 +29,8 @@ import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from '.
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn'), ...sameParts('settings', 'dock', 'parts-worn')],
   'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
-    ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating'),
-    ...sameParts('films-break', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
+    ...readable('washer-running', 'vacuum-docked', 'films-break', 'films-tv-off', 'devices-townhouse', 'heating'),
+    ...sameParts('films-break', 'devices-townhouse', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
   'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights'),
     ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'music-playing'), pageWeather('home-now')],
   'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'plan-furniture'),
@@ -41,7 +41,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'laundry-panel': [...laundryPanel, ...applianceButtons('ready', (press) => `[data-a=w${press}]`), ...readable('waiting', 'error'), ...sameParts('ready', 'waiting')],
   'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...deviceTabs, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
     ...filmsOnMap, ...largerTextOnMap, ...pickedOnMap,
-    ...readable('townhouse-security', 'townhouse-energy', 'alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart'),
+    ...readable('townhouse-security', 'townhouse-energy', 'townhouse-devices', 'alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart'),
     ...levelsShow('lights-rooms'), ...sameParts('townhouse-security', 'townhouse-energy', 'energy-empty', 'now', 'day-busy', 'room-living', 'room-bedroom', 'lights', 'lights-rooms', 'climate', 'climate-rooms', 'climate-room-large', 'chores',
-      'chores-cleaning', 'library', 'film', 'movie-night', 'music-rest', 'phone', 'phone-chores', 'phone-heart', 'phone-settings')],
+      'chores-cleaning', 'library', 'film', 'movie-night', 'music-rest', 'phone', 'phone-chores', 'phone-heart', 'phone-settings', 'townhouse-devices')],
 };

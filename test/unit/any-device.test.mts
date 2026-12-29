@@ -7,6 +7,7 @@ import { controlsOf, readOther, setCall } from '../../src/devices/other/index.ts
 import type { Other } from '../../src/devices/other/index.ts';
 import { DeviceControls } from '../../src/features/device-list/actions.ts';
 import { deviceSections } from '../../src/features/device-list/rows.ts';
+import { readHome } from '../../src/home/home.ts';
 import { ConfirmTap } from '../../src/ui/confirm-tap.ts';
 import { textOf } from './text-of.mts';
 
@@ -55,7 +56,9 @@ test('only what the settings name can be set, within its bounds and to one of it
   assert.deepEqual(call('limit', '18'), ['number', 'set_value', { entity_id: 'number.limit', value: 18 }]);
   assert.deepEqual(call('mode', 'solar_only'), ['select', 'select_option', { entity_id: 'select.mode', option: 'solar_only' }]);
   for (const [id, to] of [['charging', 'toggle'], ['limit', '33'], ['limit', ''], ['limit', 'x'], ['mode', 'turbo'], ['away', 'on'], ['other', 'on']] as const) assert.equal(call(id, to), undefined, `${id} ${to}`);
-  // The rules keep a lock out of the settings. Were one there all the same, nothing could be sent.
+  const { problems } = readHome({ version: 2, rooms: {}, devices: [{ id: 'one', kind: 'other', entity: 'sensor.status', controls: { door: 'lock.door', guard: 'alarm_control_panel.house', limit: 'number.limit' } }] });
+  assert.deepEqual(problems.map(({ path }) => path), ['devices[0].controls.door', 'devices[0].controls.guard'], 'the rules keep a lock and an alarm system out');
+  // Were one there all the same, nothing could be sent.
   assert.equal(setCall({ states: { 'lock.door': is('locked') } } as never, device({ controls: { door: 'lock.door' } }), 'door', 'unlocked'), undefined);
 });
 

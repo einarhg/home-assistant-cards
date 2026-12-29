@@ -117,6 +117,34 @@ export const deviceTabs: Behavior[] = [
     },
   },
   {
+    name: 'the heart leads to every device of the home over the plan, for everybody, and Escape and its ✕ lead back', scenario: 'townhouse-energy',
+    async check(page) {
+      const box = page.locator('#overlay.over-devices.open'), heart = page.locator('#alc');
+      await page.evaluate(() => { const { card } = window.testCard(); card.hass = { ...card.hass, user: { is_admin: false } } as typeof card.hass; });
+      await heart.click();
+      assert.equal(await page.locator('[data-status=settings]').count(), 0);
+      await page.locator('[data-status=devices]').click();
+      await box.waitFor({ timeout: 3000 });
+      assert.equal(await page.locator('dialog.status').count(), 0, 'the window has closed');
+      const names = await box.locator('h3').allTextContents();
+      assert.equal(names.at(-1), 'The whole home');
+      assert.ok(names.includes('Garage') && names.includes('Landing'), 'rooms of both floors');
+      await page.keyboard.press('Escape');
+      await box.waitFor({ state: 'detached', timeout: 3000 });
+      await heart.click();
+      await page.locator('[data-status=devices]').click();
+      await box.getByRole('button', { name: 'Limit: Higher' }).click();
+      assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), ['number.set_value {"entity_id":"number.car_charger_limit","value":18}']);
+      await box.locator('[data-wash]').first().click();
+      await box.waitFor({ state: 'detached', timeout: 3000 });
+      assert.ok(await page.locator('.head [data-tab=chores][aria-current]').count(), 'an appliance has its details in Chores');
+      await heart.click();
+      await page.locator('[data-status=devices]').click();
+      await box.locator('[data-overlay=close]').click();
+      await box.waitFor({ state: 'detached', timeout: 3000 });
+    },
+  },
+  {
     name: 'what is wrong shows on Energy too, and in a home without Security', scenario: 'townhouse-energy',
     async check(page) {
       await setState(page, 'alarm_control_panel.house', 'triggered');

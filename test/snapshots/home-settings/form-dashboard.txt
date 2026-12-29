@@ -83,6 +83,7 @@
 <li>Fancy washing machine</li>
 <li>Fancy robot vacuum</li>
 <li>Fancy music</li>
+<li>Fancy device list</li>
 <li>Lights panel</li>
 <li>Heating by room</li></ul>
 <p>It won’t show Hallway, Laundry, Balcony: the small cards need a light or a thermostat. A floor plan shows sensors too.</p>

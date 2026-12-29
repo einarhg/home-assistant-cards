@@ -56,6 +56,9 @@ export function planDashboard(home: Home): PlannedDashboard {
     ...(heated ? [{ name: 'Fancy climate dials' as const, card: card('fancy-climate-card') }] : []),
     ...each('appliance', 'fancy-washer-card', 'Fancy washing machine'), ...each('vacuum', 'fancy-vacuum-card', 'Fancy robot vacuum'),
     ...each('player', 'fancy-music-card', 'Fancy music'),
+    // What none of the others shows: a lock, a charger, a camera.
+    ...(home.devices.some(({ kind }) => !['appliance', 'vacuum', 'player', 'person'].includes(kind))
+      ? [{ name: 'Fancy device list' as const, card: card('fancy-devices-card') }] : []),
   ];
   return {
     ...about, path: 'home-cards-view', missing: home.rooms.filter(({ light, climate }) => !light && !climate).map(({ name }) => name),

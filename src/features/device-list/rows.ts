@@ -29,8 +29,12 @@ import { optionHtml } from '../../ui/option.ts';
 import { sectionHtml } from '../../ui/section.ts';
 
 type Part = Html | string;
-/** What the rows are drawn with besides the states: how the home writes a time, the button that waits for a second tap, and what was just set. */
-export interface Look { when: When; armed: string | null; state(id: string): string }
+/**
+ * What the rows are drawn with besides the states: how the home writes a time, the button that waits for a second tap, and what was just set.
+ * `byRoom`: they are listed under the name of their room. `alone`: not on the map, which has details of its own for appliances and heaters. Then
+ * Home Assistant's are what there is.
+ */
+export interface Look { when: When; armed: string | null; state(id: string): string; alone?: boolean; byRoom?: boolean }
 /** A row: an icon, `label` and what is on the right. */
 export const kv = (icon: string, label: Part, right: Part = '') => html`<div class="kv"><div class="k">${haIcon(icon)}${label}</div>${right}</div>`;
 
@@ -144,35 +148,37 @@ export function detectorRow(hass: HassStates | undefined, detector: Detector, pl
 }
 
 /** With its power, if that is measured. One that needs a reset by hand is never switched from here, nor from the details of its switch. */
-function heaterLine(hass: HassStates | undefined, heater: Device<'heater'>) {
+function heaterLine(hass: HassStates | undefined, heater: Device<'heater'>, { alone }: Look) {
   if (!heater.manual_reset) {
     const watts = wattsOf(hass, heater.power);
     return heaterRow(hass, watts === null ? heater : { ...heater, name: `${heater.name} · ${powerText(watts)}` });
   }
   const { word, power } = readHeater(hass, heater);
-  return kv(heaterIcon(heater), [heater.name, word, power].filter(Boolean).join(' · '), buttons(['', { 'data-heater': heater.id }, say('Details')]));
+  return kv(heaterIcon(heater), [heater.name, word, power].filter(Boolean).join(' · '),
+    buttons(alone ? more(heater.power ?? heater.entity, say('More')) : ['', { 'data-heater': heater.id }, say('Details')]));
 }
 
 /** Any device by itself, with its name: for a list that isn't about one room. */
-function deviceRow(hass: PlayerHass | undefined, device: Device, { when }: Look) {
+function deviceRow(hass: PlayerHass | undefined, device: Device, look: Look) {
   const { entity, name } = device;
   const plain = (icon: string, says: string) => kv(device.icon ?? icon, [name, says].filter(Boolean).join(' · '), buttons(more(entity, say('More'))));
   switch (device.kind) {
     case 'lock': return lockRow(hass, device);
     case 'door': return doorRow(hass, device, true);
     case 'cover': return html`${coverRows(hass, [device])}`;
-    case 'heater': return heaterLine(hass, device);
+    case 'heater': return heaterLine(hass, device, look);
     case 'player': return speakerRow(hass, device);
     case 'appliance':
-      return kv(wordsOf(device).icon, `${name} · ${applianceText(hass, device, false)}`, buttons(['', { 'data-wash': device.id }, say('Details')]));
+      return kv(wordsOf(device).icon, `${name} · ${applianceText(hass, device, false)}`,
+        buttons(look.alone ? more(entity, say('More')) : ['', { 'data-wash': device.id }, say('Details')]));
     case 'other': {
-      const { says, icon } = readOther(hass, device, when);
+      const { says, icon } = readOther(hass, device, look.when);
       return plain(icon, says);
     }
     case 'vacuum': return plain('mdi:robot-vacuum', readVacuum(hass, device).text);
     case 'person': return kv('mdi:account', `${personName(hass, device)} · ${whereabouts(hass, entity)}`, buttons(more(entity, say('More'))));
     case 'tv': return plain('mdi:television', isMissing(stateOf(hass, entity)) ? say('Offline') : humanize(stateOf(hass, entity)));
-    default: return detectorRow(hass, device, device.room?.name);
+    default: return detectorRow(hass, device, look.byRoom ? '' : device.room?.name);
   }
 }
 

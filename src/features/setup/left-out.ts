@@ -92,6 +92,6 @@ export const bellsOf = (hass: SetupHass, device: FoundDevice): FoundDevice[] => 
 export const momentsOf = (device: FoundDevice) => device.entities.filter(whyNot(device) === 'moments' ? isIn('event') : isBell).map(({ id }) => id);
 
 interface Placed { kind: string; room?: unknown; at?: unknown; tab?: string | undefined }
-/** Whether the Home Map has no place for a device of the home, except for a warning: it is in no room, not on the plan and on no tab. */
+/** Whether only the list of all devices has a device of the home: it is in no room, not on the plan and on no tab. */
 export const isNowhere = (tabs: readonly string[] | undefined, { kind, room, at, tab }: Placed) =>
   ['other', 'cover', 'heater'].includes(kind) && !room && !at && !(tab && tabs?.includes(tab));

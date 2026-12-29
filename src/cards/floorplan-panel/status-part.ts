@@ -161,6 +161,8 @@ export class StatusPart {
     draw(html`<style>${statusCss}</style>
       <header>${items.length ? '' : haIcon('mdi:heart-pulse')}<span>${title}</span>${closeButton({ 'data-status': 'close' })}</header>
       <div class="inside"><div class="warning-list">${items.map(warningHtml)}</div>${this.health}</div>
+      ${home.devices.some(({ kind }) => kind !== 'person') ? html`<button class="li to-devices" data-status="devices">${haIcon('mdi:devices')}<span>${
+        say('All devices')}</span>${haIcon('mdi:chevron-right')}</button>` : ''}
       ${hass?.user?.is_admin ? html`<button class="li to-settings" data-status="settings">${haIcon('mdi:cog-outline')}<span>${
         say('Settings')}</span>${haIcon('mdi:chevron-right')}</button>` : ''}`, dialog);
   }

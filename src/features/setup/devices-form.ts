@@ -131,7 +131,7 @@ export class DevicesForm extends ListForm<Device> {
   protected override notes(device: Device) {
     const { floors } = this.draft.plan ?? {};
     if (floors?.length && isNowhere(this.draft.home?.tabs, device)) {
-      return html`<p class="note">${say('It shows nowhere yet, unless there is a warning. Give it a room, a place on the plan or a tab.')}</p>`;
+      return html`<p class="note">${say('Only the list of all devices has it. Give it a room, a place on the plan or a tab to have it on the map too.')}</p>`;
     }
     const placed = device.at || device.kind === 'person' || 'line' in device && device.line || 'opening' in device && device.opening;
     return !floors?.length || placed ? '' : html`<p class="note">${say('It isn’t on the plan yet. Save it, and then put it there under “Floor plan”.')}</p>`;

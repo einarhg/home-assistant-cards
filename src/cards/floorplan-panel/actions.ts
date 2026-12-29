@@ -53,6 +53,7 @@ export function wireActions(card: HomeMap) {
     close: () => card.overlay.close(),
     lights: () => card.overlay.toggle(card.lights.overlay),
     climate: () => card.overlay.toggle(card.climate.overlay),
+    devices: () => card.overlay.toggle(card.deviceTab.overlay),
   };
   const actions: Record<string, (el: Control, value: string) => unknown> = {
     overlay: (_el, name) => overlays[name]?.(),
@@ -65,8 +66,6 @@ export function wireActions(card: HomeMap) {
     climate: (el, what) => card.climate.action(what, el.dataset.v),
     act(el) {
       switch (el.dataset.act) {
-        case 'spk':
-          return card.call('media_player', 'media_play_pause', { entity_id: el.dataset.e });
         case 'wclose':
           return card.popup.close();
         case 'close':
@@ -76,7 +75,11 @@ export function wireActions(card: HomeMap) {
       }
     },
     alert: () => card.status.open(),
-    status: (_el, what) => (what === 'settings' ? card.status.openSettings() : card.status.close()),
+    status: (_el, what) => {
+      if (what === 'settings') return card.status.openSettings();
+      card.status.close();
+      if (what === 'devices') card.overlay.open(card.deviceTab.overlay);
+    },
     menu: () => openMenu(card),
     warningroom: (_el, id) => {
       card.showRoom(id);
