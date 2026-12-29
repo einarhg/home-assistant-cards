@@ -53,6 +53,51 @@ export const setupForms: Behavior[] = [
       await until((now) => !!now && now !== before);
     },
   },
+  ...[['furniture', '.piece'], ['walls', '.grip']].map(([mode, handle]): Behavior => ({
+    name: `the light on the plan never goes out while something in ${mode} is dragged, nor when it is let go`, scenario: 'fine',
+    async check(page) {
+      await page.setViewportSize({ width: 1200, height: 900 });
+      await page.locator('.tasks [data-a=plan]').click();
+      await page.locator(`[data-do=mode][data-mode=${mode}]`).click();
+      // The first light fades in.
+      await page.waitForFunction(() => {
+        const light = window.testCard().root.querySelector('home-plan-preview')?.shadowRoot?.querySelector('.lm[opacity="1"]');
+        return light && getComputedStyle(light).opacity === '1';
+      });
+      const watched = await page.evaluateHandle(() => {
+        const root = window.testCard().root.querySelector('home-plan-preview')!.shadowRoot!;
+        const pictures = [...root.querySelectorAll<SVGImageElement>('.lm')], found = { wrong: [] as string[], drawn: 0, done: false };
+        // A picture shows nothing from when it is given another one until that has loaded.
+        const loaded = new Set(pictures.filter((picture) => picture.getAttribute('opacity') === '1'));
+        const seen = new MutationObserver((changes) => changes.forEach(({ target }) => loaded.delete(target as SVGImageElement)));
+        for (const picture of pictures) {
+          picture.addEventListener('load', () => { loaded.add(picture); found.drawn++; }, { capture: true });
+          seen.observe(picture, { attributes: true, attributeFilter: ['href'] });
+        }
+        const look = () => {
+          const lit = pictures.some((picture) => picture.isConnected && loaded.has(picture) && getComputedStyle(picture).opacity === '1');
+          if (!lit) found.wrong.push('dark');
+          if (!found.done) requestAnimationFrame(look);
+        };
+        look();
+        return found;
+      });
+      const at = await middleOf(page.locator(handle!).first());
+      await page.mouse.move(at.x, at.y);
+      await page.mouse.down();
+      for (const by of [10, 20, 30, 40]) {
+        await page.mouse.move(at.x + by, at.y + by);
+        await page.waitForTimeout(35);
+      }
+      assert.equal(await watched.evaluate(({ drawn }) => drawn), 0, 'it waits until the drag ends');
+      await page.mouse.up();
+      for (let i = 0; i < 100 && !await watched.evaluate(({ drawn }) => drawn); i++) await page.waitForTimeout(50);
+      await page.waitForTimeout(100);
+      const { wrong, drawn } = await watched.evaluate((found) => { found.done = true; return found; });
+      assert.deepEqual(wrong, []);
+      assert.ok(drawn, 'it follows');
+    },
+  })),
   {
     name: 'a room on the Home Map previews lights locally and carries its change to review with another section', scenario: 'fine',
     async check(page) {

@@ -12,7 +12,7 @@ import { isDrawn, TV_LIGHT, tvLight, tvScreen } from '../../features/floorplan/t
 import { devicesOf } from '../../home/home.ts';
 import type { Device, Floor, Lamp, MapRoom } from '../../home/home.ts';
 import { points } from '../../home/plan.ts';
-import { html, nothing, rawSvg, svg } from '../../ui/html.ts';
+import { html, keyed, nothing, rawSvg, svg } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { nameHtml } from '../../ui/room-name.ts';
@@ -59,7 +59,8 @@ function radiatorSvg(room: MapRoom) {
 
 /**
  * A string of lights, a light strip, or the spots or spotlights of a lamp, with a halo below. map-part.ts gives them their light. Hidden ones
- * are there too: only the browser knows where the light of a string comes from.
+ * are there too: only the browser knows where the light of a string comes from. One that becomes another kind of lamp starts over: its light
+ * is on other parts of it.
  */
 function lampSvg({ key, lamp }: { key: string; lamp: Lamp }) {
   const line = lampPath(lamp);
@@ -69,7 +70,7 @@ function lampSvg({ key, lamp }: { key: string; lamp: Lamp }) {
   const bulbs = bulbPaths(lamp)?.map((d) => svg`<path d=${d}></path>`);
   if (bulbs) {
     const look = (lamp.beams ? ' beams' : lamp.twinkle && !unseen ? ' spots twinkle' : ' spots') + unseen;
-    return svg`<g class="bulbh${look}" id="sh${key}">${bulbs}</g><g class="bulbs${look}" id="st${key}">${bulbs}</g>`;
+    return keyed(look + !!lamp.colours, svg`<g class="bulbh${look}" id="sh${key}">${bulbs}</g><g class="bulbs${look}" id="st${key}">${bulbs}</g>`);
   }
   const look = (lamp.strip ? ' strip' : '') + unseen;
   const tap = lamp.strip ? svg`<path class="strip-tap" data-fx=${key} d=${line}></path>` : '';
@@ -109,7 +110,7 @@ function drawingsHtml(model: PlanModel) {
   return [
     drawing(model, 'map', svg`<defs>${rawSvg(layers.defs ?? '')}${clipPaths(rooms)}</defs>${rawSvg(RADIATOR_GLOW)}
       ${rooms.map((room, i) => ({ room, id: room.tiles || room.plain ? `own-${i}` : nothing })).filter(({ room }) => !room.outdoor)
-        .map(({ room, id }) => svg`<polygon class="solid" id=${id} points=${points(room.outline)}></polygon>`)}
+        .map(({ room, id }) => keyed(id, svg`<polygon class="solid" id=${id} points=${points(room.outline)}></polygon>`))}
       ${rooms.map(({ outline }, i) => svg`<polygon class="floor" id="fl-${i}" data-room=${i} points=${points(outline)}></polygon>`)}
       <g class="glow" clip-path="url(#cl-floor)">${lightImages(floor)}</g>${rawSvg(layers.tv ?? '')}${tvLights(model, tvs)}`),
     // Over the light, so that it shows the boards and tiles, and apart from it, so that they aren't painted again while it fades
@@ -127,8 +128,12 @@ function drawingsHtml(model: PlanModel) {
   ];
 }
 
+/** How much of that there is. A preview draws what it needs there itself, or only has the rooms. */
+export type Overlay = 'all' | 'rooms' | 'nothing';
+
 /** On top of the drawings: the rooms' names, a button for each lamp, the menu for films on its TV, and badges. */
-function overlayHtml(model: PlanModel, roomsOnly: boolean) {
+function overlayHtml(model: PlanModel, only: Overlay) {
+  if (only === 'nothing') return '';
   const { home, floor, portrait } = model;
   const { films } = home;
   const menu = films?.name ?? say('Movie night');
@@ -138,7 +143,7 @@ function overlayHtml(model: PlanModel, roomsOnly: boolean) {
       <div class="n"><ha-icon class="ck" icon="mdi:check"></ha-icon><span class="dot"></span>${nameHtml(room.name, home.rooms)}</div>
       <div class="v" id="rv${i}"></div></div>`;
   });
-  if (roomsOnly) return labels;
+  if (only === 'rooms') return labels;
   const screen = films && model.placed('tv').find((tv) => tv === filmTv(home))?.at;
   const cinema = screen && html`<button class="cinema" data-media="film" title=${menu} aria-label=${menu} style=${model.planStyle(...screen)}>${
     haIcon('mdi:movie-open-outline')}</button>`;
@@ -148,5 +153,5 @@ function overlayHtml(model: PlanModel, roomsOnly: boolean) {
   return [labels, cinema, buttons, badgesHtml(model)];
 }
 
-export const planHtml = (model: PlanModel, preview = false) =>
-  html`${drawingsHtml(model)}<div class="over" id="over">${overlayHtml(model, preview)}</div>`;
+export const planHtml = (model: PlanModel, over: Overlay = 'all') =>
+  html`${drawingsHtml(model)}<div class="over" id="over">${overlayHtml(model, over)}</div>`;

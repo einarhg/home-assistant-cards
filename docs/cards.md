@@ -615,7 +615,7 @@ is known by its state and its buttons. A plug, a helper or something that presse
 The plan looks as on the Home Map, and what is on it can be dragged with a finger or a mouse. The arrow keys, and the buttons with an arrow, move what
 is picked by 6 cm. **Look closer** enlarges the plan around the selection up to 3.2 times. Drag empty floor or scroll with two fingers on a trackpad to pan.
 Turn on **Pan floor plan** to drag anywhere, even over furniture or lamps. Turn it off to move items again. The zoom number shows all of
-the plan again. **Undo** takes back a step at a time, and **Redo** brings it back. The light stays as it is while something is dragged, and follows when it is let go. Nothing counts until it is saved.
+the plan again. **Undo** takes back a step at a time, and **Redo** brings it back. The light stays on as it is while something is dragged, and follows when it is let go. Nothing counts until it is saved.
 
 | Part | What can be done there |
 |---|---|

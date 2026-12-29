@@ -60,12 +60,17 @@ export class GlowPart {
     this.queued = false;
   }
 
-  /** A new plan: work out its grid, and draw everything again. */
+  /** The plan was built anew: neither of its pictures shows any light yet. */
   reset() {
+    this.front = 0;
+    this.moved();
+  }
+
+  /** Something on the plan has another place: work out its grid, and draw all light again. The picture that shows stays until then. */
+  moved() {
     this.grid = lightGrid(this.card.floor);
     this.canvas = null;
     this.drawn = null;
-    this.front = 0;
     this.sunKey = null;
     this.day = undefined;
   }

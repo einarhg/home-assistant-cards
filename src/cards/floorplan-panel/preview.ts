@@ -21,6 +21,7 @@ const css = `${planCss}${fixturesCss}${liveCss}
   .rchip .ck,.rchip .v,.rchip .dot{display:none!important}
   .rchip .n{font-family:inherit}
   .strip-tap{display:none}
+  .live .lm,.curt :is(.cloth,.fold){transition:none}
   .rchip:focus-visible,.link:focus-visible{outline:3px solid ${SKY}}
   .link{display:grid;place-items:center;min-width:36px;height:36px;background:none;border:none;color:${TEXT};padding:0;cursor:pointer}
   .link ha-icon{display:grid;place-items:center;--mdc-icon-size:15px;padding:3px;background:${NAVY};border-radius:50%;border:2px dashed ${TEXT}}
@@ -71,9 +72,6 @@ export class PlanPreview extends HTMLElement {
     if (lamp) this.current?.toggle?.(lamp);
   }
 
-  /** The picture of the light that shows now. */
-  private get light() { return this.shadowRoot.getElementById(`lm${this.glow.front}`); }
-
   private size() {
     const plan = this.shadowRoot.getElementById('plan');
     if (!plan?.clientWidth) return;
@@ -89,8 +87,8 @@ export class PlanPreview extends HTMLElement {
     if ('config' in hass && hass.config) readOnly.config = hass.config;
     const { current } = this;
     const changed = floor !== current?.floor || room !== current?.room || !!open !== !!current?.open || moving !== !!current?.moving;
-    // The light from before stays until the new one is there.
-    const lit = floor.id === current?.floor.id && room?.id === current?.room?.id ? this.light : null;
+    // The same plan with something in another place is only changed: a picture of the light that is built anew is empty until it has loaded.
+    const same = !!current && floor.id === current.floor.id && room?.id === current.room?.id && !!open === !!current.open;
     this.current = picture;
     this.model = new PlanModel(readOnly, home, floor, false);
     const { view } = floor;
@@ -103,10 +101,12 @@ export class PlanPreview extends HTMLElement {
       const size = `aspect-ratio:${w}/${h};width:min(100%,var(--preview-width,calc(var(--height,48dvh) * ${w / h})))`;
       draw(html`<style>${css}</style><div class="viewport" style=${size}>
         <div class="plan" id="plan" style=${style}></div></div>`, this.shadowRoot);
-      this.map.build(this.model, true);
-      if (!moving) this.glow.reset();
-      for (const name of ['href', 'opacity']) if (lit?.hasAttribute(name)) this.light?.setAttribute(name, lit.getAttribute(name)!);
+      this.map.build(this.model, { over: open ? 'rooms' : 'nothing', anew: !same });
+      if (!same) this.glow.reset();
+      else if (!moving) this.glow.moved();
     }
+    // Where something was moved, the light follows without a fade: two that overlap are darker than either.
+    this.glow.live = changed && same;
     const plan = this.shadowRoot.getElementById('plan')!;
     plan.classList.toggle('still', !open && !toggle);
     if (!open) {

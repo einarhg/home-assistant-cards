@@ -16,6 +16,7 @@ import { brightness, roomLabel } from './labels.ts';
 import type { PlanView } from './labels.ts';
 import type { MapHass, PlanModel } from './model.ts';
 import { planHtml } from './plan-view.ts';
+import type { Overlay } from './plan-view.ts';
 import { draw } from '../../ui/html.ts';
 
 export class MapPart {
@@ -34,10 +35,10 @@ export class MapPart {
     this.history = new HistoryRequest();
   }
 
-  /** Builds the plan for the current orientation. */
-  build(model: PlanModel, preview = false) {
+  /** Builds the plan for the current orientation. `anew: false`: it is there already, and only what has changed in the settings is drawn. */
+  build(model: PlanModel, { over = 'all', anew = true }: { over?: Overlay; anew?: boolean } = {}) {
     const plan = this.root.getElementById('plan');
-    if (plan) draw(planHtml(model, preview), plan, { anew: true });
+    if (plan) draw(planHtml(model, over), plan, { anew });
     this.shapes = new Map(model.lamps().map(({ key, lamp }) => [key, lampShapes(lamp, this.root.querySelector<SVGPathElement>(`#st${key}`))]));
   }
 
