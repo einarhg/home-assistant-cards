@@ -1,6 +1,7 @@
 // Furniture on the plan: which symbols there are, and how they lie on, under and beside each other.
 
 import type { Floor } from '../../../home/home.ts';
+import { turned } from '../../../home/plan.ts';
 import type { Point } from '../../../home/plan.ts';
 import { bath, cornerShower, shower, toilet } from './bathroom.ts';
 import { bed, nightstand, wardrobe } from './bedroom.ts';
@@ -82,10 +83,10 @@ export const tallPieces = (items: Floor['furniture'], unitsPerMetre: number) => 
   const known = SYMBOLS[symbol];
   if (!known?.tall) return [];
   const [w, h] = size ?? [known.size[0] * unitsPerMetre, known.size[1] * unitsPerMetre];
-  const [across, down] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)], round = (v: number) => Math.round(v * 100) / 100;
+  const round = (v: number) => Math.round(v * 100) / 100;
   return [[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([right, back]): Point => {
-    const [a, b] = [(right! * w) / 2, (back! * h) / 2];
-    return [round(x + a * across - b * down), round(y + a * down + b * across)];
+    const [dx, dy] = turned([(right! * w) / 2, (back! * h) / 2], turn);
+    return [round(x + dx), round(y + dy)];
   })];
 });
 

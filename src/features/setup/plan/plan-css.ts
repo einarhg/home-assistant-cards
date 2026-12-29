@@ -40,6 +40,10 @@ export const planCss = `
   .grip circle:last-child{fill:${SKY};stroke:${NAVY};stroke-width:2;vector-effect:non-scaling-stroke}
   .grip.side circle:last-child{fill:#cfe3ff}
   .grip.opening circle:last-child{fill:#ffc861}
+  .grip.size circle:last-child{fill:#cfe3ff}
+  .grip.turn circle:last-child{fill:#ffc861}
+  .plan .stem{stroke:#ffc861;stroke-width:1.5;pointer-events:none}
+  .plan .says{font-weight:600;font-variant-numeric:tabular-nums}
   .grip.robot circle:last-child{fill:#7dffb0}
   .grip.on circle:last-child,.grip:focus-visible circle:last-child{stroke:#fff;stroke-width:3}
   .grip.label text{font-weight:600}

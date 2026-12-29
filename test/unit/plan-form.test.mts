@@ -291,6 +291,53 @@ test('furniture is put down, dragged, turned and measured, and every symbol has 
   assert.ok(!('furniture' in floorOf(form)));
 });
 
+test('a corner of a piece resizes it and leaves the corner across where it is, also when it is turned', () => {
+  const form = open(twoRooms());
+  form.act({ do: 'mode', mode: 'furniture' });
+  form.act({ do: 'put-piece', symbol: 'table' });
+  const piece = () => floorOf(form).furniture![0]!;
+  drag(form, 'piece 0', { at: [240, 240] });
+  // 160 by 90, wider by a metre and as deep as before: a finger doesn't go exactly sideways
+  drag(form, 'size 0 1 1', { by: [101, 4] });
+  assert.deepEqual(piece(), { symbol: 'table', at: [290, 240], size: [260, 90] });
+  drag(form, 'size 0 -1 -1', { by: [100, 40] });
+  assert.deepEqual(piece(), { symbol: 'table', at: [340, 260], size: [160, 50] });
+  drag(form, 'size 0 1 1', { by: [-900, -900] });
+  assert.deepEqual(piece().size, [10, 10], 'it doesn’t get smaller than a hand');
+  form.act({ do: 'undo' });
+  assert.deepEqual(piece().size, [160, 50], 'a whole drag is one step back');
+
+  form.act({ do: 'piece', key: 'piece 0' });
+  form.act({ do: 'turn' });
+  // On its side its width goes down the plan, and its right side is at the bottom
+  drag(form, 'size 0 1 -1', { by: [0, 60] });
+  assert.deepEqual(piece(), { symbol: 'table', at: [340, 290], size: [220, 50], turn: 90 });
+  fine(form);
+});
+
+test('a piece turns with its front towards the finger, rests at each eighth, and turns by keys', () => {
+  const form = open(twoRooms());
+  form.act({ do: 'mode', mode: 'furniture' });
+  form.act({ do: 'put-piece', symbol: 'sofa' });
+  drag(form, 'piece 0', { at: [240, 240] });
+  const turn = () => floorOf(form).furniture![0]!.turn;
+  for (const [at, degrees] of [[[140, 240], 90], [[140, 244], 90], [[140, 140], 135], [[240, 100], 180], [[340, 240], 270], [[190, 326.6], 30], [[240, 400], undefined]] as const) {
+    drag(form, 'turn 0', { at });
+    assert.equal(turn(), degrees, `towards ${at.join(' ')}`);
+  }
+  const key = (name: string, shiftKey = false) => {
+    const handle = form.handles().find((one) => one.key === 'turn 0')!, by = (shiftKey ? 25 : 5) * (name === 'ArrowLeft' ? -1 : 1);
+    form.begin(handle);
+    form.change(handle.moved(form.draft, [handle.at[0] + by, handle.at[1]], true));
+  };
+  key('ArrowRight');
+  assert.equal(turn(), 5);
+  key('ArrowLeft', true);
+  assert.equal(turn(), 340);
+  form.act({ do: 'piece', key: 'piece 0' });
+  assert.ok(!form.handles().some((one) => /^(size|turn)/.test(one.key)), 'only what is picked has handles');
+});
+
 test('a home without a plan gets one by hand, with a second floor', () => {
   const form = open({ version: 2, rooms: { den: { name: 'Den' }, loft: { name: 'Loft' } } });
   assert.match(textOf(form.html()), /An LLM can draw one.*how large is the home/s);

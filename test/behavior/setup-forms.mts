@@ -5,7 +5,8 @@ import { enterOnButton, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 import { keepSaved, seeCopies } from './home-settings.mts';
 
-type Saved = { rooms: Record<string, Record<string, unknown>>; devices: Record<string, unknown>[]; actions?: { name: string }[]; plan: { floors: { rooms: Record<string, { lamps: { name: string; lights: string[]; at: number[] }[] }> }[] } };
+type Saved = { rooms: Record<string, Record<string, unknown>>; devices: Record<string, unknown>[]; actions?: { name: string }[]; plan: { floors: { rooms: Record<string, { lamps: { name: string; lights: string[]; at: number[] }[] }>;
+  furniture?: { size?: [number, number]; turn?: number }[] }[] } };
 const saved = (page: Page) => page.evaluate(() => window.settings as never) as Promise<Saved>;
 const save = async (page: Page) => {
   await page.locator('[data-a=save]').click({ timeout: 3000 });
@@ -668,6 +669,85 @@ export const setupForms: Behavior[] = [
       await page.locator('[data-do=closer]').click();
       const closer = await move(-15, -30);
       assert.ok(Math.abs(closer.x + 15) < 3 && Math.abs(closer.y + 30) < 3 && closer.scrolled === 0, JSON.stringify(closer));
+    },
+  },
+  {
+    name: 'a piece of furniture is turned and resized by its handles, which say how far, and only that is saved', scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      const before = await saved(page);
+      await page.locator('.tasks [data-a=plan]').click();
+      await page.locator('[data-mode=furniture]').click();
+      const names = await page.locator('.piece').evaluateAll((all) => all.map((el) => el.getAttribute('aria-label'))), n = names.indexOf('Double bed');
+      assert.equal(await page.locator('.grip').count(), 0, 'nothing is picked yet');
+      await page.locator(`[data-handle="piece ${n}"]`).click();
+      assert.equal(await page.locator('.grip').count(), 5);
+      const pull = async (handle: string, dx: number, dy: number) => {
+        const at = await middleOf(page.locator(`[data-handle="${handle}"]`));
+        await page.mouse.move(at.x, at.y);
+        await page.mouse.down();
+        await page.mouse.move(at.x + dx, at.y + dy, { steps: 6 });
+        const says = await page.locator('.says').textContent();
+        await page.mouse.up();
+        assert.equal(await page.locator('.says').count(), 0, 'it is gone with the finger');
+        return says;
+      };
+      const was = before.plan.floors[0]!.furniture![n]!;
+      assert.match(await pull(`size ${n} 1 1`, 40, 0) ?? '', /^[\d.]+ × [\d.]+ m$/);
+      const wide = await page.locator('[name=wide]').inputValue();
+      assert.ok(Number(wide) > 1.7, `the field below follows: ${wide}`);
+      const bed = (await page.locator(`[data-handle="piece ${n}"]`).boundingBox())!, front = await middleOf(page.locator(`[data-handle="turn ${n}"]`));
+      const middle = { x: bed.x + bed.width / 2, y: bed.y + bed.height / 2 };
+      // To its left, which is a quarter clockwise from the front, where it comes to rest
+      assert.equal(await pull(`turn ${n}`, middle.x - 90 - front.x, middle.y + 3 - front.y), '90°');
+      await save(page);
+      const after = await saved(page), is = after.plan.floors[0]!.furniture![n]!;
+      assert.equal(is.turn, 90);
+      assert.ok(is.size![0] > 1.7 * 85 && Math.abs(is.size![1] - 170) < 1, `only wider: ${is.size!.join(' by ')}`);
+      after.plan.floors[0]!.furniture![n] = was;
+      assert.deepEqual(after, before);
+    },
+  },
+  {
+    name: 'the handles of a piece work with the arrow keys and a tap, and Undo takes each back', scenario: 'fine',
+    async check(page) {
+      await page.locator('.tasks [data-a=plan]').click();
+      await page.locator('[data-mode=furniture]').click();
+      const piece = page.locator('.piece').first(), look = async () => [await piece.getAttribute('width'), await piece.getAttribute('transform')].join();
+      await piece.click();
+      const seen = [await look()];
+      await page.locator('.grip.turn').focus();
+      await page.keyboard.press('ArrowRight');
+      seen.push(await look());
+      await page.locator('.grip.size').first().focus();
+      await page.keyboard.press('ArrowLeft');
+      seen.push(await look());
+      await page.locator('.grip.turn').click();
+      seen.push(await look());
+      assert.equal(new Set(seen).size, 4, seen.join(' | '));
+      for (const one of seen.slice(0, -1).reverse()) {
+        await page.locator('[data-do=undo]').click();
+        assert.equal(await look(), one);
+      }
+    },
+  },
+  {
+    name: 'a finger on a phone turns and resizes a piece as small as a chair, without scrolling the page', scenario: 'fine', finger: true,
+    async check(page) {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.locator('.tasks [data-a=plan]').click();
+      await page.locator('[data-mode=furniture]').click();
+      const chair = page.locator('.piece[aria-label="Chair"]'), top = await page.evaluate(() => scrollY);
+      await chair.click();
+      const look = async () => [await chair.getAttribute('width'), await chair.getAttribute('transform')].join();
+      let last = await look();
+      for (const sel of ['.grip.size >> nth=2', '.grip.turn', '.piece[aria-label="Chair"]']) {
+        const { width, height } = (await page.locator(sel).first().boundingBox())!;
+        await swipe(page, sel, [0.5, 0.5], [0.5 - 24 / width, 0.5 + 20 / height]);
+        assert.notEqual(await look(), last, sel);
+        last = await look();
+      }
+      assert.equal(await page.evaluate(() => scrollY), top);
     },
   },
   {

@@ -209,7 +209,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Ask Home Assistant which automations, scripts or scenes use an entity or a device | `relatedTo` in `features/setup/related.ts` |
 | Find or make dashboards with the cards, or see whether an automation uses a helper | `cardPlaces`, `makeDashboard`, `removeDashboard` in `features/setup/dashboards.ts`, `checkExtras` in `extras.ts` |
 | Pick a lamp or device on a small plan, or from a list | `marksOf`, `marksSvg`, `markListHtml`, `closeTo` in `features/setup/plan/marks.ts` |
-| Let somebody drag something on the plan in the settings | A `Handle` in a `Mode` (`features/setup/plan/`), with what moves along in `shapes.ts` |
+| Let somebody drag something on the plan in the settings | A `Handle` in a `Mode` (`features/setup/plan/`), with what moves along in `shapes.ts`, and the size and the turn of furniture in `piece.ts` |
 | Work out how a robot's map lies on the plan | `fitMatrix` in `devices/vacuum/fit.ts` |
 | Say what is about to be saved, and why it wasn't | `changesHtml`, `Refusal` in `features/setup/page/review.ts` |
 | Compare two versions of the settings, or put together what two people changed, or take back one change | `differences`, `merge`, `revert` in `features/setup/merge.ts` |

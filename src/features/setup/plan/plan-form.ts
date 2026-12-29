@@ -56,6 +56,10 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   }
 
   get unitsPerMetre() { return this.draft.plan?.units_per_metre ?? 85; }
+  get shown() { return this.viewOf(this.home.floors[this.floor] ?? this.home.floors[0]!); }
+  /** As large on a phone as on a wide screen, seen from the finger, and however closely somebody looks. */
+  get markSize() { return Math.max(this.shown.w, this.shown.h) / 24; }
+  get moving() { return this.drags.moving; }
   private get homeNow(): Home | undefined {
     if (this.read?.of !== this.draft) this.read = { of: this.draft, home: readHome(this.draft, { areas: this.hass.areas }).home ?? this.read?.home };
     return this.read.home;
@@ -181,7 +185,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
 
   /** Two-finger scrolling on a trackpad moves the enlarged drawing. At the edge, let the page scroll. */
   private wheel = (event: WheelEvent) => {
-    if (!this.enlarged || event.ctrlKey || event.metaKey || this.drags.moving) return;
+    if (!this.enlarged || event.ctrlKey || event.metaKey || this.moving) return;
     const svg = event.currentTarget as SVGSVGElement;
     const floor = this.home.floors[this.floor]!, before = this.middleOf(floor);
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? svg.clientHeight : 1;
@@ -212,7 +216,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
         data-do=${mode instanceof RoomsMode ? 'room' : ''} data-key=${room.id}></path>
       ${mode instanceof RoomsMode ? '' : svg`<text x=${room.label[0]} y=${room.label[1]} font-size=${size * 0.72}>${room.name.replace(/\u00ad/g,
         '')}</text>`}`);
-    const full = floor.view, { moving } = this.drags;
+    const full = floor.view, { moving } = this;
     const position = `left:${100 * (full.x - x) / w}%;top:${100 * (full.y - y) / h}%;width:${100 * full.w / w}%`;
     // A metre for each square, where somebody measures.
     const grid = !things && svg`<defs><pattern id="metres" width=${metre} height=${metre} patternUnits="userSpaceOnUse"><path class="metre" d=${
@@ -245,9 +249,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
       return html`<p>${say('This home has no floor plan. An LLM can draw one with you from a picture, and measures as it goes.')}</p>
         <p>${say('Or draw it by hand: how large is the home, from outer wall to outer wall?')}</p>${this.first.html(say('Draw the outer walls'))}`;
     }
-    const floor = home.floors[this.floor] ?? home.floors[0]!, view = this.viewOf(floor);
-    /** As large on a phone as on a wide screen, seen from the finger, and however closely somebody looks. */
-    const size = Math.max(view.w, view.h) / 24;
+    const floor = home.floors[this.floor] ?? home.floors[0]!, size = this.markSize;
     const floors = this.draft.plan!.floors.map((one, n) => html`<button data-do="floor" data-floor=${n} aria-pressed=${n === this.floor}>${
       floorName(one)}</button>`);
     return html`<div class="plan-top">${floors.length > 1 ? html`<nav class="pick">${floors}</nav>` : ''}${this.barHtml()}</div>

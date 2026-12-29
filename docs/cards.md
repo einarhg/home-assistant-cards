@@ -620,7 +620,7 @@ the plan again. **Undo** takes back a step at a time, and **Redo** brings it bac
 | Part | What can be done there |
 |---|---|
 | **Lamps and devices** | Drag each to its place, or pick it on the plan or from the list for its name, its entities and all else. What is too close to another one for a finger is offered beside it. One that stands in another room than its own can be given to that room. **Not on the plan** puts the others there, in their room. A lamp can have bulbs in several places, have spotlights that each point somewhere, or be a light strip, a curtain has two ends, and a device may have another place for when the plan is turned. A door's sensor is where its door is. A robot that says where it is can be [lined up with the plan](floor-plan.md#a-robot-that-says-where-it-is) |
-| **Furniture** | Add a piece, drag it, turn it, and give it its real width and depth |
+| **Furniture** | Add a piece and drag it. The one that is picked has a handle at each corner that resizes it, while the corner across stays where it is, and one in front of it that turns it. It says how large it is or how far it is turned meanwhile, and rests at each eighth of a turn. The arrow keys work on the handles too, a tap on the one in front is a quarter turn, and below the plan are fields for the exact width, depth and turn |
 | **Rooms** | Draw a room, drag its corners or a whole wall, and its name. A wall takes along the rooms on both sides, the walls that end at it, and its doors and windows, unless you untick that. The size is there in metres |
 | **Walls and doors** | Add and drag walls, railings, doors, windows and doorways. A door or a window stays on a wall wherever it is dragged |
 | **Floors** | Names, symbols, colours, which way is north, and more floors |

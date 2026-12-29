@@ -1683,6 +1683,9 @@
     },
     "Furniture on the plan": {
       "Drag a piece to its place, or tap it to turn it and to give it its real size.": "Dragðu húsgagn á sinn stað, eða ýttu á það til að snúa því og gefa því rétta stærð.",
+      "Drag a corner to resize it, or the handle in front of it to turn it.": "Dragðu horn til að breyta stærðinni, eða hringinn fyrir framan til að snúa.",
+      "Turn it": "Snúa",
+      "{w} × {h} m": "{w} × {h} m",
       "Turn left": "Snúa til vinstri",
       "Turn right": "Snúa til hægri",
       "One more like it": "Annað eins",

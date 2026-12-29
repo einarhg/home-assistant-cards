@@ -4,7 +4,7 @@
 import type { Word } from '../../../core/languages.ts';
 import { say } from '../../../core/say.ts';
 import type { Home } from '../../../home/home.ts';
-import type { Point } from '../../../home/plan.ts';
+import type { Box, Point } from '../../../home/plan.ts';
 import type { FloorSettings, Settings } from '../../../home/settings.ts';
 import { html, svg } from '../../../ui/html.ts';
 import type { Html } from '../../../ui/html.ts';
@@ -30,6 +30,11 @@ export interface PlanWork {
   /** The number of the floor that shows, from the lowest. */
   floor: number;
   readonly unitsPerMetre: number;
+  /** The part of the plan that shows now, and how large a mark is on it. */
+  readonly shown: Box;
+  readonly markSize: number;
+  /** Something is being dragged. */
+  readonly moving: boolean;
   change(settings: Settings): void;
   /** One step with a button that has an arrow. */
   nudge(handle: Handle, way: Point): void;

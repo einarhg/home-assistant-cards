@@ -31,6 +31,12 @@ export function distance([x, y]: Point, [[x1, y1], [x2, y2]]: Line) {
   return Math.hypot(x - x1 - t * dx, y - y1 - t * dy);
 }
 
+/** A place seen from a middle, turned round it by so many degrees clockwise. */
+export function turned([x, y]: Point, degrees: number): Point {
+  const [across, down] = [Math.cos((degrees * Math.PI) / 180), Math.sin((degrees * Math.PI) / 180)];
+  return [x * across - y * down, x * down + y * across];
+}
+
 /** Where along a→b the point p is (0 at a, 1 at b), or null when it is off the line. */
 function along(a: Point, b: Point, p: Point) {
   const dx = b[0] - a[0], dy = b[1] - a[1];

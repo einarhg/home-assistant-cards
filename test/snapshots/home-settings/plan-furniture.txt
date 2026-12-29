@@ -72,7 +72,23 @@
 <rect class="piece" aria-label="Chair" aria-pressed="false" data-do="piece" data-handle="piece 9" data-key="piece 9" height="38" role="button" rx="6" tabindex="0" transform="translate(800 620) rotate(270)" width="38" x="-19" y="-19"></rect>
 <rect class="piece" aria-label="Washing machine" aria-pressed="false" data-do="piece" data-handle="piece 10" data-key="piece 10" height="51" role="button" rx="6" tabindex="0" transform="translate(105 152) rotate(0)" width="51" x="-25.5" y="-25.5"></rect>
 <rect class="piece" aria-label="Toilet" aria-pressed="false" data-do="piece" data-handle="piece 11" data-key="piece 11" height="55" role="button" rx="6" tabindex="0" transform="translate(585 80) rotate(0)" width="34" x="-17" y="-27.5"></rect>
-<rect class="piece" aria-label="Shower" aria-pressed="false" data-do="piece" data-handle="piece 12" data-key="piece 12" height="77" role="button" rx="6" tabindex="0" transform="translate(770 210) rotate(0)" width="77" x="-38.5" y="-38.5"></rect></svg></div>
+<rect class="piece" aria-label="Shower" aria-pressed="false" data-do="piece" data-handle="piece 12" data-key="piece 12" height="77" role="button" rx="6" tabindex="0" transform="translate(770 210) rotate(0)" width="77" x="-38.5" y="-38.5"></rect>
+<path class="stem" d="M94 420L174 420"></path>
+<g class="grip size" aria-label="Corner 1" aria-pressed="false" data-do="grip" data-handle="size 0 -1 -1" data-key="size 0 -1 -1" role="button" tabindex="0">
+<circle class="reach" cx="15.3" cy="551.7" r="42.66666666666667"></circle>
+<circle cx="15.3" cy="551.7" r="16"></circle></g>
+<g class="grip size" aria-label="Corner 2" aria-pressed="false" data-do="grip" data-handle="size 0 1 -1" data-key="size 0 1 -1" role="button" tabindex="0">
+<circle class="reach" cx="15.3" cy="288.3" r="42.66666666666667"></circle>
+<circle cx="15.3" cy="288.3" r="16"></circle></g>
+<g class="grip size" aria-label="Corner 3" aria-pressed="false" data-do="grip" data-handle="size 0 1 1" data-key="size 0 1 1" role="button" tabindex="0">
+<circle class="reach" cx="120.7" cy="288.3" r="42.66666666666667"></circle>
+<circle cx="120.7" cy="288.3" r="16"></circle></g>
+<g class="grip size" aria-label="Corner 4" aria-pressed="false" data-do="grip" data-handle="size 0 -1 1" data-key="size 0 -1 1" role="button" tabindex="0">
+<circle class="reach" cx="120.7" cy="551.7" r="42.66666666666667"></circle>
+<circle cx="120.7" cy="551.7" r="16"></circle></g>
+<g class="grip turn" aria-label="Turn it" aria-pressed="false" data-do="turn" data-handle="turn 0" data-key="turn 0" role="button" tabindex="0">
+<circle class="reach" cx="174" cy="420" r="42.66666666666667"></circle>
+<circle cx="174" cy="420" r="16"></circle></g></svg></div>
 <div>
 <nav class="pick modes" aria-label="What to change">
 <button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
@@ -82,6 +98,7 @@
 <button aria-pressed="false" data-do="mode" data-mode="floor">Floors</button></nav>
 <section aria-live="polite">
 <p><b>Worktop</b></p>
+<p>Drag a corner to resize it, or the handle in front of it to turn it.</p>
 <div class="nudge" aria-label="Move it a little" role="group">
 <button class="btn round" aria-label="To the left" data-do="nudge" data-key="piece 0" data-way="-1,0" title="To the left">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>

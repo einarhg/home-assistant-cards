@@ -1,4 +1,5 @@
-// Furniture on the plan: put a piece there, drag it, turn it, and give it its real width and depth.
+// Furniture on the plan: put a piece there, drag it, turn it, and give it its real width and depth. The one that is picked has a handle at each
+// corner for its size, and one in front of it for its turn.
 
 import { say } from '../../../core/say.ts';
 import { decimalNumber } from '../../../core/num.ts';
@@ -10,12 +11,21 @@ import { optionHtml } from '../../../ui/option.ts';
 import { metresText } from '../fields/words.ts';
 import type { FormField } from '../form.ts';
 import type { Handle } from './handle.ts';
-import { Mode, onFloor } from './mode.ts';
+import { gripSvg, Mode, onFloor } from './mode.ts';
+import { cornerOf, CORNERS, placeOn, resized, turnedBy, turnedTo } from './piece.ts';
+import type { Stands } from './piece.ts';
 import { freeSpot } from './shapes.ts';
 import { SYMBOL_NAMES } from './symbols.ts';
 
 type Piece = NonNullable<FloorSettings['furniture']>[number];
 const QUARTER = 90;
+/** How far the handles are from the piece, in sizes of a mark: a chair is hardly larger than they are, and a finger still has to find it. */
+const AWAY = { corner: 0.5, front: 1.5 };
+/** Half as wide as the measures of a piece, in the same. */
+const SAYS = 3;
+
+/** Upright is what the settings leave out. */
+const withTurn = ({ turn: _, ...piece }: Piece, turn: number): Piece => ({ ...piece, ...(turn && { turn }) });
 
 export class FurnitureMode extends Mode {
   readonly id = 'furniture';
@@ -24,9 +34,18 @@ export class FurnitureMode extends Mode {
   /** The pieces to choose from are open. */
   private adding = false;
   private typed: { side: 0 | 1; text: string } | undefined;
+  /** What the handle that is dragged changes. */
+  private changes: 'piece' | 'size' | 'turn' = 'piece';
 
   override clear() {
     super.clear();
+    this.typed = undefined;
+  }
+  /** Its handles belong to the piece, which stays picked. */
+  override begin({ key }: Handle) {
+    const [what, n] = key.split(' ');
+    this.changes = what as typeof this.changes;
+    this.picked = `piece ${n}`;
     this.typed = undefined;
   }
 
@@ -42,20 +61,58 @@ export class FurnitureMode extends Mode {
     return [Math.round(w * unitsPerMetre), Math.round(h * unitsPerMetre)];
   }
 
-  override handles() {
-    return this.pieces.map(({ at }, n): Handle => ({
-      key: `piece ${n}`, at, moved: onFloor(this.plan.floor, (floor, [x, y]) =>
-        ({ ...floor, furniture: floor.furniture!.map((piece, i) => (i === n ? { ...piece, at: [Math.round(x), Math.round(y)] } : piece)) })),
-    }));
-  }
+  private stands({ symbol, at, size = this.usual(symbol), turn = 0 }: Piece): Stands { return { at, size, turn }; }
 
-  override svg() {
-    return svg`${this.pieces.map(({ symbol, at: [x, y], size = this.usual(symbol), turn = 0 }, n) => {
-      const key = `piece ${n}`, on = key === this.picked, [w, h] = size;
+  override handles() {
+    const handle = (key: string, n: number, at: Point, change: (piece: Piece, to: Point, exact: boolean) => Piece): Handle => ({
+      key, at, moved: onFloor(this.plan.floor, (floor, to, exact) =>
+        ({ ...floor, furniture: floor.furniture!.map((piece, i) => (i === n ? change(piece, to, exact) : piece)) })),
+    });
+    const pieces = this.pieces.map(({ at }, n) =>
+      handle(`piece ${n}`, n, at, (piece, [x, y]) => ({ ...piece, at: [Math.round(x), Math.round(y)] })));
+    const { n, plan: { unitsPerMetre, markSize } } = this, picked = this.pieces[n];
+    if (!picked) return pieces;
+    const stands = this.stands(picked), front = this.frontOf(stands);
+    return [...pieces, ...CORNERS.map((corner) => {
+      const from = cornerOf(stands, corner, AWAY.corner * markSize);
+      return handle(`size ${n} ${corner.join(' ')}`, n, from, (piece, to, exact) => {
+        const { at, size } = resized(this.stands(piece), corner, [to[0] - from[0], to[1] - from[1]], unitsPerMetre, exact);
+        return { ...piece, at, size };
+      });
+    }), handle(`turn ${n}`, n, front, (piece, to, exact) =>
+      // An arrow key turns it by as many degrees as it would move it: right and down are clockwise.
+      withTurn(piece, exact ? turnedBy(piece.turn, to[0] - front[0] + to[1] - front[1]) : turnedTo(this.stands(piece), to).turn))];
+  }
+  private frontOf(stands: Stands, away = AWAY.front * this.plan.markSize) { return placeOn(stands, [0, stands.size[1] / 2 + away]); }
+
+  override svg(size: number) {
+    return svg`${this.pieces.map((piece, n) => {
+      const { symbol } = piece, { at: [x, y], size: [w, h], turn } = this.stands(piece), key = `piece ${n}`, on = key === this.picked;
       return svg`<rect class="piece${on ? ' on' : ''}" role="button" tabindex="0" aria-label=${this.nameOf(symbol)} aria-pressed=${
         on} data-do="piece" data-key=${key}
         data-handle=${key} x=${-w / 2} y=${-h / 2} width=${w} height=${h} rx="6" transform=${`translate(${x} ${y}) rotate(${turn})`}></rect>`;
-    })}`;
+    })}${this.gripsSvg(size)}`;
+  }
+
+  /** The handles of the piece that is picked, and what it measures while one of them is dragged. */
+  private gripsSvg(size: number) {
+    const picked = this.pieces[this.n];
+    if (!picked) return '';
+    const stands = this.stands(picked), [from, to] = [this.frontOf(stands, 0), this.frontOf(stands)];
+    const says = !this.plan.moving || this.changes === 'piece' ? '' : this.changes === 'turn' ? `${stands.turn}°` : this.sizeText(stands);
+    // On the piece, but never over the edge of what shows.
+    const { shown } = this.plan, x = Math.max(shown.x + SAYS * size, Math.min(shown.x + shown.w - SAYS * size, stands.at[0]));
+    return svg`<path class="stem" d=${`M${from.join(' ')}L${to.join(' ')}`}></path>
+      ${this.handles().slice(this.pieces.length).map((handle) => {
+        const [look = '', , ...corner] = handle.key.split(' ');
+        const name = look === 'turn' ? say('Turn it') : say('Corner {n}', { n: CORNERS.findIndex((one) => one.join() === corner.join()) + 1 });
+        return gripSvg(handle, size, name, { look, tap: look === 'turn' ? 'turn' : 'grip' });
+      })}
+      ${says && svg`<text class="says" x=${x} y=${stands.at[1]} dy="0.35em" font-size=${size * 0.72}>${says}</text>`}`;
+  }
+  private sizeText({ size }: Stands) {
+    const [w, h] = size.map((side) => metresText(side, this.plan.draft));
+    return say('{w} × {h} m', { w: w!, h: h! });
   }
 
   private nameOf(symbol: string) { return SYMBOL_NAMES[symbol] ? say(SYMBOL_NAMES[symbol]) : symbol; }
@@ -82,10 +139,9 @@ export class FurnitureMode extends Mode {
       case 'new-piece': this.adding = !this.adding; break;
       case 'put-piece': this.add({ symbol: symbol!, at: this.spot() }); break;
       case 'copy-piece': this.add({ ...this.pieces[this.n]!, at: this.spot() }); break;
-      case 'turn': this.edit(({ turn = 0, ...piece }) => {
-        const next = (turn + Number(by) + 360) % 360;
-        return { ...piece, ...(next && { turn: next }) };
-      }); break;
+      // A tap on the handle that turns it is a quarter too.
+      case 'turn': this.edit((piece) => withTurn(piece, turnedBy(piece.turn, Number(by ?? QUARTER)))); break;
+      case 'grip': break;
       case 'drop-piece':
         this.pieces = this.pieces.filter((_, i) => i !== this.n);
         this.picked = '';
@@ -110,7 +166,7 @@ export class FurnitureMode extends Mode {
     const side = (n: 0 | 1, name: 'wide' | 'deep', label: string) => html`<label>${label}<span class="unit"><input name=${
       name} inputmode="decimal" autocomplete="off"
       .value=${live(typed?.side === n ? typed.text : metresText(size[n], plan.draft))}><span>m</span></span></label>`;
-    return html`${this.nudgeHtml(this.picked)}<div class="room">
+    return html`<p>${say('Drag a corner to resize it, or the handle in front of it to turn it.')}</p>${this.nudgeHtml(this.picked)}<div class="room">
         <label>${say('What it is')}<select name="symbol">${Object.keys(plan.pictures?.symbols ?? {}).map((id) => optionHtml(id, this.nameOf(id),
           id === symbol))}</select></label>
         <div class="two">${side(0, 'wide', say('Width'))}${side(1, 'deep', say('Depth'))}</div>
