@@ -122,7 +122,10 @@ export const fixturesCss = [
   `.bd ha-icon{--mdc-icon-size:${k(21)}}`,
   `.bd.good{color:${GOOD}}`,
   '.bd.warn{color:#ffb347;border-color:rgba(255,179,71,.6)}',
-  `.bd.bad{color:${BAD};border-color:${BAD};animation:blink 1s infinite}`,
+  // Only its edge blinks: a word that fades with it is too faint to read for half of the time.
+  `.bd.bad{color:${BAD};border-color:transparent}
+  .bd.bad::after{content:'';position:absolute;inset:-2px;border:2px solid ${BAD};border-radius:inherit;box-shadow:0 0 8px ${BAD};pointer-events:none;
+    animation:blink 1s infinite}`,
   '.bd.act{background:#205884;border-color:#96d7ff}',
   '.bd.hot{background:rgba(255,140,90,.45);border-color:rgba(255,190,140,.8)}',
   '.bd.wait{color:#ffb347;border-color:rgba(255,179,71,.75);background:rgba(255,150,60,.22);animation:waitp 4s ease-in-out infinite}',

@@ -35,8 +35,15 @@ const faintWords = (page: Page) => page.evaluate(() => {
   const page = (skies[0] && lightest(getComputedStyle(skies[0]).backgroundImage)) ?? [40, 60, 100, 1];
   const look = (root: Document | ShadowRoot) => root.querySelectorAll('*').forEach((el) => {
     if (el.shadowRoot && el.localName !== 'ha-icon') {
-      // A line that is still fading in is there in a moment.
-      for (const move of el.shadowRoot.getAnimations()) if (move.effect?.getComputedTiming().iterations === 1) move.finish();
+      // A line that is still fading in is there in a moment. What blinks is read at its faintest, half way.
+      for (const move of el.shadowRoot.getAnimations()) {
+        const { iterations, duration } = move.effect?.getComputedTiming() ?? {};
+        if (iterations === 1) move.finish();
+        else if (iterations === Infinity) {
+          move.pause();
+          move.currentTime = Number(duration) / 2;
+        }
+      }
       look(el.shadowRoot);
     }
     const words = Array.from(el.childNodes, (node) => (node instanceof Text ? node.data.trim() : '')).join('');

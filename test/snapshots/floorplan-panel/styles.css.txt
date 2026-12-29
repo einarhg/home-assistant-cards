@@ -361,7 +361,8 @@ to{transform:var(--to)}
 .bd ha-icon{--mdc-icon-size:calc(var(--k)*21px)}
 .bd.good{color:#79d9a5}
 .bd.warn{color:#ffb347;border-color:rgba(255,179,71,.6)}
-.bd.bad{color:#ff8585;border-color:#ff8585;animation:blink 1s infinite}
+.bd.bad{color:#ff8585;border-color:transparent}
+.bd.bad::after{content:'';position:absolute;inset:-2px;border:2px solid #ff8585;border-radius:inherit;box-shadow:0 0 8px #ff8585;pointer-events:none;animation:blink 1s infinite}
 .bd.act{background:#205884;border-color:#96d7ff}
 .bd.hot{background:rgba(255,140,90,.45);border-color:rgba(255,190,140,.8)}
 .bd.wait{color:#ffb347;border-color:rgba(255,179,71,.75);background:rgba(255,150,60,.22);animation:waitp 4s ease-in-out infinite}
