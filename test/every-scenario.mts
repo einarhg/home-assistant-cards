@@ -12,7 +12,7 @@ export interface Job { card: string; fixture: Fixture; sc: Scenario }
  * there are none. Says how many scenarios there were, and each problem once.
  */
 export async function everyScenario(named: readonly string[], pages: number, look: (page: Page, job: Job, problem: (text: string) => void) => Promise<void>) {
-  const cards = readdirSync('test/fixtures').map((file) => file.replace('.mts', '')).filter((card) => !named.length || named.includes(card));
+  const cards = readdirSync('test/fixtures').filter((file) => file.endsWith('.mts')).map((file) => file.replace('.mts', '')).filter((card) => !named.length || named.includes(card));
   const jobs: Job[] = [];
   for (const card of cards) {
     const { default: fixture } = await import(`./fixtures/${card}.mts`) as { default: Fixture };
