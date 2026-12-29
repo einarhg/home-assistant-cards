@@ -7,7 +7,7 @@ import { dateText, HOUR, timeText } from '../../core/time.ts';
 import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
-import { readHeater } from '../../devices/heater.ts';
+import { readHeater } from '../../devices/heater/heater.ts';
 import { alarmRests, isAlarmPanel, isContact, isSiren, readOther, troubleOf } from '../../devices/other/index.ts';
 import type { Other } from '../../devices/other/index.ts';
 import { mapChange, readVacuum } from '../../devices/vacuum/index.ts';

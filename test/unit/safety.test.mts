@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { coverName, coversName } from '../../src/devices/cover.ts';
 import { dangerOf, detectorsOf } from '../../src/devices/detector.ts';
-import { heaterIcon } from '../../src/devices/heater.ts';
+import { heaterIcon } from '../../src/devices/heater/heater.ts';
 import { readLock } from '../../src/devices/lock.ts';
 import { homeFacts } from '../../src/features/warnings/facts.ts';
 import { summaryLine } from '../../src/features/warnings/summary.ts';

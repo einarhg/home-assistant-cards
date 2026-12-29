@@ -1,11 +1,11 @@
 // Metered heaters can require a physical reset. Only a reported off state establishes an interruption.
-import { numberOf, stateObj, stateOf } from '../core/ha.ts';
-import type { HassStates } from '../core/ha.ts';
-import type { Sample } from '../core/history.ts';
-import { powerText } from '../core/power.ts';
-import { say } from '../core/say.ts';
-import { MINUTE } from '../core/time.ts';
-import type { Device } from '../home/home.ts';
+import { numberOf, stateObj, stateOf } from '../../core/ha.ts';
+import type { HassStates } from '../../core/ha.ts';
+import type { Sample } from '../../core/history.ts';
+import { powerText } from '../../core/power.ts';
+import { say } from '../../core/say.ts';
+import { MINUTE } from '../../core/time.ts';
+import type { Device } from '../../home/home.ts';
 
 type Heater = Device<'heater'>;
 export const heaterIcon = ({ entity, icon }: Pick<Heater, 'entity' | 'icon'>) =>

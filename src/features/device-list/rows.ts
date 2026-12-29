@@ -10,7 +10,7 @@ import { applianceText, wordsOf } from '../../devices/appliance/index.ts';
 import { coverCommands, coverLook, coverName, coverPosition } from '../../devices/cover.ts';
 import { readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
 import type { Detector } from '../../devices/detector.ts';
-import { heaterIcon, readHeater } from '../../devices/heater.ts';
+import { heaterIcon, readHeater } from '../../devices/heater/heater.ts';
 import { readLock } from '../../devices/lock.ts';
 import { buttonsOf, controlsOf, readOther } from '../../devices/other/index.ts';
 import type { Control } from '../../devices/other/index.ts';

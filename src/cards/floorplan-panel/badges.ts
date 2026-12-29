@@ -7,7 +7,7 @@ import { isUnderWay, isWaiting, readAppliance, runningBadge, wordsOf } from '../
 import { coverLook, coverPosition } from '../../devices/cover.ts';
 import { DETECTORS, isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
 import type { Detector } from '../../devices/detector.ts';
-import { heaterIcon, readHeater } from '../../devices/heater.ts';
+import { heaterIcon, readHeater } from '../../devices/heater/heater.ts';
 import { readLock } from '../../devices/lock.ts';
 import { readOther } from '../../devices/other/index.ts';
 import type { Tone } from '../../devices/other/index.ts';

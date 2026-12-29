@@ -2,7 +2,7 @@
 // and the button for the window with warnings, Home health and the settings (status-part.ts). The tabs are tabs-part.ts.
 
 import { areaName, stateOf } from '../../core/ha.ts';
-import { readHeater } from '../../devices/heater.ts';
+import { readHeater } from '../../devices/heater/heater.ts';
 import { HealthWatch } from '../../features/health/watch.ts';
 import { numberText, say, sayCount } from '../../core/say.ts';
 import { clock, hourNow } from '../../core/time.ts';

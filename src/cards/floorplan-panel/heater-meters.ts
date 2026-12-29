@@ -4,7 +4,7 @@ import { HistoryRequest } from '../../core/history.ts';
 import type { Sample } from '../../core/history.ts';
 import { numberText, say } from '../../core/say.ts';
 import { durationText, HOUR, MINUTE, timeText } from '../../core/time.ts';
-import { heaterIcon, highSince, lifetime, readHeater, restoreHeater, threshold } from '../../devices/heater.ts';
+import { heaterIcon, highSince, lifetime, readHeater, restoreHeater, threshold } from '../../devices/heater/heater.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Device } from '../../home/home.ts';
 import { html } from '../../ui/html.ts';

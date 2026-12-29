@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
 import { actionsOn, devicesIn, devicesOf, devicesOn, mainPlayer, readHome, unknownOption } from '../../src/home/home.ts';
-import { highSince, readHeater, restoreHeater } from '../../src/devices/heater.ts';
+import { highSince, readHeater, restoreHeater } from '../../src/devices/heater/heater.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
 import { privateModule, useModules } from '../../src/home/modules.ts';
