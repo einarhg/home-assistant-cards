@@ -174,6 +174,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Know what a robot or appliance does, in words | `readVacuum`, `readAppliance`, `noteOf`, `timeLeft` in `devices/` |
 | Know what can be asked of an appliance now, and what its button sends | `offerOf` in `devices/appliance/`. Ask again at the tap |
 | Show, read or command a device without a kind of its own | `readOther`, `buttonsOf`, `callOf`, `troubleOf` in `devices/other/` |
+| Tell a car or an electric bike from what belongs to a room | `isVehicle` in `devices/vehicle.ts` |
+| Know whether everything that guards the home is closed and answers | `isCalm` in `features/warnings/warnings.ts` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |
 | Open, stop and close a cover, and show how far it is open | `coverCommands` in `devices/cover.ts`, `openBarHtml` in `features/covers/open-bar.ts` |
 | Show and set a room's wake-up alarm, or know when it rings next | `AlarmControl`, `nextRing` in `features/alarm/alarm.ts` |
