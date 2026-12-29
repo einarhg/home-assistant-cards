@@ -45,21 +45,24 @@ export function addFree(form: Fields, at: string) {
   return true;
 }
 
-export function entitiesHtml(form: Fields, { at, label, value }: Place, about: About) {
-  const { hass, settings } = form, now = entitiesOf(value), device = deviceAt(settings, at), roles = rolesOf(device);
+/** The entities of a device, or what can be set on it: that has no names of a module's, and only takes what can be set. */
+export function entitiesHtml(form: Fields, { at, rule, label, value }: Place, about: About) {
+  const sets = at.endsWith('/controls') && rule.sort.is === 'names' ? rule.sort.item : undefined;
+  const { hass, settings } = form, now = entitiesOf(value), device = deviceAt(settings, at), roles = sets ? {} : rolesOf(device);
   const free = Object.keys(now).filter((name) => !roles[name]), chosen = Object.keys(now).length;
   const row = (role: string, name: string, domain?: string) => html`<div class="field"><div role="group" aria-label=${name}><span>${name}</span>${
-    form.entity({ at: `${at}/${role}`, rule: entityRule(...(domain ? [domain] : [])), label: { name: label.name }, value: now[role] || undefined },
+    form.entity({ at: `${at}/${role}`, rule: sets ?? entityRule(...(domain ? [domain] : [])), label: { name: label.name }, value: now[role] || undefined },
       { name })}</div></div>`;
-  const missing = missingRoles(hass, settings, at);
+  const missing = sets ? [] : missingRoles(hass, settings, at);
   const freeRow = (name: string) => html`<div class="rows"><div>${row(name, name)}<button class="btn round" data-do="f-clear" data-at=${`${at}/${name}`}
     aria-label=${say('Take out {name}', { name })}>${haIcon('mdi:close')}</button></div></div>`;
-  const add = () => html`<div class="new"><input name="f-fresh" .value=${form.fresh} placeholder="battery" aria-label=${
+  const add = () => html`<div class="new"><input name="f-fresh" .value=${form.fresh} placeholder=${sets ? 'limit' : 'battery'} aria-label=${
     say('Name of another entity')} autocomplete="off"
     autocapitalize="none" spellcheck="false"><button class="btn" data-do="f-free" data-at=${at} ?disabled=${!form.fresh.trim()}>${say('Add')}</button></div>`;
   return html`${missing.length ? html`<div class="field"><button class="btn" data-do="f-roles" data-at=${at}>${haIcon('mdi:auto-fix')}${
     say('Fill in what Home Assistant has: {n}', { n: missing.length })}</button></div>` : ''}
-    <details ?open=${device.kind === 'other'}><summary>${about.name} <b>${chosen}</b></summary>${about.hint ? html`<p class="hint">${about.hint}</p>` : ''}
+    <details ?open=${sets ? chosen > 0 : device.kind === 'other'}><summary>${about.name} <b>${chosen}</b></summary>${
+      about.hint ? html`<p class="hint">${about.hint}</p>` : ''}
       ${Object.entries(roles).map(([role, { about: what, domain }]) => row(role, sayWord(what), domain))}${free.map(freeRow)}${
         device.kind === 'other' || free.length ? add() : ''}</details>`;
 }

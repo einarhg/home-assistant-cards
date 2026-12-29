@@ -23,6 +23,7 @@ export function wireActions(card: HomeMap) {
   const vacuum = (id?: string) => devicesOf(card.home, 'vacuum').find((v) => v.id === id);
   card.music.wire();
   card.sheet.lights.bind();
+  card.sheet.devices.bind(root);
   card.lights.controls.bind();
   bindHold(root, '[data-wash]', (el) => {
     const machine = appliance(el.dataset.wash);

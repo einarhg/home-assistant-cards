@@ -161,7 +161,10 @@ function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string
     ask(say('These only have readings, so none was taken: {names}. Should some be on a screen? The Home Map has the tabs Security and Energy for that.',
       { names: some(readings) }));
   }
-  if (moments.length) ask(say('These tell only when something happens, like a doorbell: {names}. A module can show that.', { names: some(moments) }));
+  if (moments.length) {
+    const names = some(moments);
+    ask(say('These tell only when something happens, like a doorbell: {names}. Should one be on a screen, with when it was?', { names }));
+  }
   const people = of('person');
   for (const entity of people) {
     const name = String(stateObj(hass, entity)?.attributes?.friendly_name ?? entity.slice('person.'.length));

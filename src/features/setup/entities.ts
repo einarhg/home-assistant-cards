@@ -3,6 +3,7 @@
 import { areaOf, isMissing, stateObj } from '../../core/ha.ts';
 import { numberText, say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
+import { durationText } from '../../core/time.ts';
 import { html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import type { SetupHass } from './inventory.ts';
@@ -17,6 +18,11 @@ export function entitySays(hass: SetupHass, id: string) {
   // When a script or a button was used last tells nobody which one it is. One that nobody has used yet isn't offline.
   if (/^(script|scene|button|input_button)\./.test(id)) return state === 'unavailable' ? say('Offline') : '';
   if (isMissing(state)) return say('Offline');
+  // A time by how far it is from now.
+  if (/^\d{4}-\d\d-\d\dT/.test(state)) {
+    const since = Date.now() - Date.parse(state);
+    return say(since < 0 ? 'in {time}' : '{time} ago', { time: durationText(Math.abs(since)) });
+  }
   if (id.startsWith('climate.')) return a.current_temperature == null ? '' : `${numberText(Number(a.current_temperature))}°`;
   if (state === 'on' || state === 'off') return say(state === 'on' ? 'On' : 'Off');
   return `${Number.isFinite(Number(state)) ? numberText(state) : humanize(state)}${a.unit_of_measurement ? ` ${String(a.unit_of_measurement)}` : ''}`;

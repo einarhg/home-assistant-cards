@@ -46,8 +46,11 @@ doing:
 
 - **On the plan** it is a badge at `at`. It lights up while the device is at work. A tap opens Home Assistant's own details, with
   all that they offer: the picture of a camera, the target of a humidifier, the buttons of a mower.
-- **In its room** on the Home Map it says what it is doing. What `entities` names are its facts, such as "Battery 62%", except
+- **In its room** on the Home Map it says what it is doing. What `entities` names are its facts, such as "Battery 62%" or "Finished at 05:40", except
   a button, a script or a scene: that becomes a button, "Cut edges", which waits for a second tap.
+- **To set something** on it, name it in `controls`: `{ "charging": "switch.charger", "limit": "number.charger_limit", "mode": "select.charger_mode" }`. A number goes in steps
+  within its bounds, a choice is a list, and a switch waits for a second tap. Nothing else can be set, also not what `entities` names. A lock or an alarm system can't be here.
+- **What only tells when something happens,** such as `event.front_doorbell`, says when that was: "Ring at 12:04".
 - **When it reports an error,** that is a warning on the Home Map and on the small greeting card.
 - **A car** or an electric bike is one device, known by where it is or how far it went. The first draft takes none of its locks, thermostats or
   sensors for those of the room.
@@ -200,7 +203,8 @@ export default ({ base, numberOf }) => ({
   comes from there. So a private `home-connect` with one function changes one thing about the project's. A player has no
   basics: a new one has to offer everything in [its contract](../src/devices/player/types.ts).
 - **A device of the kind `other`** answers three questions: `read` says what it is doing, how that looks and its facts,
-  `buttons` what can be pressed, and `call` what a button does. Buttons that are entities need no `call`: `base` presses the
+  `buttons` what can be pressed, and `call` what a button does. `read` gets a third thing, how the home writes a time: hand it on, `base.read(hass, device, when)`, or
+  the times stay out. Buttons that are entities need no `call`: `base` presses the
   one that `entities` has under the ID of the button. [The cat feeder](../config/townhouse/modules/cat-feeder.js) is an example. A
   button that opens or starts something gets `confirm: true`. One that unlocks or disarms never shows.
 - **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf`, `isMissing`,

@@ -1,5 +1,6 @@
 // Devices that are of no kind of their own. The cards read and command them here.
 
+import type { When } from '../../core/time.ts';
 import type { Call } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
 import { general } from './general.ts';
@@ -7,6 +8,8 @@ import type { Hass, Other, OtherModule, Tone } from './types.ts';
 
 export { alarmRests, isAlarmPanel } from './alarm-panel.ts';
 export { isContact } from './contact.ts';
+export { controlsOf, setCall } from './controls.ts';
+export type { Control } from './controls.ts';
 export type { Other, OtherButton, OtherState, Tone } from './types.ts';
 
 /** The project's modules. A new brand is a file and a line here. */
@@ -14,9 +17,9 @@ export const otherModules: readonly OtherModule[] = [general];
 const find = moduleFinder('other', otherModules, general);
 export const moduleOf = (device: Other) => find(device.module);
 
-/** What a device is doing. The icon of the settings wins. */
-export function readOther(hass: Hass, device: Other) {
-  const state = moduleOf(device).read(hass, device);
+/** What a device is doing. The icon of the settings wins. `when`: how the home writes a time. */
+export function readOther(hass: Hass, device: Other, when?: When) {
+  const state = moduleOf(device).read(hass, device, when);
   return { ...state, icon: device.icon ?? state.icon };
 }
 
@@ -39,4 +42,4 @@ export function troubleOf(hass: Hass, device: Other) {
 }
 
 /** Every entity the cards must watch. */
-export const watches = ({ entity, entities = {} }: Other) => [entity, ...Object.values(entities)];
+export const watches = ({ entity, entities = {}, controls = {} }: Other) => [entity, ...Object.values(entities), ...Object.values(controls)];

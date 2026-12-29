@@ -38,7 +38,7 @@ export class DeviceTabPart {
     const worst = warnings(hass, home).map(({ entity }) => entity);
     const placeOf = ({ entity }: { entity: string }) => (worst.includes(entity) ? worst.indexOf(entity) : worst.length);
     const devices = devicesOn(home, open).sort((a, b) => placeOf(a) - placeOf(b));
-    card.fill('device-tab', devices.length ? html`${deviceSections(hass, devices, card.confirm.armed)}` : this.emptyHtml(open));
+    card.fill('device-tab', devices.length ? html`${deviceSections(hass, devices, card.sheet.devices.look)}` : this.emptyHtml(open));
   }
 
   /** What belongs here. Whoever may change the settings gets the words for an LLM, which can fill it. */

@@ -104,7 +104,7 @@
 <ha-icon icon="mdi:arrow-right"></ha-icon><span>New washer State<small>Stop · sensor.demo_new_washer_machine_state</small></span></div></li>
 <li><b>Time left, or when it finishes</b>
 <div><span>sensor.demo_washing_machine_remaining_program_time<small>Offline</small></span>
-<ha-icon icon="mdi:arrow-right"></ha-icon><span>New washer Finishes<small>2026-12-17T01:30:00Z · sensor.demo_new_washer_completion_time</small></span></div></li>
+<ha-icon icon="mdi:arrow-right"></ha-icon><span>New washer Finishes<small>in 45 min · sensor.demo_new_washer_completion_time</small></span></div></li>
 <li><b>Starts it</b>
 <div><span>button.demo_washing_machine_start<small>Offline</small></span>
 <ha-icon icon="mdi:arrow-right"></ha-icon><span>New washer Start<small>button.demo_new_washer_start</small></span></div></li>

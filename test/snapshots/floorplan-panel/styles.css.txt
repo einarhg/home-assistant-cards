@@ -504,6 +504,9 @@ to{transform:var(--to)}
 .kv+.kv{margin-top:calc(var(--s,1px)*6)}
 .kv .k{display:flex;align-items:center;gap:calc(var(--s,1px)*10);min-width:0;overflow-wrap:anywhere}
 .kv .k ha-icon{flex:none;--mdc-icon-size:calc(var(--s,1px)*20);color:#c1cfe0}
+.kv .step{flex:none;align-items:center;flex-wrap:nowrap}
+.kv .step output{min-width:calc(var(--s,1px)*64);text-align:center;font-variant-numeric:tabular-nums}
+.kv select{width:auto;max-width:60%;flex:0 1 auto}
 .kv:has([data-act=svc]){flex-wrap:nowrap}
 .kv [data-act=svc]{min-width:calc(var(--s,1px)*44);padding:0}
 .facts{margin:calc(var(--s,1px)*4) 0 calc(var(--s,1px)*8);font-size:calc(var(--s,1px)*13);line-height:1.4;color:#c1cfe0;overflow-wrap:anywhere}

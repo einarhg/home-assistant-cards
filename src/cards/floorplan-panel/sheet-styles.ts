@@ -43,6 +43,8 @@ export const roomSheetCss = [
   .kv+.kv{margin-top:${px(6)}}
   .kv .k{display:flex;align-items:center;gap:${px(10)};min-width:0;overflow-wrap:anywhere}
   .kv .k ha-icon{flex:none;--mdc-icon-size:${px(20)};color:${SOFT}}
+  .kv .step{flex:none;align-items:center;flex-wrap:nowrap}.kv .step output{min-width:${px(64)};text-align:center;font-variant-numeric:tabular-nums}
+  .kv select{width:auto;max-width:60%;flex:0 1 auto}
   .kv:has([data-act=svc]){flex-wrap:nowrap}.kv [data-act=svc]{min-width:${px(44)};padding:0}
   .facts{margin:${px(4)} 0 ${px(8)};font-size:${TYPE.small};line-height:1.4;color:${SOFT};overflow-wrap:anywhere}
   .each summary{min-height:${px(44)};display:flex;align-items:center;gap:${px(10)};cursor:pointer;color:${SKY};font-size:${TYPE.words}}`,

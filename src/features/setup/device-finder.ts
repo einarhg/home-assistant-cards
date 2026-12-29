@@ -12,7 +12,7 @@ import { entityName, entitySays } from './entities.ts';
 import { DEVICE_ICONS, KINDS } from './fields/device-labels.ts';
 import { inventory } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
-import { asOther, moreOf, QUIET, WHY, whyNot } from './left-out.ts';
+import { asOther, bellsOf, moreOf, QUIET, WHY, whyNot } from './left-out.ts';
 import type { Why } from './left-out.ts';
 
 /** So many are listed at once. */
@@ -27,7 +27,7 @@ const placeOf = ({ as, why }: Offer) => (as ? 0 : why && QUIET.includes(why) ? 2
 export function offersOf(hass: SetupHass, settings: Settings): Offer[] {
   const used = usedEntities(settings), all = inventory(hass);
   const isFree = ({ entity }: FoundDevice) => !!entity && !used.has(entity);
-  const more = all.filter((device) => !device.entities.every(({ id }) => used.has(id))).flatMap((device) => moreOf(hass, device));
+  const more = all.flatMap((device) => [...moreOf(hass, device), ...bellsOf(hass, device)]);
   const rest = all.filter(({ kind, entities }) => !kind && !entities.some(({ id }) => used.has(id)));
   return [
     ...all.filter((device) => device.kind && isFree(device)).map((device) => ({ device, as: device })),

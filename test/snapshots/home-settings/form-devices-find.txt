@@ -89,6 +89,9 @@
 <button class="btn wide" data-do="found" data-entity="lawn_mower.demo_mower" data-kind="other">
 <ha-icon icon="mdi:devices"></ha-icon><span>Mower<small>Anything else · Docked</small></span>
 <ha-icon icon="mdi:plus"></ha-icon></button>
+<button class="btn wide" data-do="found" data-entity="event.demo_bell_ding" data-kind="other">
+<ha-icon icon="mdi:help-circle-outline"></ha-icon><span>Doorbell<small>Tells only when something happens, like a doorbell · 3 h ago</small></span>
+<ha-icon icon="mdi:plus"></ha-icon></button>
 <button class="btn wide" data-do="found" data-entity="media_player.demo_session" data-kind="player">
 <ha-icon icon="mdi:help-circle-outline"></ha-icon><span>Film session<small>A player of no type. It may only be a window into another one · Playing</small></span>
 <ha-icon icon="mdi:plus"></ha-icon></button>
@@ -101,8 +104,6 @@
 <button class="btn wide" data-do="found" data-entity="switch.demo_office_fan" data-kind="other">
 <ha-icon icon="mdi:help-circle-outline"></ha-icon><span>switch.demo_office_fan<small>Has a switch, which can also be a button or a light of a room · Off</small></span>
 <ha-icon icon="mdi:plus"></ha-icon></button>
-<div class="nokind"><span>Doorbell<small>Tells only when something happens, like a doorbell. A module can show it</small></span>
-<button class="btn" data-device="bell" data-do="ask">Ask an LLM</button></div>
 <div class="nokind"><span>dev_bathroom_radiator<small>Only tells its battery, which Home health watches</small></span></div>
 <div class="nokind"><span>dev_bedroom_radiator<small>Only tells its battery, which Home health watches</small></span></div>
 <div class="nokind"><span>dev_outside_sensor<small>Only tells its battery, which Home health watches</small></span></div>

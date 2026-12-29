@@ -334,7 +334,7 @@ Two tabs that a home picks and fills with its own devices. They are only there w
 - **On Security** are the locks, the doors to the outside and the detectors, without any setting. Everything else says so with
   [`tab`](settings.md#devices): an alarm system, a garage door, a window, a camera.
 - **On Energy** is what says so: a meter, solar panels, a battery, a charger, a boiler.
-- **The side panel** lists them, also those that are in no room. What there is a warning about comes first. One with facts or buttons has a section of its own.
+- **The side panel** lists them, also those that are in no room. What there is a warning about comes first. One with facts, buttons or something to set has a section of its own.
 - **On the plan** only the badges of these devices show, and the lamps step back. A tap on a room opens it, as on Home.
 - **An empty tab** says what belongs there, and gives an administrator a request to copy for an LLM.
 

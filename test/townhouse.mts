@@ -47,6 +47,8 @@ export const townhouseStates = (): TestStates => ({
   'lawn_mower.garden': s('mowing', { friendly_name: 'Mower' }), 'sensor.mower_battery': s('81.4', { unit_of_measurement: '%' }),
   'sensor.feeder_scale': s('12', { unit_of_measurement: 'g' }), 'sensor.feeder_last_meal': s('07:30'), 'script.feed_the_cat': s('off'), 'button.feeder_clean': s('unknown'),
   'alarm_control_panel.house': s('disarmed'), 'cover.garage_door': s('closed', { device_class: 'garage' }), 'binary_sensor.living_room_window': s('off', { device_class: 'window' }),
+  'sensor.car_charger_status': s('charging'), 'sensor.car_charger_full_at': s('2026-12-20T17:40:00Z', { device_class: 'timestamp' }), 'switch.car_charger': s('on'),
+  'number.car_charger_limit': s('16', { min: 6, max: 32, step: 1, unit_of_measurement: 'A' }), 'select.car_charger_mode': s('solar_only', { options: ['fast', 'solar_only', 'off_peak'] }),
   'sensor.grid_power': s('1100', { unit_of_measurement: 'W' }), 'sensor.solar_power': s('4.2', { unit_of_measurement: 'kW' }), 'sensor.battery_power': s('800', { unit_of_measurement: 'W' }), 'sensor.car_charger_power': s('3.6', { unit_of_measurement: 'kW' }),
   'script.save_guard': s('off'), 'script.garage_door': s('off'), 'scene.away': s('unknown'),
 });

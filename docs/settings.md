@@ -234,6 +234,7 @@ Every device has a `kind`, an `entity`, and these:
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
 | `entity` * | any entity | Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details |
 | `entities` | by name: any entity | More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes a button with that name |
+| `controls` | by name: `switch.…`, `input_boolean.…`, `number.…`, `input_number.…`, `select.…`, `input_select.…` | What can be set where the device is listed, by names you choose: a switch, a number within its bounds, or one of its choices. A switch waits for a second tap. New in 2.29.0 |
 
 ## `actions[]`
 

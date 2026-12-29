@@ -2,6 +2,7 @@
 // this small on purpose. A device that needs a screen or a drawing of its own is a new kind (docs/devices.md).
 
 import type { HassStates } from '../../core/ha.ts';
+import type { When } from '../../core/time.ts';
 import type { Device } from '../../home/home.ts';
 import type { Call, Described } from '../facts.ts';
 import type { MakeModule } from '../registry.ts';
@@ -32,7 +33,8 @@ export interface OtherButton {
 
 export interface OtherModule extends Described {
   kind: 'other';
-  read(hass: Hass, device: Other): OtherState;
+  /** `when`: how the home writes a time. Without it there is no place for one. */
+  read(hass: Hass, device: Other, when?: When): OtherState;
   /** What can be pressed now, the most useful first. */
   buttons(hass: Hass, device: Other): OtherButton[];
   /** The call for one of its buttons, or nothing when this device can't. Then the button doesn't show. */

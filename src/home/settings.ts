@@ -140,6 +140,8 @@ const devices = {
       + ' A tap opens its details', entity()),
     entities: maybe(about('More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes'
       + ' a button with that name', byName(entity()))),
+    controls: maybe(about('What can be set where the device is listed, by names you choose: a switch, a number within its bounds, or one of its choices.'
+      + ' A switch waits for a second tap. New in 2.29.0', byName(entity('switch', 'input_boolean', 'number', 'input_number', 'select', 'input_select')))),
   }),
 };
 

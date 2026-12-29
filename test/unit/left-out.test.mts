@@ -92,7 +92,7 @@ test('the report says what only has readings and where it could go, and what els
   ]);
   assert.deepEqual(lines['More of a device that is here already'],
     ['camera.garden (Example One): camera.garden', 'camera.drive (Example One): camera.drive', 'siren.recorder (Example One): siren.recorder']);
-  assert.deepEqual(lines['Tells only when something happens, like a doorbell. A module can show it'],
+  assert.deepEqual(lines['Tells only when something happens, like a doorbell'],
     ['Beam (Example One): event.beam_passed', 'Doorbell (Example One): event.doorbell_ding', 'Porch (Example One): event.porch_bell'], 'also the bell of a camera');
   assert.deepEqual(lines['Players of no type. Many are only a window into another one'], ['Session (Example One)']);
   assert.match(questions.join('\n'), /These only have readings, so none was taken: Air monitor, Dryer, Grid meter, Home battery, Solar array\./);
@@ -106,7 +106,8 @@ test('what a device without a kind is added as only shows what it says: the best
   assert.deepEqual([kind, entity, roles, tab], ['other', 'sensor.home_battery_status', { power: 'sensor.home_battery_power', charge: 'sensor.home_battery_charge' }, 'energy']);
   assert.deepEqual([as.Charger!.entity, as.Charger!.roles, as.Charger!.tab], ['sensor.charger_power', {}, 'energy'], 'its switch and its limit stay out');
   assert.equal(whyNot(inventory(mixed()).find(({ name }) => name === 'Remote')!), 'remote', 'nobody is asked about a remote control');
-  assert.deepEqual([as.Plug!.entity, as.Session!.kind, as.Doorbell, as.Phone, as.Router], ['switch.plug', 'player', undefined, undefined, undefined]);
+  assert.deepEqual([as.Plug!.entity, as.Session!.kind, as.Phone, as.Router], ['switch.plug', 'player', undefined, undefined]);
+  assert.deepEqual([as.Doorbell!.entity, as.Doorbell!.tab], ['event.doorbell_ding', 'security'], 'it says when somebody rang last');
 });
 
 test('a radiator whose heating somebody hid is the room’s, and a thermometer that an area names is on a screen', () => {

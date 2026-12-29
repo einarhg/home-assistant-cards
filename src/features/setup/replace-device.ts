@@ -62,11 +62,12 @@ export interface Replacement {
 /** What only counts for the old machine: the numbers and the place of its own map, its entry among the integrations, and from how many watts it runs. */
 const ITS_OWN = ['map', 'map_id', 'config_entry', 'running_watts'];
 /** What is seen to apart from the entities that stand alone. The reminder of a finished load stays as it is. */
-const APART = ['entity', 'entities', 'module', 'waiting'];
+const APART = ['entity', 'entities', 'controls', 'module', 'waiting'];
 
 /** The device in place `n` of the settings, with `found` instead of the machine that it is now. */
 export function replacedBy(hass: SetupHass, settings: Settings, n: number, found: FoundDevice): Replacement {
-  const before = settings.devices![n]! as Device & { module?: string; type?: string; waiting?: string; entities?: Record<string, string> };
+  type Names = Record<string, string>;
+  const before = settings.devices![n]! as Device & { module?: string; type?: string; waiting?: string; entities?: Names; controls?: Names };
   const all = inventory(hass), named = entitiesIn(before), exists = (entity: string) => !!stateObj(hass, entity);
   const olds = all.filter((one) => one.id !== found.id && isKind(one, before.kind) && has(one, named));
   const old = new Set([machineOf(hass, before.entity), ...olds.map(({ id }) => id)]);
@@ -102,6 +103,13 @@ export function replacedBy(hass: SetupHass, settings: Settings, n: number, found
   }
   if (Object.keys(roles).length) next.entities = roles;
   else delete next.entities;
+  const controls = Object.entries(before.controls ?? {}).flatMap(([name, entity]) => {
+    const now = goes(entity) ? like(entity) : entity;
+    put(`controls/${name}`, entity, now);
+    return now ? [[name, now] as const] : [];
+  });
+  if (controls.length) next.controls = Object.fromEntries(controls);
+  else delete next.controls;
 
   // The numbers of the rooms are for the old robot's map. One that cleans the areas of Home Assistant only takes from them which rooms it may clean.
   for (const key of [...ITS_OWN, ...(before.kind === 'vacuum' && found.module ? ['rooms'] : [])]) {

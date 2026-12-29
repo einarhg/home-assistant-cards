@@ -1,10 +1,69 @@
-// What a tap on the row of a device does.
+// What a tap on the row of a device does: locks a door, presses a button of a device, or sets what a home lets its cards set.
 
 import { canLock, stateOf } from '../../core/ha.ts';
+import { Pending } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
+import { buttonsOf, callOf, controlsOf, setCall } from '../../devices/other/index.ts';
+import { devicesOf } from '../../home/home.ts';
+import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
+import { pressKey } from './rows.ts';
+import type { Look } from './rows.ts';
 
 /** Locks a door that is unlocked. No card unlocks one. */
 export function lockDoor(card: Pick<CardHost, 'hass' | 'report' | 'call'>, entity: string) {
   if (canLock(stateOf(card.hass, entity))) void card.report(card.call('lock', 'lock', { entity_id: entity }), say('Locking…'));
+}
+
+/** The devices of no kind that a card lists: what can be pressed or set on them. */
+export class DeviceControls {
+  private readonly card: Pick<CardHost, 'home' | 'hass' | 'isConnected' | 'call' | 'report' | 'redraw'>;
+  private readonly confirm: ConfirmTap;
+  /** What was just set here, until Home Assistant says the same. Then quick taps on a number add up. */
+  private pending = new Pending();
+
+  constructor(card: DeviceControls['card'], confirm: ConfirmTap) {
+    this.card = card;
+    this.confirm = confirm;
+  }
+
+  /** One of its choices was picked. Everything else is a tap, which the card hands over. */
+  bind(root: ShadowRoot) {
+    root.addEventListener('change', ({ target }) => {
+      if (target instanceof HTMLSelectElement && target.dataset.set) this.set(target.dataset.id, target.dataset.set, target.value);
+    });
+  }
+
+  /** What the rows are drawn with. */
+  get look(): Look {
+    const { card: { hass, home }, pending, confirm: { armed } } = this;
+    pending.settle(hass);
+    return { when: home, armed, state: (id) => pending.value(hass, id) };
+  }
+
+  private device(id: string | undefined) { return devicesOf(this.card.home, 'other').find((other) => other.id === id); }
+
+  press(id: string | undefined, pressed: string | undefined) {
+    const { card, confirm } = this, device = this.device(id);
+    const button = device && buttonsOf(card.hass, device).find((one) => one.id === pressed);
+    const call = button && callOf(card.hass, device, button.id);
+    if (!call) return;
+    const sure = !button.confirm || confirm.tap(pressKey(device.id, button.id));
+    card.redraw();
+    if (sure) void card.report(card.call(...call), `${device.name} · ${button.name}`);
+  }
+
+  /** `to`: what it is to be, as a state. It may have changed since the row was drawn, so it is looked up anew. */
+  set(id: string | undefined, name: string | undefined, to = '') {
+    const { card, confirm, pending } = this, device = this.device(id);
+    const control = device && controlsOf(card.hass, device, this.look.state).find((one) => one.id === name);
+    const call = control && setCall(card.hass, device, control.id, to);
+    if (!call) return card.redraw(); // the choice goes back to what it is
+    if (control.is === 'switch' && !confirm.tap(pressKey(device.id, control.id))) return card.redraw();
+    pending.set(control.entity, to);
+    card.redraw();
+    void pending.track(card, control.entity, card.call(...call));
+    // A device may take it and do nothing. Then what it says shows again, without anything new from Home Assistant.
+    setTimeout(() => { if (this.card.isConnected) this.card.redraw(); }, pending.ms + 100);
+  }
 }

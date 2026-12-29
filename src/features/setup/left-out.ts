@@ -14,7 +14,7 @@ export const QUIET: readonly Why[] = ['room', 'person', 'remote', 'battery', 'no
 export const WHY: Readonly<Record<Why, Word>> = {
   unclear: 'Says what it is doing. A washer, dryer or dishwasher?', switch: 'Has a switch, which can also be a button or a light of a room',
   room: 'Belongs to a room: add it there', person: 'A phone or a tracker. The cards show people by Home Assistant’s persons',
-  moments: 'Tells only when something happens, like a doorbell. A module can show it', readings: 'Only has readings',
+  moments: 'Tells only when something happens, like a doorbell', readings: 'Only has readings',
   remote: 'Sends what somebody presses, for automations', battery: 'Only tells its battery, which Home health watches',
   player: 'A player of no type. It may only be a window into another one', nothing: 'Has nothing that a card could show',
 };
@@ -53,9 +53,9 @@ export const readingsOf = ({ entities }: FoundDevice) => entities.filter(isReadi
 
 const ENERGY = ['power', 'energy', 'energy_storage'], GUARDS = ['door', 'window', 'garage_door', 'opening', 'safety', 'tamper', 'lock', 'vibration'];
 /** The tab of the Home Map where its readings belong, if any. */
-function tabFor({ entities }: FoundDevice): DeviceTab | undefined {
-  const measures = (classes: readonly string[]) => entities.some((one) => isReading(one) && classes.includes(one.deviceClass ?? ''));
-  return measures(ENERGY) ? 'energy' : measures(GUARDS) ? 'security' : undefined;
+function tabFor(device: FoundDevice): DeviceTab | undefined {
+  const measures = (classes: readonly string[]) => device.entities.some((one) => isReading(one) && classes.includes(one.deviceClass ?? ''));
+  return measures(ENERGY) ? 'energy' : measures(GUARDS) || device.entities.some(isBell) ? 'security' : undefined;
 }
 
 /** So many readings are its facts at first. Somebody can add the others. */
@@ -64,9 +64,9 @@ const FACTS = 4;
 export function asOther(device: FoundDevice): FoundDevice | undefined {
   const why = whyNot(device), players = device.entities.filter(isIn('media_player'));
   if (why === 'player') return { ...device, kind: 'player', entity: players[0]!.id, support: 'basics' };
-  if (!why || why === 'moments' || QUIET.includes(why)) return undefined;
+  if (!why || QUIET.includes(why)) return undefined;
   const readings = readingsOf(device), namesOf = ownNames(device), tab = tabFor(device);
-  const entity = (why === 'unclear' ? device.entity : undefined) ?? readings[0]?.id ?? device.switches?.[0];
+  const entity = (why === 'unclear' ? device.entity : why === 'moments' ? momentsOf(device)[0] : undefined) ?? readings[0]?.id ?? device.switches?.[0];
   if (!entity) return undefined;
   const facts = readings.filter(({ id }) => id !== entity).map((one) => [namesOf(one)[0]!, one.id] as const).filter(([name]) => /^[a-z][a-z0-9_]*$/.test(name));
   const { id, name, area, manufacturer, model, entities } = device;
@@ -84,6 +84,10 @@ export function moreOf(hass: SetupHass, device: FoundDevice): FoundDevice[] {
     ...device, name: nameOf(id), entity: id, roles: {}, tab: /^(?:camera|siren)\./.test(id) ? 'security' : device.tab,
   }));
 }
+/** The bell of a doorbell that is known by its camera, as a device of its own. */
+export const bellsOf = (hass: SetupHass, device: FoundDevice): FoundDevice[] => (!device.kind ? [] : device.entities.filter(isBell).map(({ id }) => ({
+  ...device, name: String(hass.states?.[id]?.attributes?.friendly_name ?? id), kind: 'other', entity: id, support: 'basics', roles: {}, tab: 'security',
+})));
 /** What only tells when something happens: all that a device without a kind has, or the bell of a doorbell that is known by its camera. */
 export const momentsOf = (device: FoundDevice) => device.entities.filter(whyNot(device) === 'moments' ? isIn('event') : isBell).map(({ id }) => id);
 

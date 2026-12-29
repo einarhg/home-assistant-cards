@@ -48,6 +48,15 @@ export function hourText(at: Moment, { timeZone, units: { hour12, language } }: 
 
 export const MINUTE = 60000, DAY = 86400000;
 
+/** When something was or will be: "05:40" today, "Wed 05:40" within a week, else its day. '' when it is no time. */
+export function momentText(at: Moment, when: When, now = Date.now()) {
+  const day = (moment: Moment) => new Intl.DateTimeFormat('en-CA', { timeZone: when.timeZone }).format(new Date(moment));
+  const time = timeText(at, when);
+  if (!time || day(at) === day(now)) return time;
+  if (Math.abs(new Date(at).getTime() - now) < 6 * DAY) return `${dateText(at, when, { weekday: 'short' })} ${time}`;
+  return dateText(at, when, { weekday: 'short', day: 'numeric', month: 'long' });
+}
+
 /** The midnights between two times where the home is, also when the clocks change on the way. */
 export function midnights(start: number, end: number, { timeZone }: Pick<When, 'timeZone'>) {
   const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone });

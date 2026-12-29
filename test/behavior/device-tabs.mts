@@ -91,6 +91,32 @@ export const deviceTabs: Behavior[] = [
     },
   },
   {
+    name: 'a charger is set from its tab: the current in steps, its mode from a list, and the switch with a second tap', scenario: 'townhouse-energy',
+    async check(page) {
+      const box = page.locator('#device-tab'), calls = () => page.evaluate(() => window.calls.splice(0));
+      assert.match(await box.innerText(), /Car charger · Charging[\s\S]*Full at 12:40\sPM/);
+      const up = box.getByRole('button', { name: 'Limit: Higher' });
+      await up.click();
+      await up.click();
+      assert.equal(await box.locator('output').innerText(), '20 A', 'they add up before Home Assistant answers');
+      await box.locator('select[data-set=mode]').selectOption('off_peak');
+      assert.deepEqual(await calls(), [
+        'number.set_value {"entity_id":"number.car_charger_limit","value":18}', 'number.set_value {"entity_id":"number.car_charger_limit","value":20}',
+        'select.select_option {"entity_id":"select.car_charger_mode","option":"off_peak"}',
+      ]);
+      const power = box.getByRole('switch');
+      assert.equal(await power.getAttribute('aria-checked'), 'true');
+      await power.click();
+      assert.deepEqual(await calls(), [], 'the first tap only asks');
+      await power.click();
+      assert.deepEqual(await calls(), ['switch.turn_off {"entity_id":"switch.car_charger"}']);
+      assert.equal(await power.getAttribute('aria-checked'), 'false');
+      await setState(page, 'number.car_charger_limit', 'unavailable');
+      await up.waitFor({ state: 'detached', timeout: 9000 });
+      assert.match(await box.innerText(), /Limit · Offline/);
+    },
+  },
+  {
     name: 'what is wrong shows on Energy too, and in a home without Security', scenario: 'townhouse-energy',
     async check(page) {
       await setState(page, 'alarm_control_panel.house', 'triggered');

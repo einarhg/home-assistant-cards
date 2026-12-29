@@ -7,10 +7,8 @@ import { coverPosition } from '../../devices/cover.ts';
 import { lightRow } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
-import { buttonsOf, callOf } from '../../devices/other/index.ts';
 import { roomsBehind } from '../../devices/vacuum/index.ts';
-import { lockDoor } from '../../features/device-list/actions.ts';
-import { pressKey } from '../../features/device-list/rows.ts';
+import { DeviceControls, lockDoor } from '../../features/device-list/actions.ts';
 import { LightControls } from '../../features/lights/controls.ts';
 import { HeaterMeters } from './heater-meters.ts';
 import { sheetBodyHtml, sheetHeadHtml } from './sheet.ts';
@@ -26,6 +24,8 @@ export class SheetPart {
   meters = new HeaterMeters(() => this.card);
   /** The open room's lamps, here and in Lights, and the panel for one lamp. */
   lights: LightControls;
+  /** What can be pressed or set on the devices of no kind, here and wherever else the map lists them. */
+  devices: DeviceControls;
   private open: LightRow | undefined;
   private scenes = new SceneList();
   private previousRoom: string | undefined;
@@ -34,6 +34,7 @@ export class SheetPart {
 
   constructor(card: HomeMap) {
     this.card = card;
+    this.devices = new DeviceControls(card, card.confirm);
     this.lights = new LightControls(card, () => card.lights.opened ?? this.open, () => card.redraw());
   }
 
@@ -65,7 +66,7 @@ export class SheetPart {
       card.fill('sh-head', sheetHeadHtml(card.model, room, this.open));
       card.fill('sh-body', html`${keyed(room.id, sheetBodyHtml(card.model, room, {
         meters: this.meters, row: this.open, scenes: this.scenes.of(hass, room), target: room.climate ? card.targets.get(room.climate) : null,
-        at: (vacuum) => card.roomOf(vacuum)?.id, armed: card.confirm.armed,
+        at: (vacuum) => card.roomOf(vacuum)?.id, look: this.devices.look,
       }))}`);
       if (changed) body.scrollTop = 0;
     } else card.fill('sh-body', nothing);
@@ -120,18 +121,6 @@ export class SheetPart {
     card.style.setProperty('--lift', `${Math.round(-lift)}px`);
   }
 
-  /** A button of a device that is of no kind. */
-  private press(id: string | undefined, pressed: string | undefined) {
-    const { card } = this;
-    const device = devicesOf(card.home, 'other').find((other) => other.id === id);
-    const button = device && buttonsOf(card.hass, device).find((one) => one.id === pressed);
-    const call = button && callOf(card.hass, device, button.id);
-    if (!call) return;
-    const sure = !button.confirm || card.confirm.tap(pressKey(device.id, button.id));
-    card.redraw();
-    if (sure) void card.report(card.call(...call), `${device.name} · ${button.name}`);
-  }
-
   /** A data-act button in the sheet. */
   action(el: HTMLElement | SVGElement) {
     const { card } = this;
@@ -155,7 +144,8 @@ export class SheetPart {
         if (room?.climate) void card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.dataset.m });
         return;
       case 'lock': return lockDoor(card, entity);
-      case 'press': return this.press(zone, el.dataset.button);
+      case 'press': return this.devices.press(zone, el.dataset.button);
+      case 'set': return this.devices.set(zone, el.dataset.set, el.dataset.to);
       case 'svc': {
         const [domain, service] = command.split('.');
         const entities = entity.split(',').filter((id) => domain !== 'cover' || coverPosition(card.hass, id) !== null);

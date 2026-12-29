@@ -50,8 +50,8 @@ export interface SetupReport {
   leftOut: { device: FoundDevice; as: FoundDevice }[];
   /** What a device has besides what stands for it, such as the second camera of a recorder. */
   more: FoundDevice[];
-  /** Doorbells and others that only tell when something happens. */
-  moments: string[];
+  /** Doorbells and others that only tell when something happens, each with the entity that does. */
+  moments: FoundDevice[];
   /** Devices in the settings that the Home Map has no place for. */
   unseen: Device[];
   /** Switches of devices that are nothing else, such as plugs. */
@@ -122,8 +122,8 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
       return as ? [{ device, as }] : [];
     }),
     more: settled.flatMap((device) => moreOf(hass, device)).filter(({ entity }) => !used.has(entity!)),
-    moments: [...new Set(found.filter((device) => isDevice(hass, device)).flatMap((device) =>
-      momentsOf(device).filter((id) => !used.has(id)).map((id) => `${label(device)}: ${id}`)))],
+    moments: found.filter((device, i) => isDevice(hass, device) && found.findIndex(({ id }) => id === device.id) === i).flatMap((device) =>
+      momentsOf(device).filter((id) => !used.has(id)).map((id): FoundDevice => ({ ...device, kind: 'other', entity: id, support: 'basics', roles: {} }))),
     unseen: home.floors.length ? home.devices.filter((device) => isNowhere(home.tabs, device)) : [],
     switches: found.flatMap(({ switches = [] }) => switches.filter((id) => !used.has(id))),
     maps: robotMaps(hass, home),
@@ -206,7 +206,7 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     },
     { title: 'More of a device that is here already', ...offered(r.more.map((as) => ({ as, line: `${label(as)}: ${as.entity!}` }))) },
     { title: 'Only readings, on no screen yet', ...offered(readings.map(({ device, as }) => ({ as, line: readingsLine(device, as) }))) },
-    { title: WHY.moments, lines: r.moments },
+    { title: WHY.moments, ...offered(r.moments.map((as) => ({ as, line: `${label(as)}: ${as.entity!}` }))) },
     { title: 'Players of no type. Many are only a window into another one', ...offered(players.map(({ device, as }) => ({ as, line: label(device) }))) },
     { title: 'Switches on no screen. One can be a button in actions, or a light of a room', lines: r.switches },
   ];

@@ -35,7 +35,7 @@ Take the first one that is enough.
 
 ### Only settings
 
-Any device that has [no kind of its own](devices.md#any-other-device) is `other`: its `entity` says what it is doing, and `entities` are its facts and buttons.
+Any device that has [no kind of its own](devices.md#any-other-device) is `other`: its `entity` says what it is doing, `entities` are its facts and buttons, and `controls` what can be set on it.
 
 ```json
 {

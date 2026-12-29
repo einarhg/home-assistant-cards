@@ -16,6 +16,7 @@ import { cleanRoomText, readVacuum, roomsBehind, roomZones } from '../../devices
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import type { RoomScene } from '../../devices/light/scenes.ts';
 import { buttons, coverRows, detectorRow, doorRow, heaterRow, kv, lockRow, otherSection, rows, speakerRow } from '../../features/device-list/rows.ts';
+import type { Look } from '../../features/device-list/rows.ts';
 import { eachLampHtml, roomMainHtml } from '../../features/lights/room.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
 import type { Home, MapRoom } from '../../home/home.ts';
@@ -67,14 +68,14 @@ const tabTitle = (home: Home, tab: Tab, title: string, label: string) => (hasTab
   ? html`<button class="h" data-shortcut=${tab} aria-label=${label}>${title} ${haIcon('mdi:arrow-top-right')}</button>` : title);
 
 /** Its sections. `row`: its lights. `target`: a target temperature just set, or null. `at`: the room each robot is in.
- *  `armed`: a button that waits for a second tap. */
+ *  `look`: what the rows of its devices are drawn with. */
 export function sheetBodyHtml(model: PlanModel, room: MapRoom, x: {
   row: LightRow;
   scenes: readonly RoomScene[];
   target: Target | null;
   at(vacuum: Vacuum): string | undefined;
   meters: HeaterMeters;
-  armed: string | null;
+  look: Look;
 }) {
   const { hass, home, home: { films } } = model;
   const { row } = x;
@@ -82,7 +83,7 @@ export function sheetBodyHtml(model: PlanModel, room: MapRoom, x: {
   const lights = lampsIn(row).length ? tabTitle(home, 'lights', say('Lights'), say('Open Lights')) : '';
   // Each lamp is on the Lights tab. Only a home without it has them here.
   return html`${roomMainHtml(hass, row, x.scenes, lights)}${films && room.id === films.room ? sectionHtml('', menu()) : ''}
-    ${climateSection(model, room, x.target)}${deviceSections(model, room, x.armed, x.meters)}${cleanSection(model, room, x.at)}
+    ${climateSection(model, room, x.target)}${deviceSections(model, room, x.look, x.meters)}${cleanSection(model, room, x.at)}
     ${hasTab(home, 'lights') ? '' : eachLampHtml(hass, row)}`;
 }
 
@@ -105,7 +106,7 @@ function climateSection(model: PlanModel, room: MapRoom, pending: Target | null)
 }
 
 /** The room's own devices: locks and doors, curtains, heaters, appliances, whatever else there is, speakers and detectors. */
-function deviceSections(model: PlanModel, room: MapRoom, armed: string | null, meters: HeaterMeters) {
+function deviceSections(model: PlanModel, room: MapRoom, look: Look, meters: HeaterMeters) {
   const { hass, home } = model;
   const own = <K extends Parameters<typeof devicesIn>[2]>(kind: K) => devicesIn(home, room.id, kind);
   const doors = [...own('lock').map((lock) => lockRow(hass, lock)), ...own('door').map((door, _, all) => doorRow(hass, door, all.length > 1))];
@@ -116,7 +117,7 @@ function deviceSections(model: PlanModel, room: MapRoom, armed: string | null, m
     rows(say('Door'), doors),
     rows(coversName(hass, own('cover').map(({ entity }) => entity)), coverRows(hass, own('cover'))),
     rows(say('Heating [title]'), own('heater').map((heater) => heater.manual_reset ? meters.row(heater) : heaterRow(hass, heater))),
-    machines, own('other').map((device) => otherSection(hass, device, armed)),
+    machines, own('other').map((device) => otherSection(hass, device, look)),
     rows(say('Music'), own('player').map((player) => speakerRow(hass, player))),
     rows(say('Detectors'), detectors.map((one) => detectorRow(hass, one))),
   ];
