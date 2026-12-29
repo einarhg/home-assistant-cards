@@ -175,6 +175,15 @@ test('lists get more, less and another order, and are gone when they are empty',
   assert.equal(fields.item, 'rooms/den/favourite_scenes/0', 'the open one stays open');
 });
 
+test('the empty Security tab is offered only to a home that has it', () => {
+  const offered = (tabs?: Settings['home'] & object extends { tabs?: infer T } ? T : never) => {
+    const settings = example();
+    settings.home = { ...settings.home, ...(tabs && { tabs }) };
+    return /value="?security/.test(textOf(new HomeForm(settings, {}).html())) || textOf(fieldsOn(settings).fields.html('home', { only: ['tabs'] })).includes('Security');
+  };
+  assert.deepEqual([offered(), offered(['home', 'security'])], [false, true]);
+});
+
 test('ticks say what a home leaves out, and all of them is the same as none chosen', () => {
   const { now, fields, type } = fieldsOn(example());
   const tick = (name: string, value: string, checked: boolean) => type(name, 'on', { checked, dataset: { value } });

@@ -148,9 +148,11 @@ export class PlanModel {
     return devicesIn(this.home, room.id, 'appliance');
   }
 
-  /** A room with appliances and nothing else to see: a tap opens them at once. */
+  /** A room with appliances and nothing else to use: a tap opens them at once. A detector or a door only says how it is. */
   isLaundry(room: MapRoom) {
-    return !room.lamps.length && !room.climate && this.appliances(room).length > 0 && !devicesIn(this.home, room.id, 'other').length;
+    const lit = room.lamps.length || room.light || room.moreLights.length;
+    return !lit && !room.climate && this.appliances(room).length > 0
+      && !(['lock', 'cover', 'heater', 'other', 'player'] as const).some((kind) => devicesIn(this.home, room.id, kind).length);
   }
 
   /** Whether a device on the plan also shows elsewhere on Home: a robot in the side panel, any other where a tap on its room leads. */

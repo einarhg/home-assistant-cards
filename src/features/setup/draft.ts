@@ -4,7 +4,7 @@
 import { areaOf, stateObj } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import type { DeviceSettings, RoomSettings, Settings } from '../../home/settings.ts';
-import { inventory, roomEntities } from './inventory.ts';
+import { inventory, roomEntities, vehicleEntities } from './inventory.ts';
 import type { SetupHass } from './inventory.ts';
 import { settingsFor } from './report.ts';
 
@@ -34,8 +34,9 @@ function lookup(hass: SetupHass) {
     return Array.isArray(list) ? list.map(String) : [];
   };
   const classOf = (id: string) => String(stateObj(hass, id)?.attributes?.device_class ?? '');
-  // A light that shows whether a plug is on, or the temperature of a chip, is no light or temperature of the room.
-  const isHidden = (id: string) => !!(hass.entities?.[id]?.hidden || hass.entities?.[id]?.entity_category);
+  const vehicles = vehicleEntities(hass);
+  // A light that shows whether a plug is on, or the temperature of a chip or a car, is no light or temperature of the room.
+  const isHidden = (id: string) => !!(hass.entities?.[id]?.hidden || hass.entities?.[id]?.entity_category) || vehicles.has(id);
   return {
     ids, of: (domain: string) => ids.filter((id) => id.startsWith(domain + '.')), areaOf: (id: string) => areaOf(hass, id),
     deviceOf, members, classOf, isHidden,

@@ -1491,10 +1491,10 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
-    name: 'a home that leaves Chores out shows the details of its washer and robot instead', scenario: 'now',
+    name: 'a home that leaves Chores out shows the details of its washer and robot instead, also from the washer’s room', scenario: 'now',
     async check(page) {
       await page.evaluate(() => window.changeHome({ 'home.tabs': ['home', 'lights'] }));
-      for (const marker of ['#bd-washer', '#rc7', '#bd-robot']) await page.locator(marker).click();
+      for (const marker of ['#bd-washer', '#rc7', '#sheet [data-wash]', '#sheet [data-act=close]', '#bd-robot']) await page.locator(marker).click();
       assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
       assert.deepEqual(await page.evaluate(() => window.events), [
         'more-info sensor.demo_washing_machine_operation_state', 'more-info sensor.demo_washing_machine_operation_state', 'more-info vacuum.demo_robot_robot_cleaner',

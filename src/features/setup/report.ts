@@ -29,6 +29,8 @@ export interface SetupReport {
   sharedLights: string[];
   /** Lights and thermostats that are in no room of the settings, without the radiators of a room's thermostat. */
   roomless: string[];
+  /** Entities of a device in the settings that are another machine's of the same kind, such as the button of the old washer. */
+  mixed: { device: Device; entity: string; other: string }[];
   /** Devices the settings don't have yet, that a card could show. */
   addable: { device: FoundDevice; room?: string | undefined }[];
   /** Devices in the settings that a module could do more with than now. */
@@ -81,6 +83,15 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
   const hasOwn = (device: FoundDevice) => own.some(({ devices }) => devices.some((d) => d === moduleNow(device)));
   const roomOf = (device: FoundDevice) => home.rooms.find(({ area }) => area && area === device.area)?.id;
   const settled = found.filter(inUse);
+  /** The machine that an entity belongs to. A plug or a helper is none, so a home may use those with any. */
+  const machineOf = (kind: Device['kind'], entity: string) => found.find((one) => one.kind === kind && one.entities.some(({ id }) => id === entity));
+  const mixed = [...devicesOf(home, 'appliance'), ...devicesOf(home, 'vacuum')].flatMap((device) => {
+    const own = machineOf(device.kind, device.entity);
+    return Object.values(device.entities ?? {}).flatMap((entity) => {
+      const theirs = own && machineOf(device.kind, entity);
+      return theirs && theirs.id !== own.id ? [{ device, entity, other: theirs.name }] : [];
+    });
+  });
   return {
     missing: readHome(settings, { areas: hass.areas }).missing,
     gone: named.filter(({ entity }) => !exists(entity)),
@@ -92,6 +103,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
       return names.length > 1 ? `${names.join(', ')}: ${light}` : [];
     }),
     roomless: roomEntities(hass).filter((id) => !used.has(id) && !groups.includes(id) && !lamps.includes(id) && !isCovered(hass, home, id)),
+    mixed,
     addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: roomOf(device) })),
     better: settled.filter((device) => {
       const now = moduleNow(device);
@@ -137,6 +149,10 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     { title: 'Add to the settings', matter: 'repair', lines: r.missing.map(({ path, message }) => `${path} ${message}`) },
     { title: 'A robot’s map has changed, so it may clean the wrong room', matter: 'repair', lines: r.maps.changed },
     { title: 'Not in Home Assistant', matter: 'repair', ...namedLines(r.gone) },
+    {
+      title: 'Two machines in one device, so a button may start the wrong one', matter: 'repair',
+      lines: r.mixed.map(({ device, entity, other }) => say('{name}: {entity} belongs to {other}', { name: device.name, entity, other })),
+    },
     {
       title: 'Private modules that don’t work. Their devices work as without them', matter: 'repair',
       lines: r.own.flatMap(({ id, trouble }) => (trouble ? `${id}: ${trouble}` : [])),

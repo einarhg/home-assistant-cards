@@ -154,11 +154,8 @@
 <button class="btn round" aria-label="Chores: earlier" data-at="home/tabs/3" data-do="f-up">
 <ha-icon icon="mdi:arrow-up"></ha-icon></button>
 <button class="btn round" aria-label="Chores: later" data-at="home/tabs/3" data-do="f-down" disabled="">
-<ha-icon icon="mdi:arrow-down"></ha-icon></button></div>
-<div>
-<label class="tick">
-<input data-value="security" name="home/tabs" type="checkbox"><span>Security</span></label></div></div></div>
-<p id="hint-home/tabs" class="hint">One shows only when the home has something for it. Security is still empty.</p></div></div></section>
+<ha-icon icon="mdi:arrow-down"></ha-icon></button></div></div></div>
+<p id="hint-home/tabs" class="hint">One shows only when the home has something for it.</p></div></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-weather" aria-expanded="false" data-do="topic" data-topic="weather">
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><span>Weather <small>Room with the outside reading · Official weather warnings</small></span>

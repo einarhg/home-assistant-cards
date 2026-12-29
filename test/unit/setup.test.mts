@@ -229,6 +229,39 @@ test('entities are found by what the integration calls them, in whatever languag
   assert.match(draft(hass).questions.join('\n'), /Is one of these a washer, dryer or dishwasher: Geschirrspüler\?/);
 });
 
+test('a car is one device of its own: none of its parts is the room’s, or the front door’s', () => {
+  const gps = { source_type: 'gps' }, warm = being('temperature');
+  const car: Entity[] = [['climate.car_cabin', 'off'], ['sensor.car_inside', '14', warm], ['lock.car_cable', 'unlocked'], ['cover.car_port', 'closed', being('door')], ['switch.car_charge'],
+    ['binary_sensor.car_seat', 'off', being('occupancy')], ['sensor.car_battery', '15', being('battery')]];
+  const hass = homeWith({ garage: 'Garage' }, { Car: ['garage', 'carmaker', ...car, ['device_tracker.car', 'home', gps]], Bike: ['garage', 'bikemaker', ['lock.bike'], ['sensor.bike_odometer', '812']] });
+  assert.deepEqual(seen(hass), ['Bike: other: lock.bike', 'Car: other: sensor.car_battery']);
+  const { settings } = draft(hass);
+  assert.deepEqual(settings.rooms, { garage: { area: 'garage' } });
+  assert.deepEqual(say(hass, settings), [], 'its climate isn’t missing in a room either');
+  // A router says of a thermostat that it is connected, and a phone moves without being ridden.
+  const others = homeWith({ hall: 'Hall' }, {
+    Thermostat: ['hall', 'x', ['climate.hall', 'heat'], ['device_tracker.hall', 'home', { source_type: 'router' }]], Phone: ['hall', 'mobile', ['device_tracker.phone', 'home', gps], ['sensor.phone_battery', '9', being('battery')]],
+  });
+  assert.equal(draft(others).settings.rooms.hall?.climate, 'climate.hall');
+  assert.deepEqual(seen(others), ['Phone: none: ', 'Thermostat: none: ']);
+});
+
+test('a washer that reads one machine and has the buttons of another needs repair, and one on a plug of its own doesn’t', () => {
+  const machine = (id: string): [string, string, ...Entity[]] => ['cellar', 'x', [`sensor.${id}_machine_state`, 'ready'], [`button.${id}_start`, 'unknown'], [`sensor.${id}_remaining_time`, '4']];
+  const hass = homeWith({ cellar: 'Cellar' }, { 'Old washer': machine('old_washer'), 'New washer': machine('new_washer'), Plug: ['cellar', 'zha', ['switch.plug']] });
+  const washer = (entity: string, entities: object) => ({ version: 2, rooms: { cellar: { area: 'cellar' } }, devices: [{ id: 'washer', kind: 'appliance', type: 'washer', name: 'Washer', entity, entities }] });
+  const repairs = (settings: unknown) => say(hass, settings).filter((line) => line.startsWith('Two machines'));
+  assert.deepEqual(repairs(washer('sensor.new_washer_machine_state', { start: 'button.old_washer_start', time_left: 'sensor.new_washer_remaining_time' })),
+    ['Two machines in one device, so a button may start the wrong one: Washer: button.old_washer_start belongs to Old washer']);
+  assert.deepEqual(repairs(washer('sensor.new_washer_machine_state', { start: 'button.new_washer_start', power: 'switch.plug' })), []);
+});
+
+test('the first draft asks about buttons whose names don’t say what they do', () => {
+  const { settings, questions } = draft(homeWith({ cellar: 'Cellar' }, { Washer: ['cellar', 'x', ['sensor.washer_machine_state', 'ready'], ['button.washer_delayed_start', 'unknown'], ['button.washer_restart', 'unknown']] }));
+  assert.equal(settings.devices?.[0] && 'entities' in settings.devices[0], false);
+  assert.match(questions.join('\n'), /Washer: do any of these start, pause, stop or switch it: button\.washer_delayed_start\?/);
+});
+
 test('every entity of the settings is checked, and nothing that only looks like one', () => {
   const used = usedEntities(readSettings('example'));
   for (const id of ['light.demo_bedroom_ceiling', 'binary_sensor.demo_ikea_motion_sensor_occupancy', 'script.demo_goodnight', 'sensor.demo_hot_tub_power', 'weather.demo_forecast_home']) assert.ok(used.has(id), id);

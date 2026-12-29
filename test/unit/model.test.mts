@@ -38,6 +38,18 @@ test('on the map only a washer that runs says how long, and any other says the s
   }
 });
 
+test('a tap on a room leads straight to its appliance only when there is nothing else to use in it', () => {
+  const isLaundry = (more: object[] = [], room: object = {}) => {
+    const own = exampleHome((settings) => { settings.devices!.push(...more as never[]); Object.assign(settings.rooms.laundry!, room); });
+    return new PlanModel(undefined, own, own.floors[0]!, false).isLaundry(own.floors[0]!.rooms.find(({ id }) => id === 'laundry')!);
+  };
+  const beside = (kind: string, entity: string) => [{ id: 'beside', kind, entity, room: 'laundry' }];
+  assert.ok(isLaundry());
+  for (const [kind, entity] of [['leak', 'binary_sensor.x'], ['door', 'binary_sensor.x']] as const) assert.ok(isLaundry(beside(kind, entity)), kind);
+  for (const [kind, entity] of [['lock', 'lock.x'], ['cover', 'cover.x'], ['heater', 'switch.x'], ['player', 'media_player.x'], ['other', 'fan.x']] as const) assert.ok(!isLaundry(beside(kind, entity)), kind);
+  assert.ok(!isLaundry([], { light: 'light.laundry' }), 'a light that isn’t drawn on the plan');
+});
+
 test('shared climate colours follow the source without copying readings', () => {
   const shared = exampleHome((s) => { s.plan!.floors[0]!.rooms.entry!.colours_from = 'living'; });
   const plan = shared.floors[0]!;

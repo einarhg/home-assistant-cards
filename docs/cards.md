@@ -321,8 +321,9 @@ change. With several robots, the one on this floor shows, and the others are a t
 card drives up and down its rows. The card also has three
 buttons for what is needed less often: **Settings** has how it cleans, **Dock** the jobs of the dock and a button to find the
 robot, and **Upkeep** the wear of its parts. The appliances are below, with their programs and controls. The robot's and the appliances'
-markers on Home open Chores, and so does a room that has only appliances. In a home that leaves Chores out they open the
-device's details. Hold an appliance's marker to mark it as emptied.
+markers on Home open Chores, and so does a room with an appliance and nothing else to use: with a lamp, a lock, a curtain or a speaker in it the
+room itself opens. In a home that leaves Chores out the markers open the device's details, and every room opens. In Chores a tap on a room that the
+robot doesn't clean shows the appliance in it. Hold an appliance's marker to mark it as emptied.
 
 ### Security
 
@@ -500,7 +501,8 @@ A confirmed deletion clears the browser copy. During an outage the cards show th
 An administrator opens them behind [the heart](#the-heart) of the Home Map. They are also on a page of their own, `/home-cards`, for a home without a
 map and for when the map can't draw. [The settings are kept there](../config/README.md#where-it-lives), so that dashboard has to stay.
 
-The home's settings, in three parts. **Needs repair** has what leads nowhere: what is no longer in Home Assistant, or a robot's map that no longer fits.
+The home's settings, in three parts. **Needs repair** has what leads nowhere: what is no longer in Home Assistant, a robot's map that no longer fits, or a
+washer that reads one machine and has the buttons of another.
 **Offline now** has what doesn't answer at the moment. The rest works, and could do more: lights that are missing on the plan or in no room, rooms that
 share a light, and devices that could be added, that only have the basics, or that no card shows. An administrator adds them there with a tap. Expand **Needs repair**, **Offline now** or **Suggestions** below the plan for details. **Next steps** has the first thing to repair and the first device to add, one tap away. Mistakes in the settings come before all of it, with their place. Whatever is on no screen is named here, apart from:
 

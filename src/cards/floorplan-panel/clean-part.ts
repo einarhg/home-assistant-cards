@@ -98,6 +98,8 @@ export class CleanPart {
     const { card } = this;
     const room = card.floor.rooms[index];
     const id = room && this.zoneOf[room.id];
+    const [appliance] = room ? card.model.appliances(room) : [];
+    if (id == null && appliance) return this.showAppliance(appliance);
     if (!this.vacuum) return;
     if (id == null) return card.toast(say('The vacuum doesn’t clean the {room:lower}', { room: nameOf(room) }));
     if (this.busy || this.preparing) return card.toast(say('Already cleaning. Send it home to pick again'));
@@ -225,7 +227,7 @@ export class CleanPart {
       for (const el of [root.getElementById(`fl-${i}`), chip]) {
         el?.classList.toggle('chosen', picked);
         el?.classList.toggle('now', now != null && id === now);
-        el?.classList.toggle('no', open && !!this.vacuum && id == null && !card.model.isLaundry(room));
+        el?.classList.toggle('no', open && !!this.vacuum && id == null && !card.model.appliances(room).length);
       }
       if (open && id != null) chip?.setAttribute('aria-pressed', String(picked));
       else chip?.removeAttribute('aria-pressed');

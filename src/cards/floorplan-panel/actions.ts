@@ -40,7 +40,7 @@ export function wireActions(card: HomeMap) {
     if (!room) return;
     if (card.lights.open) card.lights.pick(room.id);
     else if (card.climate.open) card.climate.pick(index);
-    else if (card.model.isLaundry(room)) card.clean.showAppliance(card.model.appliances(room)[0]!);
+    else if (card.tabs.has('chores') && card.model.isLaundry(room)) card.clean.showAppliance(card.model.appliances(room)[0]!);
     else if (card.clean.open) card.clean.toggle(index);
     else card.showRoom(card.room === room ? undefined : room.id);
   };

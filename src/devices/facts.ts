@@ -12,6 +12,8 @@ export interface EntityFacts {
   disabled?: boolean;
   /** A setting or a detail of its device, not what the device is for. */
   detail?: boolean;
+  /** It tells where on earth its device is. */
+  gps?: boolean;
   /** What the integration calls it, in every language the same. */
   key?: string | undefined;
 }

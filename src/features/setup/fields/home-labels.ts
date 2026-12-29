@@ -15,7 +15,7 @@ export const HOME: LabelsOf<HomeSettings> = {
   weather_warnings: { name: 'Official weather warnings', hint: 'An entity that has the warnings for where the home is.' },
   guest_mode: { name: 'Switch for guests', hint: 'The Home Map says when it is on.' },
   tabs: {
-    name: 'Tabs of the Home Map', all: true, order: true, hint: 'One shows only when the home has something for it. Security is still empty.',
+    name: 'Tabs of the Home Map', all: true, order: true, hint: 'One shows only when the home has something for it.',
     choices: { home: 'Home [tab]', lights: 'Lights', climate: 'Climate', chores: 'Chores', security: 'Security' },
   },
   climate_modes: { name: 'Modes of the thermostats that have a button', all: true },

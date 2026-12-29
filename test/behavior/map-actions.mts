@@ -31,6 +31,32 @@ export const mapActions: Behavior[] = [
     },
   },
   {
+    name: 'the laundry leads to its washer, and opens itself when it has a lock too or the home has no Chores', scenario: 'now',
+    async check(page) {
+      const lock = { id: 'laundry-lock', kind: 'lock', name: 'Laundry lock', room: 'laundry', entity: 'lock.laundry' };
+      const laundry = page.locator('.rchip', { hasText: 'Laundry' }).first(), sheet = page.locator('#sheet.open');
+      await laundry.click();
+      await page.locator('.head [data-tab=chores][aria-current]').waitFor();
+      assert.equal(await sheet.count(), 0);
+      await page.locator('.head [data-tab=home]').click();
+      await page.evaluate((lock) => window.changeHome({ devices: [...(window.settings as { devices: unknown[] }).devices, lock] }), lock);
+      await laundry.click();
+      assert.ok((await sheet.innerText()).includes('Laundry lock'));
+      await page.locator('#sheet [data-act=close]').click();
+      // In Chores it still shows the washer: the robot doesn't clean there.
+      await page.locator('.head [data-tab=chores]').click();
+      await laundry.click();
+      assert.equal(await page.locator('.toast.on').count(), 0);
+      await page.locator('.head [data-tab=home]').click();
+      await page.evaluate((id) => window.changeHome({
+        'home.tabs': ['home', 'lights'], devices: (window.settings as { devices: { id: string }[] }).devices.filter((one) => one.id !== id),
+      }), lock.id);
+      await laundry.click();
+      await sheet.waitFor({ timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
+    },
+  },
+  {
     name: 'keyboard focus follows the room sheet and returns to the map', scenario: 'now',
     async check(page) {
       await page.setViewportSize({ width: 360, height: 740 });

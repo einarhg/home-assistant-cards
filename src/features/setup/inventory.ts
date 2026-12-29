@@ -11,6 +11,7 @@ import { bestFit, rolesIn } from '../../devices/facts.ts';
 import type { Described, DeviceFacts, EntityFacts } from '../../devices/facts.ts';
 import { playerModules } from '../../devices/player/index.ts';
 import { vacuumModules } from '../../devices/vacuum/index.ts';
+import { isVehicle, vehicleEntity } from '../../devices/vehicle.ts';
 import type { Kind } from '../../home/home.ts';
 
 export type SetupHass = HassStates & HassRegistry;
@@ -108,6 +109,8 @@ function natureOf(hass: SetupHass, entities: readonly string[], isHub: boolean):
 function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, more }: Nature): Thing[] {
   const own = byModule(device);
   if (own) return [own];
+  // Its locks and its climate are details of the one thing that it is.
+  if (isVehicle(device)) return [{ kind: 'other', entity: vehicleEntity(device), support: 'basics' }];
   const nameOf = (id: string) => String(stateObj(hass, id)?.attributes?.friendly_name ?? id);
   const things: Thing[] = device.entities.flatMap((entity) => {
     const kind = SIMPLE.find((simple) => suits(entity, simple))?.kind;
@@ -129,11 +132,9 @@ function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, mor
   return lacks || !things.length ? [...named, { ...(lacks && { lacks }), ...(switches.length && { switches }) }] : named;
 }
 
-/** Every device with what it can be shown as, the ones without support included. An entity without a device counts as one. */
-export function inventory(hass: SetupHass): FoundDevice[] {
+/** The entities of each device that nobody has hidden, and `everything`: the hidden ones too, without the details. */
+function byDevice(hass: SetupHass) {
   const entities = new Map<string, EntityFacts[]>();
-  const hubs = new Set(Object.values(hass.devices ?? {}).map((device) => device?.via_device_id));
-  /** Of each device, the hidden ones too. The light that shows whether a plug is on makes it no lamp. */
   const everything = new Map<string, string[]>();
   for (const [id, state] of Object.entries(hass.states ?? {})) {
     const e = hass.entities?.[id];
@@ -145,8 +146,22 @@ export function inventory(hass: SetupHass): FoundDevice[] {
     entities.set(device, [...(entities.get(device) ?? []), {
       id, platform: e?.platform ?? '', key: e?.translation_key ?? undefined, deviceClass: deviceClass ? String(deviceClass) : undefined,
       unit: unit as string | undefined, features: Number(features) || undefined, detail: !!e?.entity_category,
+      ...(state?.attributes?.source_type === 'gps' && { gps: true }),
     }]);
   }
+  return { entities, everything };
+}
+
+/** The entities of cars and the like: none of them is one of the room where they stand. */
+export function vehicleEntities(hass: SetupHass): ReadonlySet<string> {
+  const all = [...byDevice(hass).entities].map(([name, entities]) => ({ name, entities }));
+  return new Set(all.filter(isVehicle).flatMap(({ entities }) => entities.map(({ id }) => id)));
+}
+
+/** Every device with what it can be shown as, the ones without support included. An entity without a device counts as one. */
+export function inventory(hass: SetupHass): FoundDevice[] {
+  const { entities, everything } = byDevice(hass);
+  const hubs = new Set(Object.values(hass.devices ?? {}).map((device) => device?.via_device_id));
   return [...entities].flatMap(([id, all]) => {
     const about = hass.devices?.[id];
     const device: DeviceFacts = {
@@ -160,7 +175,10 @@ export function inventory(hass: SetupHass): FoundDevice[] {
 }
 
 /** Lights and thermostats, wherever they are: they belong to a room, not in the list of devices. */
-export const roomEntities = (hass: SetupHass) => Object.entries(hass.states ?? {}).filter(([id, state]) => {
-  const { hidden, entity_category: detail } = hass.entities?.[id] ?? {};
-  return /^(?:light|climate)\./.test(id) && !hidden && !detail && !Array.isArray(state?.attributes?.entity_id);
-}).map(([id]) => id).sort();
+export function roomEntities(hass: SetupHass) {
+  const vehicles = vehicleEntities(hass);
+  return Object.entries(hass.states ?? {}).filter(([id, state]) => {
+    const { hidden, entity_category: detail } = hass.entities?.[id] ?? {};
+    return /^(?:light|climate)\./.test(id) && !hidden && !detail && !Array.isArray(state?.attributes?.entity_id) && !vehicles.has(id);
+  }).map(([id]) => id).sort();
+}

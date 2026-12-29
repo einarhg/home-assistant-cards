@@ -304,7 +304,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     })),
     climateModes: set.home?.climate_modes ?? MODES, separateLights: set.home?.separate_lights ?? [],
     thermostatLowBattery: set.home?.thermostat_low_battery, ignoredFindings: set.home?.ignored_findings ?? [],
-    pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab) => TABS.includes(tab)),
+    pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab, i, all) => TABS.includes(tab) && all.indexOf(tab) === i),
   };
   return problems.length ? { problems, missing } : { home, problems, missing };
 }

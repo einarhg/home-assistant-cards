@@ -17,6 +17,8 @@ import { stepsOf, valueAt } from './paths.ts';
 import { deviceName, roomNames } from './words.ts';
 
 type Options = [value: string, name: string][];
+/** This tab has nothing in it yet: only a home that has it already is offered it. */
+const EMPTY = 'security';
 
 /** The modules of a kind of device. The general one is what a device has without a choice. */
 export const modulesOf = (kind: unknown): readonly Described[] =>
@@ -51,7 +53,8 @@ export function optionsOf(form: Fields, { at, rule: { sort }, label }: Pick<Plac
   }
   if (sort.is === 'choice') {
     if (at === 'home/language') return LANGUAGES.map(({ id, name }) => [id, name]);
-    return sort.values.map((value) => [String(value), label.choices?.[value] ? say(label.choices[value]) : sayWord(String(value))]);
+    const values = at === 'home/tabs' ? sort.values.filter((tab) => tab !== EMPTY || settings.home?.tabs?.includes(EMPTY)) : sort.values;
+    return values.map((value) => [String(value), label.choices?.[value] ? say(label.choices[value]) : sayWord(String(value))]);
   }
   if (sort.is !== 'id') return [];
   if (sort.of === 'room') return roomNames(settings, hass.areas).map(({ id, name }) => [id, name]);
@@ -59,7 +62,7 @@ export function optionsOf(form: Fields, { at, rule: { sort }, label }: Pick<Plac
   return sort.of === 'opening' ? openingOptions(settings) : moduleOptions(settings, at);
 }
 
-/** What counts while nothing is chosen. The Security tab is still empty, so a home has to ask for it. */
+/** What counts while nothing is chosen. */
 export const defaultsOf = ({ at }: Pick<Place, 'at'> & Partial<Place>, options: readonly string[]) =>
-  options.filter((id) => at !== 'home/tabs' || id !== 'security');
+  options.filter((id) => at !== 'home/tabs' || id !== EMPTY);
 export const sameChoice = (a: readonly string[], b: readonly string[]) => same(a, b);
