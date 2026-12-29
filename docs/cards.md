@@ -482,7 +482,7 @@ and opens its history. Administrators can ignore a finding below these details. 
 **About these checks** explains the scope. Unavailable checks stay visible even when nothing needs attention.
 
 - **Needs attention:** complete outages of 15 minutes or more, low batteries (20% or a low flag; thermostats and radiators can have
-  [another level](settings.md#home)), room temperature or
+  [another level](settings.md#home). What is charged isn't one of these: a car, the battery of the home, a robot, or anything on its charger), room temperature or
   humidity without a visible update for six hours, and automations whose latest completed run had an error. The history
   check covers seven days of the entities that are unavailable now. Traces depend on permissions and on how many runs
   Home Assistant keeps.

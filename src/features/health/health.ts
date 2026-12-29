@@ -6,6 +6,7 @@ import { readAppliance } from '../../devices/appliance/index.ts';
 import { comesAndGoes, isMirrored } from '../../devices/mirrors.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
+import { isCharged } from './charged.ts';
 
 type Hass = HassStates & HassRegistry;
 const hour = 3600000;
@@ -128,17 +129,19 @@ interface Seen {
   climate: ReadonlySet<string | undefined>;
   /** From how many percent down the battery of an entity's device is low. */
   lowAt: (id: string) => number;
+  /** Its battery is charged, and not replaced. */
+  charged: (id: string) => boolean;
   now: number;
 }
 
 /** What is wrong with an entity, if anything. */
-function issueOf(h: Hass, id: string, s: HassState, { history, failures, climate, lowAt, now }: Seen): Issue | undefined {
+function issueOf(h: Hass, id: string, s: HassState, { history, failures, climate, lowAt, charged, now }: Seen): Issue | undefined {
   const issue = (kind: Kind, value: string, since = Date.parse(s.last_changed ?? '')) =>
     ({ id, name: String(s.attributes?.friendly_name || id), kind, since, value });
   if (s.state === 'unavailable') return issue('offline', say('Unavailable'), offlineSince(id, s, history));
   const level = lowAt(id);
   const battery = lowBattery(id, s, level);
-  if (battery) return { ...issue('battery', battery === 'low' ? say('low') : battery), level };
+  if (battery && !charged(id)) return { ...issue('battery', battery === 'low' ? say('low') : battery), level };
   if (id.startsWith('automation.')) {
     if (s.state === 'off') return issue('disabled', say('Disabled'));
     const failure = failures?.get(String(s.attributes?.id ?? ''));
@@ -196,7 +199,11 @@ export function findings(h: Hass, home: Home, history?: HistoryResult, failures?
   const { thermostatLowBattery = LOW } = home;
   const valves = thermostatLowBattery === LOW ? undefined : thermostats(h);
   const lowAt = (id: string) => (valves?.has(deviceOf(id) ?? '') ? thermostatLowBattery : LOW);
-  const seen = { history, failures, now, lowAt, climate: new Set(home.rooms.flatMap((room) => [room.temperature, room.humidity])) };
+  const charged = (id: string) => {
+    const device = deviceOf(id);
+    return !!device && isCharged(h, device);
+  };
+  const seen = { history, failures, now, lowAt, charged, climate: new Set(home.rooms.flatMap((room) => [room.temperature, room.humidity])) };
 
   const states = Object.entries(h.states ?? {});
   for (const [id, s] of states) {

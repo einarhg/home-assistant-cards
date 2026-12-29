@@ -103,6 +103,23 @@ test('a home has its own level for the batteries of radiators, and only for thos
   assert.deepEqual(low(15, '50', 'on'), [['binary_sensor.valve', 15], ...others]);
 });
 
+test('the battery of a car, a home, a robot or what is on its charger is nothing to replace, and that of a lock is', () => {
+  const low = (extra: object = {}) => ({ state: '9', attributes: { device_class: 'battery', ...extra }, last_changed: old });
+  const is = (state: string, attributes: object = {}) => ({ state, attributes, last_changed: old });
+  const seen = (entities: Record<string, unknown>, registry: Record<string, object> = {}) => findings({
+    states: entities, entities: Object.fromEntries(Object.keys(entities).map((id) => [id, { device_id: 'one', ...registry[id] }])), devices: { one: { name: 'One' } },
+  } as never, exampleHome()).flatMap(({ issues }) => issues.map(({ kind }) => kind));
+  assert.deepEqual(seen({ 'sensor.lock_battery': low(), 'lock.front': is('locked') }), ['battery']);
+  assert.deepEqual(seen({ 'sensor.robot_battery': low(), 'vacuum.robot': is('cleaning') }), []);
+  assert.deepEqual(seen({ 'sensor.mower_battery': low(), 'lawn_mower.garden': is('mowing') }), []);
+  assert.deepEqual(seen({ 'sensor.store_charge': low(), 'sensor.store_power': is('-900', { device_class: 'power' }) }), []);
+  assert.deepEqual(seen({ 'sensor.car_battery': low(), 'sensor.car_odometer': is('12000'), 'lock.car': is('locked') }), []);
+  const camera = (charging: string) => seen({ 'sensor.cam_battery': low(), 'camera.cam': is('idle'), 'binary_sensor.cam_charging': is(charging, { device_class: 'battery_charging' }) });
+  assert.deepEqual([camera('on'), camera('off')], [[], ['battery']], 'one that somebody has to charge is said, until it is on its charger');
+  // The one in a robot's remote control has no robot beside it, and one without a device counts as before.
+  assert.deepEqual(findings({ states: { 'sensor.alone': low() } } as never, exampleHome()).length, 1);
+});
+
 test('ignoring a low battery does not also ignore the next outage of that sensor', () => {
   const low = { state: '8', attributes: { device_class: 'battery' }, last_changed: old };
   const [known] = findings({ states: { 'sensor.cell': low } }, home);
