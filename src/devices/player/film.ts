@@ -22,6 +22,8 @@ export interface FilmModule {
 /** Something is on: it plays, waits, or loads. */
 const RUNS = ['playing', 'paused', 'buffering'];
 const runs = (state: string) => RUNS.includes(state);
+/** What a player says that it plays when there is nothing to see. */
+const SOUNDS = ['music', 'podcast', 'track', 'album', 'artist', 'radio', 'audiobook'];
 /** Many TVs only say that they are on, whatever they show. */
 const general: FilmModule = {
   kind: 'film', id: 'general', name: 'the film' satisfies Word, icon: 'mdi:movie-open-outline',
@@ -41,7 +43,7 @@ export function filmModule(setup: FilmSetup): FilmModule {
 }
 /** The TV that shows them: the one the settings name, or else the only one, or the only one in the room for films. */
 export function filmTv(home: Home) {
-  const tvs = devicesOf(home, 'tv'), { tv, room } = home.films ?? {}, there = tvs.filter((one) => one.room?.id === room);
+  const tvs = devicesOf(home, 'tv'), { tv, room } = home.films ?? {}, there = tvs.filter((one) => room && one.room?.id === room);
   return tvs.find(({ id }) => id === tv) ?? (tvs.length === 1 ? tvs[0] : there.length === 1 ? there[0] : undefined);
 }
 /** The home's player for films and the TV it is on. */
@@ -60,7 +62,7 @@ export function readFilm(hass: HassStates | undefined, setup: FilmSetup, now = D
   const { player, tv, tvs = [] } = setup, state = stateOf(hass, player);
   if (!player) return { why: 'unset' };
   if (isMissing(state)) return { why: 'offline' };
-  if (!runs(state) || attrOf(hass, player, 'media_content_type') === 'music') return { why: 'idle' };
+  if (!runs(state) || SOUNDS.includes(String(attrOf(hass, player, 'media_content_type')))) return { why: 'idle' };
   if (tvs.length && !tvs.includes(player)) {
     const each = tvs.map((one) => readFilm(hass, { ...setup, tv: one, tvs: [] }, now));
     return each.find(({ on }) => on) ?? each.find(({ why }) => why !== 'tv-off') ?? each[0]!;

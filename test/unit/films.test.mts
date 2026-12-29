@@ -37,14 +37,19 @@ test('of several TVs the one for films is meant: by its name, by its room, or wh
   assert.equal(on({}, 'den').tv, 'media_player.tv0');
   assert.equal(on({ tv: 'tv1' }, 'den', 'attic').tv, 'media_player.tv1');
   assert.equal(on({ room: 'attic' }, 'den', 'attic').tv, 'media_player.tv1');
+  const nowhere = filmSetup(readHome({ version: 2, rooms: { den: { name: 'Den' } }, films: { player: P },
+    devices: [{ id: 'a', kind: 'tv', entity: 'media_player.a' }, { id: 'b', kind: 'tv', entity: 'media_player.b', room: 'den' }] } as never).home!);
+  assert.deepEqual([nowhere.tv, nowhere.tvs], [undefined, ['media_player.a', 'media_player.b']], 'a TV without a room isn’t the one for films because there is no room for them');
   const any = on({}, 'den', 'attic'), why = (one: string, two: string) => readFilm({ states: {
     [P]: { state: 'playing', attributes: {} }, 'media_player.tv0': { state: one, attributes: {} }, 'media_player.tv1': { state: two, attributes: {} } } } as never, any, NOW).why ?? 'on';
   assert.deepEqual([any.tv, any.tvs], [undefined, ['media_player.tv0', 'media_player.tv1']]);
   assert.deepEqual([why('off', 'on'), why('on', 'off'), why('off', 'standby')], ['on', 'on', 'tv-off']);
 });
 
-test('music is no film, also on a TV that only says that it is on', () => {
+test('neither music nor a podcast is a film, also on a TV that only says that it is on', () => {
   const states = { [P]: { state: 'playing', attributes: { media_content_type: 'music' } }, [T]: { state: 'on', attributes: { source: 'Console' } } };
+  assert.equal(readFilm({ states } as never, setup(), NOW).why, 'idle');
+  states[P]!.attributes.media_content_type = 'podcast';
   assert.equal(readFilm({ states } as never, setup(), NOW).why, 'idle');
 });
 
