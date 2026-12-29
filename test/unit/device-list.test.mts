@@ -34,6 +34,13 @@ test('on the map an appliance leads to its own details, and on a dashboard to th
   assert.doesNotMatch(text(true), /No gas detected · Kitchen/, 'its room is above it');
 });
 
+test('a heater that is reset by hand never leads to the details of its switch', () => {
+  const at = (heater: object) => readHome({ version: 2, rooms: {}, devices: [{ id: 'boiler', kind: 'heater', entity: 'switch.boiler', manual_reset: true, ...heater }] } as Settings).home!;
+  const drawn = (made: Home) => JSON.stringify(devicesHtml({ states: { 'switch.boiler': { state: 'on', attributes: {} } } } as never, made, [], { when: made, armed: null, state: () => '', alone: true }));
+  assert.doesNotMatch(drawn(at({})), /switch\.boiler|"more"/);
+  assert.match(drawn(at({ power: 'sensor.boiler_power' })), /sensor\.boiler_power/);
+});
+
 test('a tap in the list only does what its row can: a curtain that is away gets no command, and nothing unlocks', () => {
   const calls: unknown[][] = [], states = { ...townhouseStates(), 'cover.study_blind': { state: 'unavailable', attributes: {} } };
   const card = Object.assign(new EventTarget(), { home: home(), hass: { states }, isConnected: true, redraw() {}, report: async () => {}, call: async (...call: unknown[]) => { calls.push(call); return true; } });

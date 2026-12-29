@@ -113,6 +113,8 @@ test('the battery of a car, a home, a robot or what is on its charger is nothing
   assert.deepEqual(seen({ 'sensor.robot_battery': low(), 'vacuum.robot': is('cleaning') }), []);
   assert.deepEqual(seen({ 'sensor.mower_battery': low(), 'lawn_mower.garden': is('mowing') }), []);
   assert.deepEqual(seen({ 'sensor.store_charge': low(), 'sensor.store_power': is('-900', { device_class: 'power' }) }), []);
+  const reader = { 'sensor.meter_battery': low(), 'sensor.meter_power': is('740', { device_class: 'power' }) };
+  assert.deepEqual(seen(reader, { 'sensor.meter_battery': { entity_category: 'diagnostic' } }), ['battery'], 'what reads the electricity meter runs on cells');
   assert.deepEqual(seen({ 'sensor.car_battery': low(), 'sensor.car_odometer': is('12000'), 'lock.car': is('locked') }), []);
   const camera = (charging: string) => seen({ 'sensor.cam_battery': low(), 'camera.cam': is('idle'), 'binary_sensor.cam_charging': is(charging, { device_class: 'battery_charging' }) });
   assert.deepEqual([camera('on'), camera('off')], [[], ['battery']], 'one that somebody has to charge is said, until it is on its charger');

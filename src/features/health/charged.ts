@@ -19,13 +19,17 @@ function entitiesOf(hass: Hass, device: string): EntityFacts[] {
   });
 }
 
-/** What runs on a battery doesn't measure its own power: only what stores it for others does. */
-const stores = (entities: readonly EntityFacts[]) => entities.some(({ id, deviceClass }) =>
-  id.startsWith('sensor.') && ['power', 'energy_storage'].includes(deviceClass ?? ''));
+/**
+ * What stores power for others: how full it is, is what it is for. A reader on the electricity meter measures power too, but the battery that it
+ * runs on is only a detail of it, and somebody has to replace that one.
+ */
+const stores = (hass: Hass, entities: readonly EntityFacts[]) => entities.some(({ id, deviceClass }) => id.startsWith('sensor.')
+  && (deviceClass === 'energy_storage' || (deviceClass === 'power'
+    && entities.some((one) => one.deviceClass === 'battery' && !hass.entities?.[one.id]?.entity_category))));
 
 /** Whether its battery is charged by itself or by whoever drives it. */
 export function isCharged(hass: Hass, device: string) {
   const entities = entitiesOf(hass, device);
   const charges = entities.some(({ id, deviceClass }) => deviceClass === 'battery_charging' && stateObj(hass, id)?.state === 'on');
-  return charges || entities.some(({ id }) => /^(?:vacuum|lawn_mower)\./.test(id)) || stores(entities) || isVehicle({ name: '', entities });
+  return charges || entities.some(({ id }) => /^(?:vacuum|lawn_mower)\./.test(id)) || stores(hass, entities) || isVehicle({ name: '', entities });
 }

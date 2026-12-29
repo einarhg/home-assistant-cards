@@ -155,7 +155,7 @@ function heaterLine(hass: HassStates | undefined, heater: Device<'heater'>, { al
   }
   const { word, power } = readHeater(hass, heater);
   return kv(heaterIcon(heater), [heater.name, word, power].filter(Boolean).join(' · '),
-    buttons(alone ? more(heater.power ?? heater.entity, say('More')) : ['', { 'data-heater': heater.id }, say('Details')]));
+    buttons(alone ? !!heater.power && more(heater.power, say('More')) : ['', { 'data-heater': heater.id }, say('Details')]));
 }
 
 /** Any device by itself, with its name: for a list that isn't about one room. */
