@@ -4,7 +4,9 @@ import { HistoryRequest } from '../../core/history.ts';
 import type { Sample } from '../../core/history.ts';
 import { numberText, say } from '../../core/say.ts';
 import { durationText, HOUR, MINUTE, timeText } from '../../core/time.ts';
-import { heaterIcon, highSince, lifetime, readHeater, restoreHeater, threshold } from '../../devices/heater/heater.ts';
+import { HeaterFeed } from '../../devices/heater/feed.ts';
+import { heaterIcon, highSince, lifetime, readHeater, restoreHeater } from '../../devices/heater/heater.ts';
+import { threshold } from '../../devices/heater/phase.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Device } from '../../home/home.ts';
 import { html } from '../../ui/html.ts';
@@ -20,12 +22,14 @@ interface Recordings { request: HistoryRequest; hours: number; rows: Sample[] }
 export class HeaterMeters {
   private card: () => HomeMap;
   private recent = new HistoryRequest();
+  private feed = new HeaterFeed();
   private records = new Map<string, Recordings>();
   private connected = false;
   constructor(card: () => HomeMap) { this.card = card; }
 
   connect(hass?: MapHass) {
     if (!hass) return this.stop();
+    this.feed.follow(hass, this.card().home, () => this.card().redraw());
     const heaters = devicesOf(this.card().home, 'heater').filter(h => h.manual_reset && h.power);
     if (!heaters.length) return;
     for (const h of heaters) {
@@ -47,6 +51,7 @@ export class HeaterMeters {
   stop() {
     this.connected = false;
     this.recent.cancel();
+    this.feed.stop();
     for (const record of this.records.values()) record.request.cancel();
     this.records.clear();
   }
@@ -125,10 +130,10 @@ export class HeaterMeters {
   /** How it is, in a line and what goes with it. */
   private saysHtml(h: Heater, s: ReturnType<typeof readHeater>) {
     const { home } = this.card();
-    const since = s.heating ? highSince(h, this.records.get(h.id)?.rows ?? []) : s.low;
+    const since = s.check ? s.low : s.phase ? s.phase.since : s.heating ? highSince(h, this.records.get(h.id)?.rows ?? []) : s.low;
     const lasting = (word: string) => (since ? `${word} · ${durationText(Date.now() - since)}` : word);
     const [line, note] = s.check ? [s.hint, since ? lasting(say('No draw')) : '']
-      : s.heating || since ? [lasting(s.word ?? ''), '']
+      : s.phase || s.heating || since ? [lasting(s.word ?? ''), '']
       : [s.word, s.hint || (!s.power && s.at ? say('Last reading at {time}', { time: timeText(s.at, home) })
         : s.last ? say('Last high draw ended at {time}', { time: timeText(s.last, home) }) : '')];
     return html`<span class="says"><b>${h.name}</b><span class="st">${line}</span>${note ? html`<small>${note}</small>` : ''}</span>`;
@@ -144,7 +149,7 @@ export class HeaterMeters {
     };
     const relay = stateOf(hass, h.entity);
     const [watts, unit] = s.power?.split(' ') ?? [];
-    return html`<details class="meter ${s.check ? 'check' : s.heating ? 'heat' : ''}" id=${'meter-' + h.id} data-meter=${h.id}>
+    return html`<details class="meter ${s.check ? 'check' : s.hot ? 'heat' : ''}" id=${'meter-' + h.id} data-meter=${h.id}>
       <summary>${haIcon(heaterIcon(h))}${this.saysHtml(h, s)}${watts ? html`<span class="big">${watts}<small> ${unit}</small></span>` : ''}${
         haIcon('mdi:chevron-down')}</summary>
       ${this.history(h)}

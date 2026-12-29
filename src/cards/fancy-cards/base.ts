@@ -5,6 +5,7 @@ import { buttonCss } from '../../ui/button.ts';
 import { CARD_EDGE, CORNER, FROST, PANEL } from '../../ui/styles.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import type { HassServices } from '../../core/ha.ts';
+import type { HassWebSocket } from '../../core/history.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 
 /** Basics and animations of the hero, washer, climate and rooms cards. */
@@ -29,7 +30,7 @@ export const fancyCss = `
 export const fancyControls = `${fancyCss}${buttonCss}
   .btn{--c:initial}`;
 
-interface FancyHass extends PlayerHass, HassServices {
+interface FancyHass extends PlayerHass, HassServices, HassWebSocket {
   locale?: { language?: string };
 }
 

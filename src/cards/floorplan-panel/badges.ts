@@ -88,9 +88,9 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     if (el) drawCloth(el, hass, cover, model.floor.unitsPerMetre);
   },
   heater(root, hass, heater) {
-    const { on, heating, word, power, attention } = readHeater(hass, heater);
+    const { on, hot, word, power, attention } = readHeater(hass, heater);
     if (word) {
-      const label = toned(root, heater, attention ? 'warn' : heating ? 'hot' : '', [word, power].filter(Boolean).join(' · '))?.querySelector('.lbl');
+      const label = toned(root, heater, attention ? 'warn' : hot ? 'hot' : '', [word, power].filter(Boolean).join(' · '))?.querySelector('.lbl');
       if (label) write(label, attention ? '!' : power || '–');
       return;
     }
@@ -159,7 +159,7 @@ export function drawBadges(root: ShadowRoot, model: PlanModel) {
   const heaters = model.placed('heater');
   const steaming = heaters.some((heater) => {
     const status = readHeater(hass, heater);
-    return heater.manual_reset ? heaters.length === 1 && status.heating : status.on;
+    return heater.manual_reset ? heaters.length === 1 && status.hot : status.hot;
   });
   for (const id of ['tub', 'steam']) root.getElementById(id)?.classList.toggle('on', steaming);
 }

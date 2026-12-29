@@ -7,6 +7,7 @@ import { DeviceControls } from '../../features/device-list/actions.ts';
 import { devicesHtml } from '../../features/device-list/list.ts';
 import { deviceListCss, deviceRowsCss } from '../../features/device-list/styles.ts';
 import { watched } from '../../features/device-list/watched.ts';
+import { HeaterFeed } from '../../devices/heater/feed.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { html } from '../../ui/html.ts';
 import { openBarCss } from '../../ui/open-bar.ts';
@@ -18,6 +19,7 @@ import { FancyCard, fancyControls } from './base.ts';
 class DevicesCard extends FancyCard {
   private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
   private controls = new DeviceControls(this, this.confirm);
+  private heaters = new HeaterFeed();
 
   constructor() {
     super();
@@ -34,8 +36,11 @@ class DevicesCard extends FancyCard {
 
   override onAction(data: DOMStringMap) { this.controls.tap(data); }
 
+  override stop() { this.heaters.stop(); }
+
   override render() {
     const { hass, home, config: { name } } = this;
+    if (hass) this.heaters.follow(hass, home, () => this.redraw());
     const rooms = devicesHtml(hass, home, warnings(hass, home), { ...this.controls.look, alone: true });
     return html`<ha-card class="card"><h2>${name ?? say('All devices')}</h2>${
       rooms.length ? html`<div class="rooms">${rooms}</div>` : html`<p>${say('This home has no devices in its settings yet.')}</p>`}</ha-card>`;

@@ -96,6 +96,16 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     current: { name: 'Current' },
     voltage: { name: 'Voltage' },
     heating_watts: { name: 'It is heating above', hint: '200 without a choice.', unit: 'W' },
+    use_temperature: {
+      name: 'Temperature for use', unit: '°',
+      hint: 'With this and its power the cards say whether it is heating up, staying warm or in use.',
+    },
+    standby_temperature: { name: 'Temperature on standby', unit: '°' },
+    watts_per_degree: {
+      name: 'Power for each degree warmer than outside', unit: 'W',
+      hint: 'What it takes on average to stay warm. It tells the two temperatures apart.',
+    },
+    cycle_minutes: { name: 'Longest heating only to stay warm (minutes)', hint: '20 without a choice.', rare: true },
   }),
   person: device<'person'>({ entity: { name: 'Person' } }),
   other: device<'other'>({

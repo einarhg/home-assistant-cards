@@ -27,12 +27,31 @@ and special actions. Support comes in three levels:
 | Door | State, on the plan and as a warning. One with `inside` is no warning | – |
 | Smoke, carbon monoxide, gas and leak detector | State, on the plan, and an alarm. Smoke, carbon monoxide and gas cover the room panel in red | – |
 | Curtain, blind, shade, shutter, awning | Open, stop, close, and how far | – |
-| Hot tub, water heater | On, off, heating by power and [read-only monitoring](cards.md#home) for manual reset | – |
+| Hot tub, water heater | On, off, heating by power, [what it is doing](#what-a-hot-tub-is-doing) and [read-only monitoring](cards.md#home) for manual reset | – |
 | Weather, people, TV | State. The forecast of any weather entity, by the hour, by the day or both, and [official warnings](cards.md#home) | – |
 | [Any other device](#any-other-device): mower, charger, car, camera, garage door, fan, humidifier, alarm system, cat feeder | What it is doing, on the plan and in its room, with facts and buttons of its own. Home Assistant's own details are a tap away | Its own words, warnings and buttons. The project has no such module yet |
 
 Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. A window or another opening with a sensor is [any
 other device](#any-other-device), and says that it is open or closed. A script can stand in for a single action, as a button.
+
+### What a hot tub is doing
+
+A smart plug knows no temperature, and a tub's own thermostat tells nobody. But how it draws power over some days says enough:
+
+| Its power | What it says |
+|---|---|
+| No pause for longer than `cycle_minutes` | Heating up. Where it was already warm for use: likely in use, with the cover off. After two hours, heating up again |
+| On and off | Keeping its temperature. The average says which one, for how warm it is outside |
+| No heat for half as long again as `cycle_minutes`, after it was warm for use | Cooling down. The heat that comes next is standby |
+
+For this a [heater](settings.md#kind-heater) needs `power`, `heating_watts` between its pump and its heating, and `use_temperature`. With
+`standby_temperature` and `watts_per_degree` it knows the two apart. To find the last one, take a day on which it only kept one known temperature:
+its average power, divided by how many degrees warmer that is than the average outside. A tub that takes 600 W to stay at 38° when it is 8° outside has 20.
+It needn't be exact. How warm it is outside comes from [`outside`](settings.md#home), or else from the weather.
+
+- The power sensor needs long-term statistics, which it has with a `state_class`. The cards read three days of them.
+- It fits a tub that heats often and briefly. One that is insulated so well that it rests for hours on end needs a larger `cycle_minutes`.
+- In a hard frost, where it takes nearly all of its power only to stay warm, it can't be seen that somebody is in it.
 
 ### Any other device
 

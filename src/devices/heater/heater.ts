@@ -6,6 +6,7 @@ import { powerText } from '../../core/power.ts';
 import { say } from '../../core/say.ts';
 import { MINUTE } from '../../core/time.ts';
 import type { Device } from '../../home/home.ts';
+import { phaseNow, phaseText, threshold } from './phase.ts';
 
 type Heater = Device<'heater'>;
 export const heaterIcon = ({ entity, icon }: Pick<Heater, 'entity' | 'icon'>) =>
@@ -32,7 +33,6 @@ const isIdle = (h: Heater, w: number) => w <= (h.no_load_watts ?? 0);
  * lost contact, but no draw is the same number for hours. Lost contact is then only known from `unavailable`.
  */
 export const lifetime = (h: Heater, w: number) => (isIdle(h, w) ? Infinity : (h.report_minutes ?? 5) * MINUTE);
-export const threshold = (h: Heater) => h.heating_watts ?? 200;
 
 function interrupt(m: Meter) {
   m.high = m.low = m.active = undefined;
@@ -103,7 +103,14 @@ export function readHeater(hass: HassStates | undefined, h: Heater, now = Date.n
   const state = stateOf(hass, h.entity);
   const on = !['off', 'unavailable', 'unknown'].includes(state);
   const w = numberOf(hass, h.power);
-  if (!h.manual_reset) return { on, heating: on && (w ?? 0) > threshold(h) };
+  const phase = on ? phaseNow(h, now) : undefined;
+  // Between two bursts of heat a tub that is kept warm is still warm.
+  const says = phase && { heating: phase.is === 'heating', phase, word: phaseText(h, phase),
+    hot: phase.is === 'heating' || phase.is === 'in-use' || phase.is === 'keeping' && phase.level === 'use' };
+  if (!h.manual_reset) {
+    const heating = on && (w ?? 0) > threshold(h);
+    return { on, heating, hot: on, ...says };
+  }
   const m = meters.get(h) ?? { at: 0 } as Meter;
   meters.set(h, m);
   const s = stateObj(hass, h.power);
@@ -119,15 +126,17 @@ export function readHeater(hass: HassStates | undefined, h: Heater, now = Date.n
     const from = Math.max(at || 0, changed || 0) || now;
     m.low = Math.max(Math.min(m.low ?? from, from), changed || 0);
   }
-  const heating = on && fresh && m.high != null && m.at - m.high >= MINUTE;
+  // Nothing at all between two bursts is only news where the home says so.
+  const known = fresh && !(idle && h.no_load_watts != null) ? says : undefined;
+  const heating = known?.heating ?? (on && fresh && m.high != null && m.at - m.high >= MINUTE);
   const attention = h.no_load_watts != null && on && idle && m.low != null && now - m.low >= NO_DRAW;
   if (attention) m.check = true;
   const check = on && (m.check || attention);
   const word = conflict ? say('Conflicting readings') : state === 'off' ? say('Plug off')
     : !on || (h.power && !fresh) ? say('No readings') : !h.power ? say('Plug on')
-    : attention ? say('Check {name}', { name: h.name }) : heating ? say('Likely heating')
+    : attention ? say('Check {name}', { name: h.name }) : known ? known.word : heating ? say('Likely heating')
     : m.low != null ? say('No draw') : say('Drawing power');
   const power = fresh && !conflict ? powerText(w) : '';
-  return { on, heating, attention, check, word, power, at, last: m.last, low: m.low,
+  return { on, heating, hot: known?.hot ?? heating, phase: known?.phase, attention, check, word, power, at, last: m.last, low: m.low,
     hint: conflict ? '' : check ? say('Check the reset at the device') : state === 'off' ? say('Reset manually after power returns') : '' };
 }

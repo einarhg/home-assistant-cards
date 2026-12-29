@@ -43,6 +43,7 @@ module for it.
 | Security and Energy are tabs that a home fills itself, and are off until it picks them | The project is a skeleton to build any home on, and other people's LLMs build it. They need a place that works on every screen, a contract and an example more than functions that fit one home |
 | Every tab can be left out | A screen by the front door and a phone want different things, and a home without robots wants no Chores |
 | A robot that does nothing after a command is said to, after 45 seconds | Home Assistant asks some robots for news only twice a minute. Earlier, the cards would complain about a robot that is on its way |
+| Which temperature a hot tub keeps goes by its average power and how warm it is outside, not by watts alone or how often it heats | What it loses goes with that difference. The same watts mean standby in winter and ready for use in summer, and every tub has its own rhythm |
 | What a new version doesn't know any more is no mistake: a setting that went does nothing, and a card with a new name still has the old one | A home gets a new version with a tap on Update, and nobody should have to mend it after that |
 
 ## Left out on purpose

@@ -247,7 +247,10 @@
       "room": "balcony",
       "at": [1024, 865],
       "entity": "switch.demo_hot_tub",
-      "power": "sensor.demo_hot_tub_power"
+      "power": "sensor.demo_hot_tub_power",
+      "use_temperature": 38,
+      "standby_temperature": 18,
+      "watts_per_degree": 50
     },
     { "id": "person", "kind": "person", "entity": "person.demo_resident" }
   ],

@@ -83,8 +83,8 @@ export function coverRows(hass: HassStates | undefined, covers: Device<'cover'>[
 }
 
 export function heaterRow(hass: HassStates | undefined, heater: Device<'heater'>) {
-  const { on, heating } = readHeater(hass, heater);
-  return kv(heaterIcon(heater), heater.name, buttons(more(heater.entity, say(heating ? 'Heating' : on ? 'On' : 'Off'), on ? ' warn' : ' ')));
+  const { on, heating, hot, word } = readHeater(hass, heater);
+  return kv(heaterIcon(heater), heater.name, buttons(more(heater.entity, word ?? say(heating ? 'Heating' : on ? 'On' : 'Off'), hot ? ' warn' : ' ')));
 }
 
 /** What a button of a device is called while it waits for its second tap. */

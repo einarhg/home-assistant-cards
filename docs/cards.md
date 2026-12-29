@@ -173,6 +173,9 @@ can clean on their own. Where it knows two rooms as one, the button names both.
 For a [heater](settings.md#kind-heater) with **Manual reset after power loss**, the badge and room show readings only.
 Open the badge or expand the row for six or 24 hours of estimated high draw. Stripes mark lost contact.
 Steam and the rotating line follow a minute above the heating threshold. This cannot tell you the water temperature.
+With a [temperature for use](devices.md#what-a-hot-tub-is-doing) in its settings they follow what it is doing instead: "Heating up",
+"Keeping about 38°", "Likely in use" or "Cooling down", with how long. A pause between two bursts of heat then changes nothing, and it steams while
+it is warm enough for use. This is an estimate, five to ten minutes behind, and "Likely in use" comes after 20 minutes.
 Energy totals and plug readings appear when configured. After an off-to-on transition check the reset at the device.
 With a no-draw limit configured, ten minutes at or below it while on adds a reminder. Two minutes of draw clear
 the reset prompt. Lost contact breaks the timers. While there is a draw its number keeps moving, so one that stands still for five

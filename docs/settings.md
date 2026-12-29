@@ -220,6 +220,10 @@ Every device has a `kind`, an `entity`, and these:
 | `current` | `sensor.…` | Current |
 | `voltage` | `sensor.…` | Voltage |
 | `heating_watts` | number above 0 | It is heating above this. 200 unless set |
+| `use_temperature` | number | How warm it is kept for use, in Home Assistant's unit. With this the cards tell from its power whether it is heating up, staying warm, cooling down or likely in use. New in 2.30.0 |
+| `standby_temperature` | number | How warm it is kept while nobody needs it, if that is another temperature. New in 2.30.0 |
+| `watts_per_degree` | number above 0 | How many watts it takes on average to stay one degree warmer than outside. This tells the two temperatures apart. New in 2.30.0 |
+| `cycle_minutes` | number above 0 | The longest it heats at a time only to stay warm. For longer means that it is heating up, or in use. 20 unless set. New in 2.30.0 |
 
 ### Kind `person`
 
