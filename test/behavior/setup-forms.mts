@@ -383,9 +383,10 @@ export const setupForms: Behavior[] = [
       assert.match(shown, /It is about this device:\n- Washer/);
       assert.match(shown, /What the cards lack for it:/);
       await page.locator('[data-a=ask]').click();
-      await page.locator('.toast.on').waitFor({ timeout: 2000 });
+      const toast = page.locator('.toast.on');
+      await toast.waitFor({ timeout: 2000 });
       const calls = await page.evaluate(() => window.calls);
-      assert.equal(calls.length, 1);
+      assert.deepEqual([await toast.innerText(), calls.length], ['Copied. Give it to an LLM that can reach your Home Assistant', 1]);
       assert.equal(calls[0]!.replace(/\s+/g, ' ').trim(), shown.replace(/\s+/g, ' ').trim(), 'what was shown is what is copied');
       await page.locator('[data-do=asked]').click();
       assert.ok(await page.locator('[data-do=ask]').first().evaluate((el) => el.matches(':focus')), 'back where it began');

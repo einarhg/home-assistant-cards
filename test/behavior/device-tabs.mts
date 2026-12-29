@@ -82,6 +82,8 @@ export const deviceTabs: Behavior[] = [
       await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (text: string) => { window.events.push(text); return Promise.resolve(); } } }); });
       await help.click();
       await page.locator('.toast.on', { hasText: 'Copied' }).waitFor({ timeout: 3000 });
+      // The next check on this page has the browser's own again.
+      await page.evaluate(() => { Reflect.deleteProperty(navigator, 'clipboard'); });
       const [text = ''] = await page.evaluate(() => window.events);
       assert.match(text, /docs\/tabs\.md[\s\S]*Energy/);
       await page.evaluate(() => { const { card } = window.testCard(); card.hass = { ...card.hass, user: { is_admin: false }, states: { ...card.hass.states, 'sun.sun': { state: 'above_horizon', attributes: {} } } } as typeof card.hass; });

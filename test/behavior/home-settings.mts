@@ -460,6 +460,8 @@ export const homeSettings: Behavior[] = [
       await page.evaluate(() => { document.execCommand = () => false; });
       await enterOnButton(copy);
       await toast.filter({ hasText: 'Could not copy' }).waitFor({ timeout: 2000 });
+      // The next check on this page has the browser's own again.
+      await page.evaluate(() => { delete (document as Partial<Document>).execCommand; });
       assert.ok(await copy.evaluate((el) => window.testCard().root.activeElement === el));
     },
   },
