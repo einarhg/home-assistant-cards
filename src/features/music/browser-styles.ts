@@ -82,6 +82,7 @@ export const EMBEDDED_CSS = `
   .cover .go{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:${NAVY}d9;
     --mdc-icon-size:18px}
   .cover .mi{width:18px;height:18px}
+  .tt[data-a]{text-shadow:0 1px 4px #061326,0 0 10px #061326}
   .tt[data-a] .tname{width:fit-content;max-width:100%;padding-right:16px}
   .tname ha-icon{position:absolute;top:0;right:-2px;--mdc-icon-size:17px;color:${FAINT}}
   .tby{font-size:13px;line-height:1.3;color:${SOFT};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

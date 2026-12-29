@@ -51,7 +51,8 @@ export const choresCss = `
   :host(.medium:not(.stacked)) .cl-more .btn{flex-direction:column;gap:4px;font-size:13px}
   ${onlyFor(':host(.v2:is(.isport,.stacked).chores)', `
     #chore-vac{order:-1;gap:8px;padding:12px}
-    .cl-what:not(.busy){display:none}
+    .cl-what:not(.busy)>span,.cl-what:not(.busy):not(:has(button)){display:none}
+    .cl-what:not(.busy){justify-content:flex-end}
     .cl-what{min-height:0}
     .cl-picks{display:block}
     .cl-picks~*{display:none}

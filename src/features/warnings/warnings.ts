@@ -70,6 +70,8 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
   const robotName = ({ name }: { name: string }) => (vacuums.length > 1 ? name : say('Vacuum'));
   const found: (Warning | false | '' | undefined)[] = [
     ...detectors.filter(({ says }) => says === 'danger').map(({ detector: { entity }, text, icon }): Warning => ({ level: 3, text, entity, icon })),
+    ...devicesOf(home, 'lock').filter(({ entity }) => stateOf(hass, entity) === 'jammed')
+      .map(({ name, entity }): Warning => ({ level: 2, text: say('{name} jammed', { name }), entity })),
     // A door between rooms may stay open.
     ...doors.filter((door) => on(door) && !door.inside)
       .map(({ entity, name }): Warning => ({ level: 2, text: say('{name} open', { name }), entity, open: true })),

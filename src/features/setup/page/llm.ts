@@ -30,6 +30,7 @@ export function firstStepsHtml() {
   const guide = html`<a href=${GUIDE} target="_blank" rel="noreferrer">${say('how to set up a home')}</a>`;
   return html`<p>${say('This home has no settings yet. The best way to make them is an LLM that can reach your Home Assistant.')}
       ${sayParts('It asks you a few questions and draws your floor plan. The guide says {guide}. Tell it this:', { guide })}</p>
+    <p>${say('Copying only prepares a request. Review the proposed home before it is saved.')}</p>
     <p class="ask">${setupRequest()}</p>
     <nav class="btns"><button class="btn go" data-a="ask">${say('Copy this for an LLM')}</button></nav>
     <p>${say('Or start by hand. Everything can be added later, also by an LLM:')}</p>

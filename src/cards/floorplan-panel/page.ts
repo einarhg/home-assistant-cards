@@ -84,7 +84,7 @@ const tabsHtml = (home: Home, low = '') => (tabsOf(home).length > 1 ? html`<nav 
  */
 const sideHtml = () => html`<div class="side" id="rail">
   <button class="grip" aria-expanded="false" aria-label=${say('More below the map')}><i></i></button>
-  <div class="rc" id="rc-mu"></div><div class="card rc" id="rc-wx"></div><div class="rc" id="rc-act"></div>
+  <div class="rc" id="rc-act"></div><div class="rc" id="rc-mu"></div><div class="card rc" id="rc-wx"></div>
   <div class="cm" id="climate-all"></div><div class="pick cm" id="climate-view" role="group" aria-label=${say('Colours on the map')}></div>
   <div class="card cm" id="climate-room"></div>
   <div class="lt" id="lights-all"></div><div class="card lt" id="lights-room"></div>

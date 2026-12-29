@@ -15,7 +15,7 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 
 const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls: string | boolean = '') =>
   html`<button class="btn round ${typeof cls === 'string' && cls ? cls : `quiet${cls ? ' on' : ''}`}" data-pl=${act}
-      aria-label=${label}>${ICONS[icon]}</button>`;
+      aria-pressed=${typeof cls === 'boolean' ? cls : nothing} aria-label=${label}>${ICONS[icon]}</button>`;
 
 /** Shows media player `id`; `more` goes below the volume (its speakers). How far the song is, tickPlayers fills in. */
 export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, more: Html | '') {
@@ -32,7 +32,7 @@ export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, m
     <div class="dk-ctl">
       ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle)}
       ${button('prev', 'prev', say('Previous'))}
-      ${button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'go large')}
+      ${button('pp', p.playing ? 'pause' : 'play', say(p.playing ? 'Pause' : 'Play'), 'go large')}
       ${button('next', 'next', say('Next'))}
       ${p.repeat ? repeat() : ''}</div>
     <div class="dk-vol">${button('mute', p.muted ? 'muted' : 'sound', say('Mute'), p.muted)}${volumeSlider(p.volume)}

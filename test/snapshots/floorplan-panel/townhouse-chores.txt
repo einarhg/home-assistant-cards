@@ -35,7 +35,7 @@
 <button aria-current="page" data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" title="Warnings and Home health">
+<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 2 warnings" data-alert="" title="Warnings and Home health · 2 warnings">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -386,6 +386,11 @@
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.garage_door">
+<ha-icon icon="mdi:garage"></ha-icon><span class="taps" data-other="Tap again"><span>Garage</span></span></button>
+<button class="btn tile" data-action="scene.away">
+<ha-icon icon="mdi:exit-run"></ha-icon>Out</button></div>
 <div id="rc-mu" class="rc">
 <div class="pl" data-ent="media_player.kitchen">
 <div class="pl-in">
@@ -400,14 +405,14 @@
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="0" aria-valuemin="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
 <div class="pl-ctl">
-<button class="btn round quiet" aria-label="Shuffle" data-pl="shuf">
+<button class="btn round quiet" aria-label="Shuffle" aria-pressed="false" data-pl="shuf">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
 <button class="btn round quiet" aria-label="Previous" data-pl="prev">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="btn round go large" aria-label="Play or pause" data-pl="pp">
+<button class="btn round go large" aria-label="Pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button>
@@ -423,7 +428,7 @@
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
 <div class="pl-vol">
-<button class="btn round quiet" aria-label="Mute" data-pl="mute">
+<button class="btn round quiet" aria-label="Mute" aria-pressed="false" data-pl="mute">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
@@ -433,13 +438,8 @@
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">39°</div>
 <div class="rc-grow">
-<div class="wx-c">Partly cloudy</div>
+<div class="wx-c">At home · Partly cloudy</div>
 <div class="rc-s">Wind 9 mph · 60% humidity</div></div></div></div>
-<div id="rc-act" class="rc">
-<button class="btn tile" data-action="script.garage_door">
-<ha-icon icon="mdi:garage"></ha-icon><span class="taps" data-other="Tap again"><span>Garage</span></span></button>
-<button class="btn tile" data-action="scene.away">
-<ha-icon icon="mdi:exit-run"></ha-icon>Out</button></div>
 <div id="climate-all" class="cm"></div>
 <div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>
@@ -475,8 +475,8 @@
 <circle cx="32" cy="34" fill="#e8edf4" r="5"></circle></g></svg>
 <div class="rc-grow">
 <div class="cl-st" style="color:#4ade80">Docked</div>
-<div class="cl-sub"><span class="cl-picks">Kitchen</span><span>On the dock</span></div></div></div>
-<div class="cl-what"><span>Kitchen</span>
+<div class="cl-sub"><span class="cl-picks">Downstairs · Kitchen</span><span>On the dock</span></div></div></div>
+<div class="cl-what"><span>Downstairs · Kitchen</span>
 <button class="btn quiet" data-cl="clear">Clear</button></div>
 <div class="cl-go">
 <button class="btn large go" data-cl="go">
@@ -514,13 +514,13 @@
 
 ## Buttons
 [0] data-e=robot-down data-cl=robot "Dusty"
-  tap 1: html -6 +7 095f7733
+  tap 1: html -6 +5 cda784f7
     - <polygon id="fl-1" class="floor chosen" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
     + <polygon id="fl-1" class="floor" data-room="1" points="210,40 635,40 635,380 210,380"></polygon>
     - <div id="rc1" class="rchip chosen" aria-pressed="true" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
     + <div id="rc1" class="rchip" aria-pressed="false" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: status ""; html -306 +220 32e86e7f
+  tap 1: status ""; html -306 +220 f9b566d5
     - <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(…
     - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">

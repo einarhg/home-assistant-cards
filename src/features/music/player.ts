@@ -60,12 +60,13 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
   const p = readPlayer(hass, id);
   const name = opts.name ?? devicesOf(home, 'player').find(({ entity }) => entity === id)?.name ?? p.name;
   const button = (act: string, icon: keyof typeof ICON_PATHS, label: string, cls = 'quiet') =>
-    html`<button class="btn round ${cls}" data-pl=${act} aria-label=${label}>${ICONS[icon]}</button>`;
+    html`<button class="btn round ${cls}" data-pl=${act} ?disabled=${p.offline && act !== 'lib'}
+      aria-pressed=${act === 'mute' ? p.muted : act === 'shuf' ? p.shuffle : nothing} aria-label=${label}>${ICONS[icon]}</button>`;
   const cover = (label: string, tap: Attributes) => html`<button class="pl-art${p.art ? ' pic' : ''}" ${attributes(tap)} aria-label=${label}
     style=${p.art ? `background-image:${cssUrl(p.art)}` : nothing}>${haIcon('mdi:music')}</button>`;
   // An empty line keeps its height.
   const subtitle = html`<div class="pl-s">${p.subtitle || '\u00a0'}</div>`;
-  const playPause = button('pp', p.playing ? 'pause' : 'play', say('Play or pause'), 'go large');
+  const playPause = button('pp', p.playing ? 'pause' : 'play', say(p.playing ? 'Pause' : 'Play'), 'go large');
   if (opts.strip) {
     return html`<div class="pl strip" data-ent=${id ?? ''}>${cover(say('Open the player'), opts.strip)}
       <div class="pl-tt" ${attributes(opts.strip)}><div class="pl-t">${p.title}</div>${subtitle}</div>
@@ -75,7 +76,7 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
     <div class="pl-top">${cover(say('Music library'), { 'data-pl': 'lib' })}<div class="pl-tt" data-pl="info" role="button" tabindex="0">
       <div class="pl-k">${p.playing ? html`<span class="eq">${eqBars()}</span>` : ''}<span>${p.status}${name ? ` · ${name}` : ''}</span></div>
       <div class="pl-t">${p.title}</div>${subtitle}</div></div>
-    ${p.idle ? chooseMusic() : progress()}
+    ${p.offline ? '' : p.idle ? chooseMusic() : progress()}
     <div class="pl-ctl">
       ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle ? 'quiet on' : 'quiet')}
       ${button('prev', 'prev', say('Previous'))}

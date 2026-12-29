@@ -16,6 +16,8 @@ export const layoutCss = [
   :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
   :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
   :host(.compact) .rchip{padding:4px}
+  :host(.compact) .bd[data-kind=vacuum] .lbl{top:100%;left:50%;transform:translateX(-50%);margin:3px 0 0}
+  :host(.compact) .head .sum .s2{white-space:normal;line-height:1.12;max-height:2.24em}
   :host(.compact) .rchip .n{font-size:max(13px,${k(18)})}
   :host(.compact) .rchip .v{font-size:max(12px,${k(16)})}
   :host(.compact) #over.small .rchip .n{font-size:max(12px,${k(18)})}
@@ -39,7 +41,7 @@ export const layoutCss = [
   @container (max-width:660px){
     :host(.medium) .clock .h2{display:none}
   }
-  :host(.compact) :is(.bd,.spk){min-width:26px;min-height:26px}
+  :host(.compact) :is(.bd,.spk){min-width:30px;min-height:30px}
   :host(.compact) :is(.bd,.spk) ha-icon{--mdc-icon-size:max(15px,${k(21)})}`,
   // Unfolded phones keep the horizontal plan and fixture controls in both orientations.
   `:host(.medium){--u:clamp(6px,.8vw,7px)}
@@ -52,7 +54,7 @@ export const layoutCss = [
   :host(.medium) .rchip .n{font-size:clamp(11px,${k(20)},14px)}
   :host(.medium) .rchip .v{font-size:clamp(11px,${k(18)},13px);height:auto}
   :host(.medium) #over.small .rchip :is(.n,.v){font-size:11px}
-  :host(.medium) :is(.fx,.bd,.spk){--grown:calc(8px*(var(--text,1) - 1));min-width:calc(22px + var(--grown));min-height:calc(22px + var(--grown))}
+  :host(.medium) :is(.fx,.bd,.spk){--grown:calc(8px*(var(--text,1) - 1));min-width:calc(28px + var(--grown));min-height:calc(28px + var(--grown))}
   :host(.medium) :is(.fx,.bd,.spk) ha-icon{--mdc-icon-size:calc(14px + var(--grown))}
   :host(.medium:not(.stacked)) .rchip{padding:2px 4px;gap:0}
   :host(.medium:not(.stacked)) .rchip .n{font-size:clamp(9px,${k(24)},11px)}
@@ -76,8 +78,7 @@ export const layoutCss = [
   :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
   :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}`,
   // Where the side panel is below the plan, the home's buttons come first, low enough to leave room for the music.
-  `:host(:is(.compact,.isport,.stacked)) #rc-act{order:-1}
-  :host(.v2:is(.isport,.stacked)) #rc-act .btn{flex-direction:row;gap:${px(8)};min-height:${px(56)}}`,
+  `:host(.v2:is(.isport,.stacked)) #rc-act .btn{flex-direction:row;gap:${px(8)};min-height:${px(56)}}`,
   // There the plan is pinned at the same place and size on every tab, and the panel slides over it like a sheet. On an
   // upright phone the plan is as high as it needs, and leaves room for the panel's first buttons. It goes from edge to edge of the
   // screen: what stands on it keeps clear of those (label-fit.ts).

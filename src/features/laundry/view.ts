@@ -83,6 +83,7 @@ function programs({ id }: Appliance, st: ApplianceState, x: LaundryView, program
 
 /** Its switch: on, or a word that turns it on. */
 function powerButton(hass: HassStates | undefined, appliance: Appliance, st: ApplianceState) {
+  if (st.running || st.paused || st.scheduled) return '';
   if (!moduleOf(appliance).call(hass, appliance, { do: 'power' })) return '';
   return st.off ? html`<button class="btn" data-a="wpower" data-w=${appliance.id}>${haIcon('mdi:power')}${say('Turn on')}</button>`
     : html`<button class="btn round on" data-a="wpower" data-w=${appliance.id} title=${say('Power [button]')}>${haIcon('mdi:power')}</button>`;
@@ -98,8 +99,8 @@ function buttons(hass: HassStates | undefined, appliance: Appliance, st: Applian
   };
   if (st.off) return [];
   return [
-    button('start', 'play', say('Start')), button('pause', 'pause', say('Pause')),
-    stopArmed ? button('stop', 'alert', say('Tap again'), ' arm') : button('stop', 'stop', say('Stop')),
+    st.running || st.scheduled ? '' : button('start', 'play', say(st.paused ? 'Resume' : 'Start')), st.paused ? '' : button('pause', 'pause', say('Pause')),
+    stopArmed ? button('stop', 'alert', say('Confirm stop'), ' arm') : button('stop', 'stop', say('Stop')),
   ].filter((one) => one !== '');
 }
 

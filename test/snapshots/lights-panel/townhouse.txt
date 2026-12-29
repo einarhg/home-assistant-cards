@@ -17,7 +17,7 @@
 <div class="split">
 <div id="s-list" class="card list">
 <div class="ttl"><span>Lights<small>4 on</small></span>
-<button class="btn" aria-label="Turn off every light in the home" data-rooms="alloff">All off</button></div>
+<button class="btn" aria-label="Turn off every light in the home" data-rooms="alloff">All home lights off</button></div>
 <div class="rooms">
 <div class="lvb" data-i="0" data-rooms="bar" style="--lc:255,200,140;--lp:0%"><b></b>
 <button class="btn round lvb-i" aria-label="Hall lights on" data-i="0" data-rooms="switch" style="--c:rgb(var(--lc))">
@@ -46,8 +46,8 @@
 <button class="btn round lamp" aria-label="Garage on" data-i="3" data-n="0" data-rooms="lamp" style="--c:rgb(255,200,97)" title="Garage">
 <ha-icon icon="mdi:track-light"></ha-icon></button></span></div>
 <div class="lvb" data-i="4" data-rooms="bar" style="--lc:255,200,140;--lp:0%"><b></b>
-<button class="btn round lvb-i" aria-label="Garden lights on" data-i="4" data-rooms="switch" style="--c:rgb(var(--lc))">
-<ha-icon icon="mdi:flower"></ha-icon></button><span class="lvb-n" aria-label="Garden brightness" aria-valuenow="0" role="slider" tabindex="0">Garden</span><span class="lvb-v">Off</span></div>
+<button class="btn round lvb-i" aria-label="Garden is offline" data-i="4" data-rooms="switch" disabled="" style="--c:rgb(var(--lc))">
+<ha-icon icon="mdi:flower"></ha-icon></button><span class="lvb-n">Garden</span><span class="lvb-v">Offline</span></div>
 <div class="lvb" data-i="5" data-rooms="bar" style="--lc:255,200,140;--lp:0%"><b></b>
 <button class="btn round lvb-i" aria-label="Bathroom lights on" data-i="5" data-rooms="switch" style="--c:rgb(var(--lc))">
 <ha-icon icon="mdi:shower"></ha-icon></button><span class="lvb-n" aria-label="Bathroom brightness" aria-valuenow="0" role="slider" tabindex="0">Bathroom</span><span class="lvb-v">Off</span><span class="lvb-b">
@@ -119,7 +119,7 @@
 <button class="btn" data-rooms="bright">
 <ha-icon icon="mdi:brightness-7"></ha-icon><span>Bright &amp; cool</span></button>
 <button class="btn" data-rooms="alloff">
-<ha-icon icon="mdi:power"></ha-icon><span>All off</span></button></div></div></div></div></div>
+<ha-icon icon="mdi:power"></ha-icon><span>All home lights off</span></button></div></div></div></div></div>
 <div class="toast" role="status"></div>
 
 ## Buttons

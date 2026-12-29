@@ -7,7 +7,7 @@ import type { HassStates } from '../../core/ha.ts';
 import { isWaiting, noteOf, readAppliance } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { lampsOn } from '../../devices/light/lamps.ts';
-import { lampsOf } from '../../devices/light/room-lights.ts';
+import { unavailableLights, lampsOf } from '../../devices/light/room-lights.ts';
 import { detectorsOf } from '../../devices/detector.ts';
 import { readLock } from '../../devices/lock.ts';
 import { troubleOf } from '../../devices/other/index.ts';
@@ -50,9 +50,10 @@ export const applianceFacts = (hass: Hass, home: Home, quiet = false) => devices
 
 export function homeFacts(hass: Hass, home: Home): Fact[] {
   const people = devicesOf(home, 'person');
-  const lights = lampsOn(hass, lampsOf(hass, home));
+  const lamps = lampsOf(hass, home), lights = lampsOn(hass, lamps), missing = unavailableLights(hass, lamps);
   return [
-    { icon: lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline', text: sayCount(lights, '{n} light on|{n} lights on'), tone: '' },
+    { icon: lights ? 'mdi:lightbulb-on' : 'mdi:lightbulb-outline',
+      text: missing && !lights ? say('Offline') : sayCount(lights, '{n} light on|{n} lights on'), tone: '' },
     ...detectorsOf(hass, home).filter(({ says }) => says === 'danger')
       .map(({ icon, text, detector: { entity } }): Fact => ({ icon, text, tone: 'warn', tap: { do: 'info', entity } })),
     ...devicesOf(home, 'lock').map((lock, _, all) => lockFact(hass, lock, all.length > 1)),

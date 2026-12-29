@@ -1,4 +1,4 @@
-import { attrOf, openMoreInfo, stateOf } from '../../core/ha.ts';
+import { isMissing, attrOf, openMoreInfo, stateOf } from '../../core/ha.ts';
 import type { HassStates, ServiceData } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
@@ -59,6 +59,7 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
     const { hass, call, card, library } = ctx();
     const media = (service: string, data: ServiceData = {}) => call('media_player', service, { entity_id: id, ...data });
     const act = el.getAttribute('data-pl');
+    if (act !== 'lib' && act !== 'info' && isMissing(stateOf(hass, id))) return;
     if (act === 'pp') media('media_play_pause');
     else if (act === 'stop' && canStop(hass, id)) media('media_stop');
     else if (act === 'prev') media('media_previous_track');

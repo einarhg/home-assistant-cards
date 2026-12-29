@@ -82,8 +82,8 @@ export function nextHtml(hass: SetupHass, settings: Settings, all: Found[]) {
   const place = repair && placeOf(settings, repair.path, hass.areas);
   return html`<h3 class="next">${say('Next steps')}</h3>
     ${repair && place ? next('replace', repair.entity, [place.where, place.what].filter(Boolean).join(' · '),
-      repair.entity, say('Replace')) : ''}
-    ${device ? next('devices', device.entity, device.name, device.entity, say('Add')) : ''}`;
+      say('Missing entity · {id}', { id: repair.entity }), say('Replace')) : ''}
+    ${device ? next('devices', device.entity, device.name, say('Optional · {id}', { id: device.entity }), say('Add')) : ''}`;
 }
 
 export function totals({ rooms, devices, floors }: Home) {

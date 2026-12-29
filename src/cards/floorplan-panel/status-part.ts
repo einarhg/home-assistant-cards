@@ -25,12 +25,24 @@ export class StatusPart {
   private window: HTMLDialogElement | undefined;
   /** The settings are shown, and not what they were opened from. */
   private inSettings = false;
+  private watch = new MutationObserver(() => this.placeAlert());
+  private alert = document.createElement('div');
+
+  /** A nested modal hides even the dialog that opened it. Move the same live region with it. */
+  private placeAlert() {
+    if (!this.inSettings || !this.window) return;
+    const top = this.settings?.shadowRoot.querySelector('dialog[open]') ?? this.window;
+    if (this.alert.parentNode !== top) top.prepend(this.alert);
+  }
   private health: HTMLElementTagNameMap['home-health-card'] | undefined;
   /** It stays when the window closes: whoever looks at the map after a save can still undo it. */
   private settings: HTMLElementTagNameMap['home-settings-card'] | undefined;
 
   constructor(card: HomeMap) {
     this.card = card;
+    this.alert.className = 'urgent';
+    this.alert.setAttribute('role', 'alert');
+    this.alert.style.cssText = 'background:#982332;color:white;font-weight:700;max-height:25vh;overflow:auto;flex:none;position:sticky;top:0;z-index:4';
   }
 
   get isOpen() { return !!this.window; }
@@ -65,6 +77,7 @@ export class StatusPart {
     this.inSettings = true;
     if (this.window) this.draw();
     else this.open();
+    this.watch.observe(this.settings.shadowRoot, { subtree: true, attributes: true, attributeFilter: ['open'] });
     this.settings.focusTop();
   }
 
@@ -80,6 +93,8 @@ export class StatusPart {
   back() {
     if (!this.inSettings) return this.close();
     if (this.settings?.stepBack()) return;
+    this.watch.disconnect();
+    this.alert.remove();
     this.inSettings = false;
     this.draw();
     this.window?.querySelector<HTMLElement>('.to-settings')?.focus();
@@ -95,6 +110,8 @@ export class StatusPart {
     if (!dialog) return;
     this.window = undefined;
     this.health = undefined; // a new visit starts with the most urgent findings
+    this.watch.disconnect();
+    this.alert.remove();
     this.inSettings = false;
     dialog.close();
     dialog.remove();
@@ -125,10 +142,19 @@ export class StatusPart {
     const { window: dialog, inSettings, card: { hass, home } } = this;
     if (!dialog) return;
     dialog.classList.toggle('settings', inSettings);
-    const items = inSettings ? [] : warnings(hass, home);
+    const items = warnings(hass, home);
     const title = inSettings ? say('Settings') : items.length ? `${say('Warnings')} · ${items.length}` : say('Home health');
     dialog.setAttribute('aria-label', title);
-    if (inSettings) return draw(html`<style>${statusCss}</style>${this.settings}`, dialog);
+    if (inSettings) {
+      const danger = items.filter(({ level }) => level === 3).map(({ text }) => text).join(' · ');
+      draw(html`<style>${statusCss}</style>${this.settings}`, dialog);
+      this.placeAlert();
+      if (this.alert.textContent !== danger) {
+        this.alert.textContent = danger;
+        this.alert.style.padding = danger ? '12px 16px' : '';
+      }
+      return;
+    }
     this.health ??= this.makeHealth();
     this.health.hass = hass;
     this.health.belowWarnings = items.length > 0;

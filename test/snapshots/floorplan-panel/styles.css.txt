@@ -558,6 +558,7 @@ to{transform:var(--to)}
 .vdot.delayed{background:#cbd5e1;box-shadow:0 0 0 1px #09243c}
 .vdot.delayed::after{content:var(--last-seen);position:absolute;top:calc(100% + 3px);background:#0b1424;color:#f5f8fc;font-size:11px;white-space:nowrap;border-radius:6px;padding:2px 5px}
 .over>.vdot{pointer-events:none}
+.over>.vdot.on{pointer-events:auto;cursor:pointer}
 .tv{transition:stroke .8s,filter .8s}
 .tv.on{stroke:#3d6390}
 .tvl{opacity:0;transition:opacity 1.5s}
@@ -761,6 +762,8 @@ to{transform:var(--to)}
 :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
 :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
 :host(.compact) .rchip{padding:4px}
+:host(.compact) .bd[data-kind=vacuum] .lbl{top:100%;left:50%;transform:translateX(-50%);margin:3px 0 0}
+:host(.compact) .head .sum .s2{white-space:normal;line-height:1.12;max-height:2.24em}
 :host(.compact) .rchip .n{font-size:max(13px,calc(var(--k)*18px))}
 :host(.compact) .rchip .v{font-size:max(12px,calc(var(--k)*16px))}
 :host(.compact) #over.small .rchip .n{font-size:max(12px,calc(var(--k)*18px))}
@@ -779,7 +782,7 @@ to{transform:var(--to)}
 :host(.compact:not(.isport)) .sheet{max-width:95%}
 @container (max-width:660px){:host(.medium) .clock .h2{display:none}
 }
-:host(.compact) :is(.bd,.spk){min-width:26px;min-height:26px}
+:host(.compact) :is(.bd,.spk){min-width:30px;min-height:30px}
 :host(.compact) :is(.bd,.spk) ha-icon{--mdc-icon-size:max(15px,calc(var(--k)*21px))}
 :host(.medium){--u:clamp(6px,.8vw,7px)}
 :host(.medium) .head{--u:4.5px;gap:8px}
@@ -791,7 +794,7 @@ to{transform:var(--to)}
 :host(.medium) .rchip .n{font-size:clamp(11px,calc(var(--k)*20px),14px)}
 :host(.medium) .rchip .v{font-size:clamp(11px,calc(var(--k)*18px),13px);height:auto}
 :host(.medium) #over.small .rchip :is(.n,.v){font-size:11px}
-:host(.medium) :is(.fx,.bd,.spk){--grown:calc(8px*(var(--text,1) - 1));min-width:calc(22px + var(--grown));min-height:calc(22px + var(--grown))}
+:host(.medium) :is(.fx,.bd,.spk){--grown:calc(8px*(var(--text,1) - 1));min-width:calc(28px + var(--grown));min-height:calc(28px + var(--grown))}
 :host(.medium) :is(.fx,.bd,.spk) ha-icon{--mdc-icon-size:calc(14px + var(--grown))}
 :host(.medium:not(.stacked)) .rchip{padding:2px 4px;gap:0}
 :host(.medium:not(.stacked)) .rchip .n{font-size:clamp(9px,calc(var(--k)*24px),11px)}
@@ -811,7 +814,6 @@ to{transform:var(--to)}
 :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}
 :host(.v2:is(.medium,.compact,.isport)) .side{overflow:visible}
 :host(.medium:not(.stacked)) .stage{position:sticky;top:var(--map-top);height:calc(var(--stH) - var(--tools))}
-:host(:is(.compact,.isport,.stacked)) #rc-act{order:-1}
 :host(.v2:is(.isport,.stacked)) #rc-act .btn{flex-direction:row;gap:calc(var(--s,1px)*8);min-height:calc(var(--s,1px)*56)}
 :host(.v2.isport) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - 106px)}
 :host(.v2:is(.isport,.stacked)) .stage{position:sticky;top:var(--map-top);width:calc(100% + 2*var(--edge) - var(--column));margin-inline:calc(var(--column) - var(--edge)) calc(-1*var(--edge))}
@@ -988,7 +990,8 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 :host(.medium:not(.stacked)) #chore-vac .pick>button{font-size:12.5px;padding:0 1px}
 :host(.medium:not(.stacked)) .cl-more .btn{flex-direction:column;gap:4px;font-size:13px}
 :host(.v2:is(.isport,.stacked).chores) #chore-vac{order:-1;gap:8px;padding:12px}
-:host(.v2:is(.isport,.stacked).chores) .cl-what:not(.busy){display:none}
+:host(.v2:is(.isport,.stacked).chores) .cl-what:not(.busy)>span,.cl-what:not(.busy):not(:has(button)){display:none}
+:host(.v2:is(.isport,.stacked).chores) .cl-what:not(.busy){justify-content:flex-end}
 :host(.v2:is(.isport,.stacked).chores) .cl-what{min-height:0}
 :host(.v2:is(.isport,.stacked).chores) .cl-picks{display:block}
 :host(.v2:is(.isport,.stacked).chores) .cl-picks~*{display:none}

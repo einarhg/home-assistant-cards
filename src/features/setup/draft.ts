@@ -178,7 +178,7 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
   ask(say('Is there a picture of the home for the floor plan, with one length you know?'));
   const settings = {
     version: 2, ...(weather && { home: { weather } }), rooms, ...(devices.length && { devices }),
-    actions: [{ name: say('All off [button]'), icon: 'mdi:power', run: 'lights-off', message: say('All lights off') }],
+    actions: [{ name: say('All off [button]'), icon: 'mdi:power', run: 'lights-off', message: say('Off requested') }],
   } as Settings;
   return { settings, questions };
 }

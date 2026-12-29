@@ -52,7 +52,7 @@ export function chartOf(hass: HassStates | undefined, home: Home, room: Room, { 
   if (history.err) return say('History unavailable');
   const parts = partsOf(metric, period);
   const values = averages(history, id, parts);
-  if (!values.some((v) => v != null)) return say('No history available');
+  if (!values.some((v) => v != null)) return say('No readings this period');
   const { start, end } = history;
   const warmth = metric === 'temperature';
   const { off, target } = readThermostat(hass, room.climate, home, pending);
@@ -106,7 +106,8 @@ export function climateRoomHtml(hass: HassStates | undefined, home: Home, room: 
   const step = (what: 'lower' | 'raise', label: string, icon: string) =>
     html`<button class="btn round large" ${attributes(tap(what))} aria-label=${label} ?disabled=${t.target == null}>${haIcon(`mdi:${icon}`)}</button>`;
   const doing = () => html`<span class="cr-do${t.heating ? ' heat' : t.cooling ? ' cool' : ''}">${
-    haIcon(t.cooling ? 'mdi:snowflake' : t.heating ? 'mdi:fire' : 'mdi:radiator')}${t.word}${
+    haIcon(t.cooling ? 'mdi:snowflake' : t.heating ? 'mdi:fire' : 'mdi:radiator')}${
+      t.mode && !t.off && !t.heating && !t.cooling ? modeName(t.mode) + ' · ' : ''}${t.word}${
     valve ? ` · ${say('{n}% open', { n: Math.round(valve) })}` : ''}</span>`;
   const facts = [
     temp != null && say('{temp}° now', { temp: oneDecimal(temp) }), humidity != null && say('{n}% humidity', { n: Math.round(humidity) }),

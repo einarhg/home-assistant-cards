@@ -9,7 +9,7 @@
 <div class="split">
 <div id="s-list" class="card list">
 <div class="ttl"><span>Lights<small>2 offline</small></span>
-<button class="btn" aria-label="Turn off every light in the home" data-rooms="alloff">All off</button></div>
+<button class="btn" aria-label="Turn off every light in the home" data-rooms="alloff">All home lights off</button></div>
 <div class="rooms">
 <div class="lvb" data-i="0" data-rooms="bar" style="--lc:255,200,140;--lp:0%"><b></b>
 <button class="btn round lvb-i" aria-label="Kitchen lights on" data-i="0" data-rooms="switch" style="--c:rgb(var(--lc))">
@@ -59,7 +59,7 @@
 <ha-icon icon="mdi:ceiling-light"></ha-icon></button>
 <button class="btn round lamp" aria-label="Monitor on" data-i="5" data-n="1" data-rooms="lamp" style="--c:rgb(255,200,97)" title="Monitor">
 <ha-icon icon="mdi:monitor-shimmer"></ha-icon></button>
-<button class="btn round lamp dis" aria-label="Desk strip on" data-i="5" data-n="2" data-rooms="lamp" style="--c:rgb(255,200,97)" title="Desk strip">
+<button class="btn round lamp dis" aria-label="Desk strip is offline" data-i="5" data-n="2" data-rooms="lamp" disabled="" style="--c:rgb(255,200,97)" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button>
 <button class="btn round lamp" aria-label="Lamp on" data-i="5" data-n="3" data-rooms="lamp" style="--c:rgb(255,200,97)" title="Lamp">
 <ha-icon icon="mdi:desk-lamp"></ha-icon></button></span></div>
@@ -156,7 +156,7 @@
 <button class="btn" data-rooms="bright">
 <ha-icon icon="mdi:brightness-7"></ha-icon><span>Bright &amp; cool</span></button>
 <button class="btn" data-rooms="alloff">
-<ha-icon icon="mdi:power"></ha-icon><span>All off</span></button></div></div></div></div></div>
+<ha-icon icon="mdi:power"></ha-icon><span>All home lights off</span></button></div></div></div></div></div>
 <div class="toast" role="status"></div>
 
 ## Buttons

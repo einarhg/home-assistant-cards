@@ -17,8 +17,10 @@ import type { HomeMap } from './card.ts';
 function speakerButton(home: Home, hass: HassStates | undefined, id: string, current: string | undefined, moving: string | null) {
   const { icon = stateObj(hass, id)?.attributes?.device_class === 'tv' ? 'mdi:television' : 'mdi:speaker' }
     = devicesOf(home, 'player').find(({ entity }) => entity === id) ?? {};
+  const name = speakerName(home, hass, id);
+  const transfer = id !== current && ['playing', 'paused'].includes(stateObj(hass, current)?.state ?? '');
   return html`<button data-mu="spk" data-ent=${id} class=${id === moving && id !== current ? 'pend' : nothing}
-      aria-pressed=${id === current}>${haIcon(icon)}${speakerName(home, hass, id)}</button>`;
+      aria-pressed=${id === current}>${haIcon(icon)}${transfer ? say('Move to {name}', { name }) : name}</button>`;
 }
 
 export class MusicPart {

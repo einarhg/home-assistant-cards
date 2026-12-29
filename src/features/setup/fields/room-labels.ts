@@ -30,7 +30,7 @@ export const ROOM: LabelsOf<RoomSettings> = {
   icon: { name: 'Icon', empty: 'As the area' },
   light: { name: 'Light or switch', hint: 'A group with all lights of the room works best.' },
   more_lights: { name: 'More lights', hint: 'Lights in the room that are not in that group.', add: 'Add a light' },
-  lights_apart: { name: 'Lights that go with its power button', elsewhere: 'form' },
+  lights_apart: { name: 'Lights excluded from the power button', elsewhere: 'form' },
   climate: { name: 'Thermostat' },
   temperature: { name: 'Temperature', classes: ['temperature'] },
   humidity: { name: 'Humidity', classes: ['humidity'] },

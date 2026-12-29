@@ -37,7 +37,7 @@ export function searchHome(home: Home, settings: Settings, hass: SetupHass, quer
     add({ 'data-a': 'room', 'data-room': row.id, 'data-topic': 'lights', 'data-lamp': lamp.lights.join() },
       lamp.icon ?? 'mdi:lightbulb-outline', lamp.name, row.name,
       html`<button class="btn" data-a="link" data-linked=${linked} data-id=${row.id} data-lights=${lamp.lights.join()} aria-pressed=${linked}>
-        ${haIcon(linked ? 'mdi:check' : 'mdi:plus')}${say('Room power')}</button>`);
+        ${haIcon(linked ? 'mdi:check' : 'mdi:plus')}${say('Switches with room')}</button>`);
   }
   settings.devices?.forEach((item, i) => {
     if (match(deviceName(item), item.id, item.entity, item.room ?? '', item.kind, 'module' in item ? item.module ?? '' : '')) {

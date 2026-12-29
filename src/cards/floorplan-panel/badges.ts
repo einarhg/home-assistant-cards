@@ -36,7 +36,7 @@ export function badgesHtml(model: PlanModel) {
     const dock = model.planStyle(...at);
     return html`<div class="bd" role="button" tabindex="0" id="bd-${id}" data-kind="vacuum" ?data-alone=${alone(vacuum)} data-dock=${id} style=${dock}>${
       haIcon('mdi:robot-vacuum')}<span class="lbl"></span></div>
-      ${vacuum.map ? html`<div class="vdot" id="vdot-${id}" style=${dock}><i class="nose"></i>${haIcon('mdi:robot-vacuum')}</div>` : ''}`;
+      ${vacuum.map ? html`<div class="vdot" data-dock=${id} id="vdot-${id}" style=${dock}><i class="nose"></i>${haIcon('mdi:robot-vacuum')}</div>` : ''}`;
   };
   const speaker = (player: Device<'player'>) => {
     const at = place(player);

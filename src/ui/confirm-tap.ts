@@ -19,6 +19,12 @@ export class ConfirmTap {
     this.armed = null;
     this.ms = ms;
     this.onExpire = onExpire;
+    root?.addEventListener('keydown', (event) => {
+      if (event instanceof KeyboardEvent && event.key === 'Escape' && this.armed) {
+        this.clear();
+        this.onExpire();
+      }
+    });
     // Before the tap does what it does: that may arm another button.
     root?.addEventListener('click', ({ target }) => {
       if (!this.armed || (target instanceof Element && target.closest('[data-armed]'))) return;

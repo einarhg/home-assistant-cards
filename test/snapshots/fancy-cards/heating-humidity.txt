@@ -56,7 +56,7 @@
 <div class="cr-top">
 <button class="cr-name" data-a="details">Bathroom
 <ha-icon icon="mdi:chevron-right"></ha-icon></button><span class="cr-do">
-<ha-icon icon="mdi:radiator"></ha-icon>Idle</span></div>
+<ha-icon icon="mdi:radiator"></ha-icon>Heat · Idle</span></div>
 <div class="cr-now">23.0° now · 49% humidity</div>
 <div class="cr-target">
 <button class="btn round large" aria-label="Lower target" data-a="lower">

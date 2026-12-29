@@ -792,7 +792,7 @@ export const floorplanPanel: Behavior[] = [
     name: 'beside the library a speaker takes over the music, and the record stays in place through updates', scenario: 'library',
     async check(page) {
       const picked = () => page.locator('.speakers [aria-pressed=true]').textContent();
-      assert.deepEqual(await page.locator('.speakers button').allTextContents(), ['Lounge', 'Study', 'TV'], 'the names in the profile');
+      assert.deepEqual(await page.locator('.speakers button').allTextContents(), ['Lounge', 'Move to Study', 'Move to TV'], 'the playing queue can move');
       assert.equal(await picked(), 'Lounge');
       const kept = await page.evaluate(() => {
         const { card, root } = window.testCard();
@@ -1243,7 +1243,8 @@ export const floorplanPanel: Behavior[] = [
         window.testElement(root, '#alc ha-icon', HTMLElement).click();
       });
       const rows = page.locator('dialog[open] .warning-list button');
-      assert.equal(await rows.count(), 8);
+      assert.equal(await rows.count(), 9);
+      assert.equal(await rows.getByText(/jammed/).count(), 1);
       assert.equal(await rows.first().innerText(), 'Smoke detected');
       assert.equal(await rows.last().innerText(), 'Laundry waiting');
       assert.deepEqual(await page.evaluate(() => window.events), []);
@@ -1263,7 +1264,7 @@ export const floorplanPanel: Behavior[] = [
         card.hass = { ...h, states: { ...h.states, 'binary_sensor.demo_smoke_detector_smoke': { state: 'off' } } };
       });
       const rows = page.locator('dialog[open] .warning-list button');
-      assert.equal(await rows.count(), 7);
+      assert.equal(await rows.count(), 8);
       assert.equal(await rows.getByText('Smoke detected').count(), 0);
       await page.keyboard.press('Escape');
       await page.locator('dialog[open]').waitFor({ state: 'detached', timeout: 3000 });
@@ -1451,8 +1452,8 @@ export const floorplanPanel: Behavior[] = [
           assert.equal(await washer.evaluate((el) => el.scrollWidth - el.clientWidth), 0);
         }
       }
-      await washer.locator('[data-a=wpower]').click();
-      assert.deepEqual(await page.evaluate(() => window.calls), ['switch.toggle {"entity_id":"switch.demo_washing_machine_power"}']);
+      assert.equal(await washer.locator('[data-a=wpower],[data-a=wstart]').count(), 0);
+      assert.ok(await washer.locator('[data-a=wpause]').isVisible());
     },
   },
   {

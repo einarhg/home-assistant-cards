@@ -178,10 +178,12 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
     disabled: lamp.na || !lamp.dimmable, level: lamp.pct, rgb: lamp.rgb, on: lamp.on, name: lamp.name, note: lamp.apart ? say('On its own') : '',
     value: lamp.na ? say('Offline') : !lamp.on ? say('Off') : lamp.dimmable ? `${lamp.pct}%` : say('On'),
     cls: 'tall', attrs: { 'data-lamp': k },
-    iconHtml: html`<button class="lvb-i" data-act="lamp" data-k=${k} aria-label=${say(lamp.on ? 'Turn {name} off' : 'Turn {name} on', { name: lamp.name })}>${
+    iconHtml: html`<button class="lvb-i" data-act="lamp" data-k=${k}
+      aria-label=${lamp.na ? say('{name} is offline', { name: lamp.name })
+        : say(lamp.on ? 'Turn {name} off' : 'Turn {name} on', { name: lamp.name })}>${
       haIcon(lamp.icon)}</button>`,
   }));
-  const all = () => html`<button class="btn" data-act="lamps">${haIcon('mdi:power')}${say(on ? 'All off [button]' : 'All on [button]')}</button>`;
+  const all = () => html`<button class="btn" data-act="lamps">${haIcon('mdi:power')}${say(on ? 'Room off [lights]' : 'All on [button]')}</button>`;
   // Four rows fit. With more scenes than two columns hold, narrower buttons have the icon above the name.
   const columns = Math.max(2, Math.ceil(m.scenes.length / 4));
   const scenes = m.scenes.map(({ id, icon, name }) =>

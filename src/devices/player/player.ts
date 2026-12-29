@@ -31,6 +31,7 @@ export function readPlayer(hass: PlayerHass | undefined, id?: string) {
     state,
     playing,
     paused,
+    offline: isMissing(state),
     idle: !loaded,
     stoppable: (playing || paused) && canStop(hass, id),
     muted: !!a.is_volume_muted,
@@ -38,9 +39,10 @@ export function readPlayer(hass: PlayerHass | undefined, id?: string) {
     repeat: Number(a.supported_features) & 262144 ? String(a.repeat || 'off') : '', // MediaPlayerEntityFeature.REPEAT_SET: off, all, one
     art: loaded ? coverOf(hass, id) : '',
     status: say(playing ? 'Now playing' : paused ? 'Paused' : loaded ? 'Last played' : state === 'off' ? 'Off' : 'Music'),
-    title: loaded ? String(a.media_title || say('Playing')) : say('Nothing playing'),
-    subtitle: loaded ? [a.media_artist, a.media_album_name].filter(Boolean).join(' · ') : say('Pick a playlist, station or album'),
-    volume: Number.isFinite(vol) ? Math.round(100 * vol) : null, // 0–100
+    title: isMissing(state) ? say('Offline') : loaded ? String(a.media_title || say('Playing')) : say('Nothing playing'),
+    subtitle: isMissing(state) ? '' : loaded ? [a.media_artist, a.media_album_name].filter(Boolean).join(' · ')
+      : say('Pick a playlist, station or album'),
+    volume: !isMissing(state) && Number.isFinite(vol) ? Math.round(100 * vol) : null, // 0–100
     name: (id && areaName(hass, id)) || String(a.friendly_name || say('Speaker')), // its room, else its own name
   };
 }

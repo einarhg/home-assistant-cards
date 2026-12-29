@@ -40,7 +40,8 @@ export class HeaderPart {
     return [
       stateOf(hass, home.guestMode) === 'on' ? say('Guest mode on') : '',
       [average && say('{temp}° inside', { temp: average }), outside && say('{temp} outside', { temp: outside })].filter(Boolean).join(' · '),
-      lights ? sayCount(lights, '{n} light on|{n} lights on') : offline ? say('{n} offline', { n: offline }) : say('All lights off'),
+      lights ? sayCount(lights, '{n} light on|{n} lights on')
+        : offline ? sayCount(offline, '{n} light unavailable|{n} lights unavailable') : say('All lights off'),
       player && stateOf(hass, player) === 'playing' ? (area ? say('Music in the {room:lower}', { room: area }) : say('Music playing')) : '',
       ...devicesOf(home, 'heater').filter((heater) => readHeater(hass, heater).heating)
         .map(({ name, manual_reset }) => say(manual_reset ? '{name} is likely heating' : '{name} is heating', { name })),
@@ -98,7 +99,8 @@ export class HeaderPart {
   private chipHtml(al: Warning[], maintenance: number) {
     const admin = this.card.hass?.user?.is_admin;
     const count = al.length || maintenance;
-    const status = al.length ? say('Warnings and Home health') : count ? say('Home health: {n} need attention', { n: count }) : say('Home health');
+    const status = al.length ? say('Warnings and Home health') + ' · ' + sayCount(count, '{n} warning|{n} warnings')
+      : count ? say('Home health: {n} need attention', { n: count }) : say('Home health');
     const label = admin ? [status, say('Settings')].join(' · ') : status;
     const look = `${count ? '' : ' round'}${al.some(({ level }) => level >= 3) ? ' bad' : al.length ? ' warn' : ''}`;
     return html`<button class="btn${look}" id="alc" title=${label} aria-haspopup="dialog" aria-label=${label} data-alert>${

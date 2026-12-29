@@ -70,6 +70,7 @@ function daysHtml(home: Home, daily: ForecastEntry[], units: WeatherUnits) {
 /** Weather: now (the home's own thermometer), the next 8 hours and the next 5 days. A tap on the top row opens its details. */
 export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly: ForecastEntry[], daily: ForecastEntry[]) {
   const { state = '', attributes: a = {} } = stateObj(hass, home.weather) ?? {};
+  const outside = outsideReading(hass, home);
   const facts = [
     windText(a, a),
     Number.isFinite(a.humidity) && say('{n}% humidity', { n: Math.round(Number(a.humidity)) }),
@@ -78,9 +79,11 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
   const hours = hoursHtml(home, next, a);
   const days = daysHtml(home, daily.slice(0, 5), a);
   return html`<div class="wx-now" data-more=${home.weather} role="button" tabindex="0">${haIcon(weatherIcon(state))}
-      <div class="wx-t">${degrees(outsideReading(hass, home).temp)}</div>
-      <div class="rc-grow"><div class="wx-c">${weatherName(state)}</div><div class="rc-s">${facts}</div></div></div>
-    ${hours.length ? html`<div class="wx-hrs">${hours}</div>` : ''}
+      <div class="wx-t">${degrees(outside.temp)}</div>
+      <div class="rc-grow"><div class="wx-c">${say(outside.fallback ? 'Forecast' : 'At home')} · ${weatherName(state)}</div>
+        <div class="rc-s">${facts}</div></div></div>
+    ${hours.length ? html`<small>${say('Forecast')} · ${String(a.wind_speed_unit || 'm/s')} · ${String(a.precipitation_unit || 'mm')}</small>
+      <div class="wx-hrs">${hours}</div>` : ''}
     ${days.length ? html`<div class="wx-days">${days}</div>` : ''}`;
 }
 
@@ -88,7 +91,8 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
 export const actionsHtml = (hass: HassStates | undefined, home: Home, armed: string | null) =>
   html`${actionsOn(home, 'map').map(({ key, run, name, short = name, icon = 'mdi:gesture-tap-button', confirm }) => {
     const waits = armed === key;
+    const stop = run.startsWith('script.') && stateOf(hass, run) === 'on';
     const look = `${stateOf(hass, run) === 'on' ? ' run' : ''}${waits ? ' arm' : ''}`;
     return html`<button class="btn tile${look}" data-action=${key} ${attributes(armedAttributes(waits, name))}>${haIcon(icon)}${
-      confirm ? twoTapName(waits, short) : short}</button>`;
+      stop ? say('Stop {name}', { name: short }) : confirm ? twoTapName(waits, short) : short}</button>`;
   })}`;

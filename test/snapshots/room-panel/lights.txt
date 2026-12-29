@@ -17,7 +17,7 @@
 <button class="lvb-i" aria-label="Turn Tri off" data-act="lamp" data-k="1">
 <ha-icon icon="mdi:track-light"></ha-icon></button><span class="lvb-n" aria-label="Tri" aria-valuenow="50" role="slider" tabindex="0">Tri</span><span class="lvb-v">50%</span></div>
 <div class="lvb tall" data-lamp="2" style="--lc:255,200,97;--lp:0%"><b></b>
-<button class="lvb-i" aria-label="Turn Globe on" data-act="lamp" data-k="2">
+<button class="lvb-i" aria-label="Globe is offline" data-act="lamp" data-k="2">
 <ha-icon icon="mdi:globe-light"></ha-icon></button><span class="lvb-n">Globe</span><span class="lvb-v">Offline</span></div>
 <div class="lvb on tall" data-lamp="3" style="--lc:120,80,255;--lp:35%"><b></b>
 <button class="lvb-i" aria-label="Turn Floor lamp off" data-act="lamp" data-k="3">
@@ -35,7 +35,7 @@
 <button class="lvb-i" aria-label="Turn Spot off" data-act="lamp" data-k="7">
 <ha-icon icon="mdi:lightbulb"></ha-icon></button><span class="lvb-n" aria-label="Spot" aria-valuenow="100" role="slider" tabindex="0">Spot</span><span class="lvb-v">100%</span></div>
 <button class="btn" data-act="lamps">
-<ha-icon icon="mdi:power"></ha-icon>All off</button></div>
+<ha-icon icon="mdi:power"></ha-icon>Room off</button></div>
 <div class="lside">
 <div id="warm" class="lvb on grad warm" aria-label="Warmth" aria-valuemax="6500" aria-valuemin="2000" aria-valuenow="2940" role="slider" style="--lc:255,200,140;--lp:21%;--scale:linear-gradient(90deg,#ffa657 var(--end),#ffe3c2,#d6e6ff calc(100% - var(--end)))" tabindex="0"><b></b><span class="lvb-i">
 <ha-icon icon="mdi:thermometer"></ha-icon></span><span class="lvb-n">Warmth</span><span class="lvb-v"></span></div>
@@ -62,7 +62,7 @@
 
 ## Buttons
 [0] data-act=nav data-path=home ""
-  tap 1: button class "hit"; html -90 +92 913a1718
+  tap 1: button class "hit"; html -90 +92 f74863ec
     - <button class="btn round back" aria-label="Back" data-act="nav" data-path="home">
     - <ha-icon icon="mdi:arrow-left"></ha-icon></button>
     - <div class="lights">
@@ -85,7 +85,7 @@
   tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}
 [8] data-act=lamp data-k=7 ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_2_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_4_2"]}
-[9] data-act=lamps "All off"
+[9] data-act=lamps "Room off"
   tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html -1 +1
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">Living room lights off</div>

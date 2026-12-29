@@ -115,7 +115,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
       card.hass = { ...card.hass, states: { ...card.hass.states, 'light.extra': { state: 'on', attributes: {} } } };
     });
     const button = page.locator('.lgrid>.btn');
-    assert.equal(await button.textContent(), 'All off');
+    assert.equal(await button.textContent(), 'Room off');
     await button.click({ timeout: 2000 });
     assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_off {"entity_id":["light.extra"]}']);
   },

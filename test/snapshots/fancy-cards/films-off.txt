@@ -16,9 +16,9 @@
 <ha-icon icon="mdi:lightbulb"></ha-icon>Hallway<i style="--p:50%"></i></span></div>
 <nav class="btns">
 <button class="btn" aria-pressed="false" data-a="film">
-<ha-icon icon="mdi:play"></ha-icon>Film</button>
+<ha-icon icon="mdi:play"></ha-icon>Film lights</button>
 <button class="btn" aria-pressed="false" data-a="intermission">
-<ha-icon icon="mdi:pause"></ha-icon>Intermission</button>
+<ha-icon icon="mdi:pause"></ha-icon>Break lights</button>
 <button class="btn" data-a="restore" disabled="">
 <ha-icon icon="mdi:restore"></ha-icon>Restore</button></nav>
 <button class="btn quiet edit" data-a="edit">
@@ -26,10 +26,10 @@
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=film "Film"
+[0] data-a=film "Film lights"
   tap 1: call script.demo_movie {"preset":"film"}
   tap 2: call script.demo_movie {"preset":"film"}
-[1] data-a=intermission "Intermission"
+[1] data-a=intermission "Break lights"
   tap 1: call script.demo_movie {"preset":"intermission"}
   tap 2: call script.demo_movie {"preset":"intermission"}
 [2] data-a=restore "Restore"

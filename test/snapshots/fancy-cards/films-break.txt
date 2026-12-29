@@ -22,9 +22,9 @@
 <ha-icon icon="mdi:stop"></ha-icon></button></div></section>
 <nav class="btns">
 <button class="btn" aria-pressed="false" data-a="film">
-<ha-icon icon="mdi:play"></ha-icon>Film</button>
+<ha-icon icon="mdi:play"></ha-icon>Film lights</button>
 <button class="btn" aria-pressed="true" data-a="intermission">
-<ha-icon icon="mdi:pause"></ha-icon>Intermission</button>
+<ha-icon icon="mdi:pause"></ha-icon>Break lights</button>
 <button class="btn" data-a="restore">
 <ha-icon icon="mdi:restore"></ha-icon>Restore</button></nav>
 <button class="row follow" aria-checked="true" data-a="toggle" role="switch"> Follow Plex 

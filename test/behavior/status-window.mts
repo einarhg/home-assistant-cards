@@ -31,6 +31,18 @@ const openSettings = async (page: Page) => {
 
 export const statusWindow: Behavior[] = [
   {
+    name: 'a live danger stays above the settings and clears without closing them', scenario: 'phone-settings',
+    async check(page) {
+      const alert = dialog(page).locator('.urgent');
+      await show(page, smoke);
+      assert.ok(await alert.isVisible());
+      assert.match(await alert.innerText(), /Smoke/);
+      await show(page, {});
+      assert.ok(await alert.isHidden());
+      assert.ok(await settings(page).isVisible());
+    },
+  },
+  {
     name: 'the editor fits above Save with Back and Close in the same corners as the overview', scenario: 'now',
     async check(page) {
       await show(page, {});

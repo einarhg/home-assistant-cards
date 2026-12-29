@@ -14,7 +14,7 @@ import { EDGE, FAINT, px, SKY, SOFT, TYPE, WARN } from '../../ui/styles.ts';
 import { HealthWatch } from './watch.ts';
 
 type Hass = HassRegistry & HassServices & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
-const labels = { attention: 'Needs attention', review: 'Review', off: 'Power off', ignored: 'Ignored' } as const satisfies Record<Category, Word>;
+const labels = { attention: 'Needs attention', review: 'Review', off: 'Powered off', ignored: 'Ignored' } as const satisfies Record<Category, Word>;
 const icon = { offline:'lan-disconnect', stale:'clock-alert-outline', battery:'battery-alert', failed:'robot-dead', disabled:'robot-off-outline' };
 
 const EXPLAINED: Partial<Record<Finding['issues'][number]['kind'], Word>> = {

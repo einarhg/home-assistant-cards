@@ -4,7 +4,7 @@
 import { oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
 import { celsius } from '../../core/units.ts';
-import { lightRow } from '../../devices/light/room-lights.ts';
+import { unavailableLights, lightRow } from '../../devices/light/room-lights.ts';
 import type { MapRoom } from '../../home/home.ts';
 import { lampsShown, together } from '../../features/lights/model.ts';
 import { humidityColor, tempColor } from '../../ui/colors.ts';
@@ -29,6 +29,7 @@ export function brightness(model: PlanModel, room: MapRoom) {
 export function roomLabel(model: PlanModel, room: MapRoom, view: PlanView) {
   if (view === 'brightness') {
     const level = brightness(model, room);
+    if (!level && unavailableLights(model.hass, lightRow(model.hass, model.home, room).lamps)) return unknown();
     return level == null ? unmonitored : level ? { text: `${level}%`, color: '#ffd9a0' } : { text: say('Off'), color: '#93a4c4' };
   }
   const label = ownLabel(model, room, view);

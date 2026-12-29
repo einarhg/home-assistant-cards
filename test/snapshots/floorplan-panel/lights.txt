@@ -387,7 +387,7 @@
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div id="bd-robot" class="bd " aria-label="Robot vacuum · Charged" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
-<div id="vdot-robot" class="vdot" style="left:27.344%;top:24.896%"><i class="nose"></i>
+<div id="vdot-robot" class="vdot" data-dock="robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · On" data-kind="heater" data-more="switch.demo_hot_tub" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
@@ -398,6 +398,11 @@
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.demo_goodnight">
+<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
+<button class="btn tile" data-action="script.demo_open_downstairs_door">
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="rc-mu" class="rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
@@ -420,8 +425,8 @@
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">6°</div>
 <div class="rc-grow">
-<div class="wx-c">Partly cloudy</div>
-<div class="rc-s">Wind 6 m/s N · 83% humidity</div></div></div>
+<div class="wx-c">At home · Partly cloudy</div>
+<div class="rc-s">Wind 6 m/s N · 83% humidity</div></div></div><small>Forecast · m/s · mm</small>
 <div class="wx-hrs">
 <div class="wx-h"><span>04</span>
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-2°</b><span class="wx-w" title="Wind 6 m/s SE">
@@ -461,16 +466,11 @@
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
-<div id="rc-act" class="rc">
-<button class="btn tile" data-action="script.demo_goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
 <div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>
 <div id="lights-all" class="lt">
-<button class="btn wide" aria-expanded="false" data-overlay="lights"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:51%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:71%;--c:80,120,255"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>All rooms</b><small>5 of 8 lit</small></span>
+<button class="btn wide" aria-expanded="false" data-overlay="lights"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:51%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:71%;--c:80,120,255"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>All rooms</b><small>11 lamps on</small></span>
 <ha-icon icon="mdi:view-grid-outline"></ha-icon></button>
 <button class="btn wide" aria-label="Turn off every light in the home" data-rooms="alloff">
 <ha-icon icon="mdi:power"></ha-icon><span><b>All off</b><small>Whole home</small></span></button></div>
@@ -640,16 +640,16 @@
   tap 1: toast "Christmas is offline"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Christmas is offline</div>
-[31] data-overlay=lights "All rooms 5 of 8 lit"
-  tap 1: button text "Back to the map 5 of 8 lit"; button class "btn wide on"; html -7 +120 9fbf847b
+[31] data-overlay=lights "All rooms 11 lamps on"
+  tap 1: button text "Back to the map 11 lamps on"; button class "btn wide on"; html -7 +120 9fbf847b
     - <div id="sum2" class="s2">Drag a room to dim its lights</div></div>
     + <div id="sum2" class="s2">Hold a lamp for controls</div></div>
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
 [32] data-rooms=alloff "All offWhole home"
-  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen","light.demo_office","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_hallway","light.demo_outdoor_stringlight"]}; toast "All lights off"; html -1 +1
+  tap 1: call light.turn_off {"entity_id":["light.demo_kitchen","light.demo_office","light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp","light.demo_hallway","light.demo_outdoor_stringlight"]}; toast "Off requested"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
-    + <div id="toast" class="toast on" role="status">All lights off</div>
+    + <div id="toast" class="toast on" role="status">Off requested</div>
 [33] data-n=1 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}
 [34] data-n=2 data-light=switch ""

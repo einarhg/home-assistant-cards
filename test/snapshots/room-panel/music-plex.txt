@@ -39,7 +39,7 @@
 [0] data-act=source data-source=film ""
   tap 1: nothing
 [1] data-act=source data-source=music ""
-  tap 1: html -22 +44 dc642214
+  tap 1: html -22 +44 94133af0
     - <div class="bg" style="background:linear-gradient(180deg,rgba(5,10,27,1),rgba(10,19,46,1) 55%,rgba(19,33,74,1))"></div>
     + <div class="artbg" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)"></div>
     - <button class="btn round" aria-label="Plex" aria-pressed="true" data-act="source" data-source="film">

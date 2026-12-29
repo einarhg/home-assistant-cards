@@ -152,7 +152,7 @@ export const rightTargetOnMap: Behavior[] = [
       await calls(page);
       await go.click();
       assert.deepEqual(await calls(page), []);
-      assert.equal(await go.innerText(), 'Tap again');
+      assert.equal(await go.innerText(), 'Tap again: Clean everywhere · Downstairs');
       await go.click();
       assert.deepEqual(await calls(page), ['vacuum.start {"entity_id":"vacuum.downstairs"}']);
     },
@@ -227,9 +227,12 @@ export const rightTargetOnSmallCards: Behavior[] = [
     async check(page) {
       const go = page.locator('[data-act=go]');
       assert.equal(await go.textContent().then((text) => text?.trim()), 'Clean everywhere');
-      await go.click();
+      await go.focus();
+      await page.keyboard.down('Enter');
+      await page.keyboard.down('Enter');
+      await page.keyboard.up('Enter');
       assert.deepEqual(await calls(page), []);
-      assert.equal(await page.locator('.stt').textContent(), 'Tap again');
+      assert.equal(await page.locator('.stt').textContent(), 'Tap again: Clean everywhere');
       await go.click();
       assert.deepEqual(await calls(page), [`vacuum.start {"entity_id":"${ROBOT}"}`]);
       await setState(page, ROBOT, 'paused');

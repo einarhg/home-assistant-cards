@@ -114,7 +114,7 @@ export class RoomControls {
   }
 
   private allOff() {
-    allLightsOff(this.card, say('All lights off'));
+    allLightsOff(this.card, say('Off requested'));
     this.uses.released();
   }
 

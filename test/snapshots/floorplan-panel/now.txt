@@ -387,7 +387,7 @@
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div id="bd-robot" class="bd " aria-label="Robot vacuum · Charged" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
-<div id="vdot-robot" class="vdot" style="left:27.344%;top:24.896%"><i class="nose"></i>
+<div id="vdot-robot" class="vdot" data-dock="robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · On" data-kind="heater" data-more="switch.demo_hot_tub" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
@@ -398,6 +398,11 @@
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.demo_goodnight">
+<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
+<button class="btn tile" data-action="script.demo_open_downstairs_door">
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="rc-mu" class="rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
@@ -420,8 +425,8 @@
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">6°</div>
 <div class="rc-grow">
-<div class="wx-c">Partly cloudy</div>
-<div class="rc-s">Wind 6 m/s N · 83% humidity</div></div></div>
+<div class="wx-c">At home · Partly cloudy</div>
+<div class="rc-s">Wind 6 m/s N · 83% humidity</div></div></div><small>Forecast · m/s · mm</small>
 <div class="wx-hrs">
 <div class="wx-h"><span>04</span>
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-2°</b><span class="wx-w" title="Wind 6 m/s SE">
@@ -461,11 +466,6 @@
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
-<div id="rc-act" class="rc">
-<button class="btn tile" data-action="script.demo_goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
 <div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>
@@ -501,19 +501,19 @@
 [0] data-tab=home "Home"
   tap 1: nothing
 [1] data-tab=lights "Lights"
-  tap 1: html -25 +111 0835393b
+  tap 1: html -25 +111 a1fa3902
     - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     + <div id="sum2" class="s2">Drag a room to dim its lights</div></div>
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
 [2] data-tab=climate "Climate"
-  tap 1: html -23 +53 1e067ccf
+  tap 1: html -23 +53 2ec74580
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="climate">
     + <button aria-current="page" data-tab="climate">
 [3] data-tab=chores "Chores"
-  tap 1: html -15 +64 88c2daf2
+  tap 1: html -15 +62 75d3642c
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -567,7 +567,7 @@
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
     + <div id="rc6" class="rchip sel" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 [12] data-room=7 ""
-  tap 1: html -15 +64 88c2daf2
+  tap 1: html -15 +62 75d3642c
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -629,7 +629,7 @@
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
     + <div id="rc6" class="rchip sel" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 [23] data-room=7 "Laundry Washer ready"
-  tap 1: html -15 +64 88c2daf2
+  tap 1: html -15 +62 75d3642c
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -643,61 +643,67 @@
 [25] data-kind=lock data-more=lock.demo_front ""
   tap 1: more-info lock.demo_front
 [26] data-kind=appliance data-wash=washer ""
-  tap 1: html -15 +64 88c2daf2
+  tap 1: html -15 +62 75d3642c
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [27] data-dock=robot data-kind=vacuum ""
-  tap 1: html -15 +64 88c2daf2
+  tap 1: html -15 +62 75d3642c
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
-[28] data-kind=heater data-more=switch.demo_hot_tub ""
+[28] data-dock=robot ""
+  tap 1: html -15 +62 75d3642c
+    - <button aria-current="page" data-tab="home">
+    + <button data-tab="home">
+    - <button data-tab="chores">
+    + <button aria-current="page" data-tab="chores">
+[29] data-kind=heater data-more=switch.demo_hot_tub ""
   tap 1: more-info switch.demo_hot_tub
-[29] data-kind=smoke data-more=binary_sensor.demo_smoke_detector_smoke ""
+[30] data-kind=smoke data-more=binary_sensor.demo_smoke_detector_smoke ""
   tap 1: more-info binary_sensor.demo_smoke_detector_smoke
-[30] data-e=media_player.demo_lounge_audio data-act=spk ""
+[31] data-e=media_player.demo_lounge_audio data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
-[31] data-pl=lib ""
-  tap 1: html -6 +59 6d5ce660
-    - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
-    + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
-    - <div id="stage" class="stage">
-    + <div id="stage" class="stage covered">
-[32] data-pl=lib "Last played · Lounge Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: html -6 +59 6d5ce660
-    - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
-    + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
-    - <div id="stage" class="stage">
-    + <div id="stage" class="stage covered">
-[33] data-pl=pp ""
-  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
-[34] data-pl=lib "All music"
-  tap 1: html -6 +59 6d5ce660
-    - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
-    + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
-    - <div id="stage" class="stage">
-    + <div id="stage" class="stage covered">
-[35] data-more=weather.demo_forecast_home "6° Partly cloudyWind 6 m/s N · 83% humidity"
-  tap 1: more-info weather.demo_forecast_home
-[36] data-action=script.demo_goodnight "Goodnight"
+[32] data-action=script.demo_goodnight "Goodnight"
   tap 1: call script.turn_on {"entity_id":"script.demo_goodnight"}; toast "Goodnight"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Goodnight</div>
-[37] data-action=script.demo_open_downstairs_door "Downstairs"
+[33] data-action=script.demo_open_downstairs_door "Downstairs"
   tap 1: call script.turn_on {"entity_id":"script.demo_open_downstairs_door"}; toast "Opening the downstairs door"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Opening the downstairs door</div>
-[38] data-act=wclose ""
+[34] data-pl=lib ""
+  tap 1: html -6 +59 ae5597f6
+    - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
+    + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
+    - <div id="stage" class="stage">
+    + <div id="stage" class="stage covered">
+[35] data-pl=lib "Last played · Lounge Play That Funky MusicWild Cherry · Wild Cherry"
+  tap 1: html -6 +59 ae5597f6
+    - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
+    + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
+    - <div id="stage" class="stage">
+    + <div id="stage" class="stage covered">
+[36] data-pl=pp ""
+  tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
+[37] data-pl=lib "All music"
+  tap 1: html -6 +59 ae5597f6
+    - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
+    + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
+    - <div id="stage" class="stage">
+    + <div id="stage" class="stage covered">
+[38] data-more=weather.demo_forecast_home "6° At home · Partly cloudy Wind 6 m/s N · 83% humidity"
+  tap 1: more-info weather.demo_forecast_home
+[39] data-act=wclose ""
   tap 1: nothing
-[39] hold data-kind=appliance data-wash=washer ""
+[40] hold data-kind=appliance data-wash=washer ""
   tap 1: held; toast "Nothing waiting inside"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Nothing waiting inside</div>
-[40] hold data-e=media_player.demo_lounge_audio data-act=spk ""
-  tap 1: held; html -6 +59 6d5ce660
+[41] hold data-e=media_player.demo_lounge_audio data-act=spk ""
+  tap 1: held; html -6 +59 ae5597f6
     - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
     - <div id="stage" class="stage">

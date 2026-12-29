@@ -2,7 +2,7 @@
 
 import { Pending } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
-import { markEmptied, moduleOf } from '../../devices/appliance/index.ts';
+import { markEmptied, moduleOf, readAppliance } from '../../devices/appliance/index.ts';
 import type { Appliance, ApplianceCommand } from '../../devices/appliance/index.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
@@ -60,6 +60,8 @@ export class Laundry {
   action(d: DOMStringMap) {
     if (d.a !== 'wstop' || d.w !== this.appliance.id) this.disarm();
     if (d.w !== this.appliance.id) return;
+    const st = readAppliance(this.host.hass, this.appliance);
+    if ((d.a === 'wpower' || d.a === 'wstart') && (st.running || st.scheduled || (d.a === 'wpower' && st.paused))) return;
     switch (d.a) {
       case 'emptied':
         void this.host.report(this.host.call(...markEmptied(this.appliance)), say('Marked as emptied'));

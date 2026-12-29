@@ -387,7 +387,7 @@
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div id="bd-robot" class="bd " aria-label="Robot vacuum · Charged" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
-<div id="vdot-robot" class="vdot" style="left:27.344%;top:24.896%"><i class="nose"></i>
+<div id="vdot-robot" class="vdot" data-dock="robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · On" data-kind="heater" data-more="switch.demo_hot_tub" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
@@ -398,6 +398,11 @@
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.demo_goodnight">
+<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
+<button class="btn tile" data-action="script.demo_open_downstairs_door">
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="rc-mu" class="rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
@@ -420,8 +425,8 @@
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>
 <div class="wx-t">6°</div>
 <div class="rc-grow">
-<div class="wx-c">Partly cloudy</div>
-<div class="rc-s">Wind 6 m/s N · 83% humidity</div></div></div>
+<div class="wx-c">At home · Partly cloudy</div>
+<div class="rc-s">Wind 6 m/s N · 83% humidity</div></div></div><small>Forecast · m/s · mm</small>
 <div class="wx-hrs">
 <div class="wx-h"><span>04</span>
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-2°</b><span class="wx-w" title="Wind 6 m/s SE">
@@ -461,11 +466,6 @@
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
-<div id="rc-act" class="rc">
-<button class="btn tile" data-action="script.demo_goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
 <div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>
@@ -504,7 +504,7 @@
 <circle cx="32" cy="32" fill="none" r="26" stroke="#4ade80" stroke-dasharray="163.4 163.4" stroke-linecap="round" stroke-width="6" transform="rotate(-90 32 32)"></circle>
 <text fill="#fff" font-size="15" font-weight="600" text-anchor="middle" x="32" y="37">100</text>
 <text fill="#fff" font-size="7" opacity=".7" text-anchor="middle" x="32" y="47">%</text></svg></div>
-<div class="cl-what"><span>Tap rooms on the map</span></div>
+<div class="cl-what"><span>Tap rooms on the map</span></div><small>Mode changes immediately</small>
 <div class="pick" aria-label="How to clean" role="group">
 <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
 <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
@@ -512,7 +512,7 @@
 <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
 <div class="cl-go">
 <button class="btn large go" data-cl="go">
-<ha-icon icon="mdi:play"></ha-icon><span class="taps" data-other="Tap again"><span>Clean everywhere</span></span></button></div>
+<ha-icon icon="mdi:play"></ha-icon>Clean everywhere</button></div>
 <div class="cl-more">
 <button class="btn" data-cl="settings">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>

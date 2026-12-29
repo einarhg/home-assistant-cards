@@ -394,7 +394,7 @@
 <ellipse cx="54.0" cy="59.6" fill="#c28bf2" opacity=".9" rx="8" ry="5" transform="rotate(328 54.0 59.6)"></ellipse></g></svg></div>
 <div id="bd-robot" class="bd act" aria-label="Robot vacuum · Vacuuming + mopping" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span class="lbl">Cleaning</span></div>
-<div id="vdot-robot" class="vdot on" style="left: 48.102%; top: 60.083%;"><i class="nose"></i>
+<div id="vdot-robot" class="vdot on" data-dock="robot" style="left: 48.102%; top: 60.083%;"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · On" data-kind="heater" data-more="switch.demo_hot_tub" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
@@ -415,7 +415,7 @@
 <button class="btn round x" aria-label="Back to the map" data-overlay="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div id="climate-days" class="tiles">
-<button class="rd" aria-pressed="false" data-climate="room" data-tile="bathroom" data-v="bathroom"><span class="rd-n">Bathroom</span><small><span>Target 22.0°</span></small><b class="rd-v">23.9°</b><small class="cr-none">No history available</small></button>
+<button class="rd" aria-pressed="false" data-climate="room" data-tile="bathroom" data-v="bathroom"><span class="rd-n">Bathroom</span><small><span>Target 22.0°</span></small><b class="rd-v">23.9°</b><small class="cr-none">No readings this period</small></button>
 <button class="rd" aria-pressed="false" data-climate="room" data-tile="bedroom" data-v="bedroom"><span class="rd-n">Bedroom</span><small><span>Target 21.0°</span><span>Heated for 14 h</span></small><b class="rd-v">19.5°</b>
 <div class="cr-day" data-day="bedroom">
 <div class="day">
@@ -440,8 +440,8 @@
 <path class="aim" d="M0.0 38.1H29.2V85.7H70.8V14.3H100.0"></path>
 <path class="line" d="M0.5 57.1L1.6 57.1L2.6 57.1L3.6 57.1L4.7 57.1L5.7 57.1L6.8 57.1L7.8 57.1L8.9 57.1L9.9 57.1L10.9 57.1L12.0 57.1L13.0 61.9L14.1 61.9L15.1 61.9L16.1 61.9L17.2 61.9L18.2 61.9L19.3 61.9L20.3 61.9L21.4 61.9L22.4 61.9L23.4 61.9L24.5 61.9L25.5 66.7L26.6 66.7L27.6 66.7L28.6 66.7L29.7 66.7L30.7 66.7L31.8 66.7L32.8 66.7L33.9 66.7L34.9 66.7L35.9 66.7L37.0 66.7L38.0 47.6L39.1 47.6L40.1 47.6L41.1 47.6L42.2 47.6L43.2 47.6L44.3 47.6L45.3 47.6L46.4 47.6L47.4 47.6L48.4 47.6L49.5 47.6L50.5 35.7L51.6 35.7L52.6 35.7L53.6 35.7L54.7 35.7L55.7 35.7L56.8 35.7L57.8 35.7L58.9 35.7L59.9 35.7L60.9 35.7L62.0 35.7L63.0 40.5L64.1 40.5L65.1 40.5L66.1 40.5L67.2 40.5L68.2 40.5L69.3 40.5L70.3 40.5L71.4 40.5L72.4 40.5L73.4 40.5L74.5 40.5L75.5 50.0L76.6 50.0L77.6 50.0L78.6 50.0L79.7 50.0L80.7 50.0L81.8 50.0L82.8 50.0L83.9 50.0L84.9 50.0L85.9 50.0L87.0 50.0L88.0 52.4L89.1 52.4L90.1 52.4L91.1 52.4L92.2 52.4L93.2 52.4L94.3 52.4L95.3 52.4L96.4 52.4L97.4 52.4L98.4 52.4L99.5 52.4L100 50.5" stroke="url(#day-bedroom-line)"></path></svg><span class="peak most" style="left:clamp(2ch,50.5%,100% - 2ch);bottom:64.3%">20.1°</span><span class="peak least" style="left:clamp(2ch,25.5%,100% - 2ch);bottom:33.3%">18.8°</span><i class="pt" style="left:100.0%;bottom:49.5%;background:rgb(105,222,178)"></i></div>
 <div class="day-x"><span class="day-t" style="margin-left:2.8cqw">14:00</span><span class="day-t" style="margin-left:27.8cqw">20:00</span><span class="day-t" style="margin-left:52.8cqw">02:00</span><span class="day-t" style="margin-left:77.8cqw">08:00</span><b>now</b></div></div></div></button>
-<button class="rd" aria-pressed="false" data-climate="room" data-tile="kitchen" data-v="kitchen"><span class="rd-n">Kitchen</span><b class="rd-v">23.5°</b><small class="cr-none">No history available</small></button>
-<button class="rd" aria-pressed="false" data-climate="room" data-tile="office" data-v="office"><span class="rd-n">Office</span><small><span>Target 19.0°</span></small><b class="rd-v">21.4°</b><small class="cr-none">No history available</small></button>
+<button class="rd" aria-pressed="false" data-climate="room" data-tile="kitchen" data-v="kitchen"><span class="rd-n">Kitchen</span><b class="rd-v">23.5°</b><small class="cr-none">No readings this period</small></button>
+<button class="rd" aria-pressed="false" data-climate="room" data-tile="office" data-v="office"><span class="rd-n">Office</span><small><span>Target 19.0°</span></small><b class="rd-v">21.4°</b><small class="cr-none">No readings this period</small></button>
 <button class="rd sel" aria-pressed="true" data-climate="room" data-tile="living" data-v="living"><span class="rd-n">Living room</span><small><span>Target 22.0°</span></small><b class="rd-v">22.4°</b>
 <div class="cr-day" data-day="living">
 <div class="day">
@@ -466,9 +466,14 @@
 <path class="aim" d="M98.3 57.1H100.0"></path>
 <path class="line" d="M0.5 85.7L1.6 85.7L2.6 85.7L3.6 85.7L4.7 85.7L5.7 85.7L6.8 85.7L7.8 85.7L8.9 85.7L9.9 85.7L10.9 85.7L12.0 85.7L13.0 66.7L14.1 66.7L15.1 66.7L16.1 66.7L17.2 66.7L18.2 66.7L19.3 66.7L20.3 66.7L21.4 66.7L22.4 66.7L23.4 66.7L24.5 66.7L25.5 28.6L26.6 28.6L27.6 28.6L28.6 28.6L29.7 28.6L30.7 28.6L31.8 28.6L32.8 28.6L33.9 28.6L34.9 28.6L35.9 28.6L37.0 28.6L38.0 14.3L39.1 14.3L40.1 14.3L41.1 14.3L42.2 14.3L43.2 14.3L44.3 14.3L45.3 14.3L46.4 14.3L47.4 14.3L48.4 14.3L49.5 14.3L50.5 38.1L51.6 38.1L52.6 38.1L53.6 38.1L54.7 38.1L55.7 38.1L56.8 38.1L57.8 38.1L58.9 38.1L59.9 38.1L60.9 38.1L62.0 38.1L63.0 61.9L64.1 61.9L65.1 61.9L66.1 61.9L67.2 61.9L68.2 61.9L69.3 61.9L70.3 61.9L71.4 61.9L72.4 61.9L73.4 61.9L74.5 61.9L75.5 52.4L76.6 52.4L77.6 52.4L78.6 52.4L79.7 52.4L80.7 52.4L81.8 52.4L82.8 52.4L83.9 52.4L84.9 52.4L85.9 52.4L87.0 52.4L88.0 38.1L89.1 38.1L90.1 38.1L91.1 38.1L92.2 38.1L93.2 38.1L94.3 38.1L95.3 38.1L96.4 38.1L97.4 38.1L98.4 38.1L99.5 38.1L100 39.5" stroke="url(#day-living-line)"></path></svg><span class="peak most" style="left:clamp(2ch,38.0%,100% - 2ch);bottom:85.7%">22.9°</span><span class="peak least" style="left:clamp(2ch,0.5%,100% - 2ch);bottom:14.3%">21.4°</span><i class="pt" style="left:100.0%;bottom:60.5%;background:rgb(255,200,99)"></i></div>
 <div class="day-x"><span class="day-t" style="margin-left:2.8cqw">14:00</span><span class="day-t" style="margin-left:27.8cqw">20:00</span><span class="day-t" style="margin-left:52.8cqw">02:00</span><span class="day-t" style="margin-left:77.8cqw">08:00</span><b>now</b></div></div></div></button>
-<button class="rd" aria-pressed="false" data-climate="room" data-tile="balcony" data-v="balcony"><span class="rd-n">Balcony</span><b class="rd-v">5.8°</b><small class="cr-none">No history available</small></button></div></div></div>
+<button class="rd" aria-pressed="false" data-climate="room" data-tile="balcony" data-v="balcony"><span class="rd-n">Balcony</span><b class="rd-v">5.8°</b><small class="cr-none">No readings this period</small></button></div></div></div>
 <div id="rail" class="side">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.demo_goodnight">
+<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
+<button class="btn tile run" data-action="script.demo_open_downstairs_door">
+<ha-icon icon="mdi:door-open"></ha-icon>Stop Downstairs</button></div>
 <div id="rc-mu" class="rc">
 <div class="pl" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
@@ -483,14 +488,14 @@
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="300" aria-valuemin="0" aria-valuenow="130" aria-valuetext="2:10 of 5:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 43.33%;"></i></div>
 <div class="pl-times"><span class="pl-pos">2:10</span><span class="pl-dur">-2:50</span></div></div>
 <div class="pl-ctl">
-<button class="btn round quiet" aria-label="Shuffle" data-pl="shuf">
+<button class="btn round quiet" aria-label="Shuffle" aria-pressed="false" data-pl="shuf">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg></button>
 <button class="btn round quiet" aria-label="Previous" data-pl="prev">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M18 19 9 12l9-7v14Z"></path>
 <path d="M6 5v14"></path></svg></button>
-<button class="btn round go large" aria-label="Play or pause" data-pl="pp">
+<button class="btn round go large" aria-label="Pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button>
@@ -503,7 +508,7 @@
 <path d="M3 6h13M3 12h9M3 18h9M21 15V6"></path>
 <circle cx="18.5" cy="16.5" r="2.5"></circle></svg></button></div>
 <div class="pl-vol">
-<button class="btn round quiet" aria-label="Mute" data-pl="mute">
+<button class="btn round quiet" aria-label="Mute" aria-pressed="false" data-pl="mute">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M11 5 6 9H3v6h3l5 4V5Z"></path>
 <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path></svg></button>
@@ -513,8 +518,8 @@
 <ha-icon icon="mdi:weather-sunny"></ha-icon>
 <div class="wx-t">6°</div>
 <div class="rc-grow">
-<div class="wx-c">Sunny</div>
-<div class="rc-s">Wind 3 m/s N · 71% humidity</div></div></div>
+<div class="wx-c">At home · Sunny</div>
+<div class="rc-s">Wind 3 m/s N · 71% humidity</div></div></div><small>Forecast · m/s · mm</small>
 <div class="wx-hrs">
 <div class="wx-h"><span>13</span>
 <ha-icon icon="mdi:weather-partly-cloudy"></ha-icon><b>-2°</b><span class="wx-w" title="Wind 6 m/s SE">
@@ -554,11 +559,6 @@
 <div class="wx-d"><span>Mon</span>
 <ha-icon icon="mdi:weather-sunny"></ha-icon><span class="wx-lo">0°</span><span class="wx-bar"><i style="left:57%;right:43%"></i></span><span class="wx-hi">0°</span><span class="wx-w" title="Wind 6 m/s N">
 <ha-icon icon="mdi:navigation" style="rotate:201deg"></ha-icon>6</span></div></div></div>
-<div id="rc-act" class="rc">
-<button class="btn tile" data-action="script.demo_goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile run" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm">
 <button class="btn wide on" aria-expanded="true" data-overlay="climate">
 <svg class="days" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 100 100">
@@ -570,7 +570,7 @@
 <div class="cr-top">
 <button class="cr-name" data-climate="details">Living room
 <ha-icon icon="mdi:chevron-right"></ha-icon></button><span class="cr-do">
-<ha-icon icon="mdi:radiator"></ha-icon>Idle</span></div>
+<ha-icon icon="mdi:radiator"></ha-icon>Heat · Idle</span></div>
 <div class="cr-now">22.4° now · 39% humidity</div>
 <div class="cr-target">
 <button class="btn round large" aria-label="Lower target" data-climate="lower">
@@ -635,49 +635,49 @@
 
 ## Buttons
 [0] data-v=valve data-climate=metric "Valve opening"
-  tap 1: html -126 +73 0b875a5c
+  tap 1: html -126 +73 00b563ea
     - <button aria-pressed="true" data-climate="metric" data-v="temperature">Temperature</button>
     + <button aria-pressed="false" data-climate="metric" data-v="temperature">Temperature</button>
     - <button aria-pressed="false" data-climate="metric" data-v="valve">Valve opening</button></div>
     + <button aria-pressed="true" data-climate="metric" data-v="valve">Valve opening</button></div>
-[1] data-v=bathroom data-climate=room data-tile=bathroom "Bathroom Target 22.0° 23.9°No history available"
-  tap 1: button text "All rooms"; button class "btn"; html -101 +25 f9482d48
+[1] data-v=bathroom data-climate=room data-tile=bathroom "Bathroom Target 22.0° 23.9°No readings this period"
+  tap 1: button text "All rooms"; button class "btn"; html -101 +25 5e9a1531
     - <polygon id="fl-1" class="floor vac sel" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     + <polygon id="fl-1" class="floor vac" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     - <polygon id="fl-4" class="floor" data-room="4" points="550,40 810,40 810,260 550,260" style="--reading: rgb(255,164,85);"></polygon>
     + <polygon id="fl-4" class="floor sel" data-room="4" points="550,40 810,40 810,260 550,260" style="--reading: rgb(255,164,85);"></polygon>
 [2] data-v=bedroom data-climate=room data-tile=bedroom "Bedroom Target 21.0°Heated for 14 h 19.5°18°19°20°21° 20.1°18.8° 14:0020:0002:0008:00 now"
-  tap 1: button text "Bathroom 23.9°"; button class "rd few"; html -89 +34 a2ac95bd
+  tap 1: button text "Bathroom 23.9°"; button class "rd few"; html -89 +34 712f67de
     - <polygon id="fl-1" class="floor vac sel" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     + <polygon id="fl-1" class="floor vac" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     - <polygon id="fl-6" class="floor" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
     + <polygon id="fl-6" class="floor sel" data-room="6" points="900,260 1240,260 1240,780 900,780" style="--reading: rgb(105,222,178);"></polygon>
-[3] data-v=kitchen data-climate=room data-tile=kitchen "Kitchen 23.5°No history available"
-  tap 1: button text "Bedroom 19.5°"; button class "rd few"; html -117 +27 9543446b
+[3] data-v=kitchen data-climate=room data-tile=kitchen "Kitchen 23.5°No readings this period"
+  tap 1: button text "Bedroom 19.5°"; button class "rd few"; html -117 +27 f3388403
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
     - <polygon id="fl-1" class="floor vac sel" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     + <polygon id="fl-0" class="floor sel" data-room="0" points="40,260 330,260 330,780 40,780" style="--reading: rgb(255,174,89);"></polygon>
     + <polygon id="fl-1" class="floor vac" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
-[4] data-v=office data-climate=room data-tile=office "Office Target 19.0° 21.4°No history available"
-  tap 1: button text "Kitchen 23.5°"; button class "rd few"; html -104 +28 367d3d94
+[4] data-v=office data-climate=room data-tile=office "Office Target 19.0° 21.4°No readings this period"
+  tap 1: button text "Kitchen 23.5°"; button class "rd few"; html -104 +28 b23762c7
     - <polygon id="fl-1" class="floor vac sel" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     + <polygon id="fl-1" class="floor vac" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     - <polygon id="fl-5" class="floor" data-room="5" points="620,390 900,390 900,780 620,780" style="--reading: rgb(221,212,119);"></polygon>
     + <polygon id="fl-5" class="floor sel" data-room="5" points="620,390 900,390 900,780 620,780" style="--reading: rgb(221,212,119);"></polygon>
 [5] data-v=living data-climate=room data-tile=living "Living room Target 22.0° 22.4°21.5°22.0°22.5°23.0° 22.9°21.4° 14:0020:0002:0008:00 now"
-  tap 1: button text "Office 21.4°"; button class "rd few"; html -104 +48 0d2040a9
+  tap 1: button text "Office 21.4°"; button class "rd few"; html -104 +48 95dd9bc1
     - <div id="climate-days" class="tiles">
     - <button class="rd" aria-pressed="false" data-climate="room" data-tile="bathroom" data-v="bathroom">
     - <span class="rd-n">Bathroom</span>
     - <small>
-[6] data-v=balcony data-climate=room data-tile=balcony "Balcony 5.8°No history available"
-  tap 1: button text "Living room 22.4°"; button class "rd few"; html -117 +27 383c6737
+[6] data-v=balcony data-climate=room data-tile=balcony "Balcony 5.8°No readings this period"
+  tap 1: button text "Living room 22.4°"; button class "rd few"; html -117 +27 f6dd1b55
     - <polygon id="fl-1" class="floor vac sel" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     + <polygon id="fl-1" class="floor vac" data-room="1" points="330,390 620,390 620,780 330,780" style="--reading: rgb(255,200,99);"></polygon>
     - <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
     + <polygon id="fl-8" class="floor sel" data-room="8" points="300,780 1240,780 1240,920 300,920" style="--reading: #4da3ff;"></polygon>
 [7] data-overlay=climate "Back to the mapLast 24 hours"
-  tap 1: html -122 +13 46a41277
+  tap 1: html -122 +13 c0d0c319
     - <div id="stage" class="stage covered">
     + <div id="stage" class="stage">
     - <div id="plan" class="plan sensors" inert="" style="width: 939px; height: 704.25px;">

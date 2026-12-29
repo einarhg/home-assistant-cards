@@ -91,7 +91,7 @@ export function wireActions(card: HomeMap) {
     },
     periodheat: (el, value) => card.sheet.meters.period(el.dataset.id!, Number(value)),
     dock(_el, id) {
-      if (!card.clean.open && card.tabs.has('chores')) return card.tabs.open('chores');
+      if (!card.clean.open && card.tabs.has('chores')) return card.clean.openRobot(id);
       const robot = vacuum(id);
       if (robot) openMoreInfo(card, robot.entity);
     },
@@ -128,6 +128,12 @@ export function wireActions(card: HomeMap) {
   };
   const keys = Object.keys(actions);
   const selector = keys.map((key) => `[data-${key}]`).join(',');
+  root.addEventListener('focusin', ({ target }) => {
+    if (!(target instanceof Element) || !target.closest('#plan') || !card.matches('.isport,.stacked')) return;
+    const rail = root.getElementById('rail')!;
+    if (target.matches(':focus-visible') || target.getBoundingClientRect().bottom > rail.getBoundingClientRect().top)
+      root.getElementById('root')!.scrollTo({ top: 0, behavior: 'instant' });
+  });
   root.addEventListener('scroll', () => nameEdge(root), { capture: true, passive: true });
   root.addEventListener('click', (ev) => {
     if (!(ev.target instanceof Element)) return;

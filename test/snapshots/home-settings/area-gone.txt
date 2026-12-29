@@ -89,10 +89,10 @@
 <h3 class="next">Next steps</h3>
 <div class="suggestion">
 <button class="row" data-a="visit" data-entity="sensor.demo_weather_warnings" data-task="replace">
-<ha-icon icon="mdi:wrench-outline"></ha-icon><span>The home<small>sensor.demo_weather_warnings</small></span><b>Replace</b></button></div>
+<ha-icon icon="mdi:wrench-outline"></ha-icon><span>The home<small>Missing entity · sensor.demo_weather_warnings</small></span><b>Replace</b></button></div>
 <div class="suggestion">
 <button class="row" data-a="visit" data-entity="lock.demo_back" data-task="devices">
-<ha-icon icon="mdi:devices"></ha-icon><span>Back door lock<small>lock.demo_back</small></span><b>Add</b></button></div>
+<ha-icon icon="mdi:devices"></ha-icon><span>Back door lock<small>Optional · lock.demo_back</small></span><b>Add</b></button></div>
 <details class="repair">
 <summary>
 <ha-icon icon="mdi:wrench-outline"></ha-icon>Needs repair <b>49</b></summary>

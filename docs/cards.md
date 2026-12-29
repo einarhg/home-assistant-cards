@@ -129,11 +129,13 @@ rain, snow and fog are all round it, and stay out of the rooms. A room that is
 Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still.
 That is also the way to spare a slow wall tablet.
 
-With no room selected, the side panel shows [music and films](#music-and-films), weather and the home's buttons
-(`actions`). A robot is started in [Chores](#chores). A button with `confirm` waits three seconds for a second tap on that same button, even when another runs the same action, and says its whole
+With no room selected, the side panel begins with the home's buttons (`actions`), followed by [music and films](#music-and-films) and weather.
+A running script shows **Stop**. Holding Enter cannot confirm a command. Press again after releasing the key.
+Going back through the controls with Shift+Tab brings the map into view before operating a covered badge. A robot is started in [Chores](#chores). A button with `confirm` waits three seconds for a second tap on that same button, even when another runs the same action, and says its whole
 `name` meanwhile, clear of the button. It keeps its size and place, and any other tap cancels it. On every card, cleaning everywhere takes two taps too, and says which floor
 in a home with several.
 
+The temperature is marked **At home** for a local reading or **Forecast** for the weather service. The forecast lists wind and precipitation units.
 The weather card shows the weather now, for the next eight hours and for the next five days. An hour has its wind below the temperature,
 and then its rain or snow. A day has its wind at the end of its row. The arrow points the way the wind blows, the speed is in the unit of the line at the top,
 and strong wind, from 15 m/s, is amber. What the forecast doesn't say is left out.
@@ -176,6 +178,7 @@ dialog.
 
 ### The heart
 
+A jammed lock is a warning. Smoke, gas and leak alerts remain visible while editing settings, including during review.
 For administrators a small gear on the heart or warning button indicates access to settings.
 The button at the top right shows the number of warnings, or a heart with how many things need attention in [Home health](#home-health). It opens
 a window over the map with
@@ -189,6 +192,8 @@ Neither needs a dashboard of its own.
 
 ### Music and films
 
+While a track is playing or paused, **Move to** transfers its queue. An offline speaker cannot accept playback commands.
+**Film lights** and **Break lights** change lighting independently of the playback buttons.
 After a change of player or a refresh, the latest request decides what was played recently.
 If the library cannot answer, the card can try again on a later update.
 
@@ -297,6 +302,10 @@ and so does Escape. A room on another floor brings that floor along.
 
 ### Chores
 
+Both the moving robot and the dock on Home lead to the robot. Mode changes take effect immediately. Rooms are picked for the next start.
+Use **Clear** to remove a selection. The start button keeps its scope during confirmation.
+While a wash runs, use Pause or confirm Stop. Power is hidden during a running, paused or scheduled cycle.
+
 The same plan picks rooms for the robot. Tap rooms, choose how to clean, and start: one command takes them all. With
 nothing picked it cleans everywhere, on the second tap. The cards say that the robot was asked. Whether it cleans, it says itself. One that has done
 nothing 45 seconds after a command gets **No reaction yet** on every card, with a way to its details here. A robot without a connection gets no command. An explicit selection always sends just those zones, even when every mapped room is picked.
@@ -365,7 +374,9 @@ page `/home-cards`, which says what to match again. A room that its map doesn't 
 ### Every light of the home
 
 **All off** in Lights turns off every light of the home, also the ones that a room's power button
-leaves alone. The headline and the greeting count the same lamps, each of them once. Numbered lights of one kind that aren't on the plan
+leaves alone. The home total includes independent lamps. Missing readings are reported separately.
+**Off requested** means Home Assistant accepted the command. The lamps report when they go off.
+The headline and the greeting count the same lamps, each of them once. Numbered lights of one kind that aren't on the plan
 are one lamp.
 
 ## Room panel
@@ -383,7 +394,7 @@ dashboard that says so still works.
 | `page` | `home` or `music`. Each goes in a view of its own |
 | `hide` | What isn't on this panel although the home has it: `films`, `music` or both, as a list. For a bedroom without a TV and a speaker, say. New in 2.6.0 |
 
-It is laid out for 667 × 375 and scales with the space it gets. Nothing scrolls. Where its buttons would be too small for a finger, as on a lower
+It is laid out for 667 × 375 and scales with the space it gets. A long list of lamps scrolls within the Lights page so the readings stay legible. Where its buttons would be too small for a finger, as on a lower
 screen or below Home Assistant's own header, it keeps the climate, the light, the curtains and the first buttons at a good size. The scenes, the other
 buttons and the player or the humidity are behind **More** then. Hide the header on the panel to have all of it on one page. The two views link to each other by their paths `home` and `music` on
 the same dashboard, or by `home.pages.panel_home` and `panel_music`.
@@ -506,6 +517,8 @@ with the JSON editor and **Copy all settings**. **Add** makes a room, a device o
 **Find a setting** searches group names, page names, hints and the headings and fields of grouped forms.
 Try “clock” for **General → Language & time**, “power button” for **Rooms → Lights & scenes** or “JSON”
 for the editor. Results include matching tools from **Advanced** even when it was closed. It finds rooms, lamps, devices and buttons by their names as well.
+Review lists **Lights excluded from the power button**. These lights stay independent when the room is switched.
+The first draft calls out assignments to check before saving. Picking a lamp or device from the list on a small phone brings it closer.
 A lamp can be linked to its room's power button right there, and the clock, the language, the main room and the outside reading can be changed there. The key **/** goes to the search,
 and Escape empties it. Back from a form keeps the search. Clear, saving the settings or leaving Settings brings back the whole list.
 

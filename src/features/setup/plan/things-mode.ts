@@ -176,7 +176,8 @@ export class ThingsMode extends Mode {
   private pickedHtml(mark: Mark, size: number) {
     const { picked, fixed } = mark, path = this.pathOf(picked), { fields } = this.plan;
     const device = 'device' in picked ? valueAt(this.plan.draft, path) as Device : undefined;
-    return html`<p>${aboutMark(mark)}</p>${closeHtml(closeTo(this.marks, mark, size))}
+    return html`<p>${aboutMark(mark)}<br><small>${say('Gold marks are lights. Blue marks are devices.')}</small></p>
+      ${closeHtml(closeTo(this.marks, mark, size))}
       ${fixed ? html`<p>${say('It is where its door is. Move the door under “Walls and doors”.')}</p>` : this.nudgeHtml(this.picked)}${this.roomHtml(mark)}
       ${'lamp' in picked ? html`<div class="room">${fields.html(path, { without: ['lights'] })}</div>${this.stands.lampHtml(path, picked.room)}`
         : this.stands.deviceHtml(device!)}

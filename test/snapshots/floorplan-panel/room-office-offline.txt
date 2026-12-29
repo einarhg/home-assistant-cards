@@ -24,7 +24,7 @@
 <div class="hsep"></div>
 <div id="sum" class="sum">
 <button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline (+6 more).</span></button>
-<div id="sum2" class="s2">25 offline</div></div>
+<div id="sum2" class="s2">25 lights unavailable</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
@@ -35,7 +35,7 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health" data-alert="" title="Warnings and Home health">
+<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 7 warnings" data-alert="" title="Warnings and Home health · 7 warnings">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">7</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -386,7 +386,7 @@
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
 <div id="bd-robot" class="bd " aria-label="Robot vacuum · Unavailable" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
-<div id="vdot-robot" class="vdot" style="left:27.344%;top:24.896%"><i class="nose"></i>
+<div id="vdot-robot" class="vdot" data-dock="robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div id="bd-hot-tub" class="bd " aria-label="Hot tub · Offline" data-kind="heater" data-more="switch.demo_hot_tub" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
@@ -397,6 +397,11 @@
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side behind" inert="">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
+<div id="rc-act" class="rc">
+<button class="btn tile" data-action="script.demo_goodnight">
+<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
+<button class="btn tile" data-action="script.demo_open_downstairs_door">
+<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="rc-mu" class="rc">
 <div class="pl rest" data-ent="media_player.demo_lounge_audio">
 <div class="pl-in">
@@ -405,8 +410,8 @@
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="lib" role="button" tabindex="0">
 <div class="pl-k"><span>Music · Lounge</span></div>
-<div class="pl-t">Nothing playing</div>
-<div class="pl-s">Pick a playlist, station or album</div></div></div>
+<div class="pl-t">Offline</div>
+<div class="pl-s">&nbsp;</div></div></div>
 <div class="rest-row">
 <div class="rest-actions">
 <button class="btn tile rest-tile" data-pl="lib">
@@ -416,13 +421,8 @@
 <ha-icon icon="mdi:weather-cloudy"></ha-icon>
 <div class="wx-t">–</div>
 <div class="rc-grow">
-<div class="wx-c">Unavailable</div>
+<div class="wx-c">Forecast · Unavailable</div>
 <div class="rc-s"></div></div></div></div>
-<div id="rc-act" class="rc">
-<button class="btn tile" data-action="script.demo_goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</button>
-<button class="btn tile" data-action="script.demo_open_downstairs_door">
-<ha-icon icon="mdi:door-open"></ha-icon>Downstairs</button></div>
 <div id="climate-all" class="cm"></div>
 <div id="climate-view" class="pick cm" aria-label="Colours on the map" role="group"></div>
 <div id="climate-room" class="card cm"></div>

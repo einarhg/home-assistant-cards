@@ -9,6 +9,26 @@ const label = (page: Page, selector: string) => page.locator(selector).first().g
 
 export const keysOnMap: Behavior[] = [
   {
+    name: 'reverse tab from the raised panel reveals the focused map control', scenario: 'phone',
+    async check(page) {
+      await page.locator('.grip').focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => window.testCard().root.getElementById('root')!.scrollTop > 400);
+      await page.keyboard.press('Shift+Tab');
+      assert.equal(await page.locator('#root').evaluate(el => el.scrollTop), 0);
+    },
+  },
+  {
+    name: 'unreachable lights never give an all-clear', scenario: 'offline',
+    async check(page) {
+      await page.locator('[data-tab=lights]:visible').click();
+      assert.match(await page.locator('#lights-all').innerText(), /unavailable/i);
+      await page.locator('[data-rooms=alloff]').first().click();
+      assert.match(await page.locator('.toast').first().innerText(), /unavailable/i);
+      assert.deepEqual(await calls(page), []);
+    },
+  },
+  {
     name: 'the badges on the map are buttons with a name that says how the device is, and keys press them', scenario: 'now',
     async check(page) {
       const badges = await page.locator('#over :is(.bd,.spk)').evaluateAll((all) => all.map((el) =>

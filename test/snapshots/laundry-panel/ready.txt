@@ -97,5 +97,5 @@
   tap 1: call button.press {"entity_id":"button.demo_washing_machine_pause"}
   tap 2: call button.press {"entity_id":"button.demo_washing_machine_pause"}
 [7] data-a=wstop data-w=washer "Stop"
-  tap 1: button text "Tap again"; button class "btn arm"
+  tap 1: button text "Confirm stop"; button class "btn arm"
   tap 2: call button.press {"entity_id":"button.demo_washing_machine_abort"}; button text "Stop"; button class "btn"

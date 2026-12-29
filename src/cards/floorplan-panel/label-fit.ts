@@ -77,7 +77,14 @@ export class LabelFit {
       return { ...spot(el), w: offsetWidth - markOf(el) + BOX, h: offsetHeight + BOX, ...roomOf(el) };
     });
     const reads = (el: HTMLElement) => reading && linesOf(el)[1].offsetWidth > 0;
-    const spots = buttons.filter((el) => el.offsetWidth).map((el) => ({ ...spot(el), quiet: el.matches(QUIET) }));
+    const spots = buttons.filter((el) => el.offsetWidth).map((el) => {
+      const badge = spot(el), caption = el.querySelector<HTMLElement>('.lbl');
+      if (caption?.offsetWidth) {
+        badge.w = Math.max(badge.w, caption.offsetWidth);
+        badge.h += 2 * (caption.offsetHeight + 4);
+      }
+      return { ...badge, quiet: el.matches(QUIET) };
+    });
     const space = this.space();
     const placed = () => makeRoom(shown.map((el): Label => {
       const [name, value] = linesOf(el);

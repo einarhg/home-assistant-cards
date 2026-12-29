@@ -40,6 +40,7 @@ export function presetsHtml(lights: ReturnType<typeof filmLights>, attrs: (prese
   return html`${(Object.keys(PRESETS) as Preset[]).map((preset) => {
     const [name, icon] = PRESETS[preset];
     return html`<button class="btn" ${attributes(attrs(preset))} aria-pressed=${preset === 'restore' ? nothing : preset === lights.on}
-      ?disabled=${waiting || !canSet(lights, preset)}>${haIcon(`mdi:${icon}`)}${say(name)}</button>`;
+      ?disabled=${waiting || !canSet(lights, preset)}>${haIcon(`mdi:${icon}`)}${
+        say(preset === 'film' ? 'Film lights' : preset === 'intermission' ? 'Break lights' : name)}</button>`;
   })}`;
 }

@@ -13,6 +13,7 @@
 <div class="scroll">
 <p>This home has no settings yet. The best way to make them is an LLM that can reach your Home Assistant. It asks you a few questions and draws your floor plan. The guide says 
 <a href="https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md" rel="noreferrer" target="_blank">how to set up a home</a>. Tell it this:</p>
+<p>Copying only prepares a request. Review the proposed home before it is saved.</p>
 <p class="ask">Set up the cards from https://github.com/einarhg/home-assistant-cards in my Home Assistant. Follow docs/setup.md.</p>
 <nav class="btns">
 <button class="btn go" data-a="ask">Copy this for an LLM</button></nav>

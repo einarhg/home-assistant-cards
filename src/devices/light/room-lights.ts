@@ -3,9 +3,9 @@
 // (`lights_apart`). A lamp on the plan is the same lamp everywhere. Lights that aren't on it go by their names, and numbered
 // ones of one kind ("Globe 1", "Globe 2") are one lamp.
 
-import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
+import { isMissing, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
-import { say } from '../../core/say.ts';
+import { say, sayCount } from '../../core/say.ts';
 import { cap } from '../../core/text.ts';
 import type { Home, HomeLamp, Lamp, Room } from '../../home/home.ts';
 import type { CardHost } from '../../ui/host.ts';
@@ -106,12 +106,18 @@ export function lampsOf(hass: HassStates | undefined, home: Rooms): HomeLamp[] {
   });
 }
 
+export function unavailableLights(hass: HassStates | undefined, lamps: readonly HomeLamp[]) {
+  return lamps.filter(lamp => !(lamp.hideOffline && lampState(hass, lamp).na)
+    && lightMembers(hass, lamp.lights).some(id => isMissing(stateOf(hass, id)))).length;
+}
+
 /** Turns off every light of the home that is on, the rooms' groups as one. */
 export function allLightsOff(card: Pick<CardHost, 'home' | 'hass' | 'toast' | 'report' | 'call'>, message: string) {
   const { hass, home } = card;
   const lamps = lampsOf(hass, home);
   const lit = lightMembers(hass, lamps.flatMap(({ lights }) => lights)).filter((id) => stateOf(hass, id) === 'on');
-  if (!lit.length) return card.toast(say('Already dark'));
+  const missing = unavailableLights(hass, lamps);
+  if (!lit.length) return card.toast(missing ? sayCount(missing, '{n} light unavailable|{n} lights unavailable') : say('Already dark'));
   const groups = home.lit.flatMap(({ light, moreLights }) => [light, ...moreLights]);
   const ids = lightTargets(hass, lamps.filter((lamp) => lampState(hass, lamp).on), groups, lamps);
   void card.report(card.call(...switchLights('turn_off', ids)), message);

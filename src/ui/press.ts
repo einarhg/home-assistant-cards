@@ -10,6 +10,10 @@ const highlight = (fill: number, edge: number) =>
 /** What says that it is a button and isn't a <button>: Enter and Space press it too, as the browser does for a real one. */
 export function bindPressKeys(root: ShadowRoot) {
   root.addEventListener('keydown', (ev) => {
+    // Native buttons synthesize clicks on every Enter repeat, even after a redraw.
+    if (ev instanceof KeyboardEvent && ev.repeat && ev.key === 'Enter' && ev.target instanceof HTMLButtonElement
+      && ev.target.matches('[data-armed],[data-action],[data-act=action],[data-act=go],[data-act=cleanup],[data-cl=go],[data-a=wstop],[data-a=wpower]'))
+      ev.preventDefault();
     if (!(ev instanceof KeyboardEvent) || ev.repeat || !['Enter', ' '].includes(ev.key)) return;
     if (!(ev.target instanceof Element) || !ev.target.matches('[role=button]:not(button)')) return;
     ev.preventDefault(); // Space would scroll the page

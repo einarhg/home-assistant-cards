@@ -15,8 +15,9 @@ import { together } from './model.ts';
 /** A button that switches one lamp of a room, in the lamp's colour. */
 function lampButton(lamp: LightRow['lamps'][number], { on, na, rgb }: ReturnType<typeof lampState>, row: number, n: number) {
   const { name } = lamp;
-  return html`<button class="btn round lamp${on ? ' on' : ''}${na ? ' dis' : ''}" style="--c:rgb(${rgb.join(',')})" data-rooms="lamp" data-i=${row} data-n=${n}
-    title=${name} aria-label=${say(on ? '{name} off [tap]' : '{name} on [tap]', { name })}>${haIcon(lamp.icon || 'mdi:lightbulb')}</button>`;
+  return html`<button class="btn round lamp${on ? ' on' : ''}${na ? ' dis' : ''}" style="--c:rgb(${rgb.join(',')})"
+    ?disabled=${na} data-rooms="lamp" data-i=${row} data-n=${n}
+    title=${name} aria-label=${na ? say('{name} is offline', { name }) : say(on ? '{name} off [tap]' : '{name} on [tap]', { name })}>${haIcon(lamp.icon || 'mdi:lightbulb')}</button>`;
 }
 
 /** A room's bar. `i` is its place in the list of rooms, `shown` whether it is the open one. */
@@ -25,6 +26,7 @@ export function roomBarHtml(hass: HassStates | undefined, row: LightRow, i: numb
   const states = all.map((lamp) => lampState(hass, lamp));
   const { level, rgb } = together(hass, row.lamps);
   const { name } = row;
+  const away = row.lamps.length > 0 && row.lamps.every(lamp => lampState(hass, lamp).na);
   const tap = say(level ? '{name} lights off [tap]' : '{name} lights on [tap]', { name });
   const lamps = all.flatMap((lamp, n) => (states[n]!.na && lamp.hideOffline ? [] : [lampButton(lamp, states[n]!, i, n)]));
   // The home has taken every lamp out of the room's button: each has only its own.
@@ -36,10 +38,11 @@ export function roomBarHtml(hass: HassStates | undefined, row: LightRow, i: numb
     });
   }
   return levelBarHtml({
-    level, on: level > 0, name, label: say('{name} brightness', { name }), value: level ? `${level}%` : say('Off'),
+    level, on: level > 0, disabled: away, name, label: say('{name} brightness', { name }),
+    value: away ? say('Offline') : level ? `${level}%` : say('Off'),
     ...(lamps.length && { belowHtml: html`${lamps}` }), ...(rgb && { rgb }), cls: shown ? 'sel' : '', attrs: { 'data-rooms': 'bar', 'data-i': i },
     iconHtml: html`<button class="btn round lvb-i${level ? ' on' : ''}" style="--c:rgb(var(--lc))" data-rooms="switch" data-i=${i}
-        aria-label=${tap}>${haIcon(row.icon || 'mdi:lightbulb')}</button>`,
+        ?disabled=${away} aria-label=${away ? say('{name} is offline', { name }) : tap}>${haIcon(row.icon || 'mdi:lightbulb')}</button>`,
   });
 }
 

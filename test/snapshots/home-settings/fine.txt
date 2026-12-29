@@ -89,10 +89,10 @@
 <h3 class="next">Next steps</h3>
 <div class="suggestion">
 <button class="row" data-a="visit" data-entity="sensor.demo_weather_warnings" data-task="replace">
-<ha-icon icon="mdi:wrench-outline"></ha-icon><span>The home<small>sensor.demo_weather_warnings</small></span><b>Replace</b></button></div>
+<ha-icon icon="mdi:wrench-outline"></ha-icon><span>The home<small>Missing entity · sensor.demo_weather_warnings</small></span><b>Replace</b></button></div>
 <div class="suggestion">
 <button class="row" data-a="visit" data-entity="lock.demo_back" data-task="devices">
-<ha-icon icon="mdi:devices"></ha-icon><span>Back door lock<small>lock.demo_back</small></span><b>Add</b></button></div>
+<ha-icon icon="mdi:devices"></ha-icon><span>Back door lock<small>Optional · lock.demo_back</small></span><b>Add</b></button></div>
 <details class="repair">
 <summary>
 <ha-icon icon="mdi:wrench-outline"></ha-icon>Needs repair <b>48</b></summary>
@@ -435,9 +435,9 @@
   tap 1: only the screen changed
 [16] data-a=draw data-level=0 "Edit floor plan"
   tap 1: only the screen changed
-[17] data-a=visit data-entity=sensor.demo_weather_warnings data-task=replace "The homesensor.demo_weather_warningsReplace"
+[17] data-a=visit data-entity=sensor.demo_weather_warnings data-task=replace "The homeMissing entity · sensor.demo_weather_warningsReplace"
   tap 1: button text "Ask an LLM"
-[18] data-a=visit data-entity=lock.demo_back data-task=devices "Back door locklock.demo_backAdd"
+[18] data-a=visit data-entity=lock.demo_back data-task=devices "Back door lockOptional · lock.demo_backAdd"
   tap 1: button text "Cancel"; button class "btn"
 [19] data-a=replace data-entity=sensor.demo_weather_warnings "Replace"
   tap 1: button text "Save"; button class "btn go"

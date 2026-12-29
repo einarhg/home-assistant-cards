@@ -246,7 +246,8 @@
 <button aria-pressed="false" data-do="mode" data-mode="walls">Walls and doors</button>
 <button aria-pressed="false" data-do="mode" data-mode="floor">Floors</button></nav>
 <section aria-live="polite">
-<p><b>Tri</b> · Lamp · Living room</p>
+<p><b>Tri</b> · Lamp · Living room
+<br><small>Gold marks are lights. Blue marks are devices.</small></p>
 <nav class="btns close-by"><span>Also in this place:</span>
 <button class="btn" aria-label="Tri · Lamp · Living room" data-device="" data-do="pick" data-lamp="1" data-room="living">Tri<small>Lamp</small></button></nav>
 <div class="nudge" aria-label="Move it a little" role="group">

@@ -31,7 +31,7 @@ export const films: Behavior[] = [
         const { card } = window.testCard();
         card.hass = window.makeHass({ ...card.hass.states, 'scene.demo_movie_before': { state: 'unknown' }, 'input_select.demo_movie_mode': { state: 'Film' } });
       });
-      assert.deepEqual([await on(), await page.locator('.follow').count()], [['Film'], 1]);
+      assert.deepEqual([await on(), await page.locator('.follow').count()], [['Film lights'], 1]);
       await page.locator('[data-a=intermission]').click();
       await page.locator('[data-a=restore]').click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['film', 'intermission', 'restore'].map(script));
@@ -41,7 +41,7 @@ export const films: Behavior[] = [
     name: 'the player’s buttons work on the film, and following it is switched in the script', scenario: 'films-break',
     async check(page) {
       assert.equal(await page.locator('.follow').getAttribute('aria-checked'), 'true');
-      assert.equal(await page.locator('nav [aria-pressed=true]').textContent(), 'Intermission');
+      assert.equal(await page.locator('nav [aria-pressed=true]').textContent(), 'Break lights');
       assert.equal(await page.locator('.times').textContent(), '0:05  /  −1:55');
       for (const action of ['playback', 'back', 'ahead', 'toggle']) await page.locator(`[data-a=${action}]`).click({ timeout: 3000 });
       assert.deepEqual(await page.evaluate(() => window.calls), [

@@ -26,9 +26,7 @@
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state" role="button" tabindex="0">
 <div class="sub">Laundry · 3 cycles</div>
 <div class="big" style="color:#38bdf8">Washing</div>
-<div class="sub">Cotton · 1h 15m left · 42%</div></div>
-<button class="btn round on" data-a="wpower" data-w="washer" title="Power">
-<ha-icon icon="mdi:power"></ha-icon></button></div>
+<div class="sub">Cotton · 1h 15m left · 42%</div></div></div>
 <div class="bar wbar"><i style="width:42%;background:#38bdf8"></i></div><span class="lbl">Program</span>
 <select data-sel="select.demo_washing_machine_selected_program" data-w="washer" disabled="">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
@@ -74,8 +72,6 @@
 <option value="rpm1500">1500 rpm</option>
 <option selected="" value="rpm1600">1600 rpm</option></select></div></div><span class="note">Settings are locked while it is running</span>
 <div class="wctl">
-<button class="btn" data-a="wstart" data-w="washer">
-<ha-icon icon="mdi:play"></ha-icon>Start</button>
 <button class="btn" data-a="wpause" data-w="washer">
 <ha-icon icon="mdi:pause"></ha-icon>Pause</button>
 <button class="btn" data-a="wstop" data-w="washer">

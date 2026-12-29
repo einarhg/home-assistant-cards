@@ -80,7 +80,7 @@
 <button class="btn tile on" data-act="cleanup" data-id="robot">
 <ha-icon icon="mdi:home-import-outline"></ha-icon><span>Stop &amp; go home</span><small>Vacuuming</small></button>
 <button class="btn tile on" data-act="action" data-id="script.demo_goodnight">
-<ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight</span></button></div>
+<ha-icon icon="mdi:weather-night"></ha-icon><span>Stop Goodnight</span></button></div>
 <div class="card low">
 <div class="pl strip" data-ent="media_player.demo_lounge_audio">
 <button class="pl-art pic" aria-label="Open the player" data-act="nav" data-path="music" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
@@ -88,7 +88,7 @@
 <div class="pl-tt" data-act="nav" data-path="music">
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div>
-<button class="btn round go large" aria-label="Play or pause" data-pl="pp">
+<button class="btn round go large" aria-label="Pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button></div></div></div>
@@ -98,7 +98,7 @@
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min left"
   tap 1: more-info sensor.demo_washing_machine_operation_state
 [1] data-act=nav data-path=movie "Movie night"
-  tap 1: html -102 +4 7841dc09
+  tap 1: html -102 +4 35a4c956
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,177,110,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root">
     - <div class="head">
@@ -107,13 +107,17 @@
   tap 1: call vacuum.return_to_base {"entity_id":"vacuum.demo_robot_robot_cleaner"}; button text "Stop & go homeHeading home…"; html -1 +1
     - <small>Vacuuming</small></button>
     + <small>Heading home…</small></button>
-[3] data-act=nav data-path=music ""
+[3] data-act=action data-id=script.demo_goodnight "Stop Goodnight"
+  tap 1: call script.turn_off {"entity_id":"script.demo_goodnight"}; toast "Stopped"; html -1 +1
+    - <div class="toast" role="status"></div>
+    + <div class="toast on" role="status">Stopped</div>
+[4] data-act=nav data-path=music ""
   tap 1: navigate /harness.html/music
-[4] data-act=nav data-path=music "Play That Funky MusicWild Cherry · Wild Cherry"
+[5] data-act=nav data-path=music "Play That Funky MusicWild Cherry · Wild Cherry"
   tap 1: navigate /harness.html/music
-[5] data-pl=pp ""
+[6] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
-[6] slide div.lvb.on.tall "Living room 61%"
+[7] slide div.lvb.on.tall "Living room 61%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_color_lamp_3","light.demo_hallway","light.demo_extended_color_light_2_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_4_2"],"brightness_pct":67}; button text "Living room 67%"; html -3 +3 91fefac2
     - <div id="lsl" class="lvb on tall" style="--lc:255,177,110;--lp:61%">
     + <div id="lsl" class="lvb on tall" style="--lc: 255,177,110; --lp: 67%;">

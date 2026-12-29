@@ -148,7 +148,7 @@ export const liveCss = [
   `.vdot.delayed{background:#cbd5e1;box-shadow:0 0 0 1px ${SKY_INK}}`,
   `.vdot.delayed::after{content:var(--last-seen);position:absolute;top:calc(100% + 3px);background:${NAVY};color:${TEXT};
     font-size:11px;white-space:nowrap;border-radius:6px;padding:2px 5px}`,
-  '.over>.vdot{pointer-events:none}',
+  '.over>.vdot{pointer-events:none}.over>.vdot.on{pointer-events:auto;cursor:pointer}',
   '.tv{transition:stroke .8s,filter .8s}',
   '.tv.on{stroke:#3d6390}',
   '.tvl{opacity:0;transition:opacity 1.5s}',

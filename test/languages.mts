@@ -36,9 +36,9 @@ const settingsIn = (schema: unknown): string[] => (!schema || typeof schema !== 
   : [...(isRecord(schema) && isRecord(schema.properties) ? Object.keys(schema.properties) : []), ...Object.values(schema).flatMap(settingsIn)]);
 /** The page of the settings, also over the map, names those, and what an entity's ID can start with. */
 const SETTINGS = [...settingsIn(rules.schema), 'switch'];
-/** The name of the project, each language as its speakers call it, the halves of a 12-hour clock, kilowatts, and a fact that the townhouse's own
+/** The name of the project, each language as its speakers call it, the halves of a 12-hour clock, kilowatts, millimetres, and a fact that the townhouse's own
  *  module names after its entity. */
-const ENGLISH = ['home', 'cards', ...LANGUAGES.flatMap(({ name }) => wordsIn(name)), 'am', 'pm', 'kw', 'last', 'meal'];
+const ENGLISH = ['home', 'cards', ...LANGUAGES.flatMap(({ name }) => wordsIn(name)), 'am', 'pm', 'kw', 'mm', 'last', 'meal'];
 /** These make room for something else when there is little, in every language: the date of the room panel, the times below a day's chart. */
 const GIVES_WAY = /\b(dt|day-t)\b/;
 

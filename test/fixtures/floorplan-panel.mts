@@ -463,7 +463,7 @@ export default {
     },
     {
       name: 'offline',
-      about: 'Every entity unavailable and no forecast.',
+      about: 'Every entity unavailable and no forecast. The lighting total must distinguish missing data from off.',
       states: offline,
       hass: { ...REGISTRY },
     },

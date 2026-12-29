@@ -12,7 +12,7 @@
 <nav class="pick">
 <button aria-pressed="true" data-a="filter" data-filter="attention"><b>1</b> Needs attention</button>
 <button aria-pressed="false" data-a="filter" data-filter="review"><b>1</b> Review</button>
-<button aria-pressed="false" data-a="filter" data-filter="off"><b>1</b> Power off</button>
+<button aria-pressed="false" data-a="filter" data-filter="off"><b>1</b> Powered off</button>
 <button aria-pressed="false" data-a="filter" data-filter="ignored"><b>1</b> Ignored</button></nav>
 <section class="attention">
 <button class="row" aria-expanded="false" data-a="expand" data-key="sensor.demo_remote"><span class="orb">
@@ -28,7 +28,7 @@
   tap 1: nothing
 [1] data-a=filter data-filter=review "1 Review"
   tap 1: only the screen changed
-[2] data-a=filter data-filter=off "1 Power off"
+[2] data-a=filter data-filter=off "1 Powered off"
   tap 1: only the screen changed
 [3] data-a=filter data-filter=ignored "1 Ignored"
   tap 1: only the screen changed

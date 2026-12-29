@@ -15,7 +15,7 @@ export class Editor {
   /** That code, by the ID of the module. */
   codes: Record<string, string> = {};
   /** What to look at in a first version. */
-  private questions: string[] = [];
+  questions: string[] = [];
   /** The name typed for a new module. */
   private newModule = '';
 

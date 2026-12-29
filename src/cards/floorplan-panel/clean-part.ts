@@ -15,7 +15,8 @@ import type { Vacuum, VacuumState } from '../../devices/vacuum/index.ts';
 import { createLaundryPanel } from '../../features/laundry/panel.ts';
 import { devicesOf, floorOf } from '../../home/home.ts';
 import type { MapRoom } from '../../home/home.ts';
-import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
+import { reveal } from './page.ts';
+import { armedAttributes } from '../../ui/confirm-tap.ts';
 import { attributes, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
@@ -58,6 +59,11 @@ export class CleanPart {
     return here.find(({ id }) => id === this.chosen) ?? here[0] ?? vacuums[0];
   }
 
+  openRobot(id: string) {
+    this.chosen = id;
+    this.card.tabs.open('chores');
+  }
+
   private get state() { return this.vacuum && readVacuum(this.card.hass, this.vacuum); }
   /** Cleaning, paused or on its way home. */
   private get busy() { return !!this.state && isBusy(this.state); }
@@ -95,8 +101,10 @@ export class CleanPart {
     if (!this.vacuum) return;
     if (id == null) return card.toast(say('The vacuum doesn’t clean the {room:lower}', { room: nameOf(room) }));
     if (this.busy || this.preparing) return card.toast(say('Already cleaning. Send it home to pick again'));
+    card.confirm.clear();
     if (!this.picked.delete(id)) this.picked.add(id);
     card.redraw();
+    if (card.matches('.isport,.stacked')) reveal(card.shadowRoot, '[data-cl=go]');
   }
 
   action(el: HTMLElement | SVGElement, value: string) {
@@ -168,7 +176,10 @@ export class CleanPart {
       picked.clear();
       this.mapId = undefined;
     }
-    if (id && this.mapId && id !== this.mapId) picked.clear();
+    if (id && this.mapId && id !== this.mapId) {
+      picked.clear();
+      this.card.confirm.clear();
+    }
     if (id) this.mapId = id;
     this.pickedFor = vacuum;
     if (!picked.size) return;
@@ -226,7 +237,8 @@ export class CleanPart {
     const { card, names, preparing, vacuums } = this;
     const waiting = !busy && !preparing;
     const rooms = sayList(names);
-    const what = rooms || (busy ? '' : say(this.zones.length ? 'Tap rooms on the map' : 'Everywhere'));
+    const whereTo = this.card.home.floors.length > 1 ? card.floor.name : '';
+    const what = rooms ? [whereTo, rooms].filter(Boolean).join(' · ') : (busy ? '' : say(this.zones.length ? 'Tap rooms on the map' : 'Everywhere'));
     const late = card.vacuumControl.isLate(vacuum);
     const pressed = late ? '' : card.vacuumControl.busy(vacuum);
     const colour = vacuumColour(robot);
@@ -263,7 +275,7 @@ export class CleanPart {
     const dead = robot.offline || !canDo(this.card.hass, vacuum, { do: 'start' });
     return [
       html`<button class="btn large go" data-cl="go" ${attributes(armedAttributes(waits, start))} ?disabled=${dead}>${icon('play')}${
-        this.picked.size ? start : twoTapName(waits, start)}</button>`,
+        waits ? say('Tap again: {name}', { name: start }) : start}</button>`,
       robot.docked || robot.offline ? '' : home,
     ];
   }
@@ -277,7 +289,7 @@ export class CleanPart {
       const on = value === current;
       return html`<button aria-pressed=${on} data-cl="mode" data-e=${mode.id} data-v=${value}>${label}</button>`;
     });
-    return html`<div class="pick" role="group" aria-label=${say('How to clean')}>${options}</div>`;
+    return html`<small>${say('Mode changes immediately')}</small><div class="pick" role="group" aria-label=${say('How to clean')}>${options}</div>`;
   }
 
   /** Its settings, dock and upkeep, as far as it has them. */

@@ -147,7 +147,8 @@ export function homePage(
       };
     }),
     actions: actionsOn(home, 'room-panel', room).map(({ run, key, name, icon = 'mdi:gesture-tap-button', confirm: twoTaps }) =>
-      ({ key, icon, name, twoTaps, on: stateOf(hass, run) === 'on', armed: armed === key })),
+      ({ key, icon, name: run.startsWith('script.') && stateOf(hass, run) === 'on' ? say('Stop {name}', { name }) : name,
+        twoTaps, on: stateOf(hass, run) === 'on', armed: armed === key })),
     // the player while something is loaded, in the humidity's place
     player: player && !readPlayer(hass, player).idle ? player : null,
     humidity: roomReadings(hass, room).humidity,

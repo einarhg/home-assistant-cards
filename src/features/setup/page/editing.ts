@@ -120,7 +120,8 @@ export abstract class Editing extends BaseCard<object, Hass> {
       ${jump(opened.missingPath ?? '', opened.lacks)}</div>` };
     const { problems } = texts ?? this.read();
     // Only whoever sees the settings themselves wants to hear about their format.
-    const fine = () => (texts || opened ? '' : say('The format has no mistakes'));
+    const fine = () => (texts || opened || this.pending ? ''
+      : this.editor.questions.length ? say('Draft is valid. Review assignments before saving.') : say('The format has no mistakes'));
     const nameOf = opened ? (path: string) => jump(destination(opened, pathOf(path)), placeName(opened.settings(), this.hass?.areas, pathOf(path))) : undefined;
     return {
       canSave: !this.saving && !this.stale && !problems.length

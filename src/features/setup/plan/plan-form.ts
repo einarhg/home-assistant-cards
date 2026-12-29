@@ -112,6 +112,13 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     this.begun = undefined;
     if (!this.homeNow?.floors.length) this.first.input(field);
     else if (!this.mode.input(field)) super.input(field);
+    else if (field.name === 'pick' && this.mode instanceof ThingsMode && this.mode.picked) {
+      const item = this.handles().find(handle => handle.key === this.mode.picked);
+      if (item) {
+        this.centre = item.at;
+        if (typeof window !== 'undefined' && window.innerWidth < 480) this.zoom ||= 1;
+      }
+    }
   }
 
   override act(data: DOMStringMap) {

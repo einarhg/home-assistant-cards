@@ -89,7 +89,7 @@
 <div class="pl-tt" data-act="nav" data-path="music">
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div>
-<button class="btn round go large" aria-label="Play or pause" data-pl="pp">
+<button class="btn round go large" aria-label="Pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>
 <rect class="f" height="14" rx="1.2" width="3.6" x="13.9" y="5"></rect></svg></button></div></div></div>
