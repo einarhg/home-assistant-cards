@@ -3,6 +3,7 @@
 
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
+import { wattsOf } from '../../core/power.ts';
 import { clamp } from '../../core/num.ts';
 import { humanize } from '../../core/text.ts';
 import { isCalled } from '../facts.ts';
@@ -90,11 +91,11 @@ export const general: ApplianceModule = {
   read(hass, appliance) {
     const { entity, entities = {}, running_watts: watts = 5 } = appliance;
     const raw = stateOf(hass, entity);
-    const unit = attrOf(hass, entity, 'unit_of_measurement');
+    const drawn = wattsOf(hass, entity);
     let word: typeof WORDS[number][0] | undefined;
     if (isMissing(raw)) word = 'offline';
     else {
-      if (unit === 'W' || unit === 'kW') word = Number(raw) * (unit === 'kW' ? 1000 : 1) > watts ? 'running' : 'off';
+      if (drawn !== null) word = drawn > watts ? 'running' : 'off';
       else if (/^(?:binary_sensor|switch)\./.test(entity)) word = raw === 'on' ? 'running' : 'off';
       else word = WORDS.find(([, words]) => words.test(raw.toLowerCase().replace(/_/g, ' ')))?.[0];
     }

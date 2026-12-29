@@ -30,7 +30,7 @@ export const pageCss = [
   #alc .gear ha-icon{--mdc-icon-size:14px}
   .head .chips{flex:1 1 0;display:flex;justify-content:flex-end}
   .head .chips .btn{font-size:calc(${px(15)}*var(--calm))}
-  .panels{flex:none}
+  .panels{flex:none;flex-wrap:nowrap}
   .panels>button{gap:${px(8)};min-width:${px(44)};padding:0 clamp(12px,1.2vw,20px)}
   .low,.menu{display:none}
   :host(.stuck) .menu{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 -6px 0 -5px;border-radius:50%;--mdc-icon-size:24px}

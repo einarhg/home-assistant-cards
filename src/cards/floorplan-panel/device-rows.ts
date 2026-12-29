@@ -3,16 +3,20 @@
 import { canLock, isMissing, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { cap } from '../../core/text.ts';
+import { powerText, wattsOf } from '../../core/power.ts';
+import { cap, humanize } from '../../core/text.ts';
+import { wordsOf } from '../../devices/appliance/index.ts';
 import { coverCommands, coverLook, coverName, coverPosition } from '../../devices/cover.ts';
 import { readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
 import type { Detector } from '../../devices/detector.ts';
 import { heaterIcon, readHeater } from '../../devices/heater.ts';
 import { readLock } from '../../devices/lock.ts';
 import { buttonsOf, readOther } from '../../devices/other/index.ts';
+import { personName, whereabouts } from '../../devices/person.ts';
 import type { Other } from '../../devices/other/index.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
+import { readVacuum } from '../../devices/vacuum/index.ts';
 import { openBarHtml } from '../../features/covers/open-bar.ts';
 import type { Device } from '../../home/home.ts';
 import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
@@ -20,6 +24,7 @@ import { attributes, html } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { sectionHtml } from '../../ui/section.ts';
+import type { PlanModel } from './model.ts';
 
 type Part = Html | string;
 /** A row: an icon, `label` and what is on the right. */
@@ -77,15 +82,20 @@ export function heaterRow(hass: HassStates | undefined, heater: Device<'heater'>
 /** What a button of a device is called while it waits for its second tap. */
 export const pressKey = (device: string, button: string) => `press ${device} ${button}`;
 
-export function otherSection(hass: HassStates | undefined, device: Other, armed: string | null) {
-  const { says, icon, facts } = readOther(hass, device);
+/** What can be pressed on a device that is of no kind. */
+function pressable(hass: HassStates | undefined, device: Other, armed: string | null) {
   const pressed = buttonsOf(hass, device).map(({ id, name, confirm }) => {
     const waits = armed === pressKey(device.id, id);
     const tap = { 'data-act': 'press', 'data-id': device.id, 'data-button': id, ...armedAttributes(waits, name) };
     return [waits ? ' warn' : '', tap, confirm ? twoTapName(waits, name) : name] as const;
   });
+  return pressed.length ? buttons(...pressed) : '';
+}
+
+export function otherSection(hass: HassStates | undefined, device: Other, armed: string | null) {
+  const { says, icon, facts } = readOther(hass, device);
   return sectionHtml(device.name, kv(icon, says, buttons(more(device.entity, say('More')))),
-    facts.length ? html`<div class="facts">${facts.join(' · ')}</div>` : '', pressed.length ? buttons(...pressed) : '');
+    facts.length ? html`<div class="facts">${facts.join(' · ')}</div>` : '', pressable(hass, device, armed));
 }
 
 /** A speaker goes on with what it played last, as on the plan. */
@@ -98,7 +108,64 @@ export function speakerRow(hass: PlayerHass | undefined, { entity, name }: Devic
   return kv(playing ? 'mdi:speaker-play' : 'mdi:speaker', `${name} · ${says}`, buttons(!isMissing(state) && play, more(entity, say('More'))));
 }
 
-export function detectorRow(hass: HassStates | undefined, detector: Detector) {
+/** `place`: where it is, when the room isn't clear. */
+export function detectorRow(hass: HassStates | undefined, detector: Detector, place = '') {
   const words = detectorWords(detector), says = readDetector(hass, detector);
-  return kv(says === 'danger' ? words.alert : detector.icon ?? words.icon, words[says], buttons(more(detector.entity, say('More'))));
+  return kv(says === 'danger' ? words.alert : detector.icon ?? words.icon, [words[says], place].filter(Boolean).join(' · '),
+    buttons(more(detector.entity, say('More'))));
+}
+
+/** With its power, if that is measured. One that needs a reset by hand is never switched from here, nor from the details of its switch. */
+function heaterLine(hass: HassStates | undefined, heater: Device<'heater'>) {
+  if (!heater.manual_reset) {
+    const watts = wattsOf(hass, heater.power);
+    return heaterRow(hass, watts === null ? heater : { ...heater, name: `${heater.name} · ${powerText(watts)}` });
+  }
+  const { word, power } = readHeater(hass, heater);
+  return kv(heaterIcon(heater), [heater.name, word, power].filter(Boolean).join(' · '), buttons(['', { 'data-heater': heater.id }, say('Details')]));
+}
+
+/** Any device by itself, with its name: for a list that isn't about one room. */
+function deviceRow(model: PlanModel, device: Device) {
+  const { hass } = model, { entity, name } = device;
+  const plain = (icon: string, says: string) => kv(device.icon ?? icon, [name, says].filter(Boolean).join(' · '), buttons(more(entity, say('More'))));
+  switch (device.kind) {
+    case 'lock': return lockRow(hass, device);
+    case 'door': return doorRow(hass, device, true);
+    case 'cover': return html`${coverRows(hass, [device])}`;
+    case 'heater': return heaterLine(hass, device);
+    case 'player': return speakerRow(hass, device);
+    case 'appliance':
+      return kv(wordsOf(device).icon, `${name} · ${model.applianceText(device, false)}`, buttons(['', { 'data-wash': device.id }, say('Details')]));
+    case 'other': {
+      const { says, icon } = readOther(hass, device);
+      return plain(icon, says);
+    }
+    case 'vacuum': return plain('mdi:robot-vacuum', readVacuum(hass, device).text);
+    case 'person': return kv('mdi:account', `${personName(hass, device)} · ${whereabouts(hass, entity)}`, buttons(more(entity, say('More'))));
+    case 'tv': return plain('mdi:television', isMissing(stateOf(hass, entity)) ? say('Offline') : humanize(stateOf(hass, entity)));
+    default: return detectorRow(hass, device, device.room?.name);
+  }
+}
+
+/** Devices of any kind, wherever they are. One that has more to say or to press has a section of its own, with a line for each fact. */
+export function deviceSections(model: PlanModel, devices: readonly Device[], armed: string | null) {
+  const sections: Html[] = [];
+  let plain: Html[] = [];
+  const close = () => {
+    if (plain.length) sections.push(sectionHtml('', ...plain));
+    plain = [];
+  };
+  for (const device of devices) {
+    const row = deviceRow(model, device);
+    const facts = device.kind === 'other' ? readOther(model.hass, device).facts : [];
+    const pressed = device.kind === 'other' ? pressable(model.hass, device, armed) : '';
+    if (!facts.length && !pressed) plain.push(row);
+    else {
+      close();
+      sections.push(sectionHtml('', row, facts.length ? html`<div class="facts">${facts.map((fact) => html`<div>${fact}</div>`)}</div>` : '', pressed));
+    }
+  }
+  close();
+  return sections;
 }

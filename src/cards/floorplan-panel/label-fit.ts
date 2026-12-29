@@ -83,7 +83,8 @@ export class LabelFit {
         badge.w = Math.max(badge.w, caption.offsetWidth);
         badge.h += 2 * (caption.offsetHeight + 4);
       }
-      return { ...badge, quiet: el.matches(QUIET) };
+      // On a tab about devices all of them show.
+      return { ...badge, quiet: el.matches(QUIET) && !(el.dataset.on && root.host.classList.contains(el.dataset.on)) };
     });
     const space = this.space();
     const placed = () => makeRoom(shown.map((el): Label => {

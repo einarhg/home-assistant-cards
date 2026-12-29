@@ -1,0 +1,54 @@
+// The tabs that are filled by the devices of a home: Security and Energy. The side panel lists the devices that belong there, also those that are
+// in no room, and what needs a look is first. What a device says and can do comes from the settings and from its module, so a home builds these
+// tabs without a change here. docs/tabs.md is the guide for whoever does.
+
+import { say } from '../../core/say.ts';
+import type { Word } from '../../core/languages.ts';
+import { tabRequest } from '../../features/setup/page/llm.ts';
+import { warnings } from '../../features/warnings/warnings.ts';
+import { devicesOn } from '../../home/home.ts';
+import { DEVICE_TABS } from '../../home/settings.ts';
+import type { DeviceTab } from '../../home/settings.ts';
+import { copyText } from '../../ui/clipboard.ts';
+import { html } from '../../ui/html.ts';
+import { haIcon } from '../../ui/icon.ts';
+import type { HomeMap } from './card.ts';
+import { deviceSections } from './device-rows.ts';
+
+const EMPTY: Readonly<Record<DeviceTab, Word>> = {
+  security: 'Nothing is on this tab yet. It is for locks, doors, detectors, windows, an alarm system and cameras.',
+  energy: 'Nothing is on this tab yet. It is for meters, solar panels, batteries, chargers and what uses much power.',
+};
+
+export class DeviceTabPart {
+  card: HomeMap;
+
+  constructor(card: HomeMap) {
+    this.card = card;
+  }
+
+  private get open() {
+    return DEVICE_TABS.find((tab) => tab === this.card.tabs.tab);
+  }
+
+  draw() {
+    const { open, card, card: { hass, home } } = this;
+    if (!open) return;
+    // In the order of the warnings, the worst first. The others stay as they are in the settings.
+    const worst = warnings(hass, home).map(({ entity }) => entity);
+    const placeOf = ({ entity }: { entity: string }) => (worst.includes(entity) ? worst.indexOf(entity) : worst.length);
+    const devices = devicesOn(home, open).sort((a, b) => placeOf(a) - placeOf(b));
+    card.fill('device-tab', devices.length ? html`${deviceSections(card.model, devices, card.confirm.armed)}` : this.emptyHtml(open));
+  }
+
+  /** What belongs here. Whoever may change the settings gets the words for an LLM, which can fill it. */
+  private emptyHtml(tab: DeviceTab) {
+    return html`<p class="dt-empty">${say(EMPTY[tab])}</p>${this.card.hass?.user?.is_admin
+      ? html`<button class="btn wide" data-request=${tab}>${haIcon('mdi:creation')}${say('Copy this for an LLM')}</button>` : ''}`;
+  }
+
+  async copyRequest(tab: string) {
+    const copied = await copyText(tabRequest(tab as DeviceTab));
+    this.card.toast(say(copied ? 'Copied. Give it to an LLM that can reach your Home Assistant' : 'Could not copy'));
+  }
+}

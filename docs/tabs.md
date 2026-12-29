@@ -1,0 +1,149 @@
+# Security and Energy: build your own
+
+Two tabs of the Home Map that a home fills itself. The cards bring the place: the tab, the list beside the plan, the badges on it, the layout on every screen.
+What belongs there, and what it means, is different in every home, so it is in the home's settings and modules. This guide is for the LLM that writes
+them, with the person who lives there. People can follow it too.
+
+- [What is there already](#what-is-there-already)
+- [Three ways to fill a tab](#three-ways-to-fill-a-tab)
+- [Step by step](#step-by-step)
+- [Security: what to look for](#security-what-to-look-for)
+- [Energy: what to look for](#energy-what-to-look-for)
+- [Rules that keep these tabs honest](#rules-that-keep-these-tabs-honest)
+- [What the cards leave to you](#what-the-cards-leave-to-you)
+
+Both tabs are new in 2.27.0. Older cards take their settings for a mistake: update first.
+
+## What is there already
+
+Every tab can be left out, and these two are only there once [`home.tabs`](settings.md#home) lists them. Then:
+
+- The side panel has a list of the devices of the tab. Each has its name, what it says, **More** for Home Assistant's own details, and below that its facts and buttons.
+- What there is a [warning](cards.md#home) about comes first.
+- A device needs neither a room nor a place on the plan. With a place, its badge shows on this tab, and those of all other devices don't.
+- Locks, doors to the outside and detectors are on Security by themselves. Any other device says where it belongs with `tab`.
+
+## Three ways to fill a tab
+
+Take the first one that is enough.
+
+| | For | Needs |
+|---|---|---|
+| [**Settings**](#only-settings) | What one device says: an alarm system, a garage door, a meter, a charger | ha-mcp, or the forms by hand |
+| [**A private module**](#a-module-that-puts-things-together) | What only makes sense together, words of your own, a warning | ha-mcp, and about twenty lines of code in the settings |
+| [**A pull request**](#a-pull-request) | A picture, a drawing, something to drag | This repository, and a yes from the owner |
+
+### Only settings
+
+Any device that has [no kind of its own](devices.md#any-other-device) is `other`: its `entity` says what it is doing, and `entities` are its facts and buttons.
+
+```json
+{
+  "home": { "tabs": ["home", "lights", "climate", "chores", "security", "energy"] },
+  "devices": [
+    { "id": "alarm", "kind": "other", "name": "House alarm", "tab": "security", "room": "hall", "at": [75, 335], "entity": "alarm_control_panel.house" },
+    { "id": "garage-door", "kind": "other", "name": "Garage door", "tab": "security", "entity": "cover.garage_door" },
+    { "id": "inverter", "kind": "other", "name": "Solar panels", "icon": "mdi:solar-power", "tab": "energy", "entity": "sensor.inverter_power",
+      "entities": { "today": "sensor.inverter_energy_today" } }
+  ]
+}
+```
+
+These show as "House alarm · Armed night", "Garage door · Closed", and "Solar panels · 4.2 kW" with "Today 18.4 kWh" below it. A sensor of a window, a door or a garage
+door says "Open" or "Closed". A [heater](settings.md#kind-heater), an appliance or a curtain can have a `tab` too.
+
+### A module that puts things together
+
+One meter says little. What it means takes the other readings, and how this home is wired. Make one device for all of it, name what it reads in `entities`, and
+write [a private module](devices.md#writing-a-private-module) that says it in words. No device in Home Assistant has to exist for that.
+
+[The townhouse](../config/townhouse/modules/house-energy.js) does it for energy: "Taking 1.10 kW", with the solar panels, the battery, what the house uses and
+how much of that is the car. Read it first. For Security it looks like this:
+
+```json
+{ "id": "windows", "kind": "other", "name": "Windows", "icon": "mdi:window-closed-variant", "tab": "security", "module": "windows",
+  "entity": "binary_sensor.office_window", "entities": { "office": "binary_sensor.office_window", "bedroom": "binary_sensor.bedroom_window" } }
+```
+
+```js
+/** @type {import('../../../src/devices/other/types.ts').PrivateOtherModule} */
+export default ({ base, stateOf, isMissing }) => ({
+  read(hass, windows) {
+    const all = Object.values(windows.entities ?? {}).map((id) => stateOf(hass, id));
+    const open = all.filter((state) => state === 'on').length, silent = all.filter(isMissing).length;
+    return {
+      ...base.read(hass, windows), offline: false,
+      says: [open ? `${open} open` : silent ? '' : 'All closed', silent ? `${silent} not answering` : ''].filter(Boolean).join(', '),
+      tone: silent ? 'attention' : open ? 'active' : 'good',
+    };
+  },
+});
+```
+
+- **`base.read`** gives the facts already: "Office open", "Bedroom closed".
+- **`tone`** says how much it matters: `''` or `good` is nothing, `active` colours the badge, `attention` is a reminder, `problem` a warning, and `danger` is the red
+  banner on the map. On Security everything but `''` and `good` also keeps the headline from saying "All quiet".
+- **`wattsOf(hass, id)`** gives a power in watts, whatever unit the sensor has, and nothing for a reading that is missing or that is an energy.
+  **`powerText(watts)`** writes it. [All helpers](devices.md#writing-a-private-module).
+- Every entity it reads has to be in `entities`: the screen follows only those.
+
+### A pull request
+
+A camera's picture, a drawing of where the energy goes or a doorbell that rings needs a part of its own in the cards. [How](architecture.md#security-and-energy).
+Start with a module: it shows what is worth drawing, and it works today.
+
+## Step by step
+
+1. **Look, and only read.** Which of the devices [below](#security-what-to-look-for) does the home have? Note each entity, its unit, and what it says now. Send no command.
+2. **Ask the owner** the questions of the tab, all together, each with a suggestion.
+3. **Settings first.** Give each device its `tab`, and list the tab in `home.tabs`. When there was no list, write the whole one: it replaces the usual tabs.
+4. **Then a module,** if something only makes sense together. Compare what it says with what Home Assistant shows, also with a reading missing.
+5. **Show the owner what you would save,** and wait for a yes. [How to save it](setup.md#changing-it-later).
+6. **Look at the tab** together, on the phone too. On `/home-cards` the page says whether the module works.
+
+## Security: what to look for
+
+`alarm_control_panel`, `lock`, `camera`, `siren`, `event` of a doorbell, a `cover` that is a garage door or a gate, and `binary_sensor` with the class `door`, `garage_door`, `window`,
+`opening`, `smoke`, `gas`, `carbon_monoxide`, `moisture`, `tamper` or `problem`. The report on `/home-cards` lists most of them, with their `tab`.
+
+**Ask the owner:**
+
+- Which doors and windows have to be closed when nobody is home? One that is open for air all summer doesn't belong on this tab.
+- Which door is inside the home? It gets `inside`, and is no longer on this tab.
+- What should warn on every tab, and what is only worth seeing here?
+- Who sees this screen? A tablet by the front door tells a visitor what is open.
+
+An alarm system needs no module: one that waits for its code, goes off or doesn't answer warns by itself.
+
+## Energy: what to look for
+
+`sensor` with the class `power` or `energy`: the meter to the grid, solar panels, a battery, a charger, a heat pump, sockets that measure. With ha-mcp
+`ha_manage_energy_prefs` says what Home Assistant's own Energy dashboard uses: only read it.
+
+**Ask the owner, and try it on what the sensors say now:**
+
+- Is the meter above 0 while the home takes power, or while it gives some back? Some homes have a sensor for each direction.
+- The same for the battery: above 0 while it charges, or while it gives?
+- Which loads are behind another one that is measured too? A car on a charger behind the house meter is a part of what the house uses.
+- Which one reading should be there at a glance?
+
+**What a home uses** is what the grid gives, and the sun, less what the battery takes. With 1.1 kW from the grid, 4.2 kW of sun and 0.8 kW into the battery that is 4.5 kW.
+A car that draws 3.6 kW is in it already: adding it would say 8.1. Give the sum only while every reading of it is there.
+
+**A car and its charger are two devices.** The charger knows what it draws, the car how full it is. Don't put them together by what they do at the same time: a guest
+may be charging. Show how old the reading of a car is that sleeps, and never wake it for a screen.
+
+## Rules that keep these tabs honest
+
+- **What isn't known is said, or left out.** A missing reading is never 0, and nothing here says "secure".
+- **No button disarms or unlocks.** The cards leave that to Home Assistant's own dialog, and leave out a button of a module that would do it. Don't get
+  around that with a script.
+- **A button that starts or opens something** gets `confirm: true`.
+- **No camera picture until somebody asks for it.** Some cameras wake for one, and the screen may hang where visitors see it. **More** opens it.
+- **What must happen while no screen is open** is an automation in Home Assistant: a window that is open too long, a siren, a message to a phone.
+- **What a screen hides isn't protected.** Everybody who can log in can see it. Rights are up to Home Assistant.
+
+## What the cards leave to you
+
+On purpose, because no two homes agree on them: sums and balances, prices, long histories (**More** has them), which car is at which charger, who rang and when, pictures of cameras,
+and which windows count before leaving. If you build something that would make sense in any home with that device, [offer it](devices.md#private-or-a-pull-request).

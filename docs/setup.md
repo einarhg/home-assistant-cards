@@ -106,7 +106,7 @@ If several people will change the settings from different devices, see [coordina
 | 3 | With several floors: which symbol should the button of each have? | A letter or a digit, as in their lift or on their stairs: `G` and `1`. Advise against whole names: they make the plan smaller | `short` of the [floor](settings.md#planfloors) |
 | 4 | Where will you use it: phone, computer, a tablet on a wall? In which room? | Phone and computer | The dashboards |
 | 5 | Which language should the screens have? The cards have [these](../languages/README.md) | Each person's own, from their Home Assistant profile. The names of rooms, devices and buttons in the one they speak at home | `home.language` |
-| 6 | Do you want every tab there are devices for? | Yes | `home.tabs` |
+| 6 | Which tabs do you want? Lights, Climate and Chores are there when there are devices for them. Security and Energy are for a home that wants to see what guards it, or where its power goes | The usual ones. Security with an alarm system, cameras or several openings, and Energy with a meter, solar panels, a battery or a charger. Then follow [tabs.md](tabs.md) | `home.tabs`, `tab` of a device |
 | 7 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts, the same ones on every room panel | `actions`, and `rooms` of a button that is for some rooms' panels only |
 | 8 | Which of those need a second tap? | Everything that opens something | `confirm` |
 | 9 | Do you want official weather warnings on the map? | Yes, if an integration has them for where the home is, such as MeteoAlarm in Europe | `home.weather_warnings` |

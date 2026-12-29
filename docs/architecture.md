@@ -176,6 +176,9 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Show, read or command a device without a kind of its own | `readOther`, `buttonsOf`, `callOf`, `troubleOf` in `devices/other/` |
 | Tell a car or an electric bike from what belongs to a room | `isVehicle` in `devices/vehicle.ts` |
 | Know whether everything that guards the home is closed and answers | `isCalm` in `features/warnings/warnings.ts` |
+| List devices that belong to no single room, each with its name, its facts and its buttons | `deviceSections` in `cards/floorplan-panel/device-rows.ts` |
+| Know which devices belong on Security or Energy | `tabOf`, `devicesOn` in `home/home.ts` |
+| Read a power in any unit, or write one | `wattsOf`, `powerText` in `core/power.ts` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |
 | Open, stop and close a cover, and show how far it is open | `coverCommands` in `devices/cover.ts`, `openBarHtml` in `features/covers/open-bar.ts` |
 | Show and set a room's wake-up alarm, or know when it rings next | `AlarmControl`, `nextRing` in `features/alarm/alarm.ts` |
@@ -283,9 +286,11 @@ when a part looks different from the others on its screen, and `readable` in `re
 
 - **A script, scene, switch or button on the screen:** `actions` in the settings. No code needed.
 - **A tab on the Home Map:** its name in `TABS` in `src/home/settings.ts`, its look and when it shows in `tabs-part.ts`, a place in the side
-  panel for each of its cards in `page.ts`, and a part that draws them.
+  panel for each of its cards in `page.ts`, and a part that draws them. One that only lists devices goes into `DEVICE_TABS` instead: then the
+  setting `tab` of a device, the list, the badges on the plan and the forms know it, and it needs a look, a text for when it is empty and
+  [the guide](tabs.md).
 
-Hide it when the home has nothing for it. Add a scenario with it.
+Hide it when the home has nothing for it, or make it one that a home has to pick. Every tab can be left out. Add a scenario with it.
 
 ### A symbol for furniture
 
@@ -297,18 +302,15 @@ Hide it when the home has nothing for it. Add a scenario with it.
 4. Give it a name to pick it by, in `features/setup/plan/symbols.ts`.
 5. `npm run reference`, and a place for it in an example home. The tests draw every symbol, and compare it with its size.
 
-### The Security tab
+### Security and Energy
 
-It is scaffolding: the tab, its part and its styles are there, and nothing is in them. To build it out:
+They are a skeleton on purpose: one part (`device-tab-part.ts`) lists the devices that belong there, and [a home fills it](tabs.md) with its settings and its modules.
+Before you add code for one of them, ask whether a module can do it. What needs code is a section of its own, with a picture or a drawing:
 
-1. **Devices.** Locks, doors and detectors have kinds already. A camera or an alarm system is [any other
-   device](devices.md#any-other-device) until it gets [a kind of its own](devices.md#a-new-kind-of-device), which a picture on the screen needs.
-2. **The side panel:** each of its cards has a place in `page.ts`, with the class `guard`. `security-part.ts` draws what is in them.
-3. **The plan:** `security-styles.ts` says what fades and what stays, as `chores-styles.ts` does. What a tap on a room does is `tapRoom` in
-   `actions.ts`, now the same as on Home.
-4. **When it shows:** `tabs-part.ts` asks only whether the home lists its tabs. Let it ask for the new devices, and never for locks, doors and
-   detectors alone: most homes have those, and Home shows them.
-5. Disarming is like unlocking: it opens Home Assistant's own dialog.
+1. **What it reads** is a [kind of device](devices.md#a-new-kind-of-device), in `src/devices/`.
+2. **What it shows** is a feature in `src/features/`, and `device-tab-part.ts` puts it above the list. It is hidden in a home without that device.
+3. **On the plan** `device-tab-styles.ts` says what steps back. A badge with `data-on` belongs to a tab.
+4. It keeps [the rules](tabs.md#rules-that-keep-these-tabs-honest) of these tabs, and the guide says what is new.
 
 ### A card
 

@@ -40,8 +40,6 @@ export interface SetupReport {
   /** The home's private modules, and the devices that ask for a module that is nowhere. */
   own: PrivateReport[];
   nowhere: Device[];
-  /** Devices no card has anything for, with what they are. */
-  unsupported: { device: FoundDevice; what: string }[];
   /** Like an appliance, but nothing says which. */
   unclear: FoundDevice[];
   /** Switches of devices that are nothing else, such as plugs. */
@@ -111,7 +109,6 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
     }),
     basics: settled.filter((device) => device.support === 'basics' && !hasOwn(device) && ['vacuum', 'appliance'].includes(device.kind ?? '')),
     own, nowhere,
-    unsupported: found.flatMap((device) => (device.lacks ? [{ device, what: device.lacks }] : [])),
     unclear: found.filter((device) => device.unclear && !inUse(device)),
     switches: found.flatMap(({ switches = [] }) => switches.filter((id) => !used.has(id))),
     maps: robotMaps(hass, home),
@@ -120,8 +117,9 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
 
 const label = (d: FoundDevice) => `${d.name}${d.manufacturer ? ` (${[d.manufacturer, d.model].filter(Boolean).join(' ')})` : ''}`;
 /** The settings for a device that was found, as far as Home Assistant tells. */
-export const settingsFor = ({ kind, entity, module, roles, type }: FoundDevice, room?: string) => ({
-  kind, ...(type && { type }), ...(room && { room }), entity, ...(module && { module }), ...(Object.keys(roles).length && { entities: roles }),
+export const settingsFor = ({ kind, entity, module, roles, tab, type }: FoundDevice, room?: string) => ({
+  kind, ...(type && { type }), ...(room && { room }), ...(tab && { tab }), entity,
+  ...(module && { module }), ...(Object.keys(roles).length && { entities: roles }),
 });
 
 function privateLine({ id, devices, films, replaces }: PrivateReport) {
@@ -176,7 +174,6 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
       remedy: { devices: r.addable.map(({ device }) => ({ entity: device.entity!, name: label(device) })) },
     },
     { title: 'A washer, dryer or dishwasher?', lines: r.unclear.map(label) },
-    { title: 'No card for these yet. Offer to build one', lines: r.unsupported.map(({ device, what }) => `${label(device)}: ${what}`) },
     { title: 'Switches on no screen. One can be a button in actions, or a light of a room', lines: r.switches },
   ];
   return parts.filter(({ lines }) => lines.length).map(({ title, matter = 'more', ...found }) => ({ title: say(title), matter, ...found }));

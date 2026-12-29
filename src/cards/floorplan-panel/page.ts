@@ -79,7 +79,7 @@ export function bringInto(box: Element, el: Element, top = box.getBoundingClient
 const tabsHtml = (home: Home, low = '') => (tabsOf(home).length > 1 ? html`<nav class="pick panels${low}" aria-label=${say('Screens')}></nav>` : '');
 
 /**
- * The cards of the side panel, tab by tab: Home (.rc), Climate (.cm), Lights (.lt), Chores (.cl) and Security (.guard). Last, what can have
+ * The cards of the side panel, tab by tab: Home (.rc), Climate (.cm), Lights (.lt), Chores (.cl), and Security or Energy (.dt). Last, what can have
  * all of it. One with nothing in it isn't there, so there are no spaces between their tags (side-styles.ts).
  */
 const sideHtml = () => html`<div class="side" id="rail">
@@ -89,7 +89,7 @@ const sideHtml = () => html`<div class="side" id="rail">
   <div class="card cm" id="climate-room"></div>
   <div class="lt" id="lights-all"></div><div class="card lt" id="lights-room"></div>
   <div class="card rc cl" id="chore-vac"></div><div class="cl" id="chore-wash"></div>
-  <div class="card rc guard" id="security"></div>
+  <div class="card rc dt" id="device-tab"></div>
   <div class="card" id="media-deck"></div><div id="media-film"></div></div>`;
 
 export const pageHtml = (home: Home, floor: Floor) => html`<div class="bg" id="bg"></div><div class="shade"></div><div class="alarm"></div>

@@ -8,7 +8,7 @@ import { say } from '../../core/say.ts';
 import type { HomeMap } from './card.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
-import { TABS } from '../../home/settings.ts';
+import { DEVICE_TABS, TABS } from '../../home/settings.ts';
 import type { Tab } from '../../home/settings.ts';
 import { draw, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -19,20 +19,22 @@ const LOOK: Record<Tab, { name: Word; icon: string }> = {
   climate: { name: 'Climate', icon: 'thermometer' },
   chores: { name: 'Chores', icon: 'robot-vacuum' },
   security: { name: 'Security', icon: 'shield-home-outline' },
+  energy: { name: 'Energy', icon: 'home-lightning-bolt-outline' },
 };
 
-/** The tabs this home has something for, or the ones it picked. */
+/** The ones that a home has without picking any. */
+const USUAL = TABS.filter((tab) => !DEVICE_TABS.some((one) => one === tab));
+
+/** The tabs this home picked, or else the usual ones, as far as it has something for them. Security and Energy say themselves what is missing. */
 export function tabsOf(home: Home) {
   const has: Record<Tab, boolean> = {
     home: true,
     lights: home.lit.length > 0 || home.floors.some((floor) => floor.rooms.some((room) => room.lamps.length)),
     climate: home.rooms.some((room) => room.climate || room.temperature || room.humidity),
     chores: devicesOf(home, 'vacuum').length + devicesOf(home, 'appliance').length > 0,
-    // Scaffolding (security-part.ts): only for a home that asks for it.
-    security: !!home.tabs,
+    security: true, energy: true,
   };
-  const tabs = (home.tabs ?? TABS).filter((tab) => has[tab]);
-  return tabs;
+  return (home.tabs ?? USUAL).filter((tab) => has[tab]);
 }
 
 function tabsHtml(home: Home, open: Tab) {
@@ -46,6 +48,10 @@ function tabsHtml(home: Home, open: Tab) {
  * then, for the next thing that opens. There is never more than one, and Back goes past an empty one.
  */
 const OPEN = '#open', SPARE = '#home';
+
+/** The summary in the top bar has at least so many pixels, and enough for a sentence where names and symbols are side by side. The usual four tabs leave
+ *  it more on every screen. */
+const LEAST_SUMMARY = 110, SENTENCE = 230, WIDE = 1060;
 
 export class TabsPart {
   card: HomeMap;
@@ -139,6 +145,28 @@ export class TabsPart {
     const { hash } = location, { isOpen } = this.card;
     if (isOpen && hash !== OPEN) this.goTo(OPEN, { instead: hash === SPARE });
     else if (!isOpen && hash === OPEN) this.goTo(SPARE, { instead: true });
+  }
+
+  /** The styles go by the tab that is open. */
+  mark() {
+    for (const tab of TABS) if (tab !== 'home') this.card.classList.toggle(tab, tab === this.tab);
+  }
+
+  /**
+   * With many tabs or large text there isn't room for every name, on a phone beside each other and in the top bar beside the summary. First each
+   * tab is as narrow as its own name, and then only the open one keeps its name, and the others are symbols.
+   */
+  fit() {
+    const { shadowRoot: root } = this.card, sum = root.getElementById('sum');
+    for (const nav of root.querySelectorAll<HTMLElement>('.panels')) {
+      nav.classList.remove('snug', 'signs');
+      if (!nav.clientWidth) continue;
+      const names = [...nav.children].map((button) => ({ button, name: button.querySelector('span')! }));
+      const isFull = (least: number) => names.some(({ button, name }) => name.getBoundingClientRect().width > button.clientWidth)
+        || !nav.matches('.low') && (sum?.clientWidth ?? 0) < least;
+      if (isFull(this.card.clientWidth > WIDE ? SENTENCE : LEAST_SUMMARY)) nav.classList.add('snug');
+      if (isFull(LEAST_SUMMARY)) nav.classList.add('signs');
+    }
   }
 
   /** This home has the tab. */

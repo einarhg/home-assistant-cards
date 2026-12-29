@@ -14,6 +14,8 @@ declare const CARDS_VERSION: string | undefined;
 export const PROJECT = 'https://github.com/einarhg/home-assistant-cards';
 export const VERSION = typeof CARDS_VERSION === 'undefined' ? 'main' : CARDS_VERSION;
 export const GUIDE = `${PROJECT}/blob/${VERSION}/docs/setup.md`;
+/** How to fill the tabs Security and Energy. */
+export const TABS_GUIDE = `${PROJECT}/blob/${VERSION}/docs/tabs.md`;
 
 const CSS = `:host{display:block}
   .trouble{padding:16px 18px;border-radius:16px;background:#101d34;color:#e9eef8;

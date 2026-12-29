@@ -40,13 +40,17 @@ module for it.
 | Home on the map has no button for a robot | It is in Chores, a tap away, where the rooms and the way to clean are picked too |
 | Back closes what is open on the map, with never more than one entry in the browser's history for it | On a phone Back is how people close things. One entry for each thing that opens would get in the way of Home Assistant's own dialogs, which use the history too, and closing something by hand would leave empty steps. The one that stays is passed over |
 | A room's power button is for every light in the room, on every card, and a home says what it leaves alone | Each card had a set of its own: a lamp on a plug went off on one screen and stayed on on the next. Which lamp is an exception only the home knows |
+| Security and Energy are tabs that a home fills itself, and are off until it picks them | The project is a skeleton to build any home on, and other people's LLMs build it. They need a place that works on every screen, a contract and an example more than functions that fit one home |
+| Every tab can be left out | A screen by the front door and a phone want different things, and a home without robots wants no Chores |
 | A robot that does nothing after a command is said to, after 45 seconds | Home Assistant asks some robots for news only twice a minute. Earlier, the cards would complain about a robot that is on its way |
 | What a new version doesn't know any more is no mistake: a setting that went does nothing, and a card with a new name still has the old one | A home gets a new version with a tap on Update, and nobody should have to mend it after that |
 
 ## Left out on purpose
 
-- Kinds for devices that nobody has asked for, such as window sensors. If several homes write the same module for
+- Kinds for devices that nobody has asked for. If several homes write the same module for
   [any other device](devices.md#any-other-device), it should become a kind.
+- What only a home can know about its safety and its energy: sums, prices, which car is at which charger, which windows count. Security and Energy have the place
+  for it, and [the guide](tabs.md).
 - Languages that are written from right to left. The layout would need work, and nobody has asked for one.
 - A colour for a piece of furniture. It was tried. On the plan, colours say what the lamps do and how warm a room is.
   Only a curtain or a blind can have one: it is something to tap, and stood out in a colour already.

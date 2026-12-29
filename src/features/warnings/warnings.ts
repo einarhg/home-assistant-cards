@@ -8,7 +8,7 @@ import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
 import { readHeater } from '../../devices/heater.ts';
-import { alarmRests, isAlarmPanel, troubleOf } from '../../devices/other/index.ts';
+import { alarmRests, isAlarmPanel, isContact, readOther, troubleOf } from '../../devices/other/index.ts';
 import type { Other } from '../../devices/other/index.ts';
 import { mapChange, readVacuum } from '../../devices/vacuum/index.ts';
 import { weatherAlerts } from '../../devices/weather-alerts.ts';
@@ -72,8 +72,12 @@ function otherWarning(hass: HassStates | undefined, device: Other): Warning | un
  * nobody may be told that all is quiet.
  */
 export const isCalm = (hass: HassStates | undefined, home: Home) => devicesOf(home, 'lock').every(({ entity }) => stateOf(hass, entity) === 'locked')
-  && devicesOf(home, 'other').every(({ entity }) => {
-    const state = stateOf(hass, entity);
+  && devicesOf(home, 'other').every((device) => {
+    const { entity, module, tab } = device, state = stateOf(hass, entity);
+    // The home's own module knows best what it means.
+    if (tab === 'security' && module) return ['', 'good'].includes(readOther(hass, device).tone);
+    // A window on Security is one that has to be closed. One that only shows in its room may stand open.
+    if (tab === 'security' && isContact(hass, entity)) return state === 'off';
     return isAlarmPanel(entity) ? alarmRests(state) : !entity.startsWith('cover.') || state === 'closed';
   });
 

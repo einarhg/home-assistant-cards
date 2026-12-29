@@ -10,7 +10,7 @@ import type { UnitSource, Units } from '../core/units.ts';
 import { geometry } from './plan.ts';
 import type { Point } from './plan.ts';
 import { BACKGROUND_STYLES, settings as rules, TABS } from './settings.ts';
-import type { ActionSettings, BackgroundStyle, DeviceSettings, FloorSettings, RoomSettings, Screen, Settings, Tab } from './settings.ts';
+import type { ActionSettings, BackgroundStyle, DeviceSettings, DeviceTab, FloorSettings, RoomSettings, Screen, Settings, Tab } from './settings.ts';
 import type { Problem } from './rules.ts';
 
 export interface Room {
@@ -316,6 +316,11 @@ export const floorOf = (home: Home, device: Pick<Device, 'room'>) =>
   home.floors.find((floor) => floor.rooms.some(({ id }) => id === device.room?.id)) ?? home.floors[0];
 /** The devices of a kind in a room. */
 export const devicesIn = <K extends Kind>(home: Home, roomId: string, kind: K) => devicesOf(home, kind).filter((d) => d.room?.id === roomId);
+const GUARDS: readonly Kind[] = ['lock', 'door', 'smoke', 'carbon-monoxide', 'gas', 'leak'];
+/** The tab that a device is on besides its room, if any. A door between rooms guards nothing. */
+export const tabOf = (device: Device): DeviceTab | undefined =>
+  device.tab ?? (GUARDS.includes(device.kind) && !('inside' in device && device.inside) ? 'security' : undefined);
+export const devicesOn = (home: Home, tab: DeviceTab) => home.devices.filter((device) => tabOf(device) === tab);
 /** The player shown where there is place for one. */
 export const mainPlayer = (home: Home) => devicesOf(home, 'player').find((p) => p.main) ?? devicesOf(home, 'player')[0];
 /** An option of a card on a dashboard that names something this home doesn't have, or undefined. */

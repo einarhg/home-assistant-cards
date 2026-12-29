@@ -82,6 +82,15 @@ test('all is quiet only while everything that guards the home answers, and is lo
     { 'alarm_control_panel.a': 'arming' }, { 'alarm_control_panel.a': 'disarming' }] as Record<string, string>[]) assert.equal(says(changes), 'Good afternoon.', JSON.stringify(changes));
 });
 
+test('a window that has to be closed keeps a home from being quiet, and one that only shows in its room doesn’t', () => {
+  const line = (tab: object) => {
+    const one = home([{ id: 'w', kind: 'other', name: 'Window', entity: 'binary_sensor.w', ...tab }]);
+    const hass = { states: { 'binary_sensor.w': { state: 'on', attributes: { device_class: 'window' } } } };
+    return summaryLine(hass, one, { hour: 14, warnings: warnings(hass, one), lights: 0, forecast: [], roomOf: () => '' }).text;
+  };
+  assert.deepEqual([line({}), line({ tab: 'energy' }), line({ tab: 'security' })], ['Good afternoon. All quiet.', 'Good afternoon. All quiet.', 'Good afternoon.']);
+});
+
 test('covers and heaters are called what they are', () => {
   const hass = { states: { a: { state: 'open', attributes: { device_class: 'blind' } }, b: { state: 'open', attributes: { device_class: 'shutter' } }, c: { state: 'open' } } };
   assert.deepEqual([coversName(hass, ['a']), coversName(hass, ['a', 'b']), coversName(hass, ['c'])], ['Blinds', 'Covers', 'Curtains']);

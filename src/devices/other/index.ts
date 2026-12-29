@@ -6,6 +6,7 @@ import { general } from './general.ts';
 import type { Hass, Other, OtherModule, Tone } from './types.ts';
 
 export { alarmRests, isAlarmPanel } from './alarm-panel.ts';
+export { isContact } from './contact.ts';
 export type { Other, OtherButton, OtherState, Tone } from './types.ts';
 
 /** The project's modules. A new brand is a file and a line here. */
@@ -19,10 +20,12 @@ export function readOther(hass: Hass, device: Other) {
   return { ...state, icon: device.icon ?? state.icon };
 }
 
-/** What a button sets off. Never unlocking: no card does that, only Home Assistant's own dialog. */
+/** What takes a home's guard away. */
+const letsIn = ([domain, service]: Call) => (domain === 'lock' && service !== 'lock') || (domain === 'alarm_control_panel' && service === 'alarm_disarm');
+/** What a button sets off. Never unlocking or disarming: no card does that, only Home Assistant's own dialog. */
 export function callOf(hass: Hass, device: Other, button: string): Call | undefined {
   const call = moduleOf(device).call(hass, device, button);
-  return call?.[0] === 'lock' && call[1] !== 'lock' ? undefined : call;
+  return call && letsIn(call) ? undefined : call;
 }
 /** The buttons that do something now. */
 export const buttonsOf = (hass: Hass, device: Other) => moduleOf(device).buttons(hass, device).filter(({ id }) => callOf(hass, device, id));

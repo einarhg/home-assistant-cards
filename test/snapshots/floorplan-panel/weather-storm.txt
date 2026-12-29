@@ -461,7 +461,7 @@
 <div id="lights-room" class="card lt"></div>
 <div id="chore-vac" class="card rc cl"></div>
 <div id="chore-wash" class="cl"></div>
-<div id="security" class="card rc guard"></div>
+<div id="device-tab" class="card rc dt"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
 <nav class="pick panels low" aria-label="Screens">

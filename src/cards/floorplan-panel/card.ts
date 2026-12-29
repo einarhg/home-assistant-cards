@@ -20,6 +20,7 @@ import { haIcon } from '../../ui/icon.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
 import { ClimatePart } from './climate-part.ts';
+import { DeviceTabPart } from './device-tab-part.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
 import { atLevel, LightsPart } from './lights-part.ts';
@@ -33,7 +34,6 @@ import { pageHtml, reveal } from './page.ts';
 import { PopupPart } from './popup-part.ts';
 import { RobotPart } from './robot-part.ts';
 import { ScreenPart } from './screen-part.ts';
-import { SecurityPart } from './security-part.ts';
 import { SheetPart } from './sheet-part.ts';
 import { SkyPart } from './sky-part.ts';
 import { SidePart } from './side-part.ts';
@@ -71,7 +71,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   tabs: TabsPart;
   side: SidePart;
   clean: CleanPart;
-  security: SecurityPart;
+  deviceTab: DeviceTabPart;
   climate: ClimatePart;
   lights: LightsPart;
   overlay: OverlayPart;
@@ -102,7 +102,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.tabs = new TabsPart(this);
     this.side = new SidePart(this);
     this.clean = new CleanPart(this);
-    this.security = new SecurityPart(this);
+    this.deviceTab = new DeviceTabPart(this);
     this.climate = new ClimatePart(this);
     this.lights = new LightsPart(this);
     this.overlay = new OverlayPart(this);
@@ -286,7 +286,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.shadowRoot.getElementById('root')?.scrollTo({ top: 0 }); // on a phone the panel may cover the plan
     if (tab === 'chores') this.clean.start(this.room);
     this.room = undefined;
-    for (const name of ['lights', 'climate', 'chores', 'security']) this.classList.toggle(name, tab === name);
+    this.tabs.mark();
     if (!this.hass) return;
     this.redraw();
     this.screen.fitPlan();
@@ -346,7 +346,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.climate.draw();
     this.lights.draw();
     this.clean.draw();
-    this.security.draw();
+    this.deviceTab.draw();
     this.media.draw();
     this.sheet.draw();
     this.overlay.draw();

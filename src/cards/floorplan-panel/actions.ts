@@ -96,6 +96,7 @@ export function wireActions(card: HomeMap) {
       if (robot) openMoreInfo(card, robot.entity);
     },
     more: (_el, id) => openMoreInfo(card, id),
+    request: (_el, tab) => card.deviceTab.copyRequest(tab),
     floor: (_el, id) => card.showFloor(id),
     action(_el, key) {
       const action = actionsOn(card.home, 'map').find((a) => a.key === key);

@@ -257,6 +257,13 @@
 <button class="btn" aria-expanded="false" aria-label="Whether the finished load is still inside: Laundry waiting" data-at="devices/1/waiting" data-do="f-open"><span>Laundry waiting<small>Off · input_boolean.demo_laundry_waiting</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
 <p id="hint-devices/1/waiting" class="hint">A helper that an automation turns on. A blueprint makes that automation.</p></div>
+<div class="field">
+<label><span>Tab of the Home Map</span>
+<select aria-describedby="hint-devices/1/tab" name="devices/1/tab">
+<option selected="" value="">The usual one</option>
+<option value="security">Security</option>
+<option value="energy">Energy</option></select></label>
+<p id="hint-devices/1/tab" class="hint">It shows there besides its room, once the home has that tab. Locks, doors and detectors are on Security without a choice.</p></div>
 <details open="">
 <summary>More</summary>
 <div class="field">

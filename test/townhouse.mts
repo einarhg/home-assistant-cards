@@ -1,5 +1,5 @@
 // The townhouse of config/townhouse in Home Assistant: °F and 12 hours, areas with names, robots without a module,
-// a dryer and a cat feeder with private ones, two of most things. All made up.
+// a dryer, a cat feeder and an energy meter with private ones, two of most things. All made up.
 import type { Extra } from './harness.ts';
 import { s } from './states.mts';
 import type { TestStates } from './states.mts';
@@ -46,5 +46,7 @@ export const townhouseStates = (): TestStates => ({
   'cover.bedroom_blind': s('open', { current_position: 70, device_class: 'blind' }), 'cover.study_blind': s('closed', { device_class: 'blind' }), 'person.robin': s('home', { friendly_name: 'Robin' }), 'person.sam': s('not_home', { friendly_name: 'Sam' }),
   'lawn_mower.garden': s('mowing', { friendly_name: 'Mower' }), 'sensor.mower_battery': s('81.4', { unit_of_measurement: '%' }),
   'sensor.feeder_scale': s('12', { unit_of_measurement: 'g' }), 'sensor.feeder_last_meal': s('07:30'), 'script.feed_the_cat': s('off'), 'button.feeder_clean': s('unknown'),
+  'alarm_control_panel.house': s('disarmed'), 'cover.garage_door': s('closed', { device_class: 'garage' }), 'binary_sensor.living_room_window': s('off', { device_class: 'window' }),
+  'sensor.grid_power': s('1100', { unit_of_measurement: 'W' }), 'sensor.solar_power': s('4.2', { unit_of_measurement: 'kW' }), 'sensor.battery_power': s('800', { unit_of_measurement: 'W' }), 'sensor.car_charger_power': s('3.6', { unit_of_measurement: 'kW' }),
   'script.save_guard': s('off'), 'script.garage_door': s('off'), 'scene.away': s('unknown'),
 });

@@ -35,7 +35,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `climate_modes` | list of text | Which thermostat modes get a button. All of Home Assistant's own that the thermostat has unless set |
 | `separate_lights` | list of text | Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2". Names in this list, like "Bed", stay apart |
 | `thermostat_low_battery` | whole number, 0–100 | From how many percent down Home health calls the battery of a thermostat or a radiator's valve low. 20 unless set, as for all other batteries |
-| `tabs` | list of `home`, `lights`, `climate`, `chores`, `security` | Which tabs the Home Map has, in order. All there is something for unless set, without `security`, which is still empty |
+| `tabs` | list of `home`, `lights`, `climate`, `chores`, `security`, `energy` | Which tabs the Home Map has, in order. Each can be left out. Unless set, `home` and what there is something for of `lights`, `climate` and `chores`. `security` and `energy` are only there for a home that lists them. `energy` is new in 2.27.0 |
 | `ignored_findings` | list of text | Home health ignores an entity for one kind of issue, e.g. `sensor.cell#battery`. The kinds are `battery`, `offline`, `stale`, `disabled` and `failed`. An outage covers the device. Older IDs without a suffix cover every kind |
 | `pages` | fields below | Where the cards link to |
 
@@ -108,6 +108,7 @@ Every device has a `kind`, an `entity`, and these:
 | `room` | ID | Where it is. Its controls are in that room's sheet |
 | `at` | 2 numbers | Where it is on the plan. For a robot: its dock |
 | `at_portrait` | 2 numbers | Another place when the plan is turned a quarter |
+| `tab` | `security`, `energy` | The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0 |
 
 ### Kind `vacuum`
 

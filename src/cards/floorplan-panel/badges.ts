@@ -13,20 +13,25 @@ import { readOther } from '../../devices/other/index.ts';
 import type { Tone } from '../../devices/other/index.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import { drawCloth } from '../../features/floorplan/curtain.ts';
+import { tabOf } from '../../home/home.ts';
 import type { Device } from '../../home/home.ts';
 import type { Point } from '../../home/plan.ts';
-import { attributes, draw, html } from '../../ui/html.ts';
+import { attributes, draw, html, nothing } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { MapHass, PlanModel } from './model.ts';
+import { tabsOf } from './tabs-part.ts';
 
 export function badgesHtml(model: PlanModel) {
   const place = ({ at, atPortrait }: Device): Point | undefined => (model.portrait && atPortrait) || at;
   /** A mark for a device that shows nowhere else: a crowded plan never hides its badge. */
   const alone = (device: Device) => !model.isElsewhere(device);
+  /** The tab of the home that lists it, where its badge stays. */
+  const tabs = tabsOf(model.home), on = (device: Device) => tabs.find((tab) => tab === tabOf(device)) ?? nothing;
   const badge = (device: Device, symbol: string, tap: Attributes = { 'data-more': device.entity }) => {
     const at = place(device);
-    return at && html`<div class="bd" role="button" tabindex="0" id="bd-${device.id}" data-kind=${device.kind} ?data-alone=${alone(device)} ${attributes(tap)}
+    return at && html`<div class="bd" role="button" tabindex="0" id="bd-${device.id}" data-kind=${device.kind} ?data-alone=${alone(device)}
+      data-on=${on(device)} ${attributes(tap)}
       style=${model.planStyle(...at)}>${haIcon(symbol)}${device.kind === 'heater' && device.manual_reset ? html`<span class="lbl"></span>` : ''}</div>`;
   };
   const robot = (vacuum: Device<'vacuum'>) => {

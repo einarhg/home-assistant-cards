@@ -1,0 +1,21 @@
+// Security and Energy: the devices of the open one in the side panel in place of Home's cards. On the plan the lamps step back, and of the
+// badges only those of its devices show.
+
+import { DEVICE_TABS } from '../../home/settings.ts';
+import { onlyFor, px } from '../../ui/styles.ts';
+
+const OPEN = `:is(${DEVICE_TABS.map((tab) => `.${tab}`).join()})`;
+
+export const deviceTabCss = `
+  :host(:not(${OPEN})) .dt{display:none!important}
+  ${onlyFor(`:host(${OPEN})`, `
+    .rc:not(.dt){display:none!important}
+    .glow{opacity:.25}
+    :is(.fx,.spk,.cinema,.vdot,.vtrail){opacity:0;visibility:hidden;pointer-events:none}
+    :is(.bulbs,.bulbh,.tvl,.radglow,.steam){opacity:0;pointer-events:none}`)}
+  ${DEVICE_TABS.map((tab) => `:host(.${tab}) .bd:not([data-on=${tab}]){opacity:0;visibility:hidden;pointer-events:none}`).join('')}
+  .dt .kv{flex-wrap:nowrap}
+  .dt .kv .btns{flex:none}
+  .dt .facts div+div{margin-top:${px(2)}}
+  .dt-empty{margin:0 0 ${px(12)};line-height:1.45}
+`;

@@ -91,12 +91,30 @@ test('a player has no basics to fall back to: without its module there is no lib
   assert.deepEqual(hass.asked, [1]);
 });
 
-test('a device of no kind says and offers what its module makes of it, and no button ever unlocks', async (t) => {
+test('the examples in the guide to Security and Energy work as they are written there', async (t) => {
+  const guide = readFileSync('docs/tabs.md', 'utf8').replace(/\r/g, '');
+  const examples = (language: string) => [...guide.matchAll(new RegExp('```' + language + '\\n([\\s\\S]*?)```', 'g'))].map((match) => match[1]!);
+  const [settings, windows] = examples('json').map((text) => JSON.parse(text) as Record<string, unknown>);
+  const home = { version: 2, rooms: { hall: { name: 'Hall' } }, ...settings, devices: [...settings!.devices as object[], windows] };
+  assert.deepEqual(readHome(home).problems, []);
+  const said = await use(t, { windows: examples('js')[0]! });
+  const says = (office: string, bedroom: string) => {
+    const hass = { states: Object.fromEntries(Object.entries({ office, bedroom }).map(([room, state]) => [`binary_sensor.${room}_window`, { state, attributes: { device_class: 'window' } }])) };
+    const { says, tone, facts } = readOther(hass, windows as unknown as Other);
+    return [says, tone, ...facts];
+  };
+  assert.deepEqual(says('off', 'off'), ['All closed', 'good', 'Office closed', 'Bedroom closed']);
+  assert.deepEqual(says('on', 'off'), ['1 open', 'active', 'Office open', 'Bedroom closed']);
+  assert.deepEqual(says('on', 'unavailable'), ['1 open, 1 not answering', 'attention', 'Office open']);
+  assert.deepEqual(said(), []);
+});
+
+test('a device of no kind says and offers what its module makes of it, and no button ever unlocks or disarms', async (t) => {
   const said = await use(t, {
     gate: `export default ({ base }) => ({
       read: (hass, gate) => ({ ...base.read(hass, gate), says: 'Someone waits', tone: 'attention', icon: 'mdi:gate' }),
-      buttons: () => [{ id: 'let-in', name: 'Let in' }, { id: 'lock', name: 'Lock' }, { id: 'nothing', name: 'Nothing' }],
-      call: (hass, gate, id) => ({ 'let-in': ['lock', 'unlock', {}], lock: ['lock', 'lock', {}] })[id],
+      buttons: () => [{ id: 'let-in', name: 'Let in' }, { id: 'off', name: 'Alarm off' }, { id: 'lock', name: 'Lock' }, { id: 'nothing', name: 'Nothing' }],
+      call: (hass, gate, id) => ({ 'let-in': ['lock', 'unlock', {}], off: ['alarm_control_panel', 'alarm_disarm', {}], lock: ['lock', 'lock', {}] })[id],
     });`,
     words: 'export default ({ base }) => ({ read: (hass, one) => ({ ...base.read(hass, one), facts: "warm" }) });',
   });
@@ -112,7 +130,7 @@ test('a device of no kind says and offers what its module makes of it, and no bu
 });
 
 test('homes rely on the helpers a module is given: add to this list, never take from it', () => {
-  assert.deepEqual(Object.keys(HELPERS).sort(), ['attrOf', 'cap', 'clamp', 'humanize', 'isMissing', 'numberOf', 'stateObj', 'stateOf']);
+  assert.deepEqual(Object.keys(HELPERS).sort(), ['attrOf', 'cap', 'clamp', 'humanize', 'isMissing', 'numberOf', 'powerText', 'stateObj', 'stateOf', 'wattsOf']);
 });
 
 for (const name of ['townhouse', 'local'].filter(hasHome)) {
@@ -155,7 +173,7 @@ const said = (settings: Settings) => {
 test('the report says who uses a module, why one isn’t used, and which is nowhere', async (t) => {
   const settings = readSettings('townhouse') as Settings;
   await use(t, settings.modules!);
-  assert.deepEqual(said(settings), ['Private modules: cat-feeder: used by Cat feeder | old-dryer: used by Dryer']);
+  assert.deepEqual(said(settings), ['Private modules: cat-feeder: used by Cat feeder | house-energy: used by House | old-dryer: used by Dryer']);
   const [down, up] = settings.devices!.filter((d) => d.kind === 'vacuum');
   down!.module = 'gone';
   up!.module = 'xiaomi-miot';
@@ -163,7 +181,7 @@ test('the report says who uses a module, why one isn’t used, and which is nowh
   await use(t, settings.modules);
   assert.deepEqual(said(settings), [
     'Private modules that don’t work. Their devices work as without them: old-dryer: facts() gives string, expected a list',
-    'Ask for a module that is nowhere: Dusty: "gone" | Cat feeder: "cat-feeder"',
+    'Ask for a module that is nowhere: Dusty: "gone" | Cat feeder: "cat-feeder" | House: "house-energy"',
     'Private modules: xiaomi-miot: used by Sweeps. The cards have this module too. Delete yours when theirs does all you need | spare: no device asks for it',
   ]);
 });

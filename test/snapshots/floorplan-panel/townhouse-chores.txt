@@ -25,7 +25,7 @@
 <div id="sum" class="sum">
 <button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline · Landing (+1 more).</span></button>
 <div id="sum2" class="s2">71.3° inside · 39° outside</div></div>
-<nav class="pick panels" aria-label="Screens">
+<nav class="pick panels snug" aria-label="Screens">
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button data-tab="lights">
@@ -33,7 +33,11 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button aria-current="page" data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button>
+<button data-tab="security">
+<ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
+<button data-tab="energy">
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 2 warnings" data-alert="" title="Warnings and Home health · 2 warnings">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
@@ -346,9 +350,9 @@
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
-<div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" role="button" style="left:19.149%;top:9.000%" tabindex="0">
+<div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" data-on="security" role="button" style="left:19.149%;top:9.000%" tabindex="0">
 <ha-icon icon="mdi:lock"></ha-icon></div>
-<div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" role="button" style="left:89.362%;top:62.000%" tabindex="0">
+<div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" data-on="security" role="button" style="left:89.362%;top:62.000%" tabindex="0">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
 <div id="bd-dishwasher" class="bd act" aria-label="Dishwasher · 48 min left" data-kind="appliance" data-wash="dishwasher" role="button" style="left:35.106%;top:7.500%" tabindex="0" title="48 min left">
 <svg class="machine" aria-hidden="true" viewBox="0 0 100 120">
@@ -370,14 +374,20 @@
 <ha-icon icon="mdi:tumble-dryer"></ha-icon></div>
 <div id="bd-robot-down" class="bd " aria-label="Dusty · Docked" data-dock="robot-down" data-kind="vacuum" role="button" style="left:63.830%;top:33.000%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
-<div id="bd-smoke-down" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.smoke_downstairs" role="button" style="left:13.298%;top:21.500%" tabindex="0">
+<div id="bd-smoke-down" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.smoke_downstairs" data-on="security" role="button" style="left:13.298%;top:21.500%" tabindex="0">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div id="bd-co" class="bd good" aria-label="No carbon monoxide detected" data-kind="carbon-monoxide" data-more="binary_sensor.garage_co" role="button" style="left:74.468%;top:42.000%" tabindex="0">
+<div id="bd-co" class="bd good" aria-label="No carbon monoxide detected" data-kind="carbon-monoxide" data-more="binary_sensor.garage_co" data-on="security" role="button" style="left:74.468%;top:42.000%" tabindex="0">
 <ha-icon icon="mdi:molecule-co"></ha-icon></div>
 <div id="bd-mower" class="bd act" aria-label="Mower · Mowing" data-kind="other" data-more="lawn_mower.garden" role="button" style="left:19.149%;top:90.000%" tabindex="0" title="Mower · Mowing">
 <ha-icon icon="mdi:robot-mower"></ha-icon></div>
 <div id="bd-feeder" class="bd warn" aria-label="Cat feeder · Bowl is empty" data-kind="other" data-more="sensor.feeder_scale" role="button" style="left:26.596%;top:31.000%" tabindex="0" title="Cat feeder · Bowl is empty">
 <ha-icon icon="mdi:cat"></ha-icon></div>
+<div id="bd-alarm" class="bd " aria-label="House alarm · Disarmed" data-kind="other" data-more="alarm_control_panel.house" data-on="security" role="button" style="left:7.979%;top:33.500%" tabindex="0" title="House alarm · Disarmed">
+<ha-icon icon="mdi:shield-home"></ha-icon></div>
+<div id="bd-garage-door" class="bd " aria-label="Garage door · Closed" data-kind="other" data-more="cover.garage_door" data-on="security" role="button" style="left:80.851%;top:77.500%" tabindex="0" title="Garage door · Closed">
+<ha-icon icon="mdi:garage"></ha-icon></div>
+<div id="bd-living-window" class="bd " aria-label="Living room window · Closed" data-kind="other" data-more="binary_sensor.living_room_window" data-on="security" role="button" style="left:7.021%;top:52.000%" tabindex="0" title="Living room window · Closed">
+<ha-icon icon="mdi:window-closed"></ha-icon></div>
 <div id="spk-kitchen-speaker" class="spk on" aria-label="Kitchen · Morning Song · The Examples" data-act="spk" data-e="media_player.kitchen" role="button" style="left:62.766%;top:8.000%" tabindex="0" title="Kitchen">
 <ha-icon icon="mdi:speaker-play"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st">Morning Song · The Examples</span></div></div></div>
 <div class="pick floors column" aria-label="Floor" role="group">
@@ -488,7 +498,7 @@
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</button></div></div>
 <div id="chore-wash" class="cl">
 <dashboard-laundry-panel></dashboard-laundry-panel></div>
-<div id="security" class="card rc guard"></div>
+<div id="device-tab" class="card rc dt"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
 <nav class="pick panels low" aria-label="Screens">
@@ -499,7 +509,11 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button aria-current="page" data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Housework</span></button>
+<button data-tab="security">
+<ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
+<button data-tab="energy">
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
@@ -520,7 +534,7 @@
     - <div id="rc1" class="rchip chosen" aria-pressed="true" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
     + <div id="rc1" class="rchip" aria-pressed="false" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: status ""; html -306 +220 f9b566d5
+  tap 1: status ""; html -312 +220 4bc07021
     - <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(…
     - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">

@@ -3,13 +3,14 @@
 
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../core/ha.ts';
 import { clamp } from '../core/num.ts';
+import { powerText, wattsOf } from '../core/power.ts';
 import { cap, humanize } from '../core/text.ts';
 import { giveUp, privateModule } from '../home/modules.ts';
 import type { PrivateModule } from '../home/modules.ts';
 import { isRecord } from '../home/rules.ts';
 
 /** What a private module is given. Homes rely on these names: add to them, but never rename, change or remove one. */
-export const HELPERS = { attrOf, cap, clamp, humanize, isMissing, numberOf, stateObj, stateOf };
+export const HELPERS = { attrOf, cap, clamp, humanize, isMissing, numberOf, powerText, stateObj, stateOf, wattsOf };
 
 /** `base`: the project's module with the same ID, else the general one. Players have no general one. */
 export type Given<M> = typeof HELPERS & { base: M };

@@ -1,0 +1,142 @@
+// Security and Energy: tabs that a home picks and fills with its own devices, and the tabs as a whole, of which each can be left out.
+import assert from 'node:assert/strict';
+import type { Page } from 'playwright';
+import { largerText, setState } from './common.mts';
+import type { Behavior } from './common.mts';
+
+const ALL = ['home', 'lights', 'climate', 'chores', 'security', 'energy'];
+const tab = (page: Page, name: string) => page.locator(`.panels:visible [data-tab=${name}]`);
+const sections = (page: Page) => page.locator('#device-tab .sec');
+const row = (page: Page, text: string) => page.locator('#device-tab .kv').filter({ hasText: text });
+/** The badges on the plan that somebody sees and can tap. */
+const badges = (page: Page) => page.locator('#plan .bd').evaluateAll((all) => all.filter((el) => getComputedStyle(el).visibility === 'visible' && (el as HTMLElement).offsetWidth).map(({ id }) => id.slice(3)));
+
+export const deviceTabs: Behavior[] = [
+  {
+    name: 'every tab can be left out, Home too, and with none the plan has no bar', scenario: 'townhouse',
+    async check(page) {
+      const shown = () => page.locator('.head .panels button').evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.tab));
+      assert.deepEqual(await shown(), ALL);
+      for (const left of ALL) {
+        const tabs = ALL.filter((one) => one !== left);
+        await page.evaluate((tabs) => window.changeHome({ 'home.tabs': tabs }), tabs);
+        assert.deepEqual(await shown(), tabs);
+        assert.equal(await page.locator('.head [aria-current=page]').getAttribute('data-tab'), left === 'home' ? 'lights' : 'home', left);
+      }
+      await page.evaluate(() => window.changeHome({ 'home.tabs': [] }));
+      assert.deepEqual(await shown(), []);
+      assert.ok(await page.locator('#plan').isVisible());
+      await page.evaluate(() => window.changeHome({ 'home.tabs': null }));
+      assert.deepEqual(await shown(), ALL.slice(0, 4), 'a home that picks none has neither Security nor Energy');
+    },
+  },
+  {
+    name: 'Security lists what guards the home, what needs a look first, and the plan shows only its badges', scenario: 'townhouse-security',
+    async check(page) {
+      const rows = await page.locator('#device-tab .kv .k').allInnerTexts();
+      assert.deepEqual(rows.map((text) => text.trim()), [
+        'House alarm · Pending', 'Smoke detector offline · Landing', 'Front door · Locked', 'Side door · Unlocked', 'Front door is closed', 'No smoke detected · Hall',
+        'No carbon monoxide detected · Garage', 'No gas detected · Kitchen', 'No water leak · Bathroom', 'Garage door · Closed', 'Living room window · Open',
+      ]);
+      const seen = await badges(page);
+      assert.ok(['alarm', 'garage-door', 'front-lock', 'living-window', 'smoke-down'].every((id) => seen.includes(id)), seen.join());
+      assert.ok(!seen.some((id) => ['mower', 'feeder', 'dishwasher', 'boiler'].includes(id)), seen.join());
+      // Unlocking and disarming are up to Home Assistant's own dialogs.
+      await row(page, 'House alarm').getByRole('button').click();
+      assert.equal(await page.locator('#device-tab').getByRole('button', { name: /unlock|disarm/i }).count(), 0);
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], ['more-info alarm_control_panel.house']]);
+      await row(page, 'Side door').getByRole('button', { name: 'Lock' }).click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['lock.lock {"entity_id":"lock.garage_side"}']);
+    },
+  },
+  {
+    name: 'a home’s own module adds up its energy, and without a reading it says so and gives no sum', scenario: 'townhouse-energy',
+    async check(page) {
+      const house = sections(page).filter({ hasText: 'House' });
+      const facts = () => house.locator('.facts>div').allTextContents();
+      assert.match(await house.innerText(), /House · Taking 1\.10 kW/);
+      assert.deepEqual(await facts(), ['Solar panels 4.20 kW', 'Battery takes 800 W', 'The house uses 4.50 kW', 'Of that the car 3.60 kW']);
+      await setState(page, 'sensor.solar_power', 'unavailable');
+      assert.deepEqual(await facts(), ['Solar panels unknown', 'Battery takes 800 W', 'Of that the car 3.60 kW']);
+      await setState(page, 'sensor.grid_power', '-650');
+      assert.match(await house.innerText(), /House · Giving back 650 W/);
+    },
+  },
+  {
+    name: 'a heater that needs a reset by hand is never switched from Energy: its button leads to its readings', scenario: 'townhouse-energy',
+    async check(page) {
+      const boiler = row(page, 'Boiler');
+      assert.match(await boiler.innerText(), /2\.10 kW/);
+      assert.equal(await boiler.getByRole('button').count(), 1);
+      await boiler.getByRole('button').click();
+      await page.locator('#sheet.open .meter[open]').waitFor({ timeout: 3000 });
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
+    },
+  },
+  {
+    name: 'an empty tab says what belongs there, and gives an administrator the words for an LLM', scenario: 'energy-empty',
+    async check(page) {
+      const box = page.locator('#device-tab');
+      assert.match(await box.innerText(), /^Nothing is on this tab yet\. It is for meters/);
+      const help = box.getByRole('button');
+      await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (text: string) => { window.events.push(text); return Promise.resolve(); } } }); });
+      await help.click();
+      await page.locator('.toast.on', { hasText: 'Copied' }).waitFor({ timeout: 3000 });
+      const [text = ''] = await page.evaluate(() => window.events);
+      assert.match(text, /docs\/tabs\.md[\s\S]*Energy/);
+      await page.evaluate(() => { const { card } = window.testCard(); card.hass = { ...card.hass, user: { is_admin: false }, states: { ...card.hass.states, 'sun.sun': { state: 'above_horizon', attributes: {} } } } as typeof card.hass; });
+      assert.equal(await help.count(), 0);
+    },
+  },
+  {
+    name: 'what is wrong shows on Energy too, and in a home without Security', scenario: 'townhouse-energy',
+    async check(page) {
+      await setState(page, 'alarm_control_panel.house', 'triggered');
+      assert.equal(await page.locator('#danger').innerText(), 'House alarm · Triggered');
+      await page.evaluate(() => window.changeHome({ 'home.tabs': ['home'] }));
+      assert.equal(await page.locator('#danger').innerText(), 'House alarm · Triggered');
+      assert.match(await page.locator('#sum1').innerText(), /^House alarm/);
+    },
+  },
+  ...([['en', 1], ['en', 1.5], ['is', 1], ['is', 1.5]] as const).map(([language, scale]): Behavior => ({
+    name: `six tabs fit every screen beside the summary: names that don’t fit give way to symbols, and stay for a screen reader (${language}, text × ${scale})`,
+    scenario: 'townhouse',
+    async check(page) {
+      const size = page.viewportSize()!;
+      await page.evaluate((language) => window.changeHome({ 'home.language': language }), language);
+      if (scale > 1) await largerText(page, scale);
+      for (const [width, height] of [[320, 640], [390, 844], [600, 900], [768, 1024], [1024, 768], [1400, 900]] as const) {
+        await page.setViewportSize({ width, height });
+        // The browser takes in the size a moment later, and the card once it has heard of it.
+        await page.waitForFunction((width) => innerWidth === width, width);
+        await page.evaluate(() => new Promise<void>((done) => {
+          const heard = new ResizeObserver(() => { heard.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => done())); });
+          heard.observe(window.testCard().card);
+        }));
+        for (const name of ['security', 'chores', 'home']) {
+          await tab(page, name).click();
+          const where = `${width} pixels, ${name}`;
+          const { found, chip, sum } = await page.evaluate(() => {
+            const { root } = window.testCard();
+            const nav = [...root.querySelectorAll('.panels')].find((one) => one.clientWidth)!;
+            const box = (el: Element) => { const { left, right, top, width } = el.getBoundingClientRect(); return { left, right, top: Math.round(top), width: Math.round(width) }; };
+            return {
+              chip: box(root.querySelector('#alc')!), sum: box(root.querySelector('#sum')!).width,
+              found: Array.from(nav.children, (el) => {
+                const all = box(el), text = box(el.querySelector('span')!);
+                return { name: el.textContent, ...all, open: el.hasAttribute('aria-current'), sign: text.width <= 1, cut: text.width > all.width + 1 };
+              }),
+            };
+          });
+          assert.equal(found.length, 6, where);
+          assert.equal(new Set(found.map(({ top }) => top)).size, 1, `${where}: they are on more than one line`);
+          for (const one of found) {
+            assert.ok(one.name && !one.cut && one.left >= 0 && one.right <= width + 1 && one.width >= 43 && !(one.open && one.sign), `${where}: ${JSON.stringify(one)}`);
+          }
+          assert.ok(chip.right <= width && sum >= 90, `${where}: the button for warnings ends at ${chip.right}, the summary has ${sum}`);
+        }
+      }
+      await page.setViewportSize(size);
+    },
+  })),
+];

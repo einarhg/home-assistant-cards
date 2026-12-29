@@ -53,6 +53,10 @@ const room = object({
   shower: maybe(about('Draws steam while somebody showers, from the humidity', flag)),
 });
 
+/** The tabs of the Home Map that show the devices which belong there. They are only for a home that picks them. */
+export const DEVICE_TABS = ['security', 'energy'] as const;
+export type DeviceTab = typeof DEVICE_TABS[number];
+
 const device = {
   id,
   name: maybe(about('What it is called on screen. A short name fits best', text)),
@@ -60,6 +64,8 @@ const device = {
   room: maybe(about('Where it is. Its controls are in that room\'s sheet', roomId)),
   at: maybe(about('Where it is on the plan. For a robot: its dock', point)),
   at_portrait: maybe(about('Another place when the plan is turned a quarter', point)),
+  tab: maybe(about('The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security`'
+    + ' unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0', oneOf(...DEVICE_TABS))),
 };
 const moduleName = maybe(about('The device module that knows this brand or integration. Without it the basics work', idOf('module')));
 const entities = maybe(about('The device\'s other entities, by what they are for. The names are at the end of docs/settings.md', byName(entity())));
@@ -258,7 +264,7 @@ const films = object({
 });
 
 /** The Home Map's tabs, in the order they have unless the home sets another. */
-export const TABS = ['home', 'lights', 'climate', 'chores', 'security'] as const;
+export const TABS = ['home', 'lights', 'climate', 'chores', ...DEVICE_TABS] as const;
 export type Tab = typeof TABS[number];
 
 /** The first style is the one homes get without a setting. */
@@ -291,8 +297,9 @@ export const settings = object({
     thermostat_low_battery: maybe(about('From how many percent down Home health calls the battery of a thermostat or a radiator\'s valve low.'
       + ' 20 unless set, as for all other batteries', percent)),
     // Media was a tab until its music and films moved to Home.
-    tabs: maybe(about('Which tabs the Home Map has, in order. All there is something for unless set, without `security`, which is still'
-      + ' empty', list(formerly(oneOf(...TABS), 'media')))),
+    tabs: maybe(about('Which tabs the Home Map has, in order. Each can be left out. Unless set, `home` and what there is something for of'
+      + ' `lights`, `climate` and `chores`. `security` and `energy` are only there for a home that lists them. `energy` is new in 2.27.0',
+      list(formerly(oneOf(...TABS), 'media')))),
     ignored_findings: maybe(about('Home health ignores an entity for one kind of issue, e.g. `sensor.cell#battery`. The kinds are '
       + '`battery`, `offline`, `stale`, `disabled` and `failed`. An outage covers the device. Older IDs without a suffix cover every kind', list(finding))),
     pages: maybe(about('Where the cards link to', object({

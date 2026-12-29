@@ -547,7 +547,7 @@
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div></div>
 <div id="chore-wash" class="cl">
 <dashboard-laundry-panel></dashboard-laundry-panel></div>
-<div id="security" class="card rc guard"></div>
+<div id="device-tab" class="card rc dt"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
 <nav class="pick panels low" aria-label="Screens">

@@ -10,6 +10,7 @@ and keeping the code in good order through every change, matters more than being
 | Set up somebody's home | [docs/setup.md](docs/setup.md), [docs/floor-plan.md](docs/floor-plan.md) |
 | Change code | [docs/architecture.md](docs/architecture.md): where code goes, what exists already |
 | Do anything about a device, or meet one the cards don't know | [docs/devices.md](docs/devices.md) |
+| Fill the tabs Security and Energy of a home, or build on them | [docs/tabs.md](docs/tabs.md) |
 | Change settings, rooms or the floor plan | [config/README.md](config/README.md), [docs/settings.md](docs/settings.md) |
 | Change what a card does | [docs/cards.md](docs/cards.md) |
 | Put a text on the screen, or change one | [languages/README.md](languages/README.md) |

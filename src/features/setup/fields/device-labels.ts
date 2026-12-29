@@ -5,7 +5,7 @@ import type { Kind } from '../../../home/home.ts';
 import type { DeviceSettings } from '../../../home/settings.ts';
 import type { Label, LabelsOf } from './label.ts';
 
-type Shared = 'id' | 'kind' | 'name' | 'icon' | 'room' | 'at' | 'at_portrait';
+type Shared = 'id' | 'kind' | 'name' | 'icon' | 'room' | 'at' | 'at_portrait' | 'tab';
 type Own<K extends Kind> = LabelsOf<Omit<DeviceSettings[K], Shared>>;
 
 const about = {
@@ -14,11 +14,15 @@ const about = {
   name: { name: 'Name', hint: 'A short name fits best.' },
   icon: { name: 'Icon', empty: 'The usual one' },
   room: { name: 'Room', hint: 'Its controls are in that room.' },
-} as const satisfies LabelsOf<Pick<DeviceSettings['lock'], Exclude<Shared, 'at' | 'at_portrait'>>>;
+} as const satisfies LabelsOf<Pick<DeviceSettings['lock'], Exclude<Shared, 'at' | 'at_portrait' | 'tab'>>>;
 const place = {
   at: { name: 'Its place on the plan', elsewhere: 'plan' },
   at_portrait: { name: 'Its place when the plan is turned', elsewhere: 'plan' },
-} as const satisfies LabelsOf<Pick<DeviceSettings['lock'], 'at' | 'at_portrait'>>;
+  tab: {
+    name: 'Tab of the Home Map', empty: 'The usual one', choices: { security: 'Security', energy: 'Energy' },
+    hint: 'It shows there besides its room, once the home has that tab. Locks, doors and detectors are on Security without a choice.',
+  },
+} as const satisfies LabelsOf<Pick<DeviceSettings['lock'], 'at' | 'at_portrait' | 'tab'>>;
 
 /** What is asked of every device, and between that what only this kind has. */
 const device = <K extends Kind>(own: Own<K>) => ({ ...about, ...own, ...place }) as LabelsOf<DeviceSettings[K]>;

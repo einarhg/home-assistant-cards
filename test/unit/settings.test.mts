@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
-import { actionsOn, devicesIn, devicesOf, mainPlayer, readHome, unknownOption } from '../../src/home/home.ts';
+import { actionsOn, devicesIn, devicesOf, devicesOn, mainPlayer, readHome, unknownOption } from '../../src/home/home.ts';
 import { highSince, readHeater, restoreHeater } from '../../src/devices/heater.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
@@ -228,6 +228,16 @@ test('an option of a card that leads nowhere is named, with what there is', () =
   assert.deepEqual(unknownOption(loadHome('studio'), { room: 'livng' }), { option: 'room', id: 'livng', known: ['loft'] });
   assert.equal(unknownOption(home, { vacuum: 'washer' })?.option, 'vacuum');
   assert.equal(unknownOption(home, { device: 'washer' }), undefined);
+});
+
+test('a device says which tab it is on, and what guards the home is on Security without saying so', () => {
+  const settings = (tab?: string) => ({ version: 2, rooms: {}, devices: [
+    { id: 'lock', kind: 'lock', entity: 'lock.a' }, { id: 'front', kind: 'door', entity: 'binary_sensor.a' }, { id: 'closet', kind: 'door', entity: 'binary_sensor.b', inside: true },
+    { id: 'meter', kind: 'other', entity: 'sensor.a', ...(tab && { tab }) }, { id: 'boiler', kind: 'heater', entity: 'switch.a', tab: 'energy' }, { id: 'mower', kind: 'other', entity: 'lawn_mower.a' },
+  ] });
+  const on = (tab: 'security' | 'energy') => devicesOn(readHome(settings('energy')).home!, tab).map(({ id }) => id);
+  assert.deepEqual([on('security'), on('energy')], [['lock', 'front'], ['meter', 'boiler']]);
+  assert.match(readHome(settings('garden')).problems.map(({ path, message }) => `${path} ${message}`).join(), /devices\[3\]\.tab expected one of "security", "energy"/);
 });
 
 test('a home that still has Media among its tabs works, without it', () => {

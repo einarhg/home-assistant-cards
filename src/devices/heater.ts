@@ -2,7 +2,8 @@
 import { numberOf, stateObj, stateOf } from '../core/ha.ts';
 import type { HassStates } from '../core/ha.ts';
 import type { Sample } from '../core/history.ts';
-import { numberText, say } from '../core/say.ts';
+import { powerText } from '../core/power.ts';
+import { say } from '../core/say.ts';
 import { MINUTE } from '../core/time.ts';
 import type { Device } from '../home/home.ts';
 
@@ -32,7 +33,6 @@ const isIdle = (h: Heater, w: number) => w <= (h.no_load_watts ?? 0);
  */
 export const lifetime = (h: Heater, w: number) => (isIdle(h, w) ? Infinity : (h.report_minutes ?? 5) * MINUTE);
 export const threshold = (h: Heater) => h.heating_watts ?? 200;
-export const powerText = (w: number) => w >= 1000 ? numberText((w / 1000).toFixed(2)) + ' kW' : numberText(String(Math.round(w))) + ' W';
 
 function interrupt(m: Meter) {
   m.high = m.low = m.active = undefined;

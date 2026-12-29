@@ -31,8 +31,8 @@ and special actions. Support comes in three levels:
 | Weather, people, TV | State. The forecast of any weather entity, by the hour, by the day or both, and [official warnings](cards.md#home) | – |
 | [Any other device](#any-other-device): mower, charger, car, camera, garage door, fan, humidifier, alarm system, cat feeder | What it is doing, on the plan and in its room, with facts and buttons of its own. Home Assistant's own details are a tap away | Its own words, warnings and buttons. The project has no such module yet |
 
-Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. Window sensors have no support yet. A
-script can stand in for a single action, as a button.
+Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. A window or another opening with a sensor is [any
+other device](#any-other-device), and says that it is open or closed. A script can stand in for a single action, as a button.
 
 ### Any other device
 
@@ -51,6 +51,7 @@ doing:
 - **When it reports an error,** that is a warning on the Home Map and on the small greeting card.
 - **A car** or an electric bike is one device, known by where it is or how far it went. The first draft takes none of its locks, thermostats or
   sensors for those of the room.
+- **On a tab of its own.** With `tab` it is also on [Security or Energy](tabs.md), in a home that has these tabs. There it needs no room.
 - **An alarm system** warns when it waits for its code or doesn't answer, and has [the red banner](cards.md#the-heart) when it goes off.
 
 Its own words, a warning when it waits for somebody, or other buttons take [a module](#writing-a-private-module). What it can't
@@ -200,9 +201,9 @@ export default ({ base, numberOf }) => ({
 - **A device of the kind `other`** answers three questions: `read` says what it is doing, how that looks and its facts,
   `buttons` what can be pressed, and `call` what a button does. Buttons that are entities need no `call`: `base` presses the
   one that `entities` has under the ID of the button. [The cat feeder](../config/townhouse/modules/cat-feeder.js) is an example. A
-  button that opens or starts something gets `confirm: true`. One that unlocks never shows.
-- **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf` and
-  `isMissing`. The module can't import anything.
+  button that opens or starts something gets `confirm: true`. One that unlocks or disarms never shows.
+- **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf`, `isMissing`,
+  `wattsOf` for a power in watts whatever its unit, and `powerText` to write one. The module can't import anything.
 - **Its words** show as it gives them, so write them in the language of the home. `humanize` knows the usual ones in the language of
   the page.
 - **What it may do** is in the contract of its kind, `types.ts`, and in what [a module must](#writing-a-module).

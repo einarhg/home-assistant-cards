@@ -4,6 +4,7 @@ import { attrOf, isMissing, stateOf } from '../../core/ha.ts';
 import { numberText, say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
 import { alarmTone, isAlarmPanel } from './alarm-panel.ts';
+import { contactIcon, isContact } from './contact.ts';
 import type { Hass, Other, OtherModule, Tone } from './types.ts';
 
 /** Home Assistant's own words for being at work and for being in trouble, whatever the kind of entity. */
@@ -18,9 +19,10 @@ const domainOf = (id: string) => id.split('.')[0]!;
 /** What pressing does with each kind of entity that is only there to be pressed. */
 const PRESS: Readonly<Record<string, string | undefined>> = { button: 'press', input_button: 'press', script: 'turn_on', scene: 'turn_on' };
 
-/** A state in words, or a number with its unit: "Docked", "62%", "7.4 kW". */
+/** A state in words, or a number with its unit: "Docked", "62%", "7.4 kW". A contact is open or closed, and not on or off. */
 function valueOf(hass: Hass, id: string) {
   const state = stateOf(hass, id);
+  if (isContact(hass, id)) return humanize(state === 'on' ? 'open' : 'closed');
   if (!/^-?\d+(?:\.\d+)?$/.test(state)) return humanize(state);
   const unit = String(attrOf(hass, id, 'unit_of_measurement') ?? '');
   return `${numberText(Math.round(Number(state) * 10) / 10)}${/^[%°]/.test(unit) ? '' : ' '}${unit}`.trim();
@@ -48,7 +50,7 @@ export const general: OtherModule = {
     const tone: Tone = isAlarmPanel(entity) ? alarmTone(state) : PROBLEM.test(state) ? 'problem' : ACTIVE.test(state) ? 'active' : '';
     return {
       offline, says: offline ? say('Offline') : valueOf(hass, entity), tone, facts: factsOf(hass, device),
-      icon: String(attrOf(hass, entity, 'icon') ?? ICONS[domainOf(entity)] ?? 'mdi:shape-outline'),
+      icon: String(attrOf(hass, entity, 'icon') ?? contactIcon(hass, entity) ?? ICONS[domainOf(entity)] ?? 'mdi:shape-outline'),
     };
   },
 

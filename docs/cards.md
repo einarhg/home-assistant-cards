@@ -56,8 +56,9 @@ still shows the cover of the album when it has one.
 With one available tab the map opens it without a tab bar. If Home is left out, a missing or outdated link opens the first available tab.
 With no available tabs the plan opens on Home.
 
-The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate and Chores. A tab shows when the home
-has something for it, except [Security](#security). Tap **Home** to clear the selection. The open tab is in the address (`#lights`), so Back returns to
+The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate and Chores, and [Security and Energy](#security-and-energy) in a home that picks them. Each can be
+left out. Lights, Climate and Chores show when the home has something for them. With more tabs or larger text than there is room for, only the open one keeps
+its name, and the others are symbols. Tap **Home** to clear the selection. The open tab is in the address (`#lights`), so Back returns to
 Home. On every tab Back and Escape close what was opened last: a popup, a list of all rooms, the music library, the menu for films, a room's sheet, or
 [the window behind the heart](#the-heart). What has pages of its own goes back a page at a time.
 With nothing open on Home, Back leaves the map. The plan keeps its place and size on every tab: what it shows changes, and what a tap on a room does. Lights and
@@ -325,11 +326,20 @@ markers on Home open Chores, and so does a room with an appliance and nothing el
 room itself opens. In a home that leaves Chores out the markers open the device's details, and every room opens. In Chores a tap on a room that the
 robot doesn't clean shows the appliance in it. Hold an appliance's marker to mark it as emptied.
 
-### Security
+### Security and Energy
 
-Not built yet. It is there for whoever wants a page for cameras, an alarm system and the like. A home gets the tab only when it lists
-`security` in [`home.tabs`](settings.md#home), and then it is the plan as on Home, with an empty card beside it.
-[How to build it out](architecture.md#the-security-tab).
+Two tabs that a home picks and fills with its own devices. They are only there when [`home.tabs`](settings.md#home) lists them: in
+[Settings](#home-settings) under **General → Tabs of the Home Map** they have a tick, as every tab has.
+
+- **On Security** are the locks, the doors to the outside and the detectors, without any setting. Everything else says so with
+  [`tab`](settings.md#devices): an alarm system, a garage door, a window, a camera.
+- **On Energy** is what says so: a meter, solar panels, a battery, a charger, a boiler.
+- **The side panel** lists them, also those that are in no room. What there is a warning about comes first. One with facts or buttons has a section of its own.
+- **On the plan** only the badges of these devices show, and the lamps step back. A tap on a room opens it, as on Home.
+- **An empty tab** says what belongs there, and gives an administrator a request to copy for an LLM.
+
+The cards show what each device says. They don't work out what uses the energy, or whether a home is safe: [a home's own module](tabs.md#a-module-that-puts-things-together) can.
+[tabs.md](tabs.md) is the guide for whoever builds on these tabs. Warnings show on every tab, also in a home without Security.
 
 ### The robot on the plan
 
@@ -553,7 +563,7 @@ in the same room comes first, and a search finds it by its name, room or ID. Wha
 | **Devices** | Each device with all that its kind can have. **Add a device** lists what Home Assistant has and the settings don't, with its room, module and entities filled in, and every kind to start from nothing. **Fill in what Home Assistant has** finds the other entities of a device later |
 | **Floor plan** | [The plan to drag things on](#the-floor-plan-by-hand) |
 | **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |
-| **General** | The language and the clock, the main room and the one with the outside reading, the weather, the tabs of the Home Map and their order, the modes of the thermostats, and the rest of [`home`](settings.md#home) |
+| **General** | The language and the clock, the main room and the one with the outside reading, the weather, which tabs the Home Map has and their order, the modes of the thermostats, and the rest of [`home`](settings.md#home) |
 | **Background style** | [Choose a sky](#background-style) for the whole home |
 | **Movie night** | The menu for films: its script, its groups of lamps and how bright each is. [A blueprint](../home-assistant/README.md#films) makes the script, which has the same list of lamps: change both |
 | **Texts** | Every text of the cards |

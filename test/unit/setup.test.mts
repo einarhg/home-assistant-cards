@@ -107,7 +107,7 @@ test('the report names what is gone, what could be added, and what no card has a
   ]);
 });
 
-const seen = (hass: SetupHass) => inventory(hass).map((d) => [d.name, d.kind ?? d.lacks ?? (d.unclear ? 'unclear' : 'none'), d.entity ?? d.switches?.join() ?? ''].join(': '));
+const seen = (hass: SetupHass) => inventory(hass).map((d) => [d.name, d.kind ?? (d.unclear ? 'unclear' : 'none'), d.entity ?? d.switches?.join() ?? ''].join(': '));
 const say = (hass: SetupHass, settings: unknown) => reportLines(report(hass, settings, readHome(settings, { areas: hass.areas }).home!)).map(({ title, lines }) => `${title}: ${lines.join(' | ')}`);
 const being = (device_class: string, friendly_name?: string) => ({ device_class, ...(friendly_name && { friendly_name }) });
 
@@ -147,7 +147,7 @@ test('a device of no kind of its own is offered once, whatever else it brings, a
   assert.match(questions.join('\n'), /Which of these should be on the screens: Fan with a lamp, Garage, Purifier\?/);
   settings.devices = [{ id: 'purifier', kind: 'other', entity: 'sensor.purifier_dust' }];
   assert.deepEqual(say(hass, settings), [
-    'Could be added: Fan with a lamp (Example One): {"kind":"other","room":"hall","entity":"fan.ceiling"} | Garage (Example One): {"kind":"other","room":"hall","entity":"cover.garage"}',
+    'Could be added: Fan with a lamp (Example One): {"kind":"other","room":"hall","entity":"fan.ceiling"} | Garage (Example One): {"kind":"other","room":"hall","tab":"security","entity":"cover.garage"}',
   ], 'the lamp is in use, its fan isn’t');
 });
 
@@ -159,11 +159,11 @@ test('whatever is on no screen is named: detectors, windows, plugs, lights and t
   });
   const { settings, questions } = draft(hass);
   assert.deepEqual(settings.rooms, { hall: { area: 'hall', light: 'light.hall' } });
-  assert.deepEqual(settings.devices?.map(({ kind, entity }) => [kind, entity]), [['leak', 'binary_sensor.leak']]);
+  assert.deepEqual(settings.devices?.map(({ kind, entity, tab }) => [kind, entity, tab]), [['leak', 'binary_sensor.leak', undefined], ['other', 'binary_sensor.window', 'security']]);
   assert.match(questions.join('\n'), /Which rooms are these in: climate\.lost, light\.lost\?/);
   assert.match(questions.join('\n'), /Do these all notice a leak: Leak\?/);
   assert.deepEqual(say(hass, settings), [
-    'Lights and thermostats in no room: climate.lost | light.lost', 'No card for these yet. Offer to build one: Window (Example One): a window sensor',
+    'Lights and thermostats in no room: climate.lost | light.lost',
     'Switches on no screen. One can be a button in actions, or a light of a room: switch.plug',
   ]);
   delete settings.devices;

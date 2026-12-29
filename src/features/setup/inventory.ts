@@ -3,8 +3,6 @@
 
 import { stateObj } from '../../core/ha.ts';
 import type { HassRegistry, HassStates } from '../../core/ha.ts';
-import type { Word } from '../../core/languages.ts';
-import { say } from '../../core/say.ts';
 import { applianceModules, stateEntity, typeOf } from '../../devices/appliance/index.ts';
 import { DETECTORS } from '../../devices/detector.ts';
 import { bestFit, rolesIn } from '../../devices/facts.ts';
@@ -13,6 +11,7 @@ import { playerModules } from '../../devices/player/index.ts';
 import { vacuumModules } from '../../devices/vacuum/index.ts';
 import { isVehicle, vehicleEntity } from '../../devices/vehicle.ts';
 import type { Kind } from '../../home/home.ts';
+import type { DeviceTab } from '../../home/settings.ts';
 
 export type SetupHass = HassStates & HassRegistry;
 
@@ -35,8 +34,8 @@ export interface FoundDevice extends DeviceFacts {
   type?: 'washer' | 'dryer' | 'dishwasher' | undefined;
   /** It says what it is doing, like an appliance, and nothing says what it is. */
   unclear?: boolean;
-  /** What no card has anything for, in words: "a window sensor". */
-  lacks?: string | undefined;
+  /** The tab of the Home Map where it belongs. */
+  tab?: DeviceTab | undefined;
   /** Its switches, when it is nothing else. */
   switches?: string[];
 }
@@ -58,15 +57,12 @@ const MODULES: readonly { kind: Kind; modules: readonly Described[]; main(entiti
   { kind: 'appliance', modules: applianceModules, main: stateEntity },
   { kind: 'player', modules: playerModules, main: first('media_player') },
 ];
-/** What has no kind of its own, the entity that says most first. Of one device, the first of these stands for it. */
-const OTHERS: readonly { domain: string; classes?: readonly string[] }[] = [
-  { domain: 'lawn_mower' }, { domain: 'alarm_control_panel' }, { domain: 'humidifier' }, { domain: 'fan' }, { domain: 'camera' }, { domain: 'valve' },
-  { domain: 'cover', classes: ['garage', 'gate', 'door', 'damper', 'window'] }, { domain: 'siren' },
-];
-/** What no card has anything for. A device with one of these deserves an offer. */
-const NOT_YET: readonly { domain: string; classes?: readonly string[]; what: Word }[] = [
-  { domain: 'binary_sensor', classes: ['window'], what: 'a window sensor' },
-  { domain: 'binary_sensor', classes: ['garage_door', 'opening'], what: 'a sensor for a garage door or another opening' },
+/** What has no kind of its own, the entity that says most first. Of one device, the first of these stands for it. `tab`: where it belongs. */
+const OTHERS: readonly { domain: string; classes?: readonly string[]; tab?: DeviceTab }[] = [
+  { domain: 'lawn_mower' }, { domain: 'alarm_control_panel', tab: 'security' }, { domain: 'humidifier' }, { domain: 'fan' },
+  { domain: 'camera', tab: 'security' }, { domain: 'valve' }, { domain: 'cover', classes: ['garage', 'gate', 'door'], tab: 'security' },
+  { domain: 'cover', classes: ['damper', 'window'] }, { domain: 'siren', tab: 'security' },
+  { domain: 'binary_sensor', classes: ['window', 'garage_door', 'opening'], tab: 'security' },
 ];
 const suits = ({ id, deviceClass = '', detail }: EntityFacts, { domain, classes }: { domain: string; classes?: readonly string[] }) =>
   !detail && id.startsWith(domain + '.') && (!classes || classes.includes(deviceClass));
@@ -119,17 +115,16 @@ function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, mor
   // A speaker of any brand has the basics. Players that are only a window into another one have no device class.
   const speaker = device.entities.find((e) => suits(e, { domain: 'media_player', classes: ['speaker', 'receiver'] }));
   if (speaker) things.push({ kind: 'player', entity: speaker.id, support: 'basics' });
-  const other = OTHERS.map((one) => device.entities.find((entity) => suits(entity, one))).find((entity) => entity);
-  if (other) things.push({ kind: 'other', entity: other.id, support: 'basics' });
-  // Two of a kind need a name of their own.
-  const named = things.map((thing) => (things.filter(({ kind }) => kind === thing.kind).length > 1 ? { ...thing, name: nameOf(thing.entity!) } : thing));
   // A thermostat's own "window" is its guess that one is open.
   const telling = device.entities.filter((entity) => !thermostat || !suits(entity, { domain: 'binary_sensor', classes: ['window'] }));
-  const lacks = [...new Set(NOT_YET.filter((not) => telling.some((entity) => suits(entity, not))).map(({ what }) => say(what)))].join(` ${say('and')} `);
+  const [other] = OTHERS.flatMap((one) => telling.filter((entity) => suits(entity, one)).map(({ id }) => ({ id, tab: one.tab })));
+  if (other) things.push({ kind: 'other', entity: other.id, support: 'basics', ...(other.tab && { tab: other.tab }) });
+  // Two of a kind need a name of their own.
+  const named = things.map((thing) => (things.filter(({ kind }) => kind === thing.kind).length > 1 ? { ...thing, name: nameOf(thing.entity!) } : thing));
   // A wall switch that notices people too has a switch called like the device itself.
-  const switches = things.length || lacks || light || thermostat ? []
+  const switches = things.length || light || thermostat ? []
     : device.entities.filter((entity) => suits(entity, { domain: 'switch' }) && (!more || nameOf(entity.id) === device.name)).map(({ id }) => id);
-  return lacks || !things.length ? [...named, { ...(lacks && { lacks }), ...(switches.length && { switches }) }] : named;
+  return things.length ? named : [switches.length ? { switches } : {}];
 }
 
 /** The entities of each device that nobody has hidden, and `everything`: the hidden ones too, without the details. */

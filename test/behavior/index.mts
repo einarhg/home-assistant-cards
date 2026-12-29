@@ -1,6 +1,7 @@
 // What happens when a card is used, by the fixture whose scenarios the checks start from.
 import type { Behavior } from './common.mts';
 import { chores } from './chores.mts';
+import { deviceTabs } from './device-tabs.mts';
 import { robotPanel } from './robot-panel.mts';
 import { fancyCards } from './fancy-cards.mts';
 import { films, filmsOnMap } from './films.mts';
@@ -38,9 +39,9 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'lights-panel': [...lightsPanel, ...levelsShow('now'), ...readable('now', 'adjust-lamp', 'adjust-bulb'), ...sameParts('now', 'adjust-lamp', 'adjust-bulb'), pageWeather('now')],
   'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health'), ...sameParts('health')],
   'laundry-panel': [...laundryPanel, ...applianceButtons('ready', (press) => `[data-a=w${press}]`), ...readable('waiting', 'error'), ...sameParts('ready', 'waiting')],
-  'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
+  'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...deviceTabs, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
     ...filmsOnMap, ...largerTextOnMap, ...pickedOnMap,
-    ...readable('alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart'),
-    ...levelsShow('lights-rooms'), ...sameParts('now', 'day-busy', 'room-living', 'room-bedroom', 'lights', 'lights-rooms', 'climate', 'climate-rooms', 'climate-room-large', 'chores',
+    ...readable('townhouse-security', 'townhouse-energy', 'alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart'),
+    ...levelsShow('lights-rooms'), ...sameParts('townhouse-security', 'townhouse-energy', 'energy-empty', 'now', 'day-busy', 'room-living', 'room-bedroom', 'lights', 'lights-rooms', 'climate', 'climate-rooms', 'climate-room-large', 'chores',
       'chores-cleaning', 'library', 'film', 'movie-night', 'music-rest', 'phone', 'phone-chores', 'phone-heart', 'phone-settings')],
 };

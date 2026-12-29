@@ -61,7 +61,7 @@ All are in one file. [docs/cards.md](docs/cards.md) says what each does.
 
 | Card | What it is | Lovelace type |
 |---|---|---|
-| Home Map | The floor plan, with tabs for Lights, Climate and Chores, and music and films beside it | `custom:floorplan-panel-card` |
+| Home Map | The floor plan, with tabs for Lights, Climate and Chores, music and films beside it, and [Security and Energy](docs/tabs.md) to build on | `custom:floorplan-panel-card` |
 | Room panel | A small touch screen in one room | `custom:room-panel-card` |
 | Lights | Every light, by room | `custom:lights-panel-card` |
 | Heating by room | The last day, week or month of each room | `custom:heating-history-card` |
@@ -78,6 +78,7 @@ All are in one file. [docs/cards.md](docs/cards.md) says what each does.
 | Change its settings | [config/README.md](config/README.md), [docs/settings.md](docs/settings.md) |
 | Use the cards | [docs/cards.md](docs/cards.md) |
 | Find out which devices work, and add support for others | [docs/devices.md](docs/devices.md) |
+| Build a tab for security or energy with what your home has | [docs/tabs.md](docs/tabs.md) |
 | Correct a text, or add a language | [languages/README.md](languages/README.md) |
 | Add the helpers and automations that some cards need | [home-assistant/README.md](home-assistant/README.md) |
 

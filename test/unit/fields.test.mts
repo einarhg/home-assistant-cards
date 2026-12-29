@@ -175,13 +175,19 @@ test('lists get more, less and another order, and are gone when they are empty',
   assert.equal(fields.item, 'rooms/den/favourite_scenes/0', 'the open one stays open');
 });
 
-test('the empty Security tab is offered only to a home that has it', () => {
-  const offered = (tabs?: Settings['home'] & object extends { tabs?: infer T } ? T : never) => {
-    const settings = example();
-    settings.home = { ...settings.home, ...(tabs && { tabs }) };
-    return /value="?security/.test(textOf(new HomeForm(settings, {}).html())) || textOf(fieldsOn(settings).fields.html('home', { only: ['tabs'] })).includes('Security');
-  };
-  assert.deepEqual([offered(), offered(['home', 'security'])], [false, true]);
+test('every tab can be left out, and Security and Energy are only there once somebody ticks them', () => {
+  const { now, fields, type } = fieldsOn(example());
+  const tick = (value: string, checked: boolean) => type('home/tabs', 'on', { checked, dataset: { value } });
+  const all = ['Home', 'Lights', 'Climate', 'Chores', 'Security', 'Energy'];
+  const text = textOf(fields.html('home', { only: ['tabs'] }));
+  for (const name of all) assert.ok(text.includes(name), name);
+  for (const tab of ['security', 'energy']) tick(tab, true);
+  assert.deepEqual(now.settings.home!.tabs, ['home', 'lights', 'climate', 'chores', 'security', 'energy']);
+  for (const tab of ['home', 'lights', 'climate', 'chores']) tick(tab, false);
+  assert.deepEqual(now.settings.home!.tabs, ['security', 'energy']);
+  for (const tab of ['home', 'lights', 'climate', 'chores']) tick(tab, true);
+  for (const tab of ['security', 'energy']) tick(tab, false);
+  assert.ok(!('tabs' in now.settings.home!) || !now.settings.home!.tabs!.some((tab) => ['security', 'energy'].includes(tab)));
 });
 
 test('ticks say what a home leaves out, and all of them is the same as none chosen', () => {

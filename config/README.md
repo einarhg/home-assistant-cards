@@ -44,7 +44,7 @@ edits, pull and reapply them. Push honours the [server lock](../home-assistant/R
 | Folder | Home |
 |---|---|
 | [example](example/) | A flat with a device of every kind, each with its module. Most tests use it |
-| [townhouse](townhouse/) | Two floors, areas from Home Assistant, two of most things, [devices without a kind](../docs/devices.md#any-other-device), [private modules](../docs/devices.md#writing-a-private-module). It says "Housework" for Chores. In the tests it has °F and a 12-hour clock |
+| [townhouse](townhouse/) | Two floors, areas from Home Assistant, two of most things, [devices without a kind](../docs/devices.md#any-other-device), [private modules](../docs/devices.md#writing-a-private-module), and [Security and Energy](../docs/tabs.md) filled. It says "Housework" for Chores. In the tests it has °F and a 12-hour clock |
 | [studio](studio/) | One room and no devices: proof that everything else is optional |
 | `local` | Your own home. Git ignores it |
 

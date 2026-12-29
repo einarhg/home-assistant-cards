@@ -6,7 +6,8 @@ import { SETTINGS_KEY, SETTINGS_PAGE } from '../../../home/store.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { html } from '../../../ui/html.ts';
 import { SKY, TEXT, TRAY } from '../../../ui/styles.ts';
-import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
+import type { DeviceTab } from '../../../home/settings.ts';
+import { GUIDE, PROJECT, TABS_GUIDE, VERSION } from '../../../ui/trouble.ts';
 
 /** What to tell it for a home without settings. It shows on the page. */
 export const setupRequest = () => say('Set up the cards from {link} in my Home Assistant. Follow docs/setup.md.', { link: PROJECT });
@@ -24,6 +25,15 @@ export function changeRequest(problems: readonly Problem[], report: readonly { t
     ...(found.length ? ['', say('This is what their page says now:'), '', found.join('\n\n')] : []), '', say('What I want:') + ' ',
   ].join('\n');
 }
+
+/** What to tell it to fill a tab of the Home Map with what the home has. */
+export const tabRequest = (tab: DeviceTab) => [
+  say('Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard {page} under the key {key}.',
+    { page: SETTINGS_PAGE, key: SETTINGS_KEY }),
+  say('Follow {link}, and ask me before you change anything. The cards are version {version}.', { link: TABS_GUIDE, version: VERSION }), '',
+  `${say('What I want:')} ${say(tab === 'security' ? 'fill the tab Security of the Home Map with what my home has.'
+    : 'fill the tab Energy of the Home Map with what my home has.')}`,
+].join('\n');
 
 /** The page of a home without settings: an LLM first, and what somebody can start with by hand below it. */
 export function firstStepsHtml() {

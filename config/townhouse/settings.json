@@ -3,6 +3,7 @@
   "home": {
     "language": "en", "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"], "thermostat_low_battery": 10,
     "background_style": "abstract",
+    "tabs": ["home", "lights", "climate", "chores", "security", "energy"],
     "settings_lock": "script.save_guard",
     "ignored_findings": ["light.garden_party#offline"]
   },
@@ -19,7 +20,7 @@
     "garden": { "name": "Garden", "icon": "mdi:flower", "temperature": "sensor.garden_temperature", "outdoor": true }
   },
   "devices": [
-    { "id": "boiler", "kind": "heater", "room": "landing", "entity": "switch.boiler", "manual_reset": true, "power": "sensor.boiler_power", "heating_watts": 750, "no_load_watts": 3, "report_minutes": 8, "energy_today": "sensor.boiler_today" },
+    { "id": "boiler", "kind": "heater", "name": "Boiler", "icon": "mdi:water-boiler", "room": "landing", "tab": "energy", "entity": "switch.boiler", "manual_reset": true, "power": "sensor.boiler_power", "heating_watts": 750, "no_load_watts": 3, "report_minutes": 8, "energy_today": "sensor.boiler_today" },
     { "id": "robot-down", "kind": "vacuum", "name": "Dusty", "room": "kitchen", "entity": "vacuum.downstairs", "at": [600, 330] },
     { "id": "robot-up", "kind": "vacuum", "name": "Sweeps", "room": "landing", "entity": "vacuum.upstairs", "entities": { "battery": "sensor.upstairs_battery" }, "at": [70, 380] },
     { "id": "dishwasher", "kind": "appliance", "type": "dishwasher", "room": "kitchen", "at": [330, 75], "entity": "sensor.dishwasher_status", "entities": { "time_left": "sensor.dishwasher_remaining_time", "stop": "button.dishwasher_stop" }, "waiting": "input_boolean.dishes_waiting" },
@@ -41,6 +42,10 @@
     { "id": "blind", "kind": "cover", "name": "Blind", "room": "bedroom", "entity": "cover.bedroom_blind", "line": [100, 792, 190, 0], "colour": "#e8dfd0" },
     { "id": "mower", "kind": "other", "name": "Mower", "room": "garden", "at": [180, 900], "entity": "lawn_mower.garden", "entities": { "battery": "sensor.mower_battery" } },
     { "id": "feeder", "kind": "other", "name": "Cat feeder", "icon": "mdi:cat", "room": "kitchen", "at": [250, 310], "entity": "sensor.feeder_scale", "module": "cat-feeder", "entities": { "last_meal": "sensor.feeder_last_meal", "feed": "script.feed_the_cat", "clean": "button.feeder_clean" } },
+    { "id": "alarm", "kind": "other", "name": "House alarm", "room": "hall", "at": [75, 335], "tab": "security", "entity": "alarm_control_panel.house" },
+    { "id": "garage-door", "kind": "other", "name": "Garage door", "room": "garage", "at": [760, 775], "tab": "security", "entity": "cover.garage_door" },
+    { "id": "living-window", "kind": "other", "name": "Living room window", "room": "living", "at": [66, 520], "tab": "security", "entity": "binary_sensor.living_room_window" },
+    { "id": "house-energy", "kind": "other", "name": "House", "icon": "mdi:home-lightning-bolt", "tab": "energy", "entity": "sensor.grid_power", "module": "house-energy", "entities": { "solar": "sensor.solar_power", "battery": "sensor.battery_power", "car": "sensor.car_charger_power" } },
     { "id": "robin", "kind": "person", "entity": "person.robin" },
     { "id": "sam", "kind": "person", "entity": "person.sam" }
   ],

@@ -1,5 +1,5 @@
 # floorplan-panel / security
-# The Security tab, which is scaffolding, in a home that lists it.
+# The Security tab of a home that lists it: its lock, its door and its detector are there without a setting of their own.
 
 ## HTML
 <style></style>
@@ -379,7 +379,7 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
 <div id="fx8-1" class="fx na" data-fx="8-1" role="button" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" tabindex="0" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
-<div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" role="button" style="left:35.625%;top:9.271%" tabindex="0">
+<div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" data-on="security" role="button" style="left:35.625%;top:9.271%" tabindex="0">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
 <div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" role="button" style="left:8.203%;top:15.833%" tabindex="0" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
@@ -389,7 +389,7 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · On" data-kind="heater" data-more="switch.demo_hot_tub" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
-<div id="bd-smoke" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" role="button" style="left:56.875%;top:33.229%" tabindex="0">
+<div id="bd-smoke" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" data-on="security" role="button" style="left:56.875%;top:33.229%" tabindex="0">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div id="spk-lounge-speaker" class="spk" aria-label="Lounge · Nothing playing" data-act="spk" data-e="media_player.demo_lounge_audio" role="button" style="left:42.813%;top:53.646%" tabindex="0" title="Lounge">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
@@ -471,7 +471,22 @@
 <div id="lights-room" class="card lt"></div>
 <div id="chore-vac" class="card rc cl"></div>
 <div id="chore-wash" class="cl"></div>
-<div id="security" class="card rc guard">Nothing here yet</div>
+<div id="device-tab" class="card rc dt">
+<div class="sec">
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:lock-open-variant"></ha-icon>Front door · Unlocked</div>
+<div class="btns">
+<button class="btn" data-act="lock" data-e="lock.demo_front">Lock</button>
+<button class="btn quiet" data-act="more" data-e="lock.demo_front">More</button></div></div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:door-closed"></ha-icon>Front door is closed</div></div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:smoke-detector-variant"></ha-icon>No smoke detected · Hallway</div>
+<div class="btns">
+<button class="btn quiet" data-act="more" data-e="binary_sensor.demo_smoke_detector_smoke">More</button></div></div></div></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
 <nav class="pick panels low" aria-label="Screens">
@@ -496,3 +511,5 @@
 ## Buttons
 [0] data-tab=security "Security"
   tap 1: nothing
+[1] data-e=binary_sensor.demo_smoke_detector_smoke data-act=more "More"
+  tap 1: more-info binary_sensor.demo_smoke_detector_smoke

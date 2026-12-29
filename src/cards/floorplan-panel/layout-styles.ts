@@ -30,6 +30,13 @@ export const layoutCss = [
     -webkit-backdrop-filter:none;backdrop-filter:none}
   :host(.narrow) .low button{flex:1;flex-direction:column;gap:3px;min-width:0;min-height:50px;padding:0;
     font-size:min(12px,calc(5.8vw/var(--text,1)));white-space:nowrap}
+  .panels.snug>button{gap:${px(5)};padding:0 ${px(8)}}
+  :host(.narrow) .low.snug>button{flex:1 1 auto;min-width:44px;padding:0 1px}
+  .panels.signs>button:not([aria-current]){flex:1 1 ${px(44)};min-width:44px;padding:0}
+  .panels.signs>button:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .panels.signs>[aria-current]{flex:1 0 auto}
+  :host(.narrow) .low.signs>[aria-current]{flex:1 1 auto;min-width:0;padding:0 5px}
+  .low.signs>[aria-current] span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
   :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
   :host(.narrow) .toast{bottom:calc(var(--low) + 16px + ${BOTTOM_EDGE})}
   :host(.compact:not(.isport)) .main{flex-direction:column}

@@ -100,10 +100,11 @@
               "lights",
               "climate",
               "chores",
-              "security"
+              "security",
+              "energy"
             ]
           },
-          "description": "Which tabs the Home Map has, in order. All there is something for unless set, without `security`, which is still empty"
+          "description": "Which tabs the Home Map has, in order. Each can be left out. Unless set, `home` and what there is something for of `lights`, `climate` and `chores`. `security` and `energy` are only there for a home that lists them. `energy` is new in 2.27.0"
         },
         "ignored_findings": {
           "type": "array",
@@ -362,6 +363,13 @@
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
               },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
               "kind": {
                 "enum": [
                   "vacuum"
@@ -473,6 +481,13 @@
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
               },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
               "kind": {
                 "enum": [
                   "appliance"
@@ -577,6 +592,13 @@
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
               },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
               "kind": {
                 "enum": [
                   "player"
@@ -641,6 +663,13 @@
                 "minItems": 2,
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
+              },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -715,6 +744,13 @@
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
               },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
               "kind": {
                 "enum": [
                   "lock"
@@ -770,6 +806,13 @@
                 "minItems": 2,
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
+              },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -837,6 +880,13 @@
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
               },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
               "kind": {
                 "enum": [
                   "smoke"
@@ -893,6 +943,13 @@
                 "minItems": 2,
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
+              },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -951,6 +1008,13 @@
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
               },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
               "kind": {
                 "enum": [
                   "gas"
@@ -1008,6 +1072,13 @@
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
               },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
               "kind": {
                 "enum": [
                   "leak"
@@ -1064,6 +1135,13 @@
                 "minItems": 2,
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
+              },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1139,6 +1217,13 @@
                 "minItems": 2,
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
+              },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1246,6 +1331,13 @@
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
               },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
               "kind": {
                 "enum": [
                   "person"
@@ -1301,6 +1393,13 @@
                 "minItems": 2,
                 "maxItems": 2,
                 "description": "Another place when the plan is turned a quarter"
+              },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [

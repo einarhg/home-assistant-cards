@@ -51,6 +51,7 @@ export class ScreenPart {
     card.style.setProperty('--text', String(text));
     this.findMenu();
     for (const [name, on] of Object.entries(layout)) card.classList.toggle(name, on);
+    card.tabs.fit();
     // Use layout coordinates so scrolling doesn't move the room panel or resize the plan.
     const main = stage.parentElement!;
     const top = main.offsetTop;
