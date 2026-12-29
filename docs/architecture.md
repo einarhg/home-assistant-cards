@@ -176,11 +176,11 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Show, read or command a device without a kind of its own | `readOther`, `buttonsOf`, `callOf`, `troubleOf` in `devices/other/` |
 | Tell a car or an electric bike from what belongs to a room | `isVehicle` in `devices/vehicle.ts` |
 | Know whether everything that guards the home is closed and answers | `isCalm` in `features/warnings/warnings.ts` |
-| List devices that belong to no single room, each with its name, its facts and its buttons | `deviceSections` in `cards/floorplan-panel/device-rows.ts` |
+| List devices that belong to no single room, each with its name, its facts and its buttons | `deviceSections` in `features/device-list/rows.ts` |
 | Know which devices belong on Security or Energy | `tabOf`, `devicesOn` in `home/home.ts` |
 | Read a power in any unit, or write one | `wattsOf`, `powerText` in `core/power.ts` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |
-| Open, stop and close a cover, and show how far it is open | `coverCommands` in `devices/cover.ts`, `openBarHtml` in `features/covers/open-bar.ts` |
+| Open, stop and close a cover, and show how far it is open | `coverCommands` in `devices/cover.ts`, `openBarHtml` in `ui/open-bar.ts` |
 | Show and set a room's wake-up alarm, or know when it rings next | `AlarmControl`, `nextRing` in `features/alarm/alarm.ts` |
 | Know the day of the week and the time where the home is | `weekMoment` in `core/time.ts` |
 | Draw an appliance or a robot | `applianceSvg`, `runningBadge` in `devices/appliance/`, `drawing.ts` in `devices/vacuum/` |
@@ -207,7 +207,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Work out how a robot's map lies on the plan | `fitMatrix` in `devices/vacuum/fit.ts` |
 | Say what is about to be saved, and why it wasn't | `changesHtml`, `Refusal` in `features/setup/page/review.ts` |
 | Compare two versions of the settings, or put together what two people changed, or take back one change | `differences`, `merge`, `revert` in `features/setup/merge.ts` |
-| Run one of the home's buttons, or lock a door | `runAction`, `lockDoor` in `features/actions/` |
+| Run one of the home's buttons | `runAction` in `features/actions/actions.ts` |
+| Lock a door | `lockDoor` in `features/device-list/actions.ts` |
 | Say in a header what goes on in the home | `homeFacts` in `features/warnings/facts.ts` |
 | Draw a light bulb, or a room as a tile | `ui/bulb.ts`, `features/lights/tile.ts` |
 | Show the new value until Home Assistant confirms it | `Pending` |

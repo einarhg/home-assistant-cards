@@ -9,7 +9,7 @@ import { emptiedKey, markEmptied } from '../../devices/appliance/index.ts';
 import { lampsOn } from '../../devices/light/lamps.ts';
 import { lampsOf } from '../../devices/light/room-lights.ts';
 import { weatherName } from '../../devices/weather.ts';
-import { lockDoor } from '../../features/actions/actions.ts';
+import { lockDoor } from '../../features/device-list/actions.ts';
 import { PageWeather, pageWeatherCss } from '../../features/floorplan/outside/page-weather.ts';
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf } from '../../home/home.ts';

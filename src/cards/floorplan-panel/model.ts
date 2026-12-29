@@ -3,8 +3,7 @@
 import { stateOf } from '../../core/ha.ts';
 import type { HassRegistry, HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
-import { say } from '../../core/say.ts';
-import { isUnderWay, isWaiting, readAppliance, statusWord, timeLeft, watches } from '../../devices/appliance/index.ts';
+import { applianceText, watches } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
@@ -126,23 +125,8 @@ export class PlanModel {
     return room.presence.some((id) => stateOf(this.hass, id) === 'on');
   }
 
-  /** An appliance in a few words. `named`: where its name isn't beside them, as on its room's label. */
-  applianceText(appliance: Appliance, named = true) {
-    const { hass } = this;
-    const { name } = appliance;
-    const state = readAppliance(hass, appliance);
-    const underWay = isUnderWay(state);
-    if (!underWay && isWaiting(hass, appliance)) return say('Empty {name:lower}', { name });
-    if (state.running) {
-      const left = timeLeft(state.secondsLeft);
-      return left ? say('{time} left', { time: left }) : say('Running');
-    }
-    const word = statusWord(appliance, state);
-    // Paused, about to start, or waiting for somebody: its time doesn't pass.
-    if (underWay) return word;
-    if (state.finished) return say('Done');
-    return named ? say('{name} {word:lower}', { name, word }) : word;
-  }
+  /** An appliance in a few words. `named`: not on its room's label, or where its name is beside them. */
+  applianceText(appliance: Appliance, named = true) { return applianceText(this.hass, appliance, named); }
 
   appliances(room: MapRoom) {
     return devicesIn(this.home, room.id, 'appliance');

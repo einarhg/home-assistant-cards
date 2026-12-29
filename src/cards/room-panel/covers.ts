@@ -3,7 +3,7 @@
 import type { HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { coverCommands, coverLook, coverName, coverPosition, coversName } from '../../devices/cover.ts';
-import { openBarHtml } from '../../features/covers/open-bar.ts';
+import { openBarHtml } from '../../ui/open-bar.ts';
 import { devicesIn } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { html, nothing } from '../../ui/html.ts';

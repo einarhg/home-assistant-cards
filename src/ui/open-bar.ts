@@ -1,7 +1,7 @@
 // How far a curtain or a blind is open, as a small bar: a dark track, filled in the tint of what is on. The card gives it its size.
 
-import { html } from '../../ui/html.ts';
-import { ACTIVE, TINT_EDGE, u } from '../../ui/styles.ts';
+import { html } from './html.ts';
+import { ACTIVE, TINT_EDGE, u } from './styles.ts';
 
 /** `open`: 0–100. */
 export const openBarHtml = (open: number) => html`<span class="mini" style="--p:${open}%"><i></i></span>`;

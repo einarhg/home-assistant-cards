@@ -1,7 +1,6 @@
-// What a tap does that isn't about one card: the home's own buttons (scripts, scenes, switches, or every lamp off), and
-// locking a door.
+// What the home's own buttons do: scripts, scenes, switches, or every lamp off.
 
-import { canLock, stateOf } from '../../core/ha.ts';
+import { stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { allLightsOff } from '../../devices/light/room-lights.ts';
 import type { Action } from '../../home/home.ts';
@@ -9,11 +8,6 @@ import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
 
 type Host = Pick<CardHost, 'home' | 'hass' | 'toast' | 'report' | 'call' | 'redraw'>;
-
-/** Locks a door that is unlocked. No card unlocks one. */
-export function lockDoor(card: Host, entity: string) {
-  if (canLock(stateOf(card.hass, entity))) void card.report(card.call('lock', 'lock', { entity_id: entity }), say('Locking…'));
-}
 
 /**
  * Runs a button. One that needs two taps only arms on the first, and says its whole name: a short one may be on it. The button of a script

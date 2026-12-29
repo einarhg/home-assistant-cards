@@ -1,6 +1,6 @@
 // A room’s sheet, the banner for danger and the popup with a part of a robot's page.
 
-import { openBarCss } from '../../features/covers/open-bar.ts';
+import { openBarCss } from '../../ui/open-bar.ts';
 import { adjustCss } from '../../features/lights/adjust.ts';
 import { roomLightsCss } from '../../features/lights/room.ts';
 import { sectionCss } from '../../ui/section.ts';

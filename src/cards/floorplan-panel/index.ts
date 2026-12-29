@@ -26,7 +26,6 @@
 //   badges.ts            the devices on the plan
 //   rail.ts              the side panel's own cards (weather, vacuum buttons, the home's buttons)
 //   sheet.ts             what is in the room sheet
-//   device-rows.ts       a device as a row, in the room sheet and elsewhere
 //   page.ts              the page, with a place for each part to draw in
 //   track.ts             a robot's place and track on the plan
 //   actions.ts           routing map taps and holds

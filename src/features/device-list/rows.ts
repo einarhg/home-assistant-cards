@@ -1,11 +1,11 @@
-// A device as a row: an icon, what it says, and what can be done with it. In its room's sheet, and wherever else the map lists devices.
+// A device as a row: an icon, what it says, and what can be done with it. In its room's sheet on the map, and wherever else devices are listed.
 
 import { canLock, isMissing, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { powerText, wattsOf } from '../../core/power.ts';
 import { cap, humanize } from '../../core/text.ts';
-import { wordsOf } from '../../devices/appliance/index.ts';
+import { applianceText, wordsOf } from '../../devices/appliance/index.ts';
 import { coverCommands, coverLook, coverName, coverPosition } from '../../devices/cover.ts';
 import { readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
 import type { Detector } from '../../devices/detector.ts';
@@ -17,14 +17,13 @@ import type { Other } from '../../devices/other/index.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
-import { openBarHtml } from '../../features/covers/open-bar.ts';
 import type { Device } from '../../home/home.ts';
 import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { openBarHtml } from '../../ui/open-bar.ts';
 import { sectionHtml } from '../../ui/section.ts';
-import type { PlanModel } from './model.ts';
 
 type Part = Html | string;
 /** A row: an icon, `label` and what is on the right. */
@@ -126,8 +125,8 @@ function heaterLine(hass: HassStates | undefined, heater: Device<'heater'>) {
 }
 
 /** Any device by itself, with its name: for a list that isn't about one room. */
-function deviceRow(model: PlanModel, device: Device) {
-  const { hass } = model, { entity, name } = device;
+function deviceRow(hass: PlayerHass | undefined, device: Device) {
+  const { entity, name } = device;
   const plain = (icon: string, says: string) => kv(device.icon ?? icon, [name, says].filter(Boolean).join(' · '), buttons(more(entity, say('More'))));
   switch (device.kind) {
     case 'lock': return lockRow(hass, device);
@@ -136,7 +135,7 @@ function deviceRow(model: PlanModel, device: Device) {
     case 'heater': return heaterLine(hass, device);
     case 'player': return speakerRow(hass, device);
     case 'appliance':
-      return kv(wordsOf(device).icon, `${name} · ${model.applianceText(device, false)}`, buttons(['', { 'data-wash': device.id }, say('Details')]));
+      return kv(wordsOf(device).icon, `${name} · ${applianceText(hass, device, false)}`, buttons(['', { 'data-wash': device.id }, say('Details')]));
     case 'other': {
       const { says, icon } = readOther(hass, device);
       return plain(icon, says);
@@ -149,7 +148,7 @@ function deviceRow(model: PlanModel, device: Device) {
 }
 
 /** Devices of any kind, wherever they are. One that has more to say or to press has a section of its own, with a line for each fact. */
-export function deviceSections(model: PlanModel, devices: readonly Device[], armed: string | null) {
+export function deviceSections(hass: PlayerHass | undefined, devices: readonly Device[], armed: string | null) {
   const sections: Html[] = [];
   let plain: Html[] = [];
   const close = () => {
@@ -157,9 +156,9 @@ export function deviceSections(model: PlanModel, devices: readonly Device[], arm
     plain = [];
   };
   for (const device of devices) {
-    const row = deviceRow(model, device);
-    const facts = device.kind === 'other' ? readOther(model.hass, device).facts : [];
-    const pressed = device.kind === 'other' ? pressable(model.hass, device, armed) : '';
+    const row = deviceRow(hass, device);
+    const facts = device.kind === 'other' ? readOther(hass, device).facts : [];
+    const pressed = device.kind === 'other' ? pressable(hass, device, armed) : '';
     if (!facts.length && !pressed) plain.push(row);
     else {
       close();

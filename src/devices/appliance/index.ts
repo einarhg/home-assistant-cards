@@ -1,6 +1,7 @@
 // Washers, dryers and dishwashers, whatever their brand. The cards read and command an appliance here.
 
 import { stateOf } from '../../core/ha.ts';
+import { say } from '../../core/say.ts';
 import type { Call } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
 import { offerFrom } from './commands.ts';
@@ -9,6 +10,7 @@ import { general, stateEntity, typeOf } from './general.ts';
 import { homeConnectCloud } from './home-connect-cloud.ts';
 import { homeConnect } from './home-connect.ts';
 import type { Appliance, ApplianceModule, ApplianceState, Hass } from './types.ts';
+import { statusWord, timeLeft } from './words.ts';
 
 export { stateEntity, typeOf };
 export type { Offer, Press } from './commands.ts';
@@ -34,3 +36,18 @@ export const offerOf = (hass: Hass, appliance: Appliance, press: Press) => offer
 /** Every entity the cards must watch. */
 export const watches = (appliance: Appliance) =>
   [appliance.entity, appliance.waiting, ...Object.values(appliance.entities ?? {}), ...(appliance.problems ?? [])].filter((id) => id != null);
+
+/** What one does in a few words. `named`: where its name isn't beside them. */
+export function applianceText(hass: Hass, appliance: Appliance, named = true) {
+  const { name } = appliance, state = readAppliance(hass, appliance), underWay = isUnderWay(state);
+  if (!underWay && isWaiting(hass, appliance)) return say('Empty {name:lower}', { name });
+  if (state.running) {
+    const left = timeLeft(state.secondsLeft);
+    return left ? say('{time} left', { time: left }) : say('Running');
+  }
+  const word = statusWord(appliance, state);
+  // Paused, about to start, or waiting for somebody: its time doesn't pass.
+  if (underWay) return word;
+  if (state.finished) return say('Done');
+  return named ? say('{name} {word:lower}', { name, word }) : word;
+}

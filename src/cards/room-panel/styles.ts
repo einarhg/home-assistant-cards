@@ -3,7 +3,7 @@
 // in units of --u, which follows the card's own size, so it all scales with the screen. Portrait (a phone) stacks the
 // same parts.
 
-import { openBarCss } from '../../features/covers/open-bar.ts';
+import { openBarCss } from '../../ui/open-bar.ts';
 import { dialGlowCss } from '../../features/climate/dial.ts';
 import { pageWeatherCss } from '../../features/floorplan/outside/page-weather.ts';
 import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';

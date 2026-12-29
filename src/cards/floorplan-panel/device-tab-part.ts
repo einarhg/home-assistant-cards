@@ -5,6 +5,7 @@
 import { say } from '../../core/say.ts';
 import type { Word } from '../../core/languages.ts';
 import { tabRequest } from '../../features/setup/page/llm.ts';
+import { deviceSections } from '../../features/device-list/rows.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { devicesOn } from '../../home/home.ts';
 import { DEVICE_TABS } from '../../home/settings.ts';
@@ -13,7 +14,6 @@ import { copyText } from '../../ui/clipboard.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
-import { deviceSections } from './device-rows.ts';
 
 const EMPTY: Readonly<Record<DeviceTab, Word>> = {
   security: 'Nothing is on this tab yet. It is for locks, doors, detectors, windows, an alarm system and cameras.',
@@ -38,7 +38,7 @@ export class DeviceTabPart {
     const worst = warnings(hass, home).map(({ entity }) => entity);
     const placeOf = ({ entity }: { entity: string }) => (worst.includes(entity) ? worst.indexOf(entity) : worst.length);
     const devices = devicesOn(home, open).sort((a, b) => placeOf(a) - placeOf(b));
-    card.fill('device-tab', devices.length ? html`${deviceSections(card.model, devices, card.confirm.armed)}` : this.emptyHtml(open));
+    card.fill('device-tab', devices.length ? html`${deviceSections(hass, devices, card.confirm.armed)}` : this.emptyHtml(open));
   }
 
   /** What belongs here. Whoever may change the settings gets the words for an LLM, which can fill it. */
