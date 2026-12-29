@@ -52,9 +52,10 @@ export function slidePanel(root: ShadowRoot) {
   const page = root.getElementById('root')!;
   const room = root.getElementById('rail')!.getBoundingClientRect().top - root.querySelector('.head')!.getBoundingClientRect().bottom;
   page.scrollTo({ top: isUp(root) ? 0 : Math.min(room, 0.6 * page.clientHeight), behavior: still() ? 'auto' : 'smooth' });
+  if (still()) nameEdge(root);
 }
 
-/** The panel's edge says to a screen reader what a tap on it does now. */
+/** The panel's edge says to a screen reader what a tap on it does now. It follows the scrolling, which a busy browser tells of late: a jump says so itself. */
 export function nameEdge(root: ShadowRoot) {
   const up = isUp(root), edge = root.querySelector('.grip');
   edge?.setAttribute('aria-expanded', String(up));
@@ -67,6 +68,7 @@ export function reveal(root: ShadowRoot, control: string) {
   if (!el) return;
   const hidden = el.getBoundingClientRect().bottom + 10 - page.getBoundingClientRect().bottom;
   if (hidden > 0) page.scrollBy({ top: hidden, behavior: still() ? 'auto' : 'smooth' });
+  if (still()) nameEdge(root);
 }
 
 /** Scrolls a box as little as it takes to show all of `el` below `top`, or its upper part where there is no room for more. */
