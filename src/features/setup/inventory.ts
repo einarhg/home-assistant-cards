@@ -74,11 +74,12 @@ function byModule(device: DeviceFacts): Thing | undefined {
     const entity = module && main(device.entities);
     if (!module || !entity) continue;
     const type = kind === 'appliance' ? typeOf(device) : undefined;
-    if (kind === 'appliance' && !type) return { unclear: true };
     const { found: roles, unsure } = rolesIn(module.roles, device, entity);
     const general = module.id === 'general';
+    const unclear = kind === 'appliance' && !type;
     return {
-      kind, entity, roles, support: general ? 'basics' : 'full', module: general ? undefined : module.id, moduleName: module.name,
+      ...(unclear ? { unclear } : { kind }), entity, roles, support: unclear ? 'none' : general ? 'basics' : 'full',
+      module: general ? undefined : module.id, moduleName: module.name,
       ...(type && { type }), ...(unsure.length && { unsure }),
     };
   }

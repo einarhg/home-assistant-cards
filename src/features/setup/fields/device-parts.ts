@@ -21,7 +21,7 @@ const deviceAt = (settings: Settings, at: string) => valueAt(settings, stepsOf(a
 const entitiesOf = (value: unknown) => (value ?? {}) as Readonly<Record<string, string>>;
 
 /** The entities that the module of a device can use, by what for. */
-function rolesOf({ kind, module }: Device & { module?: string }) {
+export function rolesOf({ kind, module }: Pick<Device, 'kind'> & { module?: string | undefined }) {
   const all = modulesOf(kind);
   return (all.find(({ id }) => id === (module ?? 'general')) ?? all.find(({ id }) => id === 'general'))?.roles ?? {};
 }

@@ -7,8 +7,8 @@ import { say } from '../../core/say.ts';
 import { durationText } from '../../core/time.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
-import { isRecord } from '../../home/rules.ts';
 import type { Ask } from '../../home/store.ts';
+import { relatedTo } from './related.ts';
 
 export interface Extra {
   name: string;
@@ -42,13 +42,6 @@ export const notSetUp = (home: Home) => [
   ...(!home.rooms.some(({ alarm }) => alarm) ? [say('a wake-up alarm')] : []),
 ];
 
-/** The automations that Home Assistant knows to use an entity, or nothing when it doesn't answer. */
-async function relatedTo(ask: Ask, id: string) {
-  const related = await Promise.resolve(ask({ type: 'search/related', item_type: 'entity', item_id: id })).catch(() => undefined);
-  if (!isRecord(related) || !Object.keys(related).length) return undefined;
-  return Array.isArray(related.automation) ? related.automation.map(String) : [];
-}
-
 async function check(ask: Ask, hass: HassStates, { name, helpers, drives }: Needs, now: number): Promise<Extra> {
   const is = (state: Extra['state'], about: string): Extra => ({ name, state, about });
   const gone = helpers.filter((id): id is string => !!id && !stateObj(hass, id));
@@ -58,7 +51,7 @@ async function check(ask: Ask, hass: HassStates, { name, helpers, drives }: Need
   if (answers.every((answer) => !answer)) {
     return is('unknown', say('Its helpers are there. Home Assistant doesn’t say whether an automation uses them.'));
   }
-  const automations = [...new Set(answers.flatMap((answer) => answer ?? []))];
+  const automations = [...new Set(answers.flatMap((answer) => answer?.('automation') ?? []))];
   const called = (id: string) => String(attrOf(hass, id, 'friendly_name') ?? id);
   const on = automations.filter((id) => stateOf(hass, id) === 'on');
   if (!automations.length) {

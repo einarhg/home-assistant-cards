@@ -35,6 +35,10 @@ export abstract class ListForm<T extends object> extends DraftForm {
   protected abstract addHtml(): Html;
   /** What there is to say about the open one, besides its fields. */
   protected notes(_item: T): Html | '' { return ''; }
+  /** What takes the place of the open one's fields, while something else is done with it. */
+  protected instead(_item: T): Html | undefined { return undefined; }
+  /** What else can be done with it, beside its place in the list. */
+  protected more(_item: T, _n: number): Html | '' { return ''; }
   /** One is taken out. */
   protected remove(n: number) { this.list = this.list.filter((_, at) => at !== n); }
 
@@ -81,6 +85,8 @@ export abstract class ListForm<T extends object> extends DraftForm {
   }
 
   private openHtml(item: T, n: number) {
+    const instead = this.instead(item);
+    if (instead) return html`<div class="room part">${instead}</div>`;
     return html`<div class="room part">${this.notes(item)}${this.key === 'actions'
       ? topics.buttons.map(({ title, keys, id }) => html`<section class="room" data-group-id=${id}><h3>${say(title)}</h3>
         ${this.fields.html(`actions/${n}`, { only: keys })}</section>`)
@@ -88,7 +94,7 @@ export abstract class ListForm<T extends object> extends DraftForm {
         ${this.fields.html(`devices/${n}`, id === 'identity' ? { only: identity } : { without: identity })}</section>`)}
       <nav class="btns"><button class="btn" data-do="up" data-n=${n} ?disabled=${!n}>${say('Earlier')}</button>
         <button class="btn" data-do="down" data-n=${n} ?disabled=${n === this.list.length - 1}>${say('Later')}</button>
-        <button class="btn" data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
+        ${this.more(item, n)}<button class="btn" data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
   }
 
   private changedAt(item: T, n: number) {

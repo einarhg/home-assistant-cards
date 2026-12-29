@@ -11,6 +11,7 @@ import { haIcon } from '../../ui/icon.ts';
 import { idFrom } from './draft.ts';
 import { entitySays } from './entities.ts';
 import type { FormField } from './form.ts';
+import { DeviceSwap } from './device-swap.ts';
 import { DEVICE_ICONS, KINDS } from './fields/device-labels.ts';
 import { deviceName, roomName } from './fields/words.ts';
 import { inventory } from './inventory.ts';
@@ -29,6 +30,9 @@ export class DevicesForm extends ListForm<Device> {
   /** Somebody looks for a new one. */
   private adding = false;
   private wanted = '';
+  /** Another machine takes the place of the open one. */
+  private swap: DeviceSwap | undefined;
+  private focus = '';
 
   /** `found`: the entity of a device that Home Assistant has, to add it at once. */
   constructor(source: Settings, hass: SetupHass, found?: string) {
@@ -43,19 +47,42 @@ export class DevicesForm extends ListForm<Device> {
   get lacks() { return this.missingPath ? say('Each device needs an entity.') : ''; }
 
   override input(field: FormField) {
+    if (this.swap?.input(field)) return;
     if (field.name === 'wanted') this.wanted = field.value;
     else super.input(field);
   }
 
   override act(data: DOMStringMap) {
     const { do: what, kind, entity } = data;
-    if (what === 'add') {
+    if (what === 'swap') {
+      this.show(Number(data.n));
+      this.swap = new DeviceSwap(this, Number(data.n));
+      this.focus = '[name=swap],[data-do=unswap]';
+    } else if (what === 'unswap' || what === 'swapped') {
+      if (what === 'unswap') this.swap?.leave();
+      this.show(this.open);
+      this.focus = '[data-do=swap]';
+    } else if (what === 'add') {
       this.adding = !this.adding;
       this.wanted = '';
       this.show(undefined);
     } else if (what === 'found') this.take(this.found.find((one) => one.entity === entity && one.kind === kind));
     else if (what === 'kind' && isKind(kind)) this.make({ kind, ...(kind === 'appliance' && { type: 'washer' }) });
     else super.act(data);
+  }
+
+  protected override show(n: number | undefined) {
+    this.swap = undefined;
+    super.show(n);
+  }
+  protected override restarted() {
+    this.swap = undefined;
+    super.restarted();
+  }
+  override takeFocus() {
+    const { focus } = this;
+    this.focus = '';
+    return focus || super.takeFocus();
   }
 
   /** What Home Assistant has and the settings don't. */
@@ -96,6 +123,14 @@ export class DevicesForm extends ListForm<Device> {
     const { floors } = this.draft.plan ?? {};
     const placed = device.at || device.kind === 'person' || 'line' in device && device.line || 'opening' in device && device.opening;
     return !floors?.length || placed ? '' : html`<p class="note">${say('It isn’t on the plan yet. Save it, and then put it there under “Floor plan”.')}</p>`;
+  }
+
+  protected override instead() { return this.swap?.html(); }
+  /** While another machine is chosen, its list says what changes. */
+  review() { return this.swap?.tellsAll(this.source) ? html`` : undefined; }
+  /** A person is nobody else. */
+  protected override more({ kind, entity }: Device, n: number) {
+    return kind === 'person' || !entity ? '' : html`<button class="btn" data-do="swap" data-n=${n}>${say('Replaced by another one')}</button>`;
   }
 
   protected addHtml() {

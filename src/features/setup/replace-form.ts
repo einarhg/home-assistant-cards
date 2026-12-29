@@ -11,11 +11,13 @@ import { byEntityName, describeEntity, entitySelect, found, searchHtml } from '.
 import type { EntityGroup } from './entities.ts';
 import { DraftForm } from './form.ts';
 import type { FormField } from './form.ts';
+import { inventory } from './inventory.ts';
 import type { SetupHass } from './inventory.ts';
 import { hides } from './ignored-form.ts';
 import { pathOf } from './fields/paths.ts';
-import { placeName } from './fields/words.ts';
+import { deviceName, placeName } from './fields/words.ts';
 import { ignoredOf, pathsOf, placeOf, withReplaced } from './places.ts';
+import { entitiesIn, mixedIn } from './replace-device.ts';
 
 /** Nothing in its place. */
 const NONE = '-';
@@ -114,6 +116,19 @@ export class ReplaceForm extends DraftForm {
         optionHtml(value, text, value === (ignored.get(key) ?? '')))}</select></label>`)}`;
   }
 
+  /** An entity that is a part of a machine: all of that may be new, and one part of another machine is a mistake. */
+  private machineHtml() {
+    const { hass, source, draft, entity, by } = this;
+    const n = (source.devices ?? []).findIndex((device) => entitiesIn(device).includes(entity)), device = source.devices?.[n];
+    if (!device || device.kind === 'person' || entitiesIn(device).length < 2) return '';
+    const isMixed = by && by !== NONE && mixedIn(inventory(hass), [draft.devices![n]!]).length;
+    const name = deviceName(device);
+    return html`<div class=${isMixed ? 'gone' : ''}><p>${isMixed
+      ? say('{name} would have parts of two machines, so a button may start the wrong one.', { name })
+      : say('This is one part of {name}. Is the whole machine new?', { name })}</p>
+      <button class="btn" data-a="devices" data-n=${n} data-swap="true">${say('Replace the whole device')}</button></div>`;
+  }
+
   private goneHtml() {
     const { hass, source, gone } = this;
     return gone.length ? html`<div class="gone"><strong>${say('This goes from the cards too, because it can’t be without it:')}</strong>
@@ -137,7 +152,7 @@ export class ReplaceForm extends DraftForm {
           groups: [[say('Most like it'), likely], [say('The others'), others]],
         })}</label>
         ${matches ? html`<p class="note">${say('Nothing like it has that name.')}</p>` : ''}
-        ${this.goneHtml()}${this.ignoredHtml()}
+        ${this.machineHtml()}${this.goneHtml()}${this.ignoredHtml()}
         ${by && by !== NONE ? html`<p>${describeEntity(hass, entity)} → ${describeEntity(hass, by)}</p>` : ''}` : ''}
     </div>`;
   }

@@ -10,7 +10,6 @@ import { copyText } from '../../../ui/clipboard.ts';
 import { html } from '../../../ui/html.ts';
 import { readHome } from '../../../home/home.ts';
 import { RoomEditor } from '../room-editor.ts';
-import { PlanForm } from '../plan/plan-form.ts';
 import { compareHtml } from './compare.ts';
 import { draft } from '../draft.ts';
 import { changesInWords } from '../fields/words.ts';
@@ -230,9 +229,10 @@ export class HomeSettings extends Editing {
     }
     const form = formFor(a, this.source, this.hass ?? {}, target, this.pictures);
     if (form) {
-      if (form instanceof RoomEditor || form instanceof PlanForm) form.refresh = () => this.dragged();
+      form.refresh = () => this.dragged();
+      form.ask = this.hass?.callWS && this.ask;
       if (add) form.act?.({ do: 'add' });
-      if (data.n && 'listKey' in form && form.listKey) form.act?.({ do: 'reveal', n: data.n });
+      if (data.n && 'listKey' in form && form.listKey) form.act?.({ do: data.swap ? 'swap' : 'reveal', n: data.n });
       if (a === 'plan' && Number(data.level) > 0) form.act?.({ do: 'floor', floor: data.level! });
       this.first.target = target.topic;
       this.fromRooms = fromRooms && (a === 'room' || a === 'order');

@@ -58,10 +58,13 @@ const detailsHtml = (hass: SetupHass, mayEdit: boolean, open: boolean, settings:
   const add = (devices: readonly { entity: string; name: string }[]) => html`<ul class="places">${devices.map(({ entity, name }) =>
     html`<li><div><span>${name}</span>
     <button class="btn" data-a="devices" data-entity=${entity} aria-label=${say('Add {name}', { name })}>${say('Add')}</button></div></li>`)}</ul>`;
+  const choose = (machines: readonly { id: string; name: string }[]) => html`<nav class="btns">${machines.map(({ id, name }) =>
+    html`<button class="btn" data-a="devices" data-swap="true" data-n=${settings.devices?.findIndex((device) => device.id === id) ?? ''}>${
+      say('Choose the right machine for {name}', { name })}</button>`)}</nav>`;
   const inside = entities ? placesHtml(hass, entities, mayEdit, settings) : mayEdit && remedy && 'devices' in remedy ? add(remedy.devices) : linesHtml(lines);
-  return html`<details ?open=${open}><summary>${title} <b>${lines.length}</b></summary>${inside}${
-    mayEdit && remedy && 'form' in remedy ? html`<nav class="btns"><button class="btn" data-a=${remedy.form}>${say('Put them there')}</button></nav>`
-      : ''}</details>`;
+  const after = !mayEdit || !remedy ? '' : 'machines' in remedy ? choose(remedy.machines) : 'form' in remedy
+    ? html`<nav class="btns"><button class="btn" data-a=${remedy.form}>${say('Put them there')}</button></nav>` : '';
+  return html`<details ?open=${open}><summary>${title} <b>${lines.length}</b></summary>${inside}${after}</details>`;
 };
 const partsHtml = (hass: SetupHass, mayEdit: boolean, ones: readonly Found[], matters: readonly Matter[],
   settings = homeStore.settings as Settings) => MATTERS.filter(([matter]) =>

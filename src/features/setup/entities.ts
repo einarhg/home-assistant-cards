@@ -14,10 +14,10 @@ export function entitySays(hass: SetupHass, id: string) {
   const entity = stateObj(hass, id);
   if (!entity) return say('Not in Home Assistant');
   const { state, attributes: a = {} } = entity;
+  // When a script or a button was used last tells nobody which one it is. One that nobody has used yet isn't offline.
+  if (/^(script|scene|button|input_button)\./.test(id)) return state === 'unavailable' ? say('Offline') : '';
   if (isMissing(state)) return say('Offline');
   if (id.startsWith('climate.')) return a.current_temperature == null ? '' : `${numberText(Number(a.current_temperature))}°`;
-  // When a script or a button was used last tells nobody which one it is.
-  if (/^(script|scene|button|input_button)\./.test(id)) return '';
   if (state === 'on' || state === 'off') return say(state === 'on' ? 'On' : 'Off');
   return `${Number.isFinite(Number(state)) ? numberText(state) : humanize(state)}${a.unit_of_measurement ? ` ${String(a.unit_of_measurement)}` : ''}`;
 }

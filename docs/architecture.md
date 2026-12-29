@@ -196,6 +196,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Read or change one place in the settings by its path, or say in words what it is | `valueAt`, `withValue`, `withoutItem`, `knownAt` in `features/setup/fields/paths.ts`, `placeName`, `changedPlaces` in `words.ts` |
 | Take a room out of the settings, with all that names it | `withoutRoom` in `features/setup/take-out.ts` |
 | Say where in the settings an entity is, or put another in its place | `placeOf`, `pathsOf`, `replaceEntity`, `ignoredOf`, and `withReplaced` for what goes with it, in `features/setup/places.ts`, `candidates` in `replace-form.ts` |
+| Put another machine in the place of a device, or see whether a device has parts of two | `candidatesFor`, `replacedBy`, `mixedIn` in `features/setup/replace-device.ts`. `DeviceSwap` in `device-swap.ts` shows it |
+| Ask Home Assistant which automations, scripts or scenes use an entity or a device | `relatedTo` in `features/setup/related.ts` |
 | Find or make dashboards with the cards, or see whether an automation uses a helper | `cardPlaces`, `makeDashboard`, `removeDashboard` in `features/setup/dashboards.ts`, `checkExtras` in `extras.ts` |
 | Pick a lamp or device on a small plan, or from a list | `marksOf`, `marksSvg`, `markListHtml`, `closeTo` in `features/setup/plan/marks.ts` |
 | Let somebody drag something on the plan in the settings | A `Handle` in a `Mode` (`features/setup/plan/`), with what moves along in `shapes.ts` |

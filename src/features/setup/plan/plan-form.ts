@@ -193,7 +193,6 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     event.preventDefault();
     this.refresh?.();
   };
-  refresh?: () => void;
 
   private middleOf({ view: { x, y, w, h } }: Floor): Point {
     const wide = w / ZOOMS[this.zoom]! / 2, high = h / ZOOMS[this.zoom]! / 2, [cx, cy] = this.centre ?? [x + w / 2, y + h / 2];

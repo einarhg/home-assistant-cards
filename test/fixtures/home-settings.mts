@@ -11,6 +11,26 @@ const HASS = {
   user: { is_admin: true },
 };
 const states = { ...house(), 'lawn_mower.demo_mower': s('docked'), 'lock.demo_back': s('locked') };
+/** A new washer beside the old one, and what still uses the old one. */
+const newWasher = {
+  'sensor.demo_new_washer_machine_state': s('stop', { friendly_name: 'New washer State' }),
+  'button.demo_new_washer_start': s('unknown', { friendly_name: 'New washer Start' }),
+  'button.demo_new_washer_stop': s('unknown', { friendly_name: 'New washer Stop' }),
+  'button.demo_new_washer_quick_pause': s('unknown', { friendly_name: 'New washer Quick pause' }),
+  'sensor.demo_new_washer_completion_time': s('2026-12-17T01:30:00Z', { friendly_name: 'New washer Finishes', device_class: 'timestamp' }),
+};
+const twoWashers = {
+  states: { ...states, ...newWasher, 'automation.demo_laundry': s('on', { id: '1700000000001', friendly_name: 'Laundry waiting' }),
+    'script.demo_rinse': s('off', { friendly_name: 'Rinse once more' }) },
+  hass: {
+    ...HASS,
+    entities: { ...HASS.entities,
+      ...Object.fromEntries(Object.keys(states).filter((id) => id.includes('demo_washing_machine')).map((id) => [id, { device_id: 'old_washer' }])),
+      ...Object.fromEntries(Object.keys(newWasher).map((id) => [id, { device_id: 'new_washer' }])) },
+    devices: { ...HASS.devices, old_washer: { name: 'Demo washing machine', area_id: null }, new_washer: { name: 'Demo new washer', area_id: 'kitchen' } },
+    ws: { 'search/related': { automation: ['automation.demo_laundry'], script: ['script.demo_rinse'] } },
+  },
+};
 
 export default {
   tag: 'home-settings-card',
@@ -52,6 +72,9 @@ export default {
     { name: 'form-room', about: 'Everything that a bedroom can have, with the lights to pick from open.', viewport: 'phone', states, hass: HASS,
       prep: [{ click: '[data-a=rooms]' }, { click: '[data-room=bedroom]' }, { click: '[data-topic=lights]' }, { click: '[data-do=f-open][data-at="rooms/bedroom/light"]' }] },
     { name: 'form-devices', about: 'The devices, with the fields of the washer.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }] },
+    { name: 'form-device-swap', about: 'Another washer in the place of one: each entity before and after, and what still uses the old one.', viewport: 'phone', ...twoWashers,
+      prep: [{ click: '[data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }, { click: '[data-do=swap]' },
+        { pick: { from: '[name=swap]', value: 'sensor.demo_new_washer_machine_state' } }] },
     { name: 'form-devices-add', about: 'What Home Assistant has and the settings don’t, and every kind of device.', states, hass: HASS, prep: [{ click: '[data-a=devices]' }, { click: '[data-do=add]' }] },
     { name: 'form-home', about: 'The language, the weather, the tabs and the other settings of the home as a whole.', states, hass: HASS, prep: [{ click: '[data-a=home]' }] },
     { name: 'form-films', about: 'Movie night by hand, with one group of lamps open.', viewport: 'phone', states, hass: HASS,

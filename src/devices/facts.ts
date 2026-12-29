@@ -54,7 +54,7 @@ const wordsOf = (text: string) => text.toLowerCase().split(/[^\p{L}\d]+/u).filte
 const MACHINE = /^(?:washer|washing|dryer|tumble|dishwasher|laundry|machine)$/;
 
 /** What an entity is called without its device: "program_start" of button.utility_washer_program_start. */
-function ownNames({ name, entities }: DeviceFacts) {
+export function ownNames({ name, entities }: DeviceFacts) {
   const ids = entities.map(({ id }) => id.split('.')[1]!.split('_'));
   const device = wordsOf(name);
   // Somebody may have named the device anew: then what all of its entities begin with, which leaves each at least a word.

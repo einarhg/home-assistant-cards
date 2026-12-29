@@ -2,6 +2,7 @@
 
 import { EDGE, px, SKY, TYPE, WARN, WELL } from '../../ui/styles.ts';
 import { backgroundFormCss } from './background-form.ts';
+import { swapCss } from './device-swap.ts';
 import { widgetsCss } from './fields/widgets.ts';
 import { planCss } from './plan/plan-css.ts';
 import { powerLightsCss } from './power-lights.ts';
@@ -21,6 +22,7 @@ export const formCss = `
   .room .gone{padding:${px(12)};border:1px solid ${WARN}8c;border-radius:${px(12)}}
   ${backgroundFormCss}
   ${powerLightsCss}
+  ${swapCss}
   .listed{display:grid;gap:${px(8)};margin-top:${px(16)}}
   .listed .btn.wide{width:100%}
   .listed .btn.wide>span{flex:1}

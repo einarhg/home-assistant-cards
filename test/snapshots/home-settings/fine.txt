@@ -460,7 +460,7 @@
 [28] data-a=replace data-entity=binary_sensor.demo_ikea_motion_sensor_occupancy "Replace"
   tap 1: button text "Cancel"; button class "btn quiet"
 [29] data-a=replace data-entity=sensor.demo_robot_charging_state "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Cancel"; button class "btn quiet"
 [30] data-a=replace data-entity=binary_sensor.demo_robot_mop_status "Replace"
   tap 1: only the screen changed
 [31] data-a=replace data-entity=button.demo_robot_identify "Replace"

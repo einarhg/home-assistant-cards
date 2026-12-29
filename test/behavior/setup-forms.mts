@@ -5,7 +5,7 @@ import { enterOnButton, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 import { keepSaved } from './home-settings.mts';
 
-type Saved = { rooms: Record<string, Record<string, unknown>>; actions?: { name: string }[]; plan: { floors: { rooms: Record<string, { lamps: { name: string; lights: string[]; at: number[] }[] }> }[] } };
+type Saved = { rooms: Record<string, Record<string, unknown>>; devices: Record<string, unknown>[]; actions?: { name: string }[]; plan: { floors: { rooms: Record<string, { lamps: { name: string; lights: string[]; at: number[] }[] }> }[] } };
 const saved = (page: Page) => page.evaluate(() => window.settings as never) as Promise<Saved>;
 const save = async (page: Page) => {
   await page.locator('[data-a=save]').click({ timeout: 3000 });
@@ -282,6 +282,72 @@ export const setupForms: Behavior[] = [
       await page.locator('[data-a=undo]').click();
       await page.locator('.saved').waitFor({ state: 'detached', timeout: 3000 });
       assert.deepEqual(await saved(page), before);
+    },
+  },
+  {
+    name: 'a new washer takes the place of the old one with a few taps, the automations to change are links, and Undo brings the old one back',
+    scenario: 'form-device-swap',
+    async check(page) {
+      await keepSaved(page);
+      const before = await saved(page), old = before.devices.find(({ id }) => id === 'washer')!;
+      const form = page.locator('.picker-list .part'), text = async () => (await form.textContent() ?? '').replace(/\s+/g, ' ');
+      await page.locator('[data-do=unswap]').click();
+      assert.ok(await page.locator('[data-a=save]').isDisabled(), 'the old one is kept, so there is nothing to save');
+      const start = page.locator('[data-do=swap]');
+      assert.ok(await start.evaluate((el) => el.matches(':focus')), 'the keyboard is back where it began');
+      await start.click();
+      const list = page.locator('[name=swap]');
+      assert.ok(await list.evaluate((el) => el.matches(':focus')));
+      assert.ok(await page.locator('[data-a=save]').isDisabled());
+      await list.selectOption('sensor.demo_new_washer_machine_state');
+      const link = form.locator('a', { hasText: 'Laundry waiting' });
+      await link.waitFor({ timeout: 2000 });
+      assert.deepEqual([await link.getAttribute('href'), await link.getAttribute('target')], ['/config/automation/edit/1700000000001', '_blank']);
+      assert.match(await text(), /Starts it\s*button\.demo_washing_machine_start.*New washer Start/);
+      assert.match(await text(), /nothing like these, so they go:.*Pauses it button\.demo_washing_machine_pause/);
+      assert.match(await text(), /none is taken: New washer Quick pause/);
+      assert.deepEqual(await page.evaluate(() => window.calls.filter((call) => !/search\/related/.test(call))), [], 'neither machine is told anything');
+      assert.equal(await page.evaluate(() => { const { root } = window.testCard(); return root.querySelector('.scroll')!.scrollWidth - root.querySelector('.scroll')!.clientWidth; }), 0);
+      await save(page);
+      const now = (await saved(page)).devices.find(({ id }) => id === 'washer')!;
+      assert.deepEqual([now.name, now.room, now.at, now.waiting], [old.name, old.room, old.at, old.waiting]);
+      assert.equal(now.entity, 'sensor.demo_new_washer_machine_state');
+      assert.doesNotMatch(JSON.stringify(now), /demo_washing_machine/);
+      await page.locator('[data-a=undo]').click();
+      await page.locator('.saved').waitFor({ state: 'detached', timeout: 3000 });
+      assert.deepEqual(await saved(page), before);
+    },
+  },
+  {
+    name: 'a part of another machine is warned of, and leads to the whole device, from the form for one entity and from the report', scenario: 'form-device-swap',
+    async check(page) {
+      await page.locator('[data-a=cancel]').click();
+      await page.locator('[data-a=discard]').click();
+      await page.locator('.tasks [data-a=replace]').click();
+      await page.locator('[name=entity]').selectOption('button.demo_washing_machine_start');
+      const whole = page.locator('[data-a=devices][data-swap]');
+      assert.match(await page.locator('.content').textContent() ?? '', /one part of Washer/);
+      await whole.click();
+      const title = page.locator('.picker-list .part h3', { hasText: 'Another one in the place of Washer' });
+      await title.waitFor({ timeout: 2000 });
+      await page.locator('[data-a=cancel]').click();
+      await page.locator('.tasks [data-a=replace]').click();
+      await page.locator('[name=entity]').selectOption('button.demo_washing_machine_start');
+      await page.locator('[name=by]').selectOption('button.demo_new_washer_start');
+      assert.match(await page.locator('.gone').textContent() ?? '', /parts of two machines/);
+      await keepSaved(page);
+      await save(page);
+      await page.locator('[data-a=done]').click();
+      await page.locator('details.repair > summary').click();
+      const choose = page.locator('.repair button', { hasText: 'Choose the right machine for Washer' });
+      if (!await choose.isVisible()) await page.locator('.repair details', { hasText: 'Two machines in one device' }).locator('summary').click();
+      await choose.click();
+      await title.waitFor({ timeout: 2000 });
+      const choices = (await page.locator('[name=swap] option').allTextContents()).slice(1).map((name) => name.split(' · ')[0]);
+      assert.deepEqual([...choices].sort(), ['Demo new washer', 'Demo washing machine'], 'either may be the right one');
+      await page.locator('[name=swap]').selectOption('sensor.demo_new_washer_machine_state');
+      await save(page);
+      assert.doesNotMatch(JSON.stringify((await saved(page)).devices.find(({ id }) => id === 'washer')), /demo_washing_machine/);
     },
   },
   {

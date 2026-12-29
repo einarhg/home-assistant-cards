@@ -560,17 +560,32 @@ in the same room comes first, and a search finds it by its name, room or ID. Wha
 | Form | What it does |
 |---|---|
 | **Rooms** | Everything about a room: its area, name and icon, its lights and which of them go with its power button, its thermostat and sensors, its scenes and its [wake-up alarm](#room-panel). Pick the area first: a new room gets the area's light and thermostat, and gets others when you change the area, except for what you picked yourself. A note says when something you picked is in another area. Clear a sensor to get the area's own again. Renaming keeps the room's ID and its place on the plan. **Take the room out** also takes out what names it: its place on the plan with its lamps, and its place in buttons and robots. **Order of the rooms** is for every list |
-| **Devices** | Each device with all that its kind can have. **Add a device** lists what Home Assistant has and the settings don't, with its room, module and entities filled in, and every kind to start from nothing. **Fill in what Home Assistant has** finds the other entities of a device later |
+| **Devices** | Each device with all that its kind can have. **Add a device** lists what Home Assistant has and the settings don't, with its room, module and entities filled in, and every kind to start from nothing. **Fill in what Home Assistant has** finds the other entities of a device later. [**Replaced by another one**](#another-machine-in-the-place-of-one) is for a new washer, robot or lock |
 | **Floor plan** | [The plan to drag things on](#the-floor-plan-by-hand) |
 | **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |
 | **General** | The language and the clock, the main room and the one with the outside reading, the weather, which tabs the Home Map has and their order, the modes of the thermostats, and the rest of [`home`](settings.md#home) |
 | **Background style** | [Choose a sky](#background-style) for the whole home |
 | **Movie night** | The menu for films: its script, its groups of lamps and how bright each is. [A blueprint](../home-assistant/README.md#films) makes the script, which has the same list of lamps: change both |
 | **Texts** | Every text of the cards |
-| **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. With nothing in its place, only what can't be without it goes too, and the form names each of those: an alarm keeps its times without the helper for its lights. What Home health ignores stays with the old one unless you say otherwise. What is gone or offline has the button **Replace** in the lists above, too |
+| **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. With nothing in its place, only what can't be without it goes too, and the form names each of those: an alarm keeps its times without the helper for its lights. What Home health ignores stays with the old one unless you say otherwise. What is gone or offline has the button **Replace** in the lists above, too. It warns when the new one is a part of another machine than the rest of the device, and leads to [the whole device](#another-machine-in-the-place-of-one) |
 | **Ignored problems** | Which kind of problem is hidden for each entity |
 | **Make a dashboard** | A new dashboard with the map, or without a floor plan with the small cards for what the home has. It shows what will be on it first, and which rooms won't be, and changes no other dashboard. Everybody sees it, or only administrators. It can take it away again after a question, as long as nobody has changed it |
 | **JSON editor** | The full settings as JSON, and [private modules](devices.md#writing-a-private-module) |
+
+### Another machine in the place of one
+
+**Devices**, the device, **Replaced by another one**. The list has what Home Assistant knows of the same kind and the settings don't name yet, the likeliest
+first. Choose one, and look before you save:
+
+- **Each entity before and after.** The device keeps its ID, name, room, icon, places and reminder of a finished load. Its other entities become the ones
+  of the new machine that do the same. A plug or a helper that isn't a part of the old machine stays.
+- **What still uses the old one** in Home Assistant: its automations, scripts and scenes, each a link to where it is changed. The cards don't change those.
+  Home Assistant doesn't know what reads an entity only in a template.
+- **What goes,** because the new machine has nothing like it, or because it was only true of the old one, such as the place of a robot's map.
+- **What nobody can tell apart,** such as two buttons that both seem to pause it. None is taken until you choose one.
+
+No command goes to either machine. **Keep the old one** takes it all back, and so does **Undo** after a save. When a device has parts of two machines, the
+page says so under **Needs repair**, and either of them can be chosen here.
 
 ### The floor plan by hand
 

@@ -13,6 +13,7 @@ import { inventory, roomEntities } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
 import { privateModules } from './private.ts';
 import type { PrivateReport } from './private.ts';
+import { mixedIn } from './replace-device.ts';
 import { robotMaps } from './robot-maps.ts';
 import type { RobotMaps } from './robot-maps.ts';
 
@@ -81,15 +82,6 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
   const hasOwn = (device: FoundDevice) => own.some(({ devices }) => devices.some((d) => d === moduleNow(device)));
   const roomOf = (device: FoundDevice) => home.rooms.find(({ area }) => area && area === device.area)?.id;
   const settled = found.filter(inUse);
-  /** The machine that an entity belongs to. A plug or a helper is none, so a home may use those with any. */
-  const machineOf = (kind: Device['kind'], entity: string) => found.find((one) => one.kind === kind && one.entities.some(({ id }) => id === entity));
-  const mixed = [...devicesOf(home, 'appliance'), ...devicesOf(home, 'vacuum')].flatMap((device) => {
-    const own = machineOf(device.kind, device.entity);
-    return Object.values(device.entities ?? {}).flatMap((entity) => {
-      const theirs = own && machineOf(device.kind, entity);
-      return theirs && theirs.id !== own.id ? [{ device, entity, other: theirs.name }] : [];
-    });
-  });
   return {
     missing: readHome(settings, { areas: hass.areas }).missing,
     gone: named.filter(({ entity }) => !exists(entity)),
@@ -101,7 +93,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
       return names.length > 1 ? `${names.join(', ')}: ${light}` : [];
     }),
     roomless: roomEntities(hass).filter((id) => !used.has(id) && !groups.includes(id) && !lamps.includes(id) && !isCovered(hass, home, id)),
-    mixed,
+    mixed: mixedIn(found, home.devices),
     addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: roomOf(device) })),
     better: settled.filter((device) => {
       const now = moduleNow(device);
@@ -135,8 +127,8 @@ export type Matter = 'repair' | 'away' | 'more';
 type Named = SetupReport['gone'][number];
 const namedLines = (entities: Named[]) => ({ entities, lines: entities.map(({ entity, path }) => `${entity} (${path})`) });
 
-/** What somebody can do about it on the page at once: add the devices, or put the lights on the plan. */
-export type Remedy = { devices: { entity: string; name: string }[] } | { form: 'plan' };
+/** What somebody can do about it on the page at once: add the devices, choose which machine one is, or put the lights on the plan. */
+export type Remedy = { devices: { entity: string; name: string }[] } | { machines: { id: string; name: string }[] } | { form: 'plan' };
 
 /**
  * The report as short paragraphs, each a heading and its lines, what needs somebody first. Empty ones are left out. `entities`: what the lines
@@ -150,6 +142,7 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     {
       title: 'Two machines in one device, so a button may start the wrong one', matter: 'repair',
       lines: r.mixed.map(({ device, entity, other }) => say('{name}: {entity} belongs to {other}', { name: device.name, entity, other })),
+      remedy: { machines: [...new Set(r.mixed.map(({ device }) => device))] },
     },
     {
       title: 'Private modules that don’t work. Their devices work as without them', matter: 'repair',

@@ -138,6 +138,14 @@ details[open]>summary::before{transform:rotate(90deg)}
 .goes span{flex:1;min-width:0;overflow-wrap:anywhere}
 .goes small{color:#c1cfe0;font-size:14px}
 .goes p{margin:4px 0 0;font-size:14px;color:#c1cfe0}
+.room .exchanged{list-style:none;padding:0}
+.exchanged li{display:grid;gap:calc(var(--s,1px)*4);padding:calc(var(--s,1px)*8) 0;border-top:1px solid #f0f7ff1c}
+.exchanged b{font-weight:500}
+.exchanged div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(var(--s,1px)*8);font-size:calc(var(--s,1px)*15)}
+.exchanged ha-icon{--mdc-icon-size:18px;color:#c1cfe0}
+.exchanged :is(span,em){min-width:0;overflow-wrap:anywhere}
+.exchanged small{display:block}
+.exchanged em{font-style:normal;color:#ff8585}
 .listed{display:grid;gap:calc(var(--s,1px)*8);margin-top:calc(var(--s,1px)*16)}
 .listed .btn.wide{width:100%}
 .listed .btn.wide>span{flex:1}

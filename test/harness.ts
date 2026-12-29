@@ -9,6 +9,8 @@ export interface Prep {
   wait?: number;
   click?: string;
   hold?: string;
+  /** A list, and what is chosen in it. */
+  pick?: { from: string; value: string };
 }
 export interface Extra {
   ws?: Record<string, unknown>;
@@ -223,6 +225,15 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
   if (!root) throw new Error(`Missing shadow root on ${tag}`);
   for (const step of prep || []) {
     if (step.wait) await tick(step.wait);
+    if (step.pick) {
+      const list = root.querySelector<HTMLSelectElement>(step.pick.from);
+      if (!list) throw new Error(`prep: nothing matches ${step.pick.from}`);
+      list.value = step.pick.value;
+      list.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      list.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+      await frames();
+      await tick(30);
+    }
     const how = step.click ? 'click' : step.hold ? 'hold' : null;
     const selector = step.click || step.hold;
     if (!how || !selector) continue;

@@ -1,6 +1,7 @@
 // The forms for a part of the settings. The page around them checks what they make, says what changes, and saves it.
 
 import type { Settings } from '../../home/settings.ts';
+import type { Ask } from '../../home/store.ts';
 import type { Html } from '../../ui/html.ts';
 import { Fields } from './fields/fields.ts';
 import type { SetupHass } from './inventory.ts';
@@ -40,6 +41,10 @@ export interface SetupForm {
   takeFocus?(): string;
   /** Something in it is dragged, or moved with the arrow keys. */
   readonly drags?: Drags;
+  /** The page draws it again, once something that it waited for is there. */
+  refresh?: (() => void) | undefined;
+  /** For what isn't among the states of Home Assistant. It only reads. */
+  ask?: Ask | undefined;
 }
 
 /** What a finger does on a form's drawing. Each says whether that was for the form. */
@@ -58,6 +63,8 @@ export abstract class DraftForm implements SetupForm {
   draft: Settings;
   readonly hass: SetupHass;
   readonly fields: Fields;
+  refresh?: (() => void) | undefined;
+  ask?: Ask | undefined;
   abstract readonly title: string;
 
   constructor(source: Settings, hass: SetupHass) {
