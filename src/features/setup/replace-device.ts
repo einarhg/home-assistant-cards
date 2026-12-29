@@ -4,7 +4,9 @@
 import { stateObj } from '../../core/ha.ts';
 import { ownNames } from '../../devices/facts.ts';
 import type { EntityFacts } from '../../devices/facts.ts';
+import { strangerIn as applianceIn } from '../../devices/appliance/index.ts';
 import { doesSomething, isRestart } from '../../devices/strays.ts';
+import { strangerIn as robotIn } from '../../devices/vacuum/index.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions, usedEntities } from '../../home/used.ts';
 import { rolesOf } from './fields/device-parts.ts';
@@ -23,14 +25,14 @@ export const entitiesIn = (device: object) => mentions({ ...device, waiting: und
 const isKind = (found: FoundDevice, kind: Device['kind']) => found.kind === kind || (kind === 'appliance' && !!found.unclear);
 const has = ({ entities }: FoundDevice, some: readonly string[]) => entities.some(({ id }) => some.includes(id));
 
-/** Entities of a device that are another machine's of the same kind. A plug or a helper is no machine, so any device may use one. */
-export function mixedIn<D extends Named>(found: readonly FoundDevice[], devices: readonly D[]) {
-  return devices.filter(({ kind }) => kind === 'appliance' || kind === 'vacuum').flatMap((device) => {
-    const of = (entity: string) => found.find((one) => one.kind === device.kind && has(one, [entity]));
-    const own = of(device.entity);
+/** Entities of a device that are another machine's of the same kind. A plug or a helper is no machine, so any device may use one. `only`: just this one. */
+export function mixedIn<D extends Named>(hass: SetupHass, devices: readonly D[], only?: D) {
+  return devices.filter((one) => (one.kind === 'appliance' || one.kind === 'vacuum') && (!only || one === only)).flatMap((device) => {
+    const others = devices.filter((one) => one !== device && one.kind === device.kind), machine = { entity: device.entity, others };
+    const strangerIn = device.kind === 'vacuum' ? robotIn : applianceIn;
     return Object.values(device.entities ?? {}).flatMap((entity) => {
-      const theirs = own && of(entity);
-      return theirs && theirs.id !== own.id ? [{ device, entity, other: theirs.name }] : [];
+      const id = strangerIn(hass, machine, entity), about = id && hass.devices?.[id];
+      return id ? [{ device, entity, other: (about && (about.name_by_user || about.name)) || id }] : [];
     });
   });
 }

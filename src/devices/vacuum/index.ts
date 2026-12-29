@@ -10,8 +10,10 @@ import type { Units } from '../../core/units.ts';
 import { floorOf } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { hasDomain } from '../facts.ts';
+import type { DeviceFacts } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
-import { isStray } from '../strays.ts';
+import { isStray, otherMachine } from '../strays.ts';
+import type { Machine } from '../strays.ts';
 import { general } from './general.ts';
 import type { Hass, Vacuum, VacuumCommand, VacuumModule, VacuumState } from './types.ts';
 import { xiaomiMiot } from './xiaomi-miot.ts';
@@ -86,6 +88,13 @@ const PRESSED: Partial<Record<VacuumCommand['do'], Word>> = {
 };
 
 type Confirm = Pick<ConfirmTap, 'tap' | 'go'>;
+const isRobot = (device: DeviceFacts) => hasDomain(device, 'vacuum');
+/** The device of another robot that an entity in its settings belongs to, if it does. */
+export const strangerIn = (hass: Hass, vacuum: Machine, entity: string) => otherMachine(hass, vacuum, entity, isRobot);
+/** What a tap on its button does now, besides starting it. */
+const insteadOf = (hass: Hass, vacuum: Vacuum) => { const { cleaning, paused } = readVacuum(hass, vacuum); return cleaning ? 'home' : paused ? 'resume' : ''; };
+/** Before its button is drawn: one that somebody else started no longer waits for a second tap to start. */
+export const settleStart = (hass: Hass, vacuum: Vacuum, confirm: Pick<ConfirmTap, 'settle'>) => confirm.settle(everywhereKey(vacuum), insteadOf(hass, vacuum));
 type VacuumHost = Pick<CardHost, 'hass' | 'isConnected' | 'redraw' | 'call' | 'toast'>;
 
 /** Home Assistant asks some robots how they are only twice a minute. One that has done nothing after this has ignored the command, or not got it. */
@@ -145,8 +154,7 @@ export class VacuumControl {
 
   /** Sends the robot home while it cleans, and lets it go on when it is paused. Else it starts, in the given zones or everywhere. */
   toggle(vacuum: Vacuum, zones: string[], confirm: Confirm) {
-    const { cleaning, paused } = readVacuum(this.card.hass, vacuum);
-    const now = cleaning ? 'home' : paused ? 'resume' : undefined;
+    const now = insteadOf(this.card.hass, vacuum);
     // Somebody else may have started it between the two taps that start it.
     if (now && !confirm.go(everywhereKey(vacuum), now, false)) return Promise.resolve(false);
     if (now) return this.run(vacuum, { do: now });
@@ -171,7 +179,7 @@ export class VacuumControl {
     }
     const call = moduleOf(vacuum).call(card.hass, vacuum, command);
     // A button of another robot that the settings name for this one by mistake.
-    if (!call || isStray(card.hass, vacuum.entity, String(call[2].entity_id ?? ''), (device) => hasDomain(device, 'vacuum'))) return false;
+    if (!call || isStray(card.hass, vacuum, String(call[2].entity_id ?? ''), isRobot)) return false;
     const before = this.doing(vacuum);
     const request = card.call(...call);
     const word = PRESSED[command.do];

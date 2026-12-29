@@ -99,7 +99,11 @@ export interface Floor extends ReturnType<typeof geometry> {
 
 type Kinds = DeviceSettings;
 export type Kind = keyof Kinds;
-type Placed<T> = Omit<T, 'room' | 'name' | 'at_portrait'> & { name: string; room?: Room | undefined; atPortrait?: Point | undefined };
+/** `others`: of a machine, the others of its kind in this home, by what the settings name for each. */
+type Placed<T> = Omit<T, 'room' | 'name' | 'at_portrait'> & {
+  name: string; room?: Room | undefined; atPortrait?: Point | undefined;
+  others?: readonly { entity: string; entities?: Readonly<Record<string, string>> | undefined }[];
+};
 export type Device<K extends Kind = Kind> = { [P in K]: Placed<Kinds[P]> }[K];
 
 export type Action = Omit<ActionSettings, 'show' | 'message'> & { key: string; message: string; show: readonly Screen[] };
@@ -233,6 +237,11 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     const { room: roomId, name, at_portrait: atPortrait, ...rest } = d;
     return { ...rest, atPortrait, room: find(roomId, path + '.room'), name: name ?? usualName(d) } as Device;
   });
+
+  for (const one of devices) {
+    if (one.kind !== 'appliance' && one.kind !== 'vacuum') continue;
+    one.others = devices.flatMap((other) => (other !== one && other.kind === one.kind ? [{ entity: other.entity, entities: other.entities }] : []));
+  }
 
   const openings = new Set<string>();
   const levels = new Set<string>();

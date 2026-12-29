@@ -8,7 +8,7 @@ import type { VacuumCommand } from '../../src/devices/vacuum/types.ts';
 import { VacuumControl } from '../../src/devices/vacuum/index.ts';
 import { inventory } from '../../src/features/setup/inventory.ts';
 import type { SetupHass } from '../../src/features/setup/inventory.ts';
-import { replacedBy } from '../../src/features/setup/replace-device.ts';
+import { mixedIn, replacedBy } from '../../src/features/setup/replace-device.ts';
 import { readHome } from '../../src/home/home.ts';
 import type { Settings } from '../../src/home/settings.ts';
 import { homeWith } from './made-home.mts';
@@ -40,6 +40,31 @@ test('a plug, a finger robot and a helper serve any machine, and so does everyth
   const byPlug = commandOf(hass as never, washer({ start: 'button.old_washer_start' }, 'sensor.plug_power'), { do: 'start' });
   assert.deepEqual(byPlug?.[2], { entity_id: 'button.old_washer_start' }, 'known by its plug, and the only machine here');
   assert.deepEqual(offered({ states: hass.states } as SetupHass, washer({ start: 'button.old_washer_start' })), { start: 'button.old_washer_start' });
+});
+
+test('another machine is known by the settings and by what it has, whatever it is called and in any language', () => {
+  const parts = (id: string, state: string): [string, string, ...Entity[]] => ['cellar', 'x', [`sensor.${id}_status`, state], [`switch.${id}_power`, 'on'], [`button.${id}_start`, 'unknown'], [`button.${id}_stop`, 'unknown']];
+  for (const [a, b] of [['washer_a', 'washer_b'], ['alpha', 'beta'], ['waschmaschine_alt', 'waschmaschine_neu']] as const) {
+    const hass = homeWith({ cellar: 'Cellar' }, { [a]: parts(a, 'running'), [b]: parts(b, 'ready') });
+    const mixed = { start: `button.${a}_start`, power: `switch.${a}_power`, stop: `button.${b}_stop` }, two = washer(mixed, `sensor.${b}_status`), one = { ...washer({}, `sensor.${a}_status`), id: 'a' };
+    for (const devices of [[one, two], [two]]) {
+      const home = readHome({ version: 2, rooms: {}, devices } as never).home!, here = home.devices.find(({ id }) => id === 'w') as Appliance;
+      assert.deepEqual(offered(hass, here), { stop: `button.${b}_stop` }, `${a}, ${devices.length} in the settings`);
+      assert.deepEqual(mixedIn(hass, home.devices).map(({ entity, other }) => [entity, other]), [[mixed.start, a], [mixed.power, a]], 'and the page says so');
+    }
+  }
+});
+
+test('in the settings the other machine may be known by its plug: then its own switch is taken, and not the whole power strip', () => {
+  const hass = homeWith({ cellar: 'Cellar' }, {
+    Strip: ['cellar', 'x', ...[1, 2, 3].flatMap((n): Entity[] => [[`switch.strip_${n}`, 'on'], [`sensor.strip_${n}_power`, '3', { unit_of_measurement: 'W' }]])],
+    Smart: ['cellar', 'x', ['sensor.smart_status', 'ready'], ['button.smart_start', 'unknown'], ['button.smart_stop', 'unknown']],
+  });
+  const dryer = { id: 'd', kind: 'appliance', type: 'dryer', entity: 'sensor.strip_1_power', entities: { power: 'switch.strip_1' } };
+  const powerOf = (entity: string) => offered(hass, readHome({ version: 2, rooms: {}, devices: [dryer, washer({ power: entity }, 'sensor.smart_status')] } as never).home!.devices[1] as Appliance).power;
+  assert.deepEqual([powerOf('switch.strip_1'), powerOf('switch.strip_2')], [undefined, 'switch.strip_2']);
+  const both = readHome({ version: 2, rooms: {}, devices: [dryer, washer({ power: 'switch.strip_2' }, 'sensor.strip_2_power')] } as never).home!;
+  assert.deepEqual(both.devices.map((one) => offered(hass, one as Appliance).power), ['switch.strip_1', 'switch.strip_2']);
 });
 
 test('what starts the device itself anew is no Start, by its class or by its name', () => {

@@ -18,7 +18,7 @@ export class ConfirmTap {
   onExpire: () => void;
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** What was armed last, until its time is over: also when it was drawn anew as something else, and no longer waits. */
-  private meant: { button: string; meaning: string } | undefined;
+  private meant: { button: string; meaning: string | undefined } | undefined;
 
   /** `onExpire` runs when an armed button no longer waits (the card redraws to drop "Tap again"). */
   constructor(onExpire: () => void, { ms = 3000, root }: { ms?: number; root?: ShadowRoot } = {}) {
@@ -63,6 +63,16 @@ export class ConfirmTap {
       return false;
     }
     return !twice || this.tap(button, meaning);
+  }
+
+  /**
+   * Told at every drawing: what a button does now. If that isn't what it waits for, it no longer waits, also when it changes back a moment later:
+   * whoever armed it has seen something else since.
+   */
+  settle(button: string, meaning: string) {
+    if (!this.isFor(button) || this.meant!.meaning === meaning) return;
+    this.armed = null;
+    this.meant!.meaning = undefined;
   }
 
   isArmed(button: string, meaning = '') {

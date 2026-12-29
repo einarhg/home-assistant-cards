@@ -86,14 +86,14 @@ test('of what has no kind of its own, the same sort of thing comes first', () =>
 test('a machine of parts of two is made whole again, with either of them', () => {
   const hass = laundry(), mixed = { ...washer, entities: { ...(washer as { entities: object }).entities, start: 'button.new_washer_start' } } as unknown as Device;
   const settings = home(mixed);
-  assert.deepEqual(mixedIn(inventory(hass), settings.devices!).map(({ entity, other }) => [entity, other]), [['button.new_washer_start', 'New washer']]);
+  assert.deepEqual(mixedIn(hass, settings.devices!).map(({ entity, other }) => [entity, other]), [['button.new_washer_start', 'New washer']]);
   assert.deepEqual(candidatesFor(hass, settings, 0).slice(0, 2).map(({ name }) => name), ['New washer', 'Old washer']);
   const whole = (name: string) => replacedBy(hass, settings, 0, named(hass, name));
   for (const [name, other] of [['New washer', 'old_washer'], ['Old washer', 'new_washer']] as const) {
     const { device, old } = whole(name);
     assert.doesNotMatch(JSON.stringify(device), new RegExp(other));
     assert.deepEqual(old, [name === 'New washer' ? 'Old washer' : 'New washer']);
-    assert.deepEqual(mixedIn(inventory(hass), [device]), []);
+    assert.deepEqual(mixedIn(hass, [device]), []);
   }
   assert.equal((whole('Old washer').device as { module?: string }).module, 'home-connect');
 });

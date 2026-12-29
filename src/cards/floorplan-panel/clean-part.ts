@@ -9,7 +9,7 @@ import { say, sayCount, sayList } from '../../core/say.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { batteryRing, robotSvg } from '../../devices/vacuum/drawing.ts';
 import {
-  canDo, everywhereKey, everywhereText, isBusy, mapNow, moduleOf, readVacuum, roomsBehind, roomZones, vacuumColour, vacuumSummary,
+  canDo, everywhereKey, everywhereText, isBusy, mapNow, moduleOf, readVacuum, roomsBehind, roomZones, settleStart, vacuumColour, vacuumSummary,
 } from '../../devices/vacuum/index.ts';
 import type { Vacuum, VacuumState } from '../../devices/vacuum/index.ts';
 import { createLaundryPanel } from '../../features/laundry/panel.ts';
@@ -269,6 +269,7 @@ export class CleanPart {
     const button = (action: string, name: string, symbol: string, go = false) =>
       html`<button class="btn large${go ? ' go' : ''}" data-cl=${action}>${icon(symbol)}${name}</button>`;
     const home = button('home', say('Send home'), 'home-import-outline');
+    settleStart(this.card.hass, vacuum, this.card.confirm);
     if (robot.cleaning) return [canDo(this.card.hass, vacuum, { do: 'pause' }) ? button('pause', say('Pause'), 'pause') : '', home];
     if (robot.paused) return [button('resume', say('Resume'), 'play', true), home];
     if (robot.returning) return html`<button class="btn large" disabled>${icon('home-import-outline')}${say('On its way home')}</button>`;

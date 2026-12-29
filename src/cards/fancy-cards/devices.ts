@@ -36,7 +36,10 @@ class DevicesCard extends FancyCard {
 
   override onAction(data: DOMStringMap) { this.controls.tap(data); }
 
-  override stop() { this.heaters.stop(); }
+  override stop() {
+    this.heaters.stop();
+    this.confirm.clear();
+  }
 
   override render() {
     const { hass, home, config: { name } } = this;

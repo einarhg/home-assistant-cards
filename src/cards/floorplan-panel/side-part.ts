@@ -1,6 +1,7 @@
 // The side panel on Home (below the map in portrait): music or a film (media-part.ts), weather and the home's buttons.
 
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
+import { settleActions } from '../../features/actions/actions.ts';
 import { tickPlayers } from '../../features/music/music.ts';
 import { nothing } from '../../ui/html.ts';
 import type { HomeMap } from './card.ts';
@@ -26,10 +27,11 @@ export class SidePart {
   }
 
   draw() {
-    const { card, card: { hass, home, confirm: { armed } } } = this;
+    const { card, card: { hass, home, confirm } } = this;
     if (!card.music.volumeDrag) card.fill('rc-mu', card.media.html()); // while its volume is held, the player stays as it is
     card.fill('rc-wx', home.weather ? weatherCardHtml(hass, home, card.forecast(), card.dailyForecast()) : nothing);
-    card.fill('rc-act', actionsHtml(hass, home, armed));
+    settleActions(hass, home.actions, confirm);
+    card.fill('rc-act', actionsHtml(hass, home, confirm.armed));
     this.tick();
     if (!this.progressTimer)
       this.progressTimer = setInterval(() => {

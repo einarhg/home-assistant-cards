@@ -111,7 +111,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
       return names.length > 1 ? `${names.join(', ')}: ${light}` : [];
     }),
     roomless: roomEntities(hass).filter((id) => !used.has(id) && !groups.includes(id) && !lamps.includes(id) && !isCovered(hass, home, id)),
-    mixed: mixedIn(found, home.devices),
+    mixed: mixedIn(hass, home.devices),
     restarts: devicesOf(home, 'appliance').flatMap((device) =>
       Object.values(device.entities ?? {}).filter((entity) => isRestart(hass, entity)).map((entity) => ({ device, entity }))),
     addable: found.filter((device) => device.kind && !inUse(device)).map((device) => ({ device, room: roomOf(device) })),

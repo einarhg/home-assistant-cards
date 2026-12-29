@@ -175,7 +175,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Know what can be asked of an appliance now, and what its button sends | `offerOf` in `devices/appliance/`. Ask again at the tap |
 | Show, read or command a device without a kind of its own | `readOther`, `buttonsOf`, `callOf`, `troubleOf` in `devices/other/` |
 | Tell a car or an electric bike from what belongs to a room | `isVehicle` in `devices/vehicle.ts`. Give it the hidden entities too |
-| Keep a command from another machine's button, or from one that restarts the device | `isStray` in `devices/strays.ts`. For an appliance ask `offerOf`, `commandOf` and `choicesOf`, which do it |
+| Keep a command from another machine's button, or from one that restarts the device | `isStray` and `otherMachine` in `devices/strays.ts`. For an appliance ask `offerOf`, `commandOf` and `choicesOf`, which do it |
 | Get everything Home Assistant has of a device, hidden entities too | `factsOf` in `devices/facts.ts` |
 | Know whether everything that guards the home is closed and answers | `isCalm` in `features/warnings/warnings.ts` |
 | List devices of any kind, each with its name, its facts, its buttons and what can be set on it | `deviceSections` in `features/device-list/rows.ts`, by room `devicesHtml` in `list.ts`. `DeviceControls` in `actions.ts` does what a tap on a row says |
@@ -218,7 +218,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Say in a header what goes on in the home | `homeFacts` in `features/warnings/facts.ts` |
 | Draw a light bulb, or a room as a tile | `ui/bulb.ts`, `features/lights/tile.ts` |
 | Show the new value until Home Assistant confirms it | `Pending` |
-| Ask for a second tap | `ConfirmTap` with the card's root, so that any other tap cancels it, and `twoTapName` and `armedAttributes` for the button, which must not change its size. A button that may do something else by the second tap goes through `go`, with what it means now. All in `ui/confirm-tap.ts` |
+| Ask for a second tap | `ConfirmTap` with the card's root, so that any other tap cancels it, and `twoTapName` and `armedAttributes` for the button, which must not change its size. A button that may do something else by the second tap goes through `go`, with what it means now, and through `settle` at every drawing. For a command that is `lineOf` in `devices/facts.ts`. The rest is in `ui/confirm-tap.ts` |
 | Send a robot through the whole home, or name every room behind a zone | `VacuumControl.everywhere`, `everywhereText`, `cleanRoomText`, `roomsBehind` in `devices/vacuum/` |
 | React to a long press | `bindHold` |
 | Set brightness, warmth or colour | `ui/level-bar.ts`, `devices/light/brightness.ts` |

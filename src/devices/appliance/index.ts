@@ -2,10 +2,11 @@
 
 import { stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { bestFit } from '../facts.ts';
+import { bestFit, findRoles } from '../facts.ts';
 import type { Call, DeviceFacts } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
-import { isStray } from '../strays.ts';
+import { isStray, otherMachine } from '../strays.ts';
+import type { Machine } from '../strays.ts';
 import { offerFrom } from './commands.ts';
 import type { Press } from './commands.ts';
 import { general, stateEntity, typeOf } from './general.ts';
@@ -25,10 +26,17 @@ export const applianceModules: readonly ApplianceModule[] = [homeConnect, homeCo
 const find = moduleFinder('appliance', applianceModules, general);
 /** For the page of the settings. The cards ask the functions below, which leave out what isn't its own. */
 export const moduleOf = (appliance: Appliance) => find(appliance.module);
-const isAppliance = (device: DeviceFacts) => !!typeOf(device) && !!bestFit(applianceModules, device);
+/** It says what it is doing as machines do, or has a state and two buttons for a program. Its name says little: it may be in any language. */
+function isAppliance(device: DeviceFacts) {
+  if (bestFit(applianceModules, device)) return true;
+  const { time_left: _, progress: _p, program: _q, ...buttons } = findRoles(general.roles, device);
+  return !!stateEntity(device.entities) && Object.keys(buttons).length > 1;
+}
+/** The device of another machine that an entity in its settings belongs to, if it does. */
+export const strangerIn = (hass: Hass, appliance: Machine, entity: string) => otherMachine(hass, appliance, entity, isAppliance);
 /** Without what the settings name for it by mistake: nothing goes there, and what it says counts for nothing. The page of the settings names it. */
 function itself(hass: Hass, appliance: Appliance): Appliance {
-  const all = Object.entries(appliance.entities ?? {}), own = all.filter(([, entity]) => !isStray(hass, appliance.entity, entity, isAppliance));
+  const all = Object.entries(appliance.entities ?? {}), own = all.filter(([, entity]) => !isStray(hass, appliance, entity, isAppliance));
   return own.length === all.length ? appliance : { ...appliance, entities: Object.fromEntries(own) };
 }
 export const readAppliance = (hass: Hass, appliance: Appliance): ApplianceState => moduleOf(appliance).read(hass, itself(hass, appliance));

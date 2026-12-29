@@ -12,7 +12,8 @@ import { readDetector, wordsOf as detectorWords } from '../../devices/detector.t
 import type { Detector } from '../../devices/detector.ts';
 import { heaterIcon, readHeater } from '../../devices/heater/heater.ts';
 import { readLock } from '../../devices/lock.ts';
-import { buttonsOf, controlsOf, readOther } from '../../devices/other/index.ts';
+import { lineOf } from '../../devices/facts.ts';
+import { buttonsOf, callOf, controlsOf, readOther } from '../../devices/other/index.ts';
 import type { Control } from '../../devices/other/index.ts';
 import { personName, whereabouts } from '../../devices/person.ts';
 import type { Other } from '../../devices/other/index.ts';
@@ -89,13 +90,18 @@ export function heaterRow(hass: HassStates | undefined, heater: Device<'heater'>
 
 /** What a button of a device is called while it waits for its second tap. */
 export const pressKey = (device: string, button: string) => `press ${device} ${button}`;
+/** All that a button sends now, or '' when it can't. Its name may stay when the settings put another entity behind it. */
+export function pressDoes(hass: HassStates | undefined, device: Other, button: string) {
+  const call = callOf(hass, device, button);
+  return call ? lineOf(call) : '';
+}
 /** What the second tap on a switch does: this entity, and what it is to be. */
 export const switchTo = ({ entity }: Control, to: string) => `${entity} ${to}`;
 
 /** What can be pressed on a device that is of no kind. */
 function pressable(hass: HassStates | undefined, device: Other, armed: string | null) {
   const pressed = buttonsOf(hass, device).map(({ id, name, confirm }) => {
-    const waits = armed === armedKey(pressKey(device.id, id), name);
+    const waits = !!armed && armed === armedKey(pressKey(device.id, id), pressDoes(hass, device, id));
     const tap = { 'data-act': 'press', 'data-id': device.id, 'data-button': id, ...armedAttributes(waits, name) };
     return [waits ? ' warn' : '', tap, confirm ? twoTapName(waits, name) : name] as const;
   });

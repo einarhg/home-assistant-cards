@@ -50,7 +50,7 @@ import { draw, html } from '../../ui/html.ts';
 import { homeWithout } from './config.ts';
 import type { Page, PanelOptions } from './config.ts';
 import { dayOfHumidity } from './humidity.ts';
-import { homePage, readAlarmPage, readCoverPage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
+import { homePage, settleHome, readAlarmPage, readCoverPage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
 import { Sliders } from './sliders.ts';
 import { Space } from './space.ts';
 import { CSS } from './styles.ts';
@@ -220,6 +220,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         const target = room.climate ? this.targets.get(room.climate) : null;
         const pressed = (vacuum: Vacuum) => this.vacuumControl.busy(vacuum);
         const alarm = room.alarm ? this.alarm.read(room.alarm) : null;
+        settleHome(hass, home, this.confirm);
         this.pageModel = homePage(hass, home, room, target, this.humidity, pressed, this.confirm.armed, alarm);
         const { clock, ...shown } = this.pageModel;
         return JSON.stringify([this.page, this.space.short, clock.hour, shown, shown.player && playerSignature(hass, shown.player)]);

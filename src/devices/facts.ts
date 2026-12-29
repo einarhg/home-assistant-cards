@@ -140,3 +140,5 @@ export const bestFit = <M extends Described>(modules: readonly M[], device: Devi
 
 /** A call to Home Assistant: domain, action, data. */
 export type Call = readonly [domain: string, service: string, data: Record<string, unknown>];
+/** All that it does, in a line: a second tap only confirms the very same. */
+export const lineOf = ([domain, service, data]: Call) => `${domain}.${service} ${JSON.stringify(data)}`;

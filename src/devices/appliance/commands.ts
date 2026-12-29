@@ -2,6 +2,7 @@
 // moment for it: nobody may cut the power of a machine that washes, or start one of which nobody knows what it does.
 
 import { stateOf } from '../../core/ha.ts';
+import { lineOf } from '../facts.ts';
 import type { Call } from '../facts.ts';
 import type { Appliance, ApplianceModule, ApplianceState, Hass } from './types.ts';
 
@@ -61,6 +62,5 @@ export function offerFrom(module: ApplianceModule, hass: Hass, appliance: Applia
   const what = press === 'power' ? powerCall(hass, sent, state.off) : { call: sent };
   // One that only its power use tells about may soak or wait with hardly any: off, and yet at work.
   const soaks = state.off && what?.to === 'off';
-  const does = what && `${what.call[0]}.${what.call[1]} ${String(what.call[2].entity_id ?? '')}`;
-  return what && { ...what, does: does!, twice: taps === 2 || soaks, away: isAway(hass, what.call) };
+  return what && { ...what, does: lineOf(what.call), twice: taps === 2 || soaks, away: isAway(hass, what.call) };
 }

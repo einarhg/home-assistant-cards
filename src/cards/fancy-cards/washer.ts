@@ -15,6 +15,7 @@ import { FancyCard, fancyControls } from './base.ts';
 class WasherCard extends FancyCard {
   protected override deviceKind = 'appliance' as const;
   private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
+  override stop() { this.confirm.clear(); }
   private get appliance() {
     const all = devicesOf(this.home, 'appliance');
     return all.find(({ id }) => id === this.config.device) ?? all.find(({ type }) => type === 'washer') ?? all[0];
@@ -55,6 +56,7 @@ class WasherCard extends FancyCard {
     /** A round button; greyed out while its entity is away, left out when there is nothing to ask for now. */
     const button = (press: Press, icon: string, title: string, cls: string) => {
       const offer = offerOf(hass, appliance, press);
+      this.confirm.settle(press, offer?.does ?? '');
       if (!offer) return '';
       const armed = offer.twice && this.confirm.isArmed(press, offer.does);
       const again = say(press === 'stop' ? 'Tap again to stop' : 'Tap again: {name}', { name: title });

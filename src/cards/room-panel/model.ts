@@ -15,9 +15,9 @@ import { roomScenes } from '../../devices/light/scenes.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
 import { dangerOf, detectorsOf, wordsOf } from '../../devices/detector.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
-import { cleanRoomText, everywhereKey, everywhereText, mapChange, readVacuum, roomZones } from '../../devices/vacuum/index.ts';
+import { cleanRoomText, everywhereKey, everywhereText, mapChange, readVacuum, roomZones, settleStart } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
-import { actionKey } from '../../features/actions/actions.ts';
+import { actionKey, settleActions } from '../../features/actions/actions.ts';
 import { together } from '../../features/lights/model.ts';
 import { readPlayer } from '../../features/music/music.ts';
 import { applianceFacts } from '../../features/warnings/facts.ts';
@@ -25,6 +25,7 @@ import { weatherIcon } from '../../devices/weather.ts';
 import { actionsOn, devicesOf, floorOf, mainPlayer } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { outsideReading, roomReadings } from '../../home/rooms.ts';
+import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { pageSky } from '../../ui/sky.ts';
 import type { AlarmNow } from './alarm.ts';
 import { readCovers } from './covers.ts';
@@ -37,6 +38,12 @@ interface HeaderChip {
   cls: string;
   /** What a tap does. */
   act: ChipAction | null;
+}
+
+/** Before the page is made: what waits for a second tap and would do something else by now no longer waits. */
+export function settleHome(hass: States | undefined, home: Home, confirm: ConfirmTap) {
+  settleActions(hass, home.actions, confirm);
+  for (const vacuum of devicesOf(home, 'vacuum')) settleStart(hass, vacuum, confirm);
 }
 
 /**

@@ -49,6 +49,7 @@ export class Laundry {
     const { host: { hass }, options, programId } = this;
     this.retry();
     options.settle(hass);
+    for (const press of Object.values(PRESS)) this.confirm.settle(press!, offerOf(hass, this.appliance, press!)?.does ?? '');
     return laundrySection(hass, this.appliance, {
       shown: (id) => options.value(hass, id),
       program: programId && options.get(programId),

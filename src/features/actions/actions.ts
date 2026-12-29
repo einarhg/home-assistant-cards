@@ -18,6 +18,10 @@ function serviceOf(hass: HassStates | undefined, run: string) {
   if (domain === 'button' || domain === 'input_button') return 'press';
   return on && ['script', 'switch', 'input_boolean'].includes(domain) ? 'turn_off' : 'turn_on';
 }
+/** Before the buttons are drawn: one that would do something else by now no longer waits. */
+export function settleActions(hass: HassStates | undefined, actions: readonly Action[], confirm: ConfirmTap) {
+  for (const { key, run } of actions) confirm.settle(key, serviceOf(hass, run));
+}
 /** What waits for the second tap on a button of the home. */
 export const actionKey = (hass: HassStates | undefined, { key, run }: Action) => armedKey(key, serviceOf(hass, run));
 

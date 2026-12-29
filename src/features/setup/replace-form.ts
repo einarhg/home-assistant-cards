@@ -11,7 +11,6 @@ import { byEntityName, describeEntity, entitySelect, found, searchHtml } from '.
 import type { EntityGroup } from './entities.ts';
 import { DraftForm } from './form.ts';
 import type { FormField } from './form.ts';
-import { inventory } from './inventory.ts';
 import type { SetupHass } from './inventory.ts';
 import { hides } from './ignored-form.ts';
 import { pathOf } from './fields/paths.ts';
@@ -121,7 +120,7 @@ export class ReplaceForm extends DraftForm {
     const { hass, source, draft, entity, by } = this;
     const n = (source.devices ?? []).findIndex((device) => entitiesIn(device).includes(entity)), device = source.devices?.[n];
     if (!device || device.kind === 'person' || entitiesIn(device).length < 2) return '';
-    const isMixed = by && by !== NONE && mixedIn(inventory(hass), [draft.devices![n]!]).length;
+    const isMixed = by && by !== NONE && mixedIn(hass, draft.devices!, draft.devices![n]!).length;
     const name = deviceName(device);
     return html`<div class=${isMixed ? 'gone' : ''}><p>${isMixed
       ? say('{name} would have parts of two machines, so a button may start the wrong one.', { name })

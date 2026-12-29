@@ -6,7 +6,7 @@ import { say } from '../../core/say.ts';
 import { devicesOf } from '../../home/home.ts';
 import { robotMotionCss, robotSvg } from '../../devices/vacuum/drawing.ts';
 import {
-  VacuumControl, canDo, cleanedWords, everywhereKey, everywhereText, moduleOf, readVacuum, vacuumColour,
+  VacuumControl, canDo, cleanedWords, everywhereKey, everywhereText, moduleOf, readVacuum, settleStart, vacuumColour,
 } from '../../devices/vacuum/index.ts';
 import { armedAttributes, ConfirmTap } from '../../ui/confirm-tap.ts';
 import { attributes, html } from '../../ui/html.ts';
@@ -54,7 +54,8 @@ class VacuumCard extends FancyCard {
     const color = vacuumColour(v);
     const tens = battery == null || battery >= 95 ? '' : `-${Math.max(10, 10 * Math.round(battery / 10))}`;
     const level = battery == null ? '' : html`<span>${haIcon(`mdi:battery${tens}`)}${battery}%</span>`;
-    const armed = this.confirm.isArmed(everywhereKey(vacuum)) && !v.cleaning && !v.paused;
+    settleStart(hass, vacuum, this.confirm);
+    const armed = this.confirm.isArmed(everywhereKey(vacuum));
     const text = v.cleaning ? say('Stop & go home') : v.paused ? say('Resume') : everywhereText(this.home, vacuum);
     const label = { 'aria-label': text + ' · ' + name, ...(armed && armedAttributes(true, text)) };
     const dead = v.offline || (!v.cleaning && !canDo(hass, vacuum, { do: 'start' }));

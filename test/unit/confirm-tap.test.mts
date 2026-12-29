@@ -59,7 +59,32 @@ test('a switch that somebody else turned over between two taps isn’t turned ba
   assert.equal(tap(), 'nothing');
   states['switch.c'] = is('on');
   assert.deepEqual([tap(), sent], ['off', []], 'the first tap was long ago for whoever sees it come back');
-  assert.deepEqual([tap(), sent], ['off waits', ['switch.turn_off switch.c']]);
+  assert.deepEqual([tap(), tap(), sent.splice(0)], ['off', 'off waits', ['switch.turn_off switch.c']]);
+  states['switch.c'] = is('on');
+  tap();
+  for (const now of ['off', 'on']) {
+    states['switch.c'] = is(now);
+    void controls.look;
+  }
+  assert.deepEqual([tap(), sent], ['off', []], 'off and on again in between: it no longer waits');
+});
+
+test('a button waits for its very command: when the settings put another one behind the same name, it starts anew', () => {
+  const states: States = { 'sensor.s': is('ready'), 'button.a': is('unknown'), 'button.b': is('unknown') }, about = { id: 's', kind: 'other', entity: 'sensor.s' };
+  const { card, sent } = cardWith(states, { ...about, entities: { start: 'button.a' } }), confirm = new ConfirmTap(() => {}), controls = new DeviceControls(card, confirm);
+  const press = () => controls.tap({ act: 'press', id: 's', button: 'start' }), says = () => {
+    const { home, hass } = card as { home: ReturnType<typeof cardWith>['home']; hass: never };
+    return JSON.stringify(deviceSections(hass, home.devices, controls.look)).includes('Tap again:');
+  };
+  press();
+  assert.equal(says(), true);
+  (card as { home: unknown }).home = cardWith(states, { ...about, entities: { start: 'button.b' } }).home;
+  assert.equal(says(), false);
+  press();
+  assert.deepEqual(sent, []);
+  press();
+  press();
+  assert.deepEqual(sent, ['button.press button.b']);
 });
 
 test('the power button of a washer never turns it on with the second tap that was to turn it off', () => {

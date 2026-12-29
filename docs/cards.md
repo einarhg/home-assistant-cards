@@ -134,7 +134,8 @@ With no room selected, the side panel begins with the home's buttons (`actions`)
 A running script shows **Stop**. Holding Enter cannot confirm a command. Press again after releasing the key.
 Going back through the controls with Shift+Tab brings the map into view before operating a covered badge. A robot is started in [Chores](#chores). A button with `confirm` waits three seconds for a second tap on that same button, even when another runs the same action, and says its whole
 `name` meanwhile, clear of the button. It keeps its size and place, and any other tap cancels it.
-It only confirms what the first tap meant. When somebody else was faster and the button would do something else by then, the second tap does nothing. That
+It only confirms what the first tap meant. When somebody else was faster and the button would do something else by then, the second tap does nothing,
+also when it is back as it was a moment later, or when the settings put another entity behind the same name. That
 goes for every button with two taps: a switch, a script, a robot or a washer. On every card, cleaning everywhere takes two taps too, and says which floor
 in a home with several.
 
@@ -470,7 +471,7 @@ Assistant, and `lamps`, `script` and `saved` in [`films`](settings.md#films).
 
 Without them the menu only shows the film, which takes no more than `films.player`. A film is on while its player plays, waits or loads, and the TV isn't off. A TV that
 only says that it is on counts too, until the player has been paused for three hours. Plex can say for ever that it plays, so there the TV has to show Plex.
-With several TVs it is the one in `films.tv`, or the only one in the room for films. Else any of them may show it. Music is no film. When nothing shows, the menu says why: nothing is on, the player is offline, or it plays and the TV is off. Pause, Stop and the others are only there when the player can do them.
+With several TVs it is the one in `films.tv`, or the only one in the room for films. Else any of them may show it. Neither music nor a podcast is a film. When nothing shows, the menu says why: nothing is on, the player is offline, or it plays and the TV is off. Pause, Stop and the others are only there when the player can do them.
 
 - **Film** and **Intermission** set the lights. The first of them saves the lights as they were, and **Restore** brings
   them back. Restarting Home Assistant or reloading scenes clears what was saved.
@@ -606,7 +607,8 @@ first. Choose one, and look before you save:
 
 No command goes to either machine. **Keep the old one** takes it all back, and so does **Undo** after a save. When a device has parts of two machines, the
 page says so under **Needs repair**, and either of them can be chosen here. Until then the buttons of the other machine are left out on every card, and so is
-one that restarts the device instead of starting a program. A plug, a helper or something that presses a button may serve any machine.
+one that restarts the device instead of starting a program. What another device in the settings is, counts whatever it is called. One that isn't in the settings
+is known by its state and its buttons. A plug, a helper or something that presses a button may serve any machine.
 
 ### The floor plan by hand
 
