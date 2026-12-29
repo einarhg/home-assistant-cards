@@ -33,20 +33,21 @@ const plex: FilmModule = { kind: 'film', id: 'plex', name: 'Plex', icon: 'mdi:pl
 /** The project's modules. A new app is a line here. */
 export const filmModules: readonly FilmModule[] = [plex];
 const find = moduleFinder('film', filmModules, general);
-export interface FilmSetup { player?: string | undefined; module?: string | undefined; tv?: string | undefined }
+/** `tvs`: with several, and nobody has said which one shows films, any of them may. */
+export interface FilmSetup { player?: string | undefined; module?: string | undefined; tv?: string | undefined; tvs?: string[] }
 export function filmModule(setup: FilmSetup): FilmModule {
   const module = find(setup.module);
   return { ...module, name: sayWord(module.name) };
 }
-/** The TV that shows them: the one the settings name, or else the first. */
+/** The TV that shows them: the one the settings name, or else the only one, or the only one in the room for films. */
 export function filmTv(home: Home) {
-  const tvs = devicesOf(home, 'tv');
-  return tvs.find(({ id }) => id === home.films?.tv) ?? tvs[0];
+  const tvs = devicesOf(home, 'tv'), { tv, room } = home.films ?? {}, there = tvs.filter((one) => one.room?.id === room);
+  return tvs.find(({ id }) => id === tv) ?? (tvs.length === 1 ? tvs[0] : there.length === 1 ? there[0] : undefined);
 }
 /** The home's player for films and the TV it is on. */
 export function filmSetup(home: Home): FilmSetup {
-  const { films } = home;
-  return { player: films?.player, module: films?.module, tv: filmTv(home)?.entity };
+  const { films } = home, tv = filmTv(home)?.entity, tvs = tv ? [] : devicesOf(home, 'tv').map(({ entity }) => entity);
+  return { player: films?.player, module: films?.module, tv, ...(tvs.length && { tvs }) };
 }
 
 /** A film that is paused for longer than this was left, if the TV doesn't say that it is still there. */
@@ -56,10 +57,14 @@ export type NoFilm = 'unset' | 'offline' | 'idle' | 'tv-off' | 'tv-other' | 'lef
 
 /** The player of the film that is on now, or why there is none. */
 export function readFilm(hass: HassStates | undefined, setup: FilmSetup, now = Date.now()): { on: string; why?: undefined } | { on?: undefined; why: NoFilm } {
-  const { player, tv } = setup, state = stateOf(hass, player);
+  const { player, tv, tvs = [] } = setup, state = stateOf(hass, player);
   if (!player) return { why: 'unset' };
   if (isMissing(state)) return { why: 'offline' };
-  if (!runs(state)) return { why: 'idle' };
+  if (!runs(state) || attrOf(hass, player, 'media_content_type') === 'music') return { why: 'idle' };
+  if (tvs.length && !tvs.includes(player)) {
+    const each = tvs.map((one) => readFilm(hass, { ...setup, tv: one, tvs: [] }, now));
+    return each.find(({ on }) => on) ?? each.find(({ why }) => why !== 'tv-off') ?? each[0]!;
+  }
   if (!tv || tv === player) return { on: player };
   const screen = stateOf(hass, tv);
   if (isMissing(screen) || screen === 'off' || screen === 'standby') return { why: 'tv-off' };

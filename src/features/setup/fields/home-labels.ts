@@ -62,7 +62,7 @@ export const FILMS: LabelsOf<Films> = {
   saved: { name: 'Scene that keeps the lights as they were', hint: 'The script makes it when a film starts, so it may not be there now.' },
   lamps: { name: 'Groups of lamps', hint: 'The script has the same list. When you change it here, change it there too.', add: 'Add a group', inside: LAMPS },
   room: { name: 'Room' },
-  tv: { name: 'TV', empty: 'The first TV' },
+  tv: { name: 'TV', empty: 'The one in the room for films, or any' },
   player: { name: 'What plays the film', hint: 'A player with its own progress, or the TV itself.' },
   module: { name: 'Module of that player', empty: 'The basics', rare: true },
   levels: { name: 'Where changed levels are kept', hint: 'A text helper.', rare: true },

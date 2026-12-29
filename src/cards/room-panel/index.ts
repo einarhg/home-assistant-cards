@@ -213,7 +213,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'music': {
         const setup = filmSetup(home);
         this.pageModel = readMusic(hass, home);
-        return JSON.stringify([this.pageModel, playerSignature(hass, player), this.sigOf(hass, [setup.player, setup.tv]), this.source]);
+        return JSON.stringify([this.pageModel, playerSignature(hass, player), this.sigOf(hass, [setup.player, setup.tv, ...(setup.tvs ?? [])]), this.source]);
       }
       default: {
         if (!room) return undefined;

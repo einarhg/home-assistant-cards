@@ -93,7 +93,8 @@ export class Movie extends BaseCard<object> {
     const { films, setup } = this;
     if (!films) return '';
     if (this.draft) return 'editing';
-    return this.sigOf(h, [setup.player, setup.tv, films.mode, films.levels, films.script, films.saved, ...films.lamps.flatMap(({ lights }) => lights)]);
+    return this.sigOf(h, [
+      setup.player, setup.tv, ...(setup.tvs ?? []), films.mode, films.levels, films.script, films.saved, ...films.lamps.flatMap(({ lights }) => lights)]);
   }
   timer?: ReturnType<typeof setInterval>;
   get playerId() { return filmOn(this.hass, this.setup); }

@@ -2,7 +2,8 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { filmOn, isRunning, readFilm } from '../../src/devices/player/film.ts';
+import { filmOn, filmSetup, isRunning, readFilm } from '../../src/devices/player/film.ts';
+import { readHome } from '../../src/home/home.ts';
 import { canDo } from '../../src/devices/player/player.ts';
 import { controlFilm, filmHtml, noFilmText } from '../../src/features/films/player.ts';
 import { textOf } from './text-of.mts';
@@ -27,6 +28,24 @@ test('what the player says counts, unless the TV is off, shows something else, o
 test('of Plex the TV has to say that it shows it, because a client that is gone may say for ever that it plays', () => {
   const why = (tv: string, source?: string) => readFilm(hass('playing', tv, source ? { source } : {}), setup('plex'), NOW).why ?? 'on';
   assert.deepEqual([why('playing', 'Plex'), why('buffering', 'Plex'), why('idle', 'Plex'), why('playing', 'Netflix'), why('off', 'Plex')], ['on', 'on', 'tv-other', 'tv-other', 'tv-off']);
+});
+
+test('of several TVs the one for films is meant: by its name, by its room, or whichever shows it, and never just the first', () => {
+  const home = (films: object, ...rooms: string[]) => readHome({ version: 2, rooms: { den: { name: 'Den' }, attic: { name: 'Attic' } }, films: { player: P, ...films },
+    devices: rooms.map((room, i) => ({ id: `tv${i}`, kind: 'tv', entity: `media_player.tv${i}`, room })) } as never).home!;
+  const on = (films: object, ...tvs: string[]) => filmSetup(home(films, ...tvs));
+  assert.equal(on({}, 'den').tv, 'media_player.tv0');
+  assert.equal(on({ tv: 'tv1' }, 'den', 'attic').tv, 'media_player.tv1');
+  assert.equal(on({ room: 'attic' }, 'den', 'attic').tv, 'media_player.tv1');
+  const any = on({}, 'den', 'attic'), why = (one: string, two: string) => readFilm({ states: {
+    [P]: { state: 'playing', attributes: {} }, 'media_player.tv0': { state: one, attributes: {} }, 'media_player.tv1': { state: two, attributes: {} } } } as never, any, NOW).why ?? 'on';
+  assert.deepEqual([any.tv, any.tvs], [undefined, ['media_player.tv0', 'media_player.tv1']]);
+  assert.deepEqual([why('off', 'on'), why('on', 'off'), why('off', 'standby')], ['on', 'on', 'tv-off']);
+});
+
+test('music is no film, also on a TV that only says that it is on', () => {
+  const states = { [P]: { state: 'playing', attributes: { media_content_type: 'music' } }, [T]: { state: 'on', attributes: { source: 'Console' } } };
+  assert.equal(readFilm({ states } as never, setup(), NOW).why, 'idle');
 });
 
 test('the menu says why it shows nothing', () => {

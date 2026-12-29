@@ -1999,7 +1999,7 @@
         "tv": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_-]*$",
-          "description": "The TV, by its device ID"
+          "description": "The TV, by its device ID. Without it the only one, or the only one in `room`. Of several any may show the film"
         },
         "player": {
           "type": "string",

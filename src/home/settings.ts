@@ -247,7 +247,7 @@ const plan = object({
 const films = object({
   name: maybe(about('What the menu is called. "Movie night" unless set', text)),
   room: maybe(roomId),
-  tv: maybe(about('The TV, by its device ID', idOf('tv'))),
+  tv: maybe(about('The TV, by its device ID. Without it the only one, or the only one in `room`. Of several any may show the film', idOf('tv'))),
   player: maybe(about('What plays the film: a player with its own progress, or the TV itself', entity('media_player'))),
   module: moduleName,
   lamps: maybe(about('The groups of lamps, in the order they are shown. With them go `script` and `saved`. Without any of the three the menu only shows'

@@ -358,7 +358,7 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `name` | text | What the menu is called. "Movie night" unless set |
 | `room` | ID | A room, by its ID in `rooms` |
-| `tv` | ID | The TV, by its device ID |
+| `tv` | ID | The TV, by its device ID. Without it the only one, or the only one in `room`. Of several any may show the film |
 | `player` | `media_player.…` | What plays the film: a player with its own progress, or the TV itself |
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
 | `lamps` | list of fields below | The groups of lamps, in the order they are shown. With them go `script` and `saved`. Without any of the three the menu only shows the film. New in 2.29.0 |

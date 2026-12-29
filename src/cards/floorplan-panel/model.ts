@@ -51,9 +51,9 @@ export class PlanModel {
   // sun azimuth matters even if the state string hasn't changed.
   signature(speakers: string[], list?: LightList) {
     const { hass, home, room } = this;
-    const { player, tv } = filmSetup(home);
+    const { player, tv, tvs = [] } = filmSetup(home);
     const { saved, mode, script, lamps = [] } = home.films ?? {};
-    const ids = new Set<string | undefined>([home.sun, home.weather, home.weatherWarnings, home.guestMode, player, tv, saved, mode, script,
+    const ids = new Set<string | undefined>([home.sun, home.weather, home.weatherWarnings, home.guestMode, player, tv, ...tvs, saved, mode, script,
       ...lamps.flatMap(({ lights }) => lights), ...speakers,
       ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...watchedLights(hass, home, room, list?.row)]);
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
