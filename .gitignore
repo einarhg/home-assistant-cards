@@ -4,6 +4,9 @@ test/out/
 *.new
 debug.log
 
+# What somebody gave an LLM to look at, such as a picture of their home. The repository is public.
+.codex-attachments/
+
 # Old copies from before the project setup: kept on disk, not in git.
 backup/
 readable/
