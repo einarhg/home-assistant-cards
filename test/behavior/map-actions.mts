@@ -48,6 +48,28 @@ export const mapActions: Behavior[] = [
     },
   },
   {
+    name: 'what a hot tub was doing is above its draw, for the same hours', scenario: 'heater-in-use',
+    async check(page) {
+      const doing = page.locator('.meter .track.parts'), draw = page.locator('.meter .track:not(.parts)');
+      for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+        await page.setViewportSize({ width, height });
+        const [above, below] = [(await doing.boundingBox())!, (await draw.boundingBox())!];
+        assert.deepEqual([above.x, above.width], [below.x, below.width]);
+        assert.ok(above.y + above.height < below.y);
+      }
+      assert.equal(await page.locator('.meter [data-periodheat]').count(), 2, 'one choice of hours for both');
+      const parts = () => doing.locator('i').evaluateAll((all) => all.map((el) => [el.getAttribute('title'), Math.round(parseFloat((el as HTMLElement).style.width))] as const));
+      assert.deepEqual((await parts()).map(([, wide]) => wide), [89, 11]);
+      const words = page.locator('.meter .key');
+      assert.match(await words.textContent() ?? '', /38°.*5 h 20 min.*40 min/);
+      await page.locator('[data-periodheat="24"]').click();
+      await page.locator('[data-periodheat="24"][aria-pressed=true]').waitFor();
+      const day = await parts();
+      assert.deepEqual(day.map(([, wide]) => wide), [75, 22, 3], 'before that it was heating up');
+      assert.equal(await doing.getAttribute('aria-label'), day.map(([title]) => title).join(', '), 'a reader hears each with its times');
+    },
+  },
+  {
     name: 'the laundry leads to its washer, and opens itself when it has a lock too or the home has no Chores', scenario: 'now',
     async check(page) {
       const lock = { id: 'laundry-lock', kind: 'lock', name: 'Laundry lock', room: 'laundry', entity: 'lock.laundry' };

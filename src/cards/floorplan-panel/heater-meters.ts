@@ -6,18 +6,33 @@ import { numberText, say } from '../../core/say.ts';
 import { durationText, HOUR, MINUTE, timeText } from '../../core/time.ts';
 import { HeaterFeed } from '../../devices/heater/feed.ts';
 import { heaterIcon, highSince, lifetime, readHeater, restoreHeater } from '../../devices/heater/heater.ts';
-import { threshold } from '../../devices/heater/phase.ts';
+import { phaseText, spellsBetween, threshold } from '../../devices/heater/phase.ts';
+import type { Phase } from '../../devices/heater/phase.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Device } from '../../home/home.ts';
-import { html } from '../../ui/html.ts';
+import { DEEP_BLUE, PINK } from '../../ui/colors.ts';
+import { html, nothing } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import { EDGE, HEAT, px, SOFT, TYPE, WARN, WELL } from '../../ui/styles.ts';
+import { EDGE, FAINT, GOOD, HEAT, px, SOFT, TYPE, WARN, WELL } from '../../ui/styles.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
 import { bringInto } from './page.ts';
 
 type Heater = Device<'heater'>;
 interface Recordings { request: HistoryRequest; hours: number; rows: Sample[] }
+
+/**
+ * A colour for each thing it does, in the order of their words below the bar. Any two of them can be told apart, also by somebody who sees
+ * colours differently. Standby is what it is most of the time, and gets none.
+ */
+const DOING: readonly [is: (phase: Phase) => boolean, colour: string][] = [
+  [({ is }) => is === 'heating', HEAT],
+  [({ is, level }) => is === 'keeping' && level !== 'standby', GOOD],
+  [({ is }) => is === 'in-use', PINK],
+  [({ is }) => is === 'cooling', DEEP_BLUE],
+  [({ level }) => level === 'standby', `${FAINT}99`],
+];
 
 export class HeaterMeters {
   private card: () => HomeMap;
@@ -87,6 +102,27 @@ export class HeaterMeters {
     });
   }
 
+  /** What it was doing, in colours, with their words and how long below. Nothing for a heater whose settings don't say how warm it is kept. */
+  private doing(h: Heater, start: number, end: number, pick: Html) {
+    const { home } = this.card(), spells = spellsBetween(h, start, end);
+    if (!spells.length) return '';
+    const said = spells.map(({ from, to, phase }) => ({
+      from, to, look: phase ? DOING.findIndex(([is]) => is(phase)) : DOING.length, word: phase ? phaseText(h, phase) : say('No readings'),
+    }));
+    const text = ({ from, to, word }: (typeof said)[number]) => `${word} ${timeText(from, home)}–${timeText(to, home)}`;
+    const words = [...new Set(said.map(({ look }) => look))].sort((a, b) => a - b).map((look) => {
+      const own = said.filter((one) => one.look === look);
+      return { look, word: own[own.length - 1]!.word, long: own.reduce((sum, { from, to }) => sum + to - from, 0) };
+    });
+    const paint = (look: number) => (DOING[look] ? `background:${DOING[look][1]}` : '');
+    return html`<div class="hours"><small>${say('What it was doing')}</small>${pick}</div>
+      <div class="track parts" role="img" aria-label=${said.map(text).join(', ')}>${said.map((one) =>
+        html`<i class=${DOING[one.look] ? nothing : 'gap'} title=${text(one)} style=${`left:${100 * (one.from - start) / (end - start)}%;width:${
+          100 * (one.to - one.from) / (end - start)}%;${paint(one.look)}`}></i>`)}</div>
+      <div class="key">${words.map(({ look, word, long }) =>
+        html`<span><i class=${DOING[look] ? nothing : 'gap'} style=${paint(look)}></i>${word} <b>${durationText(long)}</b></span>`)}</div>`;
+  }
+
   private history(h: Heater) {
     const record = this.records.get(h.id);
     if (!record) return '';
@@ -119,10 +155,13 @@ export class HeaterMeters {
     if (cursor < end) spans.push(bar(cursor, end, 'gap'));
     const label = say('Above {n} W', { n: threshold(h) });
     const known = cursor !== start, { home } = this.card();
-    return html`<div class="hours"><div><small>${label}</small><b>${!known ? say('No readings')
+    const pick = html`<div class="pick small" role="group" aria-label=${label}>${[6, 24].map((n) =>
+        html`<button data-periodheat=${n} data-id=${h.id} aria-pressed=${hours === n}>${say('{n} h [period]', { n })}</button>`)}</div>`;
+    // The period is that of both bars, so it stands by the first.
+    const doing = this.doing(h, start, end, pick);
+    return html`${doing}<div class="hours"><div><small>${label}</small><b>${!known ? say('No readings')
         : total ? `≈ ${durationText(total)}` : say('{n} min', { n: 0 })}</b></div>
-      <div class="pick small" role="group" aria-label=${label}>${[6, 24].map((n) =>
-        html`<button data-periodheat=${n} data-id=${h.id} aria-pressed=${hours === n}>${say('{n} h [period]', { n })}</button>`)}</div></div>
+      ${doing ? '' : pick}</div>
       ${known ? html`<div class="track" aria-hidden="true">${spans}</div>
         <div class="ends"><span>${timeText(start, home)}</span><span>${timeText(end, home)}</span></div>` : ''}`;
   }
@@ -181,6 +220,11 @@ export const meterCss = `
   .meter .track{position:relative;overflow:hidden;height:${px(16)};margin-top:${px(10)};border-radius:${px(8)};background:${WELL}}
   .meter .track i{position:absolute;inset-block:0;min-width:2px;border-radius:${px(3)}}
   .meter .high{background:${HEAT}}
+  .meter .parts i{min-width:4px}
+  .meter .parts i:not(:last-child){border-right:2px solid transparent;background-clip:padding-box}
+  .meter .key{display:flex;flex-wrap:wrap;gap:${px(4)} ${px(14)};margin-top:${px(8)};font-size:${TYPE.small};color:${SOFT}}
+  .meter .key b{font-size:inherit;color:var(--primary-text-color,#fff);font-variant-numeric:tabular-nums}
+  .meter .key i{display:inline-block;width:${px(10)};height:${px(10)};margin-right:${px(6)};border-radius:${px(3)}}
   .meter .gap{background:repeating-linear-gradient(45deg,transparent 0 3px,#ffffff2e 3px 5px)}
   .meter .ends{display:flex;justify-content:space-between;margin-top:${px(4)};font-size:${TYPE.small};color:${SOFT};font-variant-numeric:tabular-nums}
   .meter .amounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(${px(120)},1fr));gap:${px(8)};margin-top:${px(14)}}

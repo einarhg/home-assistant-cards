@@ -7,6 +7,8 @@ export const AMBER = '#fbbf24';
 export const RED = '#f87171';
 export const BLUE = '#38bdf8';
 export const VIOLET = '#a78bfa';
+export const PINK = '#e879c9';
+export const DEEP_BLUE = '#4c8dff';
 export const ALERT_RED = '#ff5a5a';
 
 /** Colour for a 0–100 level (battery, filter life): green above 50, amber above 20, else red. */

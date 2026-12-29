@@ -534,6 +534,11 @@ to{transform:var(--to)}
 .meter .track{position:relative;overflow:hidden;height:calc(var(--s,1px)*16);margin-top:calc(var(--s,1px)*10);border-radius:calc(var(--s,1px)*8);background:#08101e8c}
 .meter .track i{position:absolute;inset-block:0;min-width:2px;border-radius:calc(var(--s,1px)*3)}
 .meter .high{background:#ffa35c}
+.meter .parts i{min-width:4px}
+.meter .parts i:not(:last-child){border-right:2px solid transparent;background-clip:padding-box}
+.meter .key{display:flex;flex-wrap:wrap;gap:calc(var(--s,1px)*4) calc(var(--s,1px)*14);margin-top:calc(var(--s,1px)*8);font-size:calc(var(--s,1px)*13);color:#c1cfe0}
+.meter .key b{font-size:inherit;color:var(--primary-text-color,#fff);font-variant-numeric:tabular-nums}
+.meter .key i{display:inline-block;width:calc(var(--s,1px)*10);height:calc(var(--s,1px)*10);margin-right:calc(var(--s,1px)*6);border-radius:calc(var(--s,1px)*3)}
 .meter .gap{background:repeating-linear-gradient(45deg,transparent 0 3px,#ffffff2e 3px 5px)}
 .meter .ends{display:flex;justify-content:space-between;margin-top:calc(var(--s,1px)*4);font-size:calc(var(--s,1px)*13);color:#c1cfe0;font-variant-numeric:tabular-nums}
 .meter .amounts{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(var(--s,1px)*120),1fr));gap:calc(var(--s,1px)*8);margin-top:calc(var(--s,1px)*14)}

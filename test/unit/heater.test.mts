@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { fiveMinutes } from '../../src/core/history.ts';
 import { HeaterFeed } from '../../src/devices/heater/feed.ts';
 import { readHeater } from '../../src/devices/heater/heater.ts';
-import { phaseOf, STEP } from '../../src/devices/heater/phase.ts';
+import { learnPhase, phaseOf, spellsBetween, spellsOf, STEP } from '../../src/devices/heater/phase.ts';
 import type { Draw } from '../../src/devices/heater/phase.ts';
 import { devicesOf, readHome } from '../../src/home/home.ts';
 import type { Settings } from '../../config/load.mts';
@@ -51,6 +51,24 @@ test('which temperature it keeps goes by the average and how warm it is outside'
   assert.equal(at(3, 600, one as typeof tub), 'use', 'with one temperature there is nothing to tell apart');
   const drift = draws([180, 'both', 1400], [180, 'both', 950]);
   assert.equal(phaseOf(tub, drift)?.level, 'use', 'close to the middle it stays what it was');
+});
+
+test('what it was doing has no gaps, and an end where the next thing began', () => {
+  const bath = draws([180, 'both', 1000], [600, 'heat', 2020], warm, [30, 'heat', 2020], [90, 'both', 1400], [10, 'off', 0]);
+  const minutes = (at: number) => (at - start) / 60000;
+  assert.deepEqual(spellsOf(tub, bath).slice(1).map(({ from, phase }) => [minutes(from), phase?.is, phase?.level]),
+    [[0, 'keeping', 'standby'], [180, 'heating', undefined], [780, 'keeping', 'use'], [960, 'in-use', undefined], [990, 'keeping', 'use'],
+      [1080, undefined, undefined]], 'and nobody knows what it did without power');
+  const h = { ...tub }, now = start + 1080 * 60000;
+  assert.deepEqual(spellsBetween(h, start, now), [], 'nothing before anything is known');
+  learnPhase(h, bath.slice(0, 216));
+  const between = (from: number, to: number) => spellsBetween(h, start + from * 60000, start + to * 60000)
+    .map(({ from: a, to: b, phase }) => [minutes(a), minutes(b), phase?.is]);
+  assert.deepEqual(between(900, 1080), [[900, 960, 'keeping'], [960, 990, 'in-use'], [990, 1080, 'keeping']]);
+  assert.deepEqual(between(-60, 120), [[-60, 0, undefined], [0, 120, 'keeping']], 'before the first reading nobody knows');
+  assert.deepEqual(between(1000, 1090), [[1000, 1090, 'keeping']], 'it goes on until the next reading is due');
+  assert.deepEqual(between(1000, 1200), [[1000, 1080, 'keeping'], [1080, 1200, undefined]], 'and not for ever');
+  assert.deepEqual(between(1200, 1300), []);
 });
 
 test('in a hard frost a heater without a pause may only be staying warm', () => {

@@ -22,6 +22,9 @@ export interface Phase {
   level?: 'use' | 'standby' | undefined;
 }
 
+/** What it was doing from then on, until the next one began. Without a phase nobody knows. */
+export interface Spell { from: number; phase: Phase | undefined }
+
 /** How long one `Draw` is. */
 export const STEP = 5 * MINUTE;
 /** An average counts from an hour on, and looks back three. */
@@ -45,12 +48,19 @@ function levelOf(h: Heater, draws: readonly Draw[], was: Phase['level']): Phase[
   return warm > (use + standby) / 2 + doubt ? 'use' : 'standby';
 }
 
-/** What it is doing after these draws, oldest first, or undefined when they don't say. */
-export function phaseOf(h: Heater, draws: readonly Draw[]): Phase | undefined {
+/** What it was doing during these draws, oldest first. The last one is what it is doing after them. */
+export function spellsOf(h: Heater, draws: readonly Draw[]): Spell[] {
   const { use_temperature: use, standby_temperature: standby, watts_per_degree: loss, no_load_watts: nothing, cycle_minutes = 20 } = h;
-  if (use === undefined) return undefined;
+  const spells: Spell[] = [];
+  if (use === undefined) return spells;
   const cycle = cycle_minutes * MINUTE;
   let phase: Phase | undefined, look = '', from = 0, start = 0, next: Phase['level'];
+  // What is thought of a phase may still change. Another one has begun when it has another beginning.
+  const note = (at: number) => {
+    const last = spells[spells.length - 1];
+    if (last && !last.phase === !phase && last.phase?.since === phase?.since) last.phase = phase;
+    else spells.push({ from: at, phase });
+  };
   for (const [i, draw] of draws.entries()) {
     const { at, max, outside } = draw, end = at + STEP, idle = nothing !== undefined && max <= nothing;
     // Nobody knows what happened while there was no power, or no readings.
@@ -58,6 +68,7 @@ export function phaseOf(h: Heater, draws: readonly Draw[]): Phase | undefined {
       phase = next = undefined;
       look = '';
       start = idle ? i + 1 : i;
+      note(idle || !i ? at : draws[i - 1]!.at + STEP);
       if (idle) continue;
     }
     const now = draw.min > threshold(h) ? 'heat' : max <= threshold(h) ? 'rest' : 'both';
@@ -75,34 +86,46 @@ export function phaseOf(h: Heater, draws: readonly Draw[]): Phase | undefined {
 
     const warm = phase?.is === 'keeping' && phase.level === 'use';
     if (look === 'heat' && lasts >= cycle) {
-      // In a hard frost it takes all of its power only to stay warm.
-      if (warm && loss && outside !== undefined && (use - outside) * loss > ALL * draw.mean) continue;
-      if (warm) phase = { is: 'in-use', since: from };
+      // In a hard frost it takes all of its power only to stay warm, and no pause says nothing.
+      const frost = loss && outside !== undefined && (use - outside) * loss > ALL * draw.mean;
+      if (warm) phase = frost ? phase : { is: 'in-use', since: from };
       else if (phase?.is === 'in-use' ? lasts > SOAK : phase?.is !== 'heating') {
         // From the lower one it can only be on its way to the warmer one, and after a bath on its way back.
         next = phase?.is === 'in-use' || phase?.level === 'standby' ? 'use' : undefined;
         phase = { is: 'heating', since: from === draws[0]!.at ? undefined : from };
       }
     } else if (warm && standby !== undefined && look === 'rest' && lasts >= 1.5 * cycle) phase = { is: 'cooling', since: from };
+    note(phase ? phase.since ?? draws[start]!.at : at);
   }
-  return phase;
+  return spells;
 }
+export const phaseOf = (h: Heater, draws: readonly Draw[]) => spellsOf(h, draws).slice(-1)[0]?.phase;
 
 /** What was last found out about each heater, and until when it was known. */
-const known = new WeakMap<object, { phase: Phase | undefined; until: number }>();
+const known = new WeakMap<object, { spells: Spell[]; phase: Phase | undefined; until: number }>();
 /** Home Assistant adds a `Draw` every five minutes. Without a new one for so long, nobody knows any more. */
 const FRESH = 4 * STEP;
 
 /** Takes the draws up to now, and says whether that changed what it is doing. */
 export function learnPhase(h: Heater, draws: readonly Draw[]) {
-  const before = known.get(h)?.phase, phase = phaseOf(h, draws);
-  known.set(h, { phase, until: (draws[draws.length - 1]?.at ?? 0) + STEP });
+  const before = known.get(h)?.phase, spells = spellsOf(h, draws), phase = spells[spells.length - 1]?.phase;
+  known.set(h, { spells, phase, until: (draws[draws.length - 1]?.at ?? 0) + STEP });
   return phase?.is !== before?.is || phase?.level !== before?.level || phase?.since !== before?.since;
 }
 
 export function phaseNow(h: Heater, now: number) {
   const { phase, until = 0 } = known.get(h) ?? {};
   return now - until < FRESH ? phase : undefined;
+}
+
+/** What it was doing between two times, without a gap. Empty when nothing is known of all that time. */
+export function spellsBetween(h: Heater, start: number, end: number) {
+  const { spells = [], until = 0 } = known.get(h) ?? {};
+  // Up to now it goes on with what it was doing at the last draw, as long as that counts.
+  const all = [{ from: -Infinity, phase: undefined }, ...spells, ...(end - until < FRESH ? [] : [{ from: until, phase: undefined }])];
+  const shown = all.map(({ from, phase }, i) => ({ from: Math.max(start, from), to: Math.min(end, all[i + 1]?.from ?? end), phase }))
+    .filter(({ from, to }) => to > from);
+  return shown.some(({ phase }) => phase) ? shown : [];
 }
 
 /** `short`: for the map, where a room may be narrow. */

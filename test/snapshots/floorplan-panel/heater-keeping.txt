@@ -508,11 +508,14 @@
 <summary>
 <ha-icon icon="mdi:hot-tub"></ha-icon><span class="says"><b>Hot tub</b><span class="st">Keeping about 38° · 6 h</span></span><span class="big">40<small> W</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></summary>
-<div class="hours">
-<div><small>Above 1500 W</small><b>≈ 3 h 35 min</b></div>
+<div class="hours"><small>What it was doing</small>
 <div class="pick small" aria-label="Above 1500 W" role="group">
 <button aria-pressed="true" data-id="hot-tub" data-periodheat="6">6 h</button>
 <button aria-pressed="false" data-id="hot-tub" data-periodheat="24">24 h</button></div></div>
+<div class="track parts" aria-label="Keeping about 38° 22:15–04:15" role="img"><i style="left:0%;width:100%;background:#79d9a5" title="Keeping about 38° 22:15–04:15"></i></div>
+<div class="key"><span><i style="background:#79d9a5"></i>Keeping about 38° <b>6 h</b></span></div>
+<div class="hours">
+<div><small>Above 1500 W</small><b>≈ 3 h 35 min</b></div></div>
 <div class="track" aria-hidden="true"><i class="gap" style="left:0%;width:16.666666666666668%"></i><i class="high" style="left:19.444444444444443%;width:13.88888888888889%"></i><i class="high" style="left:37.5%;width:15.277777777777779%"></i><i class="high" style="left:58.333333333333336%;width:13.88888888888889%"></i><i class="high" style="left:77.77777777777777%;width:16.666666666666668%"></i></div>
 <div class="ends"><span>22:15</span><span>04:15</span></div>
 <div class="amounts">
