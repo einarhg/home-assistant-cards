@@ -390,7 +390,7 @@
 <div id="vdot-robot" class="vdot" data-dock="robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
 <div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · Keeping about 38° · 40 W" data-heater="hot-tub" data-kind="heater" role="button" style="left:80.000%;top:90.104%" tabindex="0">
-<ha-icon icon="mdi:hot-tub"></ha-icon><span class="lbl">40 W</span></div>
+<ha-icon icon="mdi:hot-tub"></ha-icon><span class="lbl">Keeping 38°</span></div>
 <div id="bd-smoke" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" role="button" style="left:56.875%;top:33.229%" tabindex="0">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
 <div id="spk-lounge-speaker" class="spk" aria-label="Lounge · Nothing playing" data-act="spk" data-e="media_player.demo_lounge_audio" role="button" style="left:42.813%;top:53.646%" tabindex="0" title="Lounge">

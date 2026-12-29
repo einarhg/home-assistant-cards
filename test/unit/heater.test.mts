@@ -94,8 +94,9 @@ test('the draws are asked for once, then every five minutes from the last one, a
   await follow();
   await follow();
   assert.deepEqual([asked.splice(0), changes], [[{ ids: ['sensor.tub', 'sensor.garden'], hours: 72 }], 1]);
-  const { hot, heating, phase } = readHeater(hass, heater);
+  const { hot, heating, phase, word, short } = readHeater(hass, heater);
   assert.deepEqual([hot, heating, phase?.level], [true, false, 'use'], 'a pause between two bursts is still warm');
+  assert.ok(short!.length < word!.length && /38/.test(short!), 'the map has little room, and still says which temperature');
   t.mock.timers.setTime(start + 80 * HOUR + STEP);
   await follow();
   assert.deepEqual([asked.splice(0).map(({ hours }) => hours * 60), changes], [[10], 1], 'nothing new to say, so nothing is drawn');

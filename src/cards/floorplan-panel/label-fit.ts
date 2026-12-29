@@ -3,19 +3,21 @@
 // are .cramped as well (plan-styles.ts).
 
 import type { PlanModel } from './model.ts';
-import { isCramped, makeRoom } from '../../features/floorplan/label-room.ts';
+import { GAP, isCramped, makeRoom } from '../../features/floorplan/label-room.ts';
 import type { Label, Space } from '../../features/floorplan/label-room.ts';
 
 /** A badge that says nothing but what its device is, and that all is well. Its room has it too, unless it is marked as alone. */
 const QUIET = ':is(.bd:not(.warn,.bad,.act,.hot,.wait),.spk:not(.on,.paused)):not([data-alone])';
 /** What a label's box adds to its name. */
 const BOX = 10;
-/** A name in as many lines as it can have. */
+/** A name or a caption in as many lines as it can have. */
 const SPLIT = 'display:block;width:min-content;white-space:normal;text-align:center';
 
 const spot = (el: HTMLElement) => ({ id: el.id, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
 /** The two lines of a label: its room's name, and what the view says about the room. */
 const linesOf = (el: HTMLElement) => [el.querySelector<HTMLElement>('.n')!, el.querySelector<HTMLElement>('.v')!] as const;
+/** What a badge says below it. */
+const captionOf = (badge: HTMLElement) => badge.querySelector<HTMLElement>('.lbl');
 const lettersOf = (el: HTMLElement) => parseFloat(getComputedStyle(el).fontSize);
 /** How wide the dot for somebody in the room is, while it is there. */
 function markOf(el: HTMLElement) {
@@ -77,8 +79,14 @@ export class LabelFit {
       return { ...spot(el), w: offsetWidth - markOf(el) + BOX, h: offsetHeight + BOX, ...roomOf(el) };
     });
     const reads = (el: HTMLElement) => reading && linesOf(el)[1].offsetWidth > 0;
+    const space = this.space(), { left = -Infinity, right = Infinity } = space;
+    // At the edge of the screen a caption takes more lines, before it moves its badge into the next room.
+    for (const el of buttons) {
+      const { x } = spot(el), half = (captionOf(el)?.offsetWidth ?? 0) / 2;
+      if (half && (x - half < left + GAP || x + half > right - GAP)) rule(`${of(el.id)} .lbl`, SPLIT);
+    }
     const spots = buttons.filter((el) => el.offsetWidth).map((el) => {
-      const badge = spot(el), caption = el.querySelector<HTMLElement>('.lbl');
+      const badge = spot(el), caption = captionOf(el);
       if (caption?.offsetWidth) {
         badge.w = Math.max(badge.w, caption.offsetWidth);
         badge.h += 2 * (caption.offsetHeight + 4);
@@ -86,7 +94,6 @@ export class LabelFit {
       // On a tab about devices all of them show.
       return { ...badge, quiet: el.matches(QUIET) && !(el.dataset.on && root.host.classList.contains(el.dataset.on)) };
     });
-    const space = this.space();
     const placed = () => makeRoom(shown.map((el): Label => {
       const [name, value] = linesOf(el);
       const [kept, other] = reads(el) ? [value, name] : [name, value];

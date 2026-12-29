@@ -103,10 +103,12 @@ export function phaseNow(h: Heater, now: number) {
   return now - until < FRESH ? phase : undefined;
 }
 
-export function phaseText({ use_temperature: use, standby_temperature: standby }: Heater, { is, level }: Phase) {
+/** `short`: for the map, where a room may be narrow. */
+export function phaseText({ use_temperature: use, standby_temperature: standby }: Heater, { is, level }: Phase, short = false) {
   if (is === 'heating') return say('Heating up');
   if (is === 'in-use') return say('Likely in use');
   if (is === 'cooling') return say('Cooling down');
   const temp = level === 'use' ? use : level && standby;
-  return temp === undefined ? say('Keeping its temperature') : say('Keeping about {temp}°', { temp: numberText(String(temp)) });
+  if (temp === undefined) return say(short ? 'Keeping warm' : 'Keeping its temperature');
+  return say(short ? 'Keeping {temp}°' : 'Keeping about {temp}°', { temp: numberText(String(temp)) });
 }

@@ -172,6 +172,7 @@ One row moves all the curtains of a room, and **One at a time** has a row for ea
 can clean on their own. Where it knows two rooms as one, the button names both.
 
 For a [heater](settings.md#kind-heater) with **Manual reset after power loss**, the badge and room show readings only.
+The badge says what it is doing, such as "Heating up" or "Keeping 38°", and the room how much it draws.
 Open the badge or expand the row for six or 24 hours of estimated high draw. Stripes mark lost contact.
 Steam and the rotating line follow a minute above the heating threshold. This cannot tell you the water temperature.
 With a [temperature for use](devices.md#what-a-hot-tub-is-doing) in its settings they follow what it is doing instead: "Heating up",

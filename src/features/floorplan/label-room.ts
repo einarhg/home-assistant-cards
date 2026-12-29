@@ -39,7 +39,8 @@ export interface Space {
 /** Letters don't get smaller than this to make room. */
 const SMALLEST = 11;
 /** Two things may touch, and one steps aside to this far from the other, or from the edge of the screen. */
-const TOUCH = 1, GAP = 2;
+export const GAP = 2;
+const TOUCH = 1;
 /** A button moves at most this much of its own size, so that it is still where the device is, and a label this much of its height. */
 const FAR = 1.25, FAR_LABEL = 0.6;
 /** Once this many labels, and this part of them, have too little room, all of them make do with less: a plan with some of each looks untidy. */

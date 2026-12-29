@@ -31,6 +31,23 @@ export const mapActions: Behavior[] = [
     },
   },
   {
+    name: 'the badge of a metered heater says what it is doing, whole on a phone and still in its own narrow room', scenario: 'heater-keeping',
+    async check(page) {
+      await page.keyboard.press('Escape');
+      const badge = page.locator('#bd-hot-tub'), caption = badge.locator('.lbl');
+      assert.match(await badge.getAttribute('aria-label') ?? '', /40 W/, 'how much it draws is in its name');
+      assert.doesNotMatch(await caption.textContent() ?? '', /W$/);
+      for (const [width, height] of [[1280, 800], [390, 844]] as const) {
+        await page.setViewportSize({ width, height });
+        await page.waitForFunction((wide) => window.testCard().root.host.clientWidth === wide, width);
+        await page.waitForTimeout(200);
+        assert.equal(await badge.evaluate((el) => getComputedStyle(el).translate), 'none', `it stays where the tub is, at ${width} pixels`);
+        const { x, width: w } = (await caption.boundingBox())!;
+        assert.ok(x >= 0 && x + w <= width, `its words end at ${x + w} of ${width}`);
+      }
+    },
+  },
+  {
     name: 'the laundry leads to its washer, and opens itself when it has a lock too or the home has no Chores', scenario: 'now',
     async check(page) {
       const lock = { id: 'laundry-lock', kind: 'lock', name: 'Laundry lock', room: 'laundry', entity: 'lock.laundry' };

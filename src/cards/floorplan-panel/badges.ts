@@ -88,10 +88,11 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
     if (el) drawCloth(el, hass, cover, model.floor.unitsPerMetre);
   },
   heater(root, hass, heater) {
-    const { on, hot, word, power, attention } = readHeater(hass, heater);
+    const { on, hot, word, short, power, attention } = readHeater(hass, heater);
     if (word) {
       const label = toned(root, heater, attention ? 'warn' : hot ? 'hot' : '', [word, power].filter(Boolean).join(' · '))?.querySelector('.lbl');
-      if (label) write(label, attention ? '!' : power || '–');
+      // How much it draws is in its room.
+      if (label) write(label, attention ? '!' : short ?? word);
       return;
     }
     toned(root, heater, on ? 'hot' : '', say(isMissing(stateOf(hass, heater.entity)) ? 'Offline' : on ? 'On' : 'Off'));

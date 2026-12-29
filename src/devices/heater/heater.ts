@@ -105,7 +105,7 @@ export function readHeater(hass: HassStates | undefined, h: Heater, now = Date.n
   const w = numberOf(hass, h.power);
   const phase = on ? phaseNow(h, now) : undefined;
   // Between two bursts of heat a tub that is kept warm is still warm.
-  const says = phase && { heating: phase.is === 'heating', phase, word: phaseText(h, phase),
+  const says = phase && { heating: phase.is === 'heating', phase, word: phaseText(h, phase), short: phaseText(h, phase, true),
     hot: phase.is === 'heating' || phase.is === 'in-use' || phase.is === 'keeping' && phase.level === 'use' };
   if (!h.manual_reset) {
     const heating = on && (w ?? 0) > threshold(h);
@@ -137,6 +137,7 @@ export function readHeater(hass: HassStates | undefined, h: Heater, now = Date.n
     : attention ? say('Check {name}', { name: h.name }) : known ? known.word : heating ? say('Likely heating')
     : m.low != null ? say('No draw') : say('Drawing power');
   const power = fresh && !conflict ? powerText(w) : '';
-  return { on, heating, hot: known?.hot ?? heating, phase: known?.phase, attention, check, word, power, at, last: m.last, low: m.low,
+  return { on, heating, hot: known?.hot ?? heating, phase: known?.phase, attention, check, word, short: known?.short ?? word,
+    power, at, last: m.last, low: m.low,
     hint: conflict ? '' : check ? say('Check the reset at the device') : state === 'off' ? say('Reset manually after power returns') : '' };
 }

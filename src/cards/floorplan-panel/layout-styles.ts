@@ -14,9 +14,7 @@ export const layoutCss = [
   :host(.compact) .head .sum .s2{font-size:calc(12.5px*var(--calm))}
   :host(:is(.compact,.medium)) .head button.s1~.s2{display:none}
   :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
-  :host(.compact) .bd .lbl{top:50%;left:100%;transform:translateY(-50%);margin:0 0 0 4px}
   :host(.compact) .rchip{padding:4px}
-  :host(.compact) .bd[data-kind=vacuum] .lbl{top:100%;left:50%;transform:translateX(-50%);margin:3px 0 0}
   :host(.compact) .head .sum .s2{white-space:normal;line-height:1.12;max-height:2.24em}
   :host(.compact) .rchip .n{font-size:max(13px,${k(18)})}
   :host(.compact) .rchip .v{font-size:max(12px,${k(16)})}
