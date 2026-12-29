@@ -51,7 +51,7 @@ export const roomSheetCss = [
   `.how-open{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:${px(6)} ${px(8)}}.minis{display:flex;gap:${px(8)}}`,
   openBarCss, meterCss,
   `.danger.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};
-    border-radius:${px(12)};font-size:${TYPE.title};display:none;flex-direction:row;gap:${px(10)};animation:none}`,
+    border-radius:${px(12)};font-size:${TYPE.title};display:none;flex-direction:row;gap:${px(10)}}.banner::before{animation:none}`,
   `.banner ha-icon{--mdc-icon-size:${px(26)}}.banner b{font-size:inherit}`,
   ':host(.alarmon) .alarm{opacity:1;animation:blink 1.2s infinite}',
   ':host(.alarmon) .banner{display:flex}',

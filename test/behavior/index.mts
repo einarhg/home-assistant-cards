@@ -31,7 +31,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
     ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating'),
     ...sameParts('films-break', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
-  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'alarm-off', 'lights'),
+  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights'),
     ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'music-playing'), pageWeather('home-now')],
   'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons', 'form-room', 'form-devices', 'form-device-swap', 'plan-furniture'),
     ...sameParts('fine', 'form-buttons', 'form-background', 'texts', 'form-plan', 'rooms', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-add', 'form-home', 'form-films',

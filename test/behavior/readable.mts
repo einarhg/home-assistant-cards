@@ -3,8 +3,11 @@ import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import type { Behavior } from './common.mts';
 
-/** Words with less contrast than WCAG 2.2 asks for (AA), as the card is now. Not what is switched off or offline: that may be faint. */
-const faintWords = (page: Page) => page.evaluate(() => {
+/**
+ * Words with less contrast than WCAG 2.2 asks for (AA), as the card is now. Not what is switched off or offline: that may be faint.
+ * `blink`: how far everything that blinks is, from 0 to 1.
+ */
+const faintWords = (page: Page, blink: number) => page.evaluate((blink) => {
   type Colour = [red: number, green: number, blue: number, alpha: number];
   const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
   const read = (css: string): Colour => {
@@ -35,13 +38,13 @@ const faintWords = (page: Page) => page.evaluate(() => {
   const page = (skies[0] && lightest(getComputedStyle(skies[0]).backgroundImage)) ?? [40, 60, 100, 1];
   const look = (root: Document | ShadowRoot) => root.querySelectorAll('*').forEach((el) => {
     if (el.shadowRoot && el.localName !== 'ha-icon') {
-      // A line that is still fading in is there in a moment. What blinks is read at its faintest, half way.
+      // A line that is still fading in is there in a moment. What blinks is held still.
       for (const move of el.shadowRoot.getAnimations()) {
         const { iterations, duration } = move.effect?.getComputedTiming() ?? {};
         if (iterations === 1) move.finish();
         else if (iterations === Infinity) {
           move.pause();
-          move.currentTime = Number(duration) / 2;
+          move.currentTime = Number(duration) * blink;
         }
       }
       look(el.shadowRoot);
@@ -56,7 +59,10 @@ const faintWords = (page: Page) => page.evaluate(() => {
       const { opacity, backgroundImage, backgroundColor } = getComputedStyle(at);
       if (backgroundImage.includes('url(')) return; // a picture
       ink[3] *= Number(opacity);
-      const colours = [lightest(backgroundImage), read(backgroundColor)].filter((colour) => colour && colour[3] > 0) as Colour[];
+      // A layer of its own, right behind its words
+      const layer = getComputedStyle(at, '::before'), [r, g, b, alpha] = read(layer.backgroundColor);
+      const between: Colour | undefined = layer.content !== 'none' && layer.zIndex === '-1' ? [r, g, b, alpha * Number(layer.opacity)] : undefined;
+      const colours = [between, lightest(backgroundImage), read(backgroundColor)].filter((colour) => colour && colour[3] > 0) as Colour[];
       behind.push(...colours);
       if (colours.some(([, , , alpha]) => alpha === 1)) break;
     }
@@ -67,12 +73,13 @@ const faintWords = (page: Page) => page.evaluate(() => {
   });
   look(document);
   return [...new Set(faint)];
-});
+}, blink);
 
 export const readable = (...scenarios: string[]): Behavior[] => scenarios.map((scenario) => ({
   name: `every word in ${scenario} stands out from what is behind it`, scenario,
   async check(page) {
-    assert.deepEqual(await faintWords(page), []);
+    // Words may fade as something blinks, or what is behind them may get lighter.
+    for (const blink of [0, 0.5]) assert.deepEqual(await faintWords(page, blink), []);
   },
 }));
 

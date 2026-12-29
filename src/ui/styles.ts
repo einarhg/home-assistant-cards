@@ -290,11 +290,11 @@ export const toastCss = `
   .toast.on{opacity:1;transform:translate(-50%,0)}
 `;
 
-/** Full-screen warning of danger, such as smoke (.danger: big icon and a <b> line), blinking red over everything. */
+/** Full-screen warning of danger, such as smoke (.danger: big icon and a <b> line), over everything. The red behind its words blinks, and they don't. */
 export const dangerCss = `
   .danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;gap:${u(2)};padding:${u(2)};background:rgba(200,20,20,.9);font-weight:700;
-    animation:blink 1s ease-in-out infinite}
+    align-items:center;justify-content:center;gap:${u(2)};padding:${u(2)};background:${NAVY}e6;font-weight:700}
+  .danger::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(200,20,20,.9);animation:blink 1s ease-in-out infinite}
   .danger ha-icon{--mdc-icon-size:${u(18)}}
   .danger b{font-size:${u(7)};text-align:center;overflow-wrap:anywhere}
 `;
