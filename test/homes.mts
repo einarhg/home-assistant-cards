@@ -16,7 +16,7 @@ const hass: Extra = name === 'townhouse' ? townhouse : {};
 const home = loadHome(name, { areas: hass.areas as never, shows: hass as never });
 const settings = readSettings(name);
 const CARDS = ['floorplan-panel', 'room-panel', 'lights-panel', 'home-health', 'heating-history', 'movie-night',
-  'home-settings', 'fancy-hero', 'fancy-washer', 'fancy-climate', 'fancy-rooms', 'fancy-vacuum', 'fancy-music'];
+  'home-settings', 'fancy-hero', 'fancy-washer', 'fancy-climate', 'fancy-rooms', 'fancy-vacuum', 'fancy-music', 'fancy-devices'];
 
 /** Rooms that work, and devices that say nothing. */
 const states: States = name === 'townhouse' ? townhouseStates() : {};
