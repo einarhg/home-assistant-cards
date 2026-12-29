@@ -3,8 +3,9 @@
 import type { Call } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
 import { general } from './general.ts';
-import type { Hass, Other, OtherModule } from './types.ts';
+import type { Hass, Other, OtherModule, Tone } from './types.ts';
 
+export { alarmRests, isAlarmPanel } from './alarm-panel.ts';
 export type { Other, OtherButton, OtherState, Tone } from './types.ts';
 
 /** The project's modules. A new brand is a file and a line here. */
@@ -26,10 +27,11 @@ export function callOf(hass: Hass, device: Other, button: string): Call | undefi
 /** The buttons that do something now. */
 export const buttonsOf = (hass: Hass, device: Other) => moduleOf(device).buttons(hass, device).filter(({ id }) => callOf(hass, device, id));
 
-/** What to tell people about it, wherever they are in the home: something is wrong (2), or it waits for somebody (1). */
+const LEVELS: Partial<Record<Tone, 1 | 2 | 3>> = { danger: 3, problem: 2, attention: 1 };
+/** What to tell people about it, wherever they are in the home: there is danger (3), something is wrong (2), or it waits for somebody (1). */
 export function troubleOf(hass: Hass, device: Other) {
   const { tone, says, icon } = readOther(hass, device);
-  const level = tone === 'problem' ? 2 as const : tone === 'attention' ? 1 as const : undefined;
+  const level = LEVELS[tone];
   return level && { level, icon, text: `${device.name} · ${says}` };
 }
 

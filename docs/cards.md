@@ -142,7 +142,8 @@ and strong wind, from 15 m/s, is amber. What the forecast doesn't say is left ou
 A weather entity that has a forecast by the hour and none by the day gets its days from the hours: the lowest and highest temperature, the strongest
 wind, and the weather for most of the day, or what falls when that takes a quarter of it.
 
-When there is maintenance to do, its count replaces the quiet greeting.
+When there is maintenance to do, its count replaces the quiet greeting. "All quiet" shows only while every lock is locked, every garage door and
+gate closed, and an alarm system armed or disarmed. While one of them is open, moves or doesn't answer the greeting leaves that out.
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
 it is on, how warm it is, the lamps, the music, and what heats for hours. A headline about a warning has up to two lines, on a small screen in the place
 of that one, and a tap on it opens all warnings. So does [the heart](#the-heart), the button at the top right.
@@ -178,7 +179,9 @@ dialog.
 
 ### The heart
 
-A jammed lock is a warning. Smoke, gas and leak alerts remain visible while editing settings, including during review.
+A lock that is jammed or doesn't answer is a warning. So is an alarm system that waits for its code or doesn't answer: it comes before an open door. One
+that went off is a danger, with the red banner that smoke, gas and leaks have. These remain visible while editing settings, including during review.
+Of two dangers the headline names both.
 For administrators a small gear on the heart or warning button indicates access to settings.
 The button at the top right shows the number of warnings, or a heart with how many things need attention in [Home health](#home-health). It opens
 a window over the map with

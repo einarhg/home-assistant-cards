@@ -49,6 +49,9 @@ doing:
 - **In its room** on the Home Map it says what it is doing. What `entities` names are its facts, such as "Battery 62%", except
   a button, a script or a scene: that becomes a button, "Cut edges", which waits for a second tap.
 - **When it reports an error,** that is a warning on the Home Map and on the small greeting card.
+- **A car** or an electric bike is one device, known by where it is or how far it went. The first draft takes none of its locks, thermostats or
+  sensors for those of the room.
+- **An alarm system** warns when it waits for its code or doesn't answer, and has [the red banner](cards.md#the-heart) when it goes off.
 
 Its own words, a warning when it waits for somebody, or other buttons take [a module](#writing-a-private-module). What it can't
 have is a look of its own: no picture on the card, no drawing on the plan, no page. That is [a new kind](#a-new-kind-of-device).

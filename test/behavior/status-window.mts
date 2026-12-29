@@ -31,6 +31,22 @@ const openSettings = async (page: Page) => {
 
 export const statusWindow: Behavior[] = [
   {
+    name: 'an alarm that goes off has the red banner on the map, and stays in sight above the settings', scenario: 'now',
+    async check(page) {
+      await page.evaluate(() => window.changeHome({ devices: [{ id: 'panel', kind: 'other', name: 'House alarm', entity: 'alarm_control_panel.house' }] }));
+      const panel = (state: string) => show(page, { 'alarm_control_panel.house': { state, attributes: {} } });
+      await panel('armed_night');
+      assert.equal(await page.locator('#danger').innerText(), '');
+      await panel('triggered');
+      assert.equal(await page.locator('#danger').innerText(), 'House alarm · Triggered');
+      assert.ok(await page.locator('#danger').isVisible());
+      await openSettings(page);
+      assert.match(await dialog(page).locator('.urgent').innerText(), /House alarm/);
+      await panel('disarmed');
+      assert.ok(await dialog(page).locator('.urgent').isHidden());
+    },
+  },
+  {
     name: 'a live danger stays above the settings and clears without closing them', scenario: 'phone-settings',
     async check(page) {
       const alert = dialog(page).locator('.urgent');

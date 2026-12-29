@@ -9,8 +9,8 @@ import type { MakeModule } from '../registry.ts';
 export type Other = Device<'other'>;
 export type Hass = HassStates | undefined;
 
-/** `active`: it is at work. `attention`: it waits for somebody. `problem`: something is wrong. The last two are warnings too. */
-export type Tone = '' | 'active' | 'good' | 'attention' | 'problem';
+/** `active`: it is at work. `attention`: it waits for somebody. `problem`: something is wrong. `danger`: like smoke. The last three are warnings too. */
+export type Tone = '' | 'active' | 'good' | 'attention' | 'problem' | 'danger';
 
 export interface OtherState {
   offline: boolean;

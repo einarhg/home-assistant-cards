@@ -63,7 +63,7 @@ function drawDetector(root: ShadowRoot, hass: MapHass | undefined, device: Detec
 }
 
 /** How the plan shows what a device of no kind says about itself. */
-const TONES: Readonly<Record<Tone, string>> = { '': '', active: 'act', good: 'good', attention: 'warn', problem: 'bad' };
+const TONES: Readonly<Record<Tone, string>> = { '': '', active: 'act', good: 'good', attention: 'warn', problem: 'bad', danger: 'bad' };
 
 /** What each kind of device changes on the plan. */
 const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefined, device: Device<K>, model: PlanModel) => void } = {

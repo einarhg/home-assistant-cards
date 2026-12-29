@@ -23,7 +23,7 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline (+6 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline (+7 more).</span></button>
 <div id="sum2" class="s2">25 lights unavailable</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -35,8 +35,8 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 7 warnings" data-alert="" title="Warnings and Home health · 7 warnings">
-<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">7</b></button></div></div>
+<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 8 warnings" data-alert="" title="Warnings and Home health · 8 warnings">
+<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">8</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
 <div id="around" class="around">

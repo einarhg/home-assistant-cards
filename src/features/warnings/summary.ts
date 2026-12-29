@@ -12,6 +12,7 @@ import type { Home } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
 import { isStrongWind, isWet, isWetHour, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
+import { isCalm } from './warnings.ts';
 import type { Warning } from './warnings.ts';
 
 
@@ -28,10 +29,13 @@ interface Now {
 }
 type Hass = HassStates | undefined;
 
-function problem([worst, ...others]: Warning[], outside: string) {
+/** The worst one, and of two dangers both: each may need something else done. */
+function problem(all: Warning[], outside: string) {
+  const [worst] = all;
   if (!worst) return undefined;
-  const text = worst.open && outside ? say('{text}, {outside} outside', { text: worst.text, outside }) : worst.text;
-  return others.length ? say('{text} (+{n} more).', { text, n: others.length }) : `${text}.`;
+  const named = [worst, ...all.slice(1, 2).filter(({ level }) => level === 3)], more = all.length - named.length;
+  const text = worst.open && outside ? say('{text}, {outside} outside', { text: worst.text, outside }) : named.map((one) => one.text).join(', ');
+  return more ? say('{text} (+{n} more).', { text, n: more }) : `${text}.`;
 }
 
 function robots(hass: Hass, home: Home, roomOf: Now['roomOf']) {
@@ -117,6 +121,6 @@ export function summaryLine(hass: Hass, home: Home, now: Now) {
     ?? weatherAhead(hass, home, now)
     ?? timeOfDay(hass, home, now, outside)
     ?? (now.maintenance ? sayCount(now.maintenance, '{n} maintenance item|{n} maintenance items')
-      : say('{greeting}. All quiet.', { greeting: greeting(now.hour) }));
+      : isCalm(hass, home) ? say('{greeting}. All quiet.', { greeting: greeting(now.hour) }) : `${greeting(now.hour)}.`);
   return { text, outside };
 }

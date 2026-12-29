@@ -23,7 +23,7 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline (+6 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline (+7 more).</span></button>
 <div id="sum2" class="s2">25 lights unavailable</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -35,8 +35,8 @@
 <button data-tab="chores">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 7 warnings" data-alert="" title="Warnings and Home health · 7 warnings">
-<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">7</b></button></div></div>
+<button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 8 warnings" data-alert="" title="Warnings and Home health · 8 warnings">
+<ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">8</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
 <div id="around" class="around">
@@ -455,17 +455,17 @@
 <div id="toast" class="toast" role="status"></div>
 
 ## Buttons
-[0] data-alert= "Smoke detector offline (+6 more)."
-  tap 1: button text "Smoke detector offline"; button class "li warn"; html -0 +36 e9927897
-    + <dialog class="status" aria-label="Warnings · 7" closedby="none" open="">
+[0] data-alert= "Smoke detector offline (+7 more)."
+  tap 1: button text "Smoke detector offline"; button class "li warn"; html -0 +40 0caad6ad
+    + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
-    + <span>Warnings · 7</span>
+    + <span>Warnings · 8</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
-[1] data-alert= "7"
-  tap 1: button text "Lights"; button class "null"; html -0 +36 e9927897
-    + <dialog class="status" aria-label="Warnings · 7" closedby="none" open="">
+[1] data-alert= "8"
+  tap 1: button text "Home"; button class "null"; html -0 +40 0caad6ad
+    + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
-    + <span>Warnings · 7</span>
+    + <span>Warnings · 8</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [2] data-room=0 "Kitchen –°"
   tap 1: button class "rchip sel"; html -6 +26 bfdee839

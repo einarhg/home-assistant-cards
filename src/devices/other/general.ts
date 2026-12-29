@@ -3,6 +3,7 @@
 import { attrOf, isMissing, stateOf } from '../../core/ha.ts';
 import { numberText, say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
+import { alarmTone, isAlarmPanel } from './alarm-panel.ts';
 import type { Hass, Other, OtherModule, Tone } from './types.ts';
 
 /** Home Assistant's own words for being at work and for being in trouble, whatever the kind of entity. */
@@ -44,7 +45,7 @@ export const general: OtherModule = {
     const { entity } = device;
     const state = stateOf(hass, entity);
     const offline = isMissing(state);
-    const tone: Tone = PROBLEM.test(state) ? 'problem' : ACTIVE.test(state) ? 'active' : '';
+    const tone: Tone = isAlarmPanel(entity) ? alarmTone(state) : PROBLEM.test(state) ? 'problem' : ACTIVE.test(state) ? 'active' : '';
     return {
       offline, says: offline ? say('Offline') : valueOf(hass, entity), tone, facts: factsOf(hass, device),
       icon: String(attrOf(hass, entity, 'icon') ?? ICONS[domainOf(entity)] ?? 'mdi:shape-outline'),

@@ -22,7 +22,7 @@
 <div id="date" class="h2">Sunday 21 June</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<div id="sum1" class="s1">Good afternoon. All quiet.</div>
+<div id="sum1" class="s1">Good afternoon.</div>
 <div id="sum2" class="s2">10 lights on</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">

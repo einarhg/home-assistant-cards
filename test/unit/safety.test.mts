@@ -6,6 +6,7 @@ import { dangerOf, detectorsOf } from '../../src/devices/detector.ts';
 import { heaterIcon } from '../../src/devices/heater.ts';
 import { readLock } from '../../src/devices/lock.ts';
 import { homeFacts } from '../../src/features/warnings/facts.ts';
+import { summaryLine } from '../../src/features/warnings/summary.ts';
 import { warnings } from '../../src/features/warnings/warnings.ts';
 import type { Settings } from '../../config/load.mts';
 import { devicesOf, readHome } from '../../src/home/home.ts';
@@ -43,6 +44,42 @@ test('an open door is a warning, unless it is one inside', () => {
   const open = states({ 'binary_sensor.f': 'on', 'binary_sensor.c': 'on' });
   assert.deepEqual(warnings(open, doors).map(({ text }) => text), ['Front door open']);
   assert.deepEqual(homeFacts(open, doors).map(({ text }) => text).filter((text) => text.endsWith(' open')), ['Front door open']);
+});
+
+/** A home with everything that guards one, closed and answering. `says`: its headline when some of it is different. */
+const guarded = home([
+  { id: 'door', kind: 'door', name: 'Entry', entity: 'binary_sensor.d' }, { id: 'lock', kind: 'lock', name: 'Back lock', entity: 'lock.l' }, { id: 'smoke', kind: 'smoke', entity: 'binary_sensor.s' },
+  { id: 'panel', kind: 'other', name: 'House alarm', entity: 'alarm_control_panel.a' }, { id: 'garage', kind: 'other', name: 'Garage', entity: 'cover.g' }, { id: 'mower', kind: 'other', name: 'Mower', entity: 'lawn_mower.m' },
+]);
+const says = (changes: Record<string, string>) => {
+  const hass = states({ 'binary_sensor.d': 'off', 'lock.l': 'locked', 'binary_sensor.s': 'off', 'alarm_control_panel.a': 'armed_night', 'cover.g': 'closed', 'lawn_mower.m': 'docked', ...changes });
+  return summaryLine(hass, guarded, { hour: 14, warnings: warnings(hass, guarded), lights: 0, forecast: [], roomOf: () => '' }).text;
+};
+
+test('an alarm system that goes off, waits for its code or doesn’t answer is said first, before an open door', () => {
+  const open = { 'binary_sensor.d': 'on' };
+  assert.equal(says({ 'alarm_control_panel.a': 'triggered', ...open }), 'House alarm · Triggered (+1 more).');
+  assert.equal(says({ 'alarm_control_panel.a': 'pending', ...open }), 'House alarm · Pending (+1 more).');
+  for (const silent of ['unavailable', 'unknown']) assert.equal(says({ 'alarm_control_panel.a': silent }), 'House alarm · Offline.');
+  const [danger] = warnings(states({ 'alarm_control_panel.a': 'triggered' }), home([{ id: 'p', kind: 'other', name: 'House alarm', entity: 'alarm_control_panel.a' }]));
+  assert.deepEqual([danger?.level, danger?.icon], [3, 'mdi:shield-home'], 'a danger like a leak');
+});
+
+test('two dangers at once are both named, and the others counted', () => {
+  assert.equal(says({ 'alarm_control_panel.a': 'triggered', 'binary_sensor.s': 'on' }), 'Smoke detected, House alarm · Triggered.');
+  assert.equal(says({ 'alarm_control_panel.a': 'triggered', 'binary_sensor.s': 'on', 'binary_sensor.d': 'on' }), 'Smoke detected, House alarm · Triggered (+1 more).');
+});
+
+test('a lock that doesn’t answer is a warning at once, as a door’s sensor is', () => {
+  for (const silent of ['unavailable', 'unknown']) assert.equal(says({ 'lock.l': silent }), 'Back lock offline.');
+});
+
+test('all is quiet only while everything that guards the home answers, and is locked or closed', () => {
+  assert.equal(says({}), 'Good afternoon. All quiet.');
+  for (const calm of ['disarmed', 'armed_away', 'armed_custom_bypass']) assert.equal(says({ 'alarm_control_panel.a': calm }), 'Good afternoon. All quiet.');
+  assert.equal(says({ 'lawn_mower.m': 'unavailable' }), 'Good afternoon. All quiet.', 'a mower guards nothing');
+  for (const changes of [{ 'lock.l': 'unlocked' }, { 'lock.l': 'unlocking' }, { 'cover.g': 'open' }, { 'cover.g': 'opening' }, { 'cover.g': 'unavailable' },
+    { 'alarm_control_panel.a': 'arming' }, { 'alarm_control_panel.a': 'disarming' }] as Record<string, string>[]) assert.equal(says(changes), 'Good afternoon.', JSON.stringify(changes));
 });
 
 test('covers and heaters are called what they are', () => {

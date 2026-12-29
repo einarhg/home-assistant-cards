@@ -1,6 +1,6 @@
 // Things in the home that need a look.
 
-import { stateObj, stateOf } from '../../core/ha.ts';
+import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { dateText, HOUR, timeText } from '../../core/time.ts';
@@ -8,7 +8,8 @@ import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
 import { readHeater } from '../../devices/heater.ts';
-import { troubleOf } from '../../devices/other/index.ts';
+import { alarmRests, isAlarmPanel, troubleOf } from '../../devices/other/index.ts';
+import type { Other } from '../../devices/other/index.ts';
 import { mapChange, readVacuum } from '../../devices/vacuum/index.ts';
 import { weatherAlerts } from '../../devices/weather-alerts.ts';
 import { devicesOf } from '../../home/home.ts';
@@ -61,22 +62,42 @@ function weatherWarnings(hass: HassStates | undefined, home: Home, now: number) 
   });
 }
 
+function otherWarning(hass: HassStates | undefined, device: Other): Warning | undefined {
+  const trouble = troubleOf(hass, device);
+  return trouble && { level: trouble.level, text: trouble.text, entity: device.entity, ...(trouble.level === 3 && { icon: trouble.icon }) };
+}
+
+/**
+ * Whether everything that guards the home answers, and is locked or closed. Not being so is no warning: a door may be unlocked all day. But
+ * nobody may be told that all is quiet.
+ */
+export const isCalm = (hass: HassStates | undefined, home: Home) => devicesOf(home, 'lock').every(({ entity }) => stateOf(hass, entity) === 'locked')
+  && devicesOf(home, 'other').every(({ entity }) => {
+    const state = stateOf(hass, entity);
+    return isAlarmPanel(entity) ? alarmRests(state) : !entity.startsWith('cover.') || state === 'closed';
+  });
+
 /** Worst first. */
 export function warnings(hass: HassStates | undefined, home: Home, now = Date.now()): Warning[] {
   const detectors = detectorsOf(hass, home), doors = devicesOf(home, 'door'), vacuums = devicesOf(home, 'vacuum');
   const on = ({ entity }: { entity: string }) => stateOf(hass, entity) === 'on';
   const offline = ({ entity }: { entity: string }) => !['on', 'off'].includes(stateOf(hass, entity));
+  const others = devicesOf(home, 'other'), locks = devicesOf(home, 'lock');
   const { outside } = home;
   const robotName = ({ name }: { name: string }) => (vacuums.length > 1 ? name : say('Vacuum'));
   const found: (Warning | false | '' | undefined)[] = [
     ...detectors.filter(({ says }) => says === 'danger').map(({ detector: { entity }, text, icon }): Warning => ({ level: 3, text, entity, icon })),
-    ...devicesOf(home, 'lock').filter(({ entity }) => stateOf(hass, entity) === 'jammed')
+    // An alarm that waits for its code goes off in a moment: before an open door.
+    ...others.filter(({ entity }) => isAlarmPanel(entity)).map((panel) => otherWarning(hass, panel)),
+    ...locks.filter(({ entity }) => stateOf(hass, entity) === 'jammed')
       .map(({ name, entity }): Warning => ({ level: 2, text: say('{name} jammed', { name }), entity })),
     // A door between rooms may stay open.
     ...doors.filter((door) => on(door) && !door.inside)
       .map(({ entity, name }): Warning => ({ level: 2, text: say('{name} open', { name }), entity, open: true })),
     ...weatherWarnings(hass, home, now),
     ...detectors.filter(({ says }) => says === 'offline').map(({ detector: { entity }, text }): Warning => ({ level: 2, text, entity })),
+    ...locks.filter(({ entity }) => isMissing(stateOf(hass, entity)))
+      .map(({ name, entity }): Warning => ({ level: 2, text: say('{name} offline', { name }), entity })),
     ...doors.filter(offline)
       .map(({ entity, name }): Warning => ({ level: 2, text: say('{name} sensor offline', { name: doors.length > 1 ? name : say('Door') }), entity })),
     outside?.temperature && outsideReading(hass, home).fallback
@@ -89,10 +110,7 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
       const status = readHeater(hass, heater, now);
       return status.attention ? { level: 1, text: status.word!, about: status.hint, ...(heater.room && { room: heater.room.id }) } : undefined;
     }),
-    ...devicesOf(home, 'other').map((device): Warning | undefined => {
-      const trouble = troubleOf(hass, device);
-      return trouble && { level: trouble.level, text: trouble.text, entity: device.entity };
-    }),
+    ...others.filter(({ entity }) => !isAlarmPanel(entity)).map((device) => otherWarning(hass, device)),
     // It cleans, but maybe another room than the one that was tapped.
     ...vacuums.filter((vacuum) => mapChange(hass, vacuum))
       .map((vacuum): Warning => ({ level: 1, text: say('{name}’s map has changed', { name: robotName(vacuum) }), settings: true })),
