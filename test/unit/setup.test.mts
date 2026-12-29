@@ -178,7 +178,9 @@ test('the options of a device and the radiators of a room’s thermostat are not
   Object.assign(hass.devices!['Two outputs']!, { via_device_id: 'Bridge' });
   const settings = { version: 2, rooms: { hall: { area: 'hall', climate: 'climate.hall' }, den: { area: 'den' } } };
   const switches = 'Switches on no screen. One can be a button in actions, or a light of a room: switch.plug | switch.output_1 | switch.output_2 | switch.wall';
-  assert.deepEqual(say(hass, settings), ['Lights and thermostats in no room: climate.cooler | climate.den_radiator', switches]);
+  assert.deepEqual(say(hass, settings), [
+    'Lights and thermostats in no room: climate.cooler | climate.den_radiator', 'Only readings, on no screen yet: Eye (Example One): Eye', switches,
+  ]);
 
   // A thermostat that is gone covers nothing.
   delete (hass.states as Record<string, unknown>)['climate.hall'];

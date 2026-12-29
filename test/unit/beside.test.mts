@@ -109,6 +109,26 @@ test('a helper that is gone, or whose automation is off, can’t work, and the p
   assert.deepEqual(notSetUp(home), ['a wake-up alarm']);
 });
 
+test('lights that follow the film are the work of the automation that uses the player and the menu, and not of another one with the TV', async () => {
+  const home = exampleHome((s) => {
+    s.films = { lamps: [{ id: 'all', name: 'All', lights: ['light.all'], film: 5, intermission: 30 }], script: 'script.film', saved: 'scene.saved', mode: 'input_select.film', player: 'media_player.film' };
+    s.devices = [];
+    delete s.plan;
+    delete s.actions;
+    for (const room of Object.values(s.rooms)) delete room.alarm;
+  });
+  const states = Object.fromEntries(['script.film', 'input_select.film', 'automation.follow', 'automation.wake_tv'].map((id) => [id, { state: 'on', attributes: {} }]));
+  const said = async (related: Record<string, string[]>) => {
+    const ask = async ({ item_id: id }: Message) => ({ area: ['living'], automation: related[String(id)] ?? [] });
+    const [menu, follow] = await checkExtras(ask, { states } as never, home, 0);
+    assert.deepEqual([menu!.state, follow!.name], ['works', `${menu!.name}: lights that follow the film`]);
+    return follow!.state;
+  };
+  assert.equal(await said({ 'media_player.film': ['automation.follow', 'automation.wake_tv'], 'script.film': ['automation.follow'] }), 'works', 'the blueprint runs the script');
+  assert.equal(await said({ 'media_player.film': ['automation.follow'], 'input_select.film': ['automation.follow'] }), 'works', 'one of the home’s own reads the helper');
+  assert.equal(await said({ 'media_player.film': ['automation.wake_tv'] }), 'unknown');
+});
+
 test('the alarm’s automation is found by its times, because the blueprint reads its switches only in templates', async () => {
   const home = exampleHome((s) => {
     delete s.films;

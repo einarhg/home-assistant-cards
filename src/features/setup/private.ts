@@ -1,7 +1,9 @@
 // The home's private device modules: which devices use them, and whether they work with what Home Assistant says now.
 
 import { applianceModules, moduleOf as applianceModule } from '../../devices/appliance/index.ts';
+import { say } from '../../core/say.ts';
 import { buttonsOf, otherModules, readOther } from '../../devices/other/index.ts';
+import { filmModules } from '../../devices/player/film.ts';
 import { libraryOf, playerModules } from '../../devices/player/index.ts';
 import { moduleOf as vacuumModule, vacuumModules } from '../../devices/vacuum/index.ts';
 import type { Device, Home } from '../../home/home.ts';
@@ -21,7 +23,7 @@ export interface PrivateReport {
   replaces: boolean;
 }
 
-const PROJECT = new Set([...vacuumModules, ...applianceModules, ...playerModules, ...otherModules].map(({ id }) => id));
+const PROJECT = new Set([...vacuumModules, ...applianceModules, ...playerModules, ...filmModules, ...otherModules].map(({ id }) => id));
 const moduleIn = (device: Device) => ('module' in device ? device.module : undefined);
 
 /** Asks a device's module everything there is to read. One that fails is put aside. */
@@ -47,17 +49,16 @@ function ask(hass: SetupHass, home: Home, device: Device) {
   } else if (device.kind === 'player') libraryOf(device);
 }
 
-/** The home's private modules, and the devices that ask for a module that is nowhere. */
-export function privateModules(hass: SetupHass, settings: unknown, home: Home): { own: PrivateReport[]; nowhere: Device[] } {
+/** The home's private modules, and the devices that ask for a module that is nowhere. The film menu can too. */
+export function privateModules(hass: SetupHass, settings: unknown, home: Home): { own: PrivateReport[]; nowhere: { name: string; module: string }[] } {
   const ids = Object.keys(isRecord(settings) && isRecord(settings.modules) ? settings.modules : {});
   const own = ids.map((id): PrivateReport => {
     const devices = home.devices.filter((device) => moduleIn(device) === id);
     if (privateModule(id)) for (const device of devices) ask(hass, home, device);
     return { id, devices, films: home.films?.module === id, trouble: privateModule(id)?.trouble, replaces: PROJECT.has(id) };
   });
-  const nowhere = home.devices.filter((device) => {
-    const id = moduleIn(device);
-    return id && !PROJECT.has(id) && !ids.includes(id);
-  });
+  const asked = [...home.devices.map((device) => ({ name: device.name, module: moduleIn(device) })),
+    ...(home.films ? [{ name: home.films.name ?? say('Movie night'), module: home.films.module }] : [])];
+  const nowhere = asked.flatMap(({ name, module }) => (module && !PROJECT.has(module) && !ids.includes(module) ? [{ name, module }] : []));
   return { own, nowhere };
 }

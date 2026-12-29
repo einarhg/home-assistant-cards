@@ -7,33 +7,41 @@ import { haIcon } from '../../../ui/icon.ts';
 import { html } from '../../../ui/html.ts';
 import { SKY, TEXT, TRAY } from '../../../ui/styles.ts';
 import type { DeviceTab } from '../../../home/settings.ts';
-import { GUIDE, PROJECT, TABS_GUIDE, VERSION } from '../../../ui/trouble.ts';
+import { DEVICES_GUIDE, GUIDE, PROJECT, TABS_GUIDE, VERSION } from '../../../ui/trouble.ts';
 
 /** What to tell it for a home without settings. It shows on the page. */
 export const setupRequest = () => say('Set up the cards from {link} in my Home Assistant. Follow docs/setup.md.', { link: PROJECT });
+
+/** How each request about the settings begins: where they are, and the guide that it is to follow. */
+const openingOf = (guide: string) => [
+  say('Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard {page} under the key {key}.',
+    { page: SETTINGS_PAGE, key: SETTINGS_KEY }),
+  say('Follow {link}, and ask me before you change anything. The cards are version {version}.', { link: guide, version: VERSION }),
+];
+/** A heading and its lines, as text. */
+const partText = ({ title, lines }: { title: string; lines: readonly string[] }) => `${title}\n${lines.map((line) => `- ${line}`).join('\n')}`;
 
 /** What to tell it for a change, with what the page found. The preview and clipboard share the same wording. */
 export function changeRequest(problems: readonly Problem[], report: readonly { title: string; lines: string[] }[]) {
   const found = [
     ...(problems.length ? [{ title: say('Mistakes'), lines: problems.map(({ path, message }) => `${path} ${message}`) }] : []), ...report,
-  ].map(({ title, lines }) => `${title}\n${lines.map((line) => `- ${line}`).join('\n')}`);
+  ].map(partText);
   return [
-    say('Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard {page} under the key {key}.',
-      { page: SETTINGS_PAGE, key: SETTINGS_KEY }),
-    say('Follow {link}, and ask me before you change anything. The cards are version {version}.',
-      { link: `${GUIDE}#changing-it-later`, version: VERSION }),
+    ...openingOf(`${GUIDE}#changing-it-later`),
     ...(found.length ? ['', say('This is what their page says now:'), '', found.join('\n\n')] : []), '', say('What I want:') + ' ',
   ].join('\n');
 }
 
 /** What to tell it to fill a tab of the Home Map with what the home has. */
 export const tabRequest = (tab: DeviceTab) => [
-  say('Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard {page} under the key {key}.',
-    { page: SETTINGS_PAGE, key: SETTINGS_KEY }),
-  say('Follow {link}, and ask me before you change anything. The cards are version {version}.', { link: TABS_GUIDE, version: VERSION }), '',
+  ...openingOf(TABS_GUIDE), '',
   `${say('What I want:')} ${say(tab === 'security' ? 'fill the tab Security of the Home Map with what my home has.'
     : 'fill the tab Energy of the Home Map with what my home has.')}`,
 ].join('\n');
+
+/** What to tell it about one device: what the page knows of it, in parts. */
+export const deviceRequest = (parts: readonly { title: string; lines: readonly string[] }[]) =>
+  [...openingOf(DEVICES_GUIDE), '', parts.filter(({ lines }) => lines.length).map(partText).join('\n\n'), '', say('What I want:') + ' '].join('\n');
 
 /** The page of a home without settings: an LLM first, and what somebody can start with by hand below it. */
 export function firstStepsHtml() {
@@ -60,6 +68,8 @@ export const llmCss = `
   .request{margin-top:12px}
   .request summary{color:${SKY};font-weight:600}
   .request summary small{margin-left:auto;font-weight:400}
-  pre.ask{max-height:36dvh;overflow:auto;white-space:pre-wrap;font:inherit;line-height:1.45}
+  pre.ask.all{max-height:none}
+  pre.ask:not(.all){max-height:36dvh}
+  pre.ask{overflow:auto;white-space:pre-wrap;font:inherit;line-height:1.45}
   .ask{padding:12px 16px;border-radius:14px;background:${TRAY};color:${TEXT};user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 `;

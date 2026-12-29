@@ -5,9 +5,9 @@ import { say } from '../../core/say.ts';
 import { usualName } from '../../home/home.ts';
 import type { Kind } from '../../home/home.ts';
 import type { Settings } from '../../home/settings.ts';
-import { usedEntities } from '../../home/used.ts';
 import { html } from '../../ui/html.ts';
-import { haIcon } from '../../ui/icon.ts';
+import { askingHtml, foundOf, requestAbout } from './ask-device.ts';
+import { DeviceFinder, offersOf } from './device-finder.ts';
 import { idFrom } from './draft.ts';
 import { entitySays } from './entities.ts';
 import type { FormField } from './form.ts';
@@ -16,28 +16,26 @@ import { DEVICE_ICONS, KINDS } from './fields/device-labels.ts';
 import { deviceName, roomName } from './fields/words.ts';
 import { inventory } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
+import { isNowhere } from './left-out.ts';
 import { ListForm } from './list-form.ts';
 import { settingsFor } from './report.ts';
 
 type Device = NonNullable<Settings['devices']>[number];
 const isKind = (kind: string | undefined): kind is Kind => !!kind && kind in KINDS;
-/** So many that were found are listed at once. */
-const LISTED = 12;
-
 export class DevicesForm extends ListForm<Device> {
   readonly title = say('Devices');
   protected readonly key = 'devices';
-  /** Somebody looks for a new one. */
-  private adding = false;
-  private wanted = '';
+  private readonly finder = new DeviceFinder();
   /** Another machine takes the place of the open one. */
   private swap: DeviceSwap | undefined;
+  /** The request for an LLM about one device, to read before it is copied. */
+  private asking: { name: string; text: string } | undefined;
   private focus = '';
 
   /** `found`: the entity of a device that Home Assistant has, to add it at once. */
   constructor(source: Settings, hass: SetupHass, found?: string) {
     super(source, hass);
-    if (found) this.take(this.found.find(({ entity }) => entity === found));
+    if (found) this.take(this.offered(found));
   }
 
   get missingPath() {
@@ -48,7 +46,7 @@ export class DevicesForm extends ListForm<Device> {
 
   override input(field: FormField) {
     if (this.swap?.input(field)) return;
-    if (field.name === 'wanted') this.wanted = field.value;
+    if (field.name === 'wanted') this.finder.look(field.value);
     else super.input(field);
   }
 
@@ -63,10 +61,15 @@ export class DevicesForm extends ListForm<Device> {
       this.show(this.open);
       this.focus = '[data-do=swap]';
     } else if (what === 'add') {
-      this.adding = !this.adding;
-      this.wanted = '';
+      this.finder.toggle();
       this.show(undefined);
-    } else if (what === 'found') this.take(this.found.find((one) => one.entity === entity && one.kind === kind));
+      this.focus = '[data-do=add]';
+    } else if (what === 'every') this.finder.showEvery();
+    else if (what === 'ask') this.askAbout(data);
+    else if (what === 'asked') {
+      this.asking = undefined;
+      this.focus = '[data-do=ask]';
+    } else if (what === 'found') this.take(this.offered(entity, kind));
     else if (what === 'kind' && isKind(kind)) this.make({ kind, ...(kind === 'appliance' && { type: 'washer' }) });
     else super.act(data);
   }
@@ -85,10 +88,16 @@ export class DevicesForm extends ListForm<Device> {
     return focus || super.takeFocus();
   }
 
-  /** What Home Assistant has and the settings don't. */
-  private get found() {
-    const used = usedEntities(this.draft);
-    return inventory(this.hass).filter(({ kind, entity }) => kind && entity && !used.has(entity));
+  /** What Home Assistant has and the settings don't, by the entity that would stand for it. */
+  private offered(entity: string | undefined, kind?: string) {
+    return offersOf(this.hass, this.draft).map(({ as }) => as).find((one) => one && one.entity === entity && (!kind || one.kind === kind));
+  }
+  /** Shows what an LLM would be told: about the device in place `n`, or about one that isn't in the settings. */
+  private askAbout({ n, device: id }: DOMStringMap) {
+    const { hass, list } = this, device = n ? list[Number(n)] : undefined;
+    const found = device ? foundOf(hass, device) : inventory(hass).find((one) => one.id === id);
+    if (device || found) this.asking = { name: device ? deviceName(device) : found!.name, text: requestAbout(hass, found, device) };
+    this.focus = '[data-a=ask]';
   }
 
   private take(device: FoundDevice | undefined) {
@@ -100,7 +109,7 @@ export class DevicesForm extends ListForm<Device> {
   private make(device: { kind?: Kind | undefined; name?: string; [key: string]: unknown }) {
     const { name = isKind(device.kind) ? device.kind : '' } = device;
     this.put({ id: idFrom(name, new Set(this.list.map(({ id }) => id))), ...device } as unknown as Device);
-    this.adding = false;
+    this.finder.toggle(false);
   }
 
   /** The films may be on a TV that goes. */
@@ -121,6 +130,9 @@ export class DevicesForm extends ListForm<Device> {
 
   protected override notes(device: Device) {
     const { floors } = this.draft.plan ?? {};
+    if (floors?.length && isNowhere(this.draft.home?.tabs, device)) {
+      return html`<p class="note">${say('It shows nowhere yet, unless there is a warning. Give it a room, a place on the plan or a tab.')}</p>`;
+    }
     const placed = device.at || device.kind === 'person' || 'line' in device && device.line || 'opening' in device && device.opening;
     return !floors?.length || placed ? '' : html`<p class="note">${say('It isn’t on the plan yet. Save it, and then put it there under “Floor plan”.')}</p>`;
   }
@@ -130,30 +142,13 @@ export class DevicesForm extends ListForm<Device> {
   review() { return this.swap?.tellsAll(this.source) ? html`` : undefined; }
   /** A person is nobody else. */
   protected override more({ kind, entity }: Device, n: number) {
-    return kind === 'person' || !entity ? '' : html`<button class="btn" data-do="swap" data-n=${n}>${say('Replaced by another one')}</button>`;
+    return kind === 'person' || !entity ? '' : html`<button class="btn" data-do="swap" data-n=${n}>${say('Replaced by another one')}</button>
+      <button class="btn" data-do="ask" data-n=${n}>${say('Ask an LLM')}</button>`;
   }
 
-  protected addHtml() {
-    const { adding, wanted, hass, draft } = this;
-    const start = html`<button class="btn" data-do="add" aria-expanded=${adding}>${haIcon('mdi:plus')}${say('Add a device')}</button>`;
-    if (!adding) return start;
-    const words = wanted.toLowerCase().split(/\s+/), all = this.found;
-    const nameOf = ({ kind }: FoundDevice) => say(KINDS[kind!]);
-    const areaOf = ({ area }: FoundDevice) => hass.areas?.[area ?? '']?.name ?? '';
-    const fits = all.filter((one) => words.every((word) => `${one.name} ${nameOf(one)} ${areaOf(one)} ${one.entity}`.toLowerCase().includes(word)));
-    const row = (one: FoundDevice) => html`<button class="btn wide" data-do="found" data-kind=${one.kind!} data-entity=${one.entity!}>${
-      haIcon(DEVICE_ICONS[one.kind!])}<span>${
-      one.name}<small>${[nameOf(one), areaOf(one), entitySays(hass, one.entity!)].filter(Boolean).join(' · ')}</small></span>${haIcon('mdi:plus')}</button>`;
-    return html`${start}<div class="room adding">
-      ${all.length ? html`<h3>${say('Found in Home Assistant')}</h3>`
-        : html`<p>${say('Everything that the cards know in Home Assistant is here already.')}</p>`}
-      ${all.length > LISTED ? html`<label>${say('Search')}<input type="search" name="wanted" .value=${wanted} autocomplete="off"
-        placeholder=${say('Name, kind or room')}></label>` : ''}
-      <div class="listed">${fits.slice(0, LISTED).map(row)}</div>
-      ${fits.length > LISTED ? html`<p>${say('And {n} more.', { n: fits.length - LISTED })}</p>` : all.length && !fits.length
-        ? html`<p>${say('Nothing found')}</p>` : ''}
-      <h3>${say('Or choose what it is')}</h3><div class="tasks">${(Object.keys(KINDS) as Kind[])
-        .filter((kind) => kind !== 'person' || Object.keys(draft.rooms).length).map((kind) =>
-          html`<button class="btn" data-do="kind" data-kind=${kind}>${haIcon(DEVICE_ICONS[kind])}${say(KINDS[kind])}</button>`)}</div></div>`;
-  }
+  protected override get searches() { return super.searches && !this.finder.open; }
+  protected addHtml() { return this.finder.html(this.hass, this.draft); }
+
+  /** What an LLM is told about a device takes the whole page until somebody goes back. */
+  override html() { return this.asking ? askingHtml(this.asking.name, this.asking.text) : super.html(); }
 }

@@ -4,6 +4,8 @@
 import { areaOf, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
+import { humanize } from '../../core/text.ts';
+import { ownNames } from '../../devices/facts.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { devicesOf, lampsOnPlan, readHome } from '../../home/home.ts';
 import type { Device, Home } from '../../home/home.ts';
@@ -13,6 +15,7 @@ import { inventory, roomEntities } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
 import { privateModules } from './private.ts';
 import type { PrivateReport } from './private.ts';
+import { asOther, isDevice, isNowhere, momentsOf, moreOf, readingsOf, WHY, whyNot } from './left-out.ts';
 import { mixedIn } from './replace-device.ts';
 import { robotMaps } from './robot-maps.ts';
 import type { RobotMaps } from './robot-maps.ts';
@@ -40,9 +43,17 @@ export interface SetupReport {
   basics: FoundDevice[];
   /** The home's private modules, and the devices that ask for a module that is nowhere. */
   own: PrivateReport[];
-  nowhere: Device[];
+  nowhere: { name: string; module: string }[];
   /** Like an appliance, but nothing says which. */
   unclear: FoundDevice[];
+  /** Devices of no kind that say something all the same, and players that may be a window into another one, with what they can be added as. */
+  leftOut: { device: FoundDevice; as: FoundDevice }[];
+  /** What a device has besides what stands for it, such as the second camera of a recorder. */
+  more: FoundDevice[];
+  /** Doorbells and others that only tell when something happens. */
+  moments: string[];
+  /** Devices in the settings that the Home Map has no place for. */
+  unseen: Device[];
   /** Switches of devices that are nothing else, such as plugs. */
   switches: string[];
   maps: RobotMaps;
@@ -82,6 +93,10 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
   const hasOwn = (device: FoundDevice) => own.some(({ devices }) => devices.some((d) => d === moduleNow(device)));
   const roomOf = (device: FoundDevice) => home.rooms.find(({ area }) => area && area === device.area)?.id;
   const settled = found.filter(inUse);
+  // An area may name its own thermometer, which is in no setting.
+  const onScreen = new Set([...used.keys(), ...home.rooms.flatMap(({ temperature, humidity }) => [temperature, humidity])]);
+  /** No screen shows a part of it. */
+  const isUnused = (device: FoundDevice) => isDevice(hass, device) && !device.entities.some(({ id }) => onScreen.has(id));
   return {
     missing: readHome(settings, { areas: hass.areas }).missing,
     gone: named.filter(({ entity }) => !exists(entity)),
@@ -102,6 +117,14 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
     basics: settled.filter((device) => device.support === 'basics' && !hasOwn(device) && ['vacuum', 'appliance'].includes(device.kind ?? '')),
     own, nowhere,
     unclear: found.filter((device) => device.unclear && !inUse(device)),
+    leftOut: found.filter((device) => ['readings', 'player'].includes(whyNot(device) ?? '') && isUnused(device)).flatMap((device) => {
+      const as = asOther(device);
+      return as ? [{ device, as }] : [];
+    }),
+    more: settled.flatMap((device) => moreOf(hass, device)).filter(({ entity }) => !used.has(entity!)),
+    moments: [...new Set(found.filter((device) => isDevice(hass, device)).flatMap((device) =>
+      momentsOf(device).filter((id) => !used.has(id)).map((id) => `${label(device)}: ${id}`)))],
+    unseen: home.floors.length ? home.devices.filter((device) => isNowhere(home.tabs, device)) : [],
     switches: found.flatMap(({ switches = [] }) => switches.filter((id) => !used.has(id))),
     maps: robotMaps(hass, home),
   };
@@ -113,6 +136,16 @@ export const settingsFor = ({ kind, entity, module, roles, tab, type }: FoundDev
   kind, ...(type && { type }), ...(room && { room }), ...(tab && { tab }), entity,
   ...(module && { module }), ...(Object.keys(roles).length && { entities: roles }),
 });
+
+/** What can be added with one tap, and what is said about each. */
+const offered = (some: readonly { as: FoundDevice; line: string }[]) => ({
+  lines: some.map(({ line }) => line), remedy: { devices: some.map(({ as, line }) => ({ entity: as.entity!, name: line })) },
+});
+/** What a device without a kind says, and the tab where it could go. */
+function readingsLine(device: FoundDevice, { tab }: FoundDevice) {
+  const namesOf = ownNames(device), names = readingsOf(device).slice(0, 3).map((one) => humanize(namesOf(one)[0]!)).join(', ');
+  return `${label(device)}: ${names}${tab ? `. ${say('For the tab {tab}', { tab: say(tab === 'energy' ? 'Energy' : 'Security') })}` : ''}`;
+}
 
 function privateLine({ id, devices, films, replaces }: PrivateReport) {
   const users = [...devices.map(({ name }) => name), ...(films ? [say('the film menu')] : [])];
@@ -135,6 +168,7 @@ export type Remedy = { devices: { entity: string; name: string }[] } | { machine
  * are about, for a screen that says it in other words.
  */
 export function reportLines(r: SetupReport): { title: string; matter: Matter; lines: string[]; entities?: Named[] | undefined; remedy?: Remedy | undefined }[] {
+  const [players, readings] = [r.leftOut.filter(({ as }) => as.kind === 'player'), r.leftOut.filter(({ as }) => as.kind !== 'player')];
   const parts: { title: Word; matter?: Matter; lines: string[]; entities?: Named[]; remedy?: Remedy }[] = [
     { title: 'Add to the settings', matter: 'repair', lines: r.missing.map(({ path, message }) => `${path} ${message}`) },
     { title: 'A robot’s map has changed, so it may clean the wrong room', matter: 'repair', lines: r.maps.changed },
@@ -150,7 +184,7 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     },
     {
       title: 'Ask for a module that is nowhere', matter: 'repair',
-      lines: r.nowhere.map((d) => `${d.name}: "${(d as { module?: string }).module}"`),
+      lines: r.nowhere.map(({ name, module }) => `${name}: "${module}"`),
     },
     { title: 'Unavailable right now', matter: 'away', ...namedLines(r.unavailable) },
     { title: 'Rooms with the same light. A tap on one switches the other too', lines: r.sharedLights },
@@ -167,6 +201,13 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
       remedy: { devices: r.addable.map(({ device }) => ({ entity: device.entity!, name: label(device) })) },
     },
     { title: 'A washer, dryer or dishwasher?', lines: r.unclear.map(label) },
+    {
+      title: 'Shown nowhere, unless there is a warning. Give each a room, a place on the plan or a tab', lines: r.unseen.map(({ name }) => name),
+    },
+    { title: 'More of a device that is here already', ...offered(r.more.map((as) => ({ as, line: `${label(as)}: ${as.entity!}` }))) },
+    { title: 'Only readings, on no screen yet', ...offered(readings.map(({ device, as }) => ({ as, line: readingsLine(device, as) }))) },
+    { title: WHY.moments, lines: r.moments },
+    { title: 'Players of no type. Many are only a window into another one', ...offered(players.map(({ device, as }) => ({ as, line: label(device) }))) },
     { title: 'Switches on no screen. One can be a button in actions, or a light of a room', lines: r.switches },
   ];
   return parts.filter(({ lines }) => lines.length).map(({ title, matter = 'more', ...found }) => ({ title: say(title), matter, ...found }));

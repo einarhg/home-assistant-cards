@@ -31,6 +31,8 @@ export abstract class ListForm<T extends object> extends DraftForm {
 
   /** What a row says: the icon, the name, and what it is in small letters. */
   protected abstract row(item: T): { icon: string; name: string; about: string };
+  /** Its own search is there, unless there are few of them, or somebody looks for a new one. */
+  protected get searches() { return this.list.length > MANY; }
   /** What makes a new one, above the list. */
   protected abstract addHtml(): Html;
   /** What there is to say about the open one, besides its fields. */
@@ -106,7 +108,7 @@ export abstract class ListForm<T extends object> extends DraftForm {
     const { list, open, find } = this, words = find.toLowerCase().split(/\s+/);
     const rows = list.map((item, n) => ({ item, n, ...this.row(item) }))
       .filter(({ n, name, about }) => n === open || words.every((word) => `${name} ${about}`.toLowerCase().includes(word)));
-    return html`${list.length > MANY ? html`<div class="room"><label>${say('Search')}<input type="search" name="find" .value=${find} autocomplete="off"
+    return html`${this.searches ? html`<div class="room"><label>${say('Search')}<input type="search" name="find" .value=${find} autocomplete="off"
         placeholder=${say('Name, kind or room')}></label></div>` : ''}
       <div class="listed">${this.addHtml()}<div class="picker-list" style=${`--rows:${rows.length}`}>
         ${rows.map(({ item, n, icon, name, about }) => html`<section><button class="row" data-do="open" data-n=${n} aria-expanded=${

@@ -34,6 +34,8 @@ export interface FoundDevice extends DeviceFacts {
   type?: 'washer' | 'dryer' | 'dishwasher' | undefined;
   /** It says what it is doing, like an appliance, and nothing says what it is. */
   unclear?: boolean;
+  /** It lights or heats a room, also when somebody hid the entity that does. */
+  ofRoom?: boolean;
   /** The tab of the Home Map where it belongs. */
   tab?: DeviceTab | undefined;
   /** Its switches, when it is nothing else. */
@@ -166,7 +168,9 @@ export function inventory(hass: SetupHass): FoundDevice[] {
     };
     const area = about?.area_id ?? all.map((e) => hass.entities?.[e.id]?.area_id).find(Boolean) ?? undefined;
     const nature = natureOf(hass, everything.get(id) ?? [], hubs.has(id));
-    return thingsOf(hass, device, nature).map((thing): FoundDevice => ({ support: 'none', roles: {}, ...device, id, area, ...thing }));
+    return thingsOf(hass, device, nature).map((thing): FoundDevice => ({
+      support: 'none', roles: {}, ...device, id, area, ...((nature.light || nature.thermostat) && { ofRoom: true }), ...thing,
+    }));
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 

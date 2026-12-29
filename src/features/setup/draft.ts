@@ -4,8 +4,11 @@
 import { areaOf, stateObj } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import type { DeviceSettings, RoomSettings, Settings } from '../../home/settings.ts';
+import { usedEntities } from '../../home/used.ts';
 import { inventory, roomEntities, vehicleEntities } from './inventory.ts';
-import type { SetupHass } from './inventory.ts';
+import type { FoundDevice, SetupHass } from './inventory.ts';
+import { isDevice, whyNot } from './left-out.ts';
+import type { Why } from './left-out.ts';
 import { settingsFor } from './report.ts';
 
 type AnyDevice = DeviceSettings[keyof DeviceSettings];
@@ -44,6 +47,12 @@ function lookup(hass: SetupHass) {
 }
 type Lookup = ReturnType<typeof lookup>;
 type Ask = (question: string) => void;
+
+/** The first of many, and how many others there are. */
+function some(names: readonly string[]) {
+  const [first, more] = [names.slice(0, 20).join(', '), names.length - 20];
+  return more > 0 ? say('{names} and {n} more', { names: first, n: more }) : first;
+}
 
 /** The light that stands for a room, and the ones beside it. */
 function roomLights({ of, areaOf, members }: Lookup, area: string, lights: string[]) {
@@ -91,7 +100,7 @@ export function roomForArea(hass: SetupHass, area: string): RoomSettings | undef
 }
 
 /** The devices a card has something for, and the people. `roomOf`: the rooms by their area. */
-function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string, string>, ask: Ask) {
+function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string, string>, inRooms: (device: FoundDevice) => boolean, ask: Ask) {
   const devices: AnyDevice[] = [];
   const taken = new Set<string>();
   const add = (name: string, device: Record<string, unknown>) => {
@@ -145,6 +154,14 @@ function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string
       say('They show what they are doing, and a tap opens Home Assistant’s own details. Their {setting} can add facts and buttons.', { setting }),
     ].join(' '));
   }
+  // Nothing that somebody owns just isn't there: what the cards have no kind for is asked about too.
+  const quiet = (why: Why) => all.filter((device) => isDevice(hass, device) && whyNot(device) === why && !inRooms(device)).map(({ name }) => name);
+  const [readings, moments] = [quiet('readings'), quiet('moments')];
+  if (readings.length) {
+    ask(say('These only have readings, so none was taken: {names}. Should some be on a screen? The Home Map has the tabs Security and Energy for that.',
+      { names: some(readings) }));
+  }
+  if (moments.length) ask(say('These tell only when something happens, like a doorbell: {names}. A module can show that.', { names: some(moments) }));
   const people = of('person');
   for (const entity of people) {
     const name = String(stateObj(hass, entity)?.attributes?.friendly_name ?? entity.slice('person.'.length));
@@ -171,11 +188,11 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
     ask(say('Home Assistant has no areas, so there are no rooms yet. Make them there first, and put the devices in them. Or name the rooms here.'));
   }
   if (homeless.length) {
-    const [some, more] = [homeless.slice(0, 20).join(', '), homeless.length - 20];
-    const names = more > 0 ? say('{names} and {n} more', { names: some, n: more }) : some;
-    ask(say('Which rooms are these in: {names}? They have no area, so no room has them.', { names }));
+    ask(say('Which rooms are these in: {names}? They have no area, so no room has them.', { names: some(homeless) }));
   }
-  const devices = devicesFrom(hass, known, roomOf, ask);
+  const taken = usedEntities(rooms);
+  const areaOwn = Object.values(hass.areas ?? {}).flatMap((about) => [about?.temperature_entity_id, about?.humidity_entity_id]);
+  const devices = devicesFrom(hass, known, roomOf, ({ entities }) => entities.some(({ id }) => taken.has(id) || areaOwn.includes(id)), ask);
   const [weather] = known.of('weather');
   const scripts = known.of('script');
   if (scripts.length) ask(say('Which of these should be buttons: {names}?', { names: scripts.slice(0, 12).join(', ') }));
@@ -184,7 +201,8 @@ export function draft(hass: SetupHass): { settings: Settings; questions: string[
   ask(say('Is there a picture of the home for the floor plan, with one length you know?'));
   const settings = {
     version: 2, ...(weather && { home: { weather } }), rooms, ...(devices.length && { devices }),
-    actions: [{ name: say('All off [button]'), icon: 'mdi:power', run: 'lights-off', message: say('Off requested') }],
+    ...(Object.values(rooms).some(({ light }) => light)
+      && { actions: [{ name: say('All off [button]'), icon: 'mdi:power', run: 'lights-off', message: say('Off requested') }] }),
   } as Settings;
   return { settings, questions };
 }

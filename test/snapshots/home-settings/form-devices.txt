@@ -274,6 +274,7 @@
 <button class="btn" data-do="up" data-n="1">Earlier</button>
 <button class="btn" data-do="down" data-n="1">Later</button>
 <button class="btn" data-do="swap" data-n="1">Replaced by another one</button>
+<button class="btn" data-do="ask" data-n="1">Ask an LLM</button>
 <button class="btn" data-do="delete" data-n="1">Delete</button></nav></div></section>
 <section>
 <button class="row" aria-expanded="false" data-do="open" data-n="2">

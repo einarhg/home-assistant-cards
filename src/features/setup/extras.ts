@@ -17,15 +17,24 @@ export interface Extra {
   about: string;
 }
 
-/** `helpers`: what has to be there. `drives`: the ones by which its automation is found, or none for what a script does alone. */
-interface Needs { name: string; helpers: (string | undefined)[]; drives?: (string | undefined)[] }
+/**
+ * `helpers`: what has to be there. `drives`: the ones by which its automation is found, or none for what a script does alone. `beside`: it is only
+ * the one if it uses one of these too.
+ */
+interface Needs { name: string; helpers: (string | undefined)[]; drives?: (string | undefined)[]; beside?: (string | undefined)[] }
 
 function needsOf(home: Home): Needs[] {
-  const { films } = home;
+  const { films } = home, tv = devicesOf(home, 'tv').find(({ id }) => id === films?.tv)?.entity, player = films?.player ?? tv;
   return [
     ...devicesOf(home, 'appliance').flatMap(({ name, waiting }) =>
       (waiting ? [{ name: say('{name}: a finished load', { name }), helpers: [waiting], drives: [waiting] }] : [])),
     ...(films ? [{ name: films.name ?? say('Movie night'), helpers: [films.script, films.mode, films.levels] }] : []),
+    // The menu has a switch for it, which does nothing without that automation. The blueprint reads the helper only in a template, which Home
+    // Assistant doesn't see: it is known by the player that it follows, and by the script that it runs. Others use the player too.
+    ...(films?.mode && player ? [{
+      name: say('{name}: lights that follow the film', { name: films.name ?? say('Movie night') }), helpers: [films.mode], drives: [player],
+      beside: [films.script, films.mode],
+    }] : []),
     ...home.rooms.flatMap(({ name, alarm }) => {
       if (!alarm) return [];
       const { time, active, weekend, covers, lights, brightness, minutes } = alarm;
@@ -42,16 +51,18 @@ export const notSetUp = (home: Home) => [
   ...(!home.rooms.some(({ alarm }) => alarm) ? [say('a wake-up alarm')] : []),
 ];
 
-async function check(ask: Ask, hass: HassStates, { name, helpers, drives }: Needs, now: number): Promise<Extra> {
+async function check(ask: Ask, hass: HassStates, { name, helpers, drives, beside }: Needs, now: number): Promise<Extra> {
   const is = (state: Extra['state'], about: string): Extra => ({ name, state, about });
   const gone = helpers.filter((id): id is string => !!id && !stateObj(hass, id));
   if (gone.length) return is('broken', say('Not in Home Assistant: {list}', { list: gone.join(', ') }));
   if (!drives) return is('works', say('Its script and helpers are there.'));
-  const answers = await Promise.all(drives.flatMap((id) => (id ? [relatedTo(ask, id)] : [])));
+  const about = (ids: (string | undefined)[] = []) => Promise.all(ids.flatMap((id) => (id ? [relatedTo(ask, id)] : [])));
+  const [answers, others] = await Promise.all([about(drives), about(beside)]);
   if (answers.every((answer) => !answer)) {
     return is('unknown', say('Its helpers are there. Home Assistant doesn’t say whether an automation uses them.'));
   }
-  const automations = [...new Set(answers.flatMap((answer) => answer?.('automation') ?? []))];
+  const automations = [...new Set(answers.flatMap((answer) => answer?.('automation') ?? []))]
+    .filter((id) => !beside || others.some((other) => other?.('automation').includes(id)));
   const called = (id: string) => String(attrOf(hass, id, 'friendly_name') ?? id);
   const on = automations.filter((id) => stateOf(hass, id) === 'on');
   if (!automations.length) {

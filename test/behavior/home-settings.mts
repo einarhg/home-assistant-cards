@@ -32,7 +32,7 @@ const theySave = (page: Page, change: string) => page.evaluate((change) => {
   window.settings = settings;
 }, change);
 /** From now on `calls` has what is copied. One listener for the page, which several checks use. */
-const seeCopies = (page: Page) => page.evaluate(() => {
+export const seeCopies = (page: Page) => page.evaluate(() => {
   window.calls = [];
   document.oncopy = () => { window.calls.push((document.activeElement as HTMLTextAreaElement).value); };
 });

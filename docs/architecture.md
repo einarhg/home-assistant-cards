@@ -197,6 +197,9 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Take a room out of the settings, with all that names it | `withoutRoom` in `features/setup/take-out.ts` |
 | Say where in the settings an entity is, or put another in its place | `placeOf`, `pathsOf`, `replaceEntity`, `ignoredOf`, and `withReplaced` for what goes with it, in `features/setup/places.ts`, `candidates` in `replace-form.ts` |
 | Put another machine in the place of a device, or see whether a device has parts of two | `candidatesFor`, `replacedBy`, `mixedIn` in `features/setup/replace-device.ts`. `DeviceSwap` in `device-swap.ts` shows it |
+| Say why the cards have no kind for a device, what it can be added as, and whether one shows nowhere | `whyNot`, `asOther`, `moreOf`, `isNowhere` in `features/setup/left-out.ts`. The report, the first draft and the search share them |
+| Find a device to add by any word about it | `DeviceFinder`, `offersOf` in `features/setup/device-finder.ts` |
+| Write what an LLM is told | `changeRequest`, `tabRequest`, `deviceRequest` in `features/setup/page/llm.ts`, and `requestAbout` in `ask-device.ts` for one device |
 | Ask Home Assistant which automations, scripts or scenes use an entity or a device | `relatedTo` in `features/setup/related.ts` |
 | Find or make dashboards with the cards, or see whether an automation uses a helper | `cardPlaces`, `makeDashboard`, `removeDashboard` in `features/setup/dashboards.ts`, `checkExtras` in `extras.ts` |
 | Pick a lamp or device on a small plan, or from a list | `marksOf`, `marksSvg`, `markListHtml`, `closeTo` in `features/setup/plan/marks.ts` |

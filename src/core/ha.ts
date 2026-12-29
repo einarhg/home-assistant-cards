@@ -32,6 +32,8 @@ export interface HassRegistry {
     name_by_user?: string | null;
     manufacturer?: string | null;
     model?: string | null;
+    /** "service" for what is no device in the home, such as the weather or a backup. */
+    entry_type?: string | null;
     /** The hub it is connected through. */
     via_device_id?: string | null;
   } | undefined>>;

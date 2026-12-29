@@ -19,6 +19,23 @@ const newWasher = {
   'button.demo_new_washer_quick_pause': s('unknown', { friendly_name: 'New washer Quick pause' }),
   'sensor.demo_new_washer_completion_time': s('2026-12-17T01:30:00Z', { friendly_name: 'New washer Finishes', device_class: 'timestamp' }),
 };
+/** Things that the cards have no kind for: only readings, a doorbell, a player without a type, a phone and a router. */
+const odd = {
+  'sensor.demo_solar_power': s('4.2', { friendly_name: 'Solar Power', device_class: 'power', unit_of_measurement: 'kW' }),
+  'sensor.demo_solar_today': s('12', { friendly_name: 'Solar Today', device_class: 'energy', unit_of_measurement: 'kWh' }),
+  'event.demo_bell_ding': s('2026-12-16T21:45:00Z', { friendly_name: 'Doorbell Ding', device_class: 'doorbell' }),
+  'media_player.demo_session': s('playing', { friendly_name: 'Session' }), 'device_tracker.demo_phone': s('home', { friendly_name: 'Phone' }),
+  'update.demo_router': s('off', { friendly_name: 'Router Update' }),
+};
+const oddDevices = { solar: 'Solar array', bell: 'Doorbell', session: 'Film session', phone: 'Phone', router: 'Router' };
+const unusual = {
+  states: { ...states, ...odd },
+  hass: {
+    ...HASS,
+    entities: { ...HASS.entities, ...Object.fromEntries(Object.keys(odd).map((id) => [id, { device_id: /_(solar|bell|session|phone|router)/.exec(id)![1], platform: 'example_odd' }])) },
+    devices: { ...HASS.devices, ...Object.fromEntries(Object.entries(oddDevices).map(([id, name]) => [id, { name, manufacturer: 'Example', area_id: null }])) },
+  },
+};
 const twoWashers = {
   states: { ...states, ...newWasher, 'automation.demo_laundry': s('on', { id: '1700000000001', friendly_name: 'Laundry waiting' }),
     'script.demo_rinse': s('off', { friendly_name: 'Rinse once more' }) },
@@ -76,6 +93,10 @@ export default {
       prep: [{ click: '[data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }, { click: '[data-do=swap]' },
         { pick: { from: '[name=swap]', value: 'sensor.demo_new_washer_machine_state' } }] },
     { name: 'form-devices-add', about: 'What Home Assistant has and the settings don’t, and every kind of device.', states, hass: HASS, prep: [{ click: '[data-a=devices]' }, { click: '[data-do=add]' }] },
+    { name: 'form-devices-find', about: 'The search finds what has no kind too, by its integration or its unit, with the reason.', viewport: 'phone', ...unusual,
+      prep: [{ click: '[data-a=devices]' }, { click: '[data-do=add]' }, { click: '[data-do=every]' }] },
+    { name: 'form-device-ask', about: 'What an LLM is told about the washer, to read before it is copied.', viewport: 'phone', ...unusual,
+      prep: [{ click: '[data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }, { click: '[data-do=ask]' }] },
     { name: 'form-home', about: 'The language, the weather, the tabs and the other settings of the home as a whole.', states, hass: HASS, prep: [{ click: '[data-a=home]' }] },
     { name: 'form-films', about: 'Movie night by hand, with one group of lamps open.', viewport: 'phone', states, hass: HASS,
       home: withFilms, prep: [{ click: '[data-a=films]' }, { click: '[data-do=f-item]' }] },

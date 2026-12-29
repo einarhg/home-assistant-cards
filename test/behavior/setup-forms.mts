@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { Locator, Page } from 'playwright';
 import { enterOnButton, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
-import { keepSaved } from './home-settings.mts';
+import { keepSaved, seeCopies } from './home-settings.mts';
 
 type Saved = { rooms: Record<string, Record<string, unknown>>; devices: Record<string, unknown>[]; actions?: { name: string }[]; plan: { floors: { rooms: Record<string, { lamps: { name: string; lights: string[]; at: number[] }[] }> }[] } };
 const saved = (page: Page) => page.evaluate(() => window.settings as never) as Promise<Saved>;
@@ -348,6 +348,48 @@ export const setupForms: Behavior[] = [
       await page.locator('[name=swap]').selectOption('sensor.demo_new_washer_machine_state');
       await save(page);
       assert.doesNotMatch(JSON.stringify((await saved(page)).devices.find(({ id }) => id === 'washer')), /demo_washing_machine/);
+    },
+  },
+  {
+    name: 'a solar array is found by its integration, added with what it says and its tab, and the page says where it shows', scenario: 'form-devices-find',
+    async check(page) {
+      await keepSaved(page);
+      const find = page.locator('[name=wanted]');
+      assert.equal(await page.locator('[type=search]').count(), 1, 'one search at a time');
+      await find.fill('example odd kwh');
+      const row = page.locator('.adding .listed > *');
+      assert.deepEqual(await row.locator('span').first().innerText().then((text) => text.split('\n')), ['Solar array', 'Only has readings · 4.2 kW']);
+      assert.equal(await row.count(), 1);
+      await find.fill('router');
+      assert.match(await row.innerText(), /Has nothing that a card could show/);
+      assert.equal(await page.locator('.adding [data-do=found]').count(), 0);
+      await find.fill('solar');
+      await page.locator('[data-do=found]').click();
+      assert.match(await page.locator('.part .note').first().innerText(), /shows nowhere yet/);
+      await save(page);
+      const added = (await saved(page)).devices.at(-1)!;
+      assert.deepEqual(added, { id: 'solar-array', name: 'Solar array', kind: 'other', tab: 'energy', entity: 'sensor.demo_solar_power', entities: { today: 'sensor.demo_solar_today' } });
+      await page.locator('[data-a=done]').click();
+      await page.locator('details.more > summary').click();
+      assert.match(await page.locator('details.more').innerText(), /Shown nowhere, unless there is a warning/);
+      assert.doesNotMatch(await page.locator('details.more').innerText(), /Solar array[^\n]*Power, Today/, 'it is no longer among what is on no screen');
+    },
+  },
+  {
+    name: 'the request about a device is read before it is copied, and nothing is asked or sent for it', scenario: 'form-device-ask',
+    async check(page) {
+      await seeCopies(page);
+      const shown = await page.locator('pre.ask').innerText();
+      assert.match(shown, /It is about this device:\n- Washer/);
+      assert.match(shown, /What the cards lack for it:/);
+      await page.locator('[data-a=ask]').click();
+      await page.locator('.toast.on').waitFor({ timeout: 2000 });
+      const calls = await page.evaluate(() => window.calls);
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0]!.replace(/\s+/g, ' ').trim(), shown.replace(/\s+/g, ' ').trim(), 'what was shown is what is copied');
+      await page.locator('[data-do=asked]').click();
+      assert.ok(await page.locator('[data-do=ask]').first().evaluate((el) => el.matches(':focus')), 'back where it began');
+      assert.ok(await page.locator('[data-a=save]').isDisabled());
     },
   },
   {

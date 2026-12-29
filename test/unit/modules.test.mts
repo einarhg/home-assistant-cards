@@ -186,6 +186,14 @@ test('the report says who uses a module, why one isn’t used, and which is nowh
   ]);
 });
 
+test('a module that the film menu asks for and that is nowhere is named too', () => {
+  const settings = readSettings('townhouse') as Settings;
+  settings.films = { module: 'jelly', lamps: [{ id: 'all', name: 'All', lights: ['light.all'], film: 5, intermission: 30 }], script: 'script.film', saved: 'scene.saved' };
+  assert.match(said(settings).join('\n'), /Ask for a module that is nowhere: .*Movie night: "jelly"/);
+  settings.films.module = 'plex';
+  assert.doesNotMatch(said(settings).join('\n'), /Movie night/);
+});
+
 test('in a folder every module is a file, and one that is gone from the settings is gone there too', (t) => {
   const name = `test-${process.pid}`;
   const folder = folderOf(name);

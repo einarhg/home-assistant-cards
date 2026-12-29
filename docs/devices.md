@@ -70,7 +70,8 @@ can't do here yet.
    read. Don't press or start anything to see what happens.
 2. **Compare it with the table above.** What works now, and what would the owner miss? A device without a kind can be shown
    as [any other device](#any-other-device). The report finds the ones Home Assistant has a type for, such as mowers and
-   cameras. A charger, a car or a feeder is only sensors to it: look for those yourself.
+   cameras, and names what only has readings, such as a charger or a meter. What those readings mean it doesn't know: look at them yourself. On the settings
+   page **Ask an LLM** on a device copies what Home Assistant says of it, and what the cards lack.
 3. **Tell the owner, and offer to write a module.** Say what works, what is missing, what you would build, and whether it
    should be [private or a pull request](#private-or-a-pull-request). Do it without being asked. An example:
 

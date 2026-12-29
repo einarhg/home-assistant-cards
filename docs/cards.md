@@ -514,9 +514,17 @@ map and for when the map can't draw. [The settings are kept there](../config/REA
 The home's settings, in three parts. **Needs repair** has what leads nowhere: what is no longer in Home Assistant, a robot's map that no longer fits, or a
 washer that reads one machine and has the buttons of another.
 **Offline now** has what doesn't answer at the moment. The rest works, and could do more: lights that are missing on the plan or in no room, rooms that
-share a light, and devices that could be added, that only have the basics, or that no card shows. An administrator adds them there with a tap. Expand **Needs repair**, **Offline now** or **Suggestions** below the plan for details. **Next steps** has the first thing to repair and the first device to add, one tap away. Mistakes in the settings come before all of it, with their place. Whatever is on no screen is named here, apart from:
+share a light, and devices that could be added, that only have the basics, or that no card shows. An administrator adds them there with a tap. Expand **Needs repair**, **Offline now** or **Suggestions** below the plan for details. **Next steps** has the first thing to repair and the first device to add, one tap away. Mistakes in the settings come before all of it, with their place. Whatever is on no screen is named here:
 
-- plain sensors, and whatever is hidden in Home Assistant
+- a device that only has readings, such as a meter, solar panels or an air monitor, with the tab where it could go
+- a doorbell or anything else that only tells when something happens, and a player without a type
+- the other cameras, valves or fans of a device that is on the cards, and its siren
+- a device in the settings that shows nowhere, because it has no room, no place on the plan and no tab
+
+These aren't named. **Add a device** finds them, with the reason:
+
+- phones and trackers, remote controls, and what only tells its battery, which [Home health](#home-health) watches
+- sensors that belong to no device, services such as the weather, and whatever is hidden in Home Assistant
 - the options of a device: the switches of a lamp, a thermostat, a sensor that notices people or a hub
 - a thermostat in a room whose own thermostat does all that it can, such as the radiator it drives
 
@@ -560,7 +568,7 @@ in the same room comes first, and a search finds it by its name, room or ID. Wha
 | Form | What it does |
 |---|---|
 | **Rooms** | Everything about a room: its area, name and icon, its lights and which of them go with its power button, its thermostat and sensors, its scenes and its [wake-up alarm](#room-panel). Pick the area first: a new room gets the area's light and thermostat, and gets others when you change the area, except for what you picked yourself. A note says when something you picked is in another area. Clear a sensor to get the area's own again. Renaming keeps the room's ID and its place on the plan. **Take the room out** also takes out what names it: its place on the plan with its lamps, and its place in buttons and robots. **Order of the rooms** is for every list |
-| **Devices** | Each device with all that its kind can have. **Add a device** lists what Home Assistant has and the settings don't, with its room, module and entities filled in, and every kind to start from nothing. **Fill in what Home Assistant has** finds the other entities of a device later. [**Replaced by another one**](#another-machine-in-the-place-of-one) is for a new washer, robot or lock |
+| **Devices** | Each device with all that its kind can have. **Add a device** lists what Home Assistant has and the settings don't, with its room, module and entities filled in, and every kind to start from nothing. Its search takes the maker, the integration and each entity with its class and unit too. **Show what has no kind too** lists the rest. What only has readings is added as [any other device](devices.md#any-other-device), with its best reading, up to four others and its tab, and nothing that switches something. **Ask an LLM** shows a request about one device before it is copied: what it says, how it is set up and what the cards lack for it. Texts that a device brings, such as the name of a network, stay out. **Fill in what Home Assistant has** finds the other entities of a device later. [**Replaced by another one**](#another-machine-in-the-place-of-one) is for a new washer, robot or lock |
 | **Floor plan** | [The plan to drag things on](#the-floor-plan-by-hand) |
 | **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |
 | **General** | The language and the clock, the main room and the one with the outside reading, the weather, which tabs the Home Map has and their order, the modes of the thermostats, and the rest of [`home`](settings.md#home) |
@@ -616,8 +624,8 @@ A home without a plan starts with how large it is, and gets its outer walls. [An
 - **After saving** a room it shows the card for it, and says on which dashboards that is already or how to add it. **Undo** puts the settings back as they were, but never over
   what somebody else has saved since. It is there until you leave the page, or the map, or save again. The first save of all has none: change the room again instead.
 
-**What automations do for the cards** lists the reminder of a finished load, the films and the wake-up alarm: whether their helpers are there, and
-whether an automation that is on uses them, as far as Home Assistant can tell. The version of the cards is at the end of the page.
+**What automations do for the cards** lists the reminder of a finished load, the films, the lights that follow a film and the wake-up alarm: whether their helpers are
+there, and whether an automation that is on uses them, as far as Home Assistant can tell. The version of the cards is at the end of the page.
 
 It also says which devices use a [private module](devices.md#writing-a-private-module), why one isn't used, and when the
 project has one with the same ID. In the editor each has a box of its own.

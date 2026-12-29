@@ -2,6 +2,7 @@
 
 import { EDGE, px, SKY, TYPE, WARN, WELL } from '../../ui/styles.ts';
 import { backgroundFormCss } from './background-form.ts';
+import { finderCss } from './device-finder.ts';
 import { swapCss } from './device-swap.ts';
 import { widgetsCss } from './fields/widgets.ts';
 import { planCss } from './plan/plan-css.ts';
@@ -23,6 +24,7 @@ export const formCss = `
   ${backgroundFormCss}
   ${powerLightsCss}
   ${swapCss}
+  ${finderCss}
   .listed{display:grid;gap:${px(8)};margin-top:${px(16)}}
   .listed .btn.wide{width:100%}
   .listed .btn.wide>span{flex:1}
