@@ -1,5 +1,6 @@
 // A room’s sheet, the banner for danger and the popup with a part of a robot's page.
 
+import { deviceRowsCss } from '../../features/device-list/styles.ts';
 import { openBarCss } from '../../ui/open-bar.ts';
 import { adjustCss } from '../../features/lights/adjust.ts';
 import { roomLightsCss } from '../../features/lights/room.ts';
@@ -39,18 +40,7 @@ export const roomSheetCss = [
   // The light on the plan is what it sets, so it lies over the side panel, or at the bottom where that is below the plan.
   `:host(:not(.compact,.isport,.stacked)) .adjust{width:clamp(340px,var(--rail-width),440px);margin-right:var(--edge)}
   :host(:is(.isport,.stacked)) .adjust{margin-bottom:calc(8px + ${BOTTOM_EDGE})}`,
-  `.kv{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:${px(8)};min-height:${px(44)};font-size:${TYPE.words}}
-  .kv+.kv{margin-top:${px(6)}}
-  .kv .k{display:flex;align-items:center;gap:${px(10)};min-width:0;overflow-wrap:anywhere}
-  .kv .k ha-icon{flex:none;--mdc-icon-size:${px(20)};color:${SOFT}}
-  .kv .step{flex:none;align-items:center;flex-wrap:nowrap}.kv .step output{min-width:${px(64)};text-align:center;font-variant-numeric:tabular-nums}
-  .kv select{width:auto;max-width:60%;flex:0 1 auto}
-  .kv:has([data-act=svc]){flex-wrap:nowrap}.kv [data-act=svc]{min-width:${px(44)};padding:0}
-  .facts{margin:${px(4)} 0 ${px(8)};font-size:${TYPE.small};line-height:1.4;color:${SOFT};overflow-wrap:anywhere}
-  .each summary{min-height:${px(44)};display:flex;align-items:center;gap:${px(10)};cursor:pointer;color:${SKY};font-size:${TYPE.words}}`,
-  // A name, and a bar for how far each is open. The bars get what the name leaves, or go below it, so it never breaks inside a word for them.
-  '.kv .k:has(.how-open),.how-open,.minis{flex:1}',
-  `.how-open{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:${px(6)} ${px(8)}}.minis{display:flex;gap:${px(8)}}`,
+  ...deviceRowsCss,
   openBarCss, meterCss,
   `.danger.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};
     border-radius:${px(12)};font-size:${TYPE.title};display:none;flex-direction:row;gap:${px(10)}}.banner::before{animation:none}`,

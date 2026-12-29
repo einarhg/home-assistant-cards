@@ -3,17 +3,16 @@
 import { stateOf } from '../../core/ha.ts';
 import type { HassRegistry, HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
-import { applianceText, watches } from '../../devices/appliance/index.ts';
+import { applianceText } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
 import { lampState, lampTarget } from '../../devices/light/lamps.ts';
-import { watches as watchesOther } from '../../devices/other/index.ts';
 import { filmSetup } from '../../devices/player/film.ts';
 import { playerSignature } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
-import { moduleOf } from '../../devices/vacuum/index.ts';
 import type { ForecastHass } from '../../devices/weather.ts';
+import { watched } from '../../features/device-list/watched.ts';
 import { watchedLights } from '../../features/lights/model.ts';
 import type { LightList } from '../../features/lights/model.ts';
 import { devicesIn, devicesOf, floorOf } from '../../home/home.ts';
@@ -31,18 +30,6 @@ export interface MapHass extends PlayerHass, HassServices, HassWebSocket, Foreca
 
 /** A lamp on the plan: lamp `li` of room `ri`, key "ri-li". */
 export interface PlacedLamp { room: MapRoom; ri: number; lamp: Lamp; li: number; key: string }
-
-/** The entities of a device that a card must watch. */
-function watched(device: Device): (string | undefined)[] {
-  switch (device.kind) {
-    case 'vacuum': return moduleOf(device).watches(device);
-    case 'appliance': return watches(device);
-    case 'heater': return [device.entity, device.power, device.current, device.voltage, device.energy_today, device.energy_yesterday, device.energy_month];
-    case 'tv': return [device.entity, ...(device.also ?? [])];
-    case 'other': return watchesOther(device);
-    default: return [device.entity];
-  }
-}
 
 export class PlanModel {
   readonly hass: MapHass | undefined;
