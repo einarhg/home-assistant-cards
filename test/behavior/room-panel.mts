@@ -15,7 +15,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
       const { card } = window.testCard();
       const h = card.hass;
       card.hass = { ...h, states: { ...h.states,
-        'media_player.demo_plex': {state:'playing', attributes:{media_title:'Example'}},
+        'media_player.demo_plex': {state:'playing', attributes:{media_title:'Example', supported_features:152127}},
         'media_player.demo_main_tv': {state:'playing', attributes:{source:'Plex'}},
       }};
     });

@@ -58,11 +58,11 @@ export function tasksHtml(home: Home | undefined, forms: boolean, query = '', ad
       const found = matches('') ? [] : sections.filter(section => matches([section.title, ...section.names].map(name => say(name)).join(' ')));
       if (!found.length && !matches(item.about)) return '';
       const count = home && ({ rooms: home.rooms.length, devices: home.devices.length, buttons: home.actions.length,
-        plan: home.floors.length || undefined, films: home.films?.lamps.length, ignored: home.ignoredFindings.length } as
+        plan: home.floors.length || undefined, films: home.films?.lamps.length || undefined, ignored: home.ignoredFindings.length } as
           Record<string, number | undefined>)[item.task];
       let hint = item.about;
       if (home && item.task === 'background') hint = say(NAMES[home.backgroundStyle]);
-      if (home && item.task === 'films') hint = say(home.films ? 'Groups of lamps' : 'Set it up');
+      if (home && item.task === 'films') hint = say(!home.films ? 'Set it up' : home.films.lamps.length ? 'Groups of lamps' : 'What plays the film');
       if (home && item.task === 'plan' && !home.floors.length) hint = say('Draw your first floor');
       const entry = (section?: Topic) => html`<button class="row" aria-current=${active === item.task ? 'page' : nothing}
         data-a=${active ? 'visit' : item.task} data-task=${active ? item.task : nothing} data-topic=${section?.id ?? nothing}>${haIcon(item.icon)}

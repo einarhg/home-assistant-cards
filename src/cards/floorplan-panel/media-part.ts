@@ -53,7 +53,9 @@ export class MediaPart {
     const { card, card: { hass, home, side: { film } } } = this;
     if (film) return filmHtml(hass, filmSetup(home), film, { extra: this.presets() });
     const id = card.music.player();
-    if (!id) return nothing;
+    const menu = home.films ? [restTile({ 'data-media': 'film' }, 'mdi:movie-open-outline', home.films.name ?? say('Movie night'))] : [];
+    // A home without music has the way to its films all the same.
+    if (!id) return menu.length ? html`<div class="rest-actions">${menu}</div>` : nothing;
     const { playing, state } = readPlayer(hass, id);
     if (this.playing && !playing) this.recent.forget(); // the order of what was played last has changed
     this.playing = playing;
@@ -63,7 +65,7 @@ export class MediaPart {
       name: speakerName(home, hass, id), recent: this.recent.items,
       tiles: [
         ...(this.module ? [restTile({ 'data-pl': 'lib' }, 'mdi:music-box-multiple', say('All music'))] : []),
-        ...(home.films ? [restTile({ 'data-media': 'film' }, 'mdi:movie-open-outline', home.films.name ?? say('Movie night'))] : []),
+        ...menu,
       ],
     });
   }
@@ -73,7 +75,7 @@ export class MediaPart {
     const { hass, home: { films } } = this.card;
     if (!films) return '';
     const buttons = presetsHtml(filmLights(hass, films), (preset) => ({ 'data-preset': preset }));
-    return html`<div class="btns film-lights" role="group" aria-label=${say('Lights')}>${buttons}</div>`;
+    return buttons && html`<div class="btns film-lights" role="group" aria-label=${say('Lights')}>${buttons}</div>`;
   }
 
   preset(preset: string) {

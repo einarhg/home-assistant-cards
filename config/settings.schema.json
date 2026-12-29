@@ -2048,7 +2048,7 @@
             ]
           },
           "minItems": 1,
-          "description": "The groups of lamps, in the order they are shown"
+          "description": "The groups of lamps, in the order they are shown. With them go `script` and `saved`. Without any of the three the menu only shows the film. New in 2.29.0"
         },
         "script": {
           "type": "string",
@@ -2076,11 +2076,7 @@
           "description": "Your own SVG drawing of the room. Without it the menu shows level bars"
         }
       },
-      "required": [
-        "lamps",
-        "script",
-        "saved"
-      ]
+      "required": []
     },
     "texts": {
       "type": "object",

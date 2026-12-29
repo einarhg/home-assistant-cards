@@ -5,7 +5,10 @@ import { townhouse, townhouseStates } from '../townhouse.mts';
 // Fake HA states for the small cards, Heating by room and the menu for films. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
-import { averagesBefore, episode, films, house, s, thermostatDay, V, W, withChanges, withFilms } from '../states.mts';
+import { averagesBefore, episode, films, house, PLEX, s, thermostatDay, TV, V, W, withChanges, withFilms } from '../states.mts';
+
+/** A home that only watches: what plays the film, and the TV it is on. */
+const watching = (settings: Settings) => { settings.films = { room: 'living', tv: 'tv', player: PLEX }; };
 
 const base: TestStates = house();
 const at = (changes: StateChanges) => withChanges(base, changes);
@@ -176,6 +179,10 @@ export default {
     // Films.
     { name: 'films-off', about: 'The menu for films before one starts: level bars, nothing to restore.', tag: 'movie-night-card', home: withFilms, states: at(films()) },
     { name: 'films-break', about: 'The break: the lights follow the player, which waits.', tag: 'movie-night-card', home: withFilms, states: at({ ...films('Intermission · Plex'), ...episode('paused') }) },
+    { name: 'films-only', about: 'A home without lights for films: what is on, and only what this player can do.', tag: 'movie-night-card', home: watching,
+      states: at({ [PLEX]: s('buffering', { friendly_name: 'Jelly on the TV', media_title: 'Example film', media_duration: 5400, media_position: 600, supported_features: 1 + 16384 }), [TV]: s('on') }) },
+    { name: 'films-tv-off', about: 'The same with the TV off: the menu says why it shows nothing.', tag: 'movie-night-card', home: watching,
+      states: at({ [PLEX]: s('playing', { friendly_name: 'Jelly on the TV', media_title: 'Example film' }), [TV]: s('off') }) },
 
     // Heating by room.
     { name: 'heating', about: 'Heating by room, the living room open, with a day of history: its target was lower at night.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY },

@@ -82,6 +82,17 @@ export function withReplaced(settings: Settings, entity: string, by?: string): {
     }
     return Object.fromEntries(entries.filter(([, item]) => item !== undefined));
   };
-  return { settings: put(settings, '', rules.schema) as Settings, gone };
+  const left = put(settings, '', rules.schema) as Settings, films = withoutHalfLights(left.films);
+  if (films === left.films) return { settings: left, gone };
+  const { films: _, ...others } = left, place = films ? 'films.lamps' : 'films';
+  return { settings: films ? { ...left, films } : others, gone: [...gone.filter((path) => !path.startsWith(place)), place] };
+}
+
+/** The lights for a film take their lamps, the script and the scene. Without one of them all go, and the menu too when nothing plays the film. */
+function withoutHalfLights(films: Settings['films']): Settings['films'] {
+  if (!films) return films;
+  const { lamps, script, saved, levels: _, mode: __, artwork: ___, ...menu } = films, all = [lamps, script, saved].filter(Boolean).length;
+  if (all === 3 || (!all && films.player)) return films;
+  return menu.player ? menu : undefined;
 }
 export const replaceEntity = (settings: Settings, entity: string, by?: string) => withReplaced(settings, entity, by).settings;

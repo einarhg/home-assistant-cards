@@ -28,10 +28,10 @@ function needsOf(home: Home): Needs[] {
   return [
     ...devicesOf(home, 'appliance').flatMap(({ name, waiting }) =>
       (waiting ? [{ name: say('{name}: a finished load', { name }), helpers: [waiting], drives: [waiting] }] : [])),
-    ...(films ? [{ name: films.name ?? say('Movie night'), helpers: [films.script, films.mode, films.levels] }] : []),
+    ...(films?.script ? [{ name: films.name ?? say('Movie night'), helpers: [films.script, films.mode, films.levels] }] : []),
     // The menu has a switch for it, which does nothing without that automation. The blueprint reads the helper only in a template, which Home
     // Assistant doesn't see: it is known by the player that it follows, and by the script that it runs. Others use the player too.
-    ...(films?.mode && player ? [{
+    ...(films?.script && films.mode && player ? [{
       name: say('{name}: lights that follow the film', { name: films.name ?? say('Movie night') }), helpers: [films.mode], drives: [player],
       beside: [films.script, films.mode],
     }] : []),

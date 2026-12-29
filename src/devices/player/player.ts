@@ -7,9 +7,10 @@ import { say } from '../../core/say.ts';
 
 export interface PlayerHass extends HassStates, HassRegistry, HassPictures {}
 
-export function canStop(hass: HassStates | undefined, id?: string) {
-  return !!(Number(stateObj(hass, id)?.attributes?.supported_features) & 16384); // MediaPlayerEntityFeature.STOP
-}
+/** What a player says that it can do, by the numbers of Home Assistant (MediaPlayerEntityFeature). */
+const CAN = { pause: 1, seek: 2, stop: 4096, play: 16384 } as const;
+export const canDo = (hass: HassStates | undefined, id: string | undefined, what: keyof typeof CAN) =>
+  !!(Number(stateObj(hass, id)?.attributes?.supported_features) & CAN[what]);
 
 /** The address of the cover of what a player has loaded, or ''. */
 export function coverOf(hass: (HassStates & HassPictures) | undefined, id?: string) {
@@ -33,7 +34,7 @@ export function readPlayer(hass: PlayerHass | undefined, id?: string) {
     paused,
     offline: isMissing(state),
     idle: !loaded,
-    stoppable: (playing || paused) && canStop(hass, id),
+    stoppable: (playing || paused) && canDo(hass, id, 'stop'),
     muted: !!a.is_volume_muted,
     shuffle: !!a.shuffle,
     repeat: Number(a.supported_features) & 262144 ? String(a.repeat || 'off') : '', // MediaPlayerEntityFeature.REPEAT_SET: off, all, one

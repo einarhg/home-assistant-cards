@@ -360,9 +360,9 @@ Every device has a `kind`, an `entity`, and these:
 | `tv` | ID | The TV, by its device ID |
 | `player` | `media_player.…` | What plays the film: a player with its own progress, or the TV itself |
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
-| `lamps` * | list of fields below | The groups of lamps, in the order they are shown |
-| `script` * | `script.…` | Sets the lights. home-assistant/README.md says how it is made |
-| `saved` * | `scene.…` | The scene in which the script keeps the lights as they were |
+| `lamps` | list of fields below | The groups of lamps, in the order they are shown. With them go `script` and `saved`. Without any of the three the menu only shows the film. New in 2.29.0 |
+| `script` | `script.…` | Sets the lights. home-assistant/README.md says how it is made |
+| `saved` | `scene.…` | The scene in which the script keeps the lights as they were |
 | `levels` | `input_text.…` | A text helper that keeps levels changed on screen |
 | `mode` | `input_select.…` | A drop-down helper with what is going on |
 | `artwork` | text | Your own SVG drawing of the room. Without it the menu shows level bars |

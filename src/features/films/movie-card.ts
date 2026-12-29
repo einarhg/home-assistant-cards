@@ -3,10 +3,10 @@ import { attrOf, fields, isMissing, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { filmModule, filmOn, filmSetup } from '../../devices/player/film.ts';
+import { filmModule, filmOn, filmSetup, isRunning, readFilm } from '../../devices/player/film.ts';
 import type { Films } from '../../home/home.ts';
 import { canSet, filmLights, isPreset, presetCall, PRESETS, presetsHtml } from './lights.ts';
-import { controlFilm, filmCss, filmHtml, tickFilm } from './player.ts';
+import { controlFilm, filmCss, filmHtml, noFilmText, tickFilm } from './player.ts';
 import { html, raw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { dragLevel, levelKey, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
@@ -103,7 +103,7 @@ export class Movie extends BaseCard<object> {
     clearInterval(this.timer);
     if (!this.isConnected || !this.shadowRoot.querySelector('progress')) return;
     this.tick();
-    if (stateOf(this.hass, this.playerId) === 'playing') this.timer = setInterval(() => this.tick(), 1000);
+    if (isRunning(this.hass, this.playerId)) this.timer = setInterval(() => this.tick(), 1000);
   }
   tick() { tickFilm(this.shadowRoot, this.hass, this.playerId); }
   private get lights() {
@@ -212,6 +212,7 @@ export class Movie extends BaseCard<object> {
 
   /** What stands in the way, or what is going on. */
   private status(films: Films) {
+    if (!this.lights.any) return this.home.rooms.find(({ id }) => id === films.room)?.name ?? '';
     if (!['on', 'off'].includes(stateOf(this.hass, films.script))) return say('Lighting script unavailable');
     const { busy, ready, saved } = this.lights;
     if (busy) return say('Changing lights…');
@@ -232,6 +233,12 @@ export class Movie extends BaseCard<object> {
     return html`<div class="scene" style=${vars.join(';')}>${raw(artwork)}</div>`;
   }
 
+  /** Why no film is here. With lights in the menu only when one plays and the TV doesn't show it: else there is nothing to explain. */
+  private whyNone(lights: boolean) {
+    const { why } = readFilm(this.hass, this.setup);
+    return why && (!lights || ['tv-off', 'tv-other', 'left'].includes(why)) ? html`<p class="none">${noFilmText(this.hass, this.setup)}</p>` : '';
+  }
+
   /** The film or the room, and what to do with the lights. They can follow the player once a preset is on. */
   private menu(films: Films) {
     const { setup, lights } = this;
@@ -241,8 +248,9 @@ export class Movie extends BaseCard<object> {
     return html`<header>
         <h2>${haIcon('mdi:movie-open-outline')}${films.name ?? say('Movie night')}</h2><span role="status">${this.status(films)}</span>
       </header>
-      ${filmHtml(this.hass, setup, this.playerId) || this.picture(films, levels)}
-      <nav class="btns">${presetsHtml(lights, (preset) => ({ 'data-a': preset }))}</nav>
+      ${filmHtml(this.hass, setup, this.playerId) || (lights.any ? this.picture(films, levels) : '')}
+      ${this.whyNone(lights.any)}
+      ${lights.any ? html`<nav class="btns">${presetsHtml(lights, (preset) => ({ 'data-a': preset }))}</nav>` : ''}
       ${lights.saved && films.mode ? follow() : ''}
       ${films.levels ? html`<button class="btn quiet edit" data-a="edit">${haIcon('mdi:tune')}${say('Edit presets')}</button>` : ''}`;
   }
@@ -257,6 +265,7 @@ export class Movie extends BaseCard<object> {
     .follow{display:flex;align-items:center;justify-content:space-between;min-height:${px(44)};font-size:${TYPE.words};--mdc-icon-size:${px(34)}}
     .follow[aria-checked=true] ha-icon{color:${SKY}}
     .edit{display:flex;margin:${px(6)} auto 0}
+    .none{margin:${px(14)} 0 0;font-size:${TYPE.words};line-height:1.45;color:${SOFT}}
     .pair{margin-top:${px(12)}}
     fieldset{display:grid;gap:${px(8)};border:0;padding:0;margin:${px(12)} 0 0;min-width:0}
     :host([embedded]) .scene{margin-top:${px(12)}}

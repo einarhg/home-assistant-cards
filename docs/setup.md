@@ -122,7 +122,7 @@ If several people will change the settings from different devices, see [coordina
 | 17 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
 | 18 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
 | 19 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
-| 20 | Should lights change for films? Which ones, how bright, and in the break? | No | `films`, [two blueprints](../home-assistant/README.md) |
+| 20 | What plays films, and on which TV? Should lights change for them: which ones, how bright, and in the break? | The TV itself, and no lights | `films.player`, and for the lights [two blueprints](../home-assistant/README.md) |
 | 21 | Should a bedroom's panel have a wake-up alarm? Which curtains does it open, and which lights does it raise? Another time at the weekend? What do they want to change on the panel? | No | `alarm` of the room, [a blueprint](../home-assistant/README.md#a-wake-up-alarm) |
 | 22 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
 | | **Permission** | | |

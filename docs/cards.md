@@ -457,8 +457,12 @@ nearest to your finger.
 `custom:movie-night-card`
 
 How bright the home's film lamps are now, buttons for the film and the break, and the player while something is on. The
-button of what the lights are set for is lit. Opening it never changes the lights. It needs [a script and two helpers](../home-assistant/README.md#films) in Home
-Assistant, and [`films`](settings.md#films) in the settings.
+button of what the lights are set for is lit. Opening it never changes the lights. The lights need [a script and two helpers](../home-assistant/README.md#films) in Home
+Assistant, and `lamps`, `script` and `saved` in [`films`](settings.md#films).
+
+Without them the menu only shows the film, which takes no more than `films.player`. A film is on while its player plays, waits or loads, and the TV isn't off. A TV that
+only says that it is on counts too, until the player has been paused for three hours. Plex can say for ever that it plays, so there the TV has to show Plex. When
+nothing shows, the menu says why: nothing is on, the player is offline, or it plays and the TV is off. Pause, Stop and the others are only there when the player can do them.
 
 - **Film** and **Intermission** set the lights. The first of them saves the lights as they were, and **Restore** brings
   them back. Restarting Home Assistant or reloading scenes clears what was saved.
@@ -573,7 +577,7 @@ in the same room comes first, and a search finds it by its name, room or ID. Wha
 | **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |
 | **General** | The language and the clock, the main room and the one with the outside reading, the weather, which tabs the Home Map has and their order, the modes of the thermostats, and the rest of [`home`](settings.md#home) |
 | **Background style** | [Choose a sky](#background-style) for the whole home |
-| **Movie night** | The menu for films: its script, its groups of lamps and how bright each is. [A blueprint](../home-assistant/README.md#films) makes the script, which has the same list of lamps: change both |
+| **Movie night** | The menu for films: what plays them, and for the lights the script, the groups of lamps and how bright each is. [A blueprint](../home-assistant/README.md#films) makes the script, which has the same list of lamps: change both |
 | **Texts** | Every text of the cards |
 | **Replace an entity** | Another entity in the place of one, wherever the settings name it. What is most like the old one is first. With nothing in its place, only what can't be without it goes too, and the form names each of those: an alarm keeps its times without the helper for its lights. What Home health ignores stays with the old one unless you say otherwise. What is gone or offline has the button **Replace** in the lists above, too. It warns when the new one is a part of another machine than the rest of the device, and leads to [the whole device](#another-machine-in-the-place-of-one) |
 | **Ignored problems** | Which kind of problem is hidden for each entity |

@@ -248,16 +248,17 @@ const films = object({
   tv: maybe(about('The TV, by its device ID', idOf('tv'))),
   player: maybe(about('What plays the film: a player with its own progress, or the TV itself', entity('media_player'))),
   module: moduleName,
-  lamps: about('The groups of lamps, in the order they are shown', list(object({
+  lamps: maybe(about('The groups of lamps, in the order they are shown. With them go `script` and `saved`. Without any of the three the menu only shows'
+    + ' the film. New in 2.29.0', list(object({
     id,
     name: text,
     icon: maybe(icon),
     lights: list(entity('light'), 1),
     film: about('Brightness during the film, in percent. 0 is off', percent),
     intermission: about('Brightness in the break', percent),
-  }), 1)),
-  script: about('Sets the lights. home-assistant/README.md says how it is made', entity('script')),
-  saved: about('The scene in which the script keeps the lights as they were', entity('scene')),
+  }), 1))),
+  script: maybe(about('Sets the lights. home-assistant/README.md says how it is made', entity('script'))),
+  saved: maybe(about('The scene in which the script keeps the lights as they were', entity('scene'))),
   levels: maybe(about('A text helper that keeps levels changed on screen', entity('input_text'))),
   mode: maybe(about('A drop-down helper with what is going on', entity('input_select'))),
   artwork: maybe(about('Your own SVG drawing of the room. Without it the menu shows level bars', drawing)),

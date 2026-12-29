@@ -162,6 +162,7 @@ button:not(.btn,.pick>button):focus-visible{outline:2px solid #7dd3fc;outline-of
 .follow{display:flex;align-items:center;justify-content:space-between;min-height:calc(var(--s,1px)*44);font-size:calc(var(--s,1px)*15);--mdc-icon-size:calc(var(--s,1px)*34)}
 .follow[aria-checked=true] ha-icon{color:#7dd3fc}
 .edit{display:flex;margin:calc(var(--s,1px)*6) auto 0}
+.none{margin:calc(var(--s,1px)*14) 0 0;font-size:calc(var(--s,1px)*15);line-height:1.45;color:#c1cfe0}
 .pair{margin-top:calc(var(--s,1px)*12)}
 fieldset{display:grid;gap:calc(var(--s,1px)*8);border:0;padding:0;margin:calc(var(--s,1px)*12) 0 0;min-width:0}
 :host([embedded]) .scene{margin-top:calc(var(--s,1px)*12)}

@@ -4,7 +4,7 @@
 import { stateObj, stateOf } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import { bulbStates } from '../../devices/light/lamps.ts';
-import { filmOn, filmSetup, filmTv } from '../../devices/player/film.ts';
+import { filmOn, filmSetup, filmTv, isRunning } from '../../devices/player/film.ts';
 import { lampShapes } from '../../features/floorplan/lamp-shape.ts';
 import type { LampShape } from '../../features/floorplan/lightmap.ts';
 import { ShowerSteam, WINDOW, humidityCompared } from '../../features/floorplan/shower.ts';
@@ -164,7 +164,7 @@ export class MapPart {
     const { films } = home;
     // While the lights are set for a film, the screen it is on and the menu's button say whether it plays or waits.
     const film = films && filmOn(hass, filmSetup(home));
-    const playback = film && stateObj(hass, films.saved) && stateOf(hass, film);
+    const playback = film && stateObj(hass, films.saved) && (isRunning(hass, film) ? 'playing' : stateOf(hass, film));
     const glow = playback === 'playing' ? '#69baff' : playback === 'paused' ? '#ffc064' : '';
     const isOn = (id: string) => ['on', 'playing', 'paused', 'idle'].includes(stateOf(hass, id));
     const draw = (tvs: Device<'tv'>[], screen: SVGPathElement | null, light: Element | null) => {

@@ -93,7 +93,8 @@
 <input data-level="3" max="100" min="0" type="range"></label>
 <label>Hallway 
 <input data-level="4" max="100" min="0" type="range"></label></div></div>
-<p>A menu for films: it dims the lights, raises them in a break, and brings them back. A script in Home Assistant does that. A blueprint makes it: 
+<p>A menu for films: what is on, with its controls. That takes only the player.</p>
+<p>With lights it also dims them, raises them in a break, and brings them back. A script in Home Assistant does that. A blueprint makes it: 
 <a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md" rel="noreferrer" target="_blank">the blueprints</a>.</p>
 <div class="room">
 <section class="room" data-group-id="play">

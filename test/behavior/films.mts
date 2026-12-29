@@ -1,7 +1,7 @@
 // The menu for films, on its own and on the map.
 import assert from 'node:assert/strict';
 import { LEVELS, PLEX, TV } from '../states.mts';
-import { offerNewerCards } from './common.mts';
+import { offerNewerCards, setState } from './common.mts';
 import type { Behavior } from './common.mts';
 
 const script = (preset: string) => `script.demo_movie {"preset":"${preset}"}`;
@@ -64,6 +64,21 @@ export const films: Behavior[] = [
         assert.equal(await page.locator('progress').isVisible(), visible, `${state} ${source}`);
         assert.equal(await page.locator('.transport').isVisible(), visible);
       }
+    },
+  },
+  {
+    name: 'a home without lights for films has a menu that only watches, and it says why nothing shows', scenario: 'films-only',
+    async check(page) {
+      const button = (name: string) => page.locator(`.transport [data-a=${name}]`);
+      assert.deepEqual([await button('playback').count(), await button('stop').count(), await button('back').count()], [1, 0, 0], 'only what this player can do');
+      await button('playback').click({ timeout: 2000 });
+      assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.media_pause {"entity_id":"media_player.demo_plex"}']);
+      assert.equal(await page.locator('[data-a=film],[data-a=edit],.bars,[data-a=toggle]').count(), 0, 'nothing about lights');
+      await setState(page, TV, 'off');
+      assert.match(await page.locator('.none').innerText(), /plays something, and the TV is off/);
+      assert.equal(await page.locator('.film').count(), 0);
+      await setState(page, PLEX, 'idle');
+      assert.match(await page.locator('.none').innerText(), /^Nothing is on: /);
     },
   },
   {
@@ -241,6 +256,17 @@ export const filmsOnMap: Behavior[] = [
     },
   },
   {
+    name: 'a home without a music player has the way to its films on Home all the same', scenario: 'films',
+    async check(page) {
+      await page.evaluate(() => window.changeHome({ devices: [{ id: 'tv', kind: 'tv', entity: 'media_player.demo_main_tv' }], 'films.lamps': null, 'films.script': null, 'films.saved': null }));
+      const way = page.locator('#rc-mu [data-media=film]');
+      await way.waitFor({ timeout: 3000 });
+      await way.click();
+      await page.locator('movie-night-card').waitFor({ timeout: 3000 });
+      assert.equal(await page.locator('movie-night-card .bars, movie-night-card [data-a=film]').count(), 0);
+    },
+  },
+  {
     name: 'a film takes the place of the music only while the TV shows it, with its lights below', scenario: 'films',
     async check(page) {
       const media = page.locator('#rc-mu');
@@ -251,7 +277,7 @@ export const filmsOnMap: Behavior[] = [
         await page.evaluate(({ tv, source, state, TV, PLEX }) => {
           const { card } = window.testCard();
           card.hass = window.makeHass({ ...card.hass.states, [TV]: { state: tv, attributes: { source } },
-            [PLEX]: { state, attributes: { media_title: 'Example', media_duration: 120, media_position: 45, supported_features: 16386 } } });
+            [PLEX]: { state, attributes: { media_title: 'Example', media_duration: 120, media_position: 45, supported_features: 152127 } } });
         }, { tv, source, state, TV, PLEX });
         await media.locator(active ? '.transport' : '[data-pl=pp]').waitFor({ state: 'attached', timeout: 3000 });
         assert.equal(await media.locator('.transport,.film-lights').count(), active ? 2 : 0);

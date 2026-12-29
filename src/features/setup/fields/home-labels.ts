@@ -48,7 +48,7 @@ export const ACTION: LabelsOf<ActionSettings> = {
   rooms: { name: 'On the panels of these rooms', all: true },
 };
 
-const LAMPS: LabelsOf<Films['lamps'][number]> = {
+const LAMPS: LabelsOf<NonNullable<Films['lamps']>[number]> = {
   id: { name: 'Lamp', elsewhere: 'itself' },
   name: { name: 'Name' },
   icon: { name: 'Icon' },

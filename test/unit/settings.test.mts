@@ -472,10 +472,22 @@ test('health keeps legacy IDs and validates issue kinds', () => {
   assert.ok(settings('sensor.cell#typo').problems.length);
 });
 
+test('what plays the film is enough for a menu, and the lights for it take their lamps, a script and a scene', () => {
+  const of = (films: object) => {
+    const set = readSettings('example') as Settings;
+    set.films = films;
+    return readHome(set);
+  };
+  const { home, problems } = of({ player: 'media_player.film' });
+  assert.deepEqual([problems, home!.films], [[], { player: 'media_player.film', lamps: [] }]);
+  assert.deepEqual(of({ player: 'media_player.film', script: 'script.film' }).problems.map(({ path, message }) => `${path} ${message}`),
+    ['films.lamps is missing', 'films.saved is missing']);
+});
+
 test('two film groups cannot share the same saved level', () => {
   const set = readSettings('example') as Settings;
   withFilms(set);
-  set.films!.lamps.push({ ...set.films!.lamps[0]! });
+  set.films!.lamps!.push({ ...set.films!.lamps![0]! });
   assert.ok(readHome(set).problems.some(({ path, message }) => path.startsWith('films.lamps') && message.includes('used twice')));
 });
 

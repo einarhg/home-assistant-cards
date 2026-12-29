@@ -5,7 +5,6 @@ import type { Phase } from './preview.ts';
 import type { FormField } from './form.ts';
 import { Sections, topics } from './topics.ts';
 import { say } from '../../core/say.ts';
-import type { Settings } from '../../home/settings.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { GUIDE } from '../../ui/trouble.ts';
@@ -49,14 +48,20 @@ export class FilmsForm extends DraftForm {
 
   override input(field: FormField) {
     if (field.dataset.level === undefined) return super.input(field);
-    const lamp = this.draft.films?.lamps[Number(field.dataset.level)];
+    const lamp = this.draft.films?.lamps?.[Number(field.dataset.level)];
     if (lamp) lamp[this.phase] = Number(field.value);
   }
   readonly title = say('Movie night');
+  /** What plays the film is enough for a menu, and so are lights for it. */
+  get lacks() {
+    const { films } = this.draft;
+    return films && !films.player && !films.lamps?.length ? say('Choose what plays the film, or the lights for it.') : '';
+  }
+  get missingPath() { return this.lacks && 'films/player'; }
 
   override act(data: DOMStringMap) {
     if (data.do === 'phase') this.phase = data.phase === 'film' ? 'film' : 'intermission';
-    else if (data.do === 'start') this.draft = { ...this.draft, films: { lamps: [] } as unknown as NonNullable<Settings['films']> };
+    else if (data.do === 'start') this.draft = { ...this.draft, films: {} };
     else if (data.do === 'end') {
       const { films: _, ...others } = this.draft;
       this.draft = others;
@@ -66,7 +71,7 @@ export class FilmsForm extends DraftForm {
   /** A group gets its ID from its name, and keeps it: the levels that somebody changed are kept by it. */
   override settings() {
     const { films } = this.draft;
-    if (!films) return this.draft;
+    if (!films?.lamps) return this.draft;
     const taken = new Set(films.lamps.flatMap(({ id }) => id ?? []));
     const lamps = films.lamps.map((lamp) => {
       if (lamp.id || !lamp.name) return lamp;
@@ -79,7 +84,8 @@ export class FilmsForm extends DraftForm {
 
   html() {
     const guide = GUIDE.replace('docs/setup.md', 'home-assistant/README.md');
-    const about = html`<p>${say('A menu for films: it dims the lights, raises them in a break, and brings them back.')}
+    const about = html`<p>${say('A menu for films: what is on, with its controls. That takes only the player.')}</p>
+      <p>${say('With lights it also dims them, raises them in a break, and brings them back.')}
       ${say('A script in Home Assistant does that. A blueprint makes it:')} <a href=${guide} target="_blank" rel="noreferrer">${
         say('the blueprints')}</a>.</p>`;
     if (!this.draft.films) return html`${about}<nav class="btns"><button class="btn" data-do="start">${say('Set it up')}</button></nav>`;

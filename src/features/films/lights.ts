@@ -23,6 +23,8 @@ export function filmLights(hass: HassStates | undefined, films: Films) {
   // The helper says "Film" or "Intermission", and something after a dot while the lights follow the player.
   const [on = '', follows] = saved ? stateOf(hass, films.mode).split(' · ') : [];
   return {
+    /** The home has lights for films at all. */
+    any: !!films.script && films.lamps.length > 0,
     saved, on: on.toLowerCase(), following: !!follows,
     /** The script is setting them. */
     busy: stateOf(hass, films.script) !== 'off',
@@ -31,12 +33,13 @@ export function filmLights(hass: HassStates | undefined, films: Films) {
 }
 
 /** Whether a preset can be used now. */
-export const canSet = ({ saved, busy, ready }: ReturnType<typeof filmLights>, preset: Preset) => !busy && ready && (preset !== 'restore' || saved);
+export const canSet = ({ any, saved, busy, ready }: ReturnType<typeof filmLights>, preset: Preset) => any && !busy && ready && (preset !== 'restore' || saved);
 
-export const presetCall = ({ script }: Films, preset: Preset | 'follow' | 'manual'): Call => ['script', script.slice('script.'.length), { preset }];
+export const presetCall = ({ script = '' }: Films, preset: Preset | 'follow' | 'manual'): Call => ['script', script.slice('script.'.length), { preset }];
 
-/** The buttons. `attrs`: how the card knows a tap on one. `waiting`: one was just used. */
+/** The buttons, or none in a home without lights for films. `attrs`: how the card knows a tap on one. `waiting`: one was just used. */
 export function presetsHtml(lights: ReturnType<typeof filmLights>, attrs: (preset: Preset) => Attributes, waiting = false) {
+  if (!lights.any) return '';
   return html`${(Object.keys(PRESETS) as Preset[]).map((preset) => {
     const [name, icon] = PRESETS[preset];
     return html`<button class="btn" ${attributes(attrs(preset))} aria-pressed=${preset === 'restore' ? nothing : preset === lights.on}

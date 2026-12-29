@@ -78,6 +78,14 @@ test('only what can’t be without an entity goes with it, and each of those is 
   const films = { lamps: [{ id: 'sofa', name: 'Sofa', lights: ['light.sofa'], film: 5, intermission: 30 }], script: 'script.film', saved: 'scene.film' };
   assert.deepEqual(withReplaced({ ...set, films }, 'script.film').gone, ['films']);
   assert.deepEqual(withReplaced({ ...set, films }, 'light.sofa').gone, ['films']);
+  // With a player the menu stays, and only the lights go.
+  const played = { ...films, player: 'media_player.film', mode: 'input_select.film' };
+  for (const entity of ['script.film', 'light.sofa']) {
+    const { settings, gone } = withReplaced({ ...set, films: played }, entity);
+    assert.deepEqual([settings.films, gone, readHome(settings).problems], [{ player: 'media_player.film' }, ['films.lamps'], []], entity);
+  }
+  assert.deepEqual(withReplaced({ ...set, films: played }, 'media_player.film').settings.films, { ...films, mode: 'input_select.film' });
+  assert.deepEqual(withReplaced({ ...set, films: { player: 'media_player.film' } }, 'media_player.film').gone, ['films']);
 });
 
 test('what is ignored of an old device stays with it, unless somebody takes it over, and a name is never replaced', () => {

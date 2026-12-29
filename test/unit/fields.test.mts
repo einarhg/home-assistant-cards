@@ -293,7 +293,7 @@ test('films are set up by hand, and a group of lamps keeps the ID that it got', 
   assert.deepEqual(readHome(form.settings()).problems, []);
   const again = new FilmsForm(form.settings(), {});
   type(again, 'films/lamps/0/name', 'Couch');
-  assert.equal(again.settings().films!.lamps[0]!.id, 'by-the-sofa');
+  assert.equal(again.settings().films!.lamps![0]!.id, 'by-the-sofa');
   again.act({ do: 'end' });
   assert.deepEqual(again.settings(), { version: 2, rooms: { den: { name: 'Den' } } });
 });
