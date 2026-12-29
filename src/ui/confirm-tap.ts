@@ -4,15 +4,21 @@ import { say } from '../core/say.ts';
 import { html } from './html.ts';
 import type { Attributes } from './html.ts';
 
+/** What `armed` is while a button waits. `meaning`: what its second tap would do, for a button that may do something else by then. */
+export const armedKey = (button: string, meaning = '') => (meaning ? `${button} › ${meaning}` : button);
+
 /**
  * The first tap arms the button for a few seconds (the card shows "Tap again"); a second tap on the same button confirms. A tap
- * anywhere else in `root` disarms it: whoever did something else meanwhile doesn't expect the next tap to confirm.
+ * anywhere else in `root` disarms it: whoever did something else meanwhile doesn't expect the next tap to confirm. Neither does whoever
+ * armed "off" on something that somebody else has switched off since.
  */
 export class ConfirmTap {
   armed: string | null;
   ms: number;
   onExpire: () => void;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  /** What was armed last, until its time is over: also when it was drawn anew as something else, and no longer waits. */
+  private meant: { button: string; meaning: string } | undefined;
 
   /** `onExpire` runs when an armed button no longer waits (the card redraws to drop "Tap again"). */
   constructor(onExpire: () => void, { ms = 3000, root }: { ms?: number; root?: ShadowRoot } = {}) {
@@ -28,34 +34,51 @@ export class ConfirmTap {
     // Before the tap does what it does: that may arm another button.
     root?.addEventListener('click', ({ target }) => {
       if (!this.armed || (target instanceof Element && target.closest('[data-armed]'))) return;
-      this.clear();
+      this.armed = null;
       this.onExpire();
     }, { capture: true });
   }
 
-  /** Returns true when this tap confirms `key`, false when it only armed it. */
-  tap(key: string) {
-    clearTimeout(this.timer);
-    if (this.armed === key) {
-      this.armed = null;
-      return true;
-    }
-    this.armed = key;
+  /** Returns true when this tap confirms the button, false when it only armed it. */
+  tap(button: string, meaning = '') {
+    const confirms = this.isArmed(button, meaning);
+    this.clear();
+    if (confirms) return true;
+    this.armed = armedKey(button, meaning);
+    this.meant = { button, meaning };
     this.timer = setTimeout(() => {
-      this.armed = null;
+      this.clear();
       this.onExpire();
     }, this.ms);
     return false;
   }
 
-  isArmed(key: string) {
-    return this.armed === key;
+  /**
+   * Whether a tap on a button sends what it means now. `twice`: only the second one. When it was armed for something else a moment ago, this is
+   * the second tap for that, and does nothing: also when one tap would be enough by now.
+   */
+  go(button: string, meaning: string, twice: boolean) {
+    if (this.isFor(button) && this.meant!.meaning !== meaning) {
+      this.clear();
+      return false;
+    }
+    return !twice || this.tap(button, meaning);
+  }
+
+  isArmed(button: string, meaning = '') {
+    return this.armed === armedKey(button, meaning);
+  }
+
+  /** This button was armed a moment ago, whatever it does now. */
+  isFor(button: string) {
+    return this.meant?.button === button;
   }
 
   /** Disarms without confirming (another button was used, or another view shows). */
   clear() {
     clearTimeout(this.timer);
     this.armed = null;
+    this.meant = undefined;
   }
 }
 

@@ -54,7 +54,7 @@ class VacuumCard extends FancyCard {
     const color = vacuumColour(v);
     const tens = battery == null || battery >= 95 ? '' : `-${Math.max(10, 10 * Math.round(battery / 10))}`;
     const level = battery == null ? '' : html`<span>${haIcon(`mdi:battery${tens}`)}${battery}%</span>`;
-    const armed = this.confirm.isArmed(everywhereKey(vacuum));
+    const armed = this.confirm.isArmed(everywhereKey(vacuum)) && !v.cleaning && !v.paused;
     const text = v.cleaning ? say('Stop & go home') : v.paused ? say('Resume') : everywhereText(this.home, vacuum);
     const label = { 'aria-label': text + ' · ' + name, ...(armed && armedAttributes(true, text)) };
     const dead = v.offline || (!v.cleaning && !canDo(hass, vacuum, { do: 'start' }));

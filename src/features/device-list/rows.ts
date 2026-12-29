@@ -20,7 +20,7 @@ import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
 import type { Device } from '../../home/home.ts';
-import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
+import { armedAttributes, armedKey, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -89,11 +89,13 @@ export function heaterRow(hass: HassStates | undefined, heater: Device<'heater'>
 
 /** What a button of a device is called while it waits for its second tap. */
 export const pressKey = (device: string, button: string) => `press ${device} ${button}`;
+/** What the second tap on a switch does: this entity, and what it is to be. */
+export const switchTo = ({ entity }: Control, to: string) => `${entity} ${to}`;
 
 /** What can be pressed on a device that is of no kind. */
 function pressable(hass: HassStates | undefined, device: Other, armed: string | null) {
   const pressed = buttonsOf(hass, device).map(({ id, name, confirm }) => {
-    const waits = armed === pressKey(device.id, id);
+    const waits = armed === armedKey(pressKey(device.id, id), name);
     const tap = { 'data-act': 'press', 'data-id': device.id, 'data-button': id, ...armedAttributes(waits, name) };
     return [waits ? ' warn' : '', tap, confirm ? twoTapName(waits, name) : name] as const;
   });
@@ -106,9 +108,10 @@ function controlRow(device: Other, control: Control, { armed }: Look) {
   const { id, name, says, offline } = control, about = { 'data-id': device.id, 'data-set': id };
   if (offline) return kv(CONTROL_ICONS[control.is], `${name} · ${says}`);
   if (control.is === 'switch') {
-    const { on } = control, waits = armed === pressKey(device.id, id), to = on ? 'off' : 'on';
+    const { on } = control, to = on ? 'off' : 'on', waits = armed === armedKey(pressKey(device.id, id), switchTo(control, to));
+    const does = `${name} · ${say(on ? 'Off' : 'On')}`;
     return kv(CONTROL_ICONS.switch, name, buttons([waits ? ' warn' : on ? ' on' : '',
-      { ...about, 'data-act': 'set', 'data-to': to, role: 'switch', 'aria-checked': on, ...armedAttributes(waits, name) }, twoTapName(waits, says)]));
+      { ...about, 'data-act': 'set', 'data-to': to, role: 'switch', 'aria-checked': on, ...armedAttributes(waits, does) }, twoTapName(waits, says)]));
   }
   if (control.is === 'choice') {
     return html`<label class="kv"><span class="k">${haIcon(CONTROL_ICONS.choice)}${name}</span><select ${attributes(about)}>${

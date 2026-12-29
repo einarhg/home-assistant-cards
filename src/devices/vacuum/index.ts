@@ -83,7 +83,7 @@ const PRESSED: Partial<Record<VacuumCommand['do'], Word>> = {
   start: 'Starting…', rooms: 'Starting…', resume: 'Resuming…', pause: 'Pausing…', home: 'Heading home…',
 };
 
-type Confirm = Pick<ConfirmTap, 'tap'>;
+type Confirm = Pick<ConfirmTap, 'tap' | 'go'>;
 type VacuumHost = Pick<CardHost, 'hass' | 'isConnected' | 'redraw' | 'call' | 'toast'>;
 
 /** Home Assistant asks some robots how they are only twice a minute. One that has done nothing after this has ignored the command, or not got it. */
@@ -144,7 +144,10 @@ export class VacuumControl {
   /** Sends the robot home while it cleans, and lets it go on when it is paused. Else it starts, in the given zones or everywhere. */
   toggle(vacuum: Vacuum, zones: string[], confirm: Confirm) {
     const { cleaning, paused } = readVacuum(this.card.hass, vacuum);
-    if (cleaning || paused) return this.run(vacuum, { do: cleaning ? 'home' : 'resume' });
+    const now = cleaning ? 'home' : paused ? 'resume' : undefined;
+    // Somebody else may have started it between the two taps that start it.
+    if (now && !confirm.go(everywhereKey(vacuum), now, false)) return Promise.resolve(false);
+    if (now) return this.run(vacuum, { do: now });
     return zones.length ? this.run(vacuum, { do: 'rooms', zones }) : this.everywhere(vacuum, confirm);
   }
 

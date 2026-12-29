@@ -111,6 +111,14 @@ export const deviceTabs: Behavior[] = [
       await power.click();
       assert.deepEqual(await calls(), ['switch.turn_off {"entity_id":"switch.car_charger"}']);
       assert.equal(await power.getAttribute('aria-checked'), 'false');
+      // Somebody else switches it on again, and then off between two taps here.
+      await setState(page, 'switch.car_charger', 'off');
+      await setState(page, 'switch.car_charger', 'on');
+      await power.click();
+      await setState(page, 'switch.car_charger', 'off');
+      assert.equal(await power.getAttribute('data-armed'), null, 'it no longer waits');
+      await power.click();
+      assert.deepEqual(await calls(), [], 'that was the second tap for “off”: nothing is switched on');
       await setState(page, 'number.car_charger_limit', 'unavailable');
       await up.waitFor({ state: 'detached', timeout: 9000 });
       assert.match(await box.innerText(), /Limit · Offline/);

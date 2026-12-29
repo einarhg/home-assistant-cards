@@ -17,6 +17,7 @@ import { dangerOf, detectorsOf, wordsOf } from '../../devices/detector.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { cleanRoomText, everywhereKey, everywhereText, mapChange, readVacuum, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
+import { actionKey } from '../../features/actions/actions.ts';
 import { together } from '../../features/lights/model.ts';
 import { readPlayer } from '../../features/music/music.ts';
 import { applianceFacts } from '../../features/warnings/facts.ts';
@@ -142,13 +143,14 @@ export function homePage(
         name: state.cleaning ? say('Stop & go home') : state.paused ? say('Resume')
           : zone == null ? everywhereText(home, vacuum, say('Vacuum everywhere')) : cleanRoomText(hass, home, vacuum, zone),
         /** It cleans everywhere, which takes a second tap. */
-        twoTaps: zone == null && !state.cleaning && !state.paused, armed: armed === everywhereKey(vacuum),
+        twoTaps: zone == null && !state.cleaning && !state.paused, armed: armed === everywhereKey(vacuum) && !state.cleaning && !state.paused,
         text: pressed(vacuum) || (state.offline && isMissing(stateOf(hass, vacuum.entities?.status)) ? '–' : state.text),
       };
     }),
-    actions: actionsOn(home, 'room-panel', room).map(({ run, key, name, icon = 'mdi:gesture-tap-button', confirm: twoTaps }) =>
-      ({ key, icon, name: run.startsWith('script.') && stateOf(hass, run) === 'on' ? say('Stop {name}', { name }) : name,
-        twoTaps, on: stateOf(hass, run) === 'on', armed: armed === key })),
+    actions: actionsOn(home, 'room-panel', room).map((action) => {
+      const { run, key, name, icon = 'mdi:gesture-tap-button', confirm: twoTaps } = action, on = stateOf(hass, run) === 'on';
+      return { key, icon, name: run.startsWith('script.') && on ? say('Stop {name}', { name }) : name, twoTaps, on, armed: armed === actionKey(hass, action) };
+    }),
     // the player while something is loaded, in the humidity's place
     player: player && !readPlayer(hass, player).idle ? player : null,
     humidity: roomReadings(hass, room).humidity,

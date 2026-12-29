@@ -38,7 +38,7 @@ class WasherCard extends FancyCard {
     // It may do something else by now than when the button was drawn.
     const press = d.act as Press, offer = offerOf(this.hass, appliance, press);
     if (!offer || offer.away || d.to !== offer.to) return;
-    if (!offer.twice || this.confirm.tap(press)) void this.call(...offer.call);
+    if (this.confirm.go(press, offer.does, offer.twice)) void this.call(...offer.call);
     this.redraw();
   }
 
@@ -57,7 +57,7 @@ class WasherCard extends FancyCard {
     const button = (press: Press, icon: string, title: string, cls: string) => {
       const offer = offerOf(hass, appliance, press);
       if (!offer) return '';
-      const armed = offer.twice && this.confirm.isArmed(press);
+      const armed = offer.twice && this.confirm.isArmed(press, offer.does);
       const again = say(press === 'stop' ? 'Tap again to stop' : 'Tap again: {name}', { name: title });
       return html`<button class="btn round ${cls}" ?disabled=${offer.away} data-act=${press} data-to=${offer.to ?? nothing}
         ${attributes(armedAttributes(armed, title))} title=${armed ? again : title}>${haIcon(armed ? 'mdi:alert' : icon)}</button>`;

@@ -60,7 +60,7 @@ export class Laundry {
   /** A tap on one of this appliance's buttons; on anything else the one that waits for its second tap no longer does. */
   action(d: DOMStringMap) {
     const press = PRESS[d.a ?? ''], own = d.w === this.appliance.id;
-    if (!own || !press || !this.confirm.isArmed(press)) this.disarm();
+    if (!own || !press || !this.confirm.isFor(press)) this.disarm();
     if (!own) return;
     if (d.a === 'emptied') void this.host.report(this.host.call(...markEmptied(this.appliance)), say('Marked as emptied'));
     else if (press) this.press(press, d.to);
@@ -70,8 +70,8 @@ export class Laundry {
   private press(press: Press, to: string | undefined) {
     const offer = offerOf(this.host.hass, this.appliance, press);
     if (!offer || offer.away || to !== offer.to) return;
-    const sure = !offer.twice || this.confirm.tap(press);
-    if (offer.twice) this.host.redraw();
+    const sure = this.confirm.go(press, offer.does, offer.twice);
+    if (offer.twice || !sure) this.host.redraw();
     if (sure) void this.host.call(...offer.call);
   }
 

@@ -8,6 +8,8 @@ import type { Appliance, ApplianceModule, ApplianceState, Hass } from './types.t
 export type Press = 'power' | 'start' | 'pause' | 'stop';
 export interface Offer {
   call: Call;
+  /** The same in one line: a second tap only confirms what the first one meant. */
+  does: string;
   /** It takes a second tap. */
   twice: boolean;
   /** What it goes to is away, so it does nothing now. */
@@ -59,5 +61,6 @@ export function offerFrom(module: ApplianceModule, hass: Hass, appliance: Applia
   const what = press === 'power' ? powerCall(hass, sent, state.off) : { call: sent };
   // One that only its power use tells about may soak or wait with hardly any: off, and yet at work.
   const soaks = state.off && what?.to === 'off';
-  return what && { ...what, twice: taps === 2 || soaks, away: isAway(hass, what.call) };
+  const does = what && `${what.call[0]}.${what.call[1]} ${String(what.call[2].entity_id ?? '')}`;
+  return what && { ...what, does: does!, twice: taps === 2 || soaks, away: isAway(hass, what.call) };
 }

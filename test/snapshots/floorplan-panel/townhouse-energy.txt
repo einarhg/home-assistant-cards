@@ -543,11 +543,11 @@
 [2] data-e=sensor.car_charger_status data-act=more "More"
   tap 1: more-info sensor.car_charger_status
 [3] data-act=set data-id=car-charger data-set=charging data-to=off "On"
-  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 16bc1c2a
+  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 dcf6ab72
     - <button class="btn on" aria-checked="true" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch">
     - <span class="taps" data-other="Tap again">
     - <span>On</span></span></button></div></div>
-    + <button class="btn warn" aria-checked="true" aria-label="Tap again: Charging" data-act="set" data-armed="" data-id="car-charger" data-set="charging" data-to="…
+    + <button class="btn warn" aria-checked="true" aria-label="Tap again: Charging · Off" data-act="set" data-armed="" data-id="car-charger" data-set="charging" dat…
 [4] data-act=set data-id=car-charger data-set=limit data-to=14 ""
   tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":14}; html -3 +3 b32fde69
     - <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">

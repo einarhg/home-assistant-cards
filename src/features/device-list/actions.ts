@@ -8,7 +8,7 @@ import { buttonsOf, callOf, controlsOf, setCall } from '../../devices/other/inde
 import { devicesOf } from '../../home/home.ts';
 import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
-import { pressKey } from './rows.ts';
+import { pressKey, switchTo } from './rows.ts';
 import type { Look } from './rows.ts';
 
 /** Locks a door that is unlocked. No card unlocks one. */
@@ -37,9 +37,12 @@ export class DeviceControls {
 
   /** What the rows are drawn with. */
   get look(): Look {
-    const { card: { hass, home }, pending, confirm: { armed } } = this;
+    const { card: { hass, home }, pending, confirm } = this;
     pending.settle(hass);
-    return { when: home, armed, state: (id) => pending.value(hass, id) };
+    // A switch that went away waits for nothing when it is back.
+    const isAway = devicesOf(home, 'other').some((one) => controlsOf(hass, one).some(({ id, offline }) => offline && confirm.isFor(pressKey(one.id, id))));
+    if (isAway) confirm.clear();
+    return { when: home, armed: confirm.armed, state: (id) => pending.value(hass, id) };
   }
 
   /** A tap on what has a data-act in a row. False when that is something else. */
@@ -69,7 +72,7 @@ export class DeviceControls {
     const button = device && buttonsOf(card.hass, device).find((one) => one.id === pressed);
     const call = button && callOf(card.hass, device, button.id);
     if (!call) return;
-    const sure = !button.confirm || confirm.tap(pressKey(device.id, button.id));
+    const sure = confirm.go(pressKey(device.id, button.id), button.name, !!button.confirm);
     card.redraw();
     if (sure) void card.report(card.call(...call), `${device.name} · ${button.name}`);
   }
@@ -80,7 +83,7 @@ export class DeviceControls {
     const control = device && controlsOf(card.hass, device, this.look.state).find((one) => one.id === name);
     const call = control && setCall(card.hass, device, control.id, to);
     if (!call) return card.redraw(); // the choice goes back to what it is
-    if (control.is === 'switch' && !confirm.tap(pressKey(device.id, control.id))) return card.redraw();
+    if (control.is === 'switch' && !confirm.go(pressKey(device.id, control.id), switchTo(control, to), true)) return card.redraw();
     pending.set(control.entity, to);
     card.redraw();
     void pending.track(card, control.entity, card.call(...call));

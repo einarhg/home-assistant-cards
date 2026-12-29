@@ -8,6 +8,7 @@ import { say } from '../../core/say.ts';
 import { dateText, hourText } from '../../core/time.ts';
 import { isStrongWind, rainText, weatherIcon, weatherName } from '../../devices/weather.ts';
 import type { ForecastEntry } from '../../devices/weather.ts';
+import { actionKey } from '../../features/actions/actions.ts';
 import { actionsOn } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
@@ -89,8 +90,8 @@ export function weatherCardHtml(hass: HassStates | undefined, home: Home, hourly
 
 /** The home's buttons. A script that is running lights its button; `armed` waits for a second tap. */
 export const actionsHtml = (hass: HassStates | undefined, home: Home, armed: string | null) =>
-  html`${actionsOn(home, 'map').map(({ key, run, name, short = name, icon = 'mdi:gesture-tap-button', confirm }) => {
-    const waits = armed === key;
+  html`${actionsOn(home, 'map').map((action) => {
+    const { key, run, name, short = name, icon = 'mdi:gesture-tap-button', confirm } = action, waits = armed === actionKey(hass, action);
     const stop = run.startsWith('script.') && stateOf(hass, run) === 'on';
     const look = `${stateOf(hass, run) === 'on' ? ' run' : ''}${waits ? ' arm' : ''}`;
     return html`<button class="btn tile${look}" data-action=${key} ${attributes(armedAttributes(waits, name))}>${haIcon(icon)}${

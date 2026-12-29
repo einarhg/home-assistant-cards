@@ -3,7 +3,7 @@
 import type { HassStates } from '../../core/ha.ts';
 import { attrOf, stateOf } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
-import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
+import { armedAttributes, armedKey, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -86,7 +86,7 @@ function programs({ id }: Appliance, st: ApplianceState, x: LaundryView, program
 function powerButton(hass: HassStates | undefined, appliance: Appliance, armed: string | null) {
   const offer = offerOf(hass, appliance, 'power');
   if (!offer) return '';
-  const away = offer.away ? ' dis' : '', name = say('Power [button]'), waits = offer.twice && armed === 'power';
+  const away = offer.away ? ' dis' : '', name = say('Power [button]'), waits = offer.twice && armed === armedKey('power', offer.does);
   const data = { 'data-a': 'wpower', 'data-to': offer.to, 'data-w': appliance.id };
   return offer.to === 'on' ? html`<button class="btn${away}" ${attributes(data)}>${haIcon('mdi:power')}${say('Turn on')}</button>`
     : html`<button class="btn round ${waits ? 'arm' : 'on'}${away}" ${attributes({ ...data, ...armedAttributes(waits, name) })}
@@ -98,7 +98,7 @@ function buttons(hass: HassStates | undefined, appliance: Appliance, st: Applian
   const button = (press: Press, icon: string, name: string, sure = '') => {
     const offer = offerOf(hass, appliance, press);
     if (!offer) return '';
-    const waits = offer.twice && armed === press;
+    const waits = offer.twice && armed === armedKey(press, offer.does);
     const text = sure ? (waits ? sure : name) : offer.twice ? twoTapName(waits, name) : name;
     return html`<button class="btn${offer.away ? ' dis' : ''}${waits ? ' arm' : ''}" data-a="w${press}" data-w=${appliance.id}
       ${attributes(sure ? {} : armedAttributes(waits, name))}>${haIcon(`mdi:${waits ? 'alert' : icon}`)}${text}</button>`;
