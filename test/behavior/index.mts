@@ -10,6 +10,7 @@ import { homeSettings } from './home-settings.mts';
 import { setupForms } from './setup-forms.mts';
 import { lightsPanel } from './lights-panel.mts';
 import { homeHealth } from './home-health.mts';
+import { applianceButtons } from './appliance-buttons.mts';
 import { laundryPanel } from './laundry-panel.mts';
 import { smallCards } from './small-cards.mts';
 import { floorplanPanel } from './floorplan-panel.mts';
@@ -26,7 +27,7 @@ import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from '.
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn'), ...sameParts('settings', 'dock', 'parts-worn')],
-  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films,
+  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
     ...readable('washer-running', 'vacuum-docked', 'films-break', 'heating'),
     ...sameParts('films-break', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
   'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'alarm-off', 'lights'),
@@ -36,7 +37,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
       'plan-furniture', 'plan-rooms', 'plan-walls', 'plan-floors', 'plan-start')],
   'lights-panel': [...lightsPanel, ...levelsShow('now'), ...readable('now', 'adjust-lamp', 'adjust-bulb'), ...sameParts('now', 'adjust-lamp', 'adjust-bulb'), pageWeather('now')],
   'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health'), ...sameParts('health')],
-  'laundry-panel': [...laundryPanel, ...readable('waiting', 'error'), ...sameParts('ready', 'waiting')],
+  'laundry-panel': [...laundryPanel, ...applianceButtons('ready', (press) => `[data-a=w${press}]`), ...readable('waiting', 'error'), ...sameParts('ready', 'waiting')],
   'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
     ...filmsOnMap, ...largerTextOnMap, ...pickedOnMap,
     ...readable('alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart'),

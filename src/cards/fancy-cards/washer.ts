@@ -3,16 +3,14 @@
 
 import { say, sayCount } from '../../core/say.ts';
 import {
-  applianceColour, applianceMotionCss, applianceSvg, isAway, isWaiting, markEmptied, moduleOf, readAppliance, statusWord, timeLeft, watches, wordsOf,
+  applianceColour, applianceMotionCss, applianceSvg, isWaiting, markEmptied, moduleOf, offerOf, readAppliance, statusWord, timeLeft, watches, wordsOf,
 } from '../../devices/appliance/index.ts';
-import type { ApplianceCommand } from '../../devices/appliance/index.ts';
+import type { Press } from '../../devices/appliance/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import { armedAttributes, ConfirmTap } from '../../ui/confirm-tap.ts';
-import { attributes, html } from '../../ui/html.ts';
+import { attributes, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { FancyCard, fancyControls } from './base.ts';
-
-type Button = Extract<ApplianceCommand, { do: 'start' | 'pause' | 'stop' | 'power' }>['do'];
 
 class WasherCard extends FancyCard {
   protected override deviceKind = 'appliance' as const;
@@ -37,11 +35,10 @@ class WasherCard extends FancyCard {
     const { appliance } = this;
     if (!appliance || !d.act) return;
     if (d.act === 'emptied') return void this.call(...markEmptied(appliance));
-    const command = d.act as Button;
-    const call = moduleOf(appliance).call(this.hass, appliance, { do: command });
-    if (!call || isAway(this.hass, call)) return;
-    if (command === 'stop' && !this.confirm.tap('stop')) return this.redraw();
-    void this.call(...call);
+    // It may do something else by now than when the button was drawn.
+    const press = d.act as Press, offer = offerOf(this.hass, appliance, press);
+    if (!offer || offer.away || d.to !== offer.to) return;
+    if (!offer.twice || this.confirm.tap(press)) void this.call(...offer.call);
     this.redraw();
   }
 
@@ -56,14 +53,14 @@ class WasherCard extends FancyCard {
     const waiting = isWaiting(hass, appliance) && !w.running;
     const facts = [...module.facts(hass, appliance), w.cycles && sayCount(Number(w.cycles), '{n} cycle|{n} cycles', { n: w.cycles })].filter(Boolean);
 
-    /** A round button; greyed out while its entity is away, left out when the appliance has none. */
-    const button = (command: Button, icon: string, title: string, cls: string) => {
-      const call = module.call(hass, appliance, { do: command });
-      if (!call) return '';
-      const armed = command === 'stop' && this.confirm.isArmed('stop');
-      return html`<button class="btn round ${cls}" ?disabled=${isAway(hass, call)} data-act=${command}
-        ${attributes(armedAttributes(armed, title))} title=${armed ? say('Tap again to stop') : title}>${
-        haIcon(armed ? 'mdi:alert' : icon)}</button>`;
+    /** A round button; greyed out while its entity is away, left out when there is nothing to ask for now. */
+    const button = (press: Press, icon: string, title: string, cls: string) => {
+      const offer = offerOf(hass, appliance, press);
+      if (!offer) return '';
+      const armed = offer.twice && this.confirm.isArmed(press);
+      const again = say(press === 'stop' ? 'Tap again to stop' : 'Tap again: {name}', { name: title });
+      return html`<button class="btn round ${cls}" ?disabled=${offer.away} data-act=${press} data-to=${offer.to ?? nothing}
+        ${attributes(armedAttributes(armed, title))} title=${armed ? again : title}>${haIcon(armed ? 'mdi:alert' : icon)}</button>`;
     };
 
     const inside = html`<div class="lw">${haIcon('mdi:basket-unfill')}<div class="t"><b>${words.waiting}</b>${words.inside}</div>
@@ -76,7 +73,7 @@ class WasherCard extends FancyCard {
         <div class="chips">${facts.map((fact) => html`<span class="chip">${fact}</span>`)}</div>
         ${waiting ? inside : ''}<div class="ctrl">
           ${button('power', 'mdi:power', say('Power [button]'), w.off ? '' : 'on')}
-          ${button('start', 'mdi:play', say('Start'), 'go')}
+          ${button('start', 'mdi:play', say(w.paused ? 'Resume' : 'Start'), 'go')}
           ${button('pause', 'mdi:pause', say('Pause'), '')}
           ${button('stop', 'mdi:stop', say('Stop'), 'bad')}
         </div>

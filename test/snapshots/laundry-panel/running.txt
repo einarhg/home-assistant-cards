@@ -82,3 +82,6 @@
 [0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Laundry · 3 cycles Washing Cotton · 1h 15m left · 42%"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
+[1] data-a=wpause data-w=washer "Pause"
+  tap 1: call button.press {"entity_id":"button.demo_washing_machine_pause"}
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_pause"}

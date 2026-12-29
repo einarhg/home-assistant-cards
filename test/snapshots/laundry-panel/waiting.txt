@@ -28,7 +28,7 @@
 <div class="sub">Laundry · 3 cycles</div>
 <div class="big" style="color:#4ade80">Finished</div>
 <div class="sub">Wool</div></div>
-<button class="btn round on" data-a="wpower" data-w="washer" title="Power">
+<button class="btn round on" data-a="wpower" data-to="off" data-w="washer" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button></div>
 <div class="ban warn">
 <ha-icon icon="mdi:basket-unfill"></ha-icon>
@@ -70,8 +70,6 @@
 <div class="wctl">
 <button class="btn" data-a="wstart" data-w="washer">
 <ha-icon icon="mdi:play"></ha-icon>Start</button>
-<button class="btn" data-a="wpause" data-w="washer">
-<ha-icon icon="mdi:pause"></ha-icon>Pause</button>
 <button class="btn" data-a="wstop" data-w="washer">
 <ha-icon icon="mdi:stop"></ha-icon>Stop</button></div></section>
 <div class="toast" role="status"></div>

@@ -474,6 +474,7 @@ The names for `entities`. `npm run report -- --draft` and the settings page find
 | `program` | `sensor` | The program |
 | `start` | `button` | Starts it |
 | `pause` | `button` | Pauses it |
+| `start_pause` | `button` | Starts it, and pauses it while it runs |
 | `stop` | `button` | Stops it |
 | `power` | `switch` | Turns it on and off |
 

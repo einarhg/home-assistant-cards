@@ -33,18 +33,24 @@
 <div class="sub">Cotton</div>
 <div class="chips"><span class="chip">40°C</span><span class="chip">1600 rpm</span><span class="chip">3 cycles</span></div>
 <div class="ctrl">
-<button class="btn round on" data-act="power" title="Power">
+<button class="btn round on" data-act="power" data-to="off" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
 <button class="btn round go" data-act="start" title="Start">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="btn round " data-act="pause" title="Pause">
-<ha-icon icon="mdi:pause"></ha-icon></button>
 <button class="btn round bad" data-act="stop" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div></ha-card>
 <div class="toast" role="status"></div>
 
 ## Buttons
-
+[0] data-act=power data-to=off ""
+  tap 1: call switch.turn_off {"entity_id":"switch.demo_washing_machine_power"}
+  tap 2: call switch.turn_off {"entity_id":"switch.demo_washing_machine_power"}
+[1] data-act=start ""
+  tap 1: call button.press {"entity_id":"button.demo_washing_machine_start"}
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_start"}
+[2] data-act=stop ""
+  tap 1: only the screen changed
+  tap 2: call button.press {"entity_id":"button.demo_washing_machine_abort"}
 
 ## CSS
 :host{display:block;font-variant-numeric:tabular-nums}

@@ -114,7 +114,8 @@ Each kind of device has a folder in `src/devices/` with the same files:
    does it for a state or an option that is a usual word.
 6. **`roles`** name the entities it uses and how their IDs end. Home Assistant makes IDs in the language of its server, so
    what the integration calls an entity (`translation_key`) counts too, as if it were the end of an English ID, and a role
-   may name a `deviceClass`. The report and the first draft of the settings find the entities by it. `npm run reference` puts them into [settings.md](settings.md#entities-of-a-device-by-module).
+   may name a `deviceClass`. The report and the first draft of the settings find the entities by it. A role in the basics that does something is `whole`:
+   only its exact name counts, never a setting of the device, and when two fit somebody is asked. `npm run reference` puts them into [settings.md](settings.md#entities-of-a-device-by-module).
 7. **Add it to the list** in `index.ts`. `fits` says which integration it is for.
 8. **Test it** in `test/unit/devices.test.mts`: the recorded states, and the words. The test there that asks every
    module the same questions about a device with only its main entity covers it by itself. Give the example home such a

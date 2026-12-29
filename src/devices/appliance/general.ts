@@ -2,6 +2,7 @@
 // runs, or only the power it uses.
 
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../core/ha.ts';
+import type { Word } from '../../core/languages.ts';
 import { clamp } from '../../core/num.ts';
 import { humanize } from '../../core/text.ts';
 import { isCalled } from '../facts.ts';
@@ -41,7 +42,7 @@ const WORDS = [
   ['scheduled', /delay|schedul|reserv|waiting to start|program ?waiting/],
   ['attention', /action|attention|required/],
   ['finished', /finish|complete|done|\bend(?:ed)?\b/],
-  ['off', /^off|idle|stop|inactive|stand ?by|not ?running|power ?off/],
+  ['off', /^off|idle|stop|inactive|stand ?by|not ?(?:running|active|in ?use)|power ?off/],
   ['ready', /ready|initial|^on$/],
   ['running', /run|wash|dry|rins|spin|clean|soak|heat|cool|in ?use|active|progress/],
 ] as const;
@@ -65,6 +66,10 @@ export function typeOf({ name, entities }: Pick<DeviceFacts, 'name' | 'entities'
   return undefined;
 }
 
+/** The whole name of a button for a program: "start", "program_start", "start_program". */
+const named = (does: string) => new RegExp(`^(?:(?:program|cycle|remote)_)?(?:${does})(?:_(?:program|cycle))?$`);
+const press = (does: string, about: Word) => ({ domain: 'button', ends: named(does), whole: true, about }) as const;
+
 export const general: ApplianceModule = {
   kind: 'appliance',
   id: 'general',
@@ -73,10 +78,11 @@ export const general: ApplianceModule = {
     time_left: { domain: 'sensor', ends: /(?:remaining|time_left|left_time|finish_at|completion_time)(?:_time)?$/, about: 'Time left, or when it finishes' },
     progress: { domain: 'sensor', ends: /progress$/, about: 'How far it is, in percent' },
     program: { domain: 'sensor', ends: /program$/, about: 'The program' },
-    start: { domain: 'button', ends: /start$/, about: 'Starts it' },
-    pause: { domain: 'button', ends: /pause$/, about: 'Pauses it' },
-    stop: { domain: 'button', ends: /(?:stop|abort|cancel)$/, about: 'Stops it' },
-    power: { domain: 'switch', ends: /power$/, about: 'Turns it on and off' },
+    start: press('start', 'Starts it'),
+    pause: press('pause', 'Pauses it'),
+    start_pause: press('start_(?:or_)?pause|pause_(?:or_)?start', 'Starts it, and pauses it while it runs'),
+    stop: press('stop|abort|cancel', 'Stops it'),
+    power: { domain: 'switch', ends: /^power$/, whole: true, about: 'Turns it on and off' },
   },
   // A printer and a router have a status too: that alone counts only for a device that says what it is.
   fits: (device) => (device.entities.some((e) => STATES.some((ends) => isCalled(e, ends)) || (typeOf(device) && isCalled(e, STATUS))) ? 1 : 0),
@@ -103,13 +109,21 @@ export const general: ApplianceModule = {
     };
   },
 
-  call(_hass, { entities = {} }, command) {
+  call(hass, appliance, command) {
+    const { entities = {} } = appliance;
     if (command.do === 'power') return entities.power ? ['switch', 'toggle', { entity_id: entities.power }] : undefined;
     if (command.do === 'choose' || command.do === 'refresh') return undefined;
-    const id = entities[command.do];
+    const id = entities[command.do] ?? bothInOne(hass, appliance, command.do);
     return id ? ['button', 'press', { entity_id: id }] : undefined;
   },
   choices: () => [],
   accepts: () => true,
   facts: () => [],
 };
+
+/** One button for both does the other thing in another state: it is Pause only while the machine runs, and Start only while it surely doesn't. */
+function bothInOne(hass: Hass, appliance: Appliance, does: 'start' | 'pause' | 'stop') {
+  const s = general.read(hass, appliance);
+  const rests = s.paused || !(s.running || s.scheduled || s.attention || s.error || s.off || s.offline || s.says);
+  return (does === 'pause' && s.running) || (does === 'start' && rests) ? appliance.entities?.start_pause : undefined;
+}

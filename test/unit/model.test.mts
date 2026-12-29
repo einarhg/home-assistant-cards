@@ -27,6 +27,17 @@ const robot = device(home, 'vacuum');
 const state = (attributes: Record<string, unknown> = {}) => ({ state: 'on', attributes });
 const noServices = { callService() {}, callWS: async () => ({}) };
 
+test('on the map only a washer that runs says how long, and any other says the same as in Chores', () => {
+  const washer = { ...device(home, 'appliance'), name: 'Washer', module: undefined, entity: 'sensor.w', entities: { time_left: 'sensor.t' } };
+  const says = (state: string, left = 'unknown') => new PlanModel({ ...noServices, states: {
+    'sensor.w': { state, attributes: {} }, 'sensor.t': { state: left, attributes: { unit_of_measurement: 'min' } },
+  } }, home, floor, false).applianceText(washer);
+  assert.deepEqual([says('running', '45'), says('running'), says('inactive'), says('not_active'), says('finished')], ['45 min left', 'Running', 'Washer off', 'Washer off', 'Done']);
+  for (const [state, word] of [['paused', 'Paused'], ['delayed_start', 'Delayed start'], ['attention_required', 'Needs attention']] as const) {
+    assert.deepEqual([says(state), says(state, '45')], [word, word]);
+  }
+});
+
 test('shared climate colours follow the source without copying readings', () => {
   const shared = exampleHome((s) => { s.plan!.floors[0]!.rooms.entry!.colours_from = 'living'; });
   const plan = shared.floors[0]!;

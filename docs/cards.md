@@ -304,7 +304,10 @@ and so does Escape. A room on another floor brings that floor along.
 
 Both the moving robot and the dock on Home lead to the robot. Mode changes take effect immediately. Rooms are picked for the next start.
 Use **Clear** to remove a selection. The start button keeps its scope during confirmation.
-While a wash runs, use Pause or confirm Stop. Power is hidden during a running, paused or scheduled cycle.
+An appliance has only the buttons that are right for what it does, on every card. While it runs or waits to start these are **Pause** and **Stop**, and
+**Resume** and **Stop** while it is paused. **Power** is there while it is off, ready or finished. When it needs you or has an error, **Start** and **Power** take a
+second tap, as **Stop** always does. While it is offline it has none, unless its switch says that it is off. The plan says the same as Chores: "Paused" or
+"Needs attention", and how long it takes only while it runs.
 
 The same plan picks rooms for the robot. Tap rooms, choose how to clean, and start: one command takes them all. With
 nothing picked it cleans everywhere, on the second tap. The cards say that the robot was asked. Whether it cleans, it says itself. One that has done
@@ -612,7 +615,7 @@ These work on any dashboard.
 A card with `device` set accepts only an ID of the right kind. Leave it out to use the default. Home Assistant's list of cards has these with **Fancy** in
 front of their names.
 
-A robot’s action keeps its name on small screens. The button of an appliance or a robot that is offline is disabled until it returns. A room's tile says
+A robot’s action keeps its name on small screens. The button of a robot that is offline is disabled until it returns, and an appliance has none until then. A room's tile says
 whether its light is on, off or offline. A tap that can't do anything says why at the bottom of the screen.
 The greeting leaves out unconfigured weather and keeps the sky still when the browser asks for reduced motion.
 

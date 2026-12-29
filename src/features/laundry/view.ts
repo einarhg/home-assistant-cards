@@ -3,12 +3,13 @@
 import type { HassStates } from '../../core/ha.ts';
 import { attrOf, stateOf } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
-import { html } from '../../ui/html.ts';
+import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
+import { attributes, html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { optionHtml } from '../../ui/option.ts';
-import { applianceColour, applianceSvg, isAway, isWaiting, moduleOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
-import type { Appliance, ApplianceState, ProgramChoice } from '../../devices/appliance/index.ts';
+import { applianceColour, applianceSvg, isWaiting, moduleOf, offerOf, readAppliance, statusWord, timeLeft, wordsOf } from '../../devices/appliance/index.ts';
+import type { Appliance, ApplianceState, Press, ProgramChoice } from '../../devices/appliance/index.ts';
 
 export interface LaundryView {
   /** A choice as it is shown: one just picked, else the state. */
@@ -17,8 +18,8 @@ export interface LaundryView {
   program?: string | undefined;
   /** The appliance is loading a new program. */
   loading: boolean;
-  /** The first tap on Stop is done. */
-  stopArmed: boolean;
+  /** The button that waits for its second tap. */
+  armed: string | null;
 }
 
 export function laundrySection(hass: HassStates | undefined, appliance: Appliance, x: LaundryView) {
@@ -28,7 +29,7 @@ export function laundrySection(hass: HassStates | undefined, appliance: Applianc
   const picked = program?.options.find(({ value }) => value === (x.program ?? x.shown(program.id)));
   const name = busy || !program ? st.program : picked?.label ?? '';
   // Its switch is beside its state, and so is the only button of one without a switch.
-  const power = powerButton(hass, appliance, st), rest = buttons(hass, appliance, st, x.stopArmed);
+  const power = powerButton(hass, appliance, x.armed), rest = buttons(hass, appliance, st, x.armed);
   const beside = !power && rest.length === 1 ? rest.pop()! : power;
   return html`${head(appliance, st, name, !!program, isWaiting(hass, appliance), beside)}
     ${banners(hass, appliance, st)}
@@ -82,25 +83,29 @@ function programs({ id }: Appliance, st: ApplianceState, x: LaundryView, program
 }
 
 /** Its switch: on, or a word that turns it on. */
-function powerButton(hass: HassStates | undefined, appliance: Appliance, st: ApplianceState) {
-  if (st.running || st.paused || st.scheduled) return '';
-  if (!moduleOf(appliance).call(hass, appliance, { do: 'power' })) return '';
-  return st.off ? html`<button class="btn" data-a="wpower" data-w=${appliance.id}>${haIcon('mdi:power')}${say('Turn on')}</button>`
-    : html`<button class="btn round on" data-a="wpower" data-w=${appliance.id} title=${say('Power [button]')}>${haIcon('mdi:power')}</button>`;
+function powerButton(hass: HassStates | undefined, appliance: Appliance, armed: string | null) {
+  const offer = offerOf(hass, appliance, 'power');
+  if (!offer) return '';
+  const away = offer.away ? ' dis' : '', name = say('Power [button]'), waits = offer.twice && armed === 'power';
+  const data = { 'data-a': 'wpower', 'data-to': offer.to, 'data-w': appliance.id };
+  return offer.to === 'on' ? html`<button class="btn${away}" ${attributes(data)}>${haIcon('mdi:power')}${say('Turn on')}</button>`
+    : html`<button class="btn round ${waits ? 'arm' : 'on'}${away}" ${attributes({ ...data, ...armedAttributes(waits, name) })}
+      title=${waits ? say('Tap again: {name}', { name }) : name}>${haIcon(waits ? 'mdi:alert' : 'mdi:power')}</button>`;
 }
 
-/** The other buttons that the appliance has a command for. */
-function buttons(hass: HassStates | undefined, appliance: Appliance, st: ApplianceState, stopArmed: boolean): Html[] {
-  const button = (command: 'start' | 'pause' | 'stop', icon: string, title: string, cls = '') => {
-    const call = moduleOf(appliance).call(hass, appliance, { do: command });
-    if (!call) return '';
-    return html`<button class="btn${isAway(hass, call) ? ' dis' : ''}${cls}" data-a="w${command}" data-w=${appliance.id}>${
-      haIcon(`mdi:${icon}`)}${title}</button>`;
+/** What else can be asked of the appliance now. */
+function buttons(hass: HassStates | undefined, appliance: Appliance, st: ApplianceState, armed: string | null): Html[] {
+  const button = (press: Press, icon: string, name: string, sure = '') => {
+    const offer = offerOf(hass, appliance, press);
+    if (!offer) return '';
+    const waits = offer.twice && armed === press;
+    const text = sure ? (waits ? sure : name) : offer.twice ? twoTapName(waits, name) : name;
+    return html`<button class="btn${offer.away ? ' dis' : ''}${waits ? ' arm' : ''}" data-a="w${press}" data-w=${appliance.id}
+      ${attributes(sure ? {} : armedAttributes(waits, name))}>${haIcon(`mdi:${waits ? 'alert' : icon}`)}${text}</button>`;
   };
-  if (st.off) return [];
   return [
-    st.running || st.scheduled ? '' : button('start', 'play', say(st.paused ? 'Resume' : 'Start')), st.paused ? '' : button('pause', 'pause', say('Pause')),
-    stopArmed ? button('stop', 'alert', say('Confirm stop'), ' arm') : button('stop', 'stop', say('Stop')),
+    button('start', 'play', say(st.paused ? 'Resume' : 'Start')), button('pause', 'pause', say('Pause')),
+    button('stop', 'stop', say('Stop'), say('Confirm stop')),
   ].filter((one) => one !== '');
 }
 

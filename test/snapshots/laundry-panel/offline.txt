@@ -19,9 +19,7 @@
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state" role="button" tabindex="0">
 <div class="sub">Laundry</div>
 <div class="big" style="color:#9aa6c0">Offline</div>
-<div class="sub">Pick a program</div></div>
-<button class="btn round on" data-a="wpower" data-w="washer" title="Power">
-<ha-icon icon="mdi:power"></ha-icon></button></div><span class="lbl">Program</span>
+<div class="sub">Pick a program</div></div></div><span class="lbl">Program</span>
 <select data-sel="select.demo_washing_machine_selected_program" data-w="washer" disabled="">
 <option disabled="" selected="" value="">Choose program</option></select>
 <div class="grid2">
@@ -30,14 +28,7 @@
 <option disabled="" selected="" value="">Not used</option></select></div>
 <div><span class="lbl">Spin</span>
 <select data-sel="select.demo_washing_machine_spin_speed" data-w="washer" disabled="">
-<option disabled="" selected="" value="">Not used</option></select></div></div><span class="note">&nbsp;</span>
-<div class="wctl">
-<button class="btn dis" data-a="wstart" data-w="washer">
-<ha-icon icon="mdi:play"></ha-icon>Start</button>
-<button class="btn dis" data-a="wpause" data-w="washer">
-<ha-icon icon="mdi:pause"></ha-icon>Pause</button>
-<button class="btn dis" data-a="wstop" data-w="washer">
-<ha-icon icon="mdi:stop"></ha-icon>Stop</button></div></section>
+<option disabled="" selected="" value="">Not used</option></select></div></div><span class="note">&nbsp;</span></section>
 <div class="toast" role="status"></div>
 
 ## Buttons

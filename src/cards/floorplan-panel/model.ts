@@ -133,12 +133,14 @@ export class PlanModel {
     const state = readAppliance(hass, appliance);
     const underWay = isUnderWay(state);
     if (!underWay && isWaiting(hass, appliance)) return say('Empty {name:lower}', { name });
-    if (underWay) {
+    if (state.running) {
       const left = timeLeft(state.secondsLeft);
       return left ? say('{time} left', { time: left }) : say('Running');
     }
-    if (state.finished) return say('Done');
     const word = statusWord(appliance, state);
+    // Paused, about to start, or waiting for somebody: its time doesn't pass.
+    if (underWay) return word;
+    if (state.finished) return say('Done');
     return named ? say('{name} {word:lower}', { name, word }) : word;
   }
 

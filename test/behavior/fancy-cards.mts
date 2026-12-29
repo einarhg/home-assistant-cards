@@ -2,14 +2,6 @@ import assert from 'node:assert/strict';
 import type { Behavior } from './common.mts';
 
 export const fancyCards: Behavior[] = [{
-  name: 'an offline machine cannot start, even through a stale click', scenario: 'washer-offline',
-  async check(page) {
-    const start = page.locator('[data-act=start]');
-    assert.ok(await start.isDisabled());
-    await start.dispatchEvent('click');
-    assert.deepEqual(await page.evaluate(() => window.calls), []);
-  },
-}, {
   name: 'the phone keeps a name on the icon-only vacuum command', scenario: 'vacuum-docked',
   async check(page) {
     await page.setViewportSize({ width: 390, height: 844 });

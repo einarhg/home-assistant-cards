@@ -118,6 +118,11 @@ function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string
         dryer: say('{name}: is it a dryer? Should the cards remember that the finished load is still inside?', { name }),
         dishwasher: say('{name}: is it a dishwasher? Should the cards remember that the finished load is still inside?', { name }),
       }[device.type!]);
+      if (device.unsure) {
+        const names = device.unsure.join(', ');
+        ask(say('{name}: do any of these start, pause, stop or switch it: {names}? None was taken, because their names don’t say it clearly.',
+          { name, names }));
+      }
     } else if (device.kind === 'vacuum') {
       const from = say('Its page needs their numbers from the robot’s app, or areas matched in its settings in Home Assistant.');
       ask(`${say('{name}: which rooms may it clean?', { name: device.name })} ${from}`);

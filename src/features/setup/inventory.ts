@@ -7,7 +7,7 @@ import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
 import { applianceModules, stateEntity, typeOf } from '../../devices/appliance/index.ts';
 import { DETECTORS } from '../../devices/detector.ts';
-import { bestFit, findRoles } from '../../devices/facts.ts';
+import { bestFit, rolesIn } from '../../devices/facts.ts';
 import type { Described, DeviceFacts, EntityFacts } from '../../devices/facts.ts';
 import { playerModules } from '../../devices/player/index.ts';
 import { vacuumModules } from '../../devices/vacuum/index.ts';
@@ -28,6 +28,8 @@ export interface FoundDevice extends DeviceFacts {
   moduleName?: string | undefined;
   /** Entities by what the module uses them for. */
   roles: Record<string, string>;
+  /** Buttons that may be one of them, such as two that start something. None of them is taken. */
+  unsure?: string[];
   /** An appliance's type, from its name. */
   type?: 'washer' | 'dryer' | 'dishwasher' | undefined;
   /** It says what it is doing, like an appliance, and nothing says what it is. */
@@ -76,11 +78,11 @@ function byModule(device: DeviceFacts): Thing | undefined {
     if (!module || !entity) continue;
     const type = kind === 'appliance' ? typeOf(device) : undefined;
     if (kind === 'appliance' && !type) return { unclear: true };
-    const roles = findRoles(module.roles, { ...device, entities: device.entities.filter(({ id }) => id !== entity) });
+    const { found: roles, unsure } = rolesIn(module.roles, device, entity);
     const general = module.id === 'general';
     return {
       kind, entity, roles, support: general ? 'basics' : 'full', module: general ? undefined : module.id, moduleName: module.name,
-      ...(type && { type }),
+      ...(type && { type }), ...(unsure.length && { unsure }),
     };
   }
   return undefined;

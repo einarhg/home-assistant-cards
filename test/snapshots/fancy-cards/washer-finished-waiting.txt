@@ -45,12 +45,10 @@
 <div class="t"><b>Laundry waiting</b>Clean clothes are still in the drum</div>
 <button class="btn" data-act="emptied" type="button">Mark emptied</button></div>
 <div class="ctrl">
-<button class="btn round on" data-act="power" title="Power">
+<button class="btn round on" data-act="power" data-to="off" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button>
 <button class="btn round go" data-act="start" title="Start">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="btn round " data-act="pause" title="Pause">
-<ha-icon icon="mdi:pause"></ha-icon></button>
 <button class="btn round bad" data-act="stop" title="Stop">
 <ha-icon icon="mdi:stop"></ha-icon></button></div></div></ha-card>
 <div class="toast" role="status"></div>

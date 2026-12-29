@@ -3,12 +3,15 @@
 import { stateOf } from '../../core/ha.ts';
 import type { Call } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
+import { offerFrom } from './commands.ts';
+import type { Press } from './commands.ts';
 import { general, stateEntity, typeOf } from './general.ts';
 import { homeConnectCloud } from './home-connect-cloud.ts';
 import { homeConnect } from './home-connect.ts';
 import type { Appliance, ApplianceModule, ApplianceState, Hass } from './types.ts';
 
 export { stateEntity, typeOf };
+export type { Offer, Press } from './commands.ts';
 export type { Appliance, ApplianceCommand, ApplianceState, ProgramChoice } from './types.ts';
 export { applianceColour, noteOf, statusWord, timeLeft, wordsOf } from './words.ts';
 export { applianceMotionCss, applianceSvg, runningBadge } from './drawing.ts';
@@ -26,8 +29,8 @@ export const emptiedKey = ({ id }: Appliance) => 'emptied ' + id;
 export const markEmptied = ({ waiting }: Appliance): Call => ['input_boolean', 'turn_off', { entity_id: waiting }];
 /** A program is on: running, paused or about to. */
 export const isUnderWay = (s: ApplianceState) => s.running || s.paused || s.scheduled || s.attention;
-/** What a command goes to is away, so it does nothing now. A button that was never pressed is "unknown", and works. */
-export const isAway = (hass: Hass, [, , { entity_id: id }]: Call) => stateOf(hass, String(id)) === 'unavailable';
+/** What one of its buttons sends now, if anything. Ask when it is drawn, and again when it is tapped. */
+export const offerOf = (hass: Hass, appliance: Appliance, press: Press) => offerFrom(moduleOf(appliance), hass, appliance, press);
 /** Every entity the cards must watch. */
 export const watches = (appliance: Appliance) =>
   [appliance.entity, appliance.waiting, ...Object.values(appliance.entities ?? {}), ...(appliance.problems ?? [])].filter((id) => id != null);

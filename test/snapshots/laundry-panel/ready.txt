@@ -20,7 +20,7 @@
 <div class="sub">Laundry · 3 cycles</div>
 <div class="big" style="color:#9aa6c0">Ready</div>
 <div class="sub">Cotton</div></div>
-<button class="btn round on" data-a="wpower" data-w="washer" title="Power">
+<button class="btn round on" data-a="wpower" data-to="off" data-w="washer" title="Power">
 <ha-icon icon="mdi:power"></ha-icon></button></div><span class="lbl">Program</span>
 <select data-sel="select.demo_washing_machine_selected_program" data-w="washer">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
@@ -68,8 +68,6 @@
 <div class="wctl">
 <button class="btn" data-a="wstart" data-w="washer">
 <ha-icon icon="mdi:play"></ha-icon>Start</button>
-<button class="btn" data-a="wpause" data-w="washer">
-<ha-icon icon="mdi:pause"></ha-icon>Pause</button>
 <button class="btn" data-a="wstop" data-w="washer">
 <ha-icon icon="mdi:stop"></ha-icon>Stop</button></div></section>
 <div class="toast" role="status"></div>
@@ -78,9 +76,9 @@
 [0] data-a=info data-e=sensor.demo_washing_machine_operation_state "Laundry · 3 cycles Ready Cotton"
   tap 1: more-info sensor.demo_washing_machine_operation_state
   tap 2: more-info sensor.demo_washing_machine_operation_state
-[1] data-a=wpower data-w=washer ""
-  tap 1: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
-  tap 2: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
+[1] data-a=wpower data-to=off data-w=washer ""
+  tap 1: call switch.turn_off {"entity_id":"switch.demo_washing_machine_power"}
+  tap 2: call switch.turn_off {"entity_id":"switch.demo_washing_machine_power"}
 [2] data-sel=select.demo_washing_machine_selected_program data-w=washer "Auto 30°CottonDark washDelicates / SilkDelicates / Silk (alt)Drum clean 70°Easy careEco 40-60MixRinseSensitiveShirts / BlousesSpin / DrainSportswearSteamSuper 15-45 minWaterproofWool"
   tap 1: picked laundrycare_washer_program_wool_wool_wool; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_wool_wool_wool"}
   tap 2: picked laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos; call select.select_option {"entity_id":"select.demo_washing_machine_selected_program","option":"laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos"}
@@ -93,9 +91,6 @@
 [5] data-a=wstart data-w=washer "Start"
   tap 1: call button.press {"entity_id":"button.demo_washing_machine_start"}
   tap 2: call button.press {"entity_id":"button.demo_washing_machine_start"}
-[6] data-a=wpause data-w=washer "Pause"
-  tap 1: call button.press {"entity_id":"button.demo_washing_machine_pause"}
-  tap 2: call button.press {"entity_id":"button.demo_washing_machine_pause"}
-[7] data-a=wstop data-w=washer "Stop"
+[6] data-a=wstop data-w=washer "Stop"
   tap 1: button text "Confirm stop"; button class "btn arm"
   tap 2: call button.press {"entity_id":"button.demo_washing_machine_abort"}; button text "Stop"; button class "btn"

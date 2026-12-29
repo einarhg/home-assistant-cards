@@ -33,29 +33,14 @@
 <div class="sub">–</div>
 <div class="chips"><span class="chip">40°C</span><span class="chip">1600 rpm</span><span class="chip">3 cycles</span></div>
 <div class="ctrl">
-<button class="btn round " data-act="power" title="Power">
-<ha-icon icon="mdi:power"></ha-icon></button>
-<button class="btn round go" data-act="start" disabled="" title="Start">
-<ha-icon icon="mdi:play"></ha-icon></button>
-<button class="btn round " data-act="pause" disabled="" title="Pause">
-<ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn round bad" data-act="stop" disabled="" title="Stop">
-<ha-icon icon="mdi:stop"></ha-icon></button></div></div></ha-card>
+<button class="btn round " data-act="power" data-to="on" title="Power">
+<ha-icon icon="mdi:power"></ha-icon></button></div></div></ha-card>
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-act=power ""
-  tap 1: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
-  tap 2: call switch.toggle {"entity_id":"switch.demo_washing_machine_power"}
-[1] data-act=start ""
-  tap 1: nothing
-  tap 2: nothing
-[2] data-act=pause ""
-  tap 1: nothing
-  tap 2: nothing
-[3] data-act=stop ""
-  tap 1: nothing
-  tap 2: nothing
+[0] data-act=power data-to=on ""
+  tap 1: call switch.turn_on {"entity_id":"switch.demo_washing_machine_power"}
+  tap 2: call switch.turn_on {"entity_id":"switch.demo_washing_machine_power"}
 
 ## CSS
 :host{display:block;font-variant-numeric:tabular-nums}

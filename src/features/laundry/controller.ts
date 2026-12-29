@@ -2,12 +2,13 @@
 
 import { Pending } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
-import { markEmptied, moduleOf, readAppliance } from '../../devices/appliance/index.ts';
-import type { Appliance, ApplianceCommand } from '../../devices/appliance/index.ts';
+import { markEmptied, moduleOf, offerOf } from '../../devices/appliance/index.ts';
+import type { Appliance, ApplianceCommand, Press } from '../../devices/appliance/index.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
 import { laundrySection } from './view.ts';
 
+const PRESS: Readonly<Record<string, Press | undefined>> = { wpower: 'power', wstart: 'start', wpause: 'pause', wstop: 'stop' };
 type LaundryHost = Omit<CardHost, 'home' | 'isConnected'>;
 
 /** One per appliance and host. The host owns placement, service calls and redraws. */
@@ -52,34 +53,29 @@ export class Laundry {
       shown: (id) => options.value(hass, id),
       program: programId && options.get(programId),
       loading: this.loading,
-      stopArmed: this.confirm.isArmed('stop'),
+      armed: this.confirm.armed,
     });
   }
 
-  /** A tap on one of this appliance's buttons; anything else only disarms Stop. */
+  /** A tap on one of this appliance's buttons; on anything else the one that waits for its second tap no longer does. */
   action(d: DOMStringMap) {
-    if (d.a !== 'wstop' || d.w !== this.appliance.id) this.disarm();
-    if (d.w !== this.appliance.id) return;
-    const st = readAppliance(this.host.hass, this.appliance);
-    if ((d.a === 'wpower' || d.a === 'wstart') && (st.running || st.scheduled || (d.a === 'wpower' && st.paused))) return;
-    switch (d.a) {
-      case 'emptied':
-        void this.host.report(this.host.call(...markEmptied(this.appliance)), say('Marked as emptied'));
-        break;
-      case 'wpower': void this.send({ do: 'power' }); break;
-      case 'wstart': void this.send({ do: 'start' }); break;
-      case 'wpause': void this.send({ do: 'pause' }); break;
-      case 'wstop': {
-        const confirmed = this.confirm.tap('stop');
-        this.host.redraw();
-        if (confirmed) void this.send({ do: 'stop' });
-        break;
-      }
-      default:
-    }
+    const press = PRESS[d.a ?? ''], own = d.w === this.appliance.id;
+    if (!own || !press || !this.confirm.isArmed(press)) this.disarm();
+    if (!own) return;
+    if (d.a === 'emptied') void this.host.report(this.host.call(...markEmptied(this.appliance)), say('Marked as emptied'));
+    else if (press) this.press(press, d.to);
   }
 
-  /** Another control was used: a first tap on Stop no longer counts. */
+  /** It may do something else by now than when the button was drawn: `to` is what that one said. */
+  private press(press: Press, to: string | undefined) {
+    const offer = offerOf(this.host.hass, this.appliance, press);
+    if (!offer || offer.away || to !== offer.to) return;
+    const sure = !offer.twice || this.confirm.tap(press);
+    if (offer.twice) this.host.redraw();
+    if (sure) void this.host.call(...offer.call);
+  }
+
+  /** Another control was used: a first tap no longer counts. */
   disarm() {
     if (!this.confirm.armed) return;
     this.confirm.clear();
