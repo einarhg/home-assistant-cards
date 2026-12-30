@@ -110,6 +110,8 @@ The cards follow each person’s [language preferences](languages/README.md) in 
 
 ## Documentation
 
+[What's new and upgrade guidance](CHANGELOG.md) · [Published releases](https://github.com/einarhg/home-assistant-cards/releases)
+
 **For your home** &nbsp; [Setup](docs/setup.md) · [Floor plan](docs/floor-plan.md) · [Card guide](docs/cards.md) · [Settings reference](docs/settings.md) · [Devices](docs/devices.md) · [Tabs](docs/tabs.md) · [Blueprints](home-assistant/README.md)
 
 **For contributors** &nbsp; [Project rules](AGENTS.md) · [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) · [Testing and releases](docs/development.md) · [Report an issue](https://github.com/einarhg/home-assistant-cards/issues)
