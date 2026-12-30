@@ -1,4 +1,4 @@
-// README artwork. Keep the real screens intact: the first one is the Home Map as it is, with nothing around it.
+// README artwork. Keep the real screens intact inside their frames.
 import type { screens } from './picture-scenes.mts';
 
 export type Screen = keyof typeof screens;
@@ -24,7 +24,17 @@ const frame = (image: string, x: number, y: number, width: number, phone = false
   `<div class="device ${phone ? 'phone' : ''}" style="width:${width}px;left:${x}px;top:${y}px"><img src="${image}"></div>`;
 
 export const pictures: Record<string, Picture> = {
-  'home-cards': { height: 1080, screens: ['whole'], layout: (image) => `<main><img style="display:block;width:100%" src="${image}"></main>` },
+  'home-cards': {
+    height: 1090, screens: ['whole'],
+    layout: image => `<main style="--surface:linear-gradient(115deg,#f3efe7,#d4d1ca)">
+      <style>
+        main::before{content:"";position:absolute;inset:-80px;filter:blur(32px);
+          background:linear-gradient(122deg,#73798150 12%,transparent 13% 20%,#73798140 21% 24%,transparent 25% 70%,#71778460 71%)}
+        .device{border-color:#6e7176 #36383b #25272a #595c60;border-radius:44px;padding:20px;
+          box-shadow:0 0 0 2px #14161a,0 3px 2px 2px #202126,2px 8px 9px 2px #19191a50,14px 31px 48px -9px #18161663}
+      </style>
+      ${frame(image, 116, 65, 1448)}</main>`,
+  },
   design: {
     height: 1030, screens: ['editor', 'live'],
     layout: (editor, live) => `<main style="--surface:linear-gradient(135deg,#b7d8e9,#dcebea 55%,#f2d6bd)">

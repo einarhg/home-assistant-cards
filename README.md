@@ -1,20 +1,19 @@
-# Home cards for Home Assistant
+<h1 align="center"><img src="docs/pictures/mark.svg" width="40" height="40" align="middle" alt=""> Home cards</h1>
 
-Your floor plan is the dashboard. Draw your home, put each lamp where it hangs, and choose what every screen can control.
-
-![The Home Map of a townhouse on a clear night. Warm lamplight falls on the floors, with music, weather and buttons beside the plan](docs/pictures/home-cards.webp)
+<p align="center">Turn your floor plan into a custom dashboard for <strong>Home Assistant</strong>.</p>
 
 <p align="center">
-  <strong><a href="#set-up-your-home">Get started</a></strong> &nbsp; · &nbsp;
-  <a href="#customize-your-home">Customize</a> &nbsp; · &nbsp;
-  <a href="#photo-frame">Photo frame</a> &nbsp; · &nbsp;
-  <a href="docs/devices.md#what-works-today">Device support</a> &nbsp; · &nbsp;
-  <a href="#documentation">Guides</a>
+  <strong><a href="#set-up-your-home">Setup</a></strong> &nbsp;·&nbsp;
+  <a href="#customize-your-home">Customize</a> &nbsp;·&nbsp;
+  <a href="docs/devices.md#what-works-today">Devices</a> &nbsp;·&nbsp;
+  <a href="#documentation">Docs</a>
 </p>
+
+![Home Map on a wall tablet at night, with the downstairs lights, music controls, weather and shortcuts for Goodnight and Garage](docs/pictures/home-cards.webp)
 
 ## Customize your home
 
-Decide which lights follow the room switch and give each wall panel its own shortcuts. Edit [one set of settings](config/README.md) for every screen, right in Home Assistant.
+Place each lamp where it hangs. Choose which lights follow the room switch and give each wall panel its own shortcuts. Your phone and tablets share [one set of settings](config/README.md) in Home Assistant.
 
 ![Home settings with a sofa selected for resizing on the left and the same floor on a phone at sunset on the right](docs/pictures/design.webp)
 

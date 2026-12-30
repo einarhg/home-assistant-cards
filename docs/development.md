@@ -214,7 +214,7 @@ description of the repository on GitHub.
 After `npm run build`, run `npm run pictures` for the whole gallery or `npm run pictures -- design` for one image.
 Regenerate affected images in the same commit as visual changes. [Scenes](../tools/picture-scenes.mts) supply the
 fictional townhouse, weather, device states and album covers. [Layouts](../tools/picture-layout.mts) arrange those
-screens. The first picture is the Home Map as it is, with nothing around it.
+screens. The cover shows Home Map on a wall tablet. The [title icon](../docs/pictures/mark.svg) is a separate SVG.
 
 The photo frame uses [a generated landscape](../tools/fjord.webp) as its sample album. **Never use a real home's
 data or photos.** Keep the image names in `docs/pictures/`, the layout keys and README links in sync.
