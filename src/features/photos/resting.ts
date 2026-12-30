@@ -143,7 +143,7 @@ export const restingCss = `
   .photos{position:absolute;inset:0;z-index:25;width:100%;overflow:hidden;border-radius:0;background:#000;color:#fff;container-type:size;animation:photos 1.6s}
   .over-photo{position:absolute;z-index:2;inset:auto 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4cqmin;
     padding:12cqmin 4cqmin calc(3cqmin + ${BOTTOM_EDGE});text-align:left;font-size:max(14px,4.4cqmin);line-height:1.4;
-    background:linear-gradient(transparent,rgba(0,0,0,.52) 42%,rgba(0,0,0,.76));text-shadow:0 1px 3px rgba(0,0,0,.6)}
+    background:linear-gradient(transparent,rgba(0,0,0,.62) 38%,rgba(0,0,0,.78));text-shadow:0 1px 3px rgba(0,0,0,.6)}
   .over-photo b{font-size:max(36px,13cqmin);font-weight:300;line-height:1.1}
   .over-photo small{font-size:.4em;font-weight:400}
   .over-photo ha-icon{--mdc-icon-size:1.2em;vertical-align:-.2em;margin-right:.2em}
