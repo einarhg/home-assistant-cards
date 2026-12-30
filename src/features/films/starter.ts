@@ -59,10 +59,12 @@ class Starter {
     return this.starting(hass) !== undefined && stateObj(hass, player) === this.before[player];
   }
 
-  private begins(id: string | undefined) {
+  /** `home`: the connection to it, which is another one in a home that was opened anew. */
+  private begins(id: string | undefined, home = this.home) {
     clearTimeout(this.timer);
-    if (id === this.id) return;
+    if (id === this.id && home === this.home) return;
     this.id = id;
+    this.home = home;
     for (const changed of [...this.listeners]) changed();
   }
 
@@ -80,9 +82,8 @@ class Starter {
   async start(hass: StartHass, setup: FilmSetup, item: ShelfItem, lights?: string): Promise<boolean | undefined> {
     const run = ++this.run, ids = [...filmPlayers(setup), setup.script].filter((id) => !!id) as string[];
     const live = new LiveStates(hass, ids);
-    this.home = hass.connection;
     this.before = { ...live.states };
-    this.begins(item.media_content_id);
+    this.begins(item.media_content_id, hass.connection);
     const calls = scriptStart(hass, setup, item, lights);
     const started = calls ? await this.byScript(hass, setup, calls, live, run) : await this.byPage(hass, setup, item, live, run);
     live.close();

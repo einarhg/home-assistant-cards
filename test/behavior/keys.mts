@@ -133,6 +133,7 @@ const reminder = (scenario: string, chip: string): Behavior => ({
     await button.click();
     assert.deepEqual(await calls(page), []);
     assert.equal(await button.getAttribute('aria-label'), 'Tap again: Mark emptied');
+    await button.evaluate((el) => Promise.all(el.getAnimations().map((one) => one.finished))); // the press makes it smaller for a moment
     assert.deepEqual(await button.boundingBox(), before, 'it keeps its size, and so do the ones beside it');
     await button.click();
     assert.match((await calls(page))[0] ?? '', /^input_boolean\.turn_off /);

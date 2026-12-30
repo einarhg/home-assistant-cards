@@ -91,6 +91,22 @@ test('another poster takes the place of the first one', async (t) => {
   starter.done();
 });
 
+test('the same film in a home that was opened anew is a start of its own, and the menu hears of it', async (t) => {
+  const one = made(t, tvApp('Plex', 'idle')), started = starter.start(one.hass, setup, film(7));
+  await one.settled();
+  assert.equal(await started, true);
+  t.mock.timers.reset();
+  const two = made(t, tvApp('Plex', 'idle'));
+  let heard = 0;
+  const end = starter.listen(() => { heard++; });
+  assert.equal(starter.starting(two.hass), undefined);
+  void starter.start(two.hass, setup, film(7));
+  assert.deepEqual([heard, starter.starting(two.hass), starter.starting(one.hass)], [1, 'plex://demo/7', undefined]);
+  await two.settled();
+  end();
+  starter.done();
+});
+
 test('without an app that can be opened it starts through Cast, and a refusal there is final', async (t) => {
   const states = { ...tvApp('HDMI 1'), [TV]: { state: 'on', attributes: { source: 'HDMI 1', source_list: ['HDMI 1'], supported_features: 24505 } } };
   const { hass, calls, settled } = made(t, states, 1), started = starter.start(hass, setup, film(6));

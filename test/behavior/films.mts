@@ -238,9 +238,16 @@ export const filmShelf: Behavior[] = [
     name: 'with a script of the home for it one tap is all: it gets the film, the TV, its app and the lights', scenario: 'films-shelf-script',
     async check(page) {
       const says = (state: string) => page.evaluate(([id, state]) => { for (const feed of [...window.feeds]) feed({ [id!]: { state: state! } } as never); }, [START_SCRIPT, state]);
+      // Home Assistant says that a script runs before it answers whoever started it.
+      await page.evaluate((id) => {
+        const { card } = window.testCard(), { callService } = card.hass as never as { callService: (...call: unknown[]) => Promise<unknown> };
+        card.hass = { ...card.hass, callService: (...call: unknown[]) => {
+          if (call[1] === 'turn_on') for (const feed of [...window.feeds]) feed({ [id]: { state: 'on' } } as never);
+          return callService(...call);
+        } } as never;
+      }, START_SCRIPT);
       await page.locator('button.poster').nth(2).click();
       await page.waitForFunction(() => window.calls.length === 2);
-      await says('on');
       const [off, on] = await page.evaluate(() => window.calls);
       assert.equal(off, `script.turn_off {"entity_id":"${START_SCRIPT}"}`);
       assert.deepEqual(JSON.parse(on!.replace('script.turn_on ', '')), { entity_id: START_SCRIPT, variables: { tv: TV, player: PLEX, source: 'Plex',
