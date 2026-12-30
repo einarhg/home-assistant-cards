@@ -55,7 +55,8 @@ export interface HassConnection {
 export type ServiceData = Record<string, unknown>;
 
 export interface HassServices {
-  callService(domain: string, service: string, data: ServiceData): unknown;
+  /** `notify`: false when Home Assistant's page should not say that it failed. */
+  callService(domain: string, service: string, data: ServiceData, target?: undefined, notify?: boolean): unknown;
 }
 
 /** The full state object of an entity, or undefined. */
@@ -153,3 +154,6 @@ export const navigate = (path: string) => {
  */
 export const callService = (hass: HassServices | null | undefined, domain: string, service: string, data?: ServiceData | null) =>
   hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {})).then(() => true, () => false) : Promise.resolve(false);
+/** The same for what may well be refused, and is then tried again: nobody hears of it. */
+export const tryService = (hass: Partial<HassServices> | null | undefined, domain: string, service: string, data: ServiceData) =>
+  Promise.resolve().then(() => hass!.callService!(domain, service, data, undefined, false)).then(() => true, () => false);

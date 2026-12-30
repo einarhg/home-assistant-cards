@@ -3,54 +3,78 @@
 import { KeptList } from '../../core/kept-list.ts';
 import type { Memory } from '../../core/kept-list.ts';
 import { say } from '../../core/say.ts';
-import { signedUrl } from '../../core/signed.ts';
-import { MINUTE } from '../../core/time.ts';
-import type { Call } from '../../devices/facts.ts';
+import { HOUR, MINUTE } from '../../core/time.ts';
 import { episodeText, filmModule } from '../../devices/player/film.ts';
 import type { FilmSetup, LibraryHass, ShelfItem } from '../../devices/player/types.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { EDGE, px, SOFT, TEXT, TYPE } from '../../ui/styles.ts';
+import { posters } from './posters.ts';
+import { canStart } from './starter.ts';
 
-/** The menu is made anew each time it opens. This keeps the last answer for it, as long as the page is there. */
+/** The menu is made anew each time it opens. This keeps the last answer for it, as long as the page is there. `posters` has the one from before. */
 const memory: Memory<ShelfItem> = { from: [], items: [], at: -Infinity };
 /** How many empty places wait for the posters, so that little moves when they come. */
 const PLACES = 6;
-/** How long a list is good for, and the addresses of its pictures: longer, because an old list shows until the new one is there. */
-const KEEP = 30 * MINUTE, SIGNED = 2 * 60 * 60;
+/** How long a list is good for in the menu, and how long before it is open. An old one shows until the new one is there. */
+const KEEP = 5 * MINUTE, READY = HOUR;
+/** A finger that is on its way when the posters change would start another film. */
+const SETTLES = 600;
 
 type ShelfHass = LibraryHass & { connection?: unknown };
-/** With a picture that the page can load. One in Home Assistant needs a signed address. Without it the title shows. */
-async function shown(hass: ShelfHass, item: ShelfItem): Promise<ShelfItem> {
-  const { thumbnail } = item, { callWS } = hass;
-  if (!thumbnail || !/^\/(?!\/)/.test(thumbnail) || !callWS) return item;
-  return { ...item, thumbnail: await signedUrl({ ...hass, callWS }, thumbnail, SIGNED).catch(() => null) };
-}
 
 /** What the module of the home's film app has on its shelf. */
 export class FilmShelf {
+  /** The posters are other ones than a moment ago. */
+  settles = false;
   private list: KeptList<ShelfItem>;
+  private shown = '';
+  private timer: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(changed: () => void) {
-    this.list = new KeptList(changed, { keep: KEEP, memory });
+  constructor(changed: () => void, keep = KEEP) {
+    this.list = new KeptList(() => {
+      const ids = this.list.items.map(({ media_content_id: id }) => id).join();
+      if (this.shown && ids !== this.shown) {
+        this.settles = true;
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => { this.settles = false; }, SETTLES);
+      }
+      this.shown = ids;
+      changed();
+    }, { keep, memory });
   }
 
-  get items() { return this.list.items; }
+  /** With the pictures that are ready. */
+  get items() { return this.list.items.map((item) => ({ ...item, thumbnail: posters.of(item) ?? null })); }
   get waiting() { return this.list.waiting; }
 
   /** Goes with every drawing of the menu. */
   connect(hass: ShelfHass | undefined, setup: FilmSetup) {
-    const module = filmModule(setup);
+    const module = filmModule(setup), of = [module.id, setup.player, setup.tv].join('|');
     const { shelf } = module, from = [hass?.connection ?? hass?.callWS, module.id, setup.player, setup.tv];
-    this.list.connect(from, shelf && hass?.callWS && (async () => Promise.all((await shelf(hass, setup)).map((item) => shown(hass, item)))));
+    const { callWS } = hass ?? {};
+    if (!shelf || !hass || !callWS) return this.list.connect(from, undefined);
+    const kept = memory.from.length ? undefined : posters.recall(of);
+    if (kept) Object.assign(memory, { from, items: kept.items, at: kept.at });
+    this.list.connect(from, async () => {
+      const items = await shelf(hass, setup);
+      void posters.take({ ...hass, callWS }, of, items);
+      return items;
+    });
+    this.shown ||= this.list.items.map(({ media_content_id: id }) => id).join();
   }
 
   reset() { this.list.reset(); }
 }
 
-/** What starts something from the shelf now, or nothing. */
-export function startCall(hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfItem): Call | undefined {
-  try { return filmModule(setup).play?.(hass, setup, item); } catch { return undefined; } // the home's own module: Home settings says why
+const early = new FilmShelf(() => {}, READY);
+/**
+ * Has the posters ready before anybody opens the menu. It goes with the clock of a card that has the menu behind a button, and asks when what
+ * the browser has is old. Not on a page that nobody sees, nor for who wants to save data.
+ */
+export function readyShelf(hass: ShelfHass | undefined, setup: FilmSetup) {
+  const { connection } = navigator as { connection?: { saveData?: boolean } };
+  if (!document.hidden && !connection?.saveData) early.connect(hass, setup);
 }
 
 /** Its series and which episode it is, or its title. */
@@ -60,7 +84,7 @@ const captionHtml = (item: ShelfItem) => html`<span class="name">${item.series ?
 /** The posters, or nothing for a home whose film app has no shelf. `starting`: the ID of the one that was tapped, until the TV shows it. */
 export function shelfHtml(hass: LibraryHass | undefined, setup: FilmSetup, { items, waiting }: Pick<FilmShelf, 'items' | 'waiting'>, starting?: string) {
   if (!items.length && !waiting) return '';
-  const starts = items.some((item) => startCall(hass, setup, item));
+  const starts = items.some((item) => canStart(hass, setup, item));
   const poster = (item: ShelfItem, i: number) => {
     const { title, thumbnail, begun } = item, says = say(begun ? 'Go on with {title}' : 'Play {title}', { title });
     const begins = item.media_content_id === starting;

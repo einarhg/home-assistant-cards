@@ -61,7 +61,6 @@ export async function openPage(browser: Browser, cards: Buffer, { timezone, shar
   page.on('console', (m) => { if (m.type() === 'error') problem(`console error: ${m.text()}`); });
   await page.route('**/*', (route) => {
     const { origin, pathname: path, searchParams } = new URL(route.request().url());
-    if (path === '/photo/:/transcode') return route.fulfill({ contentType: 'image/svg+xml', body: posterSvg(Number(/\d+/.exec(searchParams.get('url')!))) });
     if (origin !== new URL(HARNESS).origin) return route.abort();
     if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: html });
     if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: script });

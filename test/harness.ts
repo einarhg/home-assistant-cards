@@ -7,6 +7,8 @@ export type Config = Record<string, unknown>;
 export type Use = 'click' | 'hold' | 'slide';
 export interface Prep {
   wait?: number;
+  /** Waits until this is there, also inside of a card in the card. */
+  until?: string;
   click?: string;
   hold?: string;
   /** A list, and what is chosen in it. */
@@ -34,6 +36,7 @@ interface Query {
   forecast_type?: string;
   media_content_id?: string;
   path?: string;
+  entity_ids?: string[];
 }
 export interface ClickOptions {
   how?: Use | undefined;
@@ -44,6 +47,8 @@ export interface ClickOptions {
 
 declare global {
   interface Window {
+    /** Who hears of new states without a card (`subscribe_entities`). */
+    feeds: Set<(states: States) => void>;
     mountNo: number;
     settings: unknown;
     confirmAnswer: boolean;
@@ -80,6 +85,7 @@ if (!customElements.get('ha-icon')) customElements.define('ha-icon', class exten
 // Calls from a card of an earlier mount (a timer that fires late) are not recorded.
 window.calls = [];
 window.events = [];
+window.feeds = new Set();
 window.mountNo = 0;
 window.settings = undefined; // the home of the mounted card
 function makeHass(states: States, extra: Extra = {}) {
@@ -105,6 +111,12 @@ function makeHass(states: States, extra: Extra = {}) {
     callWS: (msg: Query) => Promise.resolve(answer(msg)),
     connection: {
       subscribeMessage: (cb: (message: unknown) => void, msg: Query) => {
+        if (msg.type === 'subscribe_entities') {
+          const feed = (states: States) => cb({ a: Object.fromEntries((msg.entity_ids ?? []).map((id) => [id, { s: states[id]?.state ?? 'unavailable', a: states[id]?.attributes ?? {} }])) });
+          window.feeds.add(feed);
+          setTimeout(() => feed(states), 0);
+          return Promise.resolve(() => { window.feeds.delete(feed); });
+        }
         const sub = extra.subscribe || {};
         const reply = sub[`${msg.type} ${msg.forecast_type || ''}`.trim()] || sub[msg.type];
         if (reply) setTimeout(() => cb(reply), 0);
@@ -201,9 +213,14 @@ function htmlOf(root: ShadowRoot) {
     const attributes = [...el.attributes].sort((a, b) => placeOf(a.name) - placeOf(b.name) || (a.name < b.name ? -1 : 1));
     for (const attribute of attributes) el.setAttributeNode(el.removeAttributeNode(attribute));
   }
-  return copy.innerHTML;
+  // What a browser makes of a picture isn't the same everywhere.
+  return copy.innerHTML.replace(/"data:image\/jpeg;base64,[^"]+"/g, '"data:image/jpeg"');
 }
 window.htmlOf = htmlOf;
+
+/** The first match in a card, or in a card inside of it. */
+const within = (root: ParentNode, selector: string): Element | null => root.querySelector(selector)
+  ?? [...root.querySelectorAll('*')].reduce<Element | null>((found, el) => found ?? (el.shadowRoot && within(el.shadowRoot, selector)), null);
 
 async function mount(tag: string, config: Config, states: States, extra?: Extra, prep?: Prep[]) {
   document.body.innerHTML = '';
@@ -227,6 +244,7 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
   if (!root) throw new Error(`Missing shadow root on ${tag}`);
   for (const step of prep || []) {
     if (step.wait) await tick(step.wait);
+    if (step.until) for (let n = 0; n < 400 && !within(root, step.until); n++) await tick(25);
     if (step.pick) {
       const list = root.querySelector<HTMLSelectElement>(step.pick.from);
       if (!list) throw new Error(`prep: nothing matches ${step.pick.from}`);

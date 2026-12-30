@@ -8,6 +8,7 @@ import { filmSetup } from '../../devices/player/film.ts';
 import { filmLights, presetCall, presetsHtml } from '../../features/films/lights.ts';
 import type { Preset } from '../../features/films/lights.ts';
 import { filmHtml } from '../../features/films/player.ts';
+import { readyShelf } from '../../features/films/shelf.ts';
 import { deckHtml, libraryElement, libraryOf, playerHtml, readPlayer, RecentMusic, restHtml, restTile, speakerName } from '../../features/music/music.ts';
 import type { Played } from '../../features/music/music.ts';
 import { mainPlayer } from '../../home/home.ts';
@@ -47,6 +48,12 @@ export class MediaPart {
   }
 
   // --- The card on Home ----------------------------------------------------------------------------------------------
+
+  /** Has the posters ready before the menu for films opens. */
+  ready() {
+    const { hass, home } = this.card;
+    if (home.films) readyShelf(hass, filmSetup(home));
+  }
 
   /** Nothing for a home without a player and a film on. */
   html() {

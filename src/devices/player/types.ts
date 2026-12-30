@@ -42,6 +42,11 @@ export interface FilmModule {
   app?: string;
   /** What there is to watch: first what somebody is in the middle of, then the newest. With small pictures, or none. One in Home Assistant starts with `/`. */
   shelf?(hass: LibraryHass | undefined, setup: FilmSetup): Promise<ShelfItem[]>;
+  /**
+   * For an app of the TV itself: what has to happen before `play` can start something in it, such as switching the TV on. The cards ask again until
+   * it is 'ready'. 'waits': nothing to do but wait. Nothing: `play` needs no app here.
+   */
+  open?(hass: LibraryHass | undefined, setup: FilmSetup): Call | 'ready' | 'waits' | undefined;
   /** Starts something from the shelf on the TV for films, never on another one. Nothing while that can't be done. */
   play?(hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfItem): Call | undefined;
 }

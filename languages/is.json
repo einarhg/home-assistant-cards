@@ -672,6 +672,7 @@
       "Go on with {title}": "Halda áfram með {title}",
       "Starting… [film]": "Byrjar…",
       "{title} starts on {tv}": "{title} fer í gang · {tv}",
+      "Could not start {title}": "Ekki tókst að ræsa {title}",
       "Turn the TV on to start one from here": "Kveiktu á sjónvarpinu til að hefja spilun héðan.",
       "This home has no settings for films": "Engar stillingar fyrir bíómyndir eru á þessu heimili"
     },

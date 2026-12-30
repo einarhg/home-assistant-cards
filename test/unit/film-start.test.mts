@@ -1,0 +1,113 @@
+// A film that starts in the TV's own app: the TV wakes up, opens the app, and the app isn't always ready at once.
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import type { TestContext } from 'node:test';
+import { LiveStates } from '../../src/core/live-states.ts';
+import type { FilmSetup, LibraryHass } from '../../src/devices/player/types.ts';
+import { canStart, starter } from '../../src/features/films/starter.ts';
+import { APP, CAST, PLEX, SCAN, TV, tvApp } from '../states.mts';
+
+const setup: FilmSetup = { player: PLEX, module: 'plex', tv: TV, others: [CAST] };
+const film = (n: number) => ({ title: `Film ${n}`, media_content_id: `plex://demo/${n}`, media_content_type: 'movie' });
+type States = Record<string, { state: string; attributes?: Record<string, unknown> }>;
+
+/** Home Assistant with these states. `refuses`: how often it refuses to play. */
+function made(t: TestContext, states: States, refuses = 0) {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
+  const calls: string[] = [], quiet: unknown[] = [], hear = new Set<(message: unknown) => void>();
+  let left = refuses;
+  const hass = {
+    states, entities: APP.entities,
+    connection: { subscribeMessage: (tell: (message: unknown) => void) => { hear.add(tell); return Promise.resolve(() => { hear.delete(tell); }); } },
+    callService: async (_domain: string, service: string, data: Record<string, unknown>, _target: unknown, notify: unknown) => {
+      calls.push([service, data.source ?? data.media_content_id ?? data.entity_id].join(' '));
+      quiet.push(notify);
+      if (service === 'play_media' && left-- > 0) throw new Error('unauthorized');
+    },
+  };
+  const settled = async () => { for (let i = 0; i < 8; i++) await new Promise((done) => { setImmediate(done); }); };
+  return {
+    hass: hass as never as LibraryHass & { connection: object }, calls, quiet, hear, settled,
+    now: (next: States) => { for (const tell of hear) tell({ a: Object.fromEntries(Object.entries(next).map(([id, { state, attributes }]) => [id, { s: state, a: attributes }])) }); },
+    wait: async (seconds: number) => { for (let i = 0; i < seconds * 2; i++) { t.mock.timers.tick(500); await settled(); } },
+  };
+}
+
+test('a TV that is off is turned on, opens the app, and gets the film once its player is there', async (t) => {
+  const { hass, calls, hear, settled, now, wait } = made(t, tvApp());
+  assert.equal(canStart(hass, setup, film(1)), true);
+  const started = starter.start(hass, setup, film(1));
+  await settled();
+  assert.deepEqual([calls, starter.starting(hass)], [[`turn_on ${TV}`], 'plex://demo/1']);
+  await wait(4);
+  assert.equal(calls.filter((call) => call === `turn_on ${TV}`).length, 2, 'the signal may get lost');
+  now(tvApp('HDMI 1'));
+  await wait(1);
+  now(tvApp('Plex'));
+  await wait(7);
+  now(tvApp('Plex', 'idle'));
+  await wait(1);
+  assert.equal(await started, true);
+  assert.deepEqual([...new Set(calls)], [`turn_on ${TV}`, 'select_source Plex', `press ${SCAN}`, 'play_media plex://demo/1']);
+  assert.equal(calls.filter((call) => call.startsWith('press')).length, 3, 'it looks for the player again and again');
+  assert.equal(hear.size, 0, 'nobody listens any more');
+  await wait(21);
+  assert.equal(starter.starting(hass), undefined, 'it can be tapped again when the TV never shows it');
+});
+
+test('an app that has just woken up may refuse the film, and gets it again without a word', async (t) => {
+  const { hass, calls, quiet, settled, wait } = made(t, tvApp('Plex', 'idle'), 3), started = starter.start(hass, setup, film(2));
+  await settled();
+  await wait(10);
+  assert.equal(await started, true);
+  assert.deepEqual([calls.length, new Set(quiet)], [4, new Set([false])]);
+  starter.done();
+});
+
+test('it gives up after a minute and a half, and at once when the TV goes off or shows something else meanwhile', async (t) => {
+  const never = made(t, tvApp()), first = starter.start(never.hass, setup, film(3));
+  await never.wait(92);
+  assert.deepEqual([await first, starter.starting(never.hass)], [false, undefined]);
+  t.mock.timers.reset();
+  const off = made(t, tvApp()), second = starter.start(off.hass, setup, film(3));
+  await off.settled();
+  off.now(tvApp('HDMI 1'));
+  await off.wait(1);
+  off.now(tvApp());
+  await off.wait(1);
+  assert.deepEqual([await second, off.calls], [false, [`turn_on ${TV}`, 'select_source Plex']]);
+});
+
+test('another poster takes the place of the first one', async (t) => {
+  const { hass, calls, settled, now, wait } = made(t, tvApp('HDMI 1')), first = starter.start(hass, setup, film(4));
+  await settled();
+  const second = starter.start(hass, setup, film(5));
+  await settled();
+  now(tvApp('Plex', 'idle'));
+  await wait(2);
+  assert.deepEqual([await first, await second], [undefined, true]);
+  assert.deepEqual(calls.filter((call) => call.startsWith('play')), ['play_media plex://demo/5']);
+  starter.done();
+});
+
+test('without an app that can be opened it starts through Cast, and a refusal there is final', async (t) => {
+  const states = { ...tvApp('HDMI 1'), [TV]: { state: 'on', attributes: { source: 'HDMI 1', source_list: ['HDMI 1'], supported_features: 24505 } } };
+  const { hass, calls, settled } = made(t, states, 1), started = starter.start(hass, setup, film(6));
+  await settled();
+  assert.deepEqual([await started, calls], [false, ['play_media plex://demo/6']]);
+  for (const tv of [{ state: 'unavailable' }, { state: 'off', attributes: { supported_features: 0 } }]) assert.deepEqual(canStart({ ...hass, states: { ...states, [TV]: tv } } as never, setup, film(6)), true);
+});
+
+test('states without a card: whole ones, what is new in them, and what is gone', () => {
+  let tell: (message: unknown) => void = () => {};
+  const live = new LiveStates({ states: { 'a.b': { state: 'on' } }, connection: { subscribeMessage: (listener) => { tell = listener; return undefined; } } }, ['a.b']);
+  assert.equal(live.states['a.b']!.state, 'on');
+  tell({ a: { 'a.b': { s: 'idle', a: { source: 'Plex', volume: 1 } } } });
+  tell({ c: { 'a.b': { '+': { a: { volume: 2 } }, '-': { a: ['source'] } } } });
+  assert.deepEqual(live.states['a.b'], { state: 'idle', attributes: { volume: 2 } });
+  tell({ c: { 'a.b': { '+': { s: 'playing' } } } });
+  assert.deepEqual(live.states['a.b'], { state: 'playing', attributes: { volume: 2 } });
+  tell({ r: ['a.b'] });
+  assert.equal(live.states['a.b'], undefined);
+});
