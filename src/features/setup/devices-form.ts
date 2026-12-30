@@ -19,12 +19,14 @@ import type { FoundDevice, SetupHass } from './inventory.ts';
 import { isNowhere } from './left-out.ts';
 import { ListForm } from './list-form.ts';
 import { settingsFor } from './report.ts';
+import { topics } from './topics.ts';
 
 type Device = NonNullable<Settings['devices']>[number];
 const isKind = (kind: string | undefined): kind is Kind => !!kind && kind in KINDS;
 export class DevicesForm extends ListForm<Device> {
   readonly title = say('Devices');
   protected readonly key = 'devices';
+  protected readonly topics = topics.devices;
   private readonly finder = new DeviceFinder();
   /** Another machine takes the place of the open one. */
   private swap: DeviceSwap | undefined;

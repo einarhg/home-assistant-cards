@@ -42,7 +42,7 @@ export class FirstPage {
     const entries = results?.entries ?? [];
     list.classList.toggle('searching', !!text);
     draw(html`${results?.field ?? ''}${entries.length ? html`<section class="matches">${entries}</section>` : ''}
-      ${tasksHtml(home, true, text, this.advanced, entries.length, this.active)}
+      ${tasksHtml(home, settings, text, this.advanced, entries.length, this.active)}
       ${!text ? action('request', 'mdi:creation', say('Ask an LLM')) : ''}`, list);
   }
 
@@ -97,7 +97,7 @@ export class FirstPage {
     const all = found(hass, this.context);
     const request = !mayEdit ? html`<p>${say('An administrator can change them.')}</p>`
       : !home && trouble.kind === 'missing' ? '' : requestHtml(requestFor(all));
-    const tools = mayEdit && (!home && trouble.kind !== 'missing' || trouble.kind === 'wrong') ? tasksHtml(home, false) : '';
+    const tools = mayEdit && (!home && trouble.kind !== 'missing' || trouble.kind === 'wrong') ? tasksHtml(home, undefined) : '';
     const map = this.context && this.overview.html(this.context.home, hass);
     return html`${saved?.html(current, mayEdit, beside)}${map}
       ${map && this.context && all.length ? nextHtml(hass, this.context.settings, all) : ''}

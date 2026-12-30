@@ -216,7 +216,7 @@ export class HomeSettings extends Editing {
     if (a === 'view') this.first.overview.list = data.list === 'true';
     if (a === 'rooms') this.first.roomTopic = data.topic;
     const target = a === 'room' && this.form === 'rooms' && this.first.roomTopic ? { ...data, topic: this.first.roomTopic } : data;
-    const launching = a && ['rooms', 'room', 'order', 'devices', 'buttons', 'home', 'films', 'background', 'replace', 'ignored', 'plan',
+    const launching = a && ['rooms', 'room', 'order', 'devices', 'buttons', 'collections', 'home', 'films', 'background', 'replace', 'ignored', 'plan',
       'draft', 'edit', 'texts', 'dashboard'].includes(a);
     const fromRooms = this.form === 'rooms';
     if (launching) {

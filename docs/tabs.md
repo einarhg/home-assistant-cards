@@ -150,11 +150,12 @@ and which windows count before leaving. If you build something that would make s
 
 ## Collections
 
-Use **Settings → Advanced → JSON editor** or [edit the document](../config/README.md#changing-it).
 A [collection](settings.md#homecollections) groups existing devices and buttons in named sections.
-Give each referenced button a stable `id` in [`actions`](settings.md#actions). Refer to devices by their settings IDs.
+Ask an LLM for one, or make it under **Settings → Collections**: pick the devices and buttons, and put them in order.
+The form gives the collection and each button in it an ID, and keeps that when the name changes.
 A device or button can appear in several collections and keeps its confirmations and warnings.
 
+To [edit the document](../config/README.md#changing-it) instead, give each button that you refer to a stable `id` in [`actions`](settings.md#actions).
 For a garden with device `pump` and button `water`, merge this entry into the `home.collections` array.
 
 ```json

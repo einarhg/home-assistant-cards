@@ -34,6 +34,9 @@
 <ha-icon icon="mdi:chevron-right"></ha-icon></button>
 <button class="row" data-a="buttons">
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Buttons<small> Scripts and scenes for a tap</small></span><b>2</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="collections">
+<ha-icon icon="mdi:view-grid"></ha-icon><span>Collections<small> Tabs and lists of your own</small></span>
 <ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
 <section>
 <h3>Appearance &amp; behaviour</h3>
@@ -429,167 +432,169 @@
   tap 1: button text "Discard"; button class "btn"
 [6] data-a=buttons "Buttons Scripts and scenes for a tap 2"
   tap 1: button text "Overview"; button class "row overview-link"
-[7] data-a=home "General Language, clock, weather, tabs"
+[7] data-a=collections "Collections Tabs and lists of your own"
   tap 1: button text "Rooms Lights, heating, sensors, an alarm 9"
-[8] data-a=background "Background style Classic"
+[8] data-a=home "General Language, clock, weather, tabs"
   tap 1: button text "Devices Add, change and take out 13"
-[9] data-a=films "Movie night Set it up"
+[9] data-a=background "Background style Classic"
   tap 1: button text "Floor plan Drag things where they are 1"
-[10] data-a=texts "Texts Every word on the screen"
+[10] data-a=films "Movie night Set it up"
   tap 1: button text "Buttons Scripts and scenes for a tap 2"
-[11] data-a=replace "Replace an entity A new sensor or lamp for an old one"
+[11] data-a=texts "Texts Every word on the screen"
+  tap 1: button text "Collections Tabs and lists of your own"
+[12] data-a=replace "Replace an entity A new sensor or lamp for an old one"
   tap 1: button text "General Language, clock, weather, tabs"
-[12] data-a=dashboard "Make a dashboard With the map or the small cards"
+[13] data-a=dashboard "Make a dashboard With the map or the small cards"
   tap 1: button text "Background style Classic"
-[13] data-a=visit data-task=request "Ask an LLM"
+[14] data-a=visit data-task=request "Ask an LLM"
   tap 1: only the screen changed
-[14] data-a=view data-list=false "Map"
+[15] data-a=view data-list=false "Map"
   tap 1: nothing
-[15] data-a=view data-list=true "List"
+[16] data-a=view data-list=true "List"
   tap 1: only the screen changed
-[16] data-a=draw data-level=0 "Edit floor plan"
+[17] data-a=draw data-level=0 "Edit floor plan"
   tap 1: only the screen changed
-[17] data-a=visit data-entity=sensor.demo_weather_warnings data-task=replace "The homeMissing entity · sensor.demo_weather_warningsReplace"
+[18] data-a=visit data-entity=sensor.demo_weather_warnings data-task=replace "The homeMissing entity · sensor.demo_weather_warningsReplace"
   tap 1: button text "Ask an LLM"
-[18] data-a=visit data-entity=lock.demo_back data-task=devices "Back door lockOptional · lock.demo_backAdd"
+[19] data-a=visit data-entity=lock.demo_back data-task=devices "Back door lockOptional · lock.demo_backAdd"
   tap 1: button text "Cancel"; button class "btn"
-[19] data-a=replace data-entity=sensor.demo_weather_warnings "Replace"
+[20] data-a=replace data-entity=sensor.demo_weather_warnings "Replace"
   tap 1: button text "Save"; button class "btn go"
-[20] data-a=replace data-entity=binary_sensor.demo_living_room_presence_occupancy "Replace"
+[21] data-a=replace data-entity=binary_sensor.demo_living_room_presence_occupancy "Replace"
   tap 1: button text "Home"; button class "row"
-[21] data-a=replace data-entity=scene.demo_living_room_chill_2 "Replace"
+[22] data-a=replace data-entity=scene.demo_living_room_chill_2 "Replace"
   tap 1: button text "Rooms"; button class "row"
-[22] data-a=replace data-entity=scene.demo_living_room_energize "Replace"
+[23] data-a=replace data-entity=scene.demo_living_room_energize "Replace"
   tap 1: button text "Devices"; button class "row"
-[23] data-a=replace data-entity=light.demo_bedroom_ceiling "Replace"
+[24] data-a=replace data-entity=light.demo_bedroom_ceiling "Replace"
   tap 1: button text "Style"; button class "row"
-[24] data-a=replace data-entity=binary_sensor.demo_bathroom_presence_sensor_presence "Replace"
+[25] data-a=replace data-entity=binary_sensor.demo_bathroom_presence_sensor_presence "Replace"
   tap 1: button text "More"; button class "row"
-[25] data-a=replace data-entity=binary_sensor.demo_bathroom_motion_sensor_occupancy "Replace"
+[26] data-a=replace data-entity=binary_sensor.demo_bathroom_motion_sensor_occupancy "Replace"
   tap 1: button text "Add room"; button class "row"
-[26] data-a=replace data-entity=light.demo_bathroom_ceiling "Replace"
+[27] data-a=replace data-entity=light.demo_bathroom_ceiling "Replace"
   tap 1: button text "Add a device"; button class "row"
-[27] data-a=replace data-entity=binary_sensor.demo_entry_presence_occupancy "Replace"
+[28] data-a=replace data-entity=binary_sensor.demo_entry_presence_occupancy "Replace"
   tap 1: button text "Add a button"; button class "row"
-[28] data-a=replace data-entity=binary_sensor.demo_ikea_motion_sensor_occupancy "Replace"
+[29] data-a=replace data-entity=binary_sensor.demo_ikea_motion_sensor_occupancy "Replace"
   tap 1: button text "Cancel"; button class "btn quiet"
-[29] data-a=replace data-entity=sensor.demo_robot_charging_state "Replace"
+[30] data-a=replace data-entity=sensor.demo_robot_charging_state "Replace"
   tap 1: button text "Cancel"; button class "btn quiet"
-[30] data-a=replace data-entity=binary_sensor.demo_robot_mop_status "Replace"
+[31] data-a=replace data-entity=binary_sensor.demo_robot_mop_status "Replace"
   tap 1: only the screen changed
-[31] data-a=replace data-entity=button.demo_robot_identify "Replace"
+[32] data-a=replace data-entity=button.demo_robot_identify "Replace"
   tap 1: only the screen changed
-[32] data-a=replace data-entity=sensor.demo_robot_vacuum_position "Replace"
+[33] data-a=replace data-entity=sensor.demo_robot_vacuum_position "Replace"
   tap 1: only the screen changed
-[33] data-a=replace data-entity=sensor.demo_robot_vacuum_room_name "Replace"
+[34] data-a=replace data-entity=sensor.demo_robot_vacuum_room_name "Replace"
   tap 1: only the screen changed
-[34] data-a=replace data-entity=sensor.demo_robot_charger_position "Replace"
+[35] data-a=replace data-entity=sensor.demo_robot_charger_position "Replace"
   tap 1: only the screen changed
-[35] data-a=replace data-entity=input_boolean.demo_vacuum_mop_phase "Replace"
+[36] data-a=replace data-entity=input_boolean.demo_vacuum_mop_phase "Replace"
   tap 1: only the screen changed
-[36] data-a=replace data-entity=select.demo_robot_mode "Replace"
+[37] data-a=replace data-entity=select.demo_robot_mode "Replace"
   tap 1: only the screen changed
-[37] data-a=replace data-entity=select.demo_robot_sweep_mop_type "Replace"
+[38] data-a=replace data-entity=select.demo_robot_sweep_mop_type "Replace"
   tap 1: only the screen changed
-[38] data-a=replace data-entity=select.demo_robot_sweep_route "Replace"
+[39] data-a=replace data-entity=select.demo_robot_sweep_route "Replace"
   tap 1: only the screen changed
-[39] data-a=replace data-entity=select.demo_robot_clean_times "Replace"
+[40] data-a=replace data-entity=select.demo_robot_clean_times "Replace"
   tap 1: only the screen changed
-[40] data-a=replace data-entity=select.demo_robot_mop_water_output_level "Replace"
+[41] data-a=replace data-entity=select.demo_robot_mop_water_output_level "Replace"
   tap 1: only the screen changed
-[41] data-a=replace data-entity=switch.demo_robot_carpet_boost "Replace"
+[42] data-a=replace data-entity=switch.demo_robot_carpet_boost "Replace"
   tap 1: only the screen changed
-[42] data-a=replace data-entity=switch.demo_robot_no_disturb "Replace"
+[43] data-a=replace data-entity=switch.demo_robot_no_disturb "Replace"
   tap 1: only the screen changed
-[43] data-a=replace data-entity=button.demo_robot_start_mop_wash "Replace"
+[44] data-a=replace data-entity=button.demo_robot_start_mop_wash "Replace"
   tap 1: only the screen changed
-[44] data-a=replace data-entity=button.demo_robot_start_dry "Replace"
+[45] data-a=replace data-entity=button.demo_robot_start_dry "Replace"
   tap 1: only the screen changed
-[45] data-a=replace data-entity=button.demo_robot_start_dust_arrest "Replace"
+[46] data-a=replace data-entity=button.demo_robot_start_dust_arrest "Replace"
   tap 1: only the screen changed
-[46] data-a=replace data-entity=sensor.demo_robot_filter_life_level "Replace"
+[47] data-a=replace data-entity=sensor.demo_robot_filter_life_level "Replace"
   tap 1: only the screen changed
-[47] data-a=replace data-entity=sensor.demo_robot_filter_left_time "Replace"
+[48] data-a=replace data-entity=sensor.demo_robot_filter_left_time "Replace"
   tap 1: only the screen changed
-[48] data-a=replace data-entity=button.demo_robot_reset_filter_life "Replace"
+[49] data-a=replace data-entity=button.demo_robot_reset_filter_life "Replace"
   tap 1: only the screen changed
-[49] data-a=replace data-entity=sensor.demo_robot_mop_life_level "Replace"
+[50] data-a=replace data-entity=sensor.demo_robot_mop_life_level "Replace"
   tap 1: only the screen changed
-[50] data-a=replace data-entity=button.demo_robot_reset_mop_life "Replace"
+[51] data-a=replace data-entity=button.demo_robot_reset_mop_life "Replace"
   tap 1: only the screen changed
-[51] data-a=replace data-entity=sensor.demo_robot_dust_bag_life_level "Replace"
+[52] data-a=replace data-entity=sensor.demo_robot_dust_bag_life_level "Replace"
   tap 1: only the screen changed
-[52] data-a=replace data-entity=button.demo_robot_reset_dust_bag_life "Replace"
+[53] data-a=replace data-entity=button.demo_robot_reset_dust_bag_life "Replace"
   tap 1: only the screen changed
-[53] data-a=replace data-entity=sensor.demo_robot_brush_life_level "Replace"
+[54] data-a=replace data-entity=sensor.demo_robot_brush_life_level "Replace"
   tap 1: only the screen changed
-[54] data-a=replace data-entity=sensor.demo_robot_brush_left_time "Replace"
+[55] data-a=replace data-entity=sensor.demo_robot_brush_left_time "Replace"
   tap 1: only the screen changed
-[55] data-a=replace data-entity=button.demo_robot_reset_brush_life "Replace"
+[56] data-a=replace data-entity=button.demo_robot_reset_brush_life "Replace"
   tap 1: only the screen changed
-[56] data-a=replace data-entity=sensor.demo_robot_brush_life_level_2 "Replace"
+[57] data-a=replace data-entity=sensor.demo_robot_brush_life_level_2 "Replace"
   tap 1: only the screen changed
-[57] data-a=replace data-entity=sensor.demo_robot_brush_left_time_2 "Replace"
+[58] data-a=replace data-entity=sensor.demo_robot_brush_left_time_2 "Replace"
   tap 1: only the screen changed
-[58] data-a=replace data-entity=media_player.demo_speaker_2 "Replace"
+[59] data-a=replace data-entity=media_player.demo_speaker_2 "Replace"
   tap 1: only the screen changed
-[59] data-a=replace data-entity=media_player.demo_second_tv "Replace"
+[60] data-a=replace data-entity=media_player.demo_second_tv "Replace"
   tap 1: only the screen changed
-[60] data-a=replace data-entity=media_player.demo_main_tv "Replace"
+[61] data-a=replace data-entity=media_player.demo_main_tv "Replace"
   tap 1: only the screen changed
-[61] data-a=replace data-entity=media_player.demo_main_cast "Replace"
+[62] data-a=replace data-entity=media_player.demo_main_cast "Replace"
   tap 1: only the screen changed
-[62] data-a=replace data-entity=switch.demo_hot_tub "Replace"
+[63] data-a=replace data-entity=switch.demo_hot_tub "Replace"
   tap 1: only the screen changed
-[63] data-a=replace data-entity=sensor.demo_hot_tub_power "Replace"
+[64] data-a=replace data-entity=sensor.demo_hot_tub_power "Replace"
   tap 1: only the screen changed
-[64] data-a=replace data-entity=input_select.demo_hot_tub_state "Replace"
+[65] data-a=replace data-entity=input_select.demo_hot_tub_state "Replace"
   tap 1: only the screen changed
-[65] data-a=replace data-entity=input_datetime.demo_hot_tub_since "Replace"
+[66] data-a=replace data-entity=input_datetime.demo_hot_tub_since "Replace"
   tap 1: only the screen changed
-[66] data-a=replace data-entity=calendar.demo_hot_tub "Replace"
+[67] data-a=replace data-entity=calendar.demo_hot_tub "Replace"
   tap 1: only the screen changed
-[67] data-a=replace data-entity=light.demo_hallway "Replace"
+[68] data-a=replace data-entity=light.demo_hallway "Replace"
   tap 1: only the screen changed
-[68] data-a=replace data-entity=light.demo_outdoor_stringlight "Replace"
+[69] data-a=replace data-entity=light.demo_outdoor_stringlight "Replace"
   tap 1: only the screen changed
-[69] data-a=replace data-entity=light.demo_christmas_light "Replace"
+[70] data-a=replace data-entity=light.demo_christmas_light "Replace"
   tap 1: only the screen changed
-[70] data-a=replace data-entity=sensor.demo_washing_machine_program_progress "Replace"
+[71] data-a=replace data-entity=sensor.demo_washing_machine_program_progress "Replace"
   tap 1: only the screen changed
-[71] data-a=replace data-entity=sensor.demo_washing_machine_remaining_program_time "Replace"
+[72] data-a=replace data-entity=sensor.demo_washing_machine_remaining_program_time "Replace"
   tap 1: only the screen changed
-[72] data-a=replace data-entity=button.demo_washing_machine_start "Replace"
+[73] data-a=replace data-entity=button.demo_washing_machine_start "Replace"
   tap 1: only the screen changed
-[73] data-a=replace data-entity=button.demo_washing_machine_pause "Replace"
+[74] data-a=replace data-entity=button.demo_washing_machine_pause "Replace"
   tap 1: only the screen changed
-[74] data-a=replace data-entity=button.demo_washing_machine_abort "Replace"
+[75] data-a=replace data-entity=button.demo_washing_machine_abort "Replace"
   tap 1: only the screen changed
-[75] data-a=replace data-entity=light.demo_hue_lightstrip_plus_1 "Replace"
+[76] data-a=replace data-entity=light.demo_hue_lightstrip_plus_1 "Replace"
   tap 1: only the screen changed
-[76] data-a=plan "Put them there"
+[77] data-a=plan "Put them there"
   tap 1: only the screen changed
-[77] data-a=devices data-entity=lock.demo_back "Add"
+[78] data-a=devices data-entity=lock.demo_back "Add"
   tap 1: only the screen changed
-[78] data-a=devices data-entity=lawn_mower.demo_mower "Add"
+[79] data-a=devices data-entity=lawn_mower.demo_mower "Add"
   tap 1: only the screen changed
-[79] data-a=dashboard "Make a dashboard"
+[80] data-a=dashboard "Make a dashboard"
   tap 1: only the screen changed
-[80] data-a=visit data-task=overview "Home"
+[81] data-a=visit data-task=overview "Home"
   tap 1: nothing
-[81] data-a=visit data-task=rooms "Rooms"
+[82] data-a=visit data-task=rooms "Rooms"
   tap 1: only the screen changed
-[82] data-a=visit data-task=devices "Devices"
+[83] data-a=visit data-task=devices "Devices"
   tap 1: only the screen changed
-[83] data-a=visit data-task=background "Style"
+[84] data-a=visit data-task=background "Style"
   tap 1: only the screen changed
-[84] data-a=visit data-task=menu "More"
+[85] data-a=visit data-task=menu "More"
   tap 1: nothing
-[85] data-a=visit data-task=room "Add room"
+[86] data-a=visit data-task=room "Add room"
   tap 1: only the screen changed
-[86] data-a=visit data-task=new-device "Add a device"
+[87] data-a=visit data-task=new-device "Add a device"
   tap 1: only the screen changed
-[87] data-a=visit data-task=new-button "Add a button"
+[88] data-a=visit data-task=new-button "Add a button"
   tap 1: only the screen changed
-[88] data-a=hide-create "Cancel"
+[89] data-a=hide-create "Cancel"
   tap 1: nothing

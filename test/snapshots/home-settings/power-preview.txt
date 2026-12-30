@@ -39,6 +39,9 @@
 <ha-icon icon="mdi:chevron-right"></ha-icon></button>
 <button class="row" data-a="visit" data-task="buttons">
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Buttons<small> Scripts and scenes for a tap</small></span><b>2</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="collections">
+<ha-icon icon="mdi:view-grid"></ha-icon><span>Collections<small> Tabs and lists of your own</small></span>
 <ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
 <section>
 <h3>Appearance &amp; behaviour</h3>
@@ -277,26 +280,28 @@
 [8] data-a=visit data-task=plan "Floor plan Drag things where they are 1"
   tap 1: button text "Rooms"
 [9] data-a=visit data-task=buttons "Buttons Scripts and scenes for a tap 2"
+  tap 1: button text "Collections Tabs and lists of your own"
+[10] data-a=visit data-task=collections "Collections Tabs and lists of your own"
   tap 1: button text "General Language, clock, weather, tabs"
-[10] data-a=visit data-task=home "General Language, clock, weather, tabs"
+[11] data-a=visit data-task=home "General Language, clock, weather, tabs"
   tap 1: button text "Background style Classic"
-[11] data-a=visit data-task=background "Background style Classic"
+[12] data-a=visit data-task=background "Background style Classic"
   tap 1: button text "Movie night Set it up"
-[12] data-a=visit data-task=films "Movie night Set it up"
+[13] data-a=visit data-task=films "Movie night Set it up"
   tap 1: button text "Texts Every word on the screen"
-[13] data-a=visit data-task=texts "Texts Every word on the screen"
+[14] data-a=visit data-task=texts "Texts Every word on the screen"
   tap 1: button text "Replace an entity A new sensor or lamp for an old one"
-[14] data-a=visit data-task=replace "Replace an entity A new sensor or lamp for an old one"
+[15] data-a=visit data-task=replace "Replace an entity A new sensor or lamp for an old one"
   tap 1: button text "Make a dashboard With the map or the small cards"
-[15] data-a=visit data-task=dashboard "Make a dashboard With the map or the small cards"
+[16] data-a=visit data-task=dashboard "Make a dashboard With the map or the small cards"
   tap 1: button text "JSON editor As text, for whoever knows JSON"
-[16] data-a=visit data-task=edit "JSON editor As text, for whoever knows JSON"
+[17] data-a=visit data-task=edit "JSON editor As text, for whoever knows JSON"
   tap 1: button text "Copy all settings To keep, or for an LLM"
-[17] data-a=visit data-task=copy "Copy all settings To keep, or for an LLM"
+[18] data-a=visit data-task=copy "Copy all settings To keep, or for an LLM"
   tap 1: toast "Copied"
-[18] data-a=cancel "Cancel"
+[19] data-a=cancel "Cancel"
   tap 1: only the screen changed
-[19] data-a=review "Review"
+[20] data-a=review "Review"
   tap 1: only the screen changed
-[20] data-a=save "Save"
+[21] data-a=save "Save"
   tap 1: toast "Saved. Every dashboard shows it now"; button text "Replace"; button class "btn"

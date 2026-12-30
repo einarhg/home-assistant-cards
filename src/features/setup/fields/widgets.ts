@@ -60,18 +60,20 @@ export const itemButtons = (at: string, n: number, count: number) => html`<nav c
   <button class="btn" data-do="f-drop" data-at=${at}>${say('Delete')}</button></nav>`;
 export const addHtml = (at: string, name: string) => html`<button class="btn" data-do="f-add" data-at=${at}>${haIcon('mdi:plus')}${name}</button>`;
 
+/** Moves the item in place `n` of `count`, for a row that has its name. */
+export const orderButtons = (at: string, name: string, n: number, count: number) => html`
+  <button class="btn round" data-do="f-up" data-at=${at} ?disabled=${!n} aria-label=${say('{name}: earlier', { name })}>${haIcon('mdi:arrow-up')}</button>
+  <button class="btn round" data-do="f-down" data-at=${at} ?disabled=${n === count - 1} aria-label=${say('{name}: later', { name })}>${
+    haIcon('mdi:arrow-down')}</button>`;
+
 /** A tick for each choice. With `ordered`, what is ticked is in its order, and can be moved. */
 export function ticksHtml(at: string, options: readonly (readonly [value: string, name: string])[], chosen: readonly string[], ordered = false) {
   const nameOf = (value: string) => options.find(([id]) => id === value)?.[1] ?? value;
   const rows = ordered ? [...chosen, ...options.map(([id]) => id).filter((id) => !chosen.includes(id))] : options.map(([id]) => id);
   return html`<div class="ticks">${rows.map((value) => {
     const n = chosen.indexOf(value), on = n >= 0;
-    return html`<div>${tickHtml({ at, name: nameOf(value), hint: '' }, on, value)}${ordered && on ? html`
-      <button class="btn round" data-do="f-up" data-at=${`${at}/${n}`} ?disabled=${!n} aria-label=${say('{name}: earlier', { name: nameOf(value) })}>${
-        haIcon('mdi:arrow-up')}</button>
-      <button class="btn round" data-do="f-down" data-at=${`${at}/${n}`} ?disabled=${n === chosen.length - 1} aria-label=${say('{name}: later',
-        { name: nameOf(value) })}>${
-        haIcon('mdi:arrow-down')}</button>` : ''}</div>`;
+    return html`<div>${tickHtml({ at, name: nameOf(value), hint: '' }, on, value)}${
+      ordered && on ? orderButtons(`${at}/${n}`, nameOf(value), n, chosen.length) : ''}</div>`;
   })}</div>`;
 }
 
@@ -110,7 +112,7 @@ export const widgetsCss = `
   .colour input.none{opacity:.45}
   .ticks{display:grid}
   .ticks>div{display:flex;align-items:center;gap:6px}
-  .ticks .tick{flex:1}
+  .ticks>div>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
   .rows{display:grid;gap:8px}
   .rows>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
   .room fieldset{display:grid;gap:14px;margin:0;padding:10px 14px 14px;min-width:0;border:1px solid ${EDGE};border-radius:12px}

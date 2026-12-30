@@ -6,15 +6,18 @@ import { readSettings } from '../../config/load.mts';
 import { DevicesForm } from '../../src/features/setup/devices-form.ts';
 import { Fields } from '../../src/features/setup/fields/fields.ts';
 import { ICONS } from '../../src/features/setup/fields/icons.ts';
+import { ACTION, COLLECTION, FILMS, HOME } from '../../src/features/setup/fields/home-labels.ts';
 import type { Label, Labels } from '../../src/features/setup/fields/label.ts';
 import { pathOf, valueAt, withValue } from '../../src/features/setup/fields/paths.ts';
 import { SETTINGS } from '../../src/features/setup/fields/plan-labels.ts';
+import { ROOM } from '../../src/features/setup/fields/room-labels.ts';
 import { changedPlaces, placeName } from '../../src/features/setup/fields/words.ts';
 import type { FormField, SetupForm } from '../../src/features/setup/form.ts';
 import { FilmsForm, HomeForm, OrderForm } from '../../src/features/setup/home-form.ts';
 import type { SetupHass } from '../../src/features/setup/inventory.ts';
 import { differences } from '../../src/features/setup/merge.ts';
 import { withoutRoom } from '../../src/features/setup/take-out.ts';
+import { topics } from '../../src/features/setup/topics.ts';
 import { readHome } from '../../src/home/home.ts';
 import type { Rule } from '../../src/home/rules.ts';
 import { settings as rules } from '../../src/home/settings.ts';
@@ -48,10 +51,12 @@ test('every setting that a home can have has a name on the page, and a field or 
   // What has no field among the others is one of these. The tests of the forms and of the plan change each of them.
   const elsewhere = (where: Label['elsewhere']) => [...new Set(all.filter(({ label }) => label!.elsewhere === where).map(({ path }) => path.replace(/\([\w-]+\)/, '').replace(/\/\*/g, '')))].sort();
   assert.deepEqual(elsewhere('form'), [
-    '/home/background_style', '/home/ignored_findings', '/modules', '/plan/floors', '/plan/floors/furniture/size', '/plan/floors/furniture/symbol',
+    '/home/background_style', '/home/collections', '/home/ignored_findings', '/modules', '/plan/floors', '/plan/floors/furniture/size', '/plan/floors/furniture/symbol',
     '/rooms/area', '/rooms/lights_apart', '/rooms/name', '/texts',
   ]);
-  assert.deepEqual(elsewhere('itself'), ['/devices/id', '/devices/kind', '/films/lamps/id', '/plan/floors/id', '/plan/floors/openings/id', '/version']);
+  assert.deepEqual(elsewhere('itself'), [
+    '/actions/id', '/devices/id', '/devices/kind', '/films/lamps/id', '/home/collections/id', '/plan/floors/id', '/plan/floors/openings/id', '/version',
+  ]);
   assert.deepEqual(elsewhere('plan'), [
     '/devices/at', '/devices/at_portrait', '/devices/line', '/plan/floors/furniture', '/plan/floors/furniture/at', '/plan/floors/openings',
     '/plan/floors/openings/from', '/plan/floors/openings/posts', '/plan/floors/openings/to', '/plan/floors/rooms', '/plan/floors/rooms/label',
@@ -60,6 +65,18 @@ test('every setting that a home can have has a name on the page, and a field or 
     '/plan/floors/rooms/outline', '/plan/floors/rooms/radiator', '/plan/floors/view', '/plan/floors/walls',
     '/plan/floors/walls/inner', '/plan/floors/walls/outer', '/plan/floors/walls/railing',
   ]);
+});
+
+test('every setting with a field is in a section of its form: a name alone shows nothing', () => {
+  const forms: Record<string, [Labels, readonly { keys: readonly string[] }[]]> = {
+    home: [HOME, topics.home], collections: [COLLECTION, topics.collections], rooms: [ROOM, topics.rooms], actions: [ACTION, topics.buttons],
+    films: [FILMS, topics.films],
+  };
+  for (const [form, [labels, sections]] of Object.entries(forms)) {
+    const shown = sections.flatMap(({ keys }) => keys);
+    assert.deepEqual(Object.keys(labels).filter((key) => !labels[key]!.elsewhere && !shown.includes(key)), [], form);
+    assert.equal(new Set(shown).size, shown.length, `${form}: each once`);
+  }
 });
 
 test('every field of a home with everything is drawn, and says nothing is wrong with what is in it', () => {

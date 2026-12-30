@@ -188,7 +188,7 @@ details[open]>summary::before{transform:rotate(90deg)}
 .colour input.none{opacity:.45}
 .ticks{display:grid}
 .ticks>div{display:flex;align-items:center;gap:6px}
-.ticks .tick{flex:1}
+.ticks>div>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 .rows{display:grid;gap:8px}
 .rows>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start}
 .room fieldset{display:grid;gap:14px;margin:0;padding:10px 14px 14px;min-width:0;border:1px solid #f0f7ff1c;border-radius:12px}

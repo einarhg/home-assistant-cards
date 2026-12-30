@@ -1,0 +1,207 @@
+# home-settings / form-collections
+# A collection by hand, with the devices and the buttons of its section to pick from.
+
+## HTML
+<style></style>
+<main>
+<article class="workspace editing">
+<header>
+<button class="btn round back" aria-label="Back" data-a="back">
+<ha-icon icon="mdi:arrow-left"></ha-icon></button>
+<h2>Collections</h2><span>
+<button class="row" data-a="directory">Settings</button></span>
+<button class="btn quiet round" aria-label="Find a setting" data-a="search">
+<ha-icon icon="mdi:magnify"></ha-icon></button>
+<button class="btn plus" aria-label="Add" data-a="create">
+<ha-icon icon="mdi:plus"></ha-icon><b>Add</b></button></header>
+<dialog class="discard" aria-labelledby="discard-title">
+<h2 id="discard-title">Discard unsaved changes?</h2>
+<nav class="btns">
+<button class="btn go" autofocus="" data-a="keep">Keep editing</button>
+<button class="btn" data-a="discard">Discard</button></nav></dialog>
+<div class="body">
+<aside class="task-list"><small role="status"></small>
+<div class="directory">
+<button class="row overview-link" data-a="overview">
+<ha-icon icon="mdi:home-variant-outline"></ha-icon>Overview</button>
+<section>
+<h3>Home</h3>
+<div class="tasks">
+<button class="row" data-a="visit" data-task="rooms">
+<ha-icon icon="mdi:sofa"></ha-icon><span>Rooms<small> Lights, heating, sensors, an alarm</small></span><b>9</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="devices">
+<ha-icon icon="mdi:devices"></ha-icon><span>Devices<small> Add, change and take out</small></span><b>13</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="plan">
+<ha-icon icon="mdi:floor-plan"></ha-icon><span>Floor plan<small> Drag things where they are</small></span><b>1</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="buttons">
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Buttons<small> Scripts and scenes for a tap</small></span><b>2</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" aria-current="page" data-a="visit" data-task="collections">
+<ha-icon icon="mdi:view-grid"></ha-icon><span>Collections<small> Tabs and lists of your own</small></span><b>1</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
+<section>
+<h3>Appearance &amp; behaviour</h3>
+<div class="tasks">
+<button class="row" data-a="visit" data-task="home">
+<ha-icon icon="mdi:home-outline"></ha-icon><span>General<small> Language, clock, weather, tabs</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="background">
+<ha-icon icon="mdi:palette-outline"></ha-icon><span>Background style<small> Classic</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Movie night<small> Set it up</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="texts">
+<ha-icon icon="mdi:translate"></ha-icon><span>Texts<small> Every word on the screen</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
+<section>
+<h3>Maintenance</h3>
+<div class="tasks">
+<button class="row" data-a="visit" data-task="replace">
+<ha-icon icon="mdi:swap-horizontal"></ha-icon><span>Replace an entity<small> A new sensor or lamp for an old one</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard<small> With the map or the small cards</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
+<details class="advanced">
+<summary><span>Advanced<small>JSON editor · Copy all settings</small></span></summary>
+<div class="tasks">
+<button class="row" data-a="visit" data-task="edit">
+<ha-icon icon="mdi:code-json"></ha-icon><span>JSON editor<small> As text, for whoever knows JSON</small></span>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="copy">
+<ha-icon icon="mdi:content-copy"></ha-icon><span>Copy all settings<small> To keep, or for an LLM</small></span></button></div></details></div>
+<button class="row" data-a="visit" data-task="request">
+<ha-icon icon="mdi:creation"></ha-icon>Ask an LLM</button></aside>
+<div class="content">
+<div class="scroll">
+<div class="listed">
+<p>Devices and buttons of your choice together, on a tab of the Home Map or on another dashboard.</p>
+<button class="btn" data-do="add">Add a collection</button>
+<div class="picker-list" style="--rows:1">
+<section>
+<button class="row" aria-expanded="true" data-do="open" data-n="0">
+<ha-icon icon="mdi:weather-night"></ha-icon><span>Evening <small>On the map · Before bed</small></span>
+<ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<div class="room part">
+<section class="room" data-group-id="look">
+<h3>Appearance</h3>
+<div class="field">
+<label><span>Name</span>
+<input autocomplete="off" name="home/collections/0/name"></label></div>
+<div class="field">
+<div aria-label="Icon" role="group"><span>Icon</span>
+<div class="picker icon">
+<div>
+<ha-icon icon="mdi:weather-night"></ha-icon>
+<label><span class="sr">Icon</span>
+<input autocomplete="off" name="home/collections/0/icon" placeholder="mdi:…"></label>
+<button class="btn" aria-expanded="false" data-at="home/collections/0/icon" data-do="f-open">Choose</button></div></div></div></div></section>
+<section class="room" data-group-id="show">
+<h3>Where it shows</h3>
+<div class="field">
+<label class="tick">
+<input name="home/collections/0/map" type="checkbox"><span>On the map<small>As a tab after the others.</small></span></label></div>
+<p class="hint">For a card “Fancy device list” on another dashboard: 
+<code>collection: evening</code></p></section>
+<section class="room" data-group-id="sections">
+<h3>What is in it</h3>
+<div class="field">
+<div aria-label="Sections" role="group"><span>Sections</span>
+<div class="item">
+<button class="btn" aria-expanded="true" data-at="home/collections/0/sections/0" data-do="f-item"><span>Before bed</span>
+<ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<div class="field">
+<label><span>Name</span>
+<input autocomplete="off" name="home/collections/0/sections/0/name"></label></div>
+<div class="field">
+<div aria-label="Devices" role="group"><span>Devices</span>
+<div class="ticks">
+<div><span>Front door · Entry</span>
+<button class="btn round" aria-label="Front door · Entry: earlier" data-at="home/collections/0/sections/0/devices/0" data-do="f-up" disabled="">
+<ha-icon icon="mdi:arrow-up"></ha-icon></button>
+<button class="btn round" aria-label="Front door · Entry: later" data-at="home/collections/0/sections/0/devices/0" data-do="f-down">
+<ha-icon icon="mdi:arrow-down"></ha-icon></button>
+<button class="btn round" aria-label="Take out Front door · Entry" data-at="home/collections/0/sections/0/devices/0" data-do="f-drop">
+<ha-icon icon="mdi:close"></ha-icon></button></div>
+<div><span>Washer · Laundry</span>
+<button class="btn round" aria-label="Washer · Laundry: earlier" data-at="home/collections/0/sections/0/devices/1" data-do="f-up">
+<ha-icon icon="mdi:arrow-up"></ha-icon></button>
+<button class="btn round" aria-label="Washer · Laundry: later" data-at="home/collections/0/sections/0/devices/1" data-do="f-down" disabled="">
+<ha-icon icon="mdi:arrow-down"></ha-icon></button>
+<button class="btn round" aria-label="Take out Washer · Laundry" data-at="home/collections/0/sections/0/devices/1" data-do="f-drop">
+<ha-icon icon="mdi:close"></ha-icon></button></div></div>
+<select aria-label="Add a device" data-add="1" name="home/collections/0/sections/0/devices">
+<option selected="" value="">Add a device</option>
+<option value="robot">Robot vacuum · Entry</option>
+<option value="lounge-speaker">Lounge · Living room</option>
+<option value="study-speaker">Study</option>
+<option value="tv-speaker">TV</option>
+<option value="tv">TV · Living room</option>
+<option value="front-door">Front door · Entry</option>
+<option value="smoke">Smoke detector · Hallway</option>
+<option value="curtain-1">Left curtain · Bedroom</option>
+<option value="curtain-2">Right curtain · Bedroom</option>
+<option value="hot-tub">Hot tub · Balcony</option>
+<option value="person">person</option></select></div></div>
+<div class="field">
+<div aria-label="Buttons" role="group"><span>Buttons</span>
+<div class="ticks">
+<div><span>Goodnight</span>
+<button class="btn round" aria-label="Goodnight: earlier" data-at="home/collections/0/sections/0/actions/0" data-do="f-up" disabled="">
+<ha-icon icon="mdi:arrow-up"></ha-icon></button>
+<button class="btn round" aria-label="Goodnight: later" data-at="home/collections/0/sections/0/actions/0" data-do="f-down" disabled="">
+<ha-icon icon="mdi:arrow-down"></ha-icon></button>
+<button class="btn round" aria-label="Take out Goodnight" data-at="home/collections/0/sections/0/actions/0" data-do="f-drop">
+<ha-icon icon="mdi:close"></ha-icon></button></div></div>
+<select aria-label="Add a button" data-add="1" name="home/collections/0/sections/0/actions">
+<option selected="" value="">Add a button</option>
+<option value="#1">Open downstairs door</option></select></div></div>
+<div class="field">
+<div aria-label="Links" role="group"><span>Links</span>
+<div class="item">
+<button class="btn" aria-expanded="false" data-at="home/collections/0/sections/0/links/0" data-do="f-item"><span>Cameras</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<button class="btn" data-at="home/collections/0/sections/0/links" data-do="f-add">
+<ha-icon icon="mdi:plus"></ha-icon>Add a link</button></div></div>
+<nav class="btns">
+<button class="btn" data-at="home/collections/0/sections/0" data-do="f-drop">Delete</button></nav></div>
+<button class="btn" data-at="home/collections/0/sections" data-do="f-add">
+<ha-icon icon="mdi:plus"></ha-icon>Add a section</button></div></div></section>
+<nav class="btns">
+<button class="btn" data-do="up" data-n="0" disabled="">Earlier</button>
+<button class="btn" data-do="down" data-n="0" disabled="">Later</button>
+<button class="btn" data-do="delete" data-n="0">Delete</button></nav></div></section></div></div></div>
+<div class="save">
+<div class="check" role="status"></div><small>No changes</small>
+<nav class="btns">
+<button class="btn" data-a="cancel">Cancel</button>
+<button class="btn go" data-a="save" disabled="">Save</button></nav></div></div></div>
+<nav class="dock">
+<button class="row" data-a="visit" data-task="overview">
+<ha-icon icon="mdi:home-outline"></ha-icon>Home</button>
+<button class="row" data-a="visit" data-task="rooms">
+<ha-icon icon="mdi:sofa-outline"></ha-icon>Rooms</button>
+<button class="row" data-a="visit" data-task="devices">
+<ha-icon icon="mdi:devices"></ha-icon>Devices</button>
+<button class="row" data-a="visit" data-task="background">
+<ha-icon icon="mdi:palette-outline"></ha-icon>Style</button>
+<button class="row" data-a="visit" data-task="menu">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
+<dialog class="create" aria-label="Add">
+<button class="row" data-a="visit" data-task="room">
+<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<button class="row" data-a="visit" data-task="new-device">
+<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<button class="row" data-a="visit" data-task="new-button">
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
+<dialog class="compare" aria-label="Changes to review"></dialog></article></main>
+<div class="toast" role="status"></div>
+
+## Buttons
+[0] data-a=visit data-task=collections "Collections Tabs and lists of your own 1"
+  tap 1: only the screen changed

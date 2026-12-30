@@ -34,6 +34,9 @@
 <ha-icon icon="mdi:chevron-right"></ha-icon></button>
 <button class="row" data-a="buttons">
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Buttons<small> Scripts and scenes for a tap</small></span><b>2</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="collections">
+<ha-icon icon="mdi:view-grid"></ha-icon><span>Collections<small> Tabs and lists of your own</small></span>
 <ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
 <section>
 <h3>Appearance &amp; behaviour</h3>
@@ -438,7 +441,7 @@
 
 ## Buttons
 [0] data-a=films "Movie night Groups of lamps 5"
-  tap 1: button text "Floor plan Drag things where they are 1"
+  tap 1: button text "Buttons Scripts and scenes for a tap 2"
 [1] data-a=replace data-entity=media_player.demo_plex "Replace"
   tap 1: only the screen changed
 [2] data-a=copy-setup data-n=1 "Copy"

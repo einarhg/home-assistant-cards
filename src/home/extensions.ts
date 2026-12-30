@@ -6,6 +6,9 @@ import type { Problem } from './rules.ts';
 import { TABS } from './settings.ts';
 import type { Settings } from './settings.ts';
 
+/** What the Home Map calls its own tabs, so no collection can have it as its ID. */
+export const RESERVED: readonly string[] = [...TABS, 'open', 'media'];
+
 export function checkExtensions(set: Settings, known: Set<string>, problems: Problem[]) {
   const problem = (code: Code, path: string, message: string) => problems.push({ path, code, message });
   const checkIds = (items: readonly { id?: string | undefined }[], path: string, reserved: readonly string[] = []) => {
@@ -54,7 +57,7 @@ export function checkExtensions(set: Settings, known: Set<string>, problems: Pro
   });
   const buttons = checkIds(set.actions ?? [], 'actions');
   const collections = set.home?.collections;
-  checkIds(collections ?? [], 'home.collections', [...TABS, 'open', 'media']);
+  checkIds(collections ?? [], 'home.collections', RESERVED);
   collections?.forEach((group, i) => group.sections.forEach((section, n) => {
     for (const kind of ['devices', 'actions'] as const) {
       const ids = section[kind] ?? [];

@@ -38,6 +38,9 @@
 <ha-icon icon="mdi:chevron-right"></ha-icon></button>
 <button class="row" aria-current="page" data-a="visit" data-task="buttons">
 <ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Buttons<small> Scripts and scenes for a tap</small></span><b>2</b>
+<ha-icon icon="mdi:chevron-right"></ha-icon></button>
+<button class="row" data-a="visit" data-task="collections">
+<ha-icon icon="mdi:view-grid"></ha-icon><span>Collections<small> Tabs and lists of your own</small></span>
 <ha-icon icon="mdi:chevron-right"></ha-icon></button></div></section>
 <section>
 <h3>Appearance &amp; behaviour</h3>
