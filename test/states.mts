@@ -203,6 +203,9 @@ export const films = (mode?: string) => ({
   'input_select.demo_movie_mode': s(mode ?? 'Inactive'),
   ...(mode && { 'scene.demo_movie_before': s('unknown') }),
 });
+/** The same home with a switch in the menu: what is started there gets the lights for a film. */
+export const START_LIGHTS = 'input_boolean.demo_movie_start';
+export const withStartLights = (settings: Settings) => { withFilms(settings); settings.films!.start_lights = START_LIGHTS; };
 /** Plex on the TV, five seconds into an episode. */
 export const episode = (state = 'playing') => ({
   [TV]: s('playing', { source: 'Plex' }),

@@ -48,7 +48,7 @@ export const topics = {
   ],
   films: [
     movie('play', 'Playback', 'play', 'name', 'room', 'tv', 'player', 'module'),
-    movie('lights', 'Lighting', 'lightbulb-outline', 'script', 'saved', 'lamps'),
+    movie('lights', 'Lighting', 'lightbulb-outline', 'script', 'saved', 'lamps', 'start_lights'),
     movie('more', 'More', 'dots-horizontal', 'levels', 'mode', 'artwork'),
   ],
 };

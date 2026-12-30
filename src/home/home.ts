@@ -311,7 +311,9 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   find(set.films?.room, 'films.room');
   // The lights for a film take all three.
   const lighting = ['lamps', 'script', 'saved'] as const;
-  if (lighting.some((key) => set.films?.[key])) for (const key of lighting) if (!set.films![key]) problem('missing', `films.${key}`, say('is missing'));
+  if ([...lighting, 'start_lights' as const].some((key) => set.films?.[key])) {
+    for (const key of lighting) if (!set.films![key]) problem('missing', `films.${key}`, say('is missing'));
+  }
   set.films?.lamps?.forEach(({ id }, i, lamps) => {
     if (lamps.findIndex((lamp) => lamp.id === id) !== i) problem('duplicate_id', `films.lamps[${i}].id`, say('{id} is used twice', quoted(id)));
   });

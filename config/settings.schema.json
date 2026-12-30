@@ -2382,6 +2382,11 @@
           "pattern": "^(?:input_select)\\.[a-z0-9_]+$",
           "description": "A drop-down helper with what is going on"
         },
+        "start_lights": {
+          "type": "string",
+          "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
+          "description": "A toggle helper: whether what is started from the menu gets the lights for a film. The menu has a switch for it. It needs `script`. New in 3.4.0"
+        },
         "artwork": {
           "type": "string",
           "minLength": 1,

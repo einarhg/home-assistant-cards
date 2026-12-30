@@ -514,3 +514,11 @@ test('photos for a screen at rest come from a folder of the media browser, after
   const wrong = (photos: object) => read(photos).problems.map(({ path }) => path);
   assert.deepEqual([wrong({ folder: '/local/photos' }), wrong({ minutes: 5 }), wrong({ folder: ALBUM, minutes: 0 })], [['home.photos.folder'], ['home.photos.folder'], ['home.photos.minutes']]);
 });
+
+test('automatic film lights need the lights for films, and a toggle', () => {
+  const lights = { lamps: [{ id: 'tv', name: 'TV', lights: ['light.tv'], film: 10, intermission: 40 }], script: 'script.film', saved: 'scene.before_film' };
+  const wrong = (films: object) => readHome({ version: 2, rooms: {}, films } as never).problems.map(({ path }) => path);
+  assert.deepEqual(wrong({ ...lights, start_lights: 'input_boolean.film_start' }), []);
+  assert.deepEqual(wrong({ start_lights: 'input_boolean.film_start' }), ['films.lamps', 'films.script', 'films.saved']);
+  assert.deepEqual(wrong({ ...lights, start_lights: 'switch.film_start' }), ['films.start_lights']);
+});

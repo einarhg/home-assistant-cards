@@ -33,12 +33,12 @@ const wideCss = `@media (orientation:landscape){
   :host([wide]),:host([wide]) main,:host([wide]) article{height:100%}
   ${onlyFor(':host([wide])', `
     article{width:100%;border:0;box-shadow:none;border-radius:0;background:none;padding:0;display:grid;
-      grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;
+      grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;
       gap:${px(8)} ${px(16)}}
     article>header{grid-column:1/-1;min-height:${px(48)};padding-left:${px(60)}}
     h2{font-size:${TYPE.page}}
     :is(.scene,.film,.bars){margin:0;grid-area:2/1}
-    .shelf{grid-area:2/1/5;margin:0;min-height:0;display:flex;flex-direction:column}
+    .shelf{grid-area:2/1/6;margin:0;min-height:0;display:flex;flex-direction:column}
     .posters{flex:1;min-height:0;grid-template:repeat(2,minmax(0,1fr))/repeat(3,auto);justify-content:start}
     .poster{height:100%}
     .posters:not(.begun) .poster{width:auto;aspect-ratio:2/3}
@@ -50,8 +50,9 @@ const wideCss = `@media (orientation:landscape){
     .scene svg{border-radius:${px(12)}}
     article>nav{grid-area:2/2/4;flex-flow:column nowrap;margin:0}
     article>nav>button{justify-content:flex-start;padding-left:${px(18)};min-height:${px(48)}}
-    .follow{grid-area:4/1;padding:0 ${px(6)};min-height:${px(48)}}
-    .edit{grid-area:4/2;margin:0;width:100%;min-height:${px(48)}}
+    .follow{grid-area:4/1/6;padding:0 ${px(6)};min-height:${px(48)}}
+    .start-lights{grid-area:4/2;padding:0 ${px(6)};min-height:${px(48)};line-height:1.2;text-align:left}
+    .edit{grid-area:5/2;margin:0;width:100%;min-height:${px(48)}}
     article:has(fieldset){grid-template-columns:1fr 1fr}
     footer{grid-area:4/1/5/3;margin:0}
     fieldset{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;margin:0;align-content:start;--lvb-h:${px(48)};gap:${px(6)}}
@@ -117,7 +118,7 @@ export class Movie extends BaseCard<object, MovieHass> {
     if (!films) return '';
     if (this.draft) return 'editing';
     return this.sigOf(h, [
-      ...filmPlayers(setup), films.mode, films.levels, films.script, films.saved, ...films.lamps.flatMap(({ lights }) => lights)]);
+      ...filmPlayers(setup), films.mode, films.levels, films.script, films.saved, films.start_lights, ...films.lamps.flatMap(({ lights }) => lights)]);
   }
   timer?: ReturnType<typeof setInterval>;
   get playerId() { return filmOn(this.hass, this.setup); }
@@ -188,15 +189,26 @@ export class Movie extends BaseCard<object, MovieHass> {
       this.redraw();
       return;
     }
-    if (!isPreset(a) || !canSet(lights, a)) return;
+    if (a === 'start-lights' && this.startLights) {
+      await this.call('input_boolean', this.startLights === 'on' ? 'turn_off' : 'turn_on', { entity_id: this.films.start_lights });
+      return;
+    }
+    if (isPreset(a) && canSet(lights, a)) await this.set(a);
+  }
+  private async set(preset: Parameters<typeof presetCall>[1]) {
     this.pending = true;
     this.redraw();
     try {
-      await this.call(...presetCall(this.films, a));
+      await this.call(...presetCall(this.films, preset));
     } finally {
       this.pending = false;
       this.redraw();
     }
+  }
+  /** Whether what is started here gets the lights for a film: "on", "off", or nothing for a home without that switch. */
+  private get startLights() {
+    const { start_lights: id } = this.films, state = stateOf(this.hass, id);
+    return id && !isMissing(state) && this.lights.any ? state : undefined;
   }
   /** A tap on a poster starts it on the TV. Another tap on it does nothing until it is there, and one on another poster starts that instead. */
   private async watch(i: number) {
@@ -207,9 +219,13 @@ export class Movie extends BaseCard<object, MovieHass> {
     this.redraw();
     const accepted = this.call(...call);
     await this.report(accepted, say('{title} starts on {tv}', { title: item.title, tv: filmTv(this.home)?.name ?? say('TV') }));
-    if (await accepted || this.starting !== id) return;
-    this.begins(undefined);
-    this.redraw();
+    if (await accepted) {
+      const { lights } = this;
+      if (this.startLights === 'on' && lights.on !== 'film' && canSet(lights, 'film')) await this.set('film');
+    } else if (this.starting === id) {
+      this.begins(undefined);
+      this.redraw();
+    }
   }
   /** The film takes the place of the posters once the TV shows it. If it never does, this one can be tapped again. */
   private begins(id: string | undefined) {
@@ -294,19 +310,21 @@ export class Movie extends BaseCard<object, MovieHass> {
   private menu(films: Films) {
     const { setup, lights, playerId, shelf } = this;
     const levels = films.lamps.map((group) => this.level(group));
-    // Nothing scrolls on a wall panel: there the posters have the place of the drawing, until the lights are set.
-    const wide = this.hasAttribute('wide'), browse = !playerId && !(wide && lights.saved);
+    // Nothing scrolls on a wall panel: there the posters have the place of the drawing, until the lights are set and nothing starts.
+    const wide = this.hasAttribute('wide'), browse = !playerId && (!(wide && lights.saved) || !!this.starting);
     if (browse) shelf.connect(this.hass, setup);
     const posters = browse ? shelfHtml(this.hass, setup, shelf, this.starting) : '';
-    const follow = () => html`<button class="row follow" data-a="toggle" role="switch" aria-checked=${lights.following} ?disabled=${lights.busy}>
-      ${say('Follow {name}', { name: filmModule(setup).name })} ${haIcon(`mdi:toggle-switch${lights.following ? '' : '-off-outline'}`)}</button>`;
+    const row = (act: string, name: string, on: boolean, busy = false) => html`<button class="row ${act === 'toggle' ? 'follow' : act}" data-a=${act}
+      role="switch" aria-checked=${on} ?disabled=${busy}>${name} ${haIcon(`mdi:toggle-switch${on ? '' : '-off-outline'}`)}</button>`;
     return html`<header>
         <h2>${haIcon('mdi:movie-open-outline')}${films.name ?? say('Movie night')}</h2><span role="status">${this.status(films)}</span>
       </header>
       ${filmHtml(this.hass, setup, playerId) || (lights.any && !(wide && posters) ? this.picture(films, levels) : '')}
       ${this.whyNone(lights.any)}
       ${lights.any ? html`<nav class="btns">${presetsHtml(lights, (preset) => ({ 'data-a': preset }))}</nav>` : ''}
-      ${lights.saved && films.mode ? follow() : ''}
+      ${lights.saved && films.mode && !(wide && posters)
+        ? row('toggle', say('Follow {name}', { name: filmModule(setup).name }), lights.following, lights.busy) : ''}
+      ${posters && this.startLights ? row('start-lights', say('Automatic film lights'), this.startLights === 'on') : ''}
       ${posters}
       ${films.levels ? html`<button class="btn quiet edit" data-a="edit">${haIcon('mdi:tune')}${say('Edit presets')}</button>` : ''}`;
   }
@@ -319,8 +337,8 @@ export class Movie extends BaseCard<object, MovieHass> {
         --mdc-icon-size:${px(20)}}
     .bars ha-icon{color:${SOFT}}
     .bars i{height:${px(8)};border-radius:${px(4)};background:linear-gradient(90deg,#ffb95e var(--p),#ffffff24 var(--p))}
-    .follow{display:flex;align-items:center;justify-content:space-between;min-height:${px(44)};font-size:${TYPE.words};--mdc-icon-size:${px(34)}}
-    .follow[aria-checked=true] ha-icon{color:${SKY}}
+    .row[role=switch]{display:flex;align-items:center;justify-content:space-between;min-height:${px(44)};font-size:${TYPE.words};--mdc-icon-size:${px(34)}}
+    .row[aria-checked=true] ha-icon{color:${SKY}}
     .edit{display:flex;margin:${px(6)} auto 0}
     .none{margin:${px(14)} 0 0;font-size:${TYPE.words};line-height:1.45;color:${SOFT}}
     .pair{margin-top:${px(12)}}

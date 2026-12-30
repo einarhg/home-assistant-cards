@@ -4,7 +4,7 @@ import { CAST } from '../states.mts';
 import { fitsPanel, fitsPhone, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
-export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'movie-shelf', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm', 'alarm-simple'].map(fitsPanel),
+export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'movie-shelf', 'movie-shelf-lights', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm', 'alarm-simple'].map(fitsPanel),
   fitsPhone('home-now'), fitsPhone('bedroom-phone'), fitsPhone('alarm-off'), {
   name: 'media switches between Plex and music without interrupting either', scenario: 'music-playing',
   async check(page) {
@@ -29,7 +29,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.media_pause {"entity_id":"media_player.demo_plex"}']);
   },
 }, {
-  name: 'the posters are all on the screen and large enough for a finger, and make place for the drawing once the lights are set', scenario: 'movie-shelf',
+  name: 'the posters are all on the screen and large enough for a finger, and make place for the drawing once the lights are set', scenario: 'movie-shelf-lights',
   async check(page) {
     const boxes = (of = '.poster') => page.locator(of).evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
     const buttons = await page.locator('nav.btns .btn').evaluateAll((all) => Math.min(...all.map((el) => el.getBoundingClientRect().left)));

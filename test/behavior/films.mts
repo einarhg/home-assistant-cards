@@ -1,6 +1,6 @@
 // The menu for films, on its own and on the map.
 import assert from 'node:assert/strict';
-import { CAST, LEVELS, PLEX, TV } from '../states.mts';
+import { CAST, START_LIGHTS, LEVELS, PLEX, TV } from '../states.mts';
 import { offerNewerCards, setState } from './common.mts';
 import type { Behavior } from './common.mts';
 
@@ -159,6 +159,52 @@ export const filmShelf: Behavior[] = [
       await page.waitForFunction(() => window.calls.length && !window.testCard().root.querySelector('[aria-busy=true]'));
       await page.locator('button.poster').nth(2).click();
       await page.waitForFunction(() => window.calls.length === 2);
+    },
+  },
+  {
+    name: 'with automatic film lights a poster sets them once the TV has the film, and never twice', scenario: 'films-shelf-lights',
+    async check(page) {
+      const poster = (n: number) => page.locator('button.poster').nth(n), sent = () => page.evaluate(() => window.calls.map((call) => call.replace(/ .*"preset":"(\w+)".*/, ' $1').replace(/ \{"entity_id".*/, '')));
+      const toggle = page.locator('[data-a=start-lights]');
+      assert.deepEqual([await toggle.getAttribute('aria-checked'), await toggle.innerText()], ['true', 'Automatic film lights']);
+      await poster(2).click();
+      await page.waitForFunction(() => window.calls.length === 2);
+      assert.deepEqual(await sent(), ['media_player.play_media', 'script.demo_movie film']);
+      await page.evaluate((mode) => { const { card } = window.testCard(); card.hass = { ...card.hass, states: { ...card.hass.states, 'scene.demo_movie_before': { state: 'unknown' }, 'input_select.demo_movie_mode': { state: mode } } } as never; }, 'Film · Plex');
+      await poster(1).click();
+      await page.waitForFunction(() => window.calls.length === 3);
+      await page.waitForTimeout(100);
+      assert.deepEqual((await sent()).slice(2), ['media_player.play_media'], 'the lights are set already');
+    },
+  },
+  {
+    name: 'without automatic film lights, with a lamp that is offline or a film that is refused, no lights change', scenario: 'films-shelf-lights',
+    async check(page) {
+      const sent = () => page.evaluate(() => window.calls.splice(0).map((call) => call.split(' ')[0])), toggle = page.locator('[data-a=start-lights]');
+      const start = async (n: number) => {
+        await page.locator('button.poster').nth(n).click();
+        await page.waitForFunction(() => window.calls.length);
+        await page.waitForTimeout(100);
+        return sent();
+      };
+      await toggle.click();
+      assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), [`input_boolean.turn_off {"entity_id":"${START_LIGHTS}"}`]);
+      await setState(page, START_LIGHTS, 'off');
+      assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+      assert.deepEqual(await start(2), ['media_player.play_media']);
+      await setState(page, START_LIGHTS, 'on');
+      await setState(page, 'light.demo_lava_lamp', 'unavailable');
+      assert.deepEqual(await start(3), ['media_player.play_media'], 'the film starts all the same');
+      await setState(page, 'light.demo_lava_lamp', 'on');
+      await setState(page, START_LIGHTS, 'unavailable');
+      assert.equal(await toggle.count(), 0);
+      assert.deepEqual(await start(4), ['media_player.play_media']);
+      await setState(page, START_LIGHTS, 'on');
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject(new Error('No')); } } as never;
+      });
+      assert.deepEqual(await start(5), ['media_player']);
     },
   },
   {

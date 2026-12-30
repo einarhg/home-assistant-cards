@@ -166,8 +166,8 @@ button.poster:active{scale:.97}
 .bars span{display:grid;grid-template-columns:calc(var(--s,1px)*24) minmax(calc(var(--s,1px)*80),auto) 1fr;align-items:center;gap:calc(var(--s,1px)*12);font-size:calc(var(--s,1px)*15);--mdc-icon-size:calc(var(--s,1px)*20)}
 .bars ha-icon{color:#c1cfe0}
 .bars i{height:calc(var(--s,1px)*8);border-radius:calc(var(--s,1px)*4);background:linear-gradient(90deg,#ffb95e var(--p),#ffffff24 var(--p))}
-.follow{display:flex;align-items:center;justify-content:space-between;min-height:calc(var(--s,1px)*44);font-size:calc(var(--s,1px)*15);--mdc-icon-size:calc(var(--s,1px)*34)}
-.follow[aria-checked=true] ha-icon{color:#7dd3fc}
+.row[role=switch]{display:flex;align-items:center;justify-content:space-between;min-height:calc(var(--s,1px)*44);font-size:calc(var(--s,1px)*15);--mdc-icon-size:calc(var(--s,1px)*34)}
+.row[aria-checked=true] ha-icon{color:#7dd3fc}
 .edit{display:flex;margin:calc(var(--s,1px)*6) auto 0}
 .none{margin:calc(var(--s,1px)*14) 0 0;font-size:calc(var(--s,1px)*15);line-height:1.45;color:#c1cfe0}
 .pair{margin-top:calc(var(--s,1px)*12)}
@@ -183,11 +183,11 @@ article>nav{margin-top:calc(var(--s,1px)*16)}
 svg{width:100%;display:block;border-radius:calc(var(--s,1px)*12)}
 footer{justify-content:center;text-align:center;margin-top:calc(var(--s,1px)*16);line-height:1.45}
 @media (orientation:landscape){:host([wide]),:host([wide]) main,:host([wide]) article{height:100%}
-:host([wide]) article{width:100%;border:0;box-shadow:none;border-radius:0;background:none;padding:0;display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:calc(var(--s,1px)*8) calc(var(--s,1px)*16)}
+:host([wide]) article{width:100%;border:0;box-shadow:none;border-radius:0;background:none;padding:0;display:grid;grid-template-columns:minmax(0,1.72fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:calc(var(--s,1px)*8) calc(var(--s,1px)*16)}
 :host([wide]) article>header{grid-column:1/-1;min-height:calc(var(--s,1px)*48);padding-left:calc(var(--s,1px)*60)}
 :host([wide]) h2{font-size:calc(var(--s,1px)*26)}
 :host([wide]) :is(.scene,.film,.bars){margin:0;grid-area:2/1}
-:host([wide]) .shelf{grid-area:2/1/5;margin:0;min-height:0;display:flex;flex-direction:column}
+:host([wide]) .shelf{grid-area:2/1/6;margin:0;min-height:0;display:flex;flex-direction:column}
 :host([wide]) .posters{flex:1;min-height:0;grid-template:repeat(2,minmax(0,1fr))/repeat(3,auto);justify-content:start}
 :host([wide]) .poster{height:100%}
 :host([wide]) .posters:not(.begun) .poster{width:auto;aspect-ratio:2/3}
@@ -199,8 +199,9 @@ footer{justify-content:center;text-align:center;margin-top:calc(var(--s,1px)*16)
 :host([wide]) .scene svg{border-radius:calc(var(--s,1px)*12)}
 :host([wide]) article>nav{grid-area:2/2/4;flex-flow:column nowrap;margin:0}
 :host([wide]) article>nav>button{justify-content:flex-start;padding-left:calc(var(--s,1px)*18);min-height:calc(var(--s,1px)*48)}
-:host([wide]) .follow{grid-area:4/1;padding:0 calc(var(--s,1px)*6);min-height:calc(var(--s,1px)*48)}
-:host([wide]) .edit{grid-area:4/2;margin:0;width:100%;min-height:calc(var(--s,1px)*48)}
+:host([wide]) .follow{grid-area:4/1/6;padding:0 calc(var(--s,1px)*6);min-height:calc(var(--s,1px)*48)}
+:host([wide]) .start-lights{grid-area:4/2;padding:0 calc(var(--s,1px)*6);min-height:calc(var(--s,1px)*48);line-height:1.2;text-align:left}
+:host([wide]) .edit{grid-area:5/2;margin:0;width:100%;min-height:calc(var(--s,1px)*48)}
 :host([wide]) article:has(fieldset){grid-template-columns:1fr 1fr}
 :host([wide]) footer{grid-area:4/1/5/3;margin:0}
 :host([wide]) fieldset{grid-area:3/1/4/3;grid-template-columns:1fr 1fr;margin:0;align-content:start;--lvb-h:calc(var(--s,1px)*48);gap:calc(var(--s,1px)*6)}

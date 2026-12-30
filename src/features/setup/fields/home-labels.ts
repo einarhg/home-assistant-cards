@@ -89,5 +89,6 @@ export const FILMS: LabelsOf<Films> = {
   module: { name: 'Module of that player', empty: 'The basics', rare: true },
   levels: { name: 'Where changed levels are kept', hint: 'A text helper.', rare: true },
   mode: { name: 'What is going on', hint: 'A drop-down helper: a film, a break or nothing.', rare: true },
+  start_lights: { name: 'Automatic film lights', hint: 'A toggle helper: what is started from the menu gets the film lights. The menu has a switch for it.' },
   artwork: { name: 'Your own drawing', hint: 'An SVG of the room. Without it the menu shows bars.', rare: true },
 };

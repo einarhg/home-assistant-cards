@@ -531,6 +531,8 @@ With the module `plex`, the menu says what there is to watch while no film is on
 A tap on one starts it on the TV, where it was left. That takes some seconds, and the poster says so meanwhile: another tap on it does nothing, and one on another poster starts that instead. When the film shows, its
 controls take the place of the posters. New in 3.1.0. Up to 3.3.0 it took two taps.
 
+- **Automatic film lights:** with a toggle helper as [`films.start_lights`](settings.md#films) the menu has a switch beside the posters. While it is on, what is started here also gets the lights for a film, as
+  **Film lights** would set them, once Home Assistant has accepted it. It counts for every screen. With a lamp that is offline the film starts and the lights stay as they are. New in 3.4.0.
 - **Nothing has to be set** where the TV has its Cast player under [`also`](settings.md#kind-tv). Home Assistant has a player for Plex's own app only
   while that is open. Any Cast player can show the library, but only the one of the TV for films gets a film. When it doesn't answer, the
   menu says to turn the TV on. With several TVs and none of them [`films.tv`](settings.md#films), nothing can be started.

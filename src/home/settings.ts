@@ -292,6 +292,8 @@ const films = object({
   saved: maybe(about('The scene in which the script keeps the lights as they were', entity('scene'))),
   levels: maybe(about('A text helper that keeps levels changed on screen', entity('input_text'))),
   mode: maybe(about('A drop-down helper with what is going on', entity('input_select'))),
+  start_lights: maybe(about('A toggle helper: whether what is started from the menu gets the lights for a film. The menu has a switch for it. It needs'
+    + ' `script`. New in 3.4.0', entity('input_boolean'))),
   artwork: maybe(about('Your own SVG drawing of the room. Without it the menu shows level bars', drawing)),
 });
 

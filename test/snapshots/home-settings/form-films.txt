@@ -200,7 +200,13 @@
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn" data-at="films/lamps" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add a group</button></div>
-<p id="hint-films/lamps" class="hint">The script has the same list. When you change it here, change it there too.</p></div></section>
+<p id="hint-films/lamps" class="hint">The script has the same list. When you change it here, change it there too.</p></div>
+<div class="field">
+<div aria-label="Automatic film lights" role="group"><span>Automatic film lights</span>
+<div class="picker">
+<button class="btn none" aria-expanded="false" aria-label="Automatic film lights: None" data-at="films/start_lights" data-do="f-open"><span>None</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-films/start_lights" class="hint">A toggle helper: what is started from the menu gets the film lights. The menu has a switch for it.</p></div></section>
 <section class="room" data-group-id="more">
 <h3>More</h3>
 <details open="">

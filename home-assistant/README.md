@@ -50,6 +50,8 @@ If the script itself is broken, repair it in Home Assistant before retrying.
 2. The script from `film-lights.yaml`. Its `lamps` are the list `films.lamps` from the settings, unchanged. **When the
    lamps change, change both:** the script has to know them while no card is open.
 3. The automation from `film-follow.yaml`, if the lights should follow the player.
+4. A toggle (`input_boolean`) for `films.start_lights`, if the menu should have a switch for
+   [automatic film lights](../docs/cards.md#new-to-watch). The cards read it themselves: it needs no automation.
 
 For the suggested inputs, draft `films` with the planned entity IDs. Use `blueprints` from the
 [settings inspection](../config/README.md#inspect-before-saving) before installation or **Filled in from the settings**
