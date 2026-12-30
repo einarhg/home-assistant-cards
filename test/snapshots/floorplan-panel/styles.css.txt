@@ -314,6 +314,7 @@ to{transform:var(--to)}
 .wx-t{font-size:calc(var(--s,1px)*36);font-weight:350;line-height:1;flex:none}
 .wx-c{font-size:calc(var(--s,1px)*15);font-weight:600}
 .rc-s{font-size:calc(var(--s,1px)*13);color:#c1cfe0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx-now .rc-s{white-space:normal}
 .wx-hrs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:calc(var(--s,1px)*10) 0;border:solid #f0f7ff1c;border-width:1px 0}
 .wx-h{display:flex;flex-direction:column;align-items:center;gap:calc(var(--s,1px)*4);font-size:calc(var(--s,1px)*12);line-height:1.2}
 .wx-h>span:first-child{color:#c1cfe0}

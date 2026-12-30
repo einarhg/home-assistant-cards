@@ -25,6 +25,7 @@ export const sideCss = [
   `.wx-t{font-size:${TYPE.number};font-weight:350;line-height:1;flex:none}`,
   `.wx-c{font-size:${TYPE.words};font-weight:600}`,
   `.rc-s{font-size:${TYPE.small};color:${SOFT};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
+  '.wx-now .rc-s{white-space:normal}', // the wind and the humidity are longer in other languages
   `.wx-hrs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding:${px(10)} 0;border:solid ${EDGE};border-width:1px 0}`,
   `.wx-h{display:flex;flex-direction:column;align-items:center;gap:${px(4)};font-size:${px(12)};line-height:1.2}`,
   `.wx-h>span:first-child{color:${SOFT}}`,
