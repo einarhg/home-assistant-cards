@@ -8,7 +8,7 @@ import { homeStore, saveSettings } from '../../../home/store.ts';
 import type { Ask, SettingsHass } from '../../../home/store.ts';
 import { BaseCard } from '../../../ui/base-card.ts';
 import { html } from '../../../ui/html.ts';
-import { draft } from '../draft.ts';
+import type { FirstVersion } from '../first/first-draft.ts';
 import { placeName } from '../fields/words.ts';
 import { pathOf } from '../fields/paths.ts';
 import type { SetupForm } from '../form.ts';
@@ -48,6 +48,8 @@ export abstract class Editing extends BaseCard<object, Hass> {
   /** Valid edits carried from the previous page. Only Save writes them. */
   protected pending: Settings | undefined;
   protected savedRoom: string | undefined;
+  /** What there is to decide in a first version, from when it was made until it is saved or discarded. */
+  protected firstVersion: FirstVersion | undefined;
   protected get source() { return this.pending ?? (homeStore.settings ?? { version: 2, rooms: {} }) as Settings; }
   override get unsaved() { return !!this.pending || this.editor.text !== null || !!this.texts || !!this.form || this.beside.planning; }
   /** The open form. */
@@ -56,14 +58,14 @@ export abstract class Editing extends BaseCard<object, Hass> {
   protected get changed() {
     const { opened, texts, editor: { text } } = this;
     if (this.pending) return true;
-    return opened?.changed ?? texts?.changed ?? (text !== null && !same(this.read(text).settings, this.from ?? draft(this.hass ?? {}).settings));
+    return opened?.changed ?? texts?.changed ?? (text !== null && !same(this.read(text).settings, this.from));
   }
   /** Only administrators may change dashboards, and the settings are in one. */
   protected get mayEdit() { return !!this.hass?.user?.is_admin; }
 
   /** Opens the editor with these settings. */
-  protected edit(settings: unknown, questions?: string[]) {
-    this.editor.open(settings, questions);
+  protected edit(settings: unknown) {
+    this.editor.open(settings);
     if (!this.pending) this.from = homeStore.settings;
   }
 
@@ -92,6 +94,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
     if (!keep) {
       this.pending = undefined;
       this.savedRoom = undefined;
+      this.firstVersion = undefined;
     }
     this.first.active = '';
     this.refusal.clear();
@@ -119,8 +122,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
       ${jump(opened.missingPath ?? '', opened.lacks)}</div>` };
     const { problems } = texts ?? this.read();
     // Only whoever sees the settings themselves wants to hear about their format.
-    const fine = () => (texts || opened || this.pending ? ''
-      : this.editor.questions.length ? say('Draft is valid. Review assignments before saving.') : say('The format has no mistakes'));
+    const fine = () => (texts || opened || this.pending ? '' : say('The format has no mistakes'));
     const nameOf = opened ? (path: string) => jump(destination(opened, pathOf(path)), placeName(opened.settings(), this.hass?.areas, pathOf(path))) : undefined;
     return {
       canSave: !this.saving && !this.stale && !problems.length
@@ -199,7 +201,9 @@ export abstract class Editing extends BaseCard<object, Hass> {
     const { settings, conflicts } = merge(this.from, mine, theirs, side);
     if (conflicts.length && !side) refusal.ask(conflicts, theirs);
     else if (this.pending) {
+      const { firstVersion } = this;
       this.close();
+      this.firstVersion = firstVersion;
       this.from = theirs;
       this.pending = same(theirs, settings) ? undefined : settings as Settings;
     } else this.edit(settings);

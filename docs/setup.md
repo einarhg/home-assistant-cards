@@ -50,11 +50,31 @@ Firefox 121+. Older browsers may lose colours or misplace controls.
    For example, try **Fancy room tiles** for lights or **Fancy climate dials** for a thermostat.
    A room with only sensors needs a floor plan to appear.
 5. Use [Home settings](cards.md#home-settings) to add rooms, devices, buttons and [a floor plan](cards.md#the-floor-plan-by-hand).
-   To start with all your areas at once, choose **Draft from all areas** instead of starting with one room.
+   To start with all your areas at once, choose [**Draft from all areas**](#draft-from-all-areas) instead of starting with one room.
 
 **Undo** restores the previous save while the page is open and nobody else has saved since.
 After the first save, use **Change the room**. To uninstall, remove the cards from your dashboards,
 back up and delete `/home-cards` under **Settings → Dashboards**, then remove Home cards in the Marketplace.
+
+### Draft from all areas
+
+The draft has a room for each area in Home Assistant and every device that the cards know. The page shows how much was found, how many things
+there are to look at, and a button that goes from one to the next.
+
+| Group | What is asked | While you leave it open |
+|---|---|---|
+| **In no room yet** | The room of each light and thermostat without an area | It is on no screen |
+| **Rooms** | Which light, thermostat or temperature sensor counts, where a room has several | The one that was taken counts |
+| **Devices** | What a machine is, which doors are inside, what to show, the main speaker | What can't be told is left out |
+| **The home** | People, scripts as buttons, the outdoor room, a floor plan | Nobody is taken out, and no script gets a button |
+
+- **An answer changes the draft at once,** and nothing in Home Assistant. **Right as it is** and **Decide later** only take something off the list.
+  Neither is saved: a room or a device that you left out can be added later in [Home settings](cards.md#home-settings).
+- **Open a room or a device** from the list for everything else about it. **Back** returns to the draft with what you changed.
+- **Advanced → JSON editor** has the same draft as text. What you change there shows in the list, and what isn't valid yet stays to be mended.
+- **Only Save writes anything,** all of it at once. Cancel, Close and Back from the draft itself ask before they drop it. If somebody else has set up
+  the home meanwhile, nothing of theirs is replaced: the page offers to [take in their changes](cards.md#save-and-recover).
+- **Entity IDs** show only where two things have the same name.
 
 ## Set up the whole home
 
@@ -93,7 +113,7 @@ List [supported devices](devices.md#what-works-today), scenes, scripts and peopl
 
 **Optional early install.** To use the draft generator without a CLI token, get approval to [install the cards](#6-install)
 and create the settings dashboard without `home_cards`. Have an administrator reload Home Assistant, open `/home-cards`
-and select **Draft from all areas**. Review the guesses before saving. Read the saved draft and its hash with
+and select [**Draft from all areas**](#draft-from-all-areas). Decide what is open before saving. Read the saved draft and its hash with
 `ha_config_get_dashboard(url_path="home-cards")`. From here, treat it as an existing installation.
 
 ## 2 Tell what works

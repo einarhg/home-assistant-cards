@@ -33,4 +33,4 @@
 [1] data-a=room "Start with one room"
   tap 1: button text "Settings"; button class "row"
 [2] data-a=draft "Draft from all areas"
-  tap 1: button text "Keep editing"; button class "btn go"
+  tap 1: button text ""; button class "btn quiet round"

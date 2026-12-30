@@ -623,7 +623,8 @@ Administrators can open **Settings** behind [the heart](#the-heart) or visit `/h
 Keep this dashboard even if you always use the map. It [stores the settings](../config/README.md#where-it-lives)
 and lets you repair them if the map cannot render.
 
-- **New home** — [start with one room](setup.md#by-hand-start-with-one-room) or draft settings from all areas.
+- **New home** — [start with one room](setup.md#by-hand-start-with-one-room) or
+  [draft settings from all areas](setup.md#draft-from-all-areas) and go through what is still to be decided.
 - **With an LLM** — open **Ask an LLM**, review the request and select **Copy this for an LLM**.
   Add your goal and share it with an assistant connected to Home Assistant.
 - **By hand** — [find a setting](#find-and-preview-a-setting), preview changes and [review the draft](#save-and-recover).

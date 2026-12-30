@@ -42,6 +42,7 @@ private modules in its own installation. Share reusable improvements separately 
 | Larger buttons are squared off a little | Fully round they look like balloons |
 | Only a card's main button is all light blue. What is picked or on is a dark tint with an edge | When tabs, choices, rooms and buttons all had the same bright fill, nothing said where to look first |
 | Home on the map has no button for a robot | It is in Chores, a tap away, where the rooms and the way to clean are picked too |
+| A first draft by hand is a list of things to decide, and its answers are the draft itself | It was JSON below forty entity IDs, and on a phone the text began far below the screen. Kept beside the draft, answers would go apart from what a form or the JSON editor changes |
 | Warnings are grouped by urgency, and what doesn't answer is a group of its own | Nine warnings in one list hid the one that mattered. A silent smoke detector is no fire, and it isn't fine either |
 | Security counts what its devices say, and says no more | A glance has to be enough. "Secure" would be a promise that no card can keep: it only knows of the devices that somebody has listed |
 | Back closes what is open on the map, with never more than one entry in the browser's history for it | On a phone Back is how people close things. One entry for each thing that opens would get in the way of Home Assistant's own dialogs, which use the history too, and closing something by hand would leave empty steps. The one that stays is passed over |

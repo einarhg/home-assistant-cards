@@ -121,7 +121,5 @@
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=visit data-task=plan "Floor plan Draw your first floor"
-  tap 1: button text "Rooms"
-[1] data-a=make "Make the dashboard"
+[0] data-a=make "Make the dashboard"
   tap 1: toast "Not saved: Home Assistant didn’t answer."

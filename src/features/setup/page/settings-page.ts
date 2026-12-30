@@ -12,7 +12,7 @@ import type { Html } from '../../../ui/html.ts';
 import { readHome } from '../../../home/home.ts';
 import { RoomEditor } from '../room-editor.ts';
 import { compareHtml } from './compare.ts';
-import { draft } from '../draft.ts';
+import { FirstDraftForm, FirstVersion, resumeHtml } from '../first/first-draft.ts';
 import { changesInWords } from '../fields/words.ts';
 import type { FormField, SetupForm } from '../form.ts';
 import { differences, revert, same } from '../merge.ts';
@@ -40,12 +40,22 @@ export class HomeSettings extends Editing {
   /** How furniture is drawn: the card knows it from the floor plan. */
   pictures: PlanPictures | undefined;
   private back = new Back(this, {
-    step: () => (!this.unsaved ? 0 : this.fromRooms ? 2 : 1), saving: () => this.saving, changed: () => this.changed,
+    // A first version is a page of its own, and every form is one step from it.
+    step: () => (!this.unsaved ? 0 : this.firstVersion ? (this.inFirstDraft ? 1 : 2) : this.fromRooms ? 2 : 1),
+    saving: () => this.saving, changed: () => this.changed,
     show: (step) => {
       this.close();
       if (step) { this.form = 'rooms'; this.first.active = 'rooms'; }
     },
+    keep: (step) => {
+      if (step !== 1 || !this.firstVersion) return undefined;
+      void this.onAction({ a: 'draft' });
+      return this.inFirstDraft ? 'there' : 'not yet';
+    },
   });
+
+  /** The first version is open, or nothing beside it. */
+  private get inFirstDraft() { return this.form instanceof FirstDraftForm || !this.form && !this.texts && this.editor.text === null && !this.beside.planning; }
 
   constructor() {
     super();
@@ -260,8 +270,11 @@ export class HomeSettings extends Editing {
       case 'copy-card': return this.copy(`type: custom:${this.saved?.card?.tag ?? ''}`);
       case 'rooms': this.form = 'rooms'; break;
       case 'draft': {
-        const { settings, questions } = draft(this.hass ?? {});
-        this.edit(settings, questions);
+        if (!this.firstVersion) {
+          this.firstVersion = new FirstVersion(this.hass ?? {});
+          this.pending = this.firstVersion.made;
+        }
+        this.form = new FirstDraftForm(this.source, this.hass ?? {}, this.firstVersion);
         break;
       }
       case 'edit': this.edit(this.pending ?? homeStore.settings); break;
@@ -330,7 +343,9 @@ export class HomeSettings extends Editing {
   }
 
   private pendingChanges() {
-    const from = this.from as Settings, to = this.read().settings as Settings;
+    const from = this.from as Settings | undefined, to = this.read().settings as Settings;
+    // Of a first version everything is new.
+    if (!from) return html`<small>${say('Not saved yet')}</small>`;
     return html`${changesHtml(differences(from, to), changesInWords(from, to, this.hass ?? {}), this.opened ?? undefined)}${impliedHtml(from, to, this.hass)}`;
   }
 
@@ -351,7 +366,8 @@ export class HomeSettings extends Editing {
     const editing = !!this.opened || !!this.texts || this.editor.text !== null;
     const content = this.form ? this.formPage(this.form) : this.texts ? this.textsPage(this.texts)
       : this.editor.text !== null ? this.editorHtml() : this.beside.planning && home ? this.beside.planHtml(home)
-        : this.first.html(this.hass, this.mayEdit, this.beside, this.saved);
+        : html`${this.firstVersion ? resumeHtml(this.firstVersion, this.hass ?? {}, this.source) : ''}${
+          this.first.html(this.hass, this.mayEdit, this.beside, this.saved)}`;
     const work = this.first.context ? this.first.active === 'plan' ? 'canvas' : this.first.active ? 'workspace editing' : 'workspace' : '';
     const below = this.order.directoryBelow && !this.first.active;
     const tools = (close: Html | '') => this.first.tools(this.order.searchBelow, close);

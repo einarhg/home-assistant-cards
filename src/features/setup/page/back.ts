@@ -27,6 +27,8 @@ interface Open {
   changed(): boolean;
   /** Shows an earlier step. */
   show(step: number): void;
+  /** Goes there with everything that was changed, where it can. Nothing when it can't: then closing it would lose that. */
+  keep(step: number): 'there' | 'not yet' | undefined;
 }
 
 export class Back {
@@ -86,6 +88,8 @@ export class Back {
       this.dialog.close();
       return false;
     }
+    const kept = closing ? undefined : this.open.keep(step);
+    if (kept) return kept === 'there';
     if (this.open.changed()) {
       this.pending = { step, closing };
       this.dialog?.showModal();

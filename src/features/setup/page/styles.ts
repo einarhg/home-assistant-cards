@@ -4,6 +4,7 @@ import { simulationCss } from '../preview.ts';
 import { compareCss } from './compare.ts';
 import { workspaceCss } from './workspace-styles.ts';
 import { topicCss } from '../topics.ts';
+import { firstDraftCss } from '../first/first-draft.ts';
 import { formCss } from '../form-styles.ts';
 import { textsCss } from '../texts-view.ts';
 import { panelCss } from '../../../ui/panel.ts';
@@ -75,6 +76,7 @@ export const CSS = `${panelCss}
   :is(.repair,.away,.more,.advanced,.request){padding:0}
   .advanced>summary>span{flex:1}
   ${formCss}
+  ${firstDraftCss}
   ${topicCss}
   ${tasksCss}
   ${textsCss}

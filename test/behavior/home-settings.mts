@@ -616,6 +616,8 @@ export const homeSettings: Behavior[] = [
   {
     name: 'what somebody types survives updates from Home Assistant', scenario: 'phone-draft',
     async check(page) {
+      await page.locator('.first-draft .advanced summary').click();
+      await page.locator('.first-draft [data-a=edit]').click();
       await page.locator('textarea').fill('{"version": 2');
       await page.evaluate(() => {
         const { card } = window.testCard();

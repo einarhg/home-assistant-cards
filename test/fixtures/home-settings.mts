@@ -75,7 +75,7 @@ export default {
       viewport: 'phone', prep: [{ click: '.advanced summary' }] },
     { name: 'area-gone', about: 'Somebody deleted the area that names a room: the cards work on, and the page says what to add.', home: (set) => { delete set.rooms.office!.name; set.rooms.office!.area = 'study'; }, states, hass: HASS },
     { name: 'resident', about: 'Somebody who is not an administrator reads, and changes nothing.', states, hass: { ...HASS, user: { is_admin: false } } },
-    { name: 'phone-draft', about: 'The first version in the editor, on a phone, with what to look at.', viewport: 'phone', home: null, states, hass: HASS, prep: [{ click: '[data-a=draft]' }] },
+    { name: 'phone-draft', about: 'The first version on a phone: what was found, and each thing to decide.', viewport: 'phone', home: null, states, hass: HASS, prep: [{ click: '[data-a=draft]' }] },
     { name: 'texts', about: 'Every text of the cards by where it shows, to correct them. This home has its own words for two.', home: (set) => { set.texts = { en: { Chores: 'Housework', Stationworking: 'Emptying' } }; }, states, hass: HASS, prep: [{ click: '[data-a=texts]' }] },
     { name: 'beside', about: 'The dashboards that have the cards, and what the automations do for them.', states: { ...states,
       'automation.demo_laundry': s('on', { friendly_name: 'Laundry waiting', last_triggered: '2026-12-16T21:45:00Z' }) },

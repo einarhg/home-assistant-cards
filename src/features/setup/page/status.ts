@@ -113,6 +113,7 @@ export function statusHtml(hass: SetupHass, mayEdit: boolean, all: Found[], sett
     const meanwhile = say(home ? 'Until this is right, open pages show the home as it was before:' : 'The cards wait until this is right:');
     return html`<p>${meanwhile}</p>${problemsHtml(trouble.problems)}`;
   }
+  if (trouble.kind === 'missing' && settings) return ''; // a first version is open
   if (trouble.kind === 'missing') return mayEdit ? firstStepsHtml() : html`<p>${say('This home has no settings yet')}.</p>`;
   return html`<p>${say(trouble.kind === 'loading' ? 'Reading the settings…' : 'Home Assistant didn’t answer.')}</p>`;
 }

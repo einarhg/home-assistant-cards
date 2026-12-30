@@ -7,28 +7,23 @@ import type { Problem } from '../../../home/rules.ts';
 import { html } from '../../../ui/html.ts';
 import { NEW_MODULE, modulesHtml } from './modules.ts';
 import { apart } from './read.ts';
-import { linesHtml } from './status.ts';
 
 export class Editor {
   /** What is in it while it is open: the settings, without the code of the modules. */
   text: string | null = null;
   /** That code, by the ID of the module. */
   codes: Record<string, string> = {};
-  /** What to look at in a first version. */
-  questions: string[] = [];
   /** The name typed for a new module. */
   private newModule = '';
 
-  open(settings: unknown, questions = this.questions) {
+  open(settings: unknown) {
     ({ codes: this.codes, text: this.text } = apart(settings));
-    this.questions = questions;
   }
 
   close() {
     this.text = null;
     this.codes = {};
     this.newModule = '';
-    this.questions = [];
   }
 
   type({ value, dataset: { module } }: HTMLTextAreaElement) {
@@ -49,9 +44,7 @@ export class Editor {
   }
 
   html() {
-    const ask = () => html`<p>${say('This is a first version. Look at these before you save, or later:')}</p>${linesHtml(this.questions)}`;
-    return html`${this.questions.length ? ask() : ''}
-      <textarea spellcheck="false" autocomplete="off" aria-label=${say('Settings as JSON')}>${this.text}</textarea>
+    return html`<textarea spellcheck="false" autocomplete="off" aria-label=${say('Settings as JSON')}>${this.text}</textarea>
       ${modulesHtml(this.codes, this.newModule)}`;
   }
 }

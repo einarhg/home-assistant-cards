@@ -10,6 +10,7 @@ import { largerTextOnHealth, largerTextOnMap, largerTextOnRobot } from './larger
 import { roomPanel } from './room-panel.mts';
 import { homeSettings } from './home-settings.mts';
 import { languageForms } from './languages.mts';
+import { firstDraft } from './first-draft.mts';
 import { settingsLayout } from './settings-layout.mts';
 import { setupForms } from './setup-forms.mts';
 import { lightsPanel } from './lights-panel.mts';
@@ -37,7 +38,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     ...sameParts('films-break', 'films-shelf', 'devices-townhouse', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
   'room-panel': [...roomPanel, ...photosOnPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights', 'movie-shelf'),
     ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'movie-shelf', 'music-playing'), pageWeather('home-now')],
-  'home-settings': [...homeSettings, ...settingsLayout, languageForms, ...setupForms, ...collectionForms, ...readable('fine', 'form-buttons', 'form-collections', 'form-home-modules', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'plan-furniture'),
+  'home-settings': [...homeSettings, ...settingsLayout, ...firstDraft, languageForms, ...setupForms, ...collectionForms, ...readable('fine', 'form-buttons', 'form-collections', 'form-home-modules', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'plan-furniture'),
     ...sameParts('fine', 'form-buttons', 'form-collections', 'form-home-modules', 'form-background', 'texts', 'form-plan', 'rooms', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'form-devices-add', 'form-home', 'form-films',
       'plan-furniture', 'plan-rooms', 'plan-walls', 'plan-floors', 'plan-start')],
   'lights-panel': [...lightsPanel, ...levelsShow('now'), ...readable('now', 'adjust-lamp', 'adjust-bulb'), ...sameParts('now', 'adjust-lamp', 'adjust-bulb'), pageWeather('now')],
