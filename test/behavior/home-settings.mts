@@ -45,6 +45,33 @@ type Rooms = { rooms: Record<string, Record<string, unknown>> };
 
 export const homeSettings: Behavior[] = [
   {
+    name: 'the styles of the background keep their names whole on a phone, and Cancel stands beside Save on every screen', scenario: 'form-background',
+    async check(page) {
+      for (const width of [340, 390, 400, 430, 700, 1150]) {
+        await page.setViewportSize({ width, height: 844 });
+        const [broken, rows] = await page.evaluate(() => {
+          const { root } = window.testCard();
+          const lines = (node: Text, from: number, to: number) => {
+            const range = document.createRange();
+            range.setStart(node, from);
+            range.setEnd(node, to);
+            return new Set(Array.from(range.getClientRects(), ({ top }) => Math.round(top))).size;
+          };
+          const names = Array.from(root.querySelectorAll('.skies .tick'), (el) => {
+            const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), split: string[] = [];
+            while (walk.nextNode()) {
+              const node = walk.currentNode as Text;
+              for (const { 0: word, index } of node.data.matchAll(/\S+/g)) if (lines(node, index, index + word.length) > 1) split.push(word);
+            }
+            return split;
+          });
+          return [names.flat(), new Set(Array.from(root.querySelectorAll('.save>.btns>.btn'), (el) => Math.round(el.getBoundingClientRect().top))).size] as const;
+        });
+        assert.deepEqual([broken, rows], [[], 1], `${width} wide`);
+      }
+    },
+  },
+  {
     name: 'a home without settings is sent to an LLM first, with the sentence for it', scenario: 'missing',
     async check(page) {
       await seeCopies(page);

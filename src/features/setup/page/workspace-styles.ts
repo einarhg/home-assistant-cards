@@ -105,7 +105,7 @@ export const workspaceCss = `
   .create .row ha-icon{color:${SKY}}
   .create>.btn{margin-top:6px}
   @container(min-width:540px){
-    .save>.btns>.btn,.scroll>.btns>.btn:only-child,.scroll>.btns:has([data-a=make])>.btn{flex:0 1 auto;min-width:min(108px,100%)}
+    .save>.btns>.btn,.scroll>.btns>.btn:only-child,.scroll>.btns:has([data-a=make])>.btn{flex:0 1 auto;min-width:108px}
     .save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied)){
       flex-flow:row wrap;align-items:center;justify-content:space-between}
     .save>.btns{max-width:100%;margin-left:auto}

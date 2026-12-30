@@ -64,7 +64,7 @@ export const backgroundFormCss = `
   @container editor (min-width:660px){
     .room.skies{grid-template-columns:repeat(4,minmax(0,1fr))}
   }
-  @container(width < 390px){
+  @container(width < 420px){
     .room.skies{grid-template-columns:minmax(0,1fr)}
   }
   .skies label{align-content:start;gap:4px;padding:${px(8)};border:1px solid ${EDGE};border-radius:${CORNER};cursor:pointer;container-type:inline-size}
