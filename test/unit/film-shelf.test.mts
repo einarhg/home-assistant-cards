@@ -1,0 +1,149 @@
+// What Plex has on its shelf, where a film starts, and which player has the film that is on.
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { KeptList } from '../../src/core/kept-list.ts';
+import { filmModule, filmSetup, readFilm } from '../../src/devices/player/film.ts';
+import type { FilmSetup, LibraryHass } from '../../src/devices/player/types.ts';
+import { startCall } from '../../src/features/films/shelf.ts';
+import { readHome } from '../../src/home/home.ts';
+import { loadModules, useModules } from '../../src/home/modules.ts';
+import { CAST, PLEX, SHELF, TV } from '../states.mts';
+
+const setup: FilmSetup = { player: PLEX, module: 'plex', tv: TV, others: [CAST] };
+const OTHER = 'media_player.office_cast';
+type Answers = Record<string, { children?: unknown[] } | Error>;
+/** Home Assistant with these players, all of them Cast but the first two. `asked`: what it was asked. */
+function made(players: Record<string, string>, more: Answers = {}) {
+  const asked: { id: string; through: string }[] = [], ws: Record<string, unknown> = { ...SHELF.ws, ...more };
+  const hass = {
+    states: Object.fromEntries(Object.entries(players).map(([id, state]) => [id, { state, attributes: {} }])),
+    entities: Object.fromEntries(Object.keys(players).filter((id) => ![PLEX, TV].includes(id)).map((id) => [id, { entity_id: id, platform: 'cast' }])),
+    callWS: async ({ type, media_content_id: id, entity_id }: Record<string, unknown>) => {
+      asked.push({ id: String(id), through: String(entity_id) });
+      const answer = ws[`${String(type)} ${String(id)}`] ?? (id ? new Error('No such shelf') : ws[String(type)]);
+      if (answer instanceof Error) throw answer;
+      return answer;
+    },
+  };
+  return { hass: hass as never as LibraryHass, asked };
+}
+const plex = filmModule(setup);
+const shelf = (hass: LibraryHass, of = setup) => plex.shelf!(hass, of);
+const hub = (name: string) => `media_player/browse_media plex://demo/server/${name}`;
+const item = (n: number, type: string, title: string) => ({ title, media_content_type: type, media_content_id: `plex://demo/${n}` });
+
+test('what was begun comes first, then films and series in turn, and a series only once', async () => {
+  const { hass, asked } = made({ [CAST]: 'off' }), found = await shelf(hass);
+  assert.deepEqual(found.map(({ title, begun }) => [title, begun]), [['Harbour Lights - S01E03 - Low water', true], ['The Lantern Maker (2026)', false],
+    ['Understudies - Season 2', false], ['Nine Quiet Miles (2025)', false], ['The Allotment (2026)', false], ['Paper Orchard (2026)', false]]);
+  assert.equal(found[0]!.media_content_id, 'plex://demo/11?resume=1', 'it goes on where it was');
+  assert.ok(asked.every(({ through }) => through === CAST));
+});
+
+test('at most three that were begun, so that there is something new, and hundreds of films are no more work', async () => {
+  const many = (n: number, type: string, name: string) => ({ children: Array.from({ length: n }, (_, i) => item(1000 + i, type, `${name} ${i}`)) });
+  const { hass } = made({ [CAST]: 'off' }, { [hub('home.ondeck')]: many(20, 'episode', 'Begun'), [hub('home.movies.recent')]: many(600, 'movie', 'Film'), [hub('home.television.recent')]: { children: [] } });
+  assert.deepEqual((await shelf(hass)).map(({ title }) => title), ['Begun 0', 'Begun 1', 'Begun 2', 'Film 0', 'Film 1', 'Film 2']);
+});
+
+test('a home without series has its films, and one where no shelf answers has no shelf', async () => {
+  const none = new Error('No such shelf');
+  const films = made({ [CAST]: 'off' }, { [hub('home.television.recent')]: none, [hub('home.ondeck')]: none, [hub('home.continue')]: none });
+  assert.equal((await shelf(films.hass)).length, 4);
+  await assert.rejects(shelf(made({ [CAST]: 'off' }, Object.fromEntries(['home.continue', 'home.ondeck', 'home.movies.recent', 'home.television.recent'].map((name) => [hub(name), none]))).hass));
+  const nobody = made({ [PLEX]: 'unavailable', [TV]: 'on', [CAST]: 'unavailable' });
+  await assert.rejects(shelf(nobody.hass));
+  assert.deepEqual(nobody.asked, [], 'nobody to ask');
+});
+
+test('Plex makes the pictures small, and where it can’t be asked there are none', async () => {
+  const picture = async (thumbnail: unknown) => (await shelf(made({ [CAST]: 'off' }, {
+    [hub('home.ondeck')]: { children: [] }, [hub('home.movies.recent')]: { children: [{ ...item(1, 'movie', 'One'), thumbnail }] }, [hub('home.television.recent')]: { children: [] },
+  }).hass))[0]!.thumbnail;
+  const small = new URL((await picture('https://plex.test:32400/library/metadata/1/thumb/2?X-Plex-Token=test'))!);
+  assert.deepEqual([small.origin, small.pathname, small.searchParams.get('url'), small.searchParams.get('width'), small.searchParams.get('X-Plex-Token')],
+    ['https://plex.test:32400', '/photo/:/transcode', '/library/metadata/1/thumb/2', '240', 'test']);
+  // From elsewhere Home Assistant gives an address of its own, in full size. And whatever else isn't Plex's.
+  for (const other of ['/api/plex_image_proxy/demo/1', 'https://plex.test:32400/library/metadata/1/thumb/2', 'javascript:alert(1)', 'https://', '', null]) assert.equal(await picture(other), null);
+});
+
+test('a film starts on the TV for films, and on no other one', () => {
+  const start = (players: Record<string, string>, of: FilmSetup) => plex.play!(made(players).hass, of, item(21, 'movie', 'One'));
+  assert.deepEqual(start({ [OTHER]: 'idle', [CAST]: 'off' }, setup), ['media_player', 'play_media', { entity_id: CAST, media_content_id: 'plex://demo/21', media_content_type: 'movie' }]);
+  assert.equal(start({ [OTHER]: 'idle', [CAST]: 'unavailable' }, setup), undefined, 'the other TV answers, and still gets nothing');
+  assert.equal(start({ [OTHER]: 'idle', [CAST]: 'off' }, { player: PLEX, module: 'plex', tvs: [TV, 'media_player.office'], others: [CAST, OTHER] }), undefined, 'nobody said which one shows films');
+  assert.deepEqual(start({ [CAST]: 'idle' }, { player: CAST, module: 'plex' })?.[2].entity_id, CAST, 'a home whose player for films is a Cast player');
+  assert.equal(filmModule({ player: PLEX }).shelf, undefined, 'without a module there is no shelf');
+});
+
+test('the players of the TV for films come from its settings', () => {
+  const home = (films: object) => readHome({ version: 2, rooms: { den: { name: 'Den' }, office: { name: 'Office' } }, films: { player: PLEX, module: 'plex', ...films }, devices: [
+    { id: 'office-tv', kind: 'tv', room: 'office', entity: 'media_player.office', also: [OTHER] }, { id: 'tv', kind: 'tv', room: 'den', entity: TV, also: [CAST, PLEX] }] } as never).home!;
+  assert.deepEqual(filmSetup(home({ tv: 'tv' })).others, [CAST]);
+  assert.deepEqual(filmSetup(home({ room: 'den' })).others, [CAST]);
+  assert.deepEqual(filmSetup(home({})).others, [OTHER, CAST]);
+});
+
+test('a film that the TV’s Cast player has is on, also while Plex’s own player is gone', () => {
+  const on = (cast: object, plexSays = 'unavailable', of = setup) => {
+    const { on: player, why } = readFilm({ states: { [PLEX]: { state: plexSays, attributes: {} }, [TV]: { state: 'on', attributes: { source: 'Home' } }, [CAST]: cast } } as never, of);
+    return player ?? why;
+  };
+  const casting = (state: string, more = {}) => ({ state, attributes: { app_name: 'Plex', ...more } });
+  assert.deepEqual(['playing', 'paused', 'buffering', 'idle', 'off'].map((state) => on(casting(state))), [CAST, CAST, CAST, 'offline', 'offline']);
+  assert.equal(on(casting('playing', { app_name: 'Radio' })), 'offline', 'another app isn’t a film from Plex');
+  assert.equal(on(casting('playing', { media_content_type: 'music' })), 'offline', 'nor is its music');
+  assert.equal(on(casting('playing'), 'unavailable', { player: PLEX, tv: TV, others: [CAST] }), 'offline', 'a home without the module goes by its player, as before');
+});
+
+test('a list opens at once the next time, is asked for again when it is old, and an answer that comes too late changes nothing', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  const memory = { from: [], items: [], at: -Infinity }, answers: ((items: string[]) => void)[] = [], fails: (() => void)[] = [];
+  let told = 0;
+  const ask = () => new Promise<string[]>((resolve, reject) => { answers.push(resolve); fails.push(() => reject(new Error())); });
+  const list = () => new KeptList<string>(() => { told++; }, { keep: 1000, memory });
+  const settled = () => new Promise((done) => { setImmediate(done); });
+  const first = list();
+  first.connect(['home'], ask);
+  first.connect(['home'], ask);
+  assert.deepEqual([first.waiting, answers.length], [true, 1]);
+  answers[0]!(['one']);
+  await settled();
+  assert.deepEqual([first.waiting, first.items, told], [false, ['one'], 1]);
+  const second = list();
+  second.connect(['home'], ask);
+  assert.deepEqual([second.items, second.waiting, answers.length], [['one'], false, 1], 'at once, and nobody is asked');
+  t.mock.timers.tick(1001);
+  second.connect(['home'], ask);
+  second.connect(['home'], ask);
+  assert.deepEqual([second.items, second.waiting, answers.length], [['one'], false, 2], 'the old ones stay until the new ones are there');
+  second.connect(['another home'], ask);
+  assert.deepEqual([second.items, second.waiting], [[], true], 'another home never sees them');
+  answers[1]!(['too late']);
+  await settled();
+  assert.deepEqual(second.items, []);
+  fails[2]!();
+  await settled();
+  second.connect(['another home'], ask);
+  assert.deepEqual([second.waiting, answers.length], [false, 3], 'after an error nothing waits on the screen, and it isn’t asked again at once');
+  t.mock.timers.tick(30_000);
+  second.connect(['another home'], ask);
+  assert.deepEqual([second.waiting, answers.length], [false, 4]);
+});
+
+test('a home’s own module can give another app a shelf, and one that fails starts nothing', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  useModules(await loadModules({
+    jelly: `export default () => ({
+      name: 'Jelly', app: 'Jelly', shelf: async () => [{ title: 'Tide', media_content_id: 'jelly-1', media_content_type: 'movie' }],
+      play: (hass, { player }, item) => ['media_player', 'play_media', { entity_id: player, media_content_id: item.media_content_id, media_content_type: 'movie' }],
+    });`,
+    broken: "export default () => ({ shelf: () => { throw new Error('no'); }, play: () => 'start' });",
+  }));
+  t.after(() => useModules(new Map()));
+  const { hass } = made({ [CAST]: 'off' }), own = { player: CAST, module: 'jelly' }, one = item(1, 'movie', 'Tide');
+  assert.deepEqual((await filmModule(own).shelf!(hass, own)).map(({ title }) => title), ['Tide']);
+  assert.deepEqual(startCall(hass, own, one)?.slice(0, 2), ['media_player', 'play_media']);
+  assert.equal(startCall(hass, { player: CAST, module: 'broken' }, one), undefined);
+});

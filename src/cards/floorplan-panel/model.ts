@@ -8,7 +8,7 @@ import type { Appliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
 import { lampState, lampTarget } from '../../devices/light/lamps.ts';
-import { filmSetup } from '../../devices/player/film.ts';
+import { filmPlayers, filmSetup } from '../../devices/player/film.ts';
 import { playerSignature } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import type { ForecastHass } from '../../devices/weather.ts';
@@ -51,9 +51,8 @@ export class PlanModel {
   // sun azimuth matters even if the state string hasn't changed.
   signature(speakers: string[], list?: LightList) {
     const { hass, home, room } = this;
-    const { player, tv, tvs = [] } = filmSetup(home);
     const { saved, mode, script, lamps = [] } = home.films ?? {};
-    const ids = new Set<string | undefined>([home.sun, home.weather, home.weatherWarnings, home.guestMode, player, tv, ...tvs, saved, mode, script,
+    const ids = new Set<string | undefined>([home.sun, home.weather, home.weatherWarnings, home.guestMode, ...filmPlayers(filmSetup(home)), saved, mode, script,
       ...lamps.flatMap(({ lights }) => lights), ...speakers,
       ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...watchedLights(hass, home, room, list?.row)]);
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);

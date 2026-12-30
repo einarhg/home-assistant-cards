@@ -55,7 +55,7 @@ function build<M extends object>(own: PrivateModule, base: M | undefined): M {
         const said: unknown = answer.apply(made, args);
         // An answer that Home Assistant still has to give. Asking the base too would ask it twice.
         if (said instanceof Promise) {
-          if (['open', 'recent', 'search'].includes(name)) return said;
+          if (['open', 'recent', 'search', 'shelf'].includes(name)) return said;
           void said.catch(() => {});
           throw new Error(name + ' must be synchronous');
         }

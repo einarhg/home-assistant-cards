@@ -3,7 +3,7 @@ import { crowded, crowdedStates } from '../crowded.mts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
 import type { Settings } from '../../config/load.mts';
-import { averagesBefore, episode, films, PLEX, thermostatDay, TV, withFilms } from '../states.mts';
+import { averagesBefore, CAST, episode, films, PLEX, SHELF, thermostatDay, TV, withFilms } from '../states.mts';
 import type { TestState, TestStates } from '../states.mts';
 
 type StateUpdater = (state: TestState) => TestState;
@@ -870,6 +870,16 @@ export default {
       states: { ...base, ...films() },
       hass: hass(NOW),
       prep: [{ click: '.cinema' }],
+      controls: '#media-film button,.cinema',
+      actions: [],
+    },
+    {
+      name: 'movie-night-shelf',
+      about: 'Movie night with something to watch: six posters below the lights.',
+      home: withFilms,
+      states: { ...base, ...films(), [CAST]: s('off') },
+      hass: { ...hass(NOW, null, SHELF.ws), entities: { ...REGISTRY.entities, ...SHELF.entities } },
+      prep: [{ click: '.cinema' }, { wait: 50 }],
       controls: '#media-film button,.cinema',
       actions: [],
     },

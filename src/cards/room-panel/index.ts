@@ -32,7 +32,7 @@ import { dangerOf } from '../../devices/detector.ts';
 import { switchLights } from '../../devices/light/lights.ts';
 import { lightRow } from '../../devices/light/room-lights.ts';
 import { sceneCall } from '../../devices/light/scenes.ts';
-import { filmModule, filmSetup } from '../../devices/player/film.ts';
+import { filmModule, filmOn, filmPlayers, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { coverButtonCall } from '../../devices/cover.ts';
 import { mapChange, readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
@@ -98,7 +98,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     super();
     this.shadowRoot.addEventListener('click', event => {
       const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-film]') : null;
-      const id = button && this.home.films?.player; // without a button there may be no home yet
+      const id = button && filmOn(this.hass, filmSetup(this.home)); // without a button there may be no home yet
       if (button?.dataset.film && id) void controlFilm(this, id, button.dataset.film, () => tickPlayers(this.shadowRoot, this.hass));
     });
     bindPlayer(this.shadowRoot, () => ({
@@ -214,7 +214,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'music': {
         const setup = filmSetup(home);
         this.pageModel = readMusic(hass, home);
-        return JSON.stringify([this.pageModel, playerSignature(hass, player), this.sigOf(hass, [setup.player, setup.tv, ...(setup.tvs ?? [])]), this.source]);
+        return JSON.stringify([this.pageModel, playerSignature(hass, player), this.sigOf(hass, filmPlayers(setup)), this.source]);
       }
       default: {
         if (!room) return undefined;

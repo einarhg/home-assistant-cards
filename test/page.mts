@@ -36,6 +36,9 @@ const MAP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300
 
 const ART_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#7c2d12"/><circle cx="150" cy="150" r="90" fill="#f59e0b"/><circle cx="150" cy="150" r="20" fill="#111"/></svg>`;
 
+/** A poster in Plex's place, light as real ones may be, in a colour that goes with its number. */
+const posterSvg = (n: number) => `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="360" viewBox="0 0 240 360"><rect width="240" height="360" fill="hsl(${n * 47 % 360} 45% 62%)"/><circle cx="120" cy="130" r="70" fill="#fff8"/><path d="M0 260L90 170L160 250L240 190V360H0Z" fill="#0007"/></svg>`;
+
 /** Loads the page anew, so that nothing is left on it. */
 export const load = (page: Page) => page.goto(HARNESS);
 
@@ -51,7 +54,8 @@ export async function openPage(browser: Browser, cards: Buffer, { timezone, shar
   page.on('pageerror', (e) => problem(`page error: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') problem(`console error: ${m.text()}`); });
   await page.route('**/*', (route) => {
-    const { origin, pathname: path } = new URL(route.request().url());
+    const { origin, pathname: path, searchParams } = new URL(route.request().url());
+    if (path === '/photo/:/transcode') return route.fulfill({ contentType: 'image/svg+xml', body: posterSvg(Number(/\d+/.exec(searchParams.get('url')!))) });
     if (origin !== new URL(HARNESS).origin) return route.abort();
     if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: html });
     if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: script });

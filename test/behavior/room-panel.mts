@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import type { Settings } from '../../config/load.mts';
+import { CAST } from '../states.mts';
 import { fitsPanel, fitsPhone, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
-export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm', 'alarm-simple'].map(fitsPanel),
+export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'movie-shelf', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm', 'alarm-simple'].map(fitsPanel),
   fitsPhone('home-now'), fitsPhone('bedroom-phone'), fitsPhone('alarm-off'), {
   name: 'media switches between Plex and music without interrupting either', scenario: 'music-playing',
   async check(page) {
@@ -26,6 +27,31 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.deepEqual(await page.evaluate(() => window.calls), []);
     await page.locator('[data-film=playback]').click({timeout:2500});
     assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.media_pause {"entity_id":"media_player.demo_plex"}']);
+  },
+}, {
+  name: 'the posters are all on the screen and large enough for a finger, and make place for the drawing once the lights are set', scenario: 'movie-shelf',
+  async check(page) {
+    const boxes = () => page.locator('.poster').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    const buttons = await page.locator('nav.btns .btn').evaluateAll((all) => Math.min(...all.map((el) => el.getBoundingClientRect().left)));
+    const all = await boxes(), { width, height } = page.viewportSize()!;
+    assert.equal(all.length, 6);
+    for (const box of all) assert.ok(box.width >= 48 && box.height >= 72 && box.bottom <= height && box.right <= Math.min(width, buttons), JSON.stringify(box));
+    assert.equal(await page.locator('.bars').count(), 0);
+    await setState(page, 'scene.demo_movie_before', 'unknown');
+    await page.locator('.bars').waitFor();
+    assert.deepEqual(await boxes(), []);
+  },
+}, {
+  name: 'the music page has the controls of a film on the TV’s Cast player, and they work on that one', scenario: 'music-plex',
+  async check(page) {
+    await setState(page, 'media_player.demo_plex', 'unavailable');
+    await page.evaluate((id) => {
+      const { card } = window.testCard(), { hass } = card;
+      card.hass = { ...hass, states: { ...hass.states, [id]: { state: 'playing', attributes: { app_name: 'Plex', media_title: 'Paper Orchard', supported_features: 152451 } } } };
+    }, CAST);
+    await page.getByText('Paper Orchard').waitFor();
+    await page.locator('[data-film=playback]').click();
+    assert.deepEqual(await page.evaluate(() => window.calls), [`media_player.media_pause {"entity_id":"${CAST}"}`]);
   },
 }, {
   name: 'replacing the thermostat cancels queued taps', scenario: 'home-now',

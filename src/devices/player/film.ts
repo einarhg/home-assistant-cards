@@ -10,7 +10,9 @@ import type { Home } from '../../home/home.ts';
 import { moduleFinder } from '../registry.ts';
 import { runs } from './player.ts';
 import { plex } from './plex.ts';
-import type { FilmModule } from './types.ts';
+import type { FilmModule, FilmSetup } from './types.ts';
+
+export type { FilmSetup } from './types.ts';
 
 /** What a player says that it plays when there is nothing to see. */
 const SOUNDS = ['music', 'podcast', 'track', 'album', 'artist', 'radio', 'audiobook'];
@@ -23,8 +25,6 @@ const general: FilmModule = {
 /** The project's modules. A new app is a line here. */
 export const filmModules: readonly FilmModule[] = [plex];
 const find = moduleFinder('film', filmModules, general);
-/** `tvs`: with several, and nobody has said which one shows films, any of them may. */
-export interface FilmSetup { player?: string | undefined; module?: string | undefined; tv?: string | undefined; tvs?: string[] }
 export function filmModule(setup: FilmSetup): FilmModule {
   const module = find(setup.module);
   return { ...module, name: sayWord(module.name) };
@@ -36,23 +36,36 @@ export function filmTv(home: Home) {
 }
 /** The home's player for films and the TV it is on. */
 export function filmSetup(home: Home): FilmSetup {
-  const { films } = home, tv = filmTv(home)?.entity, tvs = tv ? [] : devicesOf(home, 'tv').map(({ entity }) => entity);
-  return { player: films?.player, module: films?.module, tv, ...(tvs.length && { tvs }) };
+  const { films } = home, one = filmTv(home), any = one ? [] : devicesOf(home, 'tv'), tvs = any.map(({ entity }) => entity);
+  const others = (one ? [one] : any).flatMap(({ also = [] }) => also).filter((id) => id !== films?.player);
+  return { player: films?.player, module: films?.module, tv: one?.entity, ...(tvs.length && { tvs }), ...(others.length && { others }) };
 }
+/** Every player that says something about the film. */
+export const filmPlayers = ({ player, tv, tvs = [], others = [] }: FilmSetup) => [player, tv, ...tvs, ...others];
 
 /** A film that is paused for longer than this was left, if the TV doesn't say that it is still there. */
 const LEFT = 3 * HOUR;
 /** Why no film shows: nobody has said what plays it, that is offline or has nothing on, or the TV is off, shows something else, or was left. */
 export type NoFilm = 'unset' | 'offline' | 'idle' | 'tv-off' | 'tv-other' | 'left';
 
+type Film = { on: string; why?: undefined } | { on?: undefined; why: NoFilm };
+
 /** The player of the film that is on now, or why there is none. */
-export function readFilm(hass: HassStates | undefined, setup: FilmSetup, now = Date.now()): { on: string; why?: undefined } | { on?: undefined; why: NoFilm } {
+export function readFilm(hass: HassStates | undefined, setup: FilmSetup, now = Date.now()): Film {
+  const film = ofPlayer(hass, setup, now), { app } = filmModule(setup);
+  // The app may run on another player of the TV, while its own player isn't there.
+  const other = !film.on && app && setup.others?.find((id) => runs(stateOf(hass, id)) && attrOf(hass, id, 'app_name') === app && !isSound(hass, id));
+  return other ? { on: other } : film;
+}
+const isSound = (hass: HassStates | undefined, id: string) => SOUNDS.includes(String(attrOf(hass, id, 'media_content_type')));
+
+function ofPlayer(hass: HassStates | undefined, setup: FilmSetup, now: number): Film {
   const { player, tv, tvs = [] } = setup, state = stateOf(hass, player);
   if (!player) return { why: 'unset' };
   if (isMissing(state)) return { why: 'offline' };
-  if (!runs(state) || SOUNDS.includes(String(attrOf(hass, player, 'media_content_type')))) return { why: 'idle' };
+  if (!runs(state) || isSound(hass, player)) return { why: 'idle' };
   if (tvs.length && !tvs.includes(player)) {
-    const each = tvs.map((one) => readFilm(hass, { ...setup, tv: one, tvs: [] }, now));
+    const each = tvs.map((one) => ofPlayer(hass, { ...setup, tv: one, tvs: [] }, now));
     return each.find(({ on }) => on) ?? each.find(({ why }) => why !== 'tv-off') ?? each[0]!;
   }
   if (!tv || tv === player) return { on: player };

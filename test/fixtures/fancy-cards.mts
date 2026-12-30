@@ -5,7 +5,7 @@ import { townhouse, townhouseStates } from '../townhouse.mts';
 // Fake HA states for the small cards, Heating by room and the menu for films. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
-import { averagesBefore, episode, films, house, PLEX, s, thermostatDay, TV, V, W, withChanges, withFilms } from '../states.mts';
+import { averagesBefore, CAST, episode, films, house, PLEX, s, SHELF, thermostatDay, TV, V, W, withChanges, withFilms } from '../states.mts';
 
 /** A home that only watches: what plays the film, and the TV it is on. */
 const watching = (settings: Settings) => { settings.films = { room: 'living', tv: 'tv', player: PLEX }; };
@@ -183,6 +183,15 @@ export default {
       states: at({ [PLEX]: s('buffering', { friendly_name: 'Jelly on the TV', media_title: 'Example film', media_duration: 5400, media_position: 600, supported_features: 1 + 16384 }), [TV]: s('on') }) },
     { name: 'films-tv-off', about: 'The same with the TV off: the menu says why it shows nothing.', tag: 'movie-night-card', home: watching,
       states: at({ [PLEX]: s('playing', { friendly_name: 'Jelly on the TV', media_title: 'Example film' }), [TV]: s('off') }) },
+
+    { name: 'films-shelf', about: 'What there is to watch, from Plex through the Cast player of the TV: one begun, then a film and a series in turn, each once.', tag: 'movie-night-card',
+      home: withFilms, states: at({ ...films(), [CAST]: s('off') }), hass: SHELF, prep: [{ wait: 50 }] },
+    { name: 'films-shelf-away', about: 'The TV doesn’t answer, and another Cast player shows the library: nothing can be started.', tag: 'movie-night-card',
+      home: withFilms, states: at({ ...films(), [CAST]: s('unavailable'), 'media_player.demo_kitchen_cast': s('idle') }), prep: [{ wait: 50 }],
+      hass: { ...SHELF, entities: { ...SHELF.entities, 'media_player.demo_kitchen_cast': { entity_id: 'media_player.demo_kitchen_cast', platform: 'cast' } } } },
+    { name: 'films-cast', about: 'A film started from the shelf: Plex’s own player isn’t there, and the Cast player of the TV has it.', tag: 'movie-night-card',
+      home: withFilms, hass: SHELF, states: at({ ...films(), [PLEX]: s('unavailable'), [TV]: s('on', { source: 'Home' }),
+        [CAST]: s('playing', { app_name: 'Plex', media_title: 'Paper Orchard', media_duration: 5400, media_position: 600, supported_features: 152451 }) }) },
 
     // Heating by room.
     { name: 'heating', about: 'Heating by room, the living room open, with a day of history: its target was lower at night.', tag: 'heating-history-card', home: twoHeated, time: HEATING_TIME, states: at(HEATING_NOW), hass: HEATING_HISTORY },

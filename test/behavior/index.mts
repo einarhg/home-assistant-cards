@@ -4,7 +4,7 @@ import { chores } from './chores.mts';
 import { deviceTabs } from './device-tabs.mts';
 import { robotPanel } from './robot-panel.mts';
 import { fancyCards } from './fancy-cards.mts';
-import { films, filmsOnMap } from './films.mts';
+import { films, filmShelf, filmsOnMap } from './films.mts';
 import { largerTextOnHealth, largerTextOnMap, largerTextOnRobot } from './larger-text.mts';
 import { roomPanel } from './room-panel.mts';
 import { homeSettings } from './home-settings.mts';
@@ -28,11 +28,11 @@ import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from '.
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn'), ...sameParts('settings', 'dock', 'parts-worn')],
-  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
-    ...readable('washer-running', 'vacuum-docked', 'films-break', 'films-tv-off', 'devices-townhouse', 'heating'),
-    ...sameParts('films-break', 'devices-townhouse', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
-  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights'),
-    ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'music-playing'), pageWeather('home-now')],
+  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films, ...filmShelf, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
+    ...readable('washer-running', 'vacuum-docked', 'films-break', 'films-tv-off', 'films-shelf', 'films-shelf-away', 'devices-townhouse', 'heating'),
+    ...sameParts('films-break', 'films-shelf', 'devices-townhouse', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
+  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights', 'movie-shelf'),
+    ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'movie-shelf', 'music-playing'), pageWeather('home-now')],
   'home-settings': [...homeSettings, ...setupForms, ...readable('fine', 'form-buttons', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'plan-furniture'),
     ...sameParts('fine', 'form-buttons', 'form-background', 'texts', 'form-plan', 'rooms', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'form-devices-add', 'form-home', 'form-films',
       'plan-furniture', 'plan-rooms', 'plan-walls', 'plan-floors', 'plan-start')],

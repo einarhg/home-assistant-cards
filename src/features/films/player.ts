@@ -7,7 +7,8 @@ import type { FilmSetup } from '../../devices/player/film.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
 import { durationText } from '../../core/time.ts';
-import { canDo, coverOf, playerCall, playPosition, rememberSeek, seekCall, trackTime } from '../../devices/player/player.ts';
+import { canDo, coverOf, playerCall, playPosition, rememberSeek, seekCall, stopCall, trackTime } from '../../devices/player/player.ts';
+import type { PlayerHass } from '../../devices/player/player.ts';
 import type { CardHost } from '../../ui/host.ts';
 import { attributes, html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
@@ -92,10 +93,10 @@ export function tickFilm(root: ParentNode, hass: HassStates | undefined, id?: st
   time.textContent = trackTime(p.position) + '  /  −' + trackTime(p.duration - p.position);
 }
 
-export async function controlFilm(card: Pick<CardHost, 'hass' | 'call'>, id: string, a: string, tick: () => void) {
+export async function controlFilm(card: Pick<CardHost, 'call'> & { hass?: PlayerHass | undefined }, id: string, a: string, tick: () => void) {
   const { hass } = card, does = isRunning(hass, id) ? 'pause' : 'play';
   if (a === 'stop' && canDo(hass, id, 'stop')) {
-    await card.call(...playerCall(id, 'stop'));
+    await card.call(...stopCall(hass, id));
   } else if (a === 'playback' && canDo(hass, id, does)) {
     await card.call(...playerCall(id, does));
   } else if (a === 'back' || a === 'ahead') {

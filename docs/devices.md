@@ -20,7 +20,7 @@ and special actions. Support comes in three levels:
 | Robot vacuum | Start, pause, return, find, suction, battery. Rooms, when its rooms are matched to areas in Home Assistant | `xiaomi-miot`, Xiaomi through Xiaomi Miot: status in words, clean modes, dock jobs, part wear and reset, place on the map, and a warning when it has made another map or lost a room |
 | Washer, dryer, dishwasher | Running, paused, done, time left, "still inside", from a state in words, a switch, or only the power it uses. A word the cards don't know shows as it is. Start, pause and stop, if there are buttons | `home-connect`, Siemens through Home Connect Direct: programs, temperature and spin with what each program allows. `home-connect-cloud`, any brand through Home Assistant's own Home Connect: programs, pause, resume and stop. It was written from the integration's source and hasn't been tried on a machine |
 | Speakers | Play, pause, skip, volume, seek | `music-assistant`: the library, and moving the music to another speaker |
-| Films | Any player, or the TV itself | `plex`: a TV that reports "Plex" as its source. A Plex player alone can say that it plays long after it stopped |
+| Films | Any player, or the TV itself | `plex`: a TV that reports "Plex" as its source. A Plex player alone can say that it plays long after it stopped. [What there is to watch](cards.md#new-to-watch), and a film on the TV's Cast player |
 | Lights | On, off, brightness, warmth and colour, each only if the light can. Groups count and switch their members | Philips Hue scenes come in a sensible order, with icons |
 | Thermostat | Target or range, mode, readings, and what it is doing, in °C or °F | Versatile Thermostat: warnings about safety mode, and radiators and sensors that went silent |
 | Lock | State, and locking with one tap. Unlocking opens Home Assistant's own dialog | – |
@@ -232,6 +232,8 @@ export default ({ base, numberOf }) => ({
   the times stay out. Buttons that are entities need no `call`: `base` presses the
   one that `entities` has under the ID of the button. [The cat feeder](../config/townhouse/modules/cat-feeder.js) is an example. A
   button that opens or starts something gets `confirm: true`. One that unlocks or disarms never shows.
+- **What plays films** (`films.module`) can have a shelf of what there is to watch: `shelf` gives it, with pictures of about 240 × 360, and `play` the call that starts
+  one on the TV for films, or nothing while that can't be done. `app` is what a Cast player calls the app. The contract is `FilmModule` in [types.ts](../src/devices/player/types.ts).
 - **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf`, `isMissing`,
   `wattsOf` for a power in watts whatever its unit, and `powerText` to write one. What is saved can't import anything: [modules that share code](#many-modules-that-share-code) are put together first.
 - **Its words** show as it gives them, so write them in the language of the home. `humanize` knows the usual ones in the language of

@@ -3,21 +3,10 @@
 import { fields, stateOf } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import { usesPlatform } from '../facts.ts';
-import type { Folder, LibraryHass, MediaItem, PlayerModule } from './types.ts';
+import { ask, askLibrary, mediaItems } from './library.ts';
+import type { Folder, PlayerModule } from './types.ts';
 
 const TYPE = 'music_assistant';
-
-function isMediaItem(value: unknown): value is MediaItem {
-  const item = fields(value);
-  return typeof item.title === 'string' && typeof item.media_content_id === 'string' &&
-    typeof item.media_content_type === 'string' &&
-    (item.media_class == null || typeof item.media_class === 'string') &&
-    (item.thumbnail == null || typeof item.thumbnail === 'string') &&
-    (item.can_play == null || typeof item.can_play === 'boolean') &&
-    (item.can_expand == null || typeof item.can_expand === 'boolean');
-}
-const items = (value: unknown) => (Array.isArray(value) ? value.filter(isMediaItem) : []);
-const ask = (hass: LibraryHass | undefined, message: Record<string, unknown> & { type: string }) => Promise.resolve(hass?.callWS?.(message));
 
 export const musicAssistant: PlayerModule = {
   kind: 'player',
@@ -33,8 +22,7 @@ export const musicAssistant: PlayerModule = {
   ] satisfies (Folder & { name: Word; icon: string })[],
 
   async open(hass, player, { id, type }) {
-    const answer = await ask(hass, { type: 'media_player/browse_media', entity_id: player, media_content_id: id, media_content_type: type });
-    return items(fields(answer).children);
+    return mediaItems(fields(await askLibrary(hass, player, { id, type })).children);
   },
 
   /** Playlists and albums in Music Assistant's own order: played last, then added last. */
@@ -46,7 +34,7 @@ export const musicAssistant: PlayerModule = {
         service_data: { config_entry_id: entry, media_type: kind, order_by: 'last_played_desc', limit: 12 },
       });
       const list = fields(fields(answer).response).items;
-      return items((Array.isArray(list) ? list : []).map(fields).map(({ name, uri, image, artists }) => {
+      return mediaItems((Array.isArray(list) ? list : []).map(fields).map(({ name, uri, image, artists }) => {
         const artist = Array.isArray(artists) ? artists.map((a) => fields(a).name).filter(Boolean).join('/') : '';
         return {
           title: artist ? `${artist} - ${String(name)}` : name, media_class: kind, media_content_id: uri, media_content_type: 'music',
@@ -63,7 +51,7 @@ export const musicAssistant: PlayerModule = {
       service_data: { search_query: text }, target: { entity_id: player }, return_response: true,
     });
     const response = fields(fields(answer).response);
-    return items(fields(response[player] || response).result);
+    return mediaItems(fields(response[player] || response).result);
   },
 
   play: (player, item, queue) => ['media_player', 'play_media', {

@@ -12,7 +12,7 @@ export interface PlayerHass extends HassStates, HassRegistry, HassPictures {}
 export const runs = (state: string) => ['playing', 'paused', 'buffering'].includes(state);
 
 /** What a player says that it can do, by the numbers of Home Assistant (MediaPlayerEntityFeature). */
-const CAN = { pause: 1, seek: 2, stop: 4096, play: 16384 } as const;
+const CAN = { pause: 1, seek: 2, off: 256, stop: 4096, play: 16384 } as const;
 export const canDo = (hass: HassStates | undefined, id: string | undefined, what: keyof typeof CAN) =>
   !!(Number(stateObj(hass, id)?.attributes?.supported_features) & CAN[what]);
 
@@ -22,6 +22,9 @@ const PLAYER_SERVICES = {
   previous: 'media_previous_track', next: 'media_next_track', on: 'turn_on', off: 'turn_off',
 } as const;
 export const playerCall = (id: string, does: keyof typeof PLAYER_SERVICES): Call => ['media_player', PLAYER_SERVICES[does], { entity_id: id }];
+/** Ends what a player plays. A Cast player is turned off, which closes the app: asked to stop, some apps answer only after ten seconds. */
+export const stopCall = (hass: PlayerHass | undefined, id: string) => playerCall(id, isCast(hass, id) && canDo(hass, id, 'off') ? 'off' : 'stop');
+export const isCast = (hass: HassRegistry | undefined, id: string) => hass?.entities?.[id]?.platform === 'cast';
 /** `position`: in seconds. */
 export const seekCall = (id: string, position: number): Call => ['media_player', 'media_seek', { entity_id: id, seek_position: position }];
 export const shuffleCall = (id: string, on: boolean): Call => ['media_player', 'shuffle_set', { entity_id: id, shuffle: on }];

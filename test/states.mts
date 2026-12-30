@@ -208,3 +208,27 @@ export const episode = (state = 'playing') => ({
   [TV]: s('playing', { source: 'Plex' }),
   [PLEX]: s(state, { media_title: 'Example episode', media_series_title: 'Test show', media_season: 1, media_episode: 2, media_duration: 120, media_position: 5, supported_features: 152127 }),
 });
+
+/** The TV's Cast player, through which Plex shows its library. */
+export const CAST = 'media_player.demo_main_cast';
+const toWatch = (n: number, type: string, title: string, more = '') => ({
+  title, media_class: type, media_content_type: type, media_content_id: `plex://demo/${n}${more}`, can_play: true, can_expand: type !== 'movie',
+  thumbnail: n === 34 ? null : `http://plex.test:32400/library/metadata/${n}/thumb/1?X-Plex-Token=test`,
+});
+const answers = (hubs: Record<string, ReturnType<typeof toWatch>[]>) => Object.fromEntries(Object.entries(hubs).map(([hub, children]) =>
+  [`media_player/browse_media plex://demo/server/${hub}`, { title: hub, media_content_type: 'hub', children }]));
+/** Made-up films and series in Plex's library, as Home Assistant's media browser gives them. One has no picture. */
+export const SHELF = {
+  entities: { [CAST]: { entity_id: CAST, platform: 'cast' } },
+  ws: {
+    'media_player/browse_media': { title: 'demo', media_content_type: 'server', media_content_id: 'plex://demo/server', children: [] },
+    ...answers({
+      'home.continue': [],
+      'home.ondeck': [toWatch(11, 'episode', 'Harbour Lights - S01E03 - Low water', '?resume=1')],
+      'home.movies.recent': [toWatch(21, 'movie', 'The Lantern Maker (2026)'), toWatch(22, 'movie', 'Nine Quiet Miles (2025)'), toWatch(23, 'movie', 'Paper Orchard (2026)'),
+        toWatch(24, 'movie', 'Salt (2024)')],
+      'home.television.recent': [toWatch(31, 'episode', 'Harbour Lights - S01E04 - High water'), toWatch(32, 'season', 'Understudies - Season 2'),
+        toWatch(33, 'show', 'Understudies (2023)'), toWatch(34, 'show', 'The Allotment (2026)')],
+    }),
+  },
+};

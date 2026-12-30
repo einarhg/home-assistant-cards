@@ -1,12 +1,16 @@
 import { BaseCard } from '../../ui/base-card.ts';
 import { attrOf, fields, isMissing, stateOf } from '../../core/ha.ts';
-import type { HassStates } from '../../core/ha.ts';
+import type { HassServices, HassStates } from '../../core/ha.ts';
+import type { HassWebSocket } from '../../core/history.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { filmModule, filmOn, filmSetup, isRunning, readFilm } from '../../devices/player/film.ts';
+import { filmModule, filmOn, filmPlayers, filmSetup, filmTv, isRunning, readFilm } from '../../devices/player/film.ts';
+import type { PlayerHass } from '../../devices/player/player.ts';
 import type { Films } from '../../home/home.ts';
 import { canSet, filmLights, isPreset, presetCall, PRESETS, presetsHtml } from './lights.ts';
 import { controlFilm, filmCss, filmHtml, noFilmText, tickFilm } from './player.ts';
+import { FilmShelf, posterKey, shelfCss, shelfHtml, startCall } from './shelf.ts';
+import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { html, raw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { dragLevel, levelKey, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
@@ -35,6 +39,9 @@ const wideCss = `@media (orientation:landscape){
     article>header{grid-column:1/-1;min-height:${px(48)};padding-left:${px(60)}}
     h2{font-size:${TYPE.page}}
     :is(.scene,.film,.bars){margin:0;grid-area:2/1}
+    .shelf{grid-area:2/1/5;margin:0;min-height:0;display:flex;flex-direction:column}
+    .posters{flex:1;min-height:0;grid-template:repeat(2,minmax(0,1fr))/repeat(3,auto);justify-content:start}
+    .poster{width:auto;height:100%}
     .scene svg{border-radius:${px(12)}}
     article>nav{grid-area:2/2/4;flex-flow:column nowrap;margin:0}
     article>nav>button{justify-content:flex-start;padding-left:${px(18)};min-height:${px(48)}}
@@ -49,12 +56,16 @@ const wideCss = `@media (orientation:landscape){
   `)}}
 `;
 
-export class Movie extends BaseCard<object> {
+interface MovieHass extends PlayerHass, HassServices, HassWebSocket {}
+
+export class Movie extends BaseCard<object, MovieHass> {
   pending = false;
   draft: Levels | null = null;
   original = '';
   tab: Preset = 'film';
   message = '';
+  private shelf = new FilmShelf(() => { if (this.isConnected) this.redraw(); });
+  private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
 
   constructor() {
     super();
@@ -88,18 +99,23 @@ export class Movie extends BaseCard<object> {
   override reset() {
     this.draft = null;
     this.pending = false;
+    this.shelf.reset();
+    this.confirm.clear();
   }
   override signature(h: HassStates | undefined) {
     const { films, setup } = this;
     if (!films) return '';
     if (this.draft) return 'editing';
     return this.sigOf(h, [
-      setup.player, setup.tv, ...(setup.tvs ?? []), films.mode, films.levels, films.script, films.saved, ...films.lamps.flatMap(({ lights }) => lights)]);
+      ...filmPlayers(setup), films.mode, films.levels, films.script, films.saved, ...films.lamps.flatMap(({ lights }) => lights)]);
   }
   timer?: ReturnType<typeof setInterval>;
   get playerId() { return filmOn(this.hass, this.setup); }
   override start() { this.afterRender(); }
-  override stop() { clearInterval(this.timer); }
+  override stop() {
+    clearInterval(this.timer);
+    this.confirm.clear();
+  }
   override afterRender() {
     clearInterval(this.timer);
     if (!this.isConnected || !this.shadowRoot.querySelector('progress')) return;
@@ -111,7 +127,7 @@ export class Movie extends BaseCard<object> {
     const lights = filmLights(this.hass, this.films);
     return { ...lights, busy: this.pending || lights.busy };
   }
-  override async onAction({ a }: DOMStringMap) {
+  override async onAction({ a, i }: DOMStringMap) {
     const settings = this.films.levels;
     if (this.pending) return;
     const id = this.playerId;
@@ -119,6 +135,7 @@ export class Movie extends BaseCard<object> {
       await controlFilm(this, id, a, () => this.tick());
       return;
     }
+    if (a === 'watch' && !this.draft) return this.watch(Number(i));
     const { lights } = this;
     if (a === 'toggle' && lights.saved && !lights.busy) {
       await this.call(...presetCall(this.films, lights.following ? 'manual' : 'follow'));
@@ -169,6 +186,14 @@ export class Movie extends BaseCard<object> {
       this.pending = false;
       this.redraw();
     }
+  }
+  /** A tap on a poster. The second one starts it on the TV. */
+  private async watch(i: number) {
+    const { setup, shelf: { items: { [i]: item } } } = this, call = item && startCall(this.hass, setup, item);
+    if (!call) return;
+    const confirmed = this.confirm.go(posterKey(i), item.media_content_id, true);
+    this.redraw();
+    if (confirmed) await this.report(this.call(...call), say('{title} starts on {tv}', { title: item.title, tv: filmTv(this.home)?.name ?? say('TV') }));
   }
   /** The levels kept in the helper. A lamp it doesn't have yet gets the ones of the settings. */
   private levelsFrom(text: string): Levels {
@@ -242,22 +267,28 @@ export class Movie extends BaseCard<object> {
 
   /** The film or the room, and what to do with the lights. They can follow the player once a preset is on. */
   private menu(films: Films) {
-    const { setup, lights } = this;
+    const { setup, lights, playerId, shelf } = this;
     const levels = films.lamps.map((group) => this.level(group));
+    // Nothing scrolls on a wall panel: there the posters have the place of the drawing, until the lights are set.
+    const wide = this.hasAttribute('wide'), browse = !playerId && !(wide && lights.saved);
+    if (browse) shelf.connect(this.hass, setup);
+    const posters = browse ? shelfHtml(this.hass, setup, shelf, this.confirm) : '';
     const follow = () => html`<button class="row follow" data-a="toggle" role="switch" aria-checked=${lights.following} ?disabled=${lights.busy}>
       ${say('Follow {name}', { name: filmModule(setup).name })} ${haIcon(`mdi:toggle-switch${lights.following ? '' : '-off-outline'}`)}</button>`;
     return html`<header>
         <h2>${haIcon('mdi:movie-open-outline')}${films.name ?? say('Movie night')}</h2><span role="status">${this.status(films)}</span>
       </header>
-      ${filmHtml(this.hass, setup, this.playerId) || (lights.any ? this.picture(films, levels) : '')}
+      ${filmHtml(this.hass, setup, playerId) || (lights.any && !(wide && posters) ? this.picture(films, levels) : '')}
       ${this.whyNone(lights.any)}
       ${lights.any ? html`<nav class="btns">${presetsHtml(lights, (preset) => ({ 'data-a': preset }))}</nav>` : ''}
       ${lights.saved && films.mode ? follow() : ''}
+      ${posters}
       ${films.levels ? html`<button class="btn quiet edit" data-a="edit">${haIcon('mdi:tune')}${say('Edit presets')}</button>` : ''}`;
   }
 
   static override styles = panelCss + levelBarRowCss + `
     ${filmCss}
+    ${shelfCss}
     .bars{display:grid;gap:${px(10)};margin-top:${px(16)}}
     .bars span{display:grid;grid-template-columns:${px(24)} minmax(${px(80)},auto) 1fr;align-items:center;gap:${px(12)};font-size:${TYPE.words};
         --mdc-icon-size:${px(20)}}

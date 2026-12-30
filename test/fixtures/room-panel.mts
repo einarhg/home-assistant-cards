@@ -5,7 +5,7 @@ import type { StateChanges } from '../states.mts';
 // Fake HA states for room-panel-card (dashboard living-room: view home with page: home, view music
 // with page: music; Lights and Movie night open from home). Starts from the demo states in test/states.mts; each scenario changes what it needs.
 
-import { house, LEVELS, lightGroup, s, V, W, withChanges, withFilms } from '../states.mts';
+import { CAST, house, LEVELS, lightGroup, s, SHELF, V, W, withChanges, withFilms } from '../states.mts';
 
 const base = withChanges(house(), {
   'scene.demo_living_room_chill_2': s('2026-12-16T20:11:04+00:00', { friendly_name: 'Living room Chill' }),
@@ -245,6 +245,17 @@ export default {
       actions: [],
       states: at(movie),
       hass: HASS,
+    },
+    {
+      name: 'movie-shelf',
+      about: 'Movie night before the lights are set: what there is to watch has the place of the drawing.',
+      viewport: 'panel',
+      config: HOME,
+      home: withFilms,
+      prep: [{ click: '[data-path=movie]' }, { wait: 50 }],
+      actions: [],
+      states: at({ ...movie, 'scene.demo_movie_before': null, 'input_select.demo_movie_mode': s('Inactive'), [CAST]: s('off') }),
+      hass: { ...SHELF, ws: { ...HASS.ws, ...SHELF.ws } },
     },
     {
       name: 'music-playing',

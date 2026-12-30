@@ -6,7 +6,7 @@ import type { Page } from 'playwright';
 import type { Behavior } from './common.mts';
 
 /** What may look like itself: a picture, a colour to pick, a whole tile that is one target, and what stands on the plan. */
-const OWN_LOOK = '.pl-art,.rest-cover,.tile:not(.btn),.cover *,.more,.swb,.rd,.room,.lvb,.lamps .lamp,svg *,.plan *,.over *,.danger *,[role=slider]';
+const OWN_LOOK = '.pl-art,.rest-cover,.poster,.tile:not(.btn),.cover *,.more,.swb,.rd,.room,.lvb,.lamps .lamp,svg *,.plan *,.over *,.danger *,[role=slider]';
 
 const looks = (page: Page) => page.evaluate(({ own, lift }) => {
   const sample = document.createElement('i');

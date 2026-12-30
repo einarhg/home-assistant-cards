@@ -1,6 +1,6 @@
 // The menu for films, on its own and on the map.
 import assert from 'node:assert/strict';
-import { LEVELS, PLEX, TV } from '../states.mts';
+import { CAST, LEVELS, PLEX, TV } from '../states.mts';
 import { offerNewerCards, setState } from './common.mts';
 import type { Behavior } from './common.mts';
 
@@ -122,6 +122,54 @@ export const films: Behavior[] = [
       await page.locator('[data-a=cancel]').click();
       await again;
       await page.evaluate(() => sessionStorage.clear());
+    },
+  },
+];
+
+/** The names on the posters, in their order. */
+const posters = '.poster .name';
+export const filmShelf: Behavior[] = [
+  {
+    name: 'the second tap on a poster starts it on the TV, and another tap in between takes the first one back', scenario: 'films-shelf',
+    async check(page) {
+      const poster = (n: number) => page.locator('button.poster').nth(n);
+      const waits = () => page.locator('.poster[data-armed]').count();
+      assert.deepEqual(await page.locator(posters).allTextContents(), ['Harbour Lights - S01E03 - Low water', 'The Lantern Maker (2026)', 'Understudies - Season 2',
+        'Nine Quiet Miles (2025)', 'The Allotment (2026)', 'Paper Orchard (2026)']);
+      assert.deepEqual([await poster(0).getAttribute('aria-label'), await poster(1).getAttribute('aria-label')],
+        ['Go on with Harbour Lights - S01E03 - Low water', 'Play The Lantern Maker (2026)']);
+      await poster(1).click();
+      assert.deepEqual([await waits(), await poster(1).getAttribute('aria-label')], [1, 'Tap again: Play The Lantern Maker (2026)']);
+      await poster(0).click();
+      assert.equal(await waits(), 1, 'now the other one waits');
+      await page.locator('h2').click();
+      assert.deepEqual([await waits(), await page.evaluate(() => window.calls)], [0, []]);
+      await poster(1).click();
+      await poster(1).click();
+      assert.deepEqual(await page.evaluate(() => window.calls),
+        [`media_player.play_media {"entity_id":"${CAST}","media_content_id":"plex://demo/21","media_content_type":"movie"}`]);
+      await page.getByText('The Lantern Maker (2026) starts on TV').waitFor();
+    },
+  },
+  {
+    name: 'while the TV can’t be asked nothing can be started, and the menu says what to do', scenario: 'films-shelf-away',
+    async check(page) {
+      assert.deepEqual([await page.locator('div.poster').count(), await page.locator('button.poster').count()], [6, 0]);
+      assert.equal(await page.locator('.shelf p').textContent(), 'Turn the TV on to start one from here');
+      await page.locator('.poster').first().click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [], 'and never on another player');
+      await setState(page, CAST, 'off');
+      assert.deepEqual([await page.locator('button.poster').count(), await page.locator('.shelf p').count()], [6, 0]);
+    },
+  },
+  {
+    name: 'a film that the TV’s Cast player has takes the place of the posters, and Stop closes its app', scenario: 'films-cast',
+    async check(page) {
+      assert.deepEqual([await page.locator('.film strong').textContent(), await page.locator('.shelf').count()], ['Paper Orchard', 0]);
+      await page.locator('.transport [data-a=stop]').click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [`media_player.turn_off {"entity_id":"${CAST}"}`]);
+      await setState(page, CAST, 'off');
+      await page.locator('button.poster').first().waitFor();
     },
   },
 ];
