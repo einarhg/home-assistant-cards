@@ -1,8 +1,8 @@
 // Starts something from the shelf on the TV. That may take a while: the TV wakes up and opens the app, and the app finds its server. It goes on
 // when the menu closes, so there is one for the whole page.
 
-import { tryService } from '../../core/ha.ts';
-import type { HassConnection } from '../../core/ha.ts';
+import { stateObj, tryService } from '../../core/ha.ts';
+import type { HassConnection, HassState } from '../../core/ha.ts';
 import { LiveStates } from '../../core/live-states.ts';
 import type { Call } from '../../devices/facts.ts';
 import { filmModule, filmPlayers } from '../../devices/player/film.ts';
@@ -32,6 +32,8 @@ export const canStart = (hass: LibraryHass | undefined, setup: FilmSetup, item: 
 class Starter {
   private id: string | undefined;
   private home: unknown;
+  /** What the players said when it was tapped. */
+  private before: Record<string, HassState | undefined> = {};
   private run = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private listeners = new Set<() => void>();
@@ -44,6 +46,14 @@ class Starter {
 
   /** The ID of what was tapped and isn't on the TV yet. */
   starting(hass: StartHass | undefined) { return this.home === hass?.connection ? this.id : undefined; }
+
+  /**
+   * What this player says is from before the tap, so it isn't what was started. Home Assistant may say for minutes that a film plays after
+   * its TV was turned off.
+   */
+  isOld(hass: StartHass | undefined, player: string) {
+    return this.starting(hass) !== undefined && stateObj(hass, player) === this.before[player];
+  }
 
   private begins(id: string | undefined) {
     clearTimeout(this.timer);
@@ -64,6 +74,7 @@ class Starter {
     const run = ++this.run, ids = filmPlayers(setup).filter((id) => !!id) as string[];
     const live = new LiveStates(hass, ids), until = Date.now() + PATIENCE, told = new Set<string>();
     this.home = hass.connection;
+    this.before = { ...live.states };
     this.begins(item.media_content_id);
     let started = false, last = '';
     for (let n = 0, next = 0; n * LOOK < PATIENCE && Date.now() < until && run === this.run; n++) {

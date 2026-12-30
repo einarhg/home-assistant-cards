@@ -114,11 +114,15 @@ export class Movie extends BaseCard<object, MovieHass> {
     const { films, setup } = this;
     if (!films) return '';
     if (this.draft) return 'editing';
-    return this.sigOf(h, [
-      ...filmPlayers(setup), films.mode, films.levels, films.script, films.saved, films.start_lights, ...films.lamps.flatMap(({ lights }) => lights)]);
+    const lamps = films.lamps.flatMap(({ lights }) => lights);
+    return this.sigOf(h, [...filmPlayers(setup), films.mode, films.levels, films.script, films.saved, films.start_lights, ...lamps]) + (this.playerId ?? '');
   }
   timer?: ReturnType<typeof setInterval>;
-  get playerId() { return filmOn(this.hass, this.setup); }
+  /** The player of the film that is on, and not of the one before while another starts. */
+  get playerId() {
+    const on = filmOn(this.hass, this.setup);
+    return on && !starter.isOld(this.hass, on) ? on : undefined;
+  }
   override start() {
     const changed = () => this.redraw();
     this.ends = [posters.listen(changed), starter.listen(changed)];

@@ -235,6 +235,42 @@ export const filmShelf: Behavior[] = [
     },
   },
   {
+    name: 'a film from before that Home Assistant still calls playing doesn’t end the start of the next one', scenario: 'films-shelf-app',
+    async check(page) {
+      const [{ [TV]: on }, { [TV]: off }] = [tvApp('Plex'), tvApp()];
+      /** The TV says this now. Its player says what it said before the TV was turned off, or something `fresh`. */
+      const now = (tv: object, fresh = false) => page.evaluate(([TV, PLEX, tv, fresh]) => {
+        const { card } = window.testCard(), hass = card.hass as { states: Record<string, unknown> };
+        const old = hass.states[PLEX] as { state: string };
+        const playing = { state: 'playing', attributes: { supported_features: 152127, media_title: 'Paper Orchard', media_duration: 5400, media_position: 0 } };
+        const states = { ...hass.states, [TV]: tv, [PLEX]: old.state === 'playing' && !fresh ? old : playing };
+        card.hass = { ...hass, states } as never;
+        for (const feed of [...window.feeds]) feed(states as never);
+      }, [TV, PLEX, tv, fresh] as const);
+      const tries = (n: number) => page.waitForFunction((n) => window.calls.filter((call) => call.includes('play_media')).length === n, n);
+      await now(off);
+      // The app refuses while it signs in.
+      await page.evaluate(() => {
+        const { card } = window.testCard(), { callService } = card.hass as never as { callService: (...call: unknown[]) => Promise<unknown> };
+        let refuses = 2;
+        card.hass = { ...card.hass, callService: (...call: unknown[]) => {
+          const sent = callService(...call);
+          return call[1] === 'play_media' && refuses-- > 0 ? Promise.reject(new Error('unauthorized')) : sent;
+        } } as never;
+      });
+      await page.locator('button.poster').nth(2).click();
+      await now(on);
+      await tries(1);
+      await now({ ...on, state: 'playing' });
+      const waits = page.locator('.poster[aria-busy=true]');
+      assert.ok(await waits.isVisible());
+      await tries(3);
+      await now({ ...on, state: 'playing' }, true);
+      await waits.waitFor({ state: 'detached' });
+      assert.ok(await page.getByText('Paper Orchard').first().isVisible());
+    },
+  },
+  {
     name: 'the menu has the posters of last time at once, small and without any address, and a page loaded anew too', scenario: 'films-shelf',
     async check(page) {
       const kept = await page.evaluate(() => localStorage.getItem('home-cards-shelf')!);
