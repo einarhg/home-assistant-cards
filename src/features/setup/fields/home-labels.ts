@@ -26,6 +26,15 @@ export const HOME: LabelsOf<HomeSettings> = {
   weather: { name: 'Weather' },
   weather_warnings: { name: 'Official weather warnings', hint: 'An entity that has the warnings for where the home is.' },
   guest_mode: { name: 'Switch for guests', hint: 'The Home Map says when it is on.' },
+  photos: {
+    name: 'Photos when nobody uses the screen',
+    hint: 'They show once nobody has touched it for a while, and a tap takes them away. On the Home Map each screen has its own switch, behind the heart.',
+    inside: {
+      folder: { name: 'Folder', hint: 'The address of an album or another folder in Home Assistant’s media browser.' },
+      minutes: { name: 'Minutes without a touch', hint: '5 without a choice.' },
+      off: { name: 'No photos for now', hint: 'Turns them off on every screen, and keeps the folder for later.' },
+    } satisfies LabelsOf<NonNullable<HomeSettings['photos']>>,
+  },
   tabs: {
     name: 'Tabs of the Home Map', all: true, order: true, 
     hint: 'Each can be left out. Lights, Climate and Chores show when the home has something for them, Security and Energy once they are ticked.',

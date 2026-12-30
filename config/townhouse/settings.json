@@ -11,6 +11,7 @@
       { "id": "utilities", "name": "Utilities", "sections": [{ "name": "Garage", "devices": ["dryer"], "actions": ["garage"] }] }
     ],
     "tabs": ["home", "lights", "climate", "chores", "security", "energy"],
+    "photos": { "folder": "media-source://media_source/local/wall", "minutes": 10 },
     "settings_lock": "script.save_guard",
     "ignored_findings": ["light.garden_party#offline"]
   },

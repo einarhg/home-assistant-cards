@@ -539,6 +539,7 @@
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
 <div id="toast" class="toast" role="status"></div>
+<div id="photos"></div>
 
 ## Buttons
 [0] data-e=alarm_control_panel.house data-act=more "More"

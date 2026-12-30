@@ -5,7 +5,7 @@ import type { StateChanges } from '../states.mts';
 // Fake HA states for room-panel-card (dashboard living-room: view home with page: home, view music
 // with page: music; Lights and Movie night open from home). Starts from the demo states in test/states.mts; each scenario changes what it needs.
 
-import { CAST, house, LEVELS, lightGroup, s, SHELF, V, W, withChanges, withFilms } from '../states.mts';
+import { album, CAST, house, LEVELS, lightGroup, s, SHELF, V, W, withChanges, withFilms, withPhotos } from '../states.mts';
 
 const base = withChanges(house(), {
   'scene.demo_living_room_chill_2': s('2026-12-16T20:11:04+00:00', { friendly_name: 'Living room Chill' }),
@@ -365,6 +365,20 @@ export default {
       name: 'townhouse-bedroom',
       about: 'A panel with abstract weather, in °F, with one blind. The garage door has its button only downstairs.',
       base: 'townhouse', viewport: 'panel', config: { page: 'home', room: 'bedroom' }, states: townhouseStates(), hass: townhouse, time: '2026-12-20T15:20:00Z', actions: [],
+    },
+    {
+      name: 'photos',
+      about: 'Nobody has touched the panel for a while: a photo over all of it, with the time and what it is like outside.',
+      viewport: 'panel', config: HOME, home: withPhotos, prep: [{ wait: 600 }], actions: [],
+      states: at({ [PLAYER]: s('idle', { friendly_name: 'Lounge speaker', volume_level: 0.4 }) }),
+      hass: { ws: { ...HASS.ws, ...album(1) } },
+    },
+    {
+      name: 'photos-odd',
+      about: 'A photo that no browser shows is left out. A tall one shows whole.',
+      viewport: 'panel', config: HOME, home: withPhotos, prep: [{ wait: 2000 }], actions: [],
+      states: at({ [PLAYER]: s('idle', { friendly_name: 'Lounge speaker', volume_level: 0.4 }) }),
+      hass: { ws: { ...HASS.ws, ...album(4, 2) } },
     },
     {
       name: 'home-apart',

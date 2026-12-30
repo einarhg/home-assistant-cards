@@ -13,7 +13,7 @@ import { privateModule, useModules } from '../../src/home/modules.ts';
 import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
 import { reference, schema } from '../../tools/reference.mts';
 import { differences } from '../../tools/settings.mts';
-import { withFilms } from '../states.mts';
+import { ALBUM, withFilms } from '../states.mts';
 import { exampleHome } from '../example.mts';
 
 test('a manual-reset heater requires sustained readings and distinguishes interruptions from missing data', () => {
@@ -504,4 +504,13 @@ test('coordination is optional and requires a script entity', () => {
   assert.deepEqual(problemsOf((s) => { s.home!.settings_lock = 'script.guard'; }), []);
   assert.match(problemsOf((s) => { s.home!.settings_lock = 'scene.guard'; })[0]!, /home.settings_lock/);
   assert.equal(readHome(readSettings('studio')).problems.length, 0);
+});
+
+test('photos for a screen at rest come from a folder of the media browser, after five minutes unless set, and one tick turns them off', () => {
+  const read = (photos: object) => readHome({ version: 2, rooms: {}, home: { photos } } as never);
+  assert.deepEqual(read({ folder: ALBUM }).home!.photos, { folder: ALBUM, minutes: 5 });
+  assert.deepEqual(read({ folder: ALBUM, minutes: 2 }).home!.photos, { folder: ALBUM, minutes: 2 });
+  assert.equal(read({ folder: ALBUM, off: true }).home!.photos, undefined);
+  const wrong = (photos: object) => read(photos).problems.map(({ path }) => path);
+  assert.deepEqual([wrong({ folder: '/local/photos' }), wrong({ minutes: 5 }), wrong({ folder: ALBUM, minutes: 0 })], [['home.photos.folder'], ['home.photos.folder'], ['home.photos.minutes']]);
 });

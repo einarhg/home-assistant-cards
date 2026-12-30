@@ -122,6 +122,8 @@ export interface Home {
   sun: string;
   outside?: Room | undefined;
   guestMode?: string | undefined;
+  /** For a screen that nobody uses, unless they are switched off. */
+  photos?: { folder: string; minutes: number } | undefined;
   rooms: Room[];
   /** The rooms with a light, for tiles and lists. */
   lit: (Room & { light: string })[];
@@ -175,6 +177,10 @@ export function layersOf(artwork?: string) {
   }
   if (!Object.keys(layers).length) layers.furniture = artwork.match(/<svg\b[^>]*>([\s\S]*)<\/svg>/)?.[1] ?? artwork;
   return layers;
+}
+
+function photosOf({ photos }: NonNullable<Settings['home']> = {}): Home['photos'] {
+  return photos && !photos.off ? { folder: photos.folder, minutes: photos.minutes ?? 5 } : undefined;
 }
 
 function room(id: string, set: RoomSettings, areas: Surroundings['areas']): Room {
@@ -318,7 +324,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   const home: Home = {
     timeZone: zone, units: unitsOf(shows, set.home), weather: set.home?.weather, weatherWarnings: set.home?.weather_warnings, sun: 'sun.sun',
     backgroundStyle: set.home?.background_style ?? BACKGROUND_STYLES[0],
-    guestMode: set.home?.guest_mode,
+    guestMode: set.home?.guest_mode, photos: photosOf(set.home),
     outside: find(set.home?.outside, 'home.outside'), main: find(set.home?.main_room, 'home.main_room') ?? lit[0] ?? rooms[0],
     rooms, lit, devices, floors, ...(collections && { collections }), films: set.films && { ...set.films, lamps: set.films.lamps ?? [] },
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }, i, all) => ({

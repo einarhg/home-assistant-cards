@@ -201,6 +201,7 @@ a window over the map with
 - all of Home health. Below a warning it leaves itself out when there is nothing to look at, so that nobody reads it as an all-clear
 - **All devices:** every device of the settings in a list over the plan, by room, with what each says and what can be done there. The rooms with a warning come
   first. It has the devices of every floor, and also the ones that are in no room and not on the plan. Lights and thermostats have lists of their own
+- **Photos on this screen,** in a home that has set some: a switch for [photos when nobody uses the screen](#photos-when-nobody-uses-the-screen)
 - for administrators, **Settings**: [the settings of the home](#home-settings), in the same window. It stays open after a save, while the map behind it
   shows what changed. What was saved last can still be undone after a look at the map.
 
@@ -410,7 +411,7 @@ are one lamp.
 
 ## Room panel
 
-The dashboard option `hide` takes a list containing `films`, `music` or both. A mistake here appears on this card.
+The dashboard option `hide` takes a list of `films`, `music` and `photos`. A mistake here appears on this card.
 A missing or unavailable cover has no known position. Group commands reach only the available covers.
 
 
@@ -421,7 +422,7 @@ dashboard that says so still works.
 |---|---|
 | `room` | The room it is in, by its ID. The home's main room unless set. A card with a name that the home doesn't have says so |
 | `page` | `home` or `music`. Each goes in a view of its own |
-| `hide` | What isn't on this panel although the home has it: `films`, `music` or both, as a list. For a bedroom without a TV and a speaker, say. New in 2.6.0 |
+| `hide` | What isn't on this panel although the home has it: a list of `films`, `music` and [`photos`](#photos-when-nobody-uses-the-screen). For a bedroom without a TV and a speaker, or where photos would be too bright at night. New in 2.6.0, `photos` in 3.3.0 |
 
 It is laid out for 667 × 375 and scales with the space it gets. A long list of lamps scrolls within the Lights page so the readings stay legible. Where its buttons would be too small for a finger, as on a lower
 screen or below Home Assistant's own header, it keeps the climate, the light, the curtains and the first buttons at a good size. The scenes, the other
@@ -450,6 +451,21 @@ the time: whether the alarm opens the curtains, whether it raises the lights, ho
 
 The home's buttons with `room-panel` in `show` are here, and the menu for films if the home has one. A button with `rooms` is only on
 the panels of those rooms. The rest is the same on every panel that doesn't `hide` it: the films, the player, the weather and the warnings.
+
+## Photos when nobody uses the screen
+
+A wall panel or a tablet can show photos while nobody uses it, with the time and what it is like outside over them. [`home.photos`](settings.md#homephotos) says which
+folder of Home Assistant's media browser they are in, such as an album of Immich, and after how many minutes without a touch they show. New in 3.3.0.
+
+- **Every room panel** has them, unless it has `photos` in [`hide`](#room-panel).
+- **The Home Map** has them only on the screens where somebody has switched on **Photos on this screen**, behind [the heart](#the-heart): phones and computers open the same map. The browser of that
+  screen remembers it, for everybody who uses it.
+- **A tap, a swipe or a key** takes the photo away and does nothing else. The room panel is on its first page then, and the map as it was.
+- **They stay away** during music and a film, while something needs a look (a reminder of a finished load doesn't count), while the window behind the heart is open, and while `home.guest_mode` is on or
+  can't be read. When one of these begins, the photo goes at once. Danger shows as always.
+- **To turn them off:** the switch behind the heart for one screen with the map, `hide` for one room panel, and **Settings → Photos when nobody uses the screen → No photos for now** for all of them. That keeps the folder.
+- A new photo comes every minute, in no order, and none twice before all of them were there. One that has about the shape of the screen fills it. Any other, such as a tall one, shows whole. Videos and the folders in
+  the folder don't count, and an empty folder leaves the screen as it is.
 
 ## Heating by room
 

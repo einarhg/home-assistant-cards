@@ -7,6 +7,7 @@ import { openBarCss } from '../../ui/open-bar.ts';
 import { dialGlowCss } from '../../features/climate/dial.ts';
 import { pageWeatherCss } from '../../features/floorplan/outside/page-weather.ts';
 import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';
+import { restingCss } from '../../features/photos/resting.ts';
 import { buttonCss } from '../../ui/button.ts';
 import { cardLevelCss, levelBarRowCss, levelBarTallCss } from '../../ui/level-bar.ts';
 import { selectorCss } from '../../ui/selector.ts';
@@ -104,6 +105,8 @@ export const CSS = [
   `.cv-n b{font-size:${TYPE.words};font-weight:600;line-height:1.15;overflow:hidden;text-overflow:ellipsis}.minis{display:flex;gap:${u(1.2)}}`,
   `.cov .mini,.cv .mini{flex:1 1 0;min-width:0;max-width:none}.cv .mini{flex:none;width:100%}`,
   `.cv-do{display:flex;gap:${u(1.6)}}.cv-do .btn{flex:1;min-height:${TAP};padding:0}.cv-do ha-icon{--mdc-icon-size:${px(24)}}`,
+
+  restingCss,
 
   // --- the other pages: a back button at the top left ---
   `.back{position:absolute;z-index:3;top:${TOP};left:${SIDE};width:${TAP};height:${TAP}}`,

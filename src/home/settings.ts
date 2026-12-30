@@ -2,8 +2,8 @@
 // (store.ts), and homes for tests are folders in config/. docs/settings.md is made from this file.
 
 import {
-  about, areaId, box, byName, code, colour, drawing, entity, flag, formerly, icon, id, idOf, line, list, matrix, maybe, number, object, oneOf, page, percent,
-  point, positive, text, variants, written,
+  about, areaId, box, byName, code, colour, drawing, entity, flag, folder, formerly, icon, id, idOf, line, list, matrix, maybe, number, object, oneOf, page,
+  percent, point, positive, text, variants, written,
 } from './rules.ts';
 import type { Of, Rule } from './rules.ts';
 import { LANGUAGES } from '../core/languages.ts';
@@ -325,6 +325,13 @@ export const settings = object({
     settings_lock: maybe(about('Script from the [settings lock blueprint](../home-assistant/README.md#coordinating-settings-saves).'
       + ' Optional for homes where several browsers or the CLI save settings. New in 2.13.0', entity('script'))),
     guest_mode: maybe(about('The switch for having guests. The Home Map says when it is on. For a button, put it in `actions`', entity('input_boolean'))),
+    photos: maybe(about('Photos over a whole screen once nobody has touched it for a while: every room panel that doesn\'t `hide` them, and the Home'
+      + ' Map on each screen where somebody has switched them on, behind the heart. A tap takes them away. So do music, a film and a warning. There are'
+      + ' none while `guest_mode` is on. New in 3.3.0', object({
+      folder: about('Where they are: the address of an album, or of another folder in Home Assistant\'s media browser. Folders in it don\'t count', folder),
+      minutes: maybe(about('How long nobody has touched the screen. 5 unless set', positive)),
+      off: maybe(about('No photos for now, on any screen. The rest stays as it is set', flag)),
+    }))),
     climate_modes: maybe(about('Which thermostat modes get a button. All of Home Assistant\'s own that the thermostat has unless set', list(text))),
     separate_lights: maybe(about('Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2".'
       + ' Names in this list, like "Bed", stay apart', list(text))),

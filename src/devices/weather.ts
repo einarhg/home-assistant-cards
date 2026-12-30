@@ -5,7 +5,10 @@ import { numberText, say, sayWord } from '../core/say.ts';
 import { cap } from '../core/text.ts';
 import { HOUR, midnights } from '../core/time.ts';
 import type { When } from '../core/time.ts';
+import { stateOf } from '../core/ha.ts';
 import type { HassConnection, HassStates } from '../core/ha.ts';
+import type { Home } from '../home/home.ts';
+import { outsideReading } from '../home/rooms.ts';
 
 /** The icon for each condition. */
 export const WEATHER_ICONS: Readonly<Record<string, string | undefined>> = {
@@ -28,6 +31,14 @@ export const WEATHER_ICONS: Readonly<Record<string, string | undefined>> = {
 
 /** The icon for a condition; a cloud for one it doesn't know. */
 export const weatherIcon = (condition: string) => WEATHER_ICONS[condition] || 'mdi:weather-cloudy';
+
+/** What it is like outside, for a home that knows: the sky as an icon, and the temperature. `forecast`: no sensor of the home says so now. */
+export function outsideNow(hass: HassStates | undefined, home: Pick<Home, 'outside' | 'weather'>) {
+  if (!home.weather && !home.outside?.temperature) return undefined;
+  const { temp: outside, fallback: forecast } = outsideReading(hass, home);
+  const temp = outside == null ? '–°' : `${Math.round(outside)}°`;
+  return { icon: weatherIcon(stateOf(hass, home.weather)), text: outside != null && forecast ? say('{temp} forecast', { temp }) : temp, forecast };
+}
 
 /** The name of each condition. */
 const WEATHER_NAMES: Readonly<Record<string, Word | undefined>> = {

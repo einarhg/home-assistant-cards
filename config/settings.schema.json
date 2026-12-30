@@ -232,6 +232,30 @@
           "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
           "description": "The switch for having guests. The Home Map says when it is on. For a button, put it in `actions`"
         },
+        "photos": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "folder": {
+              "type": "string",
+              "pattern": "^media-source:\\/\\/.+$",
+              "description": "Where they are: the address of an album, or of another folder in Home Assistant's media browser. Folders in it don't count"
+            },
+            "minutes": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "How long nobody has touched the screen. 5 unless set"
+            },
+            "off": {
+              "type": "boolean",
+              "description": "No photos for now, on any screen. The rest stays as it is set"
+            }
+          },
+          "required": [
+            "folder"
+          ],
+          "description": "Photos over a whole screen once nobody has touched it for a while: every room panel that doesn't `hide` them, and the Home Map on each screen where somebody has switched them on, behind the heart. A tap takes them away. So do music, a film and a warning. There are none while `guest_mode` is on. New in 3.3.0"
+        },
         "climate_modes": {
           "type": "array",
           "items": {

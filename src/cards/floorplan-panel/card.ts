@@ -9,13 +9,11 @@ import { devicesOf, floorOf } from '../../home/home.ts';
 import type { Floor, MapRoom } from '../../home/home.ts';
 import { homeStore } from '../../home/store.ts';
 import { inside } from '../../home/plan.ts';
-import { warnings } from '../../features/warnings/warnings.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { draw, html, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
-import { haIcon } from '../../ui/icon.ts';
 import { wireActions } from './actions.ts';
 import { CleanPart } from './clean-part.ts';
 import { ClimatePart } from './climate-part.ts';
@@ -31,6 +29,7 @@ import { MusicPart } from './music-part.ts';
 import { OverlayPart } from './overlay-part.ts';
 import { pageHtml, reveal } from './page.ts';
 import { PopupPart } from './popup-part.ts';
+import { RestPart } from './rest-part.ts';
 import { RobotPart } from './robot-part.ts';
 import { ScreenPart } from './screen-part.ts';
 import { SheetPart } from './sheet-part.ts';
@@ -80,6 +79,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   sheet: SheetPart;
   music: MusicPart;
   popup: PopupPart;
+  rest = new RestPart(this);
   screen: ScreenPart;
   sky: SkyPart;
   private clockTimer: ReturnType<typeof setInterval> | undefined;
@@ -188,6 +188,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override start() {
     this.screen.connect();
     this.tabs.connect();
+    this.rest.photos.start();
     if (this.hass) this.redraw();
     this.clockTimer = setInterval(() => {
       this.screen.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
@@ -198,6 +199,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override stop(leaving: boolean) {
     this.screen.disconnect();
     this.tabs.disconnect();
+    this.rest.photos.stop();
     clearInterval(this.clockTimer);
     if (leaving) this.targets.flush();
     else this.targets.cancel();
@@ -235,6 +237,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.popup.setHass(hass);
     if (!this.built || !this.shadowRoot.getElementById('stage')) this.build();
     if (this.isConnected) this.feed.connect(hass, this.home.weather);
+    this.rest.draw();
     return true;
   }
 
@@ -330,7 +333,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   override render() {
     const sr = this.shadowRoot;
     if (!sr.getElementById('over')) return;
-    this.drawDanger();
+    this.status.drawDanger();
     this.drawPlan();
     this.robots.forEach((robot) => robot.move());
     this.floor.rooms.forEach(({ outline }, ri) => {
@@ -352,13 +355,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.climate.drawn();
     this.screen.makeRoom();
     this.sky.draw();
-  }
-
-  /** The banner over everything: smoke, gas or a leak. */
-  private drawDanger() {
-    const dangers = warnings(this.hass, this.home).filter(({ level }) => level === 3);
-    this.classList.toggle('alarmon', dangers.length > 0);
-    this.fill('danger', dangers.length ? html`${haIcon(dangers[0]!.icon ?? 'mdi:alert')}<span>${dangers.map(({ text }) => text).join(', ')}</span>` : nothing);
   }
 
   /** The rooms, their names, the lamps and the light on the floor. */

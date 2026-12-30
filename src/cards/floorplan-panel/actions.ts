@@ -77,6 +77,10 @@ export function wireActions(card: HomeMap) {
     alert: () => card.status.open(),
     status: (_el, what) => {
       if (what === 'settings') return card.status.openSettings();
+      if (what === 'photos') {
+        card.rest.toggle();
+        return card.status.draw();
+      }
       card.status.close();
       if (what === 'devices') card.overlay.open(card.deviceTab.overlay);
     },

@@ -106,4 +106,4 @@ export const pageHtml = (home: Home, floor: Floor) => html`<div class="bg" id="b
   <div class="danger banner" id="danger" role="alert"></div>
   <div class="sheet" id="sheet"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div>
   <div class="ov wpop" id="wpop"><div class="wcol">${closeButton({ 'data-act': 'wclose' })}<div class="wbox" id="wbox"></div></div></div>
-  <div class="sky" id="sky"></div><div class="toast" id="toast" role="status"></div>`;
+  <div class="sky" id="sky"></div><div class="toast" id="toast" role="status"></div>${home.photos ? html`<div id="photos"></div>` : ''}`;

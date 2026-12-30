@@ -1,0 +1,12 @@
+# room-panel / photos-odd
+# A photo that no browser shows is left out. A tall one shows whole.
+
+## HTML
+<style></style>
+<button class="photos" aria-label="Close the photos"><span class="photo on">
+<img alt="" draggable="false" src="http://cards.test/immich/demo/2/preview/image/jpeg?authSig=test"></span><span class="photo"></span><span class="over-photo"><b>00:45</b><span>Thursday 17 December</span><span>
+<ha-icon icon="mdi:weather-partly-cloudy"></ha-icon>6°</span></span></button>
+<div class="toast" role="status"></div>
+
+## Buttons
+

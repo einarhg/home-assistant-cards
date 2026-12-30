@@ -34,6 +34,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `main_room` | ID | The room that opens first, and the one of a room panel without its own. The first room with a light unless set |
 | `settings_lock` | `script.…` | Script from the [settings lock blueprint](../home-assistant/README.md#coordinating-settings-saves). Optional for homes where several browsers or the CLI save settings. New in 2.13.0 |
 | `guest_mode` | `input_boolean.…` | The switch for having guests. The Home Map says when it is on. For a button, put it in `actions` |
+| `photos` | fields below | Photos over a whole screen once nobody has touched it for a while: every room panel that doesn't `hide` them, and the Home Map on each screen where somebody has switched them on, behind the heart. A tap takes them away. So do music, a film and a warning. There are none while `guest_mode` is on. New in 3.3.0 |
 | `climate_modes` | list of text | Which thermostat modes get a button. All of Home Assistant's own that the thermostat has unless set |
 | `separate_lights` | list of text | Lights that are no lamp on the plan count as one when they are named like "Bed 1" and "Bed 2". Names in this list, like "Bed", stay apart |
 | `thermostat_low_battery` | whole number, 0–100 | From how many percent down Home health calls the battery of a thermostat or a radiator's valve low. 20 unless set, as for all other batteries |
@@ -92,6 +93,14 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 |---|---|---|
 | `name` * | text |  |
 | `page` * | page, like `/home-map/home` |  |
+
+### `home.photos`
+
+| Field | Value | |
+|---|---|---|
+| `folder` * | text | Where they are: the address of an album, or of another folder in Home Assistant's media browser. Folders in it don't count |
+| `minutes` | number above 0 | How long nobody has touched the screen. 5 unless set |
+| `off` | `true` or `false` | No photos for now, on any screen. The rest stays as it is set |
 
 ### `home.pages`
 

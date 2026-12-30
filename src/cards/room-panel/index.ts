@@ -7,7 +7,7 @@
 // rest    on a low screen: the scenes, buttons and readings that have no room on Home
 // music   the speaker: cover art, controls, volume, the music library window; or the film while one is on
 // All of them but Music are pages of one card. Music is a dashboard view of its own (page: music). Nothing scrolls.
-// Smoke and gas cover everything in red.
+// Photos cover it while nobody uses it, in a home that has set some. Smoke and gas cover everything in red.
 //
 //   model.ts     reads HA into what each page shows
 //   view.ts      the pages
@@ -42,19 +42,22 @@ import { PageWeather } from '../../features/floorplan/outside/page-weather.ts';
 import { toggleRoom } from '../../features/lights/controls.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
+import { mayRest, RestingPhotos } from '../../features/photos/resting.ts';
+import { needsLook } from '../../features/warnings/warnings.ts';
 import { actionsOn, devicesIn, devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
+import { clockHtml } from '../../ui/clock.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { draw, html } from '../../ui/html.ts';
-import { homeWithout } from './config.ts';
+import { HIDES, homeWithout } from './config.ts';
 import type { Page, PanelOptions } from './config.ts';
 import { HumidityLine } from './humidity.ts';
 import { homePage, settleHome, readAlarmPage, readCoverPage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
 import { Sliders } from './sliders.ts';
 import { Space } from './space.ts';
 import { CSS } from './styles.ts';
-import { alarmHtml, clockHtml, coversHtml, homeHtml, lightsHtml, movieHtml, musicHtml, restHtml } from './view.ts';
+import { alarmHtml, coversHtml, homeHtml, lightsHtml, movieHtml, musicHtml, restHtml } from './view.ts';
 
 interface PanelHass extends PlayerHass, HassServices, HassWebSocket {
   locale?: { language?: string };
@@ -79,6 +82,12 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
   private space = new Space(this, () => this.redraw());
   private weather = new PageWeather(this);
+  /** They begin from any page, and end on the one that the dashboard has set. */
+  private photos = new RestingPhotos(this, {
+    photos: () => this.home.photos,
+    may: (hass) => !this.unsaved && mayRest(hass, this.home, needsLook(hass, this.home)),
+    changed: () => { this.opened = null; this.redraw(); },
+  });
   private volumeDragging = false;
   private source: 'music' | 'film' | null = null;
   targets = new ThermostatTargets(this);
@@ -127,7 +136,8 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   /** The page on screen. All but Home need something to show. */
-  get page(): Page {
+  get page(): Page | 'photos' {
+    if (this.photos.on) return 'photos';
     const page = this.opened ?? this.config.page;
     const { home, room } = this;
     const empty = {
@@ -137,9 +147,12 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     return empty[page] ? 'home' : page;
   }
 
+  /** Levels for a film that nobody has saved yet. */
+  override get unsaved() { return !!this.movieCard?.unsaved; }
+
   protected override optionProblem({ hide }: Partial<PanelOptions>) {
-    if (hide !== undefined && (!Array.isArray(hide) || hide.some((v) => v !== 'films' && v !== 'music'))) {
-      return say('Set hide to a list of films or music');
+    if (hide !== undefined && (!Array.isArray(hide) || hide.some((v) => !HIDES.includes(v)))) {
+      return say('Set hide to a list of films, music or photos');
     }
     return undefined;
   }
@@ -158,6 +171,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     this.weather.draw();
     this.timer = setInterval(() => this.tick(), 1e3);
     this.space.connect(this);
+    this.photos.start();
     this.tick();
   }
 
@@ -175,11 +189,13 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     clearInterval(this.timer);
     this.space.disconnect();
     this.weather.stop();
+    this.photos.stop();
     this.humidity.stop();
     this.library.close();
   }
 
   override shouldUpdate(hass: PanelHass | undefined) {
+    this.photos.update();
     if (!this.room && ['home', 'lights', 'rest'].includes(this.page)) {
       draw(html`<p>${say('This home has no rooms in its settings')}</p>`, this.shadowRoot);
       return false;
@@ -205,6 +221,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'covers': return room && JSON.stringify(this.pageModel = readCoverPage(hass, home, room));
       case 'alarm': return room?.alarm && JSON.stringify(this.pageModel = readAlarmPage(hass, home, room, this.alarm.read(room.alarm)));
       case 'movie': return JSON.stringify(this.pageModel = readMovie(hass, home));
+      case 'photos': return 'photos'; // they say themselves when they change
       case 'music': {
         const setup = filmSetup(home);
         this.pageModel = readMusic(hass, home);
@@ -333,6 +350,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
 
   override render() {
     const { pageModel: model, home } = this;
+    if (this.photos.on) return html`${this.photos.html()}`;
     if (!model) return html``;
     if (model.page !== 'movie') this.movieCard = null;
     switch (model.page) {

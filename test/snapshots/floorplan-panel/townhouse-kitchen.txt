@@ -535,6 +535,7 @@
 <div id="wbox" class="wbox"></div></div></div>
 <div id="sky" class="sky"></div>
 <div id="toast" class="toast" role="status"></div>
+<div id="photos"></div>
 
 ## Buttons
 [0] data-n=all data-light=adjust ""

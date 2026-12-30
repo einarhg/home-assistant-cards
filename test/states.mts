@@ -237,3 +237,17 @@ export const SHELF = {
 /** The same for a browser away from home: Home Assistant's own addresses for the pictures, for who is signed in. */
 export const SHELF_AWAY = { ...SHELF, ws: { ...SHELF.ws, ...answers(Object.fromEntries(Object.entries(HUBS).map(([hub, items]) =>
   [hub, items.map((item) => ({ ...item, thumbnail: item.thumbnail && `/api/plex_image_proxy/demo/${/\d+/.exec(item.media_content_id)![0]}` }))]))) } };
+
+/** An album for a screen that nobody uses, as Home Assistant's media browser gives one of Immich. */
+export const ALBUM = 'media-source://immich/demo|albums|wall';
+const photo = (n: number, type = 'image') => ({
+  title: `IMG_${n}`, media_class: type, media_content_type: `${type}/jpeg`, media_content_id: `media-source://immich/demo|albums|wall|${n}|IMG_${n}.jpg|image/jpeg`,
+  can_play: type === 'video', can_expand: false, thumbnail: `/immich/demo/${n}/thumbnail/image/jpeg`,
+});
+/** The album with these photos, and always a video and a folder, which don't show. */
+export const album = (...photos: number[]) => ({
+  [`media_source/browse_media ${ALBUM}`]: { title: 'Wall', media_class: 'directory', children: [
+    ...photos.map((n) => photo(n)), photo(9, 'video'), { ...photo(10), media_class: 'directory', media_content_type: '', can_expand: true }] },
+});
+/** The home with that album. It shows at once, and not after minutes. */
+export const withPhotos = (settings: Settings) => { settings.home = { ...settings.home, photos: { folder: ALBUM, minutes: 0.002 } }; };

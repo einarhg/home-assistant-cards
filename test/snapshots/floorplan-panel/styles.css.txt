@@ -1036,5 +1036,21 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 .dev-room .facts div+div{margin-top:calc(var(--s,1px)*2)}
 /* Each room as high as its devices, on any screen: not the even tiles of the other lists. */ .overlay.open.over-devices .tiles.by-room{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--s,1px)*300)),1fr));grid-auto-rows:max-content;align-items:start;max-height:none;font-size:inherit}
 .dt-empty{margin:0 0 calc(var(--s,1px)*12);line-height:1.45}
+.photo{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 0s 1.6s}
+.photo.on{z-index:1;opacity:1;transition:opacity 1.6s}
+.photo img{display:block;width:100%;height:100%;object-fit:contain}
+.photo.fills img{object-fit:cover;object-position:50% 30%}
+@media(prefers-reduced-motion:reduce){.photo,.photo.on{transition:none}
+}
+@keyframes photos{from{opacity:0}
+}
+.photos{position:absolute;inset:0;z-index:25;width:100%;overflow:hidden;border-radius:0;background:#000;color:#fff;container-type:size;animation:photos 1.6s}
+.over-photo{position:absolute;z-index:2;inset:auto 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4cqmin;padding:12cqmin 4cqmin calc(3cqmin + var(--safe-area-inset-bottom,0px));text-align:left;font-size:max(14px,4.4cqmin);line-height:1.4;background:linear-gradient(transparent,rgba(0,0,0,.52) 42%,rgba(0,0,0,.76));text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.over-photo b{font-size:max(36px,13cqmin);font-weight:300;line-height:1.1}
+.over-photo small{font-size:.4em;font-weight:400}
+.over-photo ha-icon{--mdc-icon-size:1.2em;vertical-align:-.2em;margin-right:.2em}
+@media(prefers-reduced-motion:reduce){.photos{animation:none}
+}
+:host(.resting) :is(.bg,.shade,.root,.low,.sheet,.wpop){visibility:hidden;transition:visibility 0s 1.6s}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }

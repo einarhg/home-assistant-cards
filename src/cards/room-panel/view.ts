@@ -2,6 +2,7 @@
 
 import { dialSvg } from '../../features/climate/dial.ts';
 import { bulbSvg } from '../../ui/bulb.ts';
+import { clockHtml } from '../../ui/clock.ts';
 import { armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html, nothing, svg } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
@@ -24,12 +25,6 @@ type HeaderChip = HomeModel['chips'][number];
 const tapOf = (tap: HeaderChip['act']): Attributes => (tap ? {
   'data-act': tap.act, 'data-ent': tap.ent || undefined, 'data-path': tap.path || undefined, 'data-id': tap.id || undefined,
 } : {});
-
-/** The time for the clock. AM and PM are small: the panel is narrow, and 12 hours take more space than 24. */
-export function clockHtml(time: string) {
-  const [, hours, half] = /^(.*?)\s*([AP]M)?$/i.exec(time)!;
-  return html`${hours}${half ? html`<small> ${half}</small>` : ''}`;
-}
 
 const chip = ({ act, cls, icon, text }: HeaderChip) => (act
   ? html`<button class="btn${cls ? ` ${cls}` : ''}" ${attributes({ ...tapOf(act), ...(act.armed && armedAttributes(true, say('Mark emptied'))) })}>${

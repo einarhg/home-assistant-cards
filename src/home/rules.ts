@@ -16,7 +16,7 @@ type Schema = Record<string, unknown>;
 
 /** What a value is, for whoever makes a field for it on the screen (features/setup/fields/). `of`: what an ID is the name of. */
 export type Sort =
-  | { is: 'text' | 'number' | 'flag' | 'icon' | 'colour' | 'area' | 'page' | 'long' | 'place' | 'numbers' | 'words' }
+  | { is: 'text' | 'number' | 'flag' | 'icon' | 'colour' | 'area' | 'page' | 'folder' | 'long' | 'place' | 'numbers' | 'words' }
   | { is: 'id'; of?: 'room' | 'tv' | 'opening' | 'module' }
   | { is: 'entity'; domains: readonly string[] }
   | { is: 'choice'; values: readonly (string | number)[] }
@@ -122,6 +122,8 @@ export const areaId = written('the ID of an area in Home Assistant', /^[a-z0-9][
 export const isDashboardPath = (v: unknown): v is string => typeof v === 'string' && /^\/(?!\/)[\w/-]+$/.test(v);
 export const page = rule<string>('a page like /home-map/home', { type: 'string', pattern: '^/(?!/)[\\w/-]+$' }, isDashboardPath,
   { is: 'page' });
+/** A folder of Home Assistant's media browser. */
+export const folder = written('a folder of the media browser, like media-source://media_source/local', /^media-source:\/\/.+$/, { is: 'folder' });
 
 const numbers = (count: number) => (v: unknown) => Array.isArray(v) && v.length === count && v.every((n) => typeof n === 'number' && Number.isFinite(n));
 const tuple = <T>(expected: Word, count: number, is: 'place' | 'numbers' = 'numbers') =>

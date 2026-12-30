@@ -75,7 +75,7 @@
 <ha-icon icon="mdi:creation"></ha-icon>Ask an LLM</button></aside>
 <div class="content">
 <div class="scroll">
-<div class="topics" style="--rows:6">
+<div class="topics" style="--rows:7">
 <section class="topic">
 <button class="row" aria-controls="part-time" aria-expanded="true" data-do="topic" data-topic="time">
 <ha-icon icon="mdi:clock-outline"></ha-icon><span>Language &amp; time <small>Language · Clock</small></span>
@@ -222,6 +222,15 @@
 <label><span>Low battery in thermostats and radiators</span><span class="unit">
 <input aria-describedby="hint-home/thermostat_low_battery" autocomplete="off" inputmode="decimal" name="home/thermostat_low_battery"><span>%</span></span></label>
 <p id="hint-home/thermostat_low_battery" class="hint">20 without a choice.</p></div></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-photos" aria-expanded="false" data-do="topic" data-topic="photos">
+<ha-icon icon="mdi:image-multiple-outline"></ha-icon><span>Photos when nobody uses the screen <small>Folder · Minutes without a touch</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-photos" class="room part" hidden="">
+<fieldset>
+<legend>Photos when nobody uses the screen</legend>
+<p class="hint">They show once nobody has touched it for a while, and a tap takes them away. On the Home Map each screen has its own switch, behind the heart.</p>
+<button class="btn" data-at="home/photos" data-do="f-group">Set it up</button></fieldset></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-panels" aria-expanded="false" data-do="topic" data-topic="panels">
 <ha-icon icon="mdi:tablet"></ha-icon><span>Where the room panels lead <small>The home button · The music</small></span>

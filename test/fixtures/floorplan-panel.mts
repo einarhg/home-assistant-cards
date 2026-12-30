@@ -3,7 +3,7 @@ import { crowded, crowdedStates } from '../crowded.mts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
 import type { Fixture } from '../fixture-types.mts';
 import type { Settings } from '../../config/load.mts';
-import { averagesBefore, CAST, episode, films, PLEX, SHELF, thermostatDay, TV, withFilms } from '../states.mts';
+import { album, averagesBefore, CAST, episode, films, PLEX, SHELF, thermostatDay, TV, withFilms, withPhotos } from '../states.mts';
 import type { TestState, TestStates } from '../states.mts';
 
 type StateUpdater = (state: TestState) => TestState;
@@ -871,6 +871,16 @@ export default {
       hass: hass(NOW),
       prep: [{ click: '.cinema' }],
       controls: '#media-film button,.cinema',
+      actions: [],
+    },
+    {
+      name: 'photos',
+      about: 'A tablet on which somebody has switched the photos on, and that nobody has touched for a while.',
+      viewport: 'tablet',
+      home: withPhotos,
+      states: { ...base, 'input_boolean.demo_guest_mode': s('off') },
+      hass: { ...hass(NOW, null, album(1)), entities: REGISTRY.entities },
+      prep: [{ click: '#alc' }, { click: '[data-status=photos]' }, { click: '[data-status=close]' }, { wait: 600 }],
       actions: [],
     },
     {

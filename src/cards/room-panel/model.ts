@@ -21,10 +21,10 @@ import { actionKey, settleActions } from '../../features/actions/actions.ts';
 import { together } from '../../features/lights/model.ts';
 import { readPlayer } from '../../features/music/music.ts';
 import { applianceFacts } from '../../features/warnings/facts.ts';
-import { weatherIcon } from '../../devices/weather.ts';
+import { outsideNow } from '../../devices/weather.ts';
 import { actionsOn, devicesOf, floorOf, mainPlayer } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
-import { outsideReading, roomReadings } from '../../home/rooms.ts';
+import { roomReadings } from '../../home/rooms.ts';
 import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { pageSky } from '../../ui/sky.ts';
 import type { AlarmNow } from './alarm.ts';
@@ -51,13 +51,8 @@ export function settleHome(hass: States | undefined, home: Home, confirm: Confir
  * offline, and music while nothing is loaded (else the player is on the page).
  */
 function chips(hass: States | undefined, home: Home, alarm: AlarmNow | null, armed: string | null) {
-  const out: HeaderChip[] = [];
-  const { temp: outside, fallback } = outsideReading(hass, home);
-  if (home.weather || home.outside?.temperature) {
-    const temp = outside == null ? '–°' : `${Math.round(outside)}°`;
-    const text = outside != null && fallback ? say('{temp} forecast', { temp }) : temp;
-    out.push({ icon: weatherIcon(stateOf(hass, home.weather)), text, cls: fallback ? 'warn' : '', act: null });
-  }
+  const outside = outsideNow(hass, home);
+  const out: HeaderChip[] = outside ? [{ icon: outside.icon, text: outside.text, cls: outside.forecast ? 'warn' : '', act: null }] : [];
   if (alarm) {
     const { next, offline } = alarm;
     const text = offline ? say('{name} is offline', { name: say('Alarm') }) : next ?? say('Alarm off');

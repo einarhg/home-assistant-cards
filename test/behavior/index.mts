@@ -25,6 +25,7 @@ import { accessOnMap, accessOnPanel, accessOnSmallCards, reachOnPhone } from './
 import { keysOnMap, reminderOnGreeting, reminderOnPanel } from './keys.mts';
 import { sameParts } from './parts.mts';
 import { levelsShow, pickedOnMap, readable } from './readable.mts';
+import { photosOnMap, photosOnPanel } from './photos.mts';
 import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from './right-target.mts';
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
@@ -32,7 +33,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films, ...filmShelf, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
     ...readable('washer-running', 'vacuum-docked', 'films-break', 'films-tv-off', 'films-shelf', 'films-shelf-away', 'devices-townhouse', 'heating'),
     ...sameParts('films-break', 'films-shelf', 'devices-townhouse', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
-  'room-panel': [...roomPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights', 'movie-shelf'),
+  'room-panel': [...roomPanel, ...photosOnPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights', 'movie-shelf'),
     ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'movie-shelf', 'music-playing'), pageWeather('home-now')],
   'home-settings': [...homeSettings, languageForms, ...setupForms, ...readable('fine', 'form-buttons', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'plan-furniture'),
     ...sameParts('fine', 'form-buttons', 'form-background', 'texts', 'form-plan', 'rooms', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'form-devices-add', 'form-home', 'form-films',
@@ -41,7 +42,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health'), ...sameParts('health')],
   'laundry-panel': [...laundryPanel, ...applianceButtons('ready', (press) => `[data-a=w${press}]`), ...readable('waiting', 'error'), ...sameParts('ready', 'waiting')],
   'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...deviceTabs, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
-    ...filmsOnMap, ...largerTextOnMap, ...pickedOnMap,
+    ...filmsOnMap, ...photosOnMap, ...largerTextOnMap, ...pickedOnMap,
     ...readable('townhouse-security', 'townhouse-energy', 'townhouse-devices', 'alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart'),
     ...levelsShow('lights-rooms'), ...sameParts('townhouse-security', 'townhouse-energy', 'energy-empty', 'now', 'day-busy', 'room-living', 'room-bedroom', 'lights', 'lights-rooms', 'climate', 'climate-rooms', 'climate-room-large', 'chores',
       'chores-cleaning', 'library', 'film', 'movie-night', 'music-rest', 'phone', 'phone-chores', 'phone-heart', 'phone-settings', 'townhouse-devices')],

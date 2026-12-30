@@ -10,7 +10,7 @@ const LAYERS = ['core', 'home', 'ui', 'devices', 'features', 'cards'];
 const APART = ['devices', 'features', 'cards'];
 const SHARED = new Set(['devices/registry.ts', 'devices/facts.ts', 'devices/strays.ts']);
 /** Words of one brand, integration or model. They belong in that brand's device module. */
-const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly/;
+const BRANDS = /[Xx]iaomi|\bmiot\b|[Ss]iemens|[Bb]osch|[Hh]ome ?[Cc]onnect|[Rr]oborock|[Dd]reame|[Ee]covacs|\bHue\b|'hue'|[Pp]lex|[Ss]onos|[Mm]usic[ _][Aa]ssistant|[Vv]ersatile|[Ww]eb[Oo][Ss]|[Aa]qara|[Ss]helly|[Ii]mmich/;
 /** Lines in a file, and characters in a line. */
 const LONGEST = 400, WIDEST = 160;
 /** The only file that knows lit-html. */

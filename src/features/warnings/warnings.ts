@@ -87,6 +87,9 @@ function rests(hass: HassStates | undefined, device: Other) {
 export const isCalm = (hass: HassStates | undefined, home: Home) => devicesOf(home, 'lock').every(({ entity }) => stateOf(hass, entity) === 'locked')
   && devicesOf(home, 'other').every((device) => rests(hass, device));
 
+/** Something is wrong, or may be soon: more than a reminder. */
+export const needsLook = (hass: HassStates | undefined, home: Home) => warnings(hass, home).some(({ level }) => level > 1);
+
 /** Worst first. */
 export function warnings(hass: HassStates | undefined, home: Home, now = Date.now()): Warning[] {
   const detectors = detectorsOf(hass, home), doors = devicesOf(home, 'door'), vacuums = devicesOf(home, 'vacuum');

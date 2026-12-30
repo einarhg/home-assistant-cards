@@ -13,11 +13,15 @@ import { mediaCss } from './media-styles.ts';
 import { pageCss } from './page-styles.ts';
 import { fixturesCss, liveCss, planCss } from './plan-styles.ts';
 import { roomSheetCss } from './sheet-styles.ts';
+import { restingCss } from '../../features/photos/resting.ts';
 import { sideCss } from './side-styles.ts';
 import { skyCss } from './sky-styles.ts';
 import { stillCss } from '../../ui/styles.ts';
 
 export const CSS = [
   pageCss, skyCss, planCss, sideCss, fixturesCss, roomSheetCss, liveCss, overlayCss, lightsCss, mediaCss, layoutCss, climateCss, choresCss, deviceTabCss,
+  restingCss,
+  // What nobody sees needs no painting. The photo has come up by then.
+  ':host(.resting) :is(.bg,.shade,.root,.low,.sheet,.wpop){visibility:hidden;transition:visibility 0s 1.6s}',
   stillCss,
 ].join('');

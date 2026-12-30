@@ -9,13 +9,15 @@ export interface PanelOptions {
   /** The room it hangs in, by its ID in the settings. The home's main room unless set. */
   room?: string;
   /** What isn't on this panel, although the home has it. */
-  hide?: readonly ('films' | 'music')[];
+  hide?: readonly typeof HIDES[number][];
 }
+export const HIDES = ['films', 'music', 'photos'] as const;
 
 /** The home as a panel shows it: without what it hides. */
 export const homeWithout = (home: Home, hide: NonNullable<PanelOptions['hide']>): Home => ({
   ...home,
   films: hide.includes('films') ? undefined : home.films,
+  photos: hide.includes('photos') ? undefined : home.photos,
   devices: hide.includes('music') ? home.devices.filter(({ kind }) => kind !== 'player') : home.devices,
 });
 
