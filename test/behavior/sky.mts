@@ -249,6 +249,33 @@ export const mapSky: Behavior[] = [
     },
   },
   {
+    name: 'snow, clouds and glows all move on one beat, and quiet snow half as often as it could', scenario: 'weather-snowing-wind',
+    async check(page) {
+      await change(page, { [WEATHER]: ['snowy', { wind_speed: 1 }] });
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const moves = () => page.evaluate(() => window.testCard().root.getAnimations().filter((one): one is CSSAnimation =>
+        one instanceof CSSAnimation && one.effect!.getTiming().iterations === Infinity).map(({ startTime, animationName, effect }) => {
+        const count = /steps\((\d+)/.exec(getComputedStyle((effect as KeyframeEffect).target!).animationTimingFunction);
+        const beats = ((Number(startTime) / 1000) * 30) / 8;
+        return { animationName, off: Math.abs(beats - Math.round(beats)), step: count ? Number(effect!.getTiming().duration) / Number(count[1]) : 0 };
+      }));
+      // The snow of before fades out meanwhile
+      await page.waitForFunction(() => !window.testCard().root.querySelector('.layer-fall .leaving'));
+      await page.evaluate(() => window.testCard().root.querySelector('.rchip')!.classList.add('occ'));
+      // The card puts it on the beat when it hears that it has begun
+      await page.waitForFunction(() => {
+        const start = Number(window.testCard().root.querySelector('.rchip .dot')!.getAnimations()[0]?.startTime ?? NaN), beats = ((start / 1000) * 30) / 8;
+        return Math.abs(beats - Math.round(beats)) < 0.001;
+      });
+      const all = await moves();
+      assert.ok(all.some(({ animationName }) => animationName === 'breathe') && all.some(({ animationName }) => animationName === 'glide'));
+      assert.deepEqual(all.filter(({ off }) => off > 0.01), []);
+      const falling = all.filter(({ animationName, step }) => animationName === 'glide' && step < 100);
+      assert.ok(falling.length && falling.every(({ step }) => step > 60), falling.map(({ step }) => step.toFixed()).join());
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+    },
+  },
+  {
     name: 'rain in the forecast stands on the side the wind comes from, and nothing falls yet', scenario: 'weather-snow-ahead',
     async check(page) {
       /** Where the bank of clouds is thickest: left to right and top to bottom, 0 to 1. */

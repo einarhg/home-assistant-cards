@@ -972,6 +972,7 @@
       "After {time} without a touch": "Après {time} sans toucher l’écran",
       "Not while guest mode is on": "Pas tant que le mode invité est activé",
       "Set hide to a list of films, music or photos": "Définissez hide comme une liste contenant films, music ou photos",
+      "Set glass to frosted or plain": "Définissez glass sur frosted ou plain",
       "This card cannot use device “{id}”": "Cette carte ne peut pas utiliser l’appareil « {id} »",
       "This home has no {option} “{id}”": "Aucun élément « {id} » pour {option} dans ce foyer",
       "This card’s options on the dashboard name it.": "Cet élément est indiqué dans les options de la carte sur le tableau de bord.",

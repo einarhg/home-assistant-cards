@@ -10,7 +10,8 @@
 //   render()               returns the body, a template (ui/html.ts). Or nothing, when the card draws into its shadow root itself
 //   onAction(data, el)     a click on an element with data-a="..."; `data` is its dataset
 // and may provide:
-//   signature(hass)        a string that changes whenever the card must be drawn again. Without one it is on every update of any entity
+//   signature(hass)        a string that changes whenever the card must be drawn again. Without one it is on every update of any entity.
+//                          What it takes from the card itself, and not from `hass`, needs a redraw() when that changes
 //   reset()                forgets everything of the settings before: other options, or another home
 //   start(), stop(leaving) the card is on the page with its settings, or no longer: timers, listeners, subscriptions
 //   actionKey (static)     use a different data attribute for actions
@@ -21,8 +22,10 @@
 //   quietUpdate()          runs on HA updates that didn't change the signature
 //   getCardSize()
 //
-// Cards redraw only when their signature changes, not on every HA update. A drawing keeps the page as it is but for what changed.
+// Cards redraw only when their signature changes, not on every HA update, and work that out again only when something that it reads is
+// different. A drawing keeps the page as it is but for what changed.
 
+import { keepBeat } from './beat.ts';
 import { tellFailure } from './failure.ts';
 import { draw, html } from './html.ts';
 import type { Html } from './html.ts';
@@ -30,6 +33,7 @@ import { clearOfWaiting } from './confirm-tap.ts';
 import { bindPressFeedback, bindPressKeys } from './press.ts';
 import { selfUpdate } from './self-update.ts';
 import { callService, stateObj } from '../core/ha.ts';
+import { Reads } from '../core/reads.ts';
 import type { HassServices, HassStates, ServiceData } from '../core/ha.ts';
 import { homeStore } from '../home/store.ts';
 import type { SettingsHass } from '../home/store.ts';
@@ -38,10 +42,12 @@ import type { Home, Kind } from '../home/home.ts';
 import { optionHtml, troubleHtml, troubleNotice } from './trouble.ts';
 import type { Word } from '../core/languages.ts';
 import { say } from '../core/say.ts';
-import { stillCss, toastCss } from './styles.ts';
+import { plainGlass, stillCss, toastCss } from './styles.ts';
 
 type CardHass = HassStates & HassServices & SettingsHass;
 type ActionElement = HTMLElement | SVGElement;
+/** What any card on a dashboard may be told. Plain glass blurs nothing behind it, for a screen that is too slow for that. */
+interface AnyOptions { glass?: 'frosted' | 'plain' }
 
 interface CardInfo {
   name: Word;
@@ -53,6 +59,9 @@ declare global {
   }
 }
 
+/** How long a signature counts while nothing in it is different, in milliseconds. */
+const RECHECK = 5000;
+
 export abstract class BaseCard<C extends object = Record<string, unknown>, H extends CardHass = CardHass> extends HTMLElement {
   protected abstract get defaults(): C;
   protected deviceKind?: Kind;
@@ -63,13 +72,13 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
 
   declare readonly shadowRoot: ShadowRoot;
   /** The options as the dashboard gave them. */
-  private given: Partial<C> | undefined;
-  private resolved: C | undefined;
+  private given: Partial<C> & AnyOptions | undefined;
+  private resolved: C & AnyOptions | undefined;
   /** The home there was when the card last started over. */
   private begunFor: Home | undefined;
   private leave: (() => void) | undefined;
   private running = false;
-  get config(): C {
+  get config(): C & AnyOptions {
     return this.resolved ?? this.defaults;
   }
   /** The home the settings describe. There always is one when a card draws. */
@@ -82,6 +91,8 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   protected latest: H | undefined;
   /** The signature when the card was last drawn. */
   protected drawnAs: string | null = null;
+  /** What the signature was worked out from, for which states, and when. */
+  private signed: { reads: Reads<H>; hass: H; at: number } | undefined;
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
   /** The next drawing starts over: for another home, or because something else changed the page, such as a drag. */
   protected anew = true;
@@ -91,6 +102,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
     this.attachShadow({ mode: 'open' });
     bindPressFeedback(this.shadowRoot);
     bindPressKeys(this.shadowRoot);
+    keepBeat(this.shadowRoot);
     const selector = '[data-' + (this.constructor as typeof BaseCard).actionKey + ']';
     this.shadowRoot.addEventListener('click', (ev) => {
       const el = ev.target instanceof Element ? ev.target.closest(selector) : null;
@@ -104,7 +116,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
     return {};
   }
 
-  setConfig(config?: Partial<C> | null) {
+  setConfig(config?: Partial<C> & AnyOptions | null) {
     this.given = config ?? {};
     this.begin();
   }
@@ -160,7 +172,8 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
       draw(troubleHtml(homeStore.trouble), this.shadowRoot);
       return;
     }
-    const invalid = this.optionProblem(this.given);
+    const { glass } = this.given;
+    const invalid = glass && !['frosted', 'plain'].includes(glass) ? say('Set glass to frosted or plain') : this.optionProblem(this.given);
     if (invalid) {
       draw(html`<div class="trouble" role="alert">${invalid}</div>`, this.shadowRoot);
       return;
@@ -171,6 +184,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
       return;
     }
     this.resolved = { ...this.defaults, ...this.given };
+    this.style.setProperty('--blur', glass === 'plain' ? 'none' : ''); // the cards within this one have it from here
     this.reset();
     if (this.leave) this.setRunning(true);
     if (this.latest) this.update(this.latest);
@@ -267,10 +281,12 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
         this.drawnAs = null;
         return;
       }
-      const sig = this.sign(hass);
-      if (sig === undefined || sig !== this.drawnAs) {
-        this.drawnAs = sig ?? null;
-        return this.drawAll();
+      if (!this.isSettled(hass)) {
+        const sig = this.sign(hass);
+        if (sig === undefined || sig !== this.drawnAs) {
+          this.drawnAs = sig ?? null;
+          return this.drawAll();
+        }
       }
     } catch (e) {
       return this.failure(e);
@@ -285,19 +301,41 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
     tellFailure(this.localName, e);
   }
 
+  /**
+   * Nothing that the signature was made from is different, so it would be the same again. Some of it goes by the time: a card's own clock asks
+   * with the states that it has already, and everything else waits for a few seconds at most.
+   */
+  private isSettled(hass: H | undefined) {
+    const { signed, drawnAs } = this;
+    return !!hass && !!signed && drawnAs !== null && hass !== signed.hass && Date.now() - signed.at < RECHECK && signed.reads.same(hass);
+  }
+
   /** The signature. Entity data that is incomplete may have none: then the card is drawn all the same. */
   private sign(hass: H | undefined) {
+    const { latest } = this;
+    this.signed = undefined;
     try {
-      return this.signature(hass);
+      // A card that draws other states than Home Assistant's works it out each time
+      if (!hass || latest !== hass) return this.signature(hass);
+      const reads = new Reads(hass);
+      this.latest = reads.noted; // parts of a card read `this.hass`
+      const sig = this.signature(reads.noted);
+      this.signed = { reads, hass, at: Date.now() };
+      return sig;
     } catch {
       return undefined;
+    } finally {
+      this.latest = latest;
     }
   }
+
+  /** CSS of this card, for the glass that it has. */
+  protected dressed(css: string) { return this.config.glass === 'plain' ? plainGlass(css) : css; }
 
   /** The body with the card's CSS, and the place for a toast. */
   protected frame(body: Html) {
     const { styles } = this.constructor as typeof BaseCard;
-    return html`<style>${styles}${toastCss}${stillCss}</style>${body}<div class="toast" role="status"></div>`;
+    return html`<style>${this.dressed(styles)}${toastCss}${stillCss}</style>${body}<div class="toast" role="status"></div>`;
   }
 
   private drawAll() {

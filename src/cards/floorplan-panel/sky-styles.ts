@@ -1,7 +1,7 @@
 // What is around the plan: the weather behind it, the shadow on the ground, snow, and the glass that lies over the sky.
 
 import { backdropCss } from '../../features/floorplan/outside/backdrop.ts';
-import { GLASS, onlyFor, withoutBlur } from '../../ui/styles.ts';
+import { GLASS, onlyFor, SOLID_GLASS, withoutBlur } from '../../ui/styles.ts';
 
 export const skyCss = [
   backdropCss('.bg'),
@@ -24,5 +24,5 @@ export const skyCss = [
     {--glass:rgba(14,29,50,calc(.53 + var(--dim,.4)*.51))}
     .sheet{background:${GLASS}}`),
   // Without blur, rain and snow would run right behind the letters
-  withoutBlur(onlyFor(':host(.v2:not(.isport,.stacked))', '{--glass:rgba(21,36,58,.93)}')),
+  withoutBlur(onlyFor(':host(.v2:not(.isport,.stacked))', `{${SOLID_GLASS}}`)),
 ].join('');

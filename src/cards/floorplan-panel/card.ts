@@ -15,6 +15,7 @@ import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { draw, html, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { wireActions } from './actions.ts';
+import { drawKind } from './badges.ts';
 import { CleanPart } from './clean-part.ts';
 import { ClimatePart } from './climate-part.ts';
 import { DeviceTabPart } from './device-tab-part.ts';
@@ -233,7 +234,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
       draw(html`<p>${say('This home has no floor plan in its settings')}</p>`, this.shadowRoot);
       return false;
     }
-    this.readPlan(hass);
+    this.currentModel = this.planOf(hass);
     this.popup.setHass(hass);
     if (!this.built || !this.shadowRoot.getElementById('stage')) this.build();
     if (this.isConnected) this.feed.connect(hass, this.home.weather);
@@ -241,10 +242,10 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     return true;
   }
 
-  private readPlan(hass: MapHass | undefined) {
+  private planOf(hass: MapHass | undefined) {
     const { preview } = this;
     const shown = hass && preview ? atLevel(hass, preview.ids, preview.level) : hass;
-    this.currentModel = new PlanModel(shown, this.home, this.floor, this.portrait, this.room);
+    return new PlanModel(shown, this.home, this.floor, this.portrait, this.room);
   }
 
   /** Opens a room's sheet, on its floor; nothing closes it. */
@@ -294,14 +295,18 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.screen.fitPlan();
   }
 
-  override signature() {
-    return this.model.signature(this.music.speakers(), this.lights.showing) + this.climate.signature() + this.clean.signature();
+  override signature(hass: MapHass | undefined) {
+    const close = this.isOpen || this.tabs.listsDevices;
+    return this.planOf(hass).signature(this.music.speakers(), close, this.lights.showing) + this.climate.signature() + this.clean.signature();
   }
+
+  /** How much a heater draws is in the name of its badge, and changes too often to draw the map for it. */
+  override quietUpdate() { drawKind(this.shadowRoot, this.model, 'heater'); }
 
   /** The page for this floor. It is drawn once, and then its parts draw what is in it. */
   private build() {
     this.built = true;
-    draw(html`<style>${CSS}</style>${pageHtml(this.home, this.floor)}`, this.shadowRoot, { anew: true });
+    draw(html`<style>${this.dressed(CSS)}</style>${pageHtml(this.home, this.floor)}`, this.shadowRoot, { anew: true });
     // These delegated listeners belong to the shadow root, which survives reconfiguration.
     if (!this.wired) {
       this.wired = true;
@@ -377,7 +382,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     }
     this.glow.live = true;
     this.preview = { ids, level };
-    this.readPlan(this.hass);
+    this.currentModel = this.planOf(this.hass);
     this.drawPlan();
     this.sky.draw();
     if (this.lights.open) this.lights.drawButtons();

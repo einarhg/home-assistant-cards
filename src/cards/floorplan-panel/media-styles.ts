@@ -2,7 +2,7 @@
 // the library over the plan.
 
 import { deckCss, restCss } from '../../features/music/music.ts';
-import { NAVY, onlyFor, px, SKY, SKY_INK, SOFT, TYPE } from '../../ui/styles.ts';
+import { BLINK, NAVY, onlyFor, px, SKY, SKY_INK, SOFT, TYPE } from '../../ui/styles.ts';
 
 /** What little there is of a record player on a phone: a small cover, without the record. */
 const SMALL_DECK = `
@@ -29,7 +29,7 @@ export const mediaCss = `
   #media-deck .deck{--pic:clamp(200px,33vh,320px)}
   #media-deck .dk-more{margin-top:${px(12)}}
   .speakers>button{display:block;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .speakers button.pend{animation:blink 1s infinite}
+  .speakers button.pend{animation:${BLINK.run}}
   .speakers ha-icon{display:none}
   #media-film{position:relative;--close:44px}
   #media-film>.x{position:absolute;top:8px;right:8px}

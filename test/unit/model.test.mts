@@ -200,7 +200,7 @@ test('mixed fixtures keep switches for power but only dim capable lights', () =>
 
 test('map invalidation includes attribute-only changes and ignores unrelated states', () => {
   const hass = { ...noServices, states: {} as Record<string, HassState> };
-  const signature = () => new PlanModel(hass, home, floor, null).signature([]);
+  const signature = () => new PlanModel(hass, home, floor, null).signature([], false);
   const first = signature();
   hass.states['sensor.unrelated'] = state({ x: 1 });
   hass.states['light.unrelated'] = state({ brightness: 3 });

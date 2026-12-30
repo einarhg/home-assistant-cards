@@ -1,5 +1,6 @@
 // The CSS of the music library window. On its own it fills a wall panel, and is drawn at that scale.
 
+import { LARGE, paced } from '../../ui/beat.ts';
 import { buttonCss } from '../../ui/button.ts';
 import { selectorCss } from '../../ui/selector.ts';
 import { boxSizingCss, controlResetCss, EDGE, FAINT, LOOSE, NAVY, PANEL, px, SOFT, stillCss, TEXT, toastCss, TYPE, WELL } from '../../ui/styles.ts';
@@ -55,7 +56,7 @@ export const CSS = [
   '.gh:first-child{margin-top:0}',
   `.msg{text-align:center;color:${SOFT};font-size:${TYPE.words};padding:${px(38)} ${px(15)}}`,
   `.spin{width:${px(34)};height:${px(34)};margin:${px(38)} auto;border-radius:50%;border:${px(4)} solid rgba(255,255,255,.2);
-    border-top-color:#fff;animation:sp 1s linear infinite}`,
+    border-top-color:#fff;animation:${paced('sp', 1, LARGE)}}`,
   '@keyframes sp{to{transform:rotate(360deg)}}',
   `.moreb{display:flex;margin:${px(13)} auto 0}`,
   '.toast{position:absolute;bottom:14px;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}',

@@ -2,6 +2,7 @@
 // square one with dishes. Its light, its display and the ring round the door say what it is doing.
 
 import { say } from '../../core/say.ts';
+import { endless, LARGE, paced, SMALL } from '../../ui/beat.ts';
 import { ALERT_RED, GREEN } from '../../ui/colors.ts';
 import { attributes, html, svg } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
@@ -33,15 +34,18 @@ const door = (type: Type, out: number, look: Attributes) => (isDishwasher(type)
   ? svg`<rect x=${20 - out} y=${46 - out} width=${60 + 2 * out} height=${58 + 2 * out} rx=${5 + out} ${attributes(look)}></rect>`
   : svg`<circle cx="50" cy="72" r=${26 + out} ${attributes(look)}></circle>`);
 
+const ARM = endless('arm', LARGE, 'transform:scaleX(1)', [0.9, 'transform:scaleX(.2)'], [0.9, 'transform:scaleX(1)']);
+/** A bubble on its way up. */
+const up = (y: number, opacity: number) => `transform:translateY(${-y}px);opacity:${opacity}`;
+const RISE = endless('rise', SMALL, up(0, 0), [0.4, up(3.8, 0.8)], [1.6, up(19, 0)]);
 /** What moves in it. Goes with `spin` of ui/styles.ts. */
 export const applianceMotionCss = `
-  .drum.on{animation:spin 2.4s linear infinite;transform-origin:50px 72px;transform-box:view-box}
-  .arm.on{animation:arm 1.8s ease-in-out infinite;transform-origin:50px 99px;transform-box:view-box}
-  .wave.on{animation:wave 1.6s linear infinite}
-  .bub{animation:rise 2s ease-in infinite}
-  @keyframes arm{50%{transform:scaleX(.2)}}
+  .drum.on{animation:${paced('spin', 2.4, LARGE)};transform-origin:50px 72px;transform-box:view-box}
+  .arm.on{animation:${ARM.run};transform-origin:50px 99px;transform-box:view-box}
+  .wave.on{animation:${paced('wave', 1.6, SMALL)}}
+  .bub{animation:${RISE.run}}
+  ${ARM.keyframes}${RISE.keyframes}
   @keyframes wave{to{transform:translateX(-32px)}}
-  @keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:.8}100%{transform:translateY(-19px);opacity:0}}
 `;
 
 /** Its display: the time left, or a short word. */
@@ -76,7 +80,7 @@ const WHITE = svg`<defs>
 /** Water in a white washer, with bubbles while it runs. */
 function water({ running }: ApplianceState) {
   const bubbles = [0, 1, 2, 3, 4].map((i) => svg`
-    <circle class="bub" cx=${36 + 7 * i} cy="91" r=${1 + (i % 3) / 2} fill="#dff4ff" opacity=".7" style="animation-delay:-${0.7 * i}s"></circle>`);
+    <circle class="bub" cx=${36 + 7 * i} cy="91" r=${1 + (i % 3) / 2} fill="#dff4ff" opacity=".7" style="animation-delay:${RISE.late(0.35 * i)}"></circle>`);
   const wave = svg`<path class="wave${running ? ' on' : ''}" d="M16 0q4-3.4 8 0${'t8 0'.repeat(13)}V40H16z" fill="url(#water)"></path>`;
   return svg`<g clip-path="url(#drum)"><g transform="translate(0 ${running ? 78 : 80})">${wave}</g>${running ? bubbles : ''}</g>`;
 }

@@ -105,7 +105,7 @@
 ## CSS
 :host{display:block;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
-.card,.cell,.rt{position:relative;border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:var(--ha-card-border-radius,calc(var(--s,1px)*20));color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);background:color-mix(in srgb,var(--card-background-color,#15243a) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.card,.cell,.rt{position:relative;border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:var(--ha-card-border-radius,calc(var(--s,1px)*20));color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);background:color-mix(in srgb,var(--card-background-color,#15243a) 92%,transparent);-webkit-backdrop-filter:var(--blur,blur(12px));backdrop-filter:var(--blur,blur(12px))}
 .card{overflow:hidden}
 ha-icon{--mdc-icon-size:20px}
 @keyframes spin{to{transform:rotate(360deg)}
@@ -118,12 +118,6 @@ to{transform:translateY(290px)}
 }
 @keyframes twinkle{0%,100%{opacity:.25}
 50%{opacity:1}
-}
-@keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}
-50%{opacity:.7;transform:scale(1.04)}
-}
-@keyframes flicker{0%,100%{opacity:1}
-50%{opacity:.75}
 }
 .taps{display:inline-grid;place-items:center;text-align:center;min-width:0}
 .taps>span,.taps::after{grid-area:1/1;min-width:0}
@@ -166,20 +160,20 @@ to{transform:translateY(290px)}
 .cell.busy{border-color:color-mix(in srgb,var(--c) 78%,transparent)}
 .cell.off{opacity:.55}
 svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px;overflow:visible}
-.halo{animation:thpulse 8s linear infinite}
+.halo{animation:thpulse 8s infinite}
 .drag .tg{opacity:1;font-weight:700;font-size:18px}
 .drag .reading{opacity:.55}
-@keyframes thpulse{0%{opacity:.12}
-10%{opacity:.133}
-20%{opacity:.168}
-30%{opacity:.212}
-40%{opacity:.247}
-50%{opacity:.26}
-60%{opacity:.247}
-70%{opacity:.212}
-80%{opacity:.168}
-90%{opacity:.133}
-100%{opacity:.12}
+@keyframes thpulse{0%{opacity:0.12;animation-timing-function:steps(6)}
+10%{opacity:0.1334;animation-timing-function:steps(6)}
+20%{opacity:0.1684;animation-timing-function:steps(6)}
+30%{opacity:0.2116;animation-timing-function:steps(6)}
+40%{opacity:0.2466;animation-timing-function:steps(6)}
+50%{opacity:0.26;animation-timing-function:steps(6)}
+60%{opacity:0.2466;animation-timing-function:steps(6)}
+70%{opacity:0.2116;animation-timing-function:steps(6)}
+80%{opacity:0.1684;animation-timing-function:steps(6)}
+90%{opacity:0.1334;animation-timing-function:steps(6)}
+100%{opacity:0.12}
 }
 .nm{font-size:14px;font-weight:600}
 .pm{display:flex;justify-content:center;gap:14px;margin-top:8px}

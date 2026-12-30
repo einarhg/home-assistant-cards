@@ -1,12 +1,13 @@
 // Snapshot of one HA update on one floor. Shared by the map, room sheet, header and side panel.
 
-import { stateOf } from '../../core/ha.ts';
+import { stateObj, stateOf } from '../../core/ha.ts';
 import type { HassRegistry, HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { applianceText } from '../../devices/appliance/index.ts';
 import type { Appliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
+import { readHeater } from '../../devices/heater/heater.ts';
 import { lampState, lampTarget } from '../../devices/light/lamps.ts';
 import { timedReadings } from '../../devices/other/index.ts';
 import { filmPlayers, filmSetup } from '../../devices/player/film.ts';
@@ -50,17 +51,24 @@ export class PlanModel {
 
   // Keep all attributes of the entities in this plan. A changed coordinate or
   // sun azimuth matters even if the state string hasn't changed.
-  signature(speakers: string[], list?: LightList) {
+  // `close`: devices are shown with all they say. Otherwise a heater is a badge, and only what it is doing counts: that is another thing a few
+  // times a day, and its power another number every few seconds. The badge has that in its name, which the card keeps up by itself.
+  signature(speakers: string[], close: boolean, list?: LightList) {
     const { hass, home, room } = this;
     const { saved, mode, script, lamps = [] } = home.films ?? {};
+    const devices = home.devices.flatMap((device) => (close || device.kind !== 'heater' ? watched(device) : [device.entity]));
     const ids = new Set<string | undefined>([home.sun, home.weather, home.weatherWarnings, home.guestMode, ...filmPlayers(filmSetup(home)), saved, mode, script,
       ...lamps.flatMap(({ lights }) => lights), ...speakers,
-      ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...watchedLights(hass, home, room, list?.row)]);
+      ...devices, ...home.actions.map(({ run }) => run), ...watchedLights(hass, home, room, list?.row)]);
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
     return JSON.stringify([
       timedReadings(hass, devicesOf(home, 'other'), home),
       this.floor.id, room?.id, list?.row.id, this.portrait, outsideReading(hass, home),
-      devicesOf(home, 'heater').filter(h => h.manual_reset).map(h => [Math.floor(Date.now() / 30000), hass?.states?.[h.power ?? '']?.last_reported]),
+      devicesOf(home, 'heater').map((heater) => {
+        const { on, heating, hot, word, short, attention } = readHeater(hass, heater);
+        const reported = close && heater.manual_reset && [Math.floor(Date.now() / 30000), stateObj(hass, heater.power)?.last_reported];
+        return [on, heating, hot, word, short, attention, reported];
+      }),
       devicesOf(home, 'appliance').map((appliance) => this.applianceText(appliance)),
       devicesOf(home, 'vacuum').map((vacuum) => isDelayed(hass, vacuum)),
       home.rooms.filter((r) => r.outdoor).map((r) => roomReadings(hass, r).temp),

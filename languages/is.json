@@ -972,6 +972,7 @@
       "After {time} without a touch": "Eftir {time} án snertingar",
       "Not while guest mode is on": "Ekki á meðan kveikt er á gestaham",
       "Set hide to a list of films, music or photos": "Settu films, music eða photos í lista í hide",
+      "Set glass to frosted or plain": "Settu frosted eða plain í glass",
       "This card cannot use device “{id}”": "Þetta spjald getur ekki notað tækið „{id}“",
       "This home has no {option} “{id}”": "Þetta heimili hefur ekkert „{id}“ ({option})",
       "This card’s options on the dashboard name it.": "Það er nefnt í stillingum spjaldsins á mælaborðinu.",

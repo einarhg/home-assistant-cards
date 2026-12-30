@@ -4,6 +4,7 @@ import { clamp, oneDecimal } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
 import { sameTarget, targetEnds, targetOf, targetTemperature, targetText } from '../../devices/climate/thermostat.ts';
 import type { DialScale, Target, ThermostatTargets, readThermostat } from '../../devices/climate/thermostat.ts';
+import { breath } from '../../ui/beat.ts';
 import { BLUE } from '../../ui/colors.ts';
 import { attributes, html, live, svg } from '../../ui/html.ts';
 
@@ -96,11 +97,11 @@ export function dragDial(ev: PointerEvent, ring: SVGElement, targets: Thermostat
 }
 
 /** The glow of a dial whose room is being heated or cooled comes and goes slowly. Goes with dialSvg. */
-export const dialGlowCss = `.halo{animation:thpulse 8s linear infinite}
+const HALO = breath('thpulse', 8, 0.12, 0.26);
+export const dialGlowCss = `.halo{animation:${HALO.run}}
   .drag .tg{opacity:1;font-weight:700;font-size:18px}
   .drag .reading{opacity:.55}
-  @keyframes thpulse{0%{opacity:.12}10%{opacity:.133}20%{opacity:.168}30%{opacity:.212}40%{opacity:.247}50%{opacity:.26}
-    60%{opacity:.247}70%{opacity:.212}80%{opacity:.168}90%{opacity:.133}100%{opacity:.12}}`;
+  ${HALO.keyframes}`;
 
 /**
  * The dial of a room: its temperature on the ring and in the middle, a dot at the target (at both ends of a range), and a
