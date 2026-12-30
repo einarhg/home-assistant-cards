@@ -123,7 +123,7 @@ export function wireActions(card: HomeMap) {
       if (position === null) return card.toast(say('Offline'));
       const open = position > 50;
       const says = say(open ? '{name} closes' : '{name} opens', { name: coverName(card.hass, cover) });
-      void card.report(card.call(...coverCall(open ? 'close_cover' : 'open_cover', cover.entity)), says);
+      void card.report(card.call(...coverCall(open ? 'close' : 'open', cover.entity)), says);
     },
     room: (_el, index) => tapRoom(Number(index)),
     wash(_el, id) {

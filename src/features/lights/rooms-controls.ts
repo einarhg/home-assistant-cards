@@ -6,7 +6,7 @@ import { roomLights } from '../../devices/light/lamps.ts';
 import { brightnessTargets, hasColorTemp, lightCall } from '../../devices/light/lights.ts';
 import { allLightsOff, lampsIn } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
-import type { ServiceData } from '../../core/ha.ts';
+import type { LightLook } from '../../devices/light/lights.ts';
 import { say } from '../../core/say.ts';
 import type { HomeLamp } from '../../home/home.ts';
 import { bindLevelKeys } from '../../ui/level-bar.ts';
@@ -121,15 +121,15 @@ export class RoomControls {
   /** Every light that is on: dimmed, warm white, or bright and cool. */
   private async setAll(how: 'dim' | 'warm' | 'bright') {
     const { card, card: { hass }, lit } = this;
-    const set = (ids: string[], data: ServiceData) => card.call(...lightCall(ids, data));
+    const set = (ids: string[], data: LightLook) => card.call(...lightCall(ids, data));
     const dimmable = brightnessTargets(hass, lit);
     const white = lit.filter((id) => hasColorTemp(hass, id));
     if (how === 'warm') {
-      if (white.length) await card.report(set(white, { color_temp_kelvin: 2700, transition: 2 }), say('Warm white'));
-    } else if (dimmable.length && how === 'dim') await card.report(set(dimmable, { brightness_pct: 30, transition: 2 }), say('Dimmed to 30%'));
-    else if (dimmable.length && await set(dimmable, { brightness_pct: 100, transition: 1 })) {
+      if (white.length) await card.report(set(white, { kelvin: 2700, fade: 2 }), say('Warm white'));
+    } else if (dimmable.length && how === 'dim') await card.report(set(dimmable, { brightness: 30, fade: 2 }), say('Dimmed to 30%'));
+    else if (dimmable.length && await set(dimmable, { brightness: 100, fade: 1 })) {
       const cool = dimmable.filter((id) => white.includes(id));
-      if (!cool.length || await set(cool, { color_temp_kelvin: 4e3 })) card.toast(say('Bright'));
+      if (!cool.length || await set(cool, { kelvin: 4e3 })) card.toast(say('Bright'));
     }
   }
 }

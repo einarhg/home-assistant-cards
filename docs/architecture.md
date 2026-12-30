@@ -38,6 +38,8 @@ every test run, along with brand names and written-out commands to devices outsi
 400 lines and lines over 160 characters.
 
 A device kind with little to know is one file, such as `devices/cover.ts`. The same boundary applies to these files.
+Cards pass choices such as brightness in percent, white in kelvin or a player action to typed command builders.
+Only devices translate these into service names and payloads. `devices/action.ts` resolves the command and confirmation key for a home’s buttons.
 The shared device contracts are in `devices/facts.ts`, what no machine may be sent is in `devices/strays.ts`, and the module loader in `devices/registry.ts`.
 
 The settings store numbers reads before sending them, queues writes and isolates listeners. One faulty
@@ -191,7 +193,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Know the day of the week and the time where the home is | `weekMoment` in `core/time.ts` |
 | Draw an appliance or a robot | `applianceSvg`, `runningBadge` in `devices/appliance/`, `drawing.ts` in `devices/vacuum/` |
 | Command a robot | `VacuumControl` |
-| Command any other device: `card.call(...lightCall(ids, look))` | `switchLights`, `lightCall`, `sceneCall`, `coverCall`, `modeCall`, `lockCall`, and `playerCall` with those beside it, each in the folder or file of its kind in `devices/` |
+| Command any other device: `card.call(...lightCall(ids, look))` | `switchLights`, `lightCall`, `sceneCall`, `coverCall`, `coverButtonCall`, `modeCall`, `lockCall`, and `playerCall` with those beside it, each in the folder or file of its kind in `devices/` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
 | Compose the settings report and search the directory of tools | `FirstPage` in `features/setup/page/first-page.ts`, `tasksHtml` in `tasks.ts`, and `searchHome` in `search.ts` for the names in a home |

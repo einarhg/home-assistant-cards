@@ -61,8 +61,8 @@ export function doorRow(hass: HassStates | undefined, { entity, name }: Device<'
   return kv(icon, say(text, { name: named ? name : say('Door') }));
 }
 
-const coverButtons = (entities: string, commands: ReturnType<typeof coverCommands>) => buttons(...commands.map(({ service, icon, label }) =>
-  ['', { 'data-act': 'svc', 'data-s': `cover.${service}`, 'data-e': entities, 'aria-label': label }, haIcon(icon)] as const));
+const coverButtons = (entities: string, commands: ReturnType<typeof coverCommands>) => buttons(...commands.map(({ key, icon, label }) =>
+  ['', { 'data-act': 'svc', 'data-s': key, 'data-e': entities, 'aria-label': label }, haIcon(icon)] as const));
 
 /** One row moves every curtain or blind of the room. With several, each on its own is a tap away. */
 export function coverRows(hass: HassStates | undefined, covers: Device<'cover'>[]) {

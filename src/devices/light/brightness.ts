@@ -4,7 +4,7 @@ import { say } from '../../core/say.ts';
 import type { CardHost } from '../../ui/host.ts';
 import { dragLevel } from '../../ui/level-bar.ts';
 import type { LevelBar, LevelPointer } from '../../ui/level-bar.ts';
-import { brightnessTargets, lightCall, lightMembers } from './lights.ts';
+import { brightnessTargets, lightCall, lightMembers, switchLights } from './lights.ts';
 
 type BrightnessHost = Pick<CardHost, 'hass' | 'call'>;
 type LightTarget = string | readonly string[];
@@ -18,8 +18,8 @@ export function sameLightTargets(card: BrightnessHost, target: LightTarget) {
 }
 
 export function setBrightness(card: BrightnessHost, entity_id: LightTarget, pct: number) {
-  if (pct < 2) return card.call('light', 'turn_off', { entity_id });
-  return card.call(...lightCall(entity_id, { brightness_pct: pct }));
+  if (pct < 2) return card.call(...switchLights('off', entity_id));
+  return card.call(...lightCall(entity_id, { brightness: pct }));
 }
 
 interface BrightnessOptions {

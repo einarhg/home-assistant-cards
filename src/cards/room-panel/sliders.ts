@@ -48,7 +48,7 @@ export class Sliders {
         dragLevel(bar, ev, {
           lo: warmth.lo, hi: warmth.hi, step: 50, ends: scaleEnds(bar),
           onEnd: (kelvin) => {
-            if (kelvin != null) void card.call(...lightCall(warmth.ids, { color_temp_kelvin: kelvin }));
+            if (kelvin != null) void card.call(...lightCall(warmth.ids, { kelvin }));
             done(kelvin != null);
           },
         });

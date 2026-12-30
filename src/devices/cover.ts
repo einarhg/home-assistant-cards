@@ -49,16 +49,25 @@ export function coverLook(hass: Hass, id: string) {
   const { icon, closed } = lookOf(hass, id);
   return { icon: stateOf(hass, id) === 'closed' ? closed : icon };
 }
-export type CoverCommand = 'open_cover' | 'stop_cover' | 'close_cover';
-export const coverCall = (service: CoverCommand, ids: string | readonly string[]): Call => ['cover', service, { entity_id: ids }];
+type CoverCommand = 'open_cover' | 'stop_cover' | 'close_cover';
+export const coverCall = (move: 'open' | 'close', id: string): Call => ['cover', move + '_cover', { entity_id: id }];
+
+export function coverButtonCall(hass: Hass, command: string | undefined, ids: readonly string[], group = false): Call | undefined {
+  const online = ids.filter((id) => coverPosition(hass, id) !== null);
+  const first = online[0];
+  if (!first) return undefined;
+  const button = coverCommands(hass, first).find(({ service, key }) => command === (group ? service : key));
+  return button && ['cover', button.service, { entity_id: group || online.length > 1 ? online : first }];
+}
 /** Its buttons, in their order: what each calls, with its arrow. */
-export function coverCommands(hass: Hass, id: string): { service: CoverCommand; icon: string; label: string }[] {
+export function coverCommands(hass: Hass, id: string): { service: CoverCommand; key: string; icon: string; label: string }[] {
   const { open, close } = lookOf(hass, id).arrows;
-  return [
+  const buttons = [
     { service: 'open_cover', icon: open, label: say('Open [button]') },
     { service: 'stop_cover', icon: 'mdi:pause', label: say('Stop') },
     { service: 'close_cover', icon: close, label: say('Close') },
-  ];
+  ] as const;
+  return buttons.map(button => ({ ...button, key: 'cover.' + button.service }));
 }
 /** What a cover is called: as in the settings, else what it is. */
 export const coverName = (hass: Hass, { name, entity }: { name: string; entity: string }) => name || say(lookOf(hass, entity).one);

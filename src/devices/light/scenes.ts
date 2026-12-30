@@ -15,7 +15,7 @@ export interface RoomScene {
 /** Well-known scene names in lower case, in the order they have until they are used. Others come after, A–Z. */
 const KNOWN = Object.keys(HUE_SCENES);
 
-export const sceneCall = (id: string | undefined): Call => ['scene', 'turn_on', { entity_id: id }];
+export const sceneCall = (id: string): Call => ['scene', 'turn_on', { entity_id: id }];
 
 export const nameOf = (hass: HassStates, id: string) => String(attrOf(hass, id, 'friendly_name') || id);
 

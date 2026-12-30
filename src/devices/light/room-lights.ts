@@ -121,5 +121,5 @@ export function allLightsOff(card: Pick<CardHost, 'home' | 'hass' | 'toast' | 'r
   if (!lit.length) return card.toast(missing ? sayCount(missing, '{n} light unavailable|{n} lights unavailable') : say('Already dark'));
   const groups = lightGroups(home);
   const ids = lightTargets(hass, lamps.filter((lamp) => lampState(hass, lamp).on), groups, lamps);
-  void card.report(card.call(...switchLights('turn_off', ids)), message);
+  void card.report(card.call(...switchLights('off', ids)), message);
 }

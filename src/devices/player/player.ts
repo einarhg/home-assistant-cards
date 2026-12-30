@@ -14,10 +14,11 @@ export const canDo = (hass: HassStates | undefined, id: string | undefined, what
   !!(Number(stateObj(hass, id)?.attributes?.supported_features) & CAN[what]);
 
 /** Asks something of a player. `canDo` says whether it can. */
-export const playerCall = (
-  id: string,
-  does: 'media_play_pause' | 'media_play' | 'media_pause' | 'media_stop' | 'media_previous_track' | 'media_next_track' | 'turn_on' | 'turn_off',
-): Call => ['media_player', does, { entity_id: id }];
+const PLAYER_SERVICES = {
+  toggle: 'media_play_pause', play: 'media_play', pause: 'media_pause', stop: 'media_stop',
+  previous: 'media_previous_track', next: 'media_next_track', on: 'turn_on', off: 'turn_off',
+} as const;
+export const playerCall = (id: string, does: keyof typeof PLAYER_SERVICES): Call => ['media_player', PLAYER_SERVICES[does], { entity_id: id }];
 /** `position`: in seconds. */
 export const seekCall = (id: string, position: number): Call => ['media_player', 'media_seek', { entity_id: id, seek_position: position }];
 export const shuffleCall = (id: string, on: boolean): Call => ['media_player', 'shuffle_set', { entity_id: id, shuffle: on }];

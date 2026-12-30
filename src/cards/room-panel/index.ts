@@ -34,7 +34,7 @@ import { lightRow } from '../../devices/light/room-lights.ts';
 import { sceneCall } from '../../devices/light/scenes.ts';
 import { filmModule, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
-import { coverCall, coverCommands, coverPosition } from '../../devices/cover.ts';
+import { coverButtonCall } from '../../devices/cover.ts';
 import { mapChange, readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { runAction } from '../../features/actions/actions.ts';
@@ -255,7 +255,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'minus':
         if (room?.climate) this.targets.step(room.climate, d.act === 'plus' ? 1 : -1);
         break;
-      case 'mode': void this.call(...modeCall(room?.climate, d.mode)); break;
+      case 'mode': if (room?.climate && d.mode) void this.call(...modeCall(room.climate, d.mode)); break;
       case 'light':
       case 'lamps':
         if (room) toggleRoom(this, lightRow(this.hass, home, room));
@@ -263,14 +263,14 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'lamp': {
         const lamp = this.lamp(d.k);
         if (lamp?.na) this.toast(say('{name} is offline', { name: lamp.name }));
-        else if (lamp) void this.call(...switchLights(lamp.on ? 'turn_off' : 'turn_on', lamp.ids));
+        else if (lamp) void this.call(...switchLights(lamp.on ? 'off' : 'on', lamp.ids));
         break;
       }
       case 'cover': {
         const covers = room ? devicesIn(home, room.id, 'cover')
-          .filter(({ entity }, k) => (d.k == null || k === Number(d.k)) && coverPosition(this.hass, entity) !== null).map(({ entity }) => entity) : [];
-        const command = covers[0] && coverCommands(this.hass, covers[0]).find(({ service }) => service === d.do);
-        if (command) void this.call(...coverCall(command.service, covers));
+          .filter((_, k) => (d.k == null || k === Number(d.k))).map(({ entity }) => entity) : [];
+        const call = coverButtonCall(this.hass, d.do, covers, true);
+        if (call) void this.call(...call);
         break;
       }
       case 'alarm':
@@ -282,7 +282,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'alarm-does':
         if (room?.alarm) this.alarm.toggleDoes(room.alarm, d.k === 'covers' ? 'covers' : 'lights');
         break;
-      case 'scene': void this.call(...sceneCall(d.ent)); break;
+      case 'scene': if (d.ent) void this.call(...sceneCall(d.ent)); break;
       case 'action': {
         const action = actionsOn(home, 'room-panel', room).find(({ key }) => key === d.id);
         if (action) runAction(this, action, this.confirm);

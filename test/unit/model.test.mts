@@ -17,7 +17,9 @@ import type { ForecastEntry, ForecastHass } from '../../src/devices/weather.ts';
 import type { HistoryResult } from '../../src/core/history.ts';
 import type { Point } from '../../src/home/plan.ts';
 import type { HassState } from '../../src/core/ha.ts';
-import { brightnessPct, brightnessTargets, switchLights } from '../../src/devices/light/lights.ts';
+import { coverButtonCall } from '../../src/devices/cover.ts';
+import { playerCall } from '../../src/devices/player/player.ts';
+import { brightnessPct, brightnessTargets, lightCall, switchLights } from '../../src/devices/light/lights.ts';
 import { device, exampleHome } from '../example.mts';
 
 const home = exampleHome();
@@ -188,7 +190,7 @@ test('mixed fixtures keep switches for power but only dim capable lights', () =>
     'switch.fixture': state(),
     'light.group': state({ entity_id: ids, supported_color_modes: ['color_temp'] }),
   } };
-  assert.deepEqual(switchLights('turn_off', ids), ['homeassistant', 'turn_off', { entity_id: ids }]);
+  assert.deepEqual(switchLights('off', ids), ['homeassistant', 'turn_off', { entity_id: ids }]);
   assert.deepEqual(switchLights('toggle', 'switch.fixture'), ['homeassistant', 'toggle', { entity_id: 'switch.fixture' }]);
   assert.deepEqual(switchLights('toggle', 'light.plug'), ['light', 'toggle', { entity_id: 'light.plug' }]);
   assert.deepEqual(brightnessTargets(hass, ids), ['light.bulb']);
@@ -352,4 +354,14 @@ test('days begin at midnight in the home, and one that is hardly known is left o
   assert.deepEqual(daysOf([], iceland), []);
   assert.deepEqual(daysOf([{ datetime: 'soon', temperature: 1 }], iceland), []);
   assert.deepEqual(daysOf(entriesFrom('2026-12-26T12:00:00Z', [[1, 'cloudy', null]]), iceland)[0]?.temperature, null);
+});
+
+test('device commands own their targets and translate the choices on screen', () => {
+  const look = { kelvin: 2700, fade: 2, entity_id: 'light.other', extra: 42 };
+  assert.deepEqual(lightCall('light.one', look), ['light', 'turn_on', { entity_id: 'light.one', color_temp_kelvin: 2700, transition: 2 }]);
+  assert.deepEqual(lightCall('light.one', { colour: [35, 60] })[2], { entity_id: 'light.one', hs_color: [35, 60] });
+  assert.deepEqual(playerCall('media_player.one', 'next'), ['media_player', 'media_next_track', { entity_id: 'media_player.one' }]);
+  const hass = { states: { 'cover.one': { state: 'open' } } };
+  assert.equal(coverButtonCall(hass, 'cover.invalid', ['cover.one']), undefined);
+  assert.deepEqual(coverButtonCall(hass, 'cover.stop_cover', ['cover.one', 'cover.two']), ['cover', 'stop_cover', { entity_id: 'cover.one' }]);
 });

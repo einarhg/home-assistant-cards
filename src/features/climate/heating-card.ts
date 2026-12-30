@@ -69,7 +69,7 @@ export class Heating extends BaseCard<object, Hass> {
     if (!room) return;
     if (a === 'details') openMoreInfo(this, room.climate);
     if (a === 'lower' || a === 'raise') this.targets.step(room.climate, a === 'raise' ? 1 : -1);
-    if (a === 'mode') void this.call(...modeCall(room.climate, v));
+    if (a === 'mode' && v) void this.call(...modeCall(room.climate, v));
   }
   private view(room: HeatedRoom) {
     return { metric: this.metric, past: this.past, pending: this.targets.get(room.climate) };

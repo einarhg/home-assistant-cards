@@ -3,8 +3,7 @@
 import { canLock, openMoreInfo, stateOf } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
-import { coverCall, coverPosition } from '../../devices/cover.ts';
-import type { CoverCommand } from '../../devices/cover.ts';
+import { coverButtonCall } from '../../devices/cover.ts';
 import { lineOf } from '../../devices/facts.ts';
 import { lockCall } from '../../devices/lock.ts';
 import { buttonsOf, callOf, controlsOf, moduleOf, setCall } from '../../devices/other/index.ts';
@@ -61,11 +60,11 @@ export class DeviceControls {
       case 'lock': lockDoor(card, entity); break;
       case 'press': this.press(id, button); break;
       case 'set': this.set(id, set, to); break;
-      case 'spk': void card.call(...playerCall(entity, 'media_play_pause')); break;
+      case 'spk': void card.call(...playerCall(entity, 'toggle')); break;
       case 'more': if (entity) openMoreInfo(card, entity); break;
       case 'svc': {
-        const [first, ...others] = entity.split(',').filter((one) => coverPosition(card.hass, one) !== null);
-        if (first) void card.call(...coverCall(command.slice('cover.'.length) as CoverCommand, others.length ? [first, ...others] : first));
+        const call = coverButtonCall(card.hass, command, entity.split(','));
+        if (call) void card.call(...call);
         break;
       }
       default: return false;

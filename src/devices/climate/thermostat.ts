@@ -48,7 +48,7 @@ const MODES: Readonly<Record<string, Word | undefined>> = {
 };
 /** A mode in words: "heat_cool" is "Heat/cool". */
 export const modeName = (mode: string) => (MODES[mode] ? say(MODES[mode]) : humanize(mode));
-export const modeCall = (id: string | undefined, mode: string | undefined): Call => ['climate', 'set_hvac_mode', { entity_id: id, hvac_mode: mode }];
+export const modeCall = (id: string, mode: string): Call => ['climate', 'set_hvac_mode', { entity_id: id, hvac_mode: mode }];
 const targetCall = (id: string, target: Target): Call => ['climate', 'set_temperature', {
   entity_id: id, ...(typeof target === 'number' ? { temperature: target } : { target_temp_low: target[0], target_temp_high: target[1] }),
 }];

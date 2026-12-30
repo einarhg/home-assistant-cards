@@ -62,14 +62,14 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
     const media = (does: Parameters<typeof playerCall>[1]) => call(...playerCall(id, does));
     const act = el.getAttribute('data-pl');
     if (act !== 'lib' && act !== 'info' && isMissing(stateOf(hass, id))) return;
-    if (act === 'pp') media('media_play_pause');
-    else if (act === 'stop' && canDo(hass, id, 'stop')) media('media_stop');
-    else if (act === 'prev') media('media_previous_track');
-    else if (act === 'next') media('media_next_track');
+    if (act === 'pp') media('toggle');
+    else if (act === 'stop' && canDo(hass, id, 'stop')) media('stop');
+    else if (act === 'prev') media('previous');
+    else if (act === 'next') media('next');
     else if (act === 'shuf') call(...shuffleCall(id, !attrOf(hass, id, 'shuffle')));
     else if (act === 'rep') call(...repeatCall(id, NEXT_REPEAT[String(attrOf(hass, id, 'repeat') || 'off')] ?? 'off'));
     else if (act === 'mute') toggleMute(call, hass, id);
-    else if (act === 'power') media(stateOf(hass, id) === 'off' ? 'turn_on' : 'turn_off');
+    else if (act === 'power') media(stateOf(hass, id) === 'off' ? 'on' : 'off');
     else if (act === 'info') openMoreInfo(card, id);
     else if (act === 'lib') {
       if (!library(id)) openMoreInfo(card, id);

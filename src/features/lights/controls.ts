@@ -2,7 +2,7 @@
 // these, tells it which room is open, and draws nothing over a bar while `dragging`.
 
 import { openMoreInfo } from '../../core/ha.ts';
-import type { ServiceData } from '../../core/ha.ts';
+import type { LightLook } from '../../devices/light/lights.ts';
 import { say } from '../../core/say.ts';
 import { dragBrightness, sameLightTargets } from '../../devices/light/brightness.ts';
 import { lampState, lampTarget, roomLights } from '../../devices/light/lamps.ts';
@@ -27,7 +27,7 @@ export function toggleRoom(card: LightHost, row: Pick<LightRow, 'name' | 'lamps'
   const { name } = row;
   const { anyOn, ids, off } = roomLights(card.hass, row);
   if (ids.length) {
-    void card.report(card.call(...(anyOn ? switchLights('turn_off', off) : switchLights('turn_on', ids))),
+    void card.report(card.call(...(anyOn ? switchLights('off', off) : switchLights('on', ids))),
       say(anyOn ? '{name} lights off' : '{name} lights on', { name }));
   } else card.toast(say(row.lamps.length ? '{name} lights are offline' : 'The lights of {name} each have a button of their own', { name }));
 }
@@ -35,7 +35,7 @@ export function toggleRoom(card: LightHost, row: Pick<LightRow, 'name' | 'lamps'
 export function toggleLamp(card: LightHost, lamp: Lights) {
   const { on, na } = lampState(card.hass, lamp);
   if (na) card.toast(say('{name} is offline', { name: lamp.name }));
-  else void card.call(...switchLights(on ? 'turn_off' : 'turn_on', lampTarget(card.hass, lamp)));
+  else void card.call(...switchLights(on ? 'off' : 'on', lampTarget(card.hass, lamp)));
 }
 
 export class LightControls {
@@ -107,7 +107,7 @@ export class LightControls {
         else if (lamp) toggleLamp(card, lamp);
         return;
       }
-      case 'scene': return void card.report(card.call(...sceneCall(e)), text);
+      case 'scene': if (e) void card.report(card.call(...sceneCall(e)), text); return;
       case 'adjust':
         // What is on in the room can change while the panel is open.
         if (lamp) this.adjust(n === 'all' ? () => this.lamp(n) ?? lamp : () => lamp);
@@ -119,8 +119,8 @@ export class LightControls {
         this.bulb = e || undefined;
         return this.draw();
       case 'blink': return this.bulb ? void card.call(...blink(this.bulb)) : undefined;
-      case 'white': return this.set({ color_temp_kelvin: Number(k) });
-      case 'colour': return this.set({ hs_color: [Number(h), Number(s)] });
+      case 'white': return this.set({ kelvin: Number(k) });
+      case 'colour': return this.set({ colour: [Number(h), Number(s)] });
       case 'close': return this.close();
       case 'details': {
         const [first] = this.targets();
@@ -136,7 +136,7 @@ export class LightControls {
     return shown ? lampTarget(this.card.hass, shown) : [];
   }
 
-  private set(data: ServiceData) {
+  private set(data: LightLook) {
     const ids = this.targets();
     if (ids.length) void this.card.call(...lightCall(ids, data));
   }
@@ -197,8 +197,8 @@ export class LightControls {
     const value = bar.parentElement?.querySelector('output');
     const [hue, strength] = [num('h', 0), num('s', 100)];
     // On a colour as pale as white nobody would see another hue.
-    const colour = (v: number) => (lv === 'strength' ? [hue, v] : [v, strength < 10 ? 100 : strength]);
-    const data = (v: number): ServiceData => (lv === 'ctk' ? { color_temp_kelvin: v } : { hs_color: colour(v) });
+    const colour = (v: number): [number, number] => (lv === 'strength' ? [hue, v] : [v, strength < 10 ? 100 : strength]);
+    const data = (v: number): LightLook => (lv === 'ctk' ? { kelvin: v } : { colour: colour(v) });
     return dragLevel(bar, ev, {
       lo: num('lo', 0), hi: num('hi', 100), step: num('step', 1), ends: scaleEnds(bar),
       onMove: (v) => {

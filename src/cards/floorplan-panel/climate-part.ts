@@ -136,7 +136,7 @@ export class ClimatePart {
       case 'details': return void openMoreInfo(card, id);
       case 'lower': return card.targets.step(id, -1);
       case 'raise': return card.targets.step(id, 1);
-      case 'mode': return void card.call(...modeCall(id, value));
+      case 'mode': if (value) void card.call(...modeCall(id, value)); return;
       default:
     }
   }

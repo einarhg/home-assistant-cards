@@ -95,9 +95,9 @@ export function tickFilm(root: ParentNode, hass: HassStates | undefined, id?: st
 export async function controlFilm(card: Pick<CardHost, 'hass' | 'call'>, id: string, a: string, tick: () => void) {
   const { hass } = card, does = isRunning(hass, id) ? 'pause' : 'play';
   if (a === 'stop' && canDo(hass, id, 'stop')) {
-    await card.call(...playerCall(id, 'media_stop'));
+    await card.call(...playerCall(id, 'stop'));
   } else if (a === 'playback' && canDo(hass, id, does)) {
-    await card.call(...playerCall(id, `media_${does}`));
+    await card.call(...playerCall(id, does));
   } else if (a === 'back' || a === 'ahead') {
     const p = playPosition(card.hass, id);
     if (!p) return;

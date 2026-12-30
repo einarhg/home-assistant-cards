@@ -81,11 +81,17 @@ export function brightnessTargets(hass: StateSource, ids: readonly string[]) {
 }
 
 /** Turns lights on or off, or the other way round. A plug or wall switch can be a light too: it needs the general action. */
-export const switchLights = (service: 'turn_on' | 'turn_off' | 'toggle', ids: string | readonly string[]): Call =>
-  [(typeof ids === 'string' ? [ids] : ids).every((id) => id.startsWith('light.')) ? 'light' : 'homeassistant', service, { entity_id: ids }];
+export const switchLights = (power: 'on' | 'off' | 'toggle', ids: string | readonly string[]): Call =>
+  [(typeof ids === 'string' ? [ids] : ids).every((id) => id.startsWith('light.')) ? 'light' : 'homeassistant',
+    power === 'toggle' ? power : 'turn_' + power, { entity_id: ids }];
 
 /** Turns lights on with a look: how bright, how warm or which colour. */
-export const lightCall = (ids: string | readonly string[], look: Call[2]): Call => ['light', 'turn_on', { entity_id: ids, ...look }];
+export type LightLook = ({ brightness: number } | { kelvin: number } | { colour: readonly [number, number] } | { effect: string }) & { fade?: number };
+export function lightCall(ids: string | readonly string[], look: LightLook): Call {
+  const setting = 'brightness' in look ? { brightness_pct: look.brightness } : 'kelvin' in look ? { color_temp_kelvin: look.kelvin }
+    : 'colour' in look ? { hs_color: look.colour } : { effect: look.effect };
+  return ['light', 'turn_on', { entity_id: ids, ...setting, ...(look.fade === undefined ? {} : { transition: look.fade }) }];
+}
 
 /** Has a white from warm to cool. */
 export const hasColorTemp = (hass: StateSource, id?: string) => colorModes(hass, id).indexOf('color_temp') > -1;
@@ -98,7 +104,7 @@ export const showsColor = (hass: StateSource, id?: string) => COLOURS.includes(S
 
 /** Can blink to show which one it is, and goes back to what it did (LightEntityFeature.FLASH). */
 export const canBlink = (hass: StateSource, id?: string) => !!(Number(attrOf(hass, id, 'supported_features')) & 8);
-export const blink = (id: string): Call => lightCall(id, { flash: 'short' });
+export const blink = (id: string): Call => ['light', 'turn_on', { entity_id: id, flash: 'short' }];
 
 /** The light's effects, if it can turn them off again. */
 export function effectsOf(hass: StateSource, id?: string) {

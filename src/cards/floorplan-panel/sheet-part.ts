@@ -141,7 +141,7 @@ export class SheetPart {
         if (room?.climate) card.targets.step(room.climate, Number(el.dataset.d));
         return;
       case 'mode':
-        if (room?.climate) void card.call(...modeCall(room.climate, el.dataset.m));
+        if (room?.climate && el.dataset.m) void card.call(...modeCall(room.climate, el.dataset.m));
         return;
       default:
     }
