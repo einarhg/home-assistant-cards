@@ -71,7 +71,8 @@ export function reveal(root: ShadowRoot, control: string, most = Infinity) {
   if (!el) return;
   const hidden = el.getBoundingClientRect().bottom + 10 - page.getBoundingClientRect().bottom;
   const by = Math.min(Math.max(hidden, 0), most);
-  if (by) page.scrollBy({ top: by, behavior: still() ? 'auto' : 'smooth' });
+  // Back below the top bar is a jump: Firefox ends a slide halfway when the panel gets shorter meanwhile, as when there are no posters after all.
+  if (by) page.scrollBy({ top: by, behavior: still() || by < 0 ? 'auto' : 'smooth' });
   if (still()) nameEdge(root);
 }
 
