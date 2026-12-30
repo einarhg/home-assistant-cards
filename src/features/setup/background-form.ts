@@ -7,7 +7,7 @@ import type { BackgroundStyle } from '../../home/settings.ts';
 import { html, live } from '../../ui/html.ts';
 import { ribbons } from '../../ui/ribbons.ts';
 import { downwards, halo, skyColours, subtleSky } from '../../ui/sky.ts';
-import { CORNER, EDGE, px, TINT } from '../../ui/styles.ts';
+import { CORNER, EDGE, px, SKY, TINT } from '../../ui/styles.ts';
 import { DraftForm } from './form.ts';
 import type { FormField } from './form.ts';
 
@@ -60,12 +60,25 @@ export class BackgroundForm extends DraftForm {
 }
 
 export const backgroundFormCss = `
-  .room.skies{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
-  .skies label{padding:${px(6)};border:1px solid ${EDGE};border-radius:${CORNER};cursor:pointer;container-type:inline-size}
+  .room.skies{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;container:skies / inline-size}
+  @container editor (min-width:660px){
+    .room.skies{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @container(width < 390px){
+    .room.skies{grid-template-columns:minmax(0,1fr)}
+  }
+  .skies label{align-content:start;gap:4px;padding:${px(8)};border:1px solid ${EDGE};border-radius:${CORNER};cursor:pointer;container-type:inline-size}
+  .skies label:focus-within{outline:2px solid ${SKY};outline-offset:2px}
   .skies .chosen{${TINT}}
   .sky-preview .sample,.skies .sample{position:relative;aspect-ratio:2;width:100%;overflow:hidden;border-radius:${px(14)}}
   .sky-preview{container-type:inline-size}
   .sky-preview .sample{display:block;aspect-ratio:auto;height:clamp(120px,26cqw,205px);margin-bottom:10px}
+  .sky-preview .pick{max-width:420px;margin-inline:auto}
   .sky-preview .pick>button{white-space:normal;min-width:44px;overflow-wrap:anywhere}
-  .skies .tick{padding:0 6px;overflow-wrap:anywhere}
+  .skies .tick{padding:0 4px;gap:8px;line-height:1.3;font-weight:550;overflow-wrap:anywhere}
+  .skies small{line-height:1.45;padding:0 4px 4px;overflow-wrap:anywhere}
+  @container skies (width < 360px){
+    .skies label{grid-template-columns:34% minmax(0,1fr);column-gap:8px}
+    .skies .sample{grid-row:1/3;align-self:center;aspect-ratio:1.25}
+  }
 `;

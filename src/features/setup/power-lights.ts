@@ -43,8 +43,8 @@ export const powerLightsCss = `
   .goes{margin:0;padding:8px 14px 12px;min-width:0;border:1px solid #ffffff33;border-radius:12px}
   .goes legend{padding:0 6px}
   .room .goes label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}
-  .room .goes input{flex:none;width:22px;height:22px;accent-color:${SKY}}
-  .goes span{flex:1;min-width:0;overflow-wrap:anywhere}
-  .goes small{color:${SOFT};font-size:14px}
+  .room .goes input{flex:none;margin:0;width:22px;height:22px;accent-color:${SKY}}
+  .goes span{flex:1;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+  .goes small{color:${SOFT};font-size:14px;max-width:45%;overflow-wrap:anywhere;text-align:right}
   .goes p{margin:4px 0 0;font-size:14px;color:${SOFT}}
 `;

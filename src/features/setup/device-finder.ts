@@ -114,7 +114,12 @@ export class DeviceFinder {
 }
 
 export const finderCss = `
-  .nokind{display:flex;align-items:center;gap:12px;padding:8px 14px}
-  .nokind>span{flex:1;min-width:0;overflow-wrap:anywhere}
-  .nokind small{display:block}
+  .listed>.room.adding{margin:8px 0 16px}
+  .adding .tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:8px}
+  .adding .tasks .btn{justify-content:flex-start;text-align:left;overflow-wrap:anywhere;line-height:1.3}
+  .adding .btn.wide{padding-block:10px;line-height:1.35}
+  .adding .btn.wide small,.nokind small{display:block;margin-top:3px;line-height:1.4}
+  .nokind{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:10px 14px}
+  .nokind>span{flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+  .nokind .btn{margin-left:auto;max-width:100%;overflow-wrap:anywhere}
 `;

@@ -6,7 +6,6 @@ import { marksCss } from './marks.ts';
 export const planCss = `
   /* The space left after the title, toolbar and save bar. The inspector below scrolls with the drawing. */
   .canvas .scroll:has(.workbench){display:flex;flex-direction:column;gap:12px;padding-block:12px}
-  .plan-top{flex:none}
   .workbench{flex:1;min-height:min(120px,55%);container-type:size}
   .workbench>.plan-box+div{padding-block:16px}
   .plan-box{position:relative;container-type:inline-size;width:min(100%,calc(100cqh * var(--shape)));margin:auto;border-radius:12px;overflow:clip;
@@ -22,9 +21,11 @@ export const planCss = `
   .plan text{fill:#dce8ff;text-anchor:middle;pointer-events:none}
   .underlay{position:absolute;pointer-events:none;--preview-width:100%}
   .plan-box>.plan{position:relative}
-  .plan-top{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px}
-  .plan-top nav{margin:0}
-  .plan-tools .btn{min-width:44px;padding-inline:4px}
+  .plan-top{flex:none;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px 16px}
+  .plan-top nav{margin:0;max-width:100%}
+  .plan-top .pick>button,.workbench .modes>button{white-space:normal;overflow-wrap:anywhere;min-width:44px;flex:auto;padding-block:5px}
+  .plan-tools .btn{min-width:44px}
+  .plan-tools [data-do=fit]{padding-inline:6px;font-variant-numeric:tabular-nums}
   .plan text{paint-order:stroke;stroke:${NAVY};stroke-width:3px}
   .plan .metre{stroke:#ffffff14;stroke-width:1}
   .plan .run{stroke:#ffc861;stroke-width:3;stroke-linecap:round;pointer-events:none}
@@ -51,7 +52,12 @@ export const planCss = `
   ${marksCss}
   .plan-tools{display:flex;justify-content:flex-end;gap:6px;margin-left:auto;flex-wrap:wrap}
   .plan-tools [data-do=redo]{margin-right:8px}
-  .workbench .modes{margin:0 0 12px}
+  .workbench .modes{margin:0 0 16px}
+  .workbench .modes+p{margin-top:0}
+  @container(width < 640px){
+    .plan-top nav{flex:1 0 100%}
+    .plan-tools{width:100%;justify-content:center}
+  }
   @container(width < 380px){
     .plan-tools{gap:2px;justify-content:space-between;width:100%}
     .plan-tools [data-do=redo]{margin-right:0}
@@ -68,7 +74,8 @@ export const planCss = `
   .nudge span{font-size:${TYPE.small};color:${SOFT};margin-left:6px}
   .offer{margin:12px 0;padding:4px 14px 14px;border-radius:12px;border:1px solid ${SKY}59;background:${SKY}14}
   .offer p{margin:10px 0}
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:12px}
   .symbols{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-  .symbols svg{width:56px;height:56px}
+  .symbols .btn.tile{justify-content:flex-start;padding-block:12px;overflow-wrap:anywhere}
+  .symbols svg{width:56px;height:56px;flex:none}
 `;

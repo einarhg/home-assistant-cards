@@ -177,11 +177,16 @@ export class DeviceSwap {
 
 export const swapCss = `
   .room .exchanged{list-style:none;padding:0}
-  .exchanged li{display:grid;gap:${px(4)};padding:${px(8)} 0;border-top:1px solid ${EDGE}}
+  .exchanged li{display:grid;gap:${px(6)};padding:${px(12)} 0;border-top:1px solid ${EDGE}}
   .exchanged b{font-weight:500}
   .exchanged div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:${px(8)};font-size:${TYPE.words}}
   .exchanged ha-icon{--mdc-icon-size:18px;color:${SOFT}}
   .exchanged :is(span,em){min-width:0;overflow-wrap:anywhere}
-  .exchanged small{display:block}
+  .exchanged small{display:block;line-height:1.4;margin-top:3px}
+  .exchanged div{line-height:1.4}
+  @container(width < 460px){
+    .exchanged div{grid-template-columns:minmax(0,1fr);gap:4px}
+    .exchanged ha-icon{transform:rotate(90deg)}
+  }
   .exchanged em{font-style:normal;color:${BAD}}
 `;

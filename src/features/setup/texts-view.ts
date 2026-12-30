@@ -81,14 +81,19 @@ export const textsCss = `
   .find{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
   .find input{flex:1 1 240px;min-height:44px;min-width:0;padding:0 12px;border-radius:12px;border:1px solid #ffffff66;background:${WELL};
     color:inherit;font:inherit;font-size:16px}
-  .find select{width:auto}
+  .find select{width:auto;max-width:100%}
+  @container(width < 520px){
+    .find select{flex:1 0 100%}
+    .text label:has(small){display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+    .text label textarea{width:100%}
+  }
   .texts summary ha-icon{margin-left:auto;opacity:.6}
   .texts [open] summary ha-icon{transform:rotate(180deg)}
-  .text{display:grid;gap:6px;padding:10px 0}
+  .text{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:14px 0}
   .text+.text{border-top:1px solid ${EDGE}}
-  .text>span,.text small{font-size:14px;color:${SOFT};overflow-wrap:anywhere}
+  .text>span,.text small{font-size:14px;line-height:1.45;color:${SOFT};overflow-wrap:anywhere}
   .text label{display:flex;align-items:center;gap:10px}
-  .text small{flex:0 0 84px}
+  .text small{flex:0 0 96px}
   .text textarea{flex:1;min-width:0;height:auto;min-height:44px;margin:0;padding:10px 12px;font:inherit;font-size:16px;line-height:1.4;
     white-space:pre-wrap;resize:none;field-sizing:content}
   .text.own textarea{border-color:${SKY}}

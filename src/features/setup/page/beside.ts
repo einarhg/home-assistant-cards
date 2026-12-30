@@ -153,6 +153,9 @@ export function versionHtml(lock: string | undefined) {
 }
 
 export const besideCss = `
+  .scroll:has([data-a=make])>ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));
+    gap:8px 24px;margin-block:16px;padding:14px 14px 14px 32px;background:${TRAY};border-radius:12px}
+  .scroll:has([data-a=make])>ul li::marker{color:${SOFT}}
   .extras{list-style:none;padding:0;margin:0 0 12px}
   .extras li{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid ${EDGE};line-height:1.35}
   .extras ha-icon{flex:none;--mdc-icon-size:22px;color:${SOFT}}
@@ -160,7 +163,7 @@ export const besideCss = `
   .extras .broken ha-icon{color:#f8cf9c}
   .extras b{display:block;font-weight:500}
   .extras span{min-width:0}
-  .extras small{overflow-wrap:anywhere}
+  .extras small{display:block;margin-top:4px;line-height:1.45;overflow-wrap:anywhere}
   .fill{margin:8px 0;padding:10px;border-radius:10px;background:${TRAY};font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
   .nowhere{margin:14px 0;padding:12px 0 0;border-top:1px solid ${EDGE}}
   .version{display:block;margin-top:18px;line-height:1.5}

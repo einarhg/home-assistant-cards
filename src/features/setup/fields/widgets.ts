@@ -80,7 +80,8 @@ export function ticksHtml(at: string, options: readonly (readonly [value: string
 export const numbersText = (value: unknown) => (Array.isArray(value) ? value.map((n) => numberText(Number(n))).join('  ') : '');
 
 export const widgetsCss = `
-  .field{display:grid;gap:4px;min-width:0}
+  .field{display:grid;gap:5px;min-width:0}
+  .field>:is(label,div[role=group])>span:first-child{font-size:${TYPE.words};font-weight:550;line-height:1.4;overflow-wrap:anywhere}
   .field>div{display:grid;gap:6px;min-width:0}
   .field em{font-style:normal;font-size:${TYPE.small};color:${WARN}}
   .room :is(.hint,.wrong){font-size:${TYPE.small};line-height:1.4;color:${SOFT}}
@@ -90,7 +91,7 @@ export const widgetsCss = `
   .unit{display:flex;align-items:center;gap:10px;min-width:0}
   .room .unit input{flex:1;width:0}
   .unit>span{flex:none;min-width:22px;color:${SOFT}}
-  .room .tick small{display:block;line-height:1.35}
+  .room .tick small{display:block;margin-top:3px;line-height:1.4}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .picker{display:grid;gap:6px;min-width:0}
   .picker>.btn,.item>.btn{justify-content:space-between;padding-inline:18px 14px;text-align:left}
@@ -102,7 +103,9 @@ export const widgetsCss = `
   .options{display:grid;grid-auto-rows:max-content;max-height:min(46vh,420px);overflow-y:auto;overscroll-behavior:contain}
   .options h4{margin:12px 4px 4px;font-size:${TYPE.small};font-weight:600;color:${SOFT}}
   .options .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:6px 4px;border-top:1px solid ${EDGE}}
-  .options small{display:block}
+  .options .row>span{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+  .options small{display:block;margin-top:3px;line-height:1.4}
+  .options .row:focus-visible{outline-offset:-2px}
   .options [aria-pressed=true]{color:${SKY}}
   .options ha-icon{flex:none;--mdc-icon-size:20px}
   .choices.icons{grid-template-columns:repeat(auto-fill,minmax(44px,1fr));justify-items:center}
@@ -119,6 +122,9 @@ export const widgetsCss = `
   .room legend{padding:0 6px}
   .room details{padding:0}
   .room details[open]{display:grid;gap:14px;padding-bottom:8px}
-  .item{display:grid;gap:12px}
+  .item{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .item:has(>.btn[aria-expanded=true]){padding-bottom:10px}
+  .item>.btn>span{flex:1}
+  .field>div:has(>.item){gap:10px}
   .room h3{margin:8px 0 0}
 `;

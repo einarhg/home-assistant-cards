@@ -41,12 +41,22 @@ export function compareHtml(before: Settings, after: Settings, hass: SetupHass, 
 export const compareCss = `
   .compare,.create{${CARD};background:${PANEL};color:${TEXT};width:min(94vw,760px);padding:20px;max-height:88dvh;overflow:auto}
   .compare::backdrop,.create::backdrop{background:#030814b8}
-  .compare h2{margin-bottom:14px}
+  .compare{container:review / inline-size;scroll-padding-bottom:80px}
+  .compare h2{margin-bottom:16px}
+  .compare .sky-preview small{display:block;margin-bottom:8px}
+  .compare .sky-preview .sample{margin-bottom:0}
+  @container review (width < 400px){
+    .compare .comparison{grid-template-columns:minmax(0,1fr);gap:16px}
+  }
+  @container review (min-width:480px){
+    .compare nav{justify-content:flex-end}
+    .compare nav>.btn{flex:0 1 auto;min-width:120px;max-width:100%;overflow-wrap:anywhere}
+  }
   .compare .difference{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid ${EDGE};
     overflow-wrap:anywhere;font-size:${TYPE.words};line-height:1.5}
   .difference>div{min-width:0}
   .difference strong,.difference ha-icon{color:${SKY}}
   .difference b,.difference strong{font-weight:550}
   .difference ha-icon{--mdc-icon-size:16px}
-  .compare nav{position:sticky;bottom:-20px;background:${PANEL};padding:12px 0}
+  .compare nav{position:sticky;bottom:-20px;background:${PANEL};padding:12px 0 16px;margin-bottom:-16px;border-top:1px solid ${EDGE}}
 `;

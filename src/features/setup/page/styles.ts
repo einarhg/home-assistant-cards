@@ -22,7 +22,7 @@ export const CSS = `${panelCss}
   .scroll{overflow:auto;min-height:0;flex:1;padding:4px;margin-inline:-4px;scroll-padding:6px}
   .save{border-top:1px solid ${EDGE};padding-top:8px;display:flex;flex-direction:column;max-height:45%}
   .save .row{overflow-wrap:anywhere;min-height:44px;color:${SKY};text-align:left}
-  .save .check{margin:0;padding:4px 14px}
+  .save .check{margin:0;padding:4px 0}
   .save .check:empty{display:none}
   .save>.refused{overflow:auto}
   .save>nav{margin:0;flex:none}
@@ -32,29 +32,44 @@ export const CSS = `${panelCss}
   code{color:#f8cf9c}
   .wrong li{margin:6px 0}
   details{border-top:1px solid ${EDGE};padding:6px 0}
-  summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:16px}
+  summary{min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:${TYPE.words};line-height:1.4}
+  summary::-webkit-details-marker{display:none}
+  :is(summary,input,textarea,select):focus-visible{outline:2px solid ${SKY};outline-offset:2px}
+  .lookup input:focus-visible{outline:none}
+  .lookup:has(input:focus-visible){outline:2px solid ${SKY};outline-offset:2px}
   summary b{margin-left:auto;background:${TRAY};border-radius:12px;padding:2px 10px;font-weight:550}
   textarea{width:100%;height:min(56vh,640px);margin-top:14px;padding:12px;border-radius:14px;
     border:1px solid #ffffff26;background:${TRAY};color:${TEXT};font:13px/1.5 ui-monospace,Consolas,monospace;
     white-space:pre;resize:vertical}
   details textarea{height:min(40vh,420px);margin:0 0 10px}
-  .new{display:flex;gap:10px}
-  .new span{flex:1;align-self:center}
-  .new input{flex:1;min-width:0;padding:0 12px;border-radius:14px;
+  .scroll>p:first-child,.scroll>textarea:first-child{margin-top:0}
+  .scroll>textarea,.scroll>details>textarea[data-module]{display:block;tab-size:2;line-height:1.6;padding:16px;scroll-padding:16px}
+  .scroll>textarea{margin-bottom:16px}
+  .scroll>details:has(>textarea[data-module])>summary{min-height:52px;overflow-wrap:anywhere}
+  .new{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .scroll>.new:last-child{margin-bottom:0}
+  .new span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+  .new input{flex:1 1 160px;min-width:0;min-height:44px;padding:0 12px;border-radius:14px;
     border:1px solid #ffffff26;background:${TRAY};color:${TEXT};font:15px ui-monospace,Consolas,monospace}
   .check{min-height:28px;margin:10px 2px;font-size:14px;color:${GOOD}}
   .check:has(ul){color:inherit}
   nav{margin-top:14px}
+  .new>.btn{max-width:100%;margin-left:auto;overflow-wrap:anywhere}
+  @container(width < 440px){
+    .scroll>.new>input,.scroll>.new>.btn{flex:1 0 100%}
+  }
   h3{margin:22px 0 6px;font-size:${TYPE.small};font-weight:600;color:${SOFT}}
   details>details{margin-left:12px}
-  summary::before{content:"›";color:${SKY};font-size:20px}
-  details[open]>summary::before{transform:rotate(90deg)}
-  .texts summary::before{display:none}
+  summary::before,:is(.repair,.away,.more,.advanced,.request)>summary::after{
+    content:'';display:block;flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0}
+  summary::before{color:${SKY};transform:rotate(-45deg);margin-inline:2px 4px}
+  details[open]>summary::before{transform:rotate(45deg)}
+  .texts summary::before,.value summary::before{display:none}
   .repair>summary{color:${WARN}}
   :is(.repair,.away,.more,.advanced,.request)>summary{min-height:max(44px,${px(48)});font-size:${TYPE.words};font-weight:550;overflow-wrap:anywhere}
   :is(.repair,.away,.more,.advanced,.request)>summary::before{display:none}
-  :is(.repair,.away,.more,.advanced,.request)>summary::after{content:'⌄';color:${SOFT};font-size:${TYPE.title}}
-  :is(.repair,.away,.more,.advanced,.request)[open]>summary::after{transform:rotate(180deg)}
+  :is(.repair,.away,.more,.advanced,.request)>summary::after{color:${SOFT};transform:rotate(45deg);margin-inline:2px 4px}
+  :is(.repair,.away,.more,.advanced,.request)[open]>summary::after{transform:rotate(225deg)}
   :is(.repair,.away,.more,.advanced,.request)>summary ha-icon{--mdc-icon-size:${px(20)};flex:none}
   :is(.repair,.away,.more,.advanced,.request){padding:0}
   .advanced>summary>span{flex:1}
