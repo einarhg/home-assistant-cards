@@ -2,6 +2,7 @@
 // turns, moves over by one and comes back.
 
 import { say } from '../../core/say.ts';
+import { endless, LARGE, paced } from '../../ui/beat.ts';
 import { levelColor } from '../../ui/colors.ts';
 import { html, svg } from '../../ui/html.ts';
 
@@ -26,16 +27,27 @@ const robotBody = (color: string) => svg`
   <rect x="27" y="19.8" width="10" height="3.8" rx="1.9" fill=${color}></rect>
   <circle cx="32" cy="35.3" r="7.6" fill="#8693a7"/><circle cx="32" cy="34.5" r="7" fill="#334155"/><circle cx="32" cy="34" r="5" fill="#e8edf4"/>`;
 
+/** How long it takes for a row, for the way to the next one and for each turn, in seconds. */
+const [ALONG, ASIDE, AROUND] = [2.4, 1.8, 2 / 3];
+/** From one place to another, slower at both ends, as in a few straight pieces. */
+const eased = (seconds: number, from: readonly number[], to: readonly number[], look: (...at: number[]) => string) => [0.25, 0.5, 0.75, 1].map((t) =>
+  [seconds / 4, look(...from.map((v, i) => +(v + (to[i]! - v) * t * t * (3 - 2 * t)).toFixed(2)))] as const);
+const turned = (degrees: number) => `transform:rotate(${degrees}deg)`, passed = (x: number, y: number) => `transform:translate(${x}px,${y}px)`;
+const turn = (from: number, to: number) => eased(AROUND, [from], [to], turned);
+const pass = (seconds: number, from: readonly number[], to: readonly number[]) => eased(seconds, from, to, passed);
+const STEER = endless('steer', LARGE, turned(0), [ALONG, turned(0)], ...turn(0, 90), [ASIDE, turned(90)], ...turn(90, 180), [ALONG, turned(180)],
+  ...turn(180, 90), [ASIDE, turned(90)], ...turn(90, 0));
+const PASS = endless('pass', LARGE, passed(0, 0), ...pass(ALONG, [0, 0], [0, ROW]), [AROUND, passed(0, ROW)], ...pass(ASIDE, [0, ROW], [-OVER, ROW]),
+  [AROUND, passed(-OVER, ROW)], ...pass(ALONG, [-OVER, ROW], [-OVER, 0]), [AROUND, passed(-OVER, 0)], ...pass(ASIDE, [-OVER, 0], [-2 * OVER, 0]),
+  [AROUND, passed(-2 * OVER, 0)]);
+
 /** What moves in it while it cleans. It faces where it drives, and the floor goes the other way. Goes with `spin` of ui/styles.ts. */
 export const robotMotionCss = `
   .bot .b{transform-box:view-box;transform-origin:32px 32px}
-  .bot.on .b{animation:steer 11s ease-in-out infinite}
-  .bot.on .ground{animation:pass 11s cubic-bezier(.3,.1,.7,.9) infinite}
-  .bot.on .br{animation:spin .6s linear infinite reverse}
-  @keyframes steer{0%,22%{transform:rotate(0deg)}28%,44%{transform:rotate(90deg)}50%,72%{transform:rotate(180deg)}
-    78%,94%{transform:rotate(90deg)}100%{transform:rotate(0deg)}}
-  @keyframes pass{0%{transform:translate(0,0)}22%,28%{transform:translate(0,${ROW}px)}44%,50%{transform:translate(${-OVER}px,${ROW}px)}
-    72%,78%{transform:translate(${-OVER}px,0)}94%,100%{transform:translate(${-2 * OVER}px,0)}}
+  .bot.on .b{animation:${STEER.run}}
+  .bot.on .ground{animation:${PASS.run}}
+  .bot.on .br{animation:${paced('spin', 0.6, LARGE)} reverse}
+  ${STEER.keyframes}${PASS.keyframes}
 `;
 
 /** The robot on a round piece of floor in the colour of what it does. */

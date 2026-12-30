@@ -5,7 +5,8 @@ import { between, clamp, smooth } from '../../../core/num.ts';
 import type { BackgroundStyle } from '../../../home/settings.ts';
 import type { Look } from './look.ts';
 import { drifting } from './clouds.ts';
-import { BEAT, gliding } from './motion.ts';
+import { BEAT, nearestBeats } from '../../../ui/beat.ts';
+import { gliding } from './motion.ts';
 import { FIELD, field, randoms, valueAt } from './noise.ts';
 import type { Outside } from './outside.ts';
 import { canvas, free } from './picture.ts';
@@ -124,7 +125,7 @@ function streak(layer: Layer) {
 
 /** A layer over an area of this size: a picture that repeats the way it falls, and slides until it is where it was. */
 export function fallingPicture(layer: Layer, [width, height]: readonly [number, number], seed: number) {
-  const { angle, loop, pace, count, squalls, scale } = layer;
+  const { kind, angle, loop, pace, size, count, squalls, scale } = layer;
   const [sin, cos] = [Math.sin((angle * Math.PI) / 180), Math.cos((angle * Math.PI) / 180)];
   const across = Math.ceil(Math.abs(width * cos) + Math.abs(height * sin)), down = Math.ceil(Math.abs(width * sin) + Math.abs(height * cos));
   const stamp = streak(layer);
@@ -144,8 +145,10 @@ export function fallingPicture(layer: Layer, [width, height]: readonly [number, 
   free([stamp, once]);
   const at = (y: number) => `translate(${Math.round(width / 2)}px,${Math.round(height / 2)}px) rotate(${(-angle).toFixed(2)}deg)`
     + ` translate(${-across / 2}px,${(-down / 2 + y).toFixed(1)}px) scale(${scale})`;
+  // A soft flake may go half its own width in a step. Twice as many steps look the same, and have the whole page drawn twice as often.
+  const beats = kind === 'snow' ? nearestBeats((size / 2 / pace) * BEAT, 2) : 1;
   picture.className = 'gliding';
-  picture.style.cssText = gliding({ from: at(-loop), to: at(0), length: loop, pace });
+  picture.style.cssText = gliding({ from: at(-loop), to: at(0), length: loop, pace, beats });
   return picture;
 }
 

@@ -14,7 +14,7 @@
 <button class="pl-art pic" aria-label="Music library" data-pl="lib" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info" role="button" tabindex="0">
-<div class="pl-k"><span class="eq"><i style="animation-delay:-0.00s"></i><i style="animation-delay:-0.23s"></i><i style="animation-delay:-0.46s"></i><i style="animation-delay:-0.69s"></i><i style="animation-delay:-0.92s"></i></span><span>Now playing · Lounge</span></div>
+<div class="pl-k"><span class="eq"><i style="animation-delay:-0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-1.2667s"></i><i style="animation-delay:-0.0667s"></i></span><span>Now playing · Lounge</span></div>
 <div class="pl-t">Play That Funky Music</div>
 <div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">

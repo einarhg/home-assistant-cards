@@ -4,6 +4,7 @@
 
 import { smooth } from '../../../core/num.ts';
 import type { BackgroundStyle } from '../../../home/settings.ts';
+import { endless, LARGE } from '../../../ui/beat.ts';
 import { bankAhead, cloudBands, drifting } from './clouds.ts';
 import { fallingPicture, layersOf, veil } from './falling.ts';
 import { lookOf, skyCss } from './look.ts';
@@ -140,11 +141,15 @@ export class Backdrop {
   }
 }
 
+/** Twice in a moment, and then a long time nothing. */
+const LIGHTNING = endless('lightning', LARGE, 'opacity:0',
+  [10, 'opacity:0'], [0.03, 'opacity:.85'], [0.04, 'opacity:.15'], [0.04, 'opacity:.6'], [0.2, 'opacity:0'], [0.7, 'opacity:0']);
+
 export const backdropCss = (sky: string) => `
   ${sky}{overflow:hidden;contain:strict}
   ${sky}>*,${sky}>*>*{position:absolute;inset:0}
   ${sky} canvas{inset:auto;left:0;top:0}
   .lightning{opacity:0;background:radial-gradient(70% 90% at 68% 12%,rgba(214,206,255,.6),rgba(150,140,255,.22) 45%,transparent 80%)!important;
-    animation:lightning 11s linear infinite}
-  @keyframes lightning{0%,91.4%,100%{opacity:0}91.6%{opacity:.85}92%{opacity:.15}92.4%{opacity:.6}94%{opacity:0}}
+    animation:${LIGHTNING.run}}
+  ${LIGHTNING.keyframes}
   ${motionCss}`;

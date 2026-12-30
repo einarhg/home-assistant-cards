@@ -1,6 +1,8 @@
 // How furniture looks on the plan: the symbols (furniture/), and the classes for a home's own drawing. Homes use these
 // names in their settings, so they stay. docs/floor-plan.md lists them.
 
+import { breath, endless, SMALL } from '../../ui/beat.ts';
+
 /** The lines of furniture and the inside of what is solid. The light and the colour of the floor show through both. */
 export const FURNITURE_LINE = 'rgba(225,235,255,.32)';
 export const FURNITURE_FILL = 'rgba(255,255,255,.045)';
@@ -8,6 +10,11 @@ export const FURNITURE_FILL = 'rgba(255,255,255,.045)';
 /** The filling of what is soft: lighter in the middle, whichever way it is turned. Once in a drawing with furniture. */
 export const SOFT = '<defs><radialGradient id="furniture-soft"><stop stop-color="#e1ebff" stop-opacity=".2"/>'
   + '<stop offset="1" stop-color="#e1ebff" stop-opacity=".07"/></radialGradient></defs>';
+
+const RIPPLE = breath('ripple', 10, 0.78, 1), MIST = breath('mist', 9, 0.7, 1);
+/** A wisp rises, and is gone before it is up. */
+const wisp = (opacity: number, y: number) => `opacity:${opacity};transform:translateY(${y}px)`;
+const STEAM = endless('steam', SMALL, wisp(0, 8), [3.2, wisp(0.8, -4)], [4.8, wisp(0, -22)]);
 
 export const artworkCss = [
   `.f{fill:none;stroke:${FURNITURE_LINE};stroke-width:2;stroke-linejoin:round;stroke-linecap:round}`,
@@ -37,15 +44,15 @@ export const artworkCss = [
   '.vn{fill:none;stroke:rgba(225,240,230,.22);stroke-width:1}',
   '.f.ghost{fill:rgba(255,255,255,.03);stroke:rgba(225,235,255,.42);stroke-dasharray:7 7}',
   '.tub{fill:url(#water);opacity:.25;transition:opacity 1s}',
-  '.tub.on{opacity:.9;animation:ripple 5s ease-in-out infinite}',
-  '@keyframes ripple{0%,100%{opacity:.78}50%{opacity:1}}',
+  `.tub.on{opacity:.9;animation:${RIPPLE.run}}${RIPPLE.keyframes}`,
   '.steam{opacity:0;transition:opacity 1s}',
   '.shower{opacity:0;transition:opacity 3s;pointer-events:none}',
-  '.shower .mist{fill:rgba(225,240,255,.16);stroke:none;animation:mist 9s ease-in-out infinite}',
-  '@keyframes mist{0%,100%{opacity:.7}50%{opacity:1}}',
+  '.shower .mist{fill:rgba(225,240,255,.16);stroke:none;opacity:.7}',
+  // Nothing moves while nobody sees it
+  `.shower:has(.steam.on) .mist{animation:${MIST.run}}${MIST.keyframes}`,
   '.steam.on{opacity:1}',
-  '.steam path{fill:none;stroke:rgba(255,255,255,.35);stroke-width:3;stroke-linecap:round;animation:steam 6s ease-in-out infinite}',
-  '.steam path:nth-child(2){animation-delay:-2s}',
-  '.steam path:nth-child(3){animation-delay:-4s}',
-  '@keyframes steam{0%{opacity:0;transform:translateY(8px)}40%{opacity:.8}100%{opacity:0;transform:translateY(-22px)}}',
+  '.steam path{fill:none;stroke:rgba(255,255,255,.35);stroke-width:3;stroke-linecap:round;opacity:0}',
+  `.steam.on path{opacity:1;animation:${STEAM.run}}${STEAM.keyframes}
+  .steam.on path:nth-child(2){animation-delay:${STEAM.late(1 / 3)}}
+  .steam.on path:nth-child(3){animation-delay:${STEAM.late(2 / 3)}}`,
 ].join('');

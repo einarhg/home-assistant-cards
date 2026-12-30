@@ -42,6 +42,27 @@ In [the settings document](settings.md#home) the choice is `home.background_styl
 All four keep the light and shadows on the plan, snow on the ground, the forecast and warnings. A room panel playing music
 still shows the cover of the album when it has one.
 
+## Slow screens
+
+A small wall panel has a weak graphics chip, and drawing is most of its work. All that moves on the cards moves in few steps and at the same moments, so a
+panel that nobody touches draws a few times a second, or thirty in the rain, and not sixty. If one is still slow, try these in this order:
+
+1. **Plain glass:** `glass: plain` on the card. Nothing behind its buttons and cards is blurred any more, and they are nearly solid. It
+   takes any card, and the cards that open within it have it too. `glass: frosted`, or no such line, is the usual look. New in 3.4.0.
+2. **Less motion** in the settings of the device, for example **Remove animations** on Android and **Reduce Motion** on an iPad. The weather stands
+   still then, and the glows are steady.
+3. **A calmer [background](#background-style)** for the whole home. On the map only `ribbons` has no moving weather, on the other pages `classic`
+   has none either.
+
+```yaml
+type: custom:room-panel-card
+room: study
+page: home
+glass: plain
+```
+
+An option counts for every screen that shows the dashboard. Give a slow tablet a dashboard of its own if the others should keep the frosted glass.
+
 ## Home Map
 
 `custom:floorplan-panel-card`
@@ -49,6 +70,7 @@ still shows the cover of the album when it has one.
 | Option | What it does |
 |---|---|
 | `floor` | The floor that shows first, by its ID. The first one unless set |
+| `glass` | `plain` for a [slow screen](#slow-screens) |
 
 With one available tab the map opens it without a tab bar. If Home is left out, a missing or outdated link opens the first available tab.
 With no available tabs the plan opens on Home.
@@ -128,7 +150,6 @@ rain, snow and fog are all round it, and stay out of the rooms. A room that is
   and the lamps on the way out.
 
 Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still.
-That is also the way to spare a slow wall tablet.
 
 With no room selected, the side panel begins with the home's buttons (`actions`), followed by [music and films](#music-and-films) and weather.
 A running script shows **Stop**. Holding Enter cannot confirm a command. Press again after releasing the key.
@@ -418,6 +439,7 @@ are one lamp.
 | `room` | Room ID from the settings. Defaults to the main room. An unknown ID displays an error |
 | `page` | Use `home` and, if needed, `music` in separate panel views |
 | `hide` | List any combination of `films`, `music` and [`photos`](#photos-when-nobody-uses-the-screen). Invalid values display an error |
+| `glass` | `plain` for a [slow panel](#slow-screens). Set it on the music view too |
 
 For a study panel with music but no films or idle photos, use this card configuration. Apply the same
 `room` and `hide` options to the music view.
@@ -731,7 +753,7 @@ These work on any dashboard.
 
 | Card | Shows | Options |
 |---|---|---|
-| `custom:lights-panel-card` | Every light, by room | `room`: opens there |
+| `custom:lights-panel-card` | Every light, by room | `room`: opens there. `glass`: `plain` for a [slow screen](#slow-screens) |
 | `custom:fancy-hero-card` | The sky, weather and a greeting, with chips for what goes on | |
 | `custom:fancy-washer-card` | An appliance, with its controls | `device`: which one, by its ID |
 | `custom:fancy-climate-card` | Thermostat dials | |

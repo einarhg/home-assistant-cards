@@ -1,6 +1,7 @@
 // The player for a page that stays open: the cover is a record's sleeve, and the record slides out and turns while
 // music plays. Its buttons are the shared player's (bindPlayer, tickPlayers). CSS: deckCss, after playerCss.
 
+import { LARGE, paced } from '../../ui/beat.ts';
 import { html, live, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -57,7 +58,7 @@ export const deckCss = `
   .dk-disc i{inset:33%;border-radius:50%;background:#2c3a5f var(--art,none) center/cover}
   .deck.playing .dk-sleeve{transform:translate(-74%,-50%)}
   .deck.playing .dk-disc{transform:translate(-22%,-50%)}
-  .deck.playing .dk-disc i{animation:dk-turn 5s linear infinite}
+  .deck.playing .dk-disc i{animation:${paced('dk-turn', 5, LARGE)}}
   @keyframes dk-turn{to{transform:rotate(1turn)}}
   .dk-title{margin-top:${px(12)};cursor:pointer}
   .deck .pl-t{margin:0;line-height:1.3}

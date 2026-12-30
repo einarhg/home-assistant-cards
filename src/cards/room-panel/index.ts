@@ -195,7 +195,9 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   override shouldUpdate(hass: PanelHass | undefined) {
+    const { page } = this;
     this.photos.update();
+    if (page !== this.page) this.drawnAs = null; // a photo comes or goes by what others read
     if (!this.room && ['home', 'lights', 'rest'].includes(this.page)) {
       draw(html`<p>${say('This home has no rooms in its settings')}</p>`, this.shadowRoot);
       return false;

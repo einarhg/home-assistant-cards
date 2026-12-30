@@ -31,6 +31,31 @@ export const mapActions: Behavior[] = [
     },
   },
   {
+    name: 'a heater that draws a little more has the map drawn only while its readings show, and its badge knows at once', scenario: 'heater-keeping',
+    async check(page) {
+      const draw = (watts: string) => page.evaluate((watts) => {
+        const { card, root } = window.testCard(), counted = card as typeof card & { render(): unknown };
+        let times = 0;
+        counted.render = () => {
+          times++;
+          return Object.getPrototypeOf(counted).render.call(counted);
+        };
+        const id = 'sensor.demo_hot_tub_power', { states } = card.hass, now = new Date().toISOString();
+        card.hass = { ...card.hass, states: { ...states, [id]: { ...states[id]!, state: watts, last_updated: now, last_reported: now } } };
+        return { times, name: root.getElementById('bd-hot-tub')!.getAttribute('aria-label')!, big: root.querySelector('.meter .big')?.textContent };
+      }, watts);
+      const open = await draw('41');
+      assert.ok(open.times && open.big?.includes('41'), JSON.stringify(open));
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !window.testCard().root.querySelector('.sheet.open'));
+      await draw('42');
+      const { times, name } = await draw('43');
+      assert.equal(times, 0);
+      assert.match(name, /43 W/);
+      assert.ok((await draw('2140')).times, 'it may be heating now');
+    },
+  },
+  {
     name: 'the badge of a metered heater says what it is doing, whole on a phone and still in its own narrow room', scenario: 'heater-keeping',
     async check(page) {
       await page.keyboard.press('Escape');
