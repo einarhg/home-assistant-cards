@@ -1,89 +1,119 @@
-# Home cards for Home Assistant
+![Home cards for Home Assistant — two floors of a townhouse, lit in amber, violet and blue. Draw your floor plan. Choose your controls.](docs/pictures/home-cards.webp)
 
-**Turn your floor plan into a live control panel.** Tap a lamp where it hangs, drag across a room to dim it, or pick the rooms your robot should clean. Sunlight moves through your windows and the sky follows your local weather.
+<p align="center">
+  <strong><a href="#set-up-your-home">Get started</a></strong> &nbsp; · &nbsp;
+  <a href="#customize-your-home">Customize</a> &nbsp; · &nbsp;
+  <a href="#photo-frame">New in v3.3.0</a> &nbsp; · &nbsp;
+  <a href="docs/devices.md#what-works-today">Device support</a> &nbsp; · &nbsp;
+  <a href="#documentation">Guides</a>
+</p>
+
+# Customize your home
+
+With **Home cards for Home Assistant**, your floor plan is the dashboard. Put each lamp where it hangs, decide which lights follow the room switch and give each wall panel its own shortcuts. Edit [one set of settings](config/README.md) for every screen, right in Home Assistant.
+
+![Home settings with a sofa selected for resizing on the left and the same floor on a phone at sunset on the right](docs/pictures/design.webp)
+
+**Draw it yourself** in the [floor plan editor](docs/cards.md#the-floor-plan-by-hand) or **start from a picture** with [an LLM](#with-an-llm). Drag walls, windows and furniture into place. Aim spotlights, trace light strips and set north so the sun falls through the right windows.
+
+## Pick the sky
+
+Preview your home by day, at dusk and at night. Choose [detailed weather, softer motion or still ribbons of colour](docs/cards.md#background-style). The light on the floor still follows the sun and your lamps.
+
+![The four background choices at dusk in Home settings. Classic, Abstract weather, Subtle weather and Ribbons](docs/pictures/skies.webp)
+
+## Build a tab around a routine
+
+In this townhouse, the **Garage** tab puts the car charger, garage door and dryer together. Check when the car will be ready, change the charging limit or open the door with a confirmation tap.
+
+![A custom Garage tab with a solar-only charger set to 16 A, a garage door button and the dryer beside the plan](docs/pictures/garage.webp)
+
+[Make your own collection](docs/tabs.md#collections) from existing devices, buttons and links. Show it on the map or as a standalone card. You can also reorder the built-in tabs and add [Security and Energy](docs/tabs.md).
+
+## Control each room from your phone
+
+![Three views of the same home. A vacuum set to clean two rooms, coloured lamps upstairs and a downstairs temperature map in the snow](docs/pictures/controls.webp)
+
+- **[Chores](docs/cards.md#chores)** · Pick the hall and kitchen, then send a compatible vacuum to just those rooms. Keep a [laundry reminder](home-assistant/README.md#a-finished-load-that-is-still-inside) until you empty the machine.
+- **[Lights](docs/cards.md#lights)** · Drag across a room to dim it. Adjust a single bulb or [keep the desk lamp independent](config/README.md#example) when you switch off the room.
+- **[Climate](docs/cards.md#climate)** · Colour the plan by temperature or humidity. Tap a room for its thermostat and a day, week or month of history.
+
+Warnings for open doors, leaks and smoke appear above the map. The heart opens [Home health](docs/cards.md#home-health), where you can track down a silent sensor, an offline device or a failing battery.
+
+## From the kitchen to the sofa
+
+Pick an album, add tracks to the queue and move the music to another speaker with [Music Assistant](docs/cards.md#music-and-films).
+
+![Music Assistant albums and playlists over the floor plan with a record player and controls to move playback between speakers](docs/pictures/library.webp)
+
+For movie night, [resume a Plex film](docs/cards.md#new-to-watch) from its poster. Set a brightness for each group of lamps, then [let the lights follow playback](home-assistant/README.md#films). Pause for a break and the lights come up. Turn off the TV and the room returns to its previous lighting.
+
+## Photo frame
+
+**New in v3.3.0** · A [room panel](docs/cards.md#room-panel) can show the thermostat, lights and music while you use it, then display a favourite photo with the time and weather. The first tap brings back the controls without activating them.
+
+![The same wall panel in use and idle, showing room controls and a mountain fjord at sunset](docs/pictures/photo-frame.webp)
+
+Choose a [media folder and idle delay](docs/cards.md#photos-when-nobody-uses-the-screen) in **Settings → General**. Exclude individual room panels with `hide: [photos]`. On Home Map, tap the heart and enable **Photos on this screen** on each tablet you choose. Guest mode keeps photos hidden.
+
+## Set up your home
+
+Start with [one room](config/studio/settings.json), [a flat](config/example/settings.json) or [two floors](config/townhouse/settings.json). You can use the smaller cards before you have a floor plan.
+
+### With an LLM
+
+Connect your assistant through [ha-mcp](https://github.com/homeassistant-ai/ha-mcp). For a map, attach a floor plan image with one known measurement. Copy this request.
+
+> Set up Home cards from https://github.com/einarhg/home-assistant-cards in my Home Assistant. Follow docs/setup.md for the release you'll install. Inspect my areas and devices, suggest defaults and ask only what you need. Show me the plan and proposed changes before saving anything.
+
+Already installed? Open **Home Map → heart → Settings → Ask an LLM**. Review the request and add what you want to change.
+
+### By hand
+
+1. As an administrator, open **Settings → Marketplace**. Add `https://github.com/einarhg/home-assistant-cards` as a custom **Dashboard** repository and [install Home cards](docs/setup.md#6-install).
+2. Choose **Add card → Home settings → Start with one room**. Select an area, check the suggested entities and save.
+3. Open `/home-cards` and choose **Make a dashboard**. [Add rooms and devices](docs/setup.md#by-hand-start-with-one-room) whenever you're ready.
+
+[Check compatibility](docs/setup.md#versions-and-browsers) · [Change an installed home](docs/setup.md#customize-an-installed-home) · [Add a private device module](docs/devices.md#writing-a-private-module)
+
+## Cards
+
+One installation includes **14 cards**. Use Home Map on a dedicated dashboard, a Room panel on a wall screen or the [seven small cards](docs/cards.md#pages-and-small-cards) on an existing dashboard.
+
+<details>
+<summary>Card names and Lovelace types</summary>
+
+| Card | Lovelace type |
+|---|---|
+| [Home Map](docs/cards.md#home-map) | `custom:floorplan-panel-card` |
+| [Room panel](docs/cards.md#room-panel) | `custom:room-panel-card` |
+| [Lights](docs/cards.md#pages-and-small-cards) | `custom:lights-panel-card` |
+| [Heating by room](docs/cards.md#heating-by-room) | `custom:heating-history-card` |
+| [Films](docs/cards.md#films) | `custom:movie-night-card` |
+| [Home health](docs/cards.md#home-health) | `custom:home-health-card` |
+| [Home settings](docs/cards.md#home-settings) | `custom:home-settings-card` |
+| Greeting | `custom:fancy-hero-card` |
+| Appliance | `custom:fancy-washer-card` |
+| Thermostats | `custom:fancy-climate-card` |
+| Room tiles | `custom:fancy-rooms-card` |
+| Vacuum | `custom:fancy-vacuum-card` |
+| Music | `custom:fancy-music-card` |
+| Devices and collections | `custom:fancy-devices-card` |
+
+</details>
+
+The cards follow each person’s [language preferences](languages/README.md) in English, French, German and Icelandic. You can also choose a shared language and change labels for your home.
+
+## Documentation
+
+**For your home** &nbsp; [Setup](docs/setup.md) · [Floor plan](docs/floor-plan.md) · [Card guide](docs/cards.md) · [Settings reference](docs/settings.md) · [Devices](docs/devices.md) · [Tabs](docs/tabs.md) · [Blueprints](home-assistant/README.md)
+
+**For contributors** &nbsp; [Project rules](AGENTS.md) · [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) · [Testing and releases](docs/development.md) · [Report an issue](https://github.com/einarhg/home-assistant-cards/issues)
 
 [![Latest release](https://img.shields.io/github/v/release/einarhg/home-assistant-cards)](https://github.com/einarhg/home-assistant-cards/releases)
 [![Dashboard tests](https://github.com/einarhg/home-assistant-cards/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/einarhg/home-assistant-cards/actions/workflows/test.yml)
 [![AGPL-3.0 licence](https://img.shields.io/github/license/einarhg/home-assistant-cards)](LICENSE)
 
-[Get started](#set-up-your-home) · [Customize your home](#customize-your-home) · [Device support](docs/devices.md#what-works-today) · [All cards](#cards)
-
-![Home Map on a tablet in daylight and a phone at night, with room temperatures, lighting, weather and music](docs/pictures/home-map.webp)
-
-**New in v3.3.0** · Turn an idle wall panel or tablet into a [photo frame](docs/cards.md#photos-when-nobody-uses-the-screen) with the time and weather. Choose an album in Home Assistant, set the delay and decide which screens show it. The first tap dismisses the photo without pressing anything underneath.
-
-## Explore the map
-
-| [Lights](docs/cards.md#lights) | [Climate](docs/cards.md#climate) |
-|---|---|
-| ![Lamps illuminating the plan on a rainy evening, with individual brightness controls](docs/pictures/lights.webp) | ![Temperature map in the snow with a 24-hour chart for the living room](docs/pictures/climate.webp) |
-| Aim spotlights, trace light strips and see each bulb's colour on the floor. Pick a scene or adjust a single lamp. | Switch between temperature and humidity. Tap a room to adjust its thermostat or explore a day, week or month of history. |
-| **[Chores](docs/cards.md#chores)** | **[Music and films](docs/cards.md#music-and-films)** |
-| ![Hall and kitchen selected for cleaning with 48 minutes left on the dishwasher](docs/pictures/chores.webp) | ![Album covers and record player over the map during a thunderstorm](docs/pictures/music.webp) |
-| Send a compatible vacuum to selected rooms. Check how long a wash has left and keep a reminder until it's emptied. | Move a Music Assistant queue between speakers, resume a Plex film or [set the lights](home-assistant/README.md#films) to brighten during intermission. |
-
-A leak, smoke alarm or open door appears above the plan. Tap the heart for [Home health](docs/cards.md#home-health) to find offline devices, low batteries and sensors that have gone quiet.
-
-## Customize your home
-
-One [settings document](config/README.md) in Home Assistant drives every screen. Start with one room and add floors, devices and controls as you go. Everyday changes need no build or code edits.
-
-- **Draw your space.** [Drag walls, doors, furniture and lamps](docs/cards.md#the-floor-plan-by-hand) into place. Set north for accurate shadows. Choose a [background](docs/cards.md#background-style) from detailed weather to still ribbons of colour.
-- **Decide what a tap does.** [Keep a desk lamp on](config/README.md#example) when you switch off the room. Give a script its own button, limit it to certain room panels or require a second tap.
-- **Build your own tabs.** Reorder the built-in tabs, add [Security and Energy](docs/tabs.md) or group devices, actions and links into a [custom tab](docs/tabs.md#collections) for the garden.
-- **Make it familiar.** Follow each person's profile in [English, French, German or Icelandic](languages/README.md), with °C or °F and a 12- or 24-hour clock. Change the wording for your household.
-- **Extend device support.** Start with [standard Home Assistant controls](docs/devices.md#what-works-today). A [private module](docs/devices.md#writing-a-private-module) can interpret a new integration's states and commands.
-
-![Three phone layouts showing sunset ribbons, abstract fog and storm clouds](docs/pictures/phones.webp)
-
-For a small wall screen, use the [Room panel](docs/cards.md#room-panel). Give each room its own shortcuts and [wake-up routine](home-assistant/README.md#a-wake-up-alarm) with gradual lighting and curtains.
-
-![Landscape room panel with a thermostat, lights, music and custom buttons](docs/pictures/panel.webp)
-
-## Set up your home
-
-### With an LLM
-
-Connect an assistant to Home Assistant through [ha-mcp](https://github.com/homeassistant-ai/ha-mcp). For a [whole-home setup](docs/setup.md#set-up-the-whole-home) with a map, attach a floor plan image and one known measurement to this request.
-
-> Set up Home cards from https://github.com/einarhg/home-assistant-cards in my Home Assistant. Follow docs/setup.md for the release you'll install. Inspect my areas and devices, suggest defaults and ask only what you need. Show me the plan and proposed changes before saving anything.
-
-To change an existing setup, open **Home Map → heart → Settings → Ask an LLM**. Review the request, copy it and add what you want to change.
-
-### By hand
-
-1. As an administrator, open **Settings → Marketplace**, add this repository as a custom **Dashboard** repository and [install Home cards](docs/setup.md#6-install).
-2. On a dashboard, choose **Add card → Home settings → Start with one room**. Select an area, check the suggested entities and save.
-3. Open `/home-cards` and choose **Make a dashboard**. You can [start without a floor plan](docs/setup.md#by-hand-start-with-one-room) and draw one later.
-
-Check [version and browser requirements](docs/setup.md#versions-and-browsers). Browse the example homes for [one room](config/studio/settings.json), [a flat](config/example/settings.json) or [the two-storey townhouse](config/townhouse/settings.json) used in the pictures.
-
-## Cards
-
-One installation includes all 14 cards. See the [card guide](docs/cards.md) for dashboard options and gestures.
-
-| Card | Best for | Lovelace type |
-|---|---|---|
-| [Home Map](docs/cards.md#home-map) | A dedicated dashboard with a single panel view | `custom:floorplan-panel-card` |
-| [Room panel](docs/cards.md#room-panel) | A landscape touch screen in one room | `custom:room-panel-card` |
-| [Lights](docs/cards.md#pages-and-small-cards) | All lights grouped by room | `custom:lights-panel-card` |
-| [Heating by room](docs/cards.md#heating-by-room) | Comparing climate history | `custom:heating-history-card` |
-| [Films](docs/cards.md#films) | Playback and lighting presets | `custom:movie-night-card` |
-| [Home health](docs/cards.md#home-health) | Troubleshooting devices | `custom:home-health-card` |
-| [Home settings](docs/cards.md#home-settings) | Editing, previewing and checking changes | `custom:home-settings-card` |
-
-The [seven small cards](docs/cards.md#pages-and-small-cards) bring a greeting, appliances, climate, rooms, vacuum, music or a device list to an existing dashboard.
-
-## Documentation
-
-| Task | Guides |
-|---|---|
-| Set up or change a home | [Setup and LLM workflow](docs/setup.md) · [Floor plan](docs/floor-plan.md) · [Settings reference](docs/settings.md) |
-| Connect devices and automations | [Device modules](docs/devices.md) · [Custom tabs](docs/tabs.md) · [Blueprints](home-assistant/README.md) |
-| Contribute | [Project rules](AGENTS.md) · [Architecture](docs/architecture.md) · [Decisions](docs/decisions.md) · [Languages](languages/README.md) |
-| Test and maintain | [Development and releases](docs/development.md) · [Report an issue](https://github.com/einarhg/home-assistant-cards/issues) |
-
 ## Licence
 
-Copyright © 2026 einarhg. [GNU Affero General Public License, version 3 only](LICENSE). Versions through 2.10.0 were released under the MIT licence.
-Includes [lit-html](https://github.com/lit/lit) under the BSD 3-Clause licence.
+Copyright © 2026 einarhg. [GNU Affero General Public License, version 3 only](LICENSE). Versions through 2.10.0 were released under the MIT licence. Includes [lit-html](https://github.com/lit/lit) under the BSD 3-Clause licence.
