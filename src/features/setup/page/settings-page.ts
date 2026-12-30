@@ -23,7 +23,7 @@ import { Back } from './back.ts';
 import type { Within } from './back.ts';
 import { Editing } from './editing.ts';
 import type { Hass } from './editing.ts';
-import { listen } from './hands.ts';
+import { listen, listenForSearch } from './hands.ts';
 import { setupRequest } from './llm.ts';
 import { Order } from './order.ts';
 import { Refresh } from './refresh.ts';
@@ -51,24 +51,7 @@ export class HomeSettings extends Editing {
     super();
     listen(this, this.first);
     this.first.overview.open = room => void this.onAction({ a: 'room', room, topic: 'lights' });
-    this.shadowRoot.addEventListener('keydown', event => {
-      if (!(event instanceof KeyboardEvent) || event.defaultPrevented || this.shadowRoot.querySelector('dialog[open]')) return;
-      if (event.key === '/' && !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement ||
-        event.target instanceof HTMLSelectElement) && this.first.context) {
-        event.preventDefault();
-        void this.onAction({ a: 'search' });
-      } else if (event.target instanceof HTMLInputElement && event.target.name === 'task-search') this.searchKey(event);
-    });
-  }
-
-  private searchKey(event: KeyboardEvent) {
-    if (event.key === 'Escape' && this.first.query) {
-      event.preventDefault();
-      void this.onAction({ a: 'clear-query' });
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      this.shadowRoot.querySelector<HTMLElement>('.searching :is(select,button)')?.focus();
-    }
+    listenForSearch(this.shadowRoot, this.first, (a) => void this.onAction({ a }));
   }
 
   private comparing = false;

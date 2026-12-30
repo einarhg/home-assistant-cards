@@ -82,3 +82,21 @@ export function listen(page: Page, first: FirstPage) {
     page.dragged();
   });
 }
+
+/** "/" goes to the search from anywhere, Escape clears it, and the arrow goes to what it found. */
+export function listenForSearch(root: ShadowRoot, first: FirstPage, act: (action: 'search' | 'clear-query') => void) {
+  root.addEventListener('keydown', (event) => {
+    if (!(event instanceof KeyboardEvent) || event.defaultPrevented || root.querySelector('dialog[open]')) return;
+    const { target, key } = event, isSearch = target instanceof HTMLInputElement && target.name === 'task-search';
+    if (key === '/' && !isField(target) && first.context) {
+      event.preventDefault();
+      act('search');
+    } else if (isSearch && key === 'Escape' && first.query) {
+      event.preventDefault();
+      act('clear-query');
+    } else if (isSearch && key === 'ArrowDown') {
+      event.preventDefault();
+      root.querySelector<HTMLElement>('.searching :is(select,button)')?.focus();
+    }
+  });
+}
