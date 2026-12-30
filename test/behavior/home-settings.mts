@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { enterOnButton, inNoTime, offerNewerCards, overPhone } from './common.mts';
+import { enterOnButton, inNoTime, offerNewerCards, overPhone, putText } from './common.mts';
 import type { Behavior } from './common.mts';
 
 /** Home Assistant keeps what is saved. `calls` has every page that was. */
@@ -98,7 +98,7 @@ export const homeSettings: Behavior[] = [
       await advanced(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
-      await editor.fill((await editor.inputValue()).replace('"Kitchen"', '"Galley"'));
+      await putText(editor, (await editor.inputValue()).replace('"Kitchen"', '"Galley"'));
       assert.match(await page.locator('.changes').textContent() ?? '', /Changes to review 1.*rooms\.kitchen\.name Kitchen → Galley/s);
       await page.evaluate(() => {
         const { hass } = window.testCard().card, ask = hass.callWS;
@@ -123,7 +123,7 @@ export const homeSettings: Behavior[] = [
       await advanced(page);
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
-      await editor.fill((await editor.inputValue()).replace('"Kitchen"', '"Galley"').replace('"Office"', '"Study"'));
+      await putText(editor, (await editor.inputValue()).replace('"Kitchen"', '"Galley"').replace('"Office"', '"Study"'));
       await theySave(page, 'settings.rooms.kitchen.name = "Scullery"; settings.rooms.bedroom.name = "Nursery";');
       const save = page.locator('[data-a=save]');
       await save.click();
@@ -200,10 +200,10 @@ export const homeSettings: Behavior[] = [
       const settings = JSON.parse(await editor.inputValue()) as Rooms & { films?: unknown };
       const name = 'A name that is much longer than any that a review has room for on its one line';
       settings.rooms.kitchen!.name = name;
-      await editor.fill(JSON.stringify(settings));
+      await putText(editor, JSON.stringify(settings));
       assert.equal(await page.locator('.changes').getAttribute('open'), null);
       delete settings.rooms.office;
-      await editor.fill(JSON.stringify(settings));
+      await putText(editor, JSON.stringify(settings));
       assert.notEqual(await page.locator('.changes').getAttribute('open'), null);
       assert.match(await page.locator('.changes li').first().textContent() ?? '', /rooms\.office/);
       await page.locator('.changes .value summary', { hasText: 'A name that' }).click();
@@ -344,7 +344,7 @@ export const homeSettings: Behavior[] = [
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       const draft = (await editor.inputValue()).replace('"Kitchen"', '"Before"');
-      await editor.fill(draft);
+      await putText(editor, draft);
       await page.evaluate(() => {
         const { hass } = window.testCard().card;
         const ask = hass.callWS;
@@ -370,10 +370,10 @@ export const homeSettings: Behavior[] = [
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       const text = await editor.inputValue();
-      await editor.fill(text.replace('"Kitchen"', '5'));
+      await putText(editor, text.replace('"Kitchen"', '5'));
       assert.match(await page.locator('.check').textContent() ?? '', /rooms\.kitchen\.name expected some text, got 5/);
       assert.ok(await page.locator('[data-a=save]').isDisabled());
-      await editor.fill(text.replace('"Kitchen"', '"Galley"'));
+      await putText(editor, text.replace('"Kitchen"', '"Galley"'));
       assert.equal(await page.locator('.check').textContent(), 'The format has no mistakes');
       await page.locator('[data-a=save]').click();
       await page.locator('.toast.on').waitFor();
@@ -569,7 +569,7 @@ export const homeSettings: Behavior[] = [
       await page.locator('[data-a=edit]').click();
       const editor = page.locator('textarea');
       const mine = (await editor.inputValue()).replace('"Kitchen"', '"Galley"');
-      await editor.fill(mine);
+      await putText(editor, mine);
       await page.evaluate(() => {
         const { card } = window.testCard();
         const theirs = { home_cards: { ...(window.settings as object), chart: [] } };

@@ -225,3 +225,13 @@ export const setStates = (page: Page, changes: Record<string, { state?: string; 
   for (const feed of [...window.feeds]) feed(states as never);
 }, changes);
 export const setState = (page: Page, id: string, state: string) => setStates(page, { [id]: { state } });
+
+/** Puts a long text in a box at once. `fill` types it, and a browser needs seconds for all the settings of a home. */
+export async function putText(box: Locator, text: string) {
+  assert.ok(await box.isEditable(), 'nobody could type here');
+  await box.focus();
+  await box.evaluate((el, text) => {
+    (el as HTMLTextAreaElement).value = text;
+    el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  }, text);
+}
