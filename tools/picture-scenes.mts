@@ -145,15 +145,13 @@ function map(name: keyof typeof MOMENTS, style: BackgroundStyle = 'abstract') {
   } as const;
 }
 
-/** Screens for the guide. The two plates in the cover illustration use the map's floor drawings. */
+/** Screens for the guide. */
 const evening = map('sunset', 'ribbons');
 const night = map('night', 'classic');
 const panel = map('sunset', 'subtle');
-const plan = { ...night, prep: [{ click: '.head [data-tab="lights"]' }] };
 const editor = map('sunny');
 export const screens = {
-  ground: plan,
-  upper: { ...plan, config: { floor: 'upper' } },
+  whole: night,
   editor: {
     ...editor, tag: 'home-settings-card', hass: { ...editor.hass, user: { is_admin: true } },
     prep: [{ click: '[data-a=plan]' }, { click: '[data-mode=furniture]' }, { click: '.piece[data-key="piece 9"]' }],

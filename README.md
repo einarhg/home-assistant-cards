@@ -1,16 +1,20 @@
-![Home cards for Home Assistant — two floors of a townhouse, lit in amber, violet and blue. Draw your floor plan. Choose your controls.](docs/pictures/home-cards.webp)
+# Home cards for Home Assistant
+
+Your floor plan is the dashboard. Draw your home, put each lamp where it hangs, and choose what every screen can control.
+
+![The Home Map of a townhouse on a clear night. Warm lamplight falls on the floors, with music, weather and buttons beside the plan](docs/pictures/home-cards.webp)
 
 <p align="center">
   <strong><a href="#set-up-your-home">Get started</a></strong> &nbsp; · &nbsp;
   <a href="#customize-your-home">Customize</a> &nbsp; · &nbsp;
-  <a href="#photo-frame">New in v3.3.0</a> &nbsp; · &nbsp;
+  <a href="#photo-frame">Photo frame</a> &nbsp; · &nbsp;
   <a href="docs/devices.md#what-works-today">Device support</a> &nbsp; · &nbsp;
   <a href="#documentation">Guides</a>
 </p>
 
-# Customize your home
+## Customize your home
 
-With **Home cards for Home Assistant**, your floor plan is the dashboard. Put each lamp where it hangs, decide which lights follow the room switch and give each wall panel its own shortcuts. Edit [one set of settings](config/README.md) for every screen, right in Home Assistant.
+Decide which lights follow the room switch and give each wall panel its own shortcuts. Edit [one set of settings](config/README.md) for every screen, right in Home Assistant.
 
 ![Home settings with a sofa selected for resizing on the left and the same floor on a phone at sunset on the right](docs/pictures/design.webp)
 
@@ -46,7 +50,7 @@ Pick an album, add tracks to the queue and move the music to another speaker wit
 
 ![Music Assistant albums and playlists over the floor plan with a record player and controls to move playback between speakers](docs/pictures/library.webp)
 
-For movie night, [resume a Plex film](docs/cards.md#new-to-watch) from its poster. Set a brightness for each group of lamps, then [let the lights follow playback](home-assistant/README.md#films). Pause for a break and the lights come up. Turn off the TV and the room returns to its previous lighting.
+For movie night, [tap a poster](docs/cards.md#new-to-watch) to start or resume a Plex film, and let it set the lights too. Each group of lamps has its own brightness. The lights can also [follow Plex's own player](home-assistant/README.md#films). Pause for a break and they come up. Turn off the TV and the room returns to its previous lighting.
 
 ## Photo frame
 

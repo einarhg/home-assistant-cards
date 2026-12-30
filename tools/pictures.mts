@@ -45,7 +45,6 @@ async function shoot(screen: Screen) {
     await dress(page, screen);
     const scenario = { name: screen, ...screens[screen] };
     const args = await prepare(page, { tag: 'floorplan-panel-card', scenarios: [] }, scenario);
-    if (screen === 'ground' || screen === 'upper') await page.setViewportSize({ width: 1220, height: 840 });
     if (screen === 'editor') await page.setViewportSize({ width: 1150, height: 880 });
     await page.evaluate((args) => window.mount(...args), args);
     if (screen === 'idle') await page.locator('.photos img').first().waitFor({ state: 'visible', timeout: 5000 });
@@ -54,17 +53,6 @@ async function shoot(screen: Screen) {
       const options = page.locator('.skies');
       await options.locator('input:focus').evaluateAll((fields) => fields.forEach(input => (input as HTMLElement).blur()));
       return data('image/png', await options.screenshot());
-    }
-    if (screen === 'ground' || screen === 'upper') {
-      // Isolate the actual drawings for the exploded view on the cover.
-      const plan = page.locator('#plan');
-      await plan.evaluate((element) => {
-        const style = document.createElement('style');
-        style.textContent = ':host{visibility:hidden}#plan{visibility:visible}#over{display:none}';
-        element.append(style);
-        document.documentElement.style.background = document.body.style.background = 'transparent';
-      });
-      return data('image/png', await plan.screenshot({ omitBackground: true }));
     }
     return data('image/png', await page.screenshot());
   } finally {
