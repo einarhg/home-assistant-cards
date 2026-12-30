@@ -1,24 +1,48 @@
 // What the settings of the home itself, its buttons and its films are called.
 
 import type { ActionSettings, Settings } from '../../../home/settings.ts';
+import { KINDS } from './device-labels.ts';
 import type { LabelsOf } from './label.ts';
 
 type HomeSettings = NonNullable<Settings['home']>;
 type Films = NonNullable<Settings['films']>;
+type Collection = NonNullable<HomeSettings['collections']>[number];
+type Adapter = NonNullable<HomeSettings['adapters']>[number];
+
+const SECTION: LabelsOf<Collection['sections'][number]> = {
+  name: { name: 'Name' },
+  devices: { name: 'Devices', add: 'Add a device' },
+  actions: { name: 'Buttons', add: 'Add a button' },
+  links: { name: 'Links', add: 'Add a link', inside: { name: { name: 'Name' }, page: { name: 'Dashboard' } } },
+};
+export const COLLECTION: LabelsOf<Collection> = {
+  id: { name: 'ID', elsewhere: 'itself' },
+  name: { name: 'Name' },
+  icon: { name: 'Icon' },
+  map: { name: 'On the map', hint: 'As a tab after the others.' },
+  sections: { name: 'Sections', add: 'Add a section', inside: SECTION },
+};
+const ADAPTER: LabelsOf<Adapter> = {
+  id: { name: 'Private module' },
+  kind: {
+    name: 'Kind', choices: { vacuum: KINDS.vacuum, appliance: KINDS.appliance, other: KINDS.other, player: KINDS.player, film: 'Movie night' },
+  },
+  base: { name: 'Base module', hint: 'It does what the private module leaves out.' },
+  roles: {
+    name: 'Entity roles', hint: 'The entities that the module asks for by a name of its own.', add: 'Add an entity role',
+    inside: { id: { name: 'ID' }, domain: { name: 'Domain', hint: 'What its entity ID starts with, such as sensor.' }, required: { name: 'Required' } },
+  },
+  parameters: {
+    name: 'Parameters', hint: 'Numbers that each device can set for the module.', add: 'Add a parameter',
+    inside: { id: { name: 'ID' }, min: { name: 'Lower bound' }, max: { name: 'Upper bound' } },
+  },
+};
 
 export const HOME: LabelsOf<HomeSettings> = {
-  adapters: { name: 'Module settings', rare: true, inside: {
-    id: { name: 'ID' }, kind: { name: 'Kind' }, base: { name: 'Base module' },
-    roles: { name: 'Entity roles', inside: { id: { name: 'ID' }, domain: { name: 'Domain' }, required: { name: 'Required' } } },
-    parameters: { name: 'Parameters', inside: { id: { name: 'ID' }, min: { name: 'Lower bound' }, max: { name: 'Upper bound' } } },
-  } },
-  collections: { name: 'Collections', rare: true, inside: {
-    id: { name: 'ID' }, name: { name: 'Name' }, icon: { name: 'Icon' }, map: { name: 'On the map' },
-    sections: { name: 'Sections', inside: {
-      name: { name: 'Name' }, devices: { name: 'Devices' }, actions: { name: 'Buttons' },
-      links: { name: 'Links', inside: { name: { name: 'Name' }, page: { name: 'Dashboard' } } },
-    } },
-  } },
+  adapters: {
+    name: 'Module settings', hint: 'What a private module takes. Its code is in the JSON editor.', add: 'Add a module', inside: ADAPTER,
+  },
+  collections: { name: 'Collections', elsewhere: 'form', inside: COLLECTION },
   language: { name: 'Language', empty: 'What each person has in their profile' },
   clock: { name: 'Clock', empty: 'What each person has in their profile', choices: { 12: '12 hours', 24: '24 hours [clock]' } },
   main_room: { name: 'Main room', hint: 'It is open first, and on a room panel without a room of its own.', empty: 'The first room with a light' },
@@ -58,7 +82,7 @@ export const HOME: LabelsOf<HomeSettings> = {
 };
 
 export const ACTION: LabelsOf<ActionSettings> = {
-  id: { name: 'ID', rare: true },
+  id: { name: 'ID', elsewhere: 'itself' },
   name: { name: 'Name' },
   short: { name: 'Shorter name for the map' },
   run: { name: 'What it runs' },

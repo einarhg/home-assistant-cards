@@ -3,13 +3,15 @@
 import { filmPreview } from './preview.ts';
 import type { Phase } from './preview.ts';
 import type { FormField } from './form.ts';
-import { Sections, topics } from './topics.ts';
+import { homeTopics, Sections, topics } from './topics.ts';
 import { say } from '../../core/say.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { GUIDE } from '../../ui/trouble.ts';
-import { idFrom } from './draft.ts';
+import { withIds } from './draft.ts';
 import { DraftForm } from './form.ts';
+import { builtIns } from './fields/choices.ts';
+import { valueAt } from './fields/paths.ts';
 import { roomNames } from './fields/words.ts';
 
 export class HomeForm extends DraftForm {
@@ -19,7 +21,13 @@ export class HomeForm extends DraftForm {
     if (data.do === 'topic') this.sections.selected = data.topic ?? '';
     else super.act(data);
   }
-  html() { return this.sections.html(topics.home, ({ keys }) => this.fields.html('home', { only: keys })); }
+  override input(field: FormField) {
+    super.input(field);
+    // Another kind of device has other modules to start from.
+    const at = /^(home\/adapters\/\d+)\/kind$/.exec(field.name)?.[1], base = at && valueAt(this.draft, `${at}/base`);
+    if (base && !builtIns(valueAt(this.draft, field.name)).some(({ id }) => id === base)) this.fields.set(`${at}/base`, undefined);
+  }
+  html() { return this.sections.html(homeTopics(this.draft), ({ keys }) => this.fields.html('home', { only: keys })); }
 }
 
 export class OrderForm extends DraftForm {
@@ -71,15 +79,7 @@ export class FilmsForm extends DraftForm {
   /** A group gets its ID from its name, and keeps it: the levels that somebody changed are kept by it. */
   override settings() {
     const { films } = this.draft;
-    if (!films?.lamps) return this.draft;
-    const taken = new Set(films.lamps.flatMap(({ id }) => id ?? []));
-    const lamps = films.lamps.map((lamp) => {
-      if (lamp.id || !lamp.name) return lamp;
-      const id = idFrom(lamp.name, taken);
-      taken.add(id);
-      return { ...lamp, id };
-    });
-    return { ...this.draft, films: { ...films, lamps } };
+    return films?.lamps ? { ...this.draft, films: { ...films, lamps: withIds(films.lamps) } } : this.draft;
   }
 
   html() {

@@ -5,10 +5,11 @@ import { html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { EDGE, TINT, SKY, SOFT, TYPE, px } from '../../ui/styles.ts';
-import { HOME, ACTION, FILMS } from './fields/home-labels.ts';
+import { HOME, ACTION, COLLECTION, FILMS } from './fields/home-labels.ts';
 import { DEVICE } from './fields/device-labels.ts';
 import { ROOM } from './fields/room-labels.ts';
 import type { Label } from './fields/label.ts';
+import type { Settings } from '../../home/settings.ts';
 
 const namesOf = (field: Label): Word[] => [field.name, ...Object.values(field.inside ?? {}).flatMap(namesOf)];
 
@@ -16,7 +17,7 @@ function groups<T extends Record<string, Label>>(labels: T) {
   return (id: string, title: Word, icon: string, ...keys: (keyof T & string)[]) =>
     ({ id, title, icon, keys, names: keys.flatMap(key => namesOf(labels[key]!)) });
 }
-const room = groups(ROOM), general = groups(HOME), button = groups(ACTION), movie = groups(FILMS);
+const room = groups(ROOM), general = groups(HOME), button = groups(ACTION), movie = groups(FILMS), collection = groups(COLLECTION);
 export const identity = ['name', 'icon', 'room'];
 export const topics = {
   devices: [
@@ -39,12 +40,18 @@ export const topics = {
     general('photos', 'Photos when nobody uses the screen', 'image-multiple-outline', 'photos'),
     general('panels', 'Where the room panels lead', 'tablet', 'pages'),
     general('lock', 'Settings lock', 'lock-outline', 'settings_lock'),
+    general('modules', 'Module settings', 'puzzle-outline', 'adapters'),
   ],
   buttons: [
     button('look', 'Appearance', 'palette-outline', 'name', 'short', 'icon', 'colour'),
     button('run', 'What it runs', 'play', 'run', 'message'),
     button('confirm', 'Confirmation', 'gesture-tap', 'confirm'),
     button('show', 'Where it shows', 'eye-outline', 'show', 'rooms'),
+  ],
+  collections: [
+    collection('look', 'Appearance', 'palette-outline', 'name', 'icon'),
+    collection('show', 'Where it shows', 'eye-outline', 'map'),
+    collection('sections', 'What is in it', 'format-list-bulleted', 'sections'),
   ],
   films: [
     movie('play', 'Playback', 'play', 'name', 'room', 'tv', 'player', 'module'),
@@ -53,6 +60,10 @@ export const topics = {
   ],
 };
 export type Topic = typeof topics[keyof typeof topics][number];
+/** The parts of General. What a private module takes is only asked of a home that has one. */
+export const homeTopics = ({ home, modules = {} }: Settings) =>
+  topics.home.filter(({ id }) => id !== 'modules' || home?.adapters || Object.keys(modules).length);
+
 export class Sections {
   selected = '';
 

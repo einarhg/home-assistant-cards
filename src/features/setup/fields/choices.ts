@@ -15,7 +15,7 @@ import type { Settings } from '../../../home/settings.ts';
 import { same } from '../merge.ts';
 import type { Fields, Place } from './fields.ts';
 import { stepsOf, valueAt } from './paths.ts';
-import { deviceName, roomNames } from './words.ts';
+import { deviceName, roomName, roomNames } from './words.ts';
 
 type Options = [value: string, name: string][];
 
@@ -25,7 +25,7 @@ export const modulesOf = (kind: unknown): readonly Described[] =>
 
 function moduleOptions(settings: Settings, at: string): Options {
   const kind = at.startsWith('films') ? 'film' : (valueAt(settings, stepsOf(at).slice(0, -1).join('/')) as { kind?: string }).kind;
-  const known: readonly { id: string; name: string }[] = kind === 'film' ? filmModules : modulesOf(kind);
+  const known = builtIns(kind);
   const own = Object.keys(settings.modules ?? {}).filter((id) => {
     const spec = settings.home?.adapters?.find(a => a.id === id);
     return (!spec || spec.kind === kind) && !known.some(module => module.id === id);
@@ -38,6 +38,20 @@ function moduleOptions(settings: Settings, at: string): Options {
 /** Doors and gaps on the plan. One without an ID can't be named by a sensor: the floor plan gives new ones an ID. */
 const openingOptions = ({ plan }: Settings): Options => (plan?.floors ?? []).flatMap(({ openings = [] }) =>
   openings.flatMap(({ id, type }): Options => (id && type !== 'window' ? [[id, id]] : [])));
+
+/** A button has a name, and an ID only once something goes by it. Until then its number stands for it (`pickOne` in lists.ts). */
+const actionOptions = ({ actions = [] }: Settings): Options => actions.map(({ id, name }, n) => [id ?? `#${n}`, name]);
+const deviceOptions = ({ hass, settings }: Fields): Options => (settings.devices ?? []).map((device) =>
+  [device.id, [deviceName(device), device.room && roomName(settings, hass.areas, device.room)].filter(Boolean).join(' · ')]);
+
+/** The home's private modules that have no contract yet, and the one that this contract is for. */
+function privateOptions({ home, modules = {} }: Settings, at: string): Options {
+  const taken = (home?.adapters ?? []).flatMap(({ id }, n) => (at === `home/adapters/${n}/id` ? [] : [id]));
+  return Object.keys(modules).filter((id) => !taken.includes(id)).map((id) => [id, id]);
+}
+export const builtIns = (kind: unknown): readonly { id: string; name: string }[] => (kind === 'film' ? filmModules : modulesOf(kind));
+const baseOptions = (settings: Settings, at: string): Options => builtIns(valueAt(settings, at.replace(/base$/, 'kind'))).map(({ id, name }) =>
+  [id, id === 'general' ? say('The basics') : sayWord(name)]);
 
 /** Every mode that a thermostat in the settings has. */
 function modes({ hass, settings }: Fields): string[] {
@@ -61,6 +75,10 @@ export function optionsOf(form: Fields, { at, rule: { sort }, label }: Pick<Plac
   if (sort.is !== 'id') return [];
   if (sort.of === 'room') return roomNames(settings, hass.areas).map(({ id, name }) => [id, name]);
   if (sort.of === 'tv') return (settings.devices ?? []).flatMap((device): Options => (device.kind === 'tv' ? [[device.id, deviceName(device)]] : []));
+  if (sort.of === 'device') return deviceOptions(form);
+  if (sort.of === 'action') return actionOptions(settings);
+  if (sort.of === 'private') return privateOptions(settings, at);
+  if (sort.of === 'base') return baseOptions(settings, at);
   return sort.of === 'opening' ? openingOptions(settings) : moduleOptions(settings, at);
 }
 

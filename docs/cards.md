@@ -639,7 +639,7 @@ Select **Edit floor plan** to [move items](#the-floor-plan-by-hand). On a phone,
 for the tools shown beside the plan on wider screens. **Add** creates a room, device or button.
 
 **Find a setting** searches names, hints, headings, fields and advanced tools. Press **/** to search and Escape to clear.
-Back keeps your query. Saving or leaving Settings clears it. Search by room, lamp, device or button name, or try these shortcuts.
+Back keeps your query. Saving or leaving Settings clears it. Search by the name of a room, lamp, device, button or collection, or try these shortcuts.
 
 | Search | Destination |
 |---|---|
@@ -665,7 +665,8 @@ compare before and after or undo an individual change. **Save** writes the whole
 | **Devices** | **Add a device** suggests a room, module and entities. Search by manufacturer, integration, class or unit. **Fill in what Home Assistant has** finds more entities. For a replacement, use [Replaced by another one](#another-machine-in-the-place-of-one) |
 | **Floor plan** | [The plan to drag things on](#the-floor-plan-by-hand) |
 | **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |
-| **General** | [Idle photos](#photos-when-nobody-uses-the-screen), language and clock, the main room and the one with the outside reading, the weather, which tabs the Home Map has and their order, the modes of the thermostats, and the settings lock |
+| **Collections** | [Tabs and lists of your own](tabs.md#collections): their sections, with devices, buttons and links in the order you pick. It says what a card on another dashboard needs to show one |
+| **General** | [Idle photos](#photos-when-nobody-uses-the-screen), language and clock, the main room and the one with the outside reading, the weather, which tabs the Home Map has and their order, the modes of the thermostats, and the settings lock. With a private module also [what it takes](devices.md#optional-contracts) |
 | **Background style** | [Choose a sky](#background-style) for the whole home |
 | **Movie night** | The menu for films: what plays them, and for the lights the script, the groups of lamps and how bright each is. [A blueprint](../home-assistant/README.md#films) makes the script, which has the same list of lamps: change both |
 | **Texts** | Every text of the cards |

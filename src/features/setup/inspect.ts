@@ -5,7 +5,6 @@ import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { wattsOf } from '../../core/power.ts';
 import { say } from '../../core/say.ts';
-import { filmModules } from '../../devices/player/film.ts';
 import { readHome } from '../../home/home.ts';
 import type { Home, Surroundings } from '../../home/home.ts';
 import { CODES } from '../../home/diagnostics.ts';
@@ -14,7 +13,7 @@ import { entity } from '../../home/rules.ts';
 import type { Problem } from '../../home/rules.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions } from '../../home/used.ts';
-import { modulesOf } from './fields/choices.ts';
+import { builtIns } from './fields/choices.ts';
 import { rolesOf } from './fields/device-parts.ts';
 import { filmBlueprints } from './film-blueprints.ts';
 import { impliedBy, impliedChanges } from './implied.ts';
@@ -31,7 +30,7 @@ export const diagnosed = (severity: Diagnostic['severity'], problems: readonly P
 /** What only shows once the home as a whole is known: modules that are nowhere, and entities of the wrong kind for what they are for. */
 function lookInside(set: Settings) {
   const errors: Problem[] = [], warnings: Problem[] = [];
-  const isKnown = (kind: string, id: string) => (kind === 'film' ? filmModules : modulesOf(kind)).some((module) => module.id === id);
+  const isKnown = (kind: string, id: string) => builtIns(kind).some((module) => module.id === id);
   const moduleIsThere = (kind: string, id: string | undefined, path: string) => {
     if (id && !set.modules?.[id] && !isKnown(kind, id)) warnings.push({ path, code: 'unknown_module', message: `${kind} / ${id}` });
   };

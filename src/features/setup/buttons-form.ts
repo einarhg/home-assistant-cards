@@ -7,12 +7,14 @@ import { html } from '../../ui/html.ts';
 import { describeEntity } from './entities.ts';
 import { roomName } from './fields/words.ts';
 import { ListForm } from './list-form.ts';
+import { topics } from './topics.ts';
 
 const ALL_OFF = 'lights-off';
 
 export class ButtonsForm extends ListForm<ActionSettings> {
   readonly title = say('Buttons');
   protected readonly key = 'actions';
+  protected readonly topics = topics.buttons;
 
   get missingPath() {
     const n = this.list.findIndex(({ name, run }) => !name?.trim() || !run);

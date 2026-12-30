@@ -25,11 +25,11 @@ export const floorName = ({ name, id }: Pick<FloorSettings, 'name' | 'id'>) => n
 /** The parts of a place's name, from the outside in. */
 function namesOf(settings: Settings, areas: SetupHass['areas'], path: string) {
   const steps = stepsOf(path), way = wayTo(settings, path).slice(1);
-  /** An item has a name of its own, and one without has its number. */
+  /** An item has a name of its own, or an ID, and one without has its number. */
   const ofItem = (value: unknown, n: number) => {
     if (!isRecord(value)) return '';
     if (steps[0] === 'devices' && n === 1) return deviceName(value as unknown as Parameters<typeof deviceName>[0]);
-    return typeof value.name === 'string' && value.name.trim() ? value.name : '';
+    return [value.name, value.id].find((one): one is string => typeof one === 'string' && !!one.trim()) ?? '';
   };
   return way.flatMap(({ label, value, rule }, n): string[] => {
     const step = steps[n]!, parent = way[n - 1]?.rule.sort.is;
@@ -62,6 +62,11 @@ export function valueWords(settings: Settings, hass: SetupHass, { rule, label }:
   if (typeof value !== 'string') return undefined;
   if (sort.is === 'entity') return value === 'lights-off' ? say('Every light off') : entityName(hass, value);
   if (sort.is === 'id' && sort.of === 'room') return roomName(settings, hass.areas, value);
+  if (sort.is === 'id' && sort.of === 'device') {
+    const device = settings.devices?.find(({ id }) => id === value);
+    return device ? deviceName(device) : value;
+  }
+  if (sort.is === 'id' && sort.of === 'action') return settings.actions?.find(({ id }) => id === value)?.name ?? value;
   if (sort.is === 'area') return hass.areas?.[value]?.name ?? value;
   if (sort.is === 'choice') return label?.choices?.[value] ? say(label.choices[value]) : sayWord(value);
   return value;

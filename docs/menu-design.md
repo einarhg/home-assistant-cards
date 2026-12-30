@@ -73,6 +73,8 @@ is selected. Opening the first finding takes one tap. An administrator can reach
      Drag things where they are           Lights for films
   ▢  Buttons                       ›  ◇  Texts                         ›
      Scripts and scenes for a tap         Every word on the screen
+  ▢  Collections                   ›
+     Tabs and lists of your own
 
   Maintenance                         Advanced                         ⌄
   ⇄  Replace an entity             ›     JSON editor · Copy all settings
@@ -204,7 +206,7 @@ Keep the current state text in the header. Below 480 put it below the title. Kee
 
 | Order | Group | Destinations in display order, with existing `data-a` |
 |---|---|---|
-| 1 | Home | Rooms `rooms`, Devices `devices`, Floor plan `plan`, Buttons `buttons` |
+| 1 | Home | Rooms `rooms`, Devices `devices`, Floor plan `plan`, Buttons `buttons`, Collections `collections` |
 | 2 | Appearance & behaviour | General `home`, Background style `background`, Movie night `films`, Texts `texts` |
 | 3 | Maintenance | Replace an entity `replace`, Ignored problems `ignored` only with ignored settings, Make a dashboard `dashboard` |
 | 4 | Advanced | JSON editor `edit`, Copy all settings `copy`. Use a copy icon for the immediate action, no navigation chevron |

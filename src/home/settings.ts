@@ -74,7 +74,7 @@ const detector = <K extends string>(kind: K) => object({ ...device, kind: oneOf(
 
 const parameters = maybe(about('Numeric settings for this instance of a private module', list(object({ id, value: number }))));
 const adapter = object({
-  id, kind: oneOf('vacuum', 'appliance', 'other', 'player', 'film'), base: maybe(id),
+  id: idOf('private'), kind: oneOf('vacuum', 'appliance', 'other', 'player', 'film'), base: maybe(idOf('base')),
   roles: maybe(list(object({ id, domain: written('Domain', /^[a-z_]+$/), required: maybe(flag) }))),
   parameters: maybe(list(object({ id, min: maybe(number), max: maybe(number) }))),
 });
@@ -177,7 +177,7 @@ const collection = object({
   id, name: text, icon: maybe(icon),
   map: maybe(about('Add a tab after the built-in tabs of the Home Map', flag)),
   sections: list(object({
-    name: text, devices: maybe(list(id)), actions: maybe(list(id)),
+    name: text, devices: maybe(list(idOf('device'))), actions: maybe(list(idOf('action'))),
     links: maybe(list(object({ name: text, page }))),
   }), 1),
 });

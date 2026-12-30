@@ -12,6 +12,14 @@ export function withoutLostDoors(settings: Settings): Settings {
     : settings;
 }
 
+/** No collection shows a device or a button any more that goes. */
+export function withoutInCollections(settings: Settings, of: 'devices' | 'actions', id: string): Settings {
+  const { home } = settings;
+  if (!home?.collections?.some(({ sections }) => sections.some((one) => one[of]?.includes(id)))) return settings;
+  return { ...settings, home: { ...home, collections: home.collections.map((one) => ({ ...one, sections: one.sections.map((section) =>
+    (section[of]?.includes(id) ? { ...section, [of]: section[of].filter((other) => other !== id) } : section)) })) } };
+}
+
 export function withoutRoom(settings: Settings, id: string): Settings {
   const { home, devices, actions, plan, films } = settings;
   const named = (['outside', 'main_room'] as const).filter((key) => home?.[key] === id);

@@ -1,6 +1,7 @@
 // What happens when a card is used, by the fixture whose scenarios the checks start from.
 import type { Behavior } from './common.mts';
 import { chores } from './chores.mts';
+import { collectionForms } from './collections.mts';
 import { deviceTabs } from './device-tabs.mts';
 import { robotPanel } from './robot-panel.mts';
 import { fancyCards } from './fancy-cards.mts';
@@ -35,8 +36,8 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
     ...sameParts('films-break', 'films-shelf', 'devices-townhouse', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
   'room-panel': [...roomPanel, ...photosOnPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights', 'movie-shelf'),
     ...sameParts('home-busy', 'bedroom', 'lights', 'alarm', 'covers', 'movie', 'movie-shelf', 'music-playing'), pageWeather('home-now')],
-  'home-settings': [...homeSettings, languageForms, ...setupForms, ...readable('fine', 'form-buttons', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'plan-furniture'),
-    ...sameParts('fine', 'form-buttons', 'form-background', 'texts', 'form-plan', 'rooms', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'form-devices-add', 'form-home', 'form-films',
+  'home-settings': [...homeSettings, languageForms, ...setupForms, ...collectionForms, ...readable('fine', 'form-buttons', 'form-collections', 'form-home-modules', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'plan-furniture'),
+    ...sameParts('fine', 'form-buttons', 'form-collections', 'form-home-modules', 'form-background', 'texts', 'form-plan', 'rooms', 'form-room', 'form-devices', 'form-device-swap', 'form-devices-find', 'form-device-ask', 'form-devices-add', 'form-home', 'form-films',
       'plan-furniture', 'plan-rooms', 'plan-walls', 'plan-floors', 'plan-start')],
   'lights-panel': [...lightsPanel, ...levelsShow('now'), ...readable('now', 'adjust-lamp', 'adjust-bulb'), ...sameParts('now', 'adjust-lamp', 'adjust-bulb'), pageWeather('now')],
   'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health'), ...sameParts('health')],
