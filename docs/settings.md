@@ -2,11 +2,17 @@
 
 # Settings
 
-Everything the cards know about one home, in one document. How to change it is in [config/README.md](../config/README.md).
-A field with * must be there. [config/example/settings.json](../config/example/settings.json) and
-[config/townhouse/settings.json](../config/townhouse/settings.json) are complete examples.
+Use this reference for the `home_cards` object in the [settings dashboard](../config/README.md#where-it-lives).
+For `settings.json`, keep artwork and modules in [separate files](../config/README.md#folders).
+Keep `version` at `2`. It identifies the settings format, independent of the card release. An asterisk marks a required field.
 
-| Field | Value | |
+[Home](#home) · [Collections](#homecollections) · [Photos](#homephotos) · [Rooms](#roomsroom) · [Devices](#devices) ·
+[Buttons](#actions) · [Floor plan](#plan) · [Films](#films) · [Texts](#texts)
+
+[Entity roles](#entities-of-a-device-by-module) · [Diagnostics](#diagnostics) · [Furniture](#symbols-for-furniture) ·
+[JSON Schema](../config/settings.schema.json) · [Worked example](../config/README.md#example)
+
+| Field | Value | Description |
 |---|---|---|
 | `version` * | `2` |  |
 | `home` | fields below |  |
@@ -20,7 +26,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 ## `home`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `adapters` | list of fields below | Optional private module contracts. See docs/devices.md |
 | `collections` | list of fields below | Named lists for the map or a device card. Sections refer to device and button IDs. See docs/tabs.md |
@@ -44,7 +50,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 ### `home.adapters[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `kind` * | `vacuum`, `appliance`, `other`, `player`, `film` |  |
@@ -54,7 +60,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 #### `home.adapters[].roles[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `domain` * | text |  |
@@ -62,7 +68,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 #### `home.adapters[].parameters[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `min` | number |  |
@@ -70,7 +76,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 ### `home.collections[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `name` * | text |  |
@@ -80,7 +86,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 #### `home.collections[].sections[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `name` * | text |  |
 | `devices` | list of ID |  |
@@ -89,14 +95,14 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 #### `home.collections[].sections[].links[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `name` * | text |  |
 | `page` * | page, like `/home-map/home` |  |
 
 ### `home.photos`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `folder` * | text | Where they are: the address of an album, or of another folder in Home Assistant's media browser. Folders in it don't count |
 | `minutes` | number above 0 | How long nobody has touched the screen. 5 unless set |
@@ -104,14 +110,14 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 ### `home.pages`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `panel_home` | page, like `/home-map/home` |  |
 | `panel_music` | page, like `/home-map/home` |  |
 
 ## `rooms.<room>`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `area` | ID | The ID of its area in Home Assistant. Name, icon, temperature and humidity come from the area unless they are set here |
 | `name` | text | What the room is called on screen. Needed without an area. A soft hyphen (U+00AD) in a long word says where a narrow room may split it |
@@ -134,7 +140,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 ### `rooms.<room>.favourite_scenes[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `scene.…` |  |
 | `name` * | text | What the button says |
@@ -142,7 +148,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 ### `rooms.<room>.alarm`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `time` * | `input_datetime.…` | A helper that keeps the time, without a date |
 | `active` * | `input_boolean.…` | A helper that is on while the alarm is set |
@@ -154,16 +160,16 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 #### `rooms.<room>.alarm.weekend`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `time` * | `input_datetime.…` | A helper that keeps the time, without a date |
 | `active` * | `input_boolean.…` | A helper that is on while the alarm is set |
 
 ## `devices[]`
 
-Every device has a `kind`, an `entity`, and these:
+Use the shared fields below and the fields for the chosen `kind`. Each kind specifies its own `entity` domain.
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `name` | text | What it is called on screen. A short name fits best |
@@ -175,7 +181,7 @@ Every device has a `kind`, an `entity`, and these:
 
 ### Kind `vacuum`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `vacuum.…` |  |
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
@@ -187,21 +193,21 @@ Every device has a `kind`, an `entity`, and these:
 
 #### `devices[].parameters[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `value` * | number |  |
 
 #### `devices[].map`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `matrix` * | 6 numbers | Turns the robot's x, y into plan coordinates: `x' = a·x + b·y + c`, `y' = d·x + e·y + f` |
 | `dock_radius` | number above 0 | How close to the dock counts as being there, in the robot's units. 300 unless set |
 
 ### Kind `appliance`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `type` * | `washer`, `dryer`, `dishwasher` |  |
 | `entity` * | `sensor.…`, `binary_sensor.…`, `switch.…` | What it is doing: its state, or its power in watts |
@@ -215,14 +221,14 @@ Every device has a `kind`, an `entity`, and these:
 
 #### `devices[].parameters[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `value` * | number |  |
 
 ### Kind `player`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `media_player.…` |  |
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
@@ -230,7 +236,7 @@ Every device has a `kind`, an `entity`, and these:
 
 ### Kind `tv`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `media_player.…` |  |
 | `also` | list of `media_player.…` | Other players that are the same TV. It is on when any of them is |
@@ -239,13 +245,13 @@ Every device has a `kind`, an `entity`, and these:
 
 ### Kind `lock`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `lock.…` |  |
 
 ### Kind `door`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `binary_sensor.…` | On while the door is open |
 | `opening` | ID | Which door on the plan it is, by the opening's ID |
@@ -253,31 +259,31 @@ Every device has a `kind`, an `entity`, and these:
 
 ### Kind `smoke`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `binary_sensor.…` | On in danger |
 
 ### Kind `carbon-monoxide`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `binary_sensor.…` | On in danger |
 
 ### Kind `gas`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `binary_sensor.…` | On in danger |
 
 ### Kind `leak`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `binary_sensor.…` | On in danger |
 
 ### Kind `cover`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `cover.…` |  |
 | `line` | 4 numbers | Where it hangs on the plan: [x, y, dx, dy], from its fixed end to where it ends when closed |
@@ -286,7 +292,7 @@ Every device has a `kind`, an `entity`, and these:
 
 ### Kind `heater`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `switch.…`, `climate.…`, `water_heater.…` | A hot tub or another heater |
 | `power` | `sensor.…` | Its power in watts |
@@ -305,7 +311,7 @@ Every device has a `kind`, an `entity`, and these:
 
 #### `devices[].record`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `state` * | `input_select.…` | The drop-down that says what it is doing now |
 | `since` * | `input_datetime.…` | Since when, with a date and a time |
@@ -313,13 +319,13 @@ Every device has a `kind`, an `entity`, and these:
 
 ### Kind `person`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `entity` * | `person.…` |  |
 
 ### Kind `other`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
 | `parameters` | list of fields below | Numeric settings for this instance of a private module |
@@ -330,14 +336,14 @@ Every device has a `kind`, an `entity`, and these:
 
 #### `devices[].parameters[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `value` * | number |  |
 
 ## `actions[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` | ID | Stable ID for referring to this button in collections |
 | `name` * | text | What the button says |
@@ -352,7 +358,7 @@ Every device has a `kind`, an `entity`, and these:
 
 ## `plan`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `north` | number | Degrees clockwise from the top of the plan to north |
 | `units_per_metre` | number above 0 | How long a metre is on the plan. 85 unless set |
@@ -361,7 +367,7 @@ Every device has a `kind`, an `entity`, and these:
 
 ### `plan.floors[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `name` | text |  |
@@ -376,7 +382,7 @@ Every device has a `kind`, an `entity`, and these:
 
 #### `plan.floors[].walls`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `outer` * | list of list of 2 numbers | Outer walls, each a list of corners |
 | `inner` | list of list of 2 numbers | Walls between rooms |
@@ -384,7 +390,7 @@ Every device has a `kind`, an `entity`, and these:
 
 #### `plan.floors[].openings[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` | ID |  |
 | `type` * | `door`, `window`, `gap` |  |
@@ -397,7 +403,7 @@ Every device has a `kind`, an `entity`, and these:
 
 #### `plan.floors[].rooms.<room>`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `outline` * | list of 2 numbers | Its corners, in order |
 | `label` * | 2 numbers | Where its name goes |
@@ -412,7 +418,7 @@ Every device has a `kind`, an `entity`, and these:
 
 #### `plan.floors[].rooms.<room>.lamps[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `name` * | text |  |
 | `icon` | icon, like `mdi:sofa` |  |
@@ -430,21 +436,21 @@ Every device has a `kind`, an `entity`, and these:
 
 #### `plan.floors[].rooms.<room>.lamps[].beams[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `at` * | 2 numbers |  |
 | `to` * | 2 numbers |  |
 
 #### `plan.floors[].flooring`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `colour` * | colour, like `#fb923c` | In good daylight, such as #c4a27a for light oak |
 | `boards` | `across`, `down` | Draws wooden boards on them, and says which way they run on the plan. Only the colour unless set |
 
 #### `plan.floors[].furniture[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `symbol` * | text |  |
 | `at` * | 2 numbers | Its middle |
@@ -454,7 +460,7 @@ Every device has a `kind`, an `entity`, and these:
 
 ## `films`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `name` | text | What the menu is called. "Movie night" unless set |
 | `room` | ID | A room, by its ID in `rooms` |
@@ -470,7 +476,7 @@ Every device has a `kind`, an `entity`, and these:
 
 ### `films.lamps[]`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `id` * | ID |  |
 | `name` * | text |  |
@@ -481,7 +487,7 @@ Every device has a `kind`, an `entity`, and these:
 
 ## `texts`
 
-| Field | Value | |
+| Field | Value | Description |
 |---|---|---|
 | `en` | by name: text |  |
 | `is` | by name: text |  |
@@ -490,7 +496,7 @@ Every device has a `kind`, an `entity`, and these:
 
 ## Entities of a device, by module
 
-The names for `entities`. `npm run report -- --draft` and the settings page find them by the end of the entity ID.
+Use these names as keys in `entities`. Verify the suggested matches against the device in Home Assistant.
 
 **`xiaomi-miot`: Xiaomi through Xiaomi Miot**
 

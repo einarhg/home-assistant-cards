@@ -5,16 +5,18 @@ The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organise
 
 ## Try it
 
-With Node.js 24:
+Use Node.js 24 from the repository root. This example uses a POSIX shell.
 
 ```sh
 npm ci
 npx playwright install chromium
-npm test
-npm run plan -- townhouse
+mkdir -p test/out
+npm test > test/out/first-run.log 2>&1 && npm run plan -- townhouse
 ```
 
-The last one draws an example home into `config/townhouse/preview/`.
+The last command draws the example home in `config/townhouse/preview/` if the tests pass.
+On PowerShell, use `New-Item -ItemType Directory -Force test/out`, then `npm test *> test/out/first-run.log`.
+Check `$LASTEXITCODE` before drawing the example. Keep [a separate log per run](#tests).
 
 ## Commands
 
@@ -24,14 +26,16 @@ The last one draws an example home into `config/townhouse/preview/`.
 | `npm run test:accessibility` | [Accessibility checks and offline test page](#accessibility-on-a-device) |
 | `npm run test:performance` | [Climate history and wall panel measurements](#performance) |
 | `npm run build` | Makes `dist/home-cards.js` |
-| `npm run settings -- check`, `pull`, `push` | [The home's settings](../config/README.md#changing-it) |
-| `npm run report` | How the settings fit Home Assistant, and which devices could do more. `-- --draft` makes first settings |
+| `npm run settings -- check local` | Validate a local [settings folder](../config/README.md#folders) |
+| `npm run settings -- inspect local` | [Machine-readable diagnostics](../config/README.md#inspect-before-saving) without live access |
+| `npm run settings -- pull`, `push`, `recover` | [Sync or back up](../config/README.md#changing-it) live settings |
+| `npm run report` | Check installed settings against Home Assistant. Use `-- --draft` for a new home or `-- --candidate` for a local draft |
 | `npm run plan` | Checks the floor plan, says how big each room is, and draws it. [More](floor-plan.md) |
 | `npm run reference` | Makes [settings.md](settings.md) and the JSON Schema from the rules |
 | `npm run pictures` | Draws the [pictures in README.md](#the-page-in-the-marketplace), after `npm run build` |
 | `npm run release` | Says what is new since the last [release](#releases). With `-- patch`, `minor`, `major` or `test` it publishes one |
 
-The tools work on the home in `config/local/`. `CARDS_HOME=townhouse` picks another folder.
+See [folder selection](../config/README.md#folders) for offline tools. Live commands always use `local`.
 
 ## Accessibility on a device
 
@@ -78,26 +82,22 @@ what it has to say to them. Change a rule in the blueprint, and add a case there
 
 ## Tests
 
-Set `CARDS_TEST_LOCAL=1` explicitly to include a private home in module and browser checks. Review the code first.
-These checks can execute the module in Node as well as in a browser. By default the examples provide the coverage.
-Stable tags require a successful full main workflow for the same commit.
+Run `npm test` before pushing. Save full stdout and stderr for each run under `test/out/` with a fresh filename.
+Check the exit status. Read the summary and the excerpts needed to diagnose failures.
 
-Run `npm test` before pushing. The build, type checks and unit tests run together. The interaction and snapshot
-suite runs next, with the language and home checks in a separate batch so they cannot delay taps and holds.
-The command includes
+The default suite uses the three public examples. Set `CARDS_TEST_LOCAL=1` explicitly to include a private home
+in module and browser tests. Review the private code first. These checks can execute it in Node and in a browser.
 
-- the types, of the browser's code and the tools,
-- the unit tests, with the structure of the code and the reference of the settings (`node --test
-  "test/unit/*.test.mts"`),
-- every scenario's HTML and what each tap does, compared with the snapshots (`node test/run.mts lights-panel` for one
-  card),
-- the behaviour checks (`npm run test:behavior`),
-- every scenario in each language of the cards, and in a made-up one: every text is translated, and fits where the English does (`node
-  test/languages.mts lights-panel`). How a text is worded never matters to a test,
-- every scenario with awkward names and texts, such as `Kid's "den" & <attic>`: each shows as it is and becomes no HTML (`node test/names.mts
-  lights-panel`),
-- every card with each home in `config/`, your own and its private modules included: with its states, with nothing in Home Assistant, and after
-  the settings changed from another home (`node test/homes.mts studio`).
+| Stage | Checks | Focused run |
+|---|---|---|
+| Build | Browser and Node types, bundle and unit tests in parallel | `npm run typecheck`, `npm run build`, `node --test "test/unit/*.test.mts"` |
+| Chromium | HTML and CSS snapshots, tap results and behaviour | `node test/run.mts lights-panel` or `npm run test:behavior` |
+| Language and names | Translations, layout, escaping and unusual names | `node test/languages.mts lights-panel`, `node test/names.mts lights-panel` |
+| Homes and collections | Each card with populated and empty states, settings changes and collection actions on two hosts | `node test/homes.mts studio`, `node test/collections.mts` |
+
+Run `npm run build` before invoking individual browser scripts. Tests use fixtures and do not send commands to a live home.
+
+### Review snapshots
 
 [Fixtures](../test/fixtures/) define scenarios: a home, its states, and what to tap first. Most start from
 `config/example` and [its states](../test/states.mts). `home` changes its settings, and `base: 'townhouse'` takes the
@@ -105,9 +105,15 @@ other home. They are in English. The [runner](../test/run.mts) records HTML, how
 comments, and with the attributes of each element in one order. And for every tap its service calls, notifications and
 [the elements that it changed](../test/changes.ts): how many went and came, and the first of them. Its pages ask for less
 movement, so that nothing is recorded halfway: what moves has behaviour checks. In those, the weather behind the plan is painted but hidden, unless a
-check has `moves`: a browser without a graphics card would be busy with nothing else. Read **every** changed snapshot before you
-accept it: `npm run test:update`, then `git diff`. When you retire a scenario, remove its snapshot and adjust the [smallest
-number of scenarios](../test/coverage.mts).
+check has `moves`: a browser without a graphics card would be busy with nothing else.
+
+1. List the changed snapshots from the test log. The runner writes `.new` files beside the baselines in `test/snapshots/`.
+2. Before accepting anything, review every candidate against its baseline with `git diff --no-index -- <baseline> <baseline>.new`.
+   Read new baselines in full. Use `git diff -- <path>` for tracked changes. Review one or a few files at a time.
+3. Resolve unexpected differences first. Only then run `npm run test:update`, inspect the tracked diff and rerun `npm test`.
+   Use snapshots for comparison. When retiring a scenario, remove its snapshot and update [coverage](../test/coverage.mts).
+
+### Other browsers
 
 `npm run test:behavior -- --webkit` does the behaviour checks in Safari's engine, the one on iPhones and iPads. Do it when
 you change how a card is laid out or takes a touch. It needs `npx playwright install webkit` once. A test can't drag with a
@@ -132,13 +138,11 @@ use `enterOnButton`. Firefox runs one page at a time because a competing tab can
 down and activation or interrupt a pointer drag. Use `inNoTime` to hold the clock still when measuring a
 short-lived message across a viewport change. Exercise the curtain’s static fallback on engines without CSS path animation.
 
-Tests send nothing to Home Assistant. GitHub runs them on pull requests and on pushes to `main`, says on the run's
-page which test failed, and keeps the output of failed comparisons for seven days.
+GitHub keeps failed snapshot comparisons for seven days.
 
 ## Access to Home Assistant
 
-`npm run report`, and `pull` and `push` of `npm run settings`, need its address and a long-lived access token (in Home
-Assistant: your profile, Security). Everything else works without. The token goes into the environment variable
+`npm run report` and the `pull`, `push` and `recover` settings commands need a Home Assistant address and a long-lived access token from your profile under **Security**. The token goes into the environment variable
 `HA_TOKEN`, never into a file or a chat. The address goes into `config/local/home-assistant.json`, which git ignores, or
 into `HA_URL`:
 
@@ -148,46 +152,41 @@ into `HA_URL`:
 
 ## Releases
 
-Home Assistant's Marketplace installs releases, when this repository is added as a custom one of the type Dashboard. It is
-the only way in, and nobody needs a connection to Home Assistant's folders. Nothing goes out on a push.
+Add the repository as a [Dashboard repository](setup.md#6-install) to install releases through the Marketplace.
+A push to `main` runs CI. Publishing a release is a separate, public action that requires the owner's approval.
+Household settings and private modules stay in Home Assistant.
 
-[Settings](../config/README.md#changing-it) and the [private modules](devices.md#writing-a-private-module) in them aren't
-part of a release. They are in each Home Assistant.
+Run `npm run release` without arguments to preview changes and version numbers. The following commands publish.
 
-**A release is public, and only the owner decides on it.** Every home that has the cards is offered it.
-
-`npm run release` says what is new since the last one, and publishes nothing. To publish:
-
-| | For | After 1.2.3 |
+| Command | Use for | After 1.2.3 |
 |---|---|---|
-| `npm run release -- patch` | A mistake is mended | 1.2.4 |
-| `npm run release -- minor` | Something is new | 1.3.0 |
-| `npm run release -- major` | Homes have to change something, such as their settings | 2.0.0 |
-| `npm run release -- test` | Trying something out, from any branch | 1.3.0-test.1 |
+| `npm run release -- patch` | A fix | 1.2.4 |
+| `npm run release -- minor` | A new feature | 1.3.0 |
+| `npm run release -- major` | A change requiring action by existing homes | 2.0.0 |
+| `npm run release -- test` | A prerelease from any branch | 1.3.0-test.1 |
 
 A general release must still be at the tip of GitHub's `main` after testing. The checks include uncommitted languages,
 blueprints, Marketplace metadata and workflows. Tests interrupted by a signal fail the run. The tool tags the exact
 commit tested, and GitHub checks the tip again before publishing. Prereleases can use another branch.
 
-The tests run here, with your own home among them, while the command waits until [GitHub's](../.github/workflows/test.yml) have
-passed for the same commit, in Firefox and Safari's engine too. So push first, and the wait is shorter. Then
-[GitHub](../.github/workflows/release.yml) builds `home-cards.js`, draws every card with it, and makes the release, and the command says
-when it is there. A commit that hasn't passed on `main`, such as a prerelease of a branch, gets the full `npm test` there instead.
+For a stable release, push first. The tool runs the [local checks](#tests) and waits for the full
+[GitHub test workflow](../.github/workflows/test.yml) to pass on the same `main` commit.
+The [release workflow](../.github/workflows/release.yml) builds `home-cards.js`, renders the example and townhouse
+and publishes the release. A prerelease without a passing main workflow runs `npm test` on GitHub first.
 
-**What is new** is read by people who live with the cards, in Home Assistant beside the update. For a version with something
-new, write it for them: what they see, the settings for it, what changes by itself, and what to do before or after installing.
-Leave out what only matters in this repository. Put it into a file in `test/out/`, which Git ignores, and name the file:
-`npm run release -- minor test/out/notes.md`. Without a file it is the first line of every commit, so write those for the same
-people.
+**Release notes** appear beside the update in Home Assistant. Describe visible changes, new settings,
+default behaviour and any steps before or after installation. Store the notes in an ignored file and pass it to the
+release command, for example `npm run release -- minor test/out/notes.md`. Without a file, the tool uses commit subjects.
 
 The cards of a release link to the guides as they were in it, and any other build to `main` (`CARDS_VERSION` in `tools/build.mts`). The snapshots have
 `main` for both.
 
-**To install it:** Home Assistant offers it under **Settings → Updates**, within two days. At once, through ha-mcp:
+**Installation is separate.** Use **Settings → Updates** when the release appears, or refresh the Marketplace
+through ha-mcp. Substitute the exact published tag for `<tag>`.
 
 ```
 ha_manage_hacs(action="update_information", repository_id="einarhg/home-assistant-cards")
-ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", version="v1.3.0")
+ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards", version="<tag>")
 ```
 
 - **Afterwards** open the dashboards in a browser: the address with the new version loads, the cards draw, the console has no

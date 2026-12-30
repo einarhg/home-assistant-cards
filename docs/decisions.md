@@ -2,15 +2,14 @@
 
 Why the project looks the way it does. How things work now is in the other documents.
 
-**The goal.** Someone gives an LLM a map of their home, a connection to their Home Assistant through ha-mcp, and answers
-to [a standard list of questions](setup.md#the-questions). They end up with working dashboards. Nobody changes `src/` on
-the way, with one exception: when the home has a device the project doesn't know, the LLM says so and offers to write a
-module for it.
+**The goal.** A homeowner can set up and customize dashboards through [Home settings](cards.md#home-settings)
+or with an [LLM connected to Home Assistant](setup.md#set-up-the-whole-home). Keep each home's data, scripts and
+private modules in its own installation. Share reusable improvements separately with the owner's permission.
 
 | Decision | Why |
 |---|---|
 | An LLM comes first for setting up and changing a home, in the guides and on the page of the settings. Doing it by hand is the second way, and has to work well too | Rooms, devices, a floor plan and helpers are much work by hand, and an LLM asks for what it needs to know. Somebody without one still wants to start, and to mend something |
-| Everything in the settings can be changed by hand, in forms made from [the rules](architecture.md#a-setting) of the settings. TypeScript and a test refuse a setting without a field | A setting that only JSON can change is out of reach for most people who live with the cards. Made from the rules, a new setting has its field at once |
+| Generate form fields from the [settings rules](architecture.md#a-setting) and provide a full JSON editor | Shared validation keeps the forms and reference aligned. The JSON editor also covers advanced configuration |
 | The floor plan can be drawn and dragged by hand too, on a grid of 6 cm, where walls keep their rooms and doors | Moving one lamp shouldn't need an LLM. It wasn't there at first, because a plan drawn by finger is wrong by half a metre: so an LLM stays the first way to draw a whole one, and the sizes are there in metres while somebody drags |
 | A home's settings live in its Home Assistant, in the configuration of a hidden dashboard | People can edit them there, and an LLM with ha-mcp alone can. A change needs no build. Only people who can log in see the floor plan, which files in `www` don't guarantee. No integration in Python is needed for it |
 | Home health and the settings open over the Home Map, and have no dashboard that people have to know | A page beside the map has no way back where Home Assistant's bar is hidden, and somebody had to make it first. The hidden dashboard still shows the settings: without a map, or when a mistake in them keeps it from drawing, there is no other way in |
@@ -26,10 +25,10 @@ module for it.
 | Walls, doors, windows and furniture are data | An LLM places a door between two points far more reliably than it draws one |
 | Furniture is drawn for its measurements, and the light and the colour of the room show through it. No model has a symbol of its own | With the width and the depth from the maker's page a sofa looks like the one in the room, and the next home needs no new drawing |
 | On a small screen a name goes into its room, split or smaller, before it goes over a wall. An icon never stands in for it | Over a wall nobody sees which room a name belongs to, and it covers the room beside it. Whoever has the text larger needs to read it |
-| The texts are in English in the code, where they belong, and every other language is one file with the English beside each translation | Whoever speaks the language can correct a line without knowing the code. TypeScript refuses a text that isn't in the file. What a library for translations adds isn't needed for less than a thousand texts |
+| The texts are in English in the code, where they belong, and every other language is one file with the English beside each translation | Whoever speaks the language can correct a line without knowing the code. TypeScript refuses a text that isn't in the file. The same keys drive translation checks and local overrides |
 | A screen has the language of whoever is signed in, and a home's own words win over the cards' | One home can have people with different languages. A wrong translation is corrected where it is seen, without a release |
 | The cards are drawn with lit-html, only its templates and not Lit's components | A name can't get into the HTML any more, and drawn again a card keeps what somebody holds, has open or typed. It needs no compiler, so tests and tools still run the source as it is, and it is less than a fiftieth of the file. What Lit's own base class does, ours does already, with the home, its settings and its messages. |
-| Three example homes in the tests: a flat with everything, a townhouse with only private modules, a room without devices | What only works in one home shows at once |
+| Three [example homes](../config/README.md#folders) cover different layouts, devices and module choices | What only works in one home shows at once |
 | Wind, not gravity, decides how rain and snow fall on the map, but never up the screen | Seen from above, a storm drives them across the plan. Where the wind blows up the screen people would take that for a mistake, so there they go sideways |
 | The home chooses a [background style](cards.md#background-style). Each screen still decides whether anything moves | A wall panel can show the same weather as the map, standing still where somebody asks for less motion |
 | The Home Map is the one screen for the whole home. The pages Overview and Robot vacuum went in 2.0.0 | They showed what the map shows, and each had to be kept up beside it. A home without a floor plan has the [small cards](cards.md#pages-and-small-cards) |
@@ -43,7 +42,8 @@ module for it.
 | Back closes what is open on the map, with never more than one entry in the browser's history for it | On a phone Back is how people close things. One entry for each thing that opens would get in the way of Home Assistant's own dialogs, which use the history too, and closing something by hand would leave empty steps. The one that stays is passed over |
 | A room's power button is for every light in the room, on every card, and a home says what it leaves alone | Each card had a set of its own: a lamp on a plug went off on one screen and stayed on on the next. Which lamp is an exception only the home knows |
 | Security and Energy are tabs that a home fills itself, and are off until it picks them | The project is a skeleton to build any home on, and other people's LLMs build it. They need a place that works on every screen, a contract and an example more than functions that fit one home |
-| Every tab can be left out | A screen by the front door and a phone want different things, and a home without robots wants no Chores |
+| The home chooses built-in tabs and can append [collections](tabs.md#collections) | One home needs no Chores tab. Another wants a garden tab and the same controls on a separate dashboard |
+| [Idle photos](cards.md#photos-when-nobody-uses-the-screen) are automatic on room panels once configured and opt-in per browser on the map | A wall tablet and a phone can share the same dashboard. The owner can also exclude a specific room panel |
 | A robot that does nothing after a command is said to, after 45 seconds | Home Assistant asks some robots for news only twice a minute. Earlier, the cards would complain about a robot that is on its way |
 | Only an automation works out what a hot tub is doing, and the cards show what it says | It has to go on while no card is open, and an automation can't run the cards' code. Until 3.0.0 the cards had the same rules a second time, and every home its numbers twice. It costs a home without the automation those words |
 | What a hot tub was doing is written in a calendar | States are forgotten after some days, and a sensor would say each phase late. Somebody can mend a wrong guess there, and the cards show it mended |

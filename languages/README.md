@@ -11,20 +11,22 @@ to English. To use one language on every screen, set [`home.language`](../docs/s
 | Your own home, at once | As an administrator open **Settings** behind the heart of the Home Map, or the page `/home-cards`, and press **Texts**. Search for what the screen says, change it and save |
 | Every home | Change it in the language's file here. Homes get it with the next [release](../docs/development.md#releases) |
 
-A file has the English on the left and the translation on the right, by where they show:
+Translations are grouped by screen under `texts`. The English key stays on the left. For example, this excerpt comes from [Icelandic](is.json).
 
 ```json
-"Lights": {
-  "Brightness": "Birta",
-  "Dim to 30%": "Deyfa í 30%",
+{
+  "Lights": {
+    "Brightness": "Birta",
+    "Dim to 30%": "Deyfa í 30%"
+  }
+}
 ```
 
 Change only what is on the right, between its quotes. On GitHub the pencil above the file does that without a copy of the project.
 No test depends on how something is worded. They only say what can't work: a line that is missing, a name in braces that nothing
 fills in, or a text that doesn't fit on a screen.
 
-What you say differently at home is kept in `texts` of [the home's settings](../config/README.md), and wins over the file. If it is
-better for everybody, put it in the file too.
+Local overrides in [`texts`](../docs/settings.md#texts) take precedence over the language file. Offer improvements for other homes separately.
 
 ## What a line looks like
 
@@ -51,7 +53,7 @@ that the cards have no word for. It shows as it is, and the page **Texts** can g
 1. Copy `is.json` to a file named after the language's code in Home Assistant, such as `es.json`, and translate what is on the right.
    An LLM can write the first version. Then somebody who speaks the language should read it on the screen.
 2. Add it to `files` in [src/core/languages.ts](../src/core/languages.ts), and run `npm run reference`.
-3. `npm test` says what is missing or doesn't fit.
+3. Run the [test suite](../docs/development.md#tests) to check coverage and layout. Update the language lists here and in the [README](../README.md#customize-your-home).
 
 A language that is written from right to left needs work on the layout first.
 
@@ -67,5 +69,5 @@ until it is, and a test finds the ones that nothing uses any more.
 - **Whole sentences.** Pieces that are put together in English come in another order elsewhere. A text for each case is better than one with
   a hole for a word.
 - **What a device says** goes through `humanize` or `sayWord`. They know the usual words, and leave the others as they are.
-- **Numbers and dates:** `oneDecimal`, `numberText`, `timeText`, `dateText`. A browser may not know the language: Chrome knows no Icelandic.
+- **Numbers and dates:** `oneDecimal`, `numberText`, `timeText`, `dateText`. Use these helpers for consistent results even when the browser lacks locale data.
 - **For people who work on it,** the browser's console, Home Assistant's log and the tools stay English.

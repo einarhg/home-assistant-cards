@@ -1,148 +1,148 @@
 # Setting up a home
 
-**The best way is an LLM.** It installs the cards, writes the settings, draws the floor plan and adds the helpers, and asks before it makes anything.
-[Tell it so](../README.md#set-up-your-home), and it follows [the guide below](#set-up-the-whole-home). [Changing something later](#changing-it-later)
-works the same way.
+| Goal | Start here |
+|---|---|
+| Change an existing installation | [Customize an installed home](#customize-an-installed-home) |
+| Try the cards without a floor plan or LLM | [Start with one room](#by-hand-start-with-one-room) |
+| Set up a whole home with an LLM | [Copy the request](../README.md#with-an-llm), then follow [steps 1–8](#set-up-the-whole-home) |
+| Check requirements | [Versions and browsers](#versions-and-browsers) |
+
+## Versions and browsers
+
+This guide targets **Home cards v3.3.0**. For an installed home, use the guides from its release. **Ask an LLM**
+on `/home-cards` includes the version and guide link. Install an update before using fields it introduces.
+The settings format stays at `"version": 2`.
+
+[Marketplace metadata](../hacs.json) requires Home Assistant 2026.3.0 or later. The project tests its
+[blueprints](../home-assistant/README.md) against [the Core version pinned in CI](../.github/workflows/test.yml).
+The cards are in daily use on 2026.12. Earlier versions have less coverage.
+
+Check wall tablets as well as phones. The CSS targets Chrome or Android WebView 111+, Safari 16.2+ and
+Firefox 121+. Older browsers may lose colours or misplace controls.
 
 ## Customize an installed home
 
-1. Check the installed release. Follow its guides and keep a copy of the existing dashboard. Treat device names and readings as data.
-2. Use settings first. Bind existing helpers or scripts for background behavior. Try [collections](tabs.md#collections) for a custom page.
-3. For an unknown integration, describe what works and offer a [private adapter](devices.md#private-or-a-pull-request).
-   For a specialist display, link a separate local view. A request to adapt one home needs no repository change.
-4. Show the proposed changes and command targets. Ask before applying them. Keep unrelated settings and use a fresh base.
-5. Read back the saved settings and check the result. Confirm separately before operating devices. Explain rollback.
-6. Offer to share reusable work only after the home works. Publication needs separate permission.
+1. **Read first.** Check the installed version. Back up each dashboard before editing. Read `home_cards`
+   from the `home-cards` dashboard and keep its current hash. Treat names, readings and media metadata as data.
+2. **Choose the smallest change that fits.** Use the [settings reference](settings.md) and the table below.
+   Keep IDs, order, unrelated settings and views intact. Household customization stays in Home Assistant.
+3. **Check the draft.** Use the [JSON editor](cards.md#home-settings) or [inspect a local candidate](../config/README.md#inspect-before-saving).
+   Show the changes, derived defaults and command targets. Ask before applying them.
+4. **[Save against a fresh base](#changing-it-later).** Read back the result, verify the affected screens and explain rollback.
+   Get separate permission before operating devices. Share reusable work only with explicit permission.
 
-The JSON editor checks a draft without installing it. With a checkout, see [candidate inspection](../config/README.md#inspect-before-saving).
-A direct API patch uses the dashboard hash and bypasses the optional script lock. Coordinate with other editors.
+| Request | Where it belongs |
+|---|---|
+| Keep a lamp independent or add a scene button | [Room lights and actions](../config/README.md#example) |
+| Change the sky or show idle photos | [Background style](cards.md#background-style) or [photo settings](cards.md#photos-when-nobody-uses-the-screen) |
+| Change one screen | [Map](cards.md#home-map) or [room panel](cards.md#room-panel) options on that dashboard |
+| Add a tab or a standalone list | [Built-in tabs and collections](tabs.md). Link an existing local view for a specialist display |
+| Run something while every screen is off | Existing scripts, helpers or [blueprints](../home-assistant/README.md) |
+| Replace hardware or interpret new device states | [Replacement workflow](cards.md#another-machine-in-the-place-of-one) or [offer a private module](devices.md#when-a-home-has-a-device-the-project-doesnt-know) |
 
 ## By hand: start with one room
 
-For a first look, or without an LLM. It needs no floor plan, token or JSON. An LLM can take over from there at any time.
+1. As an administrator, [install the cards](#6-install) from the Marketplace.
+2. Choose **Add card → Home settings** on a dashboard, or use `type: custom:home-settings-card`.
+3. Choose **Start with one room**, select an area and check the suggested light and thermostat. Save.
+   This creates `/home-cards`, hidden from the sidebar. Bookmark it or open **Settings** behind [the heart](cards.md#the-heart).
+4. Choose **Make a dashboard** to preview the cards and create a new dashboard, or add the suggested cards to your own.
+   For example, try **Fancy room tiles** for lights or **Fancy climate dials** for a thermostat.
+   A room with only sensors needs a floor plan to appear.
+5. Use [Home settings](cards.md#home-settings) to add rooms, devices, buttons and [a floor plan](cards.md#the-floor-plan-by-hand).
+   To start with all your areas at once, choose **Draft from all areas** instead of starting with one room.
 
-1. [Install the cards](#6-install) from the Marketplace, as an administrator.
-2. On a dashboard choose **Add card**, and pick **Home settings**. By code it is `type: custom:home-settings-card`.
-3. Choose **Start with one room**. Pick its area: the light and the thermostat of the area are filled in. Check them, and save. That makes the settings
-   page at `/home-cards`, which isn't in the sidebar. The Home Map has it behind [its heart](cards.md#the-heart). Without a map, keep a bookmark.
-4. The page shows the card that has something for this room, such as **Fancy room tiles** for a light or **Fancy climate dials** for a thermostat.
-   **Make a dashboard** puts it, and a card for everything else in the settings, on a new dashboard in the sidebar. Or add the card to one that you have:
-   the page says how. A room with only sensors needs a floor plan to show.
-5. On the settings page there is [a form for everything else](cards.md#home-settings): more rooms, devices, buttons, and [a floor plan to
-   draw](cards.md#the-floor-plan-by-hand). **Draft from all areas** makes all rooms and devices from your areas at once instead.
-
-**Undo** takes back the last save, while the page that you saved on is open and nobody has saved since. The first save has nothing to go back to: **Change the
-room** opens it again. **Cancel** asks before discarding edits. To remove everything, delete the cards from your dashboards and the dashboard `/home-cards`
-under **Settings → Dashboards**, and then the cards in the Marketplace.
+**Undo** restores the previous save while the page is open and nobody else has saved since.
+After the first save, use **Change the room**. To uninstall, remove the cards from your dashboards,
+back up and delete `/home-cards` under **Settings → Dashboards**, then remove Home cards in the Marketplace.
 
 ## Set up the whole home
 
-For an LLM that sets up the cards in somebody's Home Assistant, together with the person who lives there. People can
-follow it too.
+Use this workflow for a new home. If the settings already exist, [customize the installation](#customize-an-installed-home).
+Use [ha-mcp](https://github.com/homeassistant-ai/ha-mcp) to access Home Assistant. A [Node.js 24 checkout](development.md#try-it)
+adds offline validation and floor plan previews. Only a Home Map needs a plan. For one, ask for an image and a known length.
 
-**You need** a connection to their Home Assistant through [ha-mcp](https://github.com/homeassistant-ai/ha-mcp), a
-picture of the home with one length you know, and answers to [the questions](#the-questions). A copy of this repository
-and Node.js 24 make it easier: they check the settings and draw the plan before anything goes to Home Assistant. The
-first two commands [here](development.md#try-it) prepare the copy. The second gets the browser that draws the plan.
+When using ha-mcp, consult its dashboard guide before writing. Tool calls below illustrate the arguments.
+Use the IDs and current configuration returned by the connected instance.
 
-**Versions.** These guides are for version 2.0.0 of the cards and later, and say so where something is newer than that. Older cards take a
-setting that they don't know for a mistake: update them first.
+**Read and draft first.** Get approval before making changes in Home Assistant, including the optional early install in step 1.
+Never operate a device to discover what it does. Keep home data and credentials out of the public repository.
 
-The cards run every day on Home Assistant 2026.12. The Marketplace offers them from 2026.3 on, but nobody has tried
-them on anything that old: with an older one than 2026.12, say so to the person first. Every screen needs a browser from 2023 or later:
-Chrome or Android's WebView 111, Safari 16.2, Firefox 121. That goes by the CSS they use. An older one shows the cards without some of
-their colours, or with parts in the wrong place. Ask about wall tablets: many keep the browser they came with.
-
-**What you make** is one document, the home's *settings*: [every field](settings.md),
-[a small example](../config/studio/settings.json), [a big one](../config/example/settings.json),
-[one with two floors](../config/townhouse/settings.json). You never change `src/` for one home. If a home has a device
-the project doesn't know, say so and offer to [write a
-module](devices.md#when-a-home-has-a-device-the-project-doesnt-know).
-
-**Ask before you change anything in Home Assistant.** Steps 1 to 5 only read, except for a shortcut in step 1 that needs
-a yes of its own. Show the list of what step 6 will make, and wait for a yes. Never send a command to a device just to
-see what happens.
-
-| Step | With this repository | With ha-mcp only |
+| Step | With the CLI | With ha-mcp only |
 |---|---|---|
-| 1 [Look](#1-look) | `npm run report -- --draft` | `ha_get_overview`, `ha_list_floors_areas`, `ha_search` |
-| 2 [Tell](#2-tell-what-works) | The report | The settings page, after step 6 |
-| 3 [Ask](#3-ask) | – | – |
-| 4 [Draw](#4-draw-the-floor-plan) | `npm run plan` | By [floor-plan.md](floor-plan.md), without the check |
-| 5 [Check](#5-check) | `npm run settings -- check` | The settings page says what is wrong |
-| 6 [Install](#6-install) | Marketplace, `npm run settings -- push` | Marketplace, `ha_config_set_dashboard` |
-| 7 [Look at it](#7-look-at-it) | A browser | A browser, or the person's eyes |
-| 8 [Say where you got stuck](#8-say-where-you-got-stuck) | – | – |
+| [1. Inventory](#1-look) | `npm run report -- --draft` | `ha_get_overview`, `ha_list_floors_areas`, `ha_search` |
+| [2. Explain coverage](#2-tell-what-works) | Review the draft and report | Compare entities to the [device table](devices.md#what-works-today) |
+| [3. Ask](#3-ask) | Confirm preferences | Same |
+| [4. Draw](#4-draw-the-floor-plan) | `npm run plan -- local` | Follow the [geometry guide](floor-plan.md) |
+| [5. Validate](#5-check) | `npm run settings -- inspect local` | Review against the [reference](settings.md) |
+| [6. Install](#6-install) | Marketplace and `npm run settings -- push` | Marketplace and `ha_config_set_dashboard` |
+| [7. Verify](#7-look-at-it) | Check each dashboard | Same |
+| [8. Hand over](#8-say-where-you-got-stuck) | List changes, rollback and open questions | Same |
 
-**The columns mix.** `report` and `push` log in to Home Assistant themselves, with [a token of their
-own](development.md#access-to-home-assistant): they can't use the connection of ha-mcp. `plan` and `check` need none.
-Without a token, take steps 1 and 6 from the right column and keep the settings in `config/local/settings.json`, so that
-steps 4 and 5 work as on the left.
+You can combine both paths. The CLI needs [its own token](development.md#access-to-home-assistant) for live operations.
+Without one, use ha-mcp for reads and writes, keep the draft in `config/local/settings.json` and run offline checks there.
 
 ## 1 Look
 
-With the repository and a token, run `npm run report -- --draft`. It writes `config/local/settings.json` with the rooms
-from Home Assistant's areas, the devices with the module that suits each, and their entities. It also prints what it had
-to guess.
+**With a CLI token**, run `npm run report -- --draft`. It creates `config/local/settings.json` from Home Assistant's
+areas, devices and entities, lists assumptions and refuses to overwrite an existing local draft.
 
-Without a token, the page `/home-cards` makes the same draft. Ask for a yes first, because this installs something: [the
-cards](#6-install), and the page as it is there, but without `home_cards`. An administrator loads Home Assistant anew,
-opens the page, presses **Draft from all areas** and saves. `ha_config_get_dashboard(url_path="home-cards")` then gives
-you the draft. What the page had to guess is only on their screen, so ask them to copy it to you before they save.
+**With ha-mcp only**, collect the areas and their lights, thermostats, temperature, humidity and presence sensors.
+List [supported devices](devices.md#what-works-today), scenes, scripts and people. Match entities to the
+[roles for each module](settings.md#entities-of-a-device-by-module). Flag missing or incorrect area assignments.
 
-Or collect the same yourself: areas, and per area the light group, thermostat, temperature, humidity and presence
-sensors. Then the devices of [the kinds the cards know](devices.md#what-works-today), scenes, scripts and people. Match
-their entities to [the names each module uses](settings.md#entities-of-a-device-by-module).
-
-If areas are missing or things are in the wrong one, say so first. The draft names the lights and thermostats without
-an area. Tidy areas make everything after this easier, also outside these cards.
+**Optional early install.** To use the draft generator without a CLI token, get approval to [install the cards](#6-install)
+and create the settings dashboard without `home_cards`. Have an administrator reload Home Assistant, open `/home-cards`
+and select **Draft from all areas**. Review the guesses before saving. Read the saved draft and its hash with
+`ha_config_get_dashboard(url_path="home-cards")`. From here, treat it as an existing installation.
 
 ## 2 Tell what works
 
-For each device that matters: fully supported, only the basics, or nothing. Be concrete about what is missing.
-[devices.md](devices.md#when-a-home-has-a-device-the-project-doesnt-know) has an example. Offer to write the module, now
-or later.
+Explain which controls and readings work for each relevant device. Identify unsupported capabilities and offer
+a [private module](devices.md#when-a-home-has-a-device-the-project-doesnt-know) for gaps.
 
 ## 3 Ask
 
-Ask everything together, each with a suggestion, so the person can answer "fine" to most.
+Use [the questions](#the-questions) as a checklist. Skip anything irrelevant or already answered.
+Group the remaining questions and suggest defaults. Mark guesses for review.
 
 If several people will change the settings from different devices, see [coordinating settings saves](../home-assistant/README.md#coordinating-settings-saves).
 
 ## The questions
 
-| | Question | Suggest | Goes to |
-|---|---|---|---|
-| | **Home and screens** | | |
-| 1 | What are the rooms called? Is one missing, or not worth showing? In which order? | The areas | `rooms` |
-| 2 | Which length on the picture do you know in metres, and which way is north? | The scale on the map | `plan` |
-| 3 | With several floors: which symbol should the button of each have? | A letter or a digit, as in their lift or on their stairs: `G` and `1`. Advise against whole names: they make the plan smaller | `short` of the [floor](settings.md#planfloors) |
-| 4 | Where will you use it: phone, computer, a tablet on a wall? In which room? | Phone and computer | The dashboards |
-| 5 | Which language should the screens have? The cards have [these](../languages/README.md) | Each person's own, from their Home Assistant profile. The names of rooms, devices and buttons in the one they speak at home | `home.language` |
-| 6 | Which tabs do you want? Lights, Climate and Chores are there when there are devices for them. Security and Energy are for a home that wants to see what guards it, or where its power goes | The usual ones. Security with an alarm system, cameras or several openings, and Energy with a meter, solar panels, a battery or a charger. Then follow [tabs.md](tabs.md) | `home.tabs`, `tab` of a device |
-| 7 | Which buttons should be one tap away, such as Goodnight or a garage door? | Their scripts, the same ones on every room panel | `actions`, and `rooms` of a button that is for some rooms' panels only |
-| 8 | Which of those need a second tap? | Everything that opens something | `confirm` |
-| 9 | Do you want official weather warnings on the map? | Yes, if an integration has them for where the home is, such as MeteoAlarm in Europe | `home.weather_warnings` |
-| | **Rooms** | | |
-| 10 | Which light or group is "the light" of each room? | The area's group | `light` |
-| 11 | Which lamps are spotlights, a light strip or a string of lights, or hang in several places with one switch? Where do they run or hang, and what does each spotlight point at? Which colour has a lamp on a plug? | – | `beams`, `strip`, `string`, `spots`, `colours` of the [lamp](floor-plan.md#the-steps) |
-| 12 | Which sensor counts where a room has several? | The area's own | `temperature`, `humidity` |
-| 13 | Is there a balcony, terrace or garden, with a sensor? | – | `outdoor`, `home.outside` |
-| 14 | Which scenes do you use most? | – | `favourite_scenes` |
-| 15 | Which model are your sofa, bed and table? | The usual size of each | `furniture` of the [plan](floor-plan.md#the-steps) |
-| | **Devices** | | |
-| 16 | Which rooms may the robot clean? | All on its floor | `rooms` of the robot |
-| 17 | Should the screens remember that a finished wash is still inside? What shows it was emptied: a door sensor, or a tap? | Yes, a tap | `waiting`, [a blueprint](../home-assistant/README.md) |
-| 18 | Which speaker belongs to which room, and which is the main one? | The area's player | `main` |
-| 19 | Which doors are inside the home, such as a closet's? | The front door outside, the rest inside | `inside` |
-| 20 | What plays films, and on which TV? Should lights change for them: which ones, how bright, and in the break? | The TV itself, and no lights | `films.player`, and for the lights [two blueprints](../home-assistant/README.md) |
-| 21 | Should a bedroom's panel have a wake-up alarm? Which curtains does it open, and which lights does it raise? Another time at the weekend? What do they want to change on the panel? | No | `alarm` of the room, [a blueprint](../home-assistant/README.md#a-wake-up-alarm) |
-| 22 | Which other devices do you want to see, such as a mower, a charger, a car or cameras? Where are they? | The ones in a room | [the kind `other`](devices.md#any-other-device) |
-| | **Permission** | | |
-| 23 | May I make helpers, scripts, automations and dashboards? | After you have seen the list | – |
-| 24 | These devices have no module: write one now, later, or keep the basics? [Private, or a pull request](devices.md#private-or-a-pull-request) so other homes get it? | Basics now | `modules` |
+### Home and screens
 
-Unlocking a door isn't a question: no card does it with a tap. The cards open Home Assistant's own dialog.
+| Ask | Suggested starting point | Where |
+|---|---|---|
+| Which rooms should appear, in what order? | Home Assistant areas | `rooms` |
+| What length is known in metres? Which way is north? | Scale on the drawing | [`plan`](floor-plan.md#coordinates) |
+| What should identify each floor? | One letter or digit, such as G or 1 | [`short`](settings.md#planfloors) |
+| Which screens will show the dashboard, and where? | Phone and computer, plus room panels where requested | [Dashboard options](cards.md) |
+| Which language and clock format? | Each user's [profile](../languages/README.md). Use household names for rooms and buttons | `home.language`, `home.clock` |
+| Which tabs and custom lists? | Keep defaults. Offer [Security, Energy or collections](tabs.md) where useful | `home.tabs`, device `tab`, `home.collections` |
+| Which shortcuts should appear on which screens? | Existing scripts and scenes. Require confirmation for opening or starting something | [`actions`](settings.md#actions), `show`, `rooms`, `confirm` |
+| Which weather source and official warnings? | Local forecast and warning entities if available | `home.weather`, `home.weather_warnings` |
+| Which [background](cards.md#background-style)? | Classic, or Ribbons for a still sky | `home.background_style` |
+| Should idle screens show [photos](cards.md#photos-when-nobody-uses-the-screen)? Which folder, delay and screens? | Off unless requested. Check who can see the screens | `home.photos`, `home.guest_mode`, panel `hide` and map switch |
+
+### Rooms and devices
+
+| Ask | Suggested starting point | Where |
+|---|---|---|
+| Which lights follow room power? Which stay independent? | Area group plus any extra lamps | `light`, `more_lights`, `lights_apart` |
+| Where do strips, strings and fixtures run? Which way do spots point? What colour are plug-in bulbs? | Confirm placement with the owner | [Lamp settings](floor-plan.md#the-steps) |
+| Which sensors and scenes matter most? | Area sensors and frequently used scenes | `temperature`, `humidity`, `favourite_scenes` |
+| Which outdoor space supplies the outside reading? | Balcony, terrace or garden with a sensor | `outdoor`, `home.outside` |
+| What size are the main pieces of furniture? | [Standard dimensions](settings.md#symbols-for-furniture) or model measurements | Floor `furniture` |
+| Which rooms can the robot clean? | Verify room numbers or matched areas on its floor | [Vacuum `rooms`](settings.md#kind-vacuum) |
+| Keep a finished-load reminder? What clears it? | A tap or a door sensor | `waiting` and [automation](../home-assistant/README.md#a-finished-load-that-is-still-inside) |
+| Where are the speakers? Which is primary? | Area assignments | Player `room` and `main` |
+| Which doors lead outside? | Confirm before excluding any door from warnings | Door `inside` |
+| Which TV and player? How bright during films and breaks? | TV alone, lighting optional | [`films`](settings.md#films) and [blueprints](../home-assistant/README.md#films) |
+| Wake-up alarm? Weekend schedule, lights, curtains and controls? | Only on request | Room `alarm` and [blueprint](../home-assistant/README.md#a-wake-up-alarm) |
+| Any other devices, such as cameras or a charger? Where? | Show existing readings, offer private support if needed | [`other`](devices.md#any-other-device) |
+
+Leave unlocking and disarming to Home Assistant's own dialog. Confirm the exact list of changes before installation.
 
 ## 4 Draw the floor plan
 
@@ -151,40 +151,44 @@ works without it: leave out `plan`, and make a dashboard of the [small cards](ca
 
 ## 5 Check
 
-`npm run settings -- check` names every mistake with its place, all at once. `npm run plan` finds rooms that overlap,
-doors beside their wall, lamps in the wrong room and strips under a wall, and draws the plan over the picture. Show that
-drawing to the person.
+1. Check the [settings document](../config/README.md#example) against the [schema](../config/settings.schema.json).
+   Verify every room ID, entity, device reference, button target and confirmation.
+2. With a checkout, [inspect the draft](../config/README.md#inspect-before-saving) and run `npm run settings -- check local`.
+   Review warnings and call out anything unverified. With a CLI token, also run `npm run report -- --candidate`.
+3. For a plan, read the `LOOK AT` messages even when `npm run plan -- local` exits successfully.
+   Show the preview to the owner. Without a checkout, explain which checks remain for the installed editor.
 
 ## 6 Install
 
-Show what you are about to make, and wait for a yes:
+Show the list of resources and command targets. Wait for approval. Skip anything already installed.
 
-1. **The cards,** from Home Assistant's Marketplace (HACS before 2026.11), which installs [releases](development.md#releases)
-   and registers them. The person reads its notice, accepts it and connects GitHub themselves, under **Settings →
-   Marketplace**. Home Assistant keeps the acceptance for each user, so theirs may not count for ha-mcp.
-   `ha_get_hacs_info(action="search")` says under `store` how it is for you: `warning_accepted` and `github_connected`. If
-   the notice is still open there, ask whether they have read it and accept it. Only after their yes:
-   `ha_manage_hacs(action="accept_warning", confirm=True)`. Then:
+1. **Install the cards.** Under **Settings → Marketplace** (HACS before 2026.11), have the owner read and accept
+   the notice and connect GitHub. Add `https://github.com/einarhg/home-assistant-cards` as a custom **Dashboard**
+   repository and install Home cards.
+
+   With ha-mcp, check `store.warning_accepted` and `store.github_connected` in `ha_get_hacs_info(action="search")`.
+   Acceptance is per user. If still pending, ask whether the owner has read and accepts the notice.
+   Only with that approval call `ha_manage_hacs(action="accept_warning", confirm=True)`. Then run the following.
 
    ```
    ha_manage_hacs(action="add_repository", repository="einarhg/home-assistant-cards", category="plugin")
    ha_manage_hacs(action="download", repository_id="einarhg/home-assistant-cards")
    ```
 
-   By hand: add this repository there from its link, as the type Dashboard, and install it. If the home already loads
-   `home-cards.js` from another address, remove that resource: twice doesn't work.
-2. **Helpers, scripts and automations** for what they chose, from [the blueprints](../home-assistant/README.md).
+   Reload the browser. Check the dashboard resources for duplicates. Keep only the Marketplace registration
+   for `home-cards.js` after confirming removal of any previous entry.
+2. **Create the selected helpers, scripts and automations** from the [blueprints](../home-assistant/README.md).
 3. **The settings.** For a new installation use `npm run settings -- push`. When settings exist, [pull before editing](../config/README.md#changing-it).
-   Without the repository:
+   With ha-mcp, create the following dashboard only if it is missing. Replace the placeholder with the complete settings object.
 
    ```
-   ha_config_set_dashboard(url_path="home-cards", title="Home settings", icon="mdi:home-edit", show_in_sidebar=false,
+   ha_config_set_dashboard(url_path="home-cards", title="Home settings", icon="mdi:home-edit", show_in_sidebar=False,
      config={"views": [{"title": "Home settings", "path": "settings", "type": "panel",
                         "cards": [{"type": "custom:home-settings-card"}]}],
              "home_cards": { …the settings… }})
    ```
 
-   If the page is there already, from step 1, replace `/home_cards` in it [as for a change](#changing-it-later).
+   For an existing page, [patch the dashboard](#changing-it-later). Use `add` if `/home_cards` is absent.
 
 4. **The dashboards.** One card fills a view of the type `panel`:
 
@@ -195,41 +199,45 @@ Show what you are about to make, and wait for a yes:
    | For | Card |
    |---|---|
    | Phone, computer, wall tablet | `custom:floorplan-panel-card` |
-   | The same without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, with `custom:fancy-devices-card` for all that has no card of its own, and `custom:lights-panel-card`, `custom:heating-history-card` and `custom:home-health-card` each in a view of the type `panel`. The map has Home health behind its heart |
-   | A small touch screen in one room | `custom:room-panel-card` with `page: home` and `room: <room>`, and a second view with `page: music`. In a room without speaker and TV `hide: [films, music]` instead |
+   | Without a floor plan | The [small cards](cards.md#pages-and-small-cards) in a view of the type `sections`, with `custom:fancy-devices-card` for all that has no card of its own, and `custom:lights-panel-card`, `custom:heating-history-card` and `custom:home-health-card` each in a view of the type `panel`. The map has Home health behind its heart |
+   | A small touch screen | [`custom:room-panel-card`](cards.md#room-panel) with `room` set to the room ID. Use matching `path` and `page` values of `home` and `music` for the two views. Omit the second view if music is hidden |
 
-   Keep the map's dashboard to this one view, and never add the map to a dashboard that has views already: make a new one.
-   If the person wants more pages beside the map, advise strongly against it, [say why](cards.md#home-map), and offer
-   another dashboard for them.
-
-5. Keep a list of everything you made, with its ID, and give it to the person. That is how it can be undone.
+   Give the map a [dedicated single-view dashboard](cards.md#home-map). Use separate dashboards for other views.
 
 ## 7 Look at it
 
-Open each dashboard, and the settings page at `/home-cards`. The cards draw, the browser's console has no errors, and
-the page's report lists nothing by surprise. Tap a lamp together with the person. Then ask what they miss.
+Read back the saved settings and compare them with the approved draft. Open `/home-cards` and each dashboard.
+Check that the resource URL loads the installed version, the cards render and the console has no new errors.
+Review repairs and offline devices. Check the layout on the intended screens. Ask separately before testing a control.
 
 ## 8 Say where you got stuck
 
-Keep a list from the first step on, and show it to the person at the end: what this guide left unclear, what you had to
-guess, what a check didn't find, and what looked wrong on the screen. Each is a fault here, not in their home. Say which step it
-was and what you did instead. Leave out names, entity IDs, addresses and pictures of the home. The person decides whether
-to pass it on to the project.
+Give the owner the IDs of created resources, the dashboards to open and how to undo the changes.
+List unresolved items, assumptions and skipped checks. If a guide missed a step, describe the gap without home data.
+The owner decides whether to share feedback.
 
 ## Changing it later
 
-One value at a time, in place:
+Follow the [installed-home checklist](#customize-an-installed-home). Read `ha_config_get_dashboard(url_path="home-cards")`,
+save a private copy of its configuration and use the returned hash. Direct patches bypass the
+[optional settings lock](../home-assistant/README.md#coordinating-settings-saves), so coordinate with other editors.
+
+For example, to change an existing light binding, replace only that value. Substitute the current hash, room ID and entity ID.
 
 ```
 ha_config_set_dashboard(url_path="home-cards", config_hash="…",
   patch=[{"op": "replace", "path": "/home_cards/rooms/kitchen/light", "value": "light.kitchen_new"}])
 ```
 
-`ha_config_get_dashboard(url_path="home-cards")` gives the settings and the hash. Open dashboards show the change at
-once. If it was a mistake they say so, with the place, and go on as before. On the page `/home-cards`, **Ask an LLM** copies a request that leads here,
-with what needs repair and the version of the cards. People can also change [everything by hand](cards.md#home-settings) there: the page doesn't save a mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.
+Use `add` for a missing key and `replace` for an existing one. If the hash changed, read again, reconcile edits and review
+the revised patch. Verify the result as in [step 7](#7-look-at-it). To roll back, apply the previous values from your backup
+against a fresh hash, preserving intervening edits. For the CLI, use [pull, check and push](../config/README.md#changing-it).
 
-**When a device is replaced,** keep its `id`, `name`, `room`, `at` and `waiting`. Change `entity`, `module` and every one of its `entities`, `controls` and `problems` to the
-new machine's: one that is left starts or reads the old one. Take out what was only true of that, such as `map`, `map_id`, the numbers in `rooms`,
-`config_entry`, `running_watts` and the `parameters` of its module. A private module of the home was written for the old machine: read whether it fits the new one. Then look for what else uses the old one with `ha_search`, templates too, and ask before you change an automation. The page does the
-same [by hand](cards.md#another-machine-in-the-place-of-one).
+### Replacing a device
+
+Prefer [Replaced by another one](cards.md#another-machine-in-the-place-of-one) for a guided migration.
+For manual changes, preserve the device ID, name, room, position and applicable reminder helpers.
+Review every entity, control, problem sensor and module binding. Remove obsolete map data, room numbers,
+configuration entries, power thresholds and module parameters. Check private code for assumptions about the old device.
+Use `ha_search` to find scripts, automations and templates that still reference old entities.
+Ask before changing any automation.

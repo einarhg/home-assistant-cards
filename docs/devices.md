@@ -1,17 +1,14 @@
 # Devices
 
-What the cards can do with which device, what to do when a home has something else, and how to add support for it.
+[Support table](#what-works-today) · [Other devices](#any-other-device) · [Unsupported integrations](#when-a-home-has-a-device-the-project-doesnt-know) · [Private modules](#writing-a-private-module) · [Recovery](#when-it-fails)
 
-A *device module* is the one place that knows how a brand or integration behaves: its status words, program codes, units
-and special actions. Support comes in three levels:
+A device module interprets the status words, program codes, units and actions of an integration.
+Check `/home-cards` or `npm run report`, then confirm what the device actually exposes.
 
-- **Basics.** Home Assistant's own actions and states for that kind of device, such as `vacuum.start`. Works for any
-  brand, without a `module` in the settings.
-- **Full.** A module knows the rest of what the integration offers.
-- **None.** Nothing says what it is, or no card has anything for it. It can still show up in Home health when it is offline
-  or low on battery. Most of these can be shown as [any other device](#any-other-device).
-
-`npm run report` and the page `/home-cards` say which device of a home is which.
+- **Basics** use standard Home Assistant states and actions such as `vacuum.start`. Leave `module` unset.
+- **Integration support** adds the capabilities listed below. Use the [entity roles](settings.md#entities-of-a-device-by-module) for that module.
+- **No dedicated support** still allows [Home health](cards.md#home-health) checks and often a [generic device](#any-other-device).
+  Explain gaps and [offer a private module](#when-a-home-has-a-device-the-project-doesnt-know).
 
 ## What works today
 
@@ -102,18 +99,16 @@ can't do here yet.
    as [any other device](#any-other-device). The report finds the ones Home Assistant has a type for, such as mowers and
    cameras, and names what only has readings, such as a charger or a meter. What those readings mean it doesn't know: look at them yourself. On the settings
    page **Ask an LLM** on a device copies what Home Assistant says of it, and what the cards lack.
-3. **Tell the owner, and offer to write a module.** Say what works, what is missing, what you would build, and whether it
-   should be [private or a pull request](#private-or-a-pull-request). Do it without being asked. An example:
+3. **Tell the owner, and offer to write a module.** Say what works, what is missing, what you would build, and how a
+   [private module](#private-or-a-pull-request) would help. For example,
 
    > **Your Roborock works with the basics. The rest needs a module.**
    > Works now: start, pause, return to the dock, suction, battery, and cleaning single rooms.
    > Missing: what the dock is doing, wear of the brush and filter, its place on the map.
-   > I can write a module for the Roborock integration. I suggest a private one now, so it works today, and a pull request
-   > once you have used it for a few days, so other homes with a Roborock get it too.
+   > I can write a private module for the Roborock integration and store it in your settings.
    > Shall I write it now, later, or keep the basics?
 
-4. **Until there is a module, keep the basics.** HA template entities can present a device in the form the cards expect.
-   Only do that if the owner wants it now, and call it a stopgap.
+4. **Keep the basics until the owner agrees.** Offer to share reusable work separately after the home works.
 
 Never do these instead of a module:
 
@@ -123,7 +118,9 @@ Never do these instead of a module:
 
 ## Writing a module
 
-Each kind of device has a folder in `src/devices/` with the same files:
+For a single home, start with [a private module](#writing-a-private-module). For project development,
+check the relevant folder in [`src/devices/`](../src/devices/). The typical files are listed below.
+Players use [separate contracts for libraries and films](../src/devices/player/types.ts).
 
 | File | Holds |
 |---|---|
@@ -208,9 +205,12 @@ to a pull request.
 
 ## Writing a private module
 
-For a robot vacuum, an appliance, a player or [any other device](#any-other-device): the kinds that have modules. Its code is in
-the home's settings under `modules`, by its ID. Only administrators can change it, it is part of Home Assistant's backups, and nothing has to be
-built, copied or installed.
+Private modules support `vacuum`, `appliance`, `player`, `film` and [`other`](#any-other-device).
+Store the source under `modules` by ID and reference that ID from `devices[].module` or `films.module`.
+Only administrators can change it. Home Assistant backups include the code.
+
+**Review it before use.** Private code runs with the permissions of each viewer. All signed-in users can read it.
+Keep credentials out of it. [Recovery mode](#when-it-fails) lets you bypass faulty modules.
 
 The module says only what it does differently. This is
 [a whole one](../config/townhouse/modules/old-dryer.js):
@@ -256,7 +256,7 @@ export default ({ base, numberOf }) => ({
 
    | With this repository | With ha-mcp only | By hand |
    |---|---|---|
-   | `npm run settings -- pull` | Read `types.ts` and `general.ts` of its kind [in this release](../src/devices) | Open `/home-cards` as an administrator, **Advanced** → **JSON editor** |
+   | `npm run settings -- pull` | Read the contract and applicable base implementation [in this release](../src/devices/) | Open `/home-cards` as an administrator, **Advanced** → **JSON editor** |
    | Write `config/local/modules/<id>.js`, and give the device `"module": "<id>"` | Write the code | **Add a module**, and write or paste the code |
    | With `CARDS_TEST_LOCAL=1`, `npm test` asks it what every module must answer, and draws every card with it | – | It checks the code when you save |
    | `npm run settings -- push` | Save it as below | **Save**, and then pick it as **Device module** of the device under **Devices** |
@@ -264,7 +264,9 @@ export default ({ base, numberOf }) => ({
 5. **Look at `/home-cards`.** It says which device uses the module, or why it isn't used.
 6. **Try each action once** on the real device, with the owner's yes.
 
-With ha-mcp, the first module of a home. Later ones go to `/home_cards/modules/<id>`:
+For ha-mcp, [read and back up the dashboard](setup.md#changing-it-later). This patch illustrates the first module only.
+Use the actual device index, complete source and current hash. If `modules` exists, add only `/home_cards/modules/<id>`.
+Adding the whole object again would replace other private modules.
 
 ```
 ha_config_set_dashboard(url_path="home-cards", config_hash="…", patch=[
@@ -308,10 +310,10 @@ the modules are files that you write, and Home Assistant still gets each as one 
    ```
 
    What is shared can't reach the helpers by itself: hand over what it needs, such as `numberOf`. Give the device its `"module": "<id>"` as for any other.
-4. **Check, then send:**
+4. **Check the local draft and review the changes with the owner before pushing.**
 
    ```
-   npm run settings -- check
+   npm run settings -- check local
    npm run settings -- push
    ```
 
@@ -367,9 +369,6 @@ the caller receives the error. The cards never repeat the same command through t
 
 After an update of the cards, look at `/home-cards`, or opt into [local checks](development.md#tests) with your own home in `config/local/`. The names of
 the helpers stay, and so does what a module is given. `base` may learn more.
-
-**It is code.** It runs for everybody who opens a dashboard, with their rights in Home Assistant. Read what comes from
-somebody else before you put it in. Everybody who can log in can read it, so no passwords in it.
 
 ## Making a pull request
 

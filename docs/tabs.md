@@ -1,18 +1,16 @@
-# Security and Energy: build your own
+# Customize the Home Map tabs
 
-Two tabs of the Home Map that a home fills itself. The cards bring the place: the tab, the list beside the plan, the badges on it, the layout on every screen.
-What belongs there, and what it means, is different in every home, so it is in the home's settings and modules. This guide is for the LLM that writes
-them, with the person who lives there. People can follow it too.
+| Goal | Setting | Effect |
+|---|---|---|
+| Reorder or hide built-in tabs | [`home.tabs`](settings.md#home) | Replaces the default list. Include every built-in tab you want to keep |
+| Add Security or Energy | Include `security` or `energy` in that list, then [assign devices](#only-settings) | Uses the map, badges and a list ordered by warnings |
+| Add a custom tab | [`home.collections`](#collections) with `map: true` | Appends a named list of devices, buttons and local links |
+| Add a list on another dashboard | [`custom:fancy-devices-card`](cards.md#pages-and-small-cards) with `collection` | Reuses the collection by ID, even without a map |
 
-- [What is there already](#what-is-there-already)
-- [Three ways to fill a tab](#three-ways-to-fill-a-tab)
-- [Step by step](#step-by-step)
-- [Security: what to look for](#security-what-to-look-for)
-- [Energy: what to look for](#energy-what-to-look-for)
-- [Rules that keep these tabs honest](#rules-that-keep-these-tabs-honest)
-- [What the cards leave to you](#what-the-cards-leave-to-you)
+Keep collection IDs out of `home.tabs`. The rest of this guide covers Security and Energy.
+For more ideas, see the [townhouse](../config/townhouse/settings.json).
 
-Both tabs are new in 2.27.0. Older cards take their settings for a mistake: update first.
+[Setup steps](#step-by-step) · [Security](#security-what-to-look-for) · [Energy](#energy-what-to-look-for) · [Rules](#rules-that-keep-these-tabs-honest)
 
 ## What is there already
 
@@ -30,12 +28,14 @@ Take the first one that is enough.
 | | For | Needs |
 |---|---|---|
 | [**Settings**](#only-settings) | What one device says: an alarm system, a garage door, a meter, a charger | ha-mcp, or the forms by hand |
-| [**A private module**](#a-module-that-puts-things-together) | What only makes sense together, words of your own, a warning | ha-mcp, and about twenty lines of code in the settings |
+| [**A private module**](#a-module-that-puts-things-together) | Combine readings or define a warning | Reviewed JavaScript in the settings |
 | [**A pull request**](#a-pull-request) | A picture, a drawing, something to drag | This repository, and a yes from the owner |
 
 ### Only settings
 
-Any device that has [no kind of its own](devices.md#any-other-device) is `other`: its `entity` says what it is doing, `entities` are its facts and buttons, and `controls` what can be set on it.
+Merge these fields into an existing document that has a `hall` room. Keep unrelated devices and adjust the entity IDs and plan coordinates.
+Use [`kind: "other"`](devices.md#any-other-device) for a device without a dedicated kind. Its `entity` provides the main state,
+`entities` supplies facts and buttons, and `controls` defines adjustable values.
 
 ```json
 {
@@ -150,11 +150,12 @@ and which windows count before leaving. If you build something that would make s
 
 ## Collections
 
-New in 2.32.0. A collection lists existing devices and buttons in named sections. In the settings editor look under the home's additional fields.
-Give a button an ID before referencing it. Enter one ID per line. Devices and buttons can appear in several collections.
-Their confirmations and warning behavior stay with the originals. A collection is an explicit additional placement.
+Use **Settings → Advanced → JSON editor** or [edit the document](../config/README.md#changing-it).
+A [collection](settings.md#homecollections) groups existing devices and buttons in named sections.
+Give each referenced button a stable `id` in [`actions`](settings.md#actions). Refer to devices by their settings IDs.
+A device or button can appear in several collections and keeps its confirmations and warnings.
 
-For example, with a device `pump` and a button whose ID is `water`, add this list under `home.collections`.
+For a garden with device `pump` and button `water`, merge this entry into the `home.collections` array.
 
 ```json
 [

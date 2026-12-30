@@ -1,10 +1,12 @@
 # From a picture to a floor plan
 
-How to turn a picture of a home into `plan` in its [settings](settings.md#plan). The
-[townhouse](../config/townhouse/settings.json) is an example with two floors.
+Build [`plan`](settings.md#plan) from a scaled image, or [draw it in Home settings](cards.md#the-floor-plan-by-hand).
+Use the [studio](../config/studio/settings.json) for one floor or the [townhouse](../config/townhouse/settings.json) for two.
+Keep the source images and previews in `config/local/`.
 
-To move a lamp, a device, a wall or furniture afterwards, nobody has to come back here: [the settings have the plan to drag things
-on](cards.md#the-floor-plan-by-hand), and can also draw a whole one.
+1. Match each floor's `rooms` keys to existing [room IDs](settings.md#roomsroom). Give each floor a unique ID.
+2. [Calibrate the image](#coordinates), then [draw and validate](#the-steps) each floor.
+3. If needed, [align a vacuum](#a-robot-that-says-where-it-is) or add [custom SVG artwork](#your-own-drawing).
 
 ## Coordinates
 
@@ -14,10 +16,10 @@ Keep 85: labels and buttons are made for it. Outer corners start at about 40, 40
 To go from the picture to the plan, measure in pixels:
 
 - `pixels_per_metre` = the pixels of a length you know, divided by its metres. Check it with a second length.
-- x on the plan = (x in the picture − x of the origin) × 85 ÷ `pixels_per_metre`. The same for y.
+- x on the plan = (x in the picture − x of the origin) × `units_per_metre` ÷ `pixels_per_metre`. Use the same formula for y.
 - The origin is the pixel that becomes 0, 0: a little left of and above the home.
 
-Write the picture into `pictures.json` beside `settings.json`, with the picture itself in the same folder. It has to be a
+For a local preview, add one entry per floor ID to `pictures.json` beside `settings.json`. Place the image in that folder. It has to be a
 PNG, JPEG or WebP: save a PDF or SVG as one of those first, and measure in that one. `npm run plan` then draws the plan
 over it:
 
@@ -27,7 +29,8 @@ over it:
 
 ## The steps
 
-Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png`.
+Run `npm run plan -- local` after each step. Review `LOOK AT` messages and `config/local/preview/<floor>.png`.
+Check room areas, overlaps and lamp positions. Skim the list of rooms missing from the plan for unintended omissions.
 
 1. **Outer walls.** One list of corners, all the way round, closed by the first corner again. Draw the middle of the
    wall. Walls can have any angle.
@@ -65,17 +68,15 @@ Run `npm run plan` after each one, and look at `config/local/preview/<floor>.png
    across a corner is between two of them.
 
    A curtain or a blind has a `line` instead: `[x, y, dx, dy]`, from the wall where it stays to where it ends when closed, about 20 units
-   off the window's wall. Of two that meet, each has its own line, and they needn't meet in the middle: ask. Check which motor
-   hangs on which side by moving one. When its history in Home Assistant has nothing between "opening" and "open", say with
+   off the window's wall. Of two that meet, each has its own line, and they needn't meet in the middle: ask. Confirm which motor is on each side with the owner. Get permission before moving a cover. When its history in Home Assistant has nothing between "opening" and "open", say with
    `travel_seconds` how long that takes. `colour` is the colour of its cloth.
 9. **Furniture.** Begin with what helps to recognise the room: bed, sofa, table, kitchen counter, bath.
    [The symbols](settings.md#symbols-for-furniture) are drawn round their middle, with their back at the top. `turn` is
    clockwise: 90 puts the back to the right, 180 to the bottom, 270 to the left. `mirror` swaps left and right before that.
    A `wardrobe` is as high as a door, so it stops light like a wall and throws it back. Place it where the closet really stands.
 
-   Each is drawn for its `size`: a wide sofa has more cushions, and no corner is squeezed. When somebody knows the model, look it up: one
-   centimetre on the maker's page is 0.85 units. A model never gets a symbol of its own. When something is missing, add a symbol that other
-   homes can use too, or put it into the home's [own drawing](#your-own-drawing).
+   Each is drawn for its `size`: a wide sofa has more cushions, and no corner is squeezed. When somebody knows the model, look it up: at the default scale,
+   one centimetre equals 0.85 plan units. A model never gets a symbol of its own. For a missing shape, use the home’s [own drawing](#your-own-drawing). Offer a reusable symbol separately.
 10. **Floors.** `flooring` gives them their `colour` in good daylight, such as `#c4a27a` for light oak. `boards` draws wooden boards on them
     that run `across` the plan or `down`. A room can have `tiles` instead, of the colour it says, or stay `plain`.
 11. **`north`:** degrees clockwise from the top of the plan to north. The sun comes in through the right windows only

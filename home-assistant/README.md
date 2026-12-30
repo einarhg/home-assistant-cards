@@ -1,9 +1,11 @@
 # What lives in Home Assistant
 
-The cards show and command. What has to happen when no card is open is an automation, and those are Home Assistant's.
-These blueprints make them. An LLM creates them through ha-mcp and fills them in from the home's
-[settings](../docs/settings.md). By hand: **Settings → Automations → Blueprints → Import**, with the address of the
-file.
+Install only the blueprints needed for the features you choose. Scripts and automations run in Home Assistant
+even when every dashboard is closed. Keep helper IDs and blueprint inputs consistent with [the settings](../docs/settings.md).
+
+Use **Settings → Automations → Blueprints → Import** with the file URL from the installed release, or follow the
+[LLM setup workflow](../docs/setup.md#6-install). Importing a blueprint gives you a template.
+Create the corresponding script or automation, fill in its inputs and verify it on `/home-cards`.
 
 | Blueprint | Makes | For |
 |---|---|---|
@@ -15,9 +17,9 @@ file.
 | [wake-up.yaml](wake-up.yaml) | An automation | The wake-up alarm of a room: `alarm` |
 | [hot-tub-record.yaml](hot-tub-record.yaml) | An automation | [What a hot tub is doing](#what-a-hot-tub-is-doing), and what it was doing, for good: `record` of a heater |
 
-The page `/home-cards` says for each load, alarm, film menu and hot tub whether its helpers are there, and whether an automation that is on uses them, as far as Home Assistant can tell.
-What a blueprint has from the settings too, such as the lamps for films, has to be the same in both. The page names what isn't, to an administrator.
-It can't tell for a script or an automation of your own.
+Under **What automations do for the cards**, administrators can check missing helpers, disabled automations
+and mismatched inputs for laundry, wake-up alarms, films and hot tubs. A question mark means the page cannot
+verify the setup, for example with a custom script. Check the automation directly in Home Assistant.
 
 [The Core integration test](../docs/development.md#home-assistant-core) exercises these blueprints with
 temporary helpers and a simulated light.
@@ -49,9 +51,9 @@ If the script itself is broken, repair it in Home Assistant before retrying.
    lamps change, change both:** the script has to know them while no card is open.
 3. The automation from `film-follow.yaml`, if the lights should follow the player.
 
-The inputs of both are in the settings already. The page `/home-cards` shows them filled in under **What automations do for the cards**, until
-they work, and [the inspection](../config/README.md#inspect-before-saving) has them as `blueprints`. Put `films` into the settings first, with the names
-that the script and the helpers will have. The page says that they aren't there yet, and has what to fill in.
+For the suggested inputs, draft `films` with the planned entity IDs. Use `blueprints` from the
+[settings inspection](../config/README.md#inspect-before-saving) before installation or **Filled in from the settings**
+on `/home-cards` after saving. Planned entities may show as missing until you create them.
 
 The lights are only changed or restored while every lamp of the list is there. One that is offline stops it, and the lights stay
 as they are. Once it is back, **Restore** in the menu brings them back.
@@ -114,5 +116,5 @@ Reimport `hot-tub-record.yaml` to apply this change to an existing automation.
 | What | For | How |
 |---|---|---|
 | A toggle for mopping, and an automation | "Mopping" while a robot vacuums first and then mops: `entities.mopping` of a Xiaomi robot | On at the first wash of the mop in the middle of a job, off when the robot is back in the dock |
-| Scripts, scenes, switches | The buttons in `actions` | Anything. The cards only start them |
+| Scripts, scenes, switches | The buttons in `actions` | Anything. See [button settings](../docs/settings.md#actions) for placement and confirmation |
 | Areas matched to the robot's rooms | Cleaning rooms with a robot without a module | In the settings of the robot's entity in Home Assistant |

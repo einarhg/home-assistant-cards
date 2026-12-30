@@ -1,21 +1,18 @@
 # The cards
 
-What each card shows, how to use it, and its options on a dashboard. What the home has is in its
-[settings](../config/README.md), and what works with which device in [devices.md](devices.md).
+Use [home settings](../config/README.md) for rooms, devices, actions and layout. Put options that vary by screen
+on the individual Lovelace card. See [device support](devices.md#what-works-today) for integration requirements.
 
-- [Background style](#background-style)
-- [Home Map](#home-map)
-- [Room panel](#room-panel)
-- [Heating by room](#heating-by-room)
-- [Films](#films)
-- [Home health](#home-health)
-- [Home settings](#home-settings)
-- [Pages and small cards](#pages-and-small-cards)
+| Screen | Jump to |
+|---|---|
+| [Home Map](#home-map) | [Home](#home) · [Weather](#what-it-is-like-outside) · [Heart menu](#the-heart) · [Media](#music-and-films) · [Screen sizes](#phones-folding-screens-tablets-and-large-screens) |
+| Map controls | [Lights](#lights) · [Climate](#climate) · [Chores](#chores) · [Security and Energy](#security-and-energy) · [Custom tabs](tabs.md#collections) |
+| Wall screens | [Room panel](#room-panel) · [Idle photos](#photos-when-nobody-uses-the-screen) · [Background style](#background-style) |
+| Dashboard cards | [Heating by room](#heating-by-room) · [Films](#films) · [Lights and small cards](#pages-and-small-cards) |
+| Administration | [Home health](#home-health) · [Home settings](#home-settings) · [Replace a device](#another-machine-in-the-place-of-one) · [Draw a plan](#the-floor-plan-by-hand) |
 
-A card shows what the home has. Without a robot there is no robot on it, and with two there are two. The few options a
-card takes on a dashboard are for what differs between two screens in the same home. Everything else is a setting of the
-home. Numbers and times look the way Home Assistant shows them: °C or °F, 24 or 12 hours. The texts are in the
-[language](../languages/README.md) of whoever is signed in, or in the one that the home sets.
+Cards adapt to the devices configured in each home. Units and time follow Home Assistant preferences.
+The [language](../languages/README.md) follows the signed-in user unless the home sets one for everyone.
 
 On every card, right-click a control that has a long press to run the same action at once.
 
@@ -55,6 +52,9 @@ still shows the cover of the album when it has one.
 
 With one available tab the map opens it without a tab bar. If Home is left out, a missing or outdated link opens the first available tab.
 With no available tabs the plan opens on Home.
+
+[Collections](tabs.md#collections) with `map: true` add tabs after the built-in ones. A collection ID goes in
+`home.collections`, outside the list of built-in tabs in `home.tabs`.
 
 The tabs are in the top bar, or along the bottom edge on phones: Home, Lights, Climate and Chores, and [Security and Energy](#security-and-energy) in a home that picks them. Each can be
 left out. Lights, Climate and Chores show when the home has something for them. With more tabs or larger text than there is room for, only the open one keeps
@@ -342,7 +342,7 @@ robot doesn't clean shows the appliance in it. Hold an appliance's marker to mar
 ### Security and Energy
 
 Two tabs that a home picks and fills with its own devices. They are only there when [`home.tabs`](settings.md#home) lists them: in
-[Settings](#home-settings) under **General → Tabs of the Home Map** they have a tick, as every tab has.
+[Settings](#home-settings) under **General → Home Map → Tabs of the Home Map** they have a tick, as every tab has.
 
 - **On Security** are the locks, the doors to the outside and the detectors, without any setting. Everything else says so with
   [`tab`](settings.md#devices): an alarm system, a garage door, a window, a camera.
@@ -411,18 +411,23 @@ are one lamp.
 
 ## Room panel
 
-The dashboard option `hide` takes a list of `films`, `music` and `photos`. A mistake here appears on this card.
-A missing or unavailable cover has no known position. Group commands reach only the available covers.
-
-
-`custom:room-panel-card`, for a small landscape touch screen in the room itself. Until 2.0.0 it was `custom:living-room-panel-card`, and a
-dashboard that says so still works.
+`custom:room-panel-card` is designed for a small landscape screen. The legacy `custom:living-room-panel-card` name still works.
 
 | Option | What it does |
 |---|---|
-| `room` | The room it is in, by its ID. The home's main room unless set. A card with a name that the home doesn't have says so |
-| `page` | `home` or `music`. Each goes in a view of its own |
-| `hide` | What isn't on this panel although the home has it: a list of `films`, `music` and [`photos`](#photos-when-nobody-uses-the-screen). For a bedroom without a TV and a speaker, or where photos would be too bright at night. New in 2.6.0, `photos` in 3.3.0 |
+| `room` | Room ID from the settings. Defaults to the main room. An unknown ID displays an error |
+| `page` | Use `home` and, if needed, `music` in separate panel views |
+| `hide` | List any combination of `films`, `music` and [`photos`](#photos-when-nobody-uses-the-screen). Invalid values display an error |
+
+For a study panel with music but no films or idle photos, use this card configuration. Apply the same
+`room` and `hide` options to the music view.
+
+```yaml
+type: custom:room-panel-card
+room: study
+page: home
+hide: [films, photos]
+```
 
 It is laid out for 667 × 375 and scales with the space it gets. A long list of lamps scrolls within the Lights page so the readings stay legible. Where its buttons would be too small for a finger, as on a lower
 screen or below Home Assistant's own header, it keeps the climate, the light, the curtains and the first buttons at a good size. The scenes, the other
@@ -438,7 +443,8 @@ button cleans this room, and names the others when it knows several as one. When
 tap.
 
 A room with curtains, blinds or other covers has a tile that opens, stops and closes all of them, with a bar for how far each is open. With
-several, their name opens a page with a row for each.
+several, their name opens a page with a row for each. Missing or unavailable covers have no known position.
+Group commands reach only the available covers.
 
 A room with an [`alarm`](settings.md#roomsroomalarm) has it beside the weather: when it rings next, with the day if that is more than a day away,
 or that it is off. Tap it to move the time by an hour or five minutes, and to turn it on or off. Moving the time turns it on once Home Assistant accepts the new time,
@@ -454,18 +460,30 @@ the panels of those rooms. The rest is the same on every panel that doesn't `hid
 
 ## Photos when nobody uses the screen
 
-A wall panel or a tablet can show photos while nobody uses it, with the time and what it is like outside over them. [`home.photos`](settings.md#homephotos) says which
-folder of Home Assistant's media browser they are in, such as an album of Immich, and after how many minutes without a touch they show. New in 3.3.0.
+**New in v3.3.0.** Show a slideshow with the clock, date and available weather when a screen is idle.
+Without [`home.photos`](settings.md#homephotos), screens keep their usual behaviour.
 
-- **Every room panel** has them, unless it has `photos` in [`hide`](#room-panel).
-- **The Home Map** has them only on the screens where somebody has switched on **Photos on this screen**, behind [the heart](#the-heart): phones and computers open the same map. The browser of that
-  screen remembers it, for everybody who uses it.
-- **A tap, a swipe or a key** takes the photo away and does nothing else. The room panel is on its first page then, and the map as it was.
-- **They stay away** during music and a film, while something needs a look (a reminder of a finished load doesn't count), while the window behind the heart is open, and while `home.guest_mode` is on or
-  can't be read. When one of these begins, the photo goes at once. Danger shows as always.
-- **To turn them off:** the switch behind the heart for one screen with the map, `hide` for one room panel, and **Settings → Photos when nobody uses the screen → No photos for now** for all of them. That keeps the folder.
-- A new photo comes every minute, in no order, and none twice before all of them were there. One that has about the shape of the screen fills it. Any other, such as a tall one, shows whole. Videos and the folders in
-  the folder don't count, and an empty folder leaves the screen as it is.
+1. Open **Settings → General → Photos when nobody uses the screen**. Enter the media browser folder ID
+   for an album or folder. Use the folder's `media_content_id`, for example `media-source://media_source/local/wall`
+   in the [townhouse](../config/townhouse/settings.json). Choose a delay in minutes (default 5) and save.
+2. **Room panels** show the photos automatically. To exclude a panel, add `photos` to its [`hide` list](#room-panel).
+3. **Home Map** requires an extra step on each screen. Open [the heart](#the-heart), enable **Photos on this screen**
+   and close the menu. The browser remembers this choice for everyone using it if local storage is available.
+
+Photos shuffle once per minute without repeating until the folder is exhausted. The cards skip videos and subfolders.
+Photos with a similar shape fill the screen. Others fit inside it. An empty folder leaves the dashboard visible.
+
+A tap, swipe or key dismisses the photo. The first tap does nothing else. The map resumes where you left it.
+A room panel returns to its configured page.
+
+**If photos don't appear**, check the following.
+
+- A configured `home.guest_mode` switch must report `off`. An unavailable switch keeps photos hidden.
+- Playback on the main music player, an active film or a warning needing attention interrupts the slideshow.
+  A finished-load reminder alone does not interrupt it.
+- Close the heart menu on the map. Finish any Movie night preset edits on the room panel.
+
+Choose **No photos for now** in the photo settings to pause all screens and keep the folder for later.
 
 ## Heating by room
 
@@ -549,83 +567,78 @@ No check changes a device or turns on an automation.
 
 ## Home settings
 
-The report refreshes when Home Assistant updates. It waits while an editor is open so the text and cursor stay in place.
-Changes to the Home Assistant unit system and time zone reach open dashboards too.
-
-During a save, the open editor pauses input until the response. A refused save leaves the draft open. Saves within a page
-are queued, and browsers with Web Locks also coordinate tabs on the same origin. The cards check the dashboard
-before writing and check the saved settings again afterward. Home Assistant takes a whole dashboard in one write.
-For simultaneous editors, set up the [optional server lock](../home-assistant/README.md#coordinating-settings-saves).
-Without it, finish one save before starting another on a different device.
-A confirmed deletion clears the browser copy. During an outage the cards show the last working copy with a notice until the connection returns.
-
 `custom:home-settings-card`
 
-An administrator opens them behind [the heart](#the-heart) of the Home Map. They are also on a page of their own, `/home-cards`, for a home without a
-map and for when the map can't draw. [The settings are kept there](../config/README.md#where-it-lives), so that dashboard has to stay.
+Administrators can open **Settings** behind [the heart](#the-heart) or visit `/home-cards` directly.
+Keep this dashboard even if you always use the map. It [stores the settings](../config/README.md#where-it-lives)
+and lets you repair them if the map cannot render.
 
-The home's settings, in three parts. **Needs repair** has what leads nowhere: what is no longer in Home Assistant, a robot's map that no longer fits, or a
-washer that reads one machine and has the buttons of another.
-**Offline now** has what doesn't answer at the moment. The rest works, and could do more: lights that are missing on the plan or in no room, rooms that
-share a light, and devices that could be added, that only have the basics, or that no card shows. An administrator adds them there with a tap. Expand **Needs repair**, **Offline now** or **Suggestions** below the plan for details. **Next steps** has the first thing to repair and the first device to add, one tap away. Mistakes in the settings come before all of it, with their place. Whatever is on no screen is named here:
+- **New home** — [start with one room](setup.md#by-hand-start-with-one-room) or draft settings from all areas.
+- **With an LLM** — open **Ask an LLM**, review the request and select **Copy this for an LLM**.
+  Add your goal and share it with an assistant connected to Home Assistant.
+- **By hand** — [find a setting](#find-and-preview-a-setting), preview changes and [review the draft](#save-and-recover).
+  Use **Advanced → JSON editor** for the complete document.
+
+### Check your home
+
+The report follows Home Assistant updates and pauses during edits to preserve your cursor.
+Open dashboards also follow changes to units and time zone.
+
+| Report | What to check |
+|---|---|
+| **Needs repair** | Missing entities, a changed robot map or commands pointing to a different appliance |
+| **Offline now** | Devices that are temporarily unavailable |
+| **Suggestions** | Unplaced lights, shared lights, devices to add and integrations with limited support |
+
+**Next steps** links to the first repair and the first device to add. Validation errors appear first with their paths.
+Expand the report below the plan for details. It also identifies items missing from the dashboards, including
 
 - a device that only has readings, such as a meter, solar panels or an air monitor, with the tab where it could go
 - a doorbell or anything else that only tells when something happens, and a player without a type
 - the other cameras, valves or fans of a device that is on the cards, and its siren
 - a device in the settings that is only in [the list of all devices](#the-heart), because it has no room, no place on the plan and no tab
 
-These aren't named. **Add a device** finds them, with the reason:
+**Add a device** lists items omitted from the report and explains why, including
 
 - phones and trackers, remote controls, and what only tells its battery, which [Home health](#home-health) watches
 - sensors that belong to no device, services such as the weather, and whatever is hidden in Home Assistant
 - the options of a device: the switches of a lamp, a thermostat, a sensor that notices people or a hub
 - a thermostat in a room whose own thermostat does all that it can, such as the radiator it drives
 
-While there is a mistake, open pages go on with the settings from before. When somebody deletes an area or an entity in
-Home Assistant they work on without it, and this page says what to add. For a home without settings it makes a first
-version from areas and devices. Administrators can edit the settings here. It checks while you type, and doesn't replace
-what somebody else saved meanwhile.
+### Find and preview a setting
 
-**Ask an LLM** is the recommended way to change anything. Open it to review the request, including repairs and the guide link. **Copy this for an LLM** puts it on the clipboard. Add what
-you want, and give it to an LLM that can reach your Home Assistant.
+**Your home** shows the live floor plan. Tap a room to edit it, switch floors or choose **List** for rooms off the plan.
+Select **Edit floor plan** to [move items](#the-floor-plan-by-hand). On a phone, use the bottom bar and **More**
+for the tools shown beside the plan on wider screens. **Add** creates a room, device or button.
 
-**Your home** is the first page: the floor plan as the Home Map draws it, with the light that is on now. Tap a room to change it. **List** has the
-rooms that are not on the plan too, and a home with several floors has a button for each. **Edit floor plan** opens [the plan to drag things on](#the-floor-plan-by-hand).
-For everything else there is the list beside it, on a phone the bar at the bottom and **More**: the home, **Appearance & behaviour**, **Maintenance**, and **Advanced**
-with the JSON editor and **Copy all settings**. **Add** makes a room, a device or a button from any page.
-**Find a setting** searches group names, page names, hints and the headings and fields of grouped forms.
-Try “clock” for **General → Language & time**, “power button” for **Rooms → Lights & scenes** or “JSON”
-for the editor. Results include matching tools from **Advanced** even when it was closed. It finds rooms, lamps, devices and buttons by their names as well.
-Review lists **Lights excluded from the power button**. These lights stay independent when the room is switched.
-The first draft calls out assignments to check before saving. Picking a lamp or device from the list on a small phone brings it closer.
-A lamp can be linked to its room's power button right there, and the clock, the language, the main room and the outside reading can be changed there. The key **/** goes to the search,
-and Escape empties it. Back from a form keeps the search. Clear, saving the settings or leaving Settings brings back the whole list.
+**Find a setting** searches names, hints, headings, fields and advanced tools. Press **/** to search and Escape to clear.
+Back keeps your query. Saving or leaving Settings clears it. Search by room, lamp, device or button name, or try these shortcuts.
 
-**Changes from several pages are saved together.** Going from one page to another keeps what was changed, unless something on it is wrong or missing: that is
-said, and the page stays open. **Review** lists every change, shows a room's lights, the films' lamps, the plan or the sky before and after, and can take back one change alone. What the settings
-leave open and the cards decide, such as the main speaker or the room that opens first, is named below the list when it becomes another one.
-**Save** writes all of it at once.
+| Search | Destination |
+|---|---|
+| clock | **General → Language & time** |
+| power button | **Rooms → Lights & scenes** |
+| photos | **General → Photos when nobody uses the screen** |
+| JSON | **Advanced → JSON editor** |
 
-**Previews never touch the home.** A room shows its lamps on the plan: tap one to link it to the room's power button, and **Room off** shows what stays on.
-**Movie night** shows the lamps during the film and the intermission, with a slider for each group. **Background style** shows each sky by day, at dusk and at night.
+Search results let you link lamps to room power and change the clock, language, main room and outside reading.
+When picking an entity, search by name, room or ID. Matches in the same room come first.
 
-Rooms, devices and buttons have their Add control above the list. Rooms also have their order control there.
-Choose a section in a room or General to see its fields beside the list on wide cards or underneath on phones.
-Devices and Buttons use the same space for the selected item. Switching sections or items keeps the whole draft.
-The review below the fields includes changes in other sections. Links in the review and validation messages reopen the relevant fields in grouped forms. A changed lamp in the room review leads back
-to its checkbox. The checkbox selects which lights follow the room power button and leaves the lights as they are.
-The floor plan fills the available space between the toolbar and Save. Scroll down for the selected item's controls.
-Back returns to the previous choice.
-Cancel, Back, Escape and Close offer **Keep editing** or **Discard** when a draft has changes. An entity is picked from what fits: what is
-in the same room comes first, and a search finds it by its name, room or ID. What few homes need is under **More**. Editors scroll between the heading and a separate **Save** bar that reports changes and problems.
+**Previews never operate devices.** In a room, tap lamps to link them to room power. **Room off** shows what stays on.
+Review lists **Lights excluded from the power button**. **Movie night** previews film and break lighting,
+and **Background style** shows each sky by day, at dusk and at night.
+
+**One draft spans all pages.** Fix missing or invalid fields before leaving a form. **Review** lists all edits,
+including changes to defaults such as the main speaker. Follow a validation message or review link to its field,
+compare before and after or undo an individual change. **Save** writes the whole draft.
 
 | Form | What it does |
 |---|---|
-| **Rooms** | Everything about a room: its area, name and icon, its lights and which of them go with its power button, its thermostat and sensors, its scenes and its [wake-up alarm](#room-panel). Pick the area first: a new room gets the area's light and thermostat, and gets others when you change the area, except for what you picked yourself. A note says when something you picked is in another area. Clear a sensor to get the area's own again. Renaming keeps the room's ID and its place on the plan. **Take the room out** also takes out what names it: its place on the plan with its lamps, and its place in buttons and robots. **Order of the rooms** is for every list |
-| **Devices** | Each device with all that its kind can have. **Add a device** lists what Home Assistant has and the settings don't, with its room, module and entities filled in, and every kind to start from nothing. Its search takes the maker, the integration and each entity with its class and unit too, and has what is called just that first. What a device that is in use still has is there as well, such as the other readings of a room's thermometer. **Show what has no kind too** lists the rest. What only has readings is added as [any other device](devices.md#any-other-device), with its best reading, up to four others and its tab, and nothing that switches something. **Ask an LLM** shows a request about one device before it is copied: what it says, how it is set up and what the cards lack for it. Only its numbers go in, and words from a fixed list, such as "on" or "docked". Texts of its own, such as the name of a network, places and times stay out. **Fill in what Home Assistant has** finds the other entities of a device later. [**Replaced by another one**](#another-machine-in-the-place-of-one) is for a new washer, robot or lock |
+| **Rooms** | Pick an area to suggest lights and a thermostat. Manual choices survive area changes. Clear a sensor to use the area default. Edit scenes, [alarms](#room-panel) and room order. Renaming preserves the ID. Removing a room also removes its plan geometry, lamps and references in buttons and robots |
+| **Devices** | **Add a device** suggests a room, module and entities. Search by manufacturer, integration, class or unit. **Fill in what Home Assistant has** finds more entities. For a replacement, use [Replaced by another one](#another-machine-in-the-place-of-one) |
 | **Floor plan** | [The plan to drag things on](#the-floor-plan-by-hand) |
 | **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |
-| **General** | The language and the clock, the main room and the one with the outside reading, the weather, which tabs the Home Map has and their order, the modes of the thermostats, and the rest of [`home`](settings.md#home) |
+| **General** | [Idle photos](#photos-when-nobody-uses-the-screen), language and clock, the main room and the one with the outside reading, the weather, which tabs the Home Map has and their order, the modes of the thermostats, and the settings lock |
 | **Background style** | [Choose a sky](#background-style) for the whole home |
 | **Movie night** | The menu for films: what plays them, and for the lights the script, the groups of lamps and how bright each is. [A blueprint](../home-assistant/README.md#films) makes the script, which has the same list of lamps: change both |
 | **Texts** | Every text of the cards |
@@ -633,6 +646,12 @@ in the same room comes first, and a search finds it by its name, room or ID. Wha
 | **Ignored problems** | Which kind of problem is hidden for each entity |
 | **Make a dashboard** | A new dashboard with the map, or without a floor plan with the small cards for what the home has. It shows what will be on it first, and which rooms won't be, and changes no other dashboard. Everybody sees it, or only administrators. It can take it away again after a question, as long as nobody has changed it |
 | **JSON editor** | The full settings as JSON, and [private modules](devices.md#writing-a-private-module) |
+
+**Show what has no kind too** includes devices with readings only. The editor suggests a [generic device](devices.md#any-other-device)
+with a main reading, up to four additional readings and a tab. It adds no switching controls.
+
+**Ask an LLM** on a device previews its setup, capabilities and gaps. The request includes numeric readings and selected
+state words such as “on” and “docked”. It omits arbitrary device text such as network names, places and times.
 
 ### Another machine in the place of one
 
@@ -670,17 +689,24 @@ the plan again. **Undo** takes back a step at a time, and **Redo** brings it bac
 
 A home without a plan starts with how large it is, and gets its outer walls. [An LLM is still better at a whole plan](floor-plan.md): it measures in a picture.
 
-[Start with one room](setup.md#by-hand-start-with-one-room) is the way in for a home without settings.
+### Save and recover
 
-- **Back**, the arrow at the top or the browser's, goes one page back: from a room to the list of rooms, and from there to the first page. With something
-  changed that isn't saved it asks for a second time first, and so does ✕ over the map. **Cancel** asks before discarding unsaved edits.
-- **Before saving** the page lists what changes, place by place. The list is open already when something goes, or when a button's second tap changes. A long
-  value opens to all of it.
-- **When a save is refused** the reason stays there, and so does what you changed. If somebody else saved meanwhile, **Take in their changes** puts both
-  together, in the forms too, and asks only about places that you both changed. Buttons are told apart by what they run. If two run the same, the whole
-  list counts as one place.
-- **After saving** a room it shows the card for it, and says on which dashboards that is already or how to add it. **Undo** puts the settings back as they were, but never over
-  what somebody else has saved since. It is there until you leave the page, or the map, or save again. The first save of all has none: change the room again instead.
+The editor pauses input during a save. The cards queue saves on the page and use Web Locks to coordinate
+browser tabs where available. They check the dashboard before writing and verify it afterwards.
+Home Assistant writes the entire dashboard at once. For simultaneous editors on different devices, use the
+[optional server lock](../home-assistant/README.md#coordinating-settings-saves) or take turns.
+
+A confirmed deletion clears the browser copy. During an outage, the cards show the last working copy with a notice if available.
+
+- **Back** returns to the previous selection or page. When leaving an unsaved draft, choose **Keep editing** or **Discard**.
+  The same prompt applies to Cancel, Escape and Close.
+- **Review** expands automatically for removals and changes to confirmation requirements. Expand long values for details.
+- **If a save fails**, the draft stays open. If somebody saved first, choose **Take in their changes** to merge edits.
+  Resolve overlapping changes. The merge identifies buttons by their targets and treats the whole list as one change if targets repeat.
+- **After saving a room**, check the suggested card and dashboards. **Undo** restores the previous version until you leave,
+  save again or someone else saves. There is no undo for the first save.
+
+### Automations, modules and texts
 
 **What automations do for the cards** checks the helpers and [automations](../home-assistant/README.md) for laundry, films, wake-up alarms and hot tubs.
 It checks the recording automation separately from notifications. It can find a changed film player through the lighting script and a changed alarm time through the wake-up blueprint. A question mark means that nobody can tell, such as for a script of your own.

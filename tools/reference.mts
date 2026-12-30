@@ -56,7 +56,7 @@ function table(s: Schema, path: string, level: number): string[] {
     const step = p.type === 'array' ? '[]' : isRecord(p.additionalProperties) ? `.<${name === 'rooms' ? 'room' : 'name'}>` : '';
     return object ? section(object, `${path ? path + '.' : ''}${name}${step}`, level + 1) : [];
   });
-  return ['| Field | Value | |', '|---|---|---|', ...rows, '', ...below];
+  return ['| Field | Value | Description |', '|---|---|---|', ...rows, '', ...below];
 }
 const section = (s: Schema, path: string, level: number) => [`${'#'.repeat(Math.min(level, 4))} \`${path}\``, '', ...table(s, path, level)];
 
@@ -66,7 +66,7 @@ function kinds(shapes: Schema[], level: number) {
   const common = names[0]!.filter((name) => name !== 'kind' && name !== 'entity' && names.every((other) => other.includes(name)));
   const only = (s: Schema, keep: (name: string) => boolean): Schema => ({ ...s, properties: Object.fromEntries(Object.entries(s.properties as object).filter(([name]) => keep(name))) });
   return [
-    `${'#'.repeat(level)} \`devices[]\``, '', 'Every device has a `kind`, an `entity`, and these:', '',
+    `${'#'.repeat(level)} \`devices[]\``, '', 'Use the shared fields below and the fields for the chosen `kind`. Each kind specifies its own `entity` domain.', '',
     ...table(only(shapes[0]!, (name) => common.includes(name)), 'devices[]', level),
     ...shapes.flatMap((s) => [`${'#'.repeat(Math.min(level + 1, 4))} Kind \`${((s.properties as Record<string, Schema>).kind!.enum as string[])[0]}\``, '', ...table(only(s, (name) => name !== 'kind' && !common.includes(name)), 'devices[]', level + 1)]),
   ];
@@ -80,12 +80,16 @@ const roles = (modules: readonly Described[]) => modules.filter((m) => Object.ke
 export const reference = () => [
   '<!-- Made by npm run reference from src/home/settings.ts and the device modules. Change it there. -->', '',
   '# Settings', '',
-  'Everything the cards know about one home, in one document. How to change it is in [config/README.md](../config/README.md).',
-  'A field with * must be there. [config/example/settings.json](../config/example/settings.json) and',
-  '[config/townhouse/settings.json](../config/townhouse/settings.json) are complete examples.', '',
+  'Use this reference for the `home_cards` object in the [settings dashboard](../config/README.md#where-it-lives).',
+  'For `settings.json`, keep artwork and modules in [separate files](../config/README.md#folders).',
+  'Keep `version` at `2`. It identifies the settings format, independent of the card release. An asterisk marks a required field.', '',
+  '[Home](#home) · [Collections](#homecollections) · [Photos](#homephotos) · [Rooms](#roomsroom) · [Devices](#devices) ·',
+  '[Buttons](#actions) · [Floor plan](#plan) · [Films](#films) · [Texts](#texts)', '',
+  '[Entity roles](#entities-of-a-device-by-module) · [Diagnostics](#diagnostics) · [Furniture](#symbols-for-furniture) ·',
+  '[JSON Schema](../config/settings.schema.json) · [Worked example](../config/README.md#example)', '',
   ...table(settings.schema, '', 1),
   '## Entities of a device, by module', '',
-  'The names for `entities`. `npm run report -- --draft` and the settings page find them by the end of the entity ID.', '',
+  'Use these names as keys in `entities`. Verify the suggested matches against the device in Home Assistant.', '',
   ...roles([...vacuumModules, ...applianceModules, ...playerModules, ...otherModules]),
   '## Diagnostics', '',
   'What an [inspection](../config/README.md#inspect-before-saving) says about settings, by `code`. The names stay the same in every language and version.', '',

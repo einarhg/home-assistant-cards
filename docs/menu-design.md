@@ -1,8 +1,9 @@
 # Home health and Settings
 
-**Design for implementation.** The [card guide](cards.md#the-heart) describes the shipped behaviour.
-Use this document to change the menus in the map window and in both standalone cards.
-The examples use fictional data. All counts, names, access rights and available actions come from the existing models.
+**Historical design proposal.** The layouts, implementation steps and acceptance checks below describe the original proposal.
+For current behaviour, use [Home health](cards.md#home-health) and [Home settings](cards.md#home-settings).
+The settings landing page now shows the floor plan and keeps a single draft across tools.
+See also the [editor proposal](settings-design.md). All examples are fictional.
 
 ## What to build
 

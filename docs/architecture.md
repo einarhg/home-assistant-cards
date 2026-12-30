@@ -1,11 +1,15 @@
 # How the code is organised
 
-The code as it is today, and how to add to it. The rules are in [AGENTS.md](../AGENTS.md).
+For project changes, start with [AGENTS.md](../AGENTS.md). For a single home, use the
+[customization workflow](setup.md#customize-an-installed-home).
+
+[Import rules](#folders-and-imports) · [Card lifecycle](#inside-a-card) · [Templates](#drawing) · [Shared styles](#how-it-looks) ·
+[Existing helpers](#it-probably-exists-already) · [Adding a feature](#how-to-add-something) · [Known exceptions](#known-exceptions)
 
 ## From settings to screen
 
-1. A home is described by [its settings](../config/README.md), one document in its own Home Assistant.
-2. `home/store.ts` reads them once per page, follows changes, and keeps a copy in the browser so the next page draws at
+1. The [settings dashboard](../config/README.md#where-it-lives) stores one document under `home_cards`.
+2. `home/store.ts` loads that document once per page, follows changes and caches it so the next page draws at
    once. A home with private modules draws from that copy only when Home Assistant doesn't answer or its settings have a mistake.
    It also says which language the page speaks: the home's, or that of whoever is signed in.
 3. `home/settings.ts` says what they may contain. `home/home.ts` checks them and works out the *home*: one object with
@@ -24,7 +28,7 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 | `src/home/` | The settings: what they may contain, where they live, and the home worked out from them |
 | `src/ui/` | The base card and what is drawn everywhere: level bar, buttons, colours, styles. Knows no device |
 | `src/devices/<kind>/` | How a kind of device behaves, with [a module for each integration](devices.md#writing-a-module) |
-| `src/features/<feature>/` | What people use in any home: lights, climate, covers, the alarm, cleaning, laundry, music, films, warnings, health, the floor plan, setting up |
+| `src/features/<feature>/` | What people use in any home: lights, climate, covers, the alarm, cleaning, laundry, music, films, idle photos, warnings, health, the floor plan, setup |
 | `src/cards/<card>/` | The Lovelace cards: layout, taps, and which features are on the screen |
 | `languages/` | Every text in every language but English, [a file each](../languages/README.md) |
 | `config/` | Example homes, your own one, and the code that reads them |
@@ -42,7 +46,7 @@ Cards pass choices such as brightness in percent, white in kelvin or a player ac
 Only devices translate these into service names and payloads. `devices/action.ts` resolves the command and confirmation key for a home’s buttons.
 The shared device contracts are in `devices/facts.ts`, what no machine may be sent is in `devices/strays.ts`, and the module loader in `devices/registry.ts`.
 
-The settings store numbers reads before sending them, queues writes and isolates listeners. One faulty
+The settings store assigns sequence numbers to reads, queues writes and isolates listeners. One faulty
 card must leave its siblings able to start. The browser keeps a copy per viewer when Home Assistant supplies a user ID.
 The map keeps at most a week of local weather observations and the starting condition, even without recorder history.
 
@@ -295,7 +299,9 @@ when a part looks different from the others on its screen, and `readable` in `re
 3. Give it to the cards through `src/home/home.ts`. If it names a room or a device, check there that it exists.
 4. Say what it is called on the page of the settings, in the tables of `src/features/setup/fields/`. The rules make its field, and TypeScript
    refuses a setting that isn't there. `elsewhere` is for what is dragged on the plan or has a form of its own.
-5. `npm run reference`.
+   For grouped forms, include the field in the relevant section of [topics.ts](../src/features/setup/topics.ts).
+   A label alone does not make a field visible.
+5. Run `npm run reference`. [The generator](../tools/reference.mts) writes [settings.md](settings.md) and the [schema](../config/settings.schema.json).
 6. Set it in one of the example homes, not in `config/studio/`, which proves that it is optional.
 7. Test a right and a wrong value in `test/unit/settings.test.mts`, if it has a rule of its own.
 
