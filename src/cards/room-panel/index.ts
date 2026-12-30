@@ -15,46 +15,41 @@
 //   covers.ts    the curtains: their tile, and a row for each
 //   alarm.ts     the page of the alarm
 //   sliders.ts   dragging the light, lamps, warmth, the dial, and how bright the alarm gets
+//   actions.ts   what each button does
 //   humidity.ts  the humidity line over a day
 //   space.ts     whether everything fits, and what goes to the page More when it doesn't
 //   config.ts    the panel's options, thermostat modes
-//   index.ts     this file: the element, taps, timers
+//   index.ts     this file: the element, its pages and timers
 
-import { navigate, openMoreInfo } from '../../core/ha.ts';
+import { navigate } from '../../core/ha.ts';
 import type { HassServices, ServiceData } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { say } from '../../core/say.ts';
 import { clock } from '../../core/time.ts';
-import { emptiedKey, markEmptied } from '../../devices/appliance/index.ts';
-import { modeCall, ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import { ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { dangerOf } from '../../devices/detector.ts';
-import { switchLights } from '../../devices/light/lights.ts';
-import { lightRow } from '../../devices/light/room-lights.ts';
-import { sceneCall } from '../../devices/light/scenes.ts';
 import { filmModule, filmOn, filmPlayers, filmSetup } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
-import { coverButtonCall } from '../../devices/cover.ts';
-import { mapChange, readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
+import { VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
-import { runAction } from '../../features/actions/actions.ts';
 import { AlarmControl } from '../../features/alarm/alarm.ts';
 import { PageWeather } from '../../features/floorplan/outside/page-weather.ts';
-import { toggleRoom } from '../../features/lights/controls.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { readyShelf } from '../../features/films/shelf.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
 import { mayRest, RestingPhotos } from '../../features/photos/resting.ts';
 import { needsLook } from '../../features/warnings/warnings.ts';
-import { actionsOn, devicesIn, devicesOf, mainPlayer } from '../../home/home.ts';
+import { devicesIn, mainPlayer } from '../../home/home.ts';
 import type { Home, Room } from '../../home/home.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { clockHtml } from '../../ui/clock.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { draw, html } from '../../ui/html.ts';
+import { act } from './actions.ts';
 import { HIDES, homeWithout } from './config.ts';
 import type { Page, PanelOptions } from './config.ts';
 import { HumidityLine } from './humidity.ts';
-import { homePage, settleHome, readAlarmPage, readCoverPage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
+import { homePage, settleHome, readAlarmPage, readCoverPage, readLights, readMovie, readMusic } from './model.ts';
 import { Sliders } from './sliders.ts';
 import { Space } from './space.ts';
 import { CSS } from './styles.ts';
@@ -74,13 +69,13 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
 
   /** The home without what this panel hides. */
   private shown: Home | undefined;
-  private vacuumControl = new VacuumControl(this);
+  vacuumControl = new VacuumControl(this);
   alarm = new AlarmControl(this);
   private humidity = new HumidityLine(() => this.redraw());
   private minute: number | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   private library = new LibraryHost(this, { inline: true, onClose: () => { if (this.isConnected) this.redraw(); } });
-  private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
+  confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
   private space = new Space(this, () => this.redraw());
   private weather = new PageWeather(this);
   /** They begin from any page, and end on the one that the dashboard has set. */
@@ -90,7 +85,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     changed: () => { this.opened = null; this.redraw(); },
   });
   private volumeDragging = false;
-  private source: 'music' | 'film' | null = null;
+  source: 'music' | 'film' | null = null;
   targets = new ThermostatTargets(this);
   private sliders = new Sliders(this);
   /** None in a home without rooms. Films and music need none. */
@@ -242,7 +237,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   /** Opens another page: here, except to and from Music, which is another view of this dashboard. */
-  private nav(view?: string) {
+  nav(view?: string) {
     if (!view) return;
     const here = HERE.find((page) => page === view);
     if (this.config.page !== 'music' && here) {
@@ -256,75 +251,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     navigate(((view === 'music' ? music : home) || `${dashboard}/${view}`) + (window.location.search || ''));
   }
 
-  override onAction(d: DOMStringMap) {
-    const { home, room } = this;
-    switch (d.act) {
-      case 'source':
-        this.source = d.source === 'film' ? 'film' : 'music';
-        this.redraw();
-        break;
-      case 'plus':
-      case 'minus':
-        if (room?.climate) this.targets.step(room.climate, d.act === 'plus' ? 1 : -1);
-        break;
-      case 'mode': if (room?.climate && d.mode) void this.call(...modeCall(room.climate, d.mode)); break;
-      case 'light':
-      case 'lamps':
-        if (room) toggleRoom(this, lightRow(this.hass, home, room));
-        break;
-      case 'lamp': {
-        const lamp = this.lamp(d.k);
-        if (lamp?.na) this.toast(say('{name} is offline', { name: lamp.name }));
-        else if (lamp) void this.call(...switchLights(lamp.on ? 'off' : 'on', lamp.ids));
-        break;
-      }
-      case 'cover': {
-        const covers = room ? devicesIn(home, room.id, 'cover')
-          .filter((_, k) => (d.k == null || k === Number(d.k))).map(({ entity }) => entity) : [];
-        const call = coverButtonCall(this.hass, d.do, covers, true);
-        if (call) void this.call(...call);
-        break;
-      }
-      case 'alarm':
-        if (room?.alarm) this.alarm.toggle(room.alarm, Number(d.k));
-        break;
-      case 'alarm-move':
-        if (room?.alarm) this.alarm.move(room.alarm, Number(d.k), Number(d.by));
-        break;
-      case 'alarm-does':
-        if (room?.alarm) this.alarm.toggleDoes(room.alarm, d.k === 'covers' ? 'covers' : 'lights');
-        break;
-      case 'scene': if (d.ent) void this.call(...sceneCall(d.ent)); break;
-      case 'action': {
-        const action = actionsOn(home, 'room-panel', room).find(({ key }) => key === d.id);
-        if (action) runAction(this, action, this.confirm);
-        this.redraw();
-        break;
-      }
-      case 'cleanup': {
-        const vacuum = devicesOf(home, 'vacuum').find(({ id }) => id === d.id);
-        const zone = vacuum && room && zoneOf(this.hass, home, room, vacuum);
-        if (!vacuum) return;
-        const change = mapChange(this.hass, vacuum);
-        if (change && (change.another || room && change.gone.includes(room.id)) && !readVacuum(this.hass, vacuum).cleaning) return;
-        void this.vacuumControl.toggle(vacuum, zone == null ? [] : [zone], this.confirm);
-        break;
-      }
-      case 'nav':
-        this.nav(d.path);
-        break;
-      case 'emptied': {
-        const appliance = devicesOf(home, 'appliance').find(({ id }) => id === d.id);
-        if (appliance && this.confirm.tap(emptiedKey(appliance))) void this.report(this.call(...markEmptied(appliance)), say('Marked as emptied'));
-        this.redraw();
-        break;
-      }
-      case 'more':
-        if (d.ent) openMoreInfo(this, d.ent);
-        break;
-      default:
-    }
-  }
+  override onAction(d: DOMStringMap) { act(this, d); }
 
   /** The lamp of a bar or button on the Lights page. */
   lamp(index?: string) {
