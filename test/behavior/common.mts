@@ -217,8 +217,11 @@ export const offerNewerCards = (page: Page) => page.evaluate(() => {
   };
 });
 
-export const setState = (page: Page, id: string, state: string) => page.evaluate(({ id, state }) => {
-  const { card } = window.testCard();
-  const h = card.hass;
-  card.hass = { ...h, states: { ...h.states, [id]: { ...h.states[id], state } } };
-}, { id, state });
+/** Changes some entities at once, for the cards and for who hears of them without one. */
+export const setStates = (page: Page, changes: Record<string, { state?: string; attributes?: Record<string, unknown> }>) => page.evaluate((changes) => {
+  const { card } = window.testCard(), h = card.hass, states = { ...h.states };
+  for (const [id, change] of Object.entries(changes)) states[id] = { state: 'unknown', attributes: {}, ...states[id], ...change };
+  card.hass = { ...h, states };
+  for (const feed of [...window.feeds]) feed(states as never);
+}, changes);
+export const setState = (page: Page, id: string, state: string) => setStates(page, { [id]: { state } });

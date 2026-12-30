@@ -1,5 +1,5 @@
-# fancy-cards / films-shelf-outside
-# The same away from home, where Home Assistant has the pictures itself and signs their addresses.
+# fancy-cards / films-shelf-app
+# The TV is off, and has a Plex app of its own: a poster turns it on first.
 
 ## HTML
 <style></style>
@@ -21,28 +21,30 @@
 <ha-icon icon="mdi:pause"></ha-icon>Break lights</button>
 <button class="btn" data-a="restore" disabled="">
 <ha-icon icon="mdi:restore"></ha-icon>Restore</button></nav>
+<button class="row start-lights" aria-checked="true" data-a="start-lights" role="switch">Automatic film lights 
+<ha-icon icon="mdi:toggle-switch"></ha-icon></button>
 <section class="shelf">
 <h3>Continue watching</h3>
 <div class="posters begun">
 <button class="poster" aria-busy="false" aria-label="Go on with Salt (2024)" data-a="watch" data-i="0" title="Salt (2024)"><span class="pic">
 <ha-icon icon="mdi:play-circle-outline"></ha-icon>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://cards.test/api/plex_image_proxy/demo/24?authSig=test"></span><span class="name">Salt (2024)</span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span><span class="name">Salt (2024)</span></button>
 <button class="poster" aria-busy="false" aria-label="Go on with Harbour Lights - S01E03 - Low water" data-a="watch" data-i="1" title="Harbour Lights - S01E03 - Low water"><span class="pic">
 <ha-icon icon="mdi:play-circle-outline"></ha-icon>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://cards.test/api/plex_image_proxy/demo/11?authSig=test"></span><span class="name">Harbour Lights</span><span class="which">S1 · E3</span></button></div>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span><span class="name">Harbour Lights</span><span class="which">S1 · E3</span></button></div>
 <h3>New to watch</h3>
 <div class="posters">
 <button class="poster" aria-busy="false" aria-label="Play The Lantern Maker (2026)" data-a="watch" data-i="2" title="The Lantern Maker (2026)"><span class="pic"><span class="name">The Lantern Maker (2026)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://cards.test/api/plex_image_proxy/demo/21?authSig=test"></span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button>
 <button class="poster" aria-busy="false" aria-label="Play Understudies - Season 2" data-a="watch" data-i="3" title="Understudies - Season 2"><span class="pic"><span class="name">Understudies - Season 2</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://cards.test/api/plex_image_proxy/demo/32?authSig=test"></span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button>
 <button class="poster" aria-busy="false" aria-label="Play Nine Quiet Miles (2025)" data-a="watch" data-i="4" title="Nine Quiet Miles (2025)"><span class="pic"><span class="name">Nine Quiet Miles (2025)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://cards.test/api/plex_image_proxy/demo/22?authSig=test"></span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button>
 <button class="poster" aria-busy="false" aria-label="Play The Allotment (2026)" data-a="watch" data-i="5" title="The Allotment (2026)"><span class="pic"><span class="name">The Allotment (2026)</span></span></button>
 <button class="poster" aria-busy="false" aria-label="Play Paper Orchard (2026)" data-a="watch" data-i="6" title="Paper Orchard (2026)"><span class="pic"><span class="name">Paper Orchard (2026)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://cards.test/api/plex_image_proxy/demo/23?authSig=test"></span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button>
 <button class="poster" aria-busy="false" aria-label="Play Twelve Ferries (2023)" data-a="watch" data-i="7" title="Twelve Ferries (2023)"><span class="pic"><span class="name">Twelve Ferries (2023)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://cards.test/api/plex_image_proxy/demo/25?authSig=test"></span></button></div></section>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button></div></section>
 <button class="btn quiet edit" data-a="edit">
 <ha-icon icon="mdi:tune"></ha-icon>Edit presets</button></article></main>
 <div class="toast" role="status"></div>

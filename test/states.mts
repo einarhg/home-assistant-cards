@@ -237,9 +237,13 @@ export const SHELF = {
     ...answers(HUBS),
   },
 };
-/** The same for a browser away from home: Home Assistant's own addresses for the pictures, for who is signed in. */
-export const SHELF_AWAY = { ...SHELF, ws: { ...SHELF.ws, ...answers(Object.fromEntries(Object.entries(HUBS).map(([hub, items]) =>
-  [hub, items.map((item) => ({ ...item, thumbnail: item.thumbnail && `/api/plex_image_proxy/demo/${/\d+/.exec(item.media_content_id)![0]}` }))]))) } };
+/** The TV with its own Plex app, which only has a player while it is open. `source`: what the TV shows; off without it. */
+export const SCAN = 'button.demo_plex_scan';
+export const APP = { ...SHELF, entities: { ...SHELF.entities, [SCAN]: { entity_id: SCAN, platform: 'plex' } } };
+export const tvApp = (source?: string, player = 'unavailable') => ({
+  [TV]: s(source ? 'on' : 'off', { supported_features: 24505, ...(source && { source, source_list: ['HDMI 1', 'Plex'] }) }),
+  [PLEX]: s(player, { supported_features: 152127 }), [CAST]: s('off'),
+});
 
 /** An album for a screen that nobody uses, as Home Assistant's media browser gives one of Immich. */
 export const ALBUM = 'media-source://immich/demo|albums|wall';

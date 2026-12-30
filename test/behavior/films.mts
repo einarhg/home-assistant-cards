@@ -1,6 +1,6 @@
 // The menu for films, on its own and on the map.
 import assert from 'node:assert/strict';
-import { CAST, START_LIGHTS, LEVELS, PLEX, TV } from '../states.mts';
+import { CAST, LEVELS, PLEX, SCAN, START_LIGHTS, TV, tvApp } from '../states.mts';
 import { offerNewerCards, setState } from './common.mts';
 import type { Behavior } from './common.mts';
 
@@ -217,12 +217,40 @@ export const filmShelf: Behavior[] = [
     },
   },
   {
-    name: 'the posters show away from home too, with the addresses that Home Assistant signed', scenario: 'films-shelf-outside',
+    name: 'a poster turns the TV on, opens its Plex app, waits for it and starts there, also once the menu is gone', scenario: 'films-shelf-app',
     async check(page) {
-      const pictures = page.locator('.poster img');
-      assert.equal(await pictures.count(), 7, 'one has none');
-      await page.waitForFunction(() => { const all = [...window.testCard().root.querySelectorAll<HTMLImageElement>('.poster img')]; return all.every((img) => img.naturalWidth > 0); });
-      for (const src of await pictures.evaluateAll((all) => all.map((img) => img.getAttribute('src')))) assert.match(new URL(src!).pathname + new URL(src!).search, /^\/api\/plex_image_proxy\/demo\/\d+\?authSig=test$/);
+      const sent = (n: number) => page.waitForFunction((n) => window.calls[n - 1], n).then((call) => call.jsonValue());
+      await page.locator('button.poster').nth(2).click();
+      assert.equal(await sent(1), `media_player.turn_on {"entity_id":"${TV}"}`);
+      assert.equal(await page.locator('.poster[aria-busy=true] b').textContent(), 'Starting…');
+      await page.evaluate(() => window.testCard().card.remove());
+      const now = (states: object) => page.evaluate((states) => { for (const feed of [...window.feeds]) feed(states as never); }, states);
+      await now(tvApp('HDMI 1'));
+      assert.equal(await sent(2), `media_player.select_source {"entity_id":"${TV}","source":"Plex"}`);
+      await now(tvApp('Plex'));
+      assert.equal(await sent(3), `button.press {"entity_id":"${SCAN}"}`);
+      await now(tvApp('Plex', 'idle'));
+      assert.equal(await sent(4), `media_player.play_media {"entity_id":"${PLEX}","media_content_id":"plex://demo/21","media_content_type":"movie"}`);
+      assert.match(String(await sent(5)), /^script\.demo_movie .*"film"/);
+    },
+  },
+  {
+    name: 'the menu has the posters of last time at once, small and without any address, and a page loaded anew too', scenario: 'films-shelf',
+    async check(page) {
+      const kept = await page.evaluate(() => localStorage.getItem('home-cards-shelf')!);
+      assert.doesNotMatch(kept, /https?:|Token|authSig/);
+      const sizes = await page.locator('.poster img').evaluateAll((all) => all.map((img) => [(img as HTMLImageElement).naturalWidth, img.getAttribute('src')!.slice(0, 15)]));
+      assert.deepEqual(sizes, Array.from({ length: 7 }, () => [240, 'data:image/jpeg']));
+      const again = await page.evaluate(async () => {
+        const { card } = window.testCard(), other = document.createElement(card.localName) as typeof card;
+        other.setConfig({});
+        const { hass } = card;
+        card.remove();
+        document.body.append(other);
+        other.hass = hass;
+        return other.shadowRoot!.querySelectorAll('.poster img').length;
+      });
+      assert.equal(again, 7);
     },
   },
   {

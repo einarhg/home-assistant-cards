@@ -5,7 +5,7 @@ import { townhouse, townhouseStates } from '../townhouse.mts';
 // Fake HA states for the small cards, Heating by room and the menu for films. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
-import { averagesBefore, CAST, episode, films, house, PLEX, s, SHELF, SHELF_AWAY, START_LIGHTS, thermostatDay, TV, V, W, withChanges, withFilms, withStartLights } from '../states.mts';
+import { APP, averagesBefore, CAST, episode, films, house, PLEX, s, SHELF, START_LIGHTS, thermostatDay, TV, tvApp, V, W, withChanges, withFilms, withStartLights } from '../states.mts';
 
 /** A home that only watches: what plays the film, and the TV it is on. */
 const watching = (settings: Settings) => { settings.films = { room: 'living', tv: 'tv', player: PLEX }; };
@@ -185,13 +185,13 @@ export default {
       states: at({ [PLEX]: s('playing', { friendly_name: 'Jelly on the TV', media_title: 'Example film' }), [TV]: s('off') }) },
 
     { name: 'films-shelf', about: 'What there is to watch, from Plex through the Cast player of the TV: a film and a series that were begun, then a film and a series in turn, each once.', tag: 'movie-night-card',
-      home: withFilms, states: at({ ...films(), [CAST]: s('off') }), hass: SHELF, prep: [{ wait: 50 }] },
+      home: withFilms, states: at({ ...films(), [CAST]: s('off') }), hass: SHELF, prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }] },
     { name: 'films-shelf-lights', about: 'The same with a switch above it: what is started here gets the lights for a film.', tag: 'movie-night-card',
-      home: withStartLights, states: at({ ...films(), [CAST]: s('off'), [START_LIGHTS]: s('on') }), hass: SHELF, prep: [{ wait: 50 }] },
-    { name: 'films-shelf-outside', about: 'The same away from home, where Home Assistant has the pictures itself and signs their addresses.', tag: 'movie-night-card',
-      home: withFilms, states: at({ ...films(), [CAST]: s('off') }), hass: SHELF_AWAY, prep: [{ wait: 50 }] },
+      home: withStartLights, states: at({ ...films(), [CAST]: s('off'), [START_LIGHTS]: s('on') }), hass: SHELF, prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }] },
+    { name: 'films-shelf-app', about: 'The TV is off, and has a Plex app of its own: a poster turns it on first.', tag: 'movie-night-card',
+      home: withStartLights, states: at({ ...films(), ...tvApp(), [START_LIGHTS]: s('on') }), hass: APP, prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }] },
     { name: 'films-shelf-away', about: 'The TV doesn’t answer, and another Cast player shows the library: nothing can be started.', tag: 'movie-night-card',
-      home: withFilms, states: at({ ...films(), [CAST]: s('unavailable'), 'media_player.demo_kitchen_cast': s('idle') }), prep: [{ wait: 50 }],
+      home: withFilms, states: at({ ...films(), [CAST]: s('unavailable'), 'media_player.demo_kitchen_cast': s('idle') }), prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }],
       hass: { ...SHELF, entities: { ...SHELF.entities, 'media_player.demo_kitchen_cast': { entity_id: 'media_player.demo_kitchen_cast', platform: 'cast' } } } },
     { name: 'films-cast', about: 'A film started from the shelf: Plex’s own player isn’t there, and the Cast player of the TV has it.', tag: 'movie-night-card',
       home: withFilms, hass: SHELF, states: at({ ...films(), [PLEX]: s('unavailable'), [TV]: s('on', { source: 'Home' }),

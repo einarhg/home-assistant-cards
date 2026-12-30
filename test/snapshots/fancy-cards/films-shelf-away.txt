@@ -26,23 +26,23 @@
 <div class="posters begun">
 <div class="poster" aria-label="Salt (2024)" role="img" title="Salt (2024)"><span class="pic">
 <ha-icon icon="mdi:play-circle-outline"></ha-icon>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F24%2Fthumb%2F1&amp;X-Plex-Token=test"></span><span class="name">Salt (2024)</span></div>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span><span class="name">Salt (2024)</span></div>
 <div class="poster" aria-label="Harbour Lights - S01E03 - Low water" role="img" title="Harbour Lights - S01E03 - Low water"><span class="pic">
 <ha-icon icon="mdi:play-circle-outline"></ha-icon>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F11%2Fthumb%2F1&amp;X-Plex-Token=test"></span><span class="name">Harbour Lights</span><span class="which">S1 · E3</span></div></div>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span><span class="name">Harbour Lights</span><span class="which">S1 · E3</span></div></div>
 <h3>New to watch</h3>
 <div class="posters">
 <div class="poster" aria-label="The Lantern Maker (2026)" role="img" title="The Lantern Maker (2026)"><span class="pic"><span class="name">The Lantern Maker (2026)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F21%2Fthumb%2F1&amp;X-Plex-Token=test"></span></div>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></div>
 <div class="poster" aria-label="Understudies - Season 2" role="img" title="Understudies - Season 2"><span class="pic"><span class="name">Understudies - Season 2</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F32%2Fthumb%2F1&amp;X-Plex-Token=test"></span></div>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></div>
 <div class="poster" aria-label="Nine Quiet Miles (2025)" role="img" title="Nine Quiet Miles (2025)"><span class="pic"><span class="name">Nine Quiet Miles (2025)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F22%2Fthumb%2F1&amp;X-Plex-Token=test"></span></div>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></div>
 <div class="poster" aria-label="The Allotment (2026)" role="img" title="The Allotment (2026)"><span class="pic"><span class="name">The Allotment (2026)</span></span></div>
 <div class="poster" aria-label="Paper Orchard (2026)" role="img" title="Paper Orchard (2026)"><span class="pic"><span class="name">Paper Orchard (2026)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F23%2Fthumb%2F1&amp;X-Plex-Token=test"></span></div>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></div>
 <div class="poster" aria-label="Twelve Ferries (2023)" role="img" title="Twelve Ferries (2023)"><span class="pic"><span class="name">Twelve Ferries (2023)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F25%2Fthumb%2F1&amp;X-Plex-Token=test"></span></div></div>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></div></div>
 <p>Turn the TV on to start one from here</p></section>
 <button class="btn quiet edit" data-a="edit">
 <ha-icon icon="mdi:tune"></ha-icon>Edit presets</button></article></main>

@@ -193,6 +193,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     if (this.hass) this.redraw();
     this.clockTimer = setInterval(() => {
       this.screen.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
+      this.media.ready();
       if (this.hass) this.update(this.hass);
     }, 1e4);
   }
@@ -388,9 +389,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     if (this.lights.open) this.lights.drawButtons();
   }
 
-  forecast() {
-    return this.feed.data.hourly || [];
-  }
+  forecast() { return this.feed.data.hourly || []; }
 
   /** By the day, or the days of the one by the hour when the weather entity has no other. */
   dailyForecast() {

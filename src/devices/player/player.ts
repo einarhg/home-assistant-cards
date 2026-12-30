@@ -12,7 +12,7 @@ export interface PlayerHass extends HassStates, HassRegistry, HassPictures {}
 export const runs = (state: string) => ['playing', 'paused', 'buffering'].includes(state);
 
 /** What a player says that it can do, by the numbers of Home Assistant (MediaPlayerEntityFeature). */
-const CAN = { pause: 1, seek: 2, off: 256, stop: 4096, play: 16384 } as const;
+const CAN = { pause: 1, seek: 2, on: 128, off: 256, source: 2048, stop: 4096, play: 16384 } as const;
 export const canDo = (hass: HassStates | undefined, id: string | undefined, what: keyof typeof CAN) =>
   !!(Number(stateObj(hass, id)?.attributes?.supported_features) & CAN[what]);
 

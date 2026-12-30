@@ -1,0 +1,92 @@
+// The posters of the shelf, made small once and kept in this browser: Home Assistant has each of them only in full size, up to some megabytes.
+// The last list is beside them, so the menu has all of it at once when it opens.
+
+import type { HassPictures } from '../../core/ha.ts';
+import type { HassWebSocket } from '../../core/history.ts';
+import { mediaItems } from '../../core/media.ts';
+import { signedUrl } from '../../core/signed.ts';
+import type { ShelfItem } from '../../devices/player/types.ts';
+
+/** Where the browser keeps them. */
+const KEPT = 'home-cards-shelf';
+/** For so many seconds an address works. It is asked for just before the picture is loaded. */
+const EXPIRES = 300;
+/** As wide as they are drawn on a sharp screen: a still of an episode, and a poster. */
+const WIDE = 360, TALL = 240;
+
+/** `of`: whose shelf it is. */
+interface Kept { of: string; at: number; items: ShelfItem[]; pictures: Record<string, string> }
+
+/** A picture that Home Assistant itself has. Any other shows as the module gives it. */
+const isOwn = ({ thumbnail }: ShelfItem) => !!thumbnail && /^\/(?!\/)/.test(thumbnail);
+
+async function small(url: string) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  const { naturalWidth: w, naturalHeight: h } = image, width = Math.min(w, w > h ? WIDE : TALL);
+  const canvas = Object.assign(document.createElement('canvas'), { width, height: Math.round(h * width / w) });
+  canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.82);
+}
+
+export class Posters {
+  private kept: Kept | undefined;
+  private making = 0;
+  private listeners = new Set<() => void>();
+  private shrink: (url: string) => Promise<string>;
+
+  constructor(shrink = small) {
+    this.shrink = shrink;
+  }
+
+  /** `changed` runs with each new picture. Returns what ends that. */
+  listen(changed: () => void) {
+    this.listeners.add(changed);
+    return () => { this.listeners.delete(changed); };
+  }
+
+  /** The list from last time, of the same shelf. */
+  recall(of: string): Pick<Kept, 'items' | 'at'> | undefined {
+    if (!this.kept) {
+      try {
+        const { of: whose, at, items, pictures } = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Kept;
+        this.kept = { of: whose, at: Number(at) || 0, items: mediaItems(items), pictures: { ...pictures } };
+      } catch { return undefined; } // nothing kept, or storage is forbidden
+    }
+    return this.kept.of === of ? this.kept : undefined;
+  }
+
+  /** A new list. Its pictures are made one after the other: a wall panel has little memory. */
+  async take(hass: HassWebSocket & HassPictures, of: string, items: ShelfItem[], at = Date.now()) {
+    const run = ++this.making, had = this.recall(of) ? this.kept!.pictures : {};
+    const pictures = Object.fromEntries(items.flatMap(({ media_content_id: id }) => (had[id] ? [[id, had[id]]] : [])));
+    // An address from somewhere else may have a key in it, which is nothing to keep.
+    this.kept = { of, at, items: items.map((item) => (isOwn(item) ? item : { ...item, thumbnail: null })), pictures };
+    this.save();
+    for (const item of items) {
+      const { media_content_id: id, thumbnail } = item;
+      if (!isOwn(item) || pictures[id]) continue;
+      try {
+        const picture = await this.shrink(await signedUrl(hass, thumbnail!, EXPIRES));
+        if (run !== this.making) return;
+        pictures[id] = picture;
+      } catch {
+        if (run !== this.making) return;
+        continue; // its title shows
+      }
+      this.save();
+      for (const changed of [...this.listeners]) changed();
+    }
+  }
+
+  /** What to show for it now, if there is a picture. */
+  of(item: ShelfItem) {
+    return isOwn(item) ? this.kept?.pictures[item.media_content_id] : item.thumbnail;
+  }
+
+  private save() {
+    try { localStorage.setItem(KEPT, JSON.stringify(this.kept)); } catch { /* full or forbidden */ }
+  }
+}
+export const posters = new Posters();

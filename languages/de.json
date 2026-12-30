@@ -673,6 +673,7 @@
       "Go on with {title}": "{title} fortsetzen",
       "Starting… [film]": "Startet…",
       "{title} starts on {tv}": "{title} startet auf {tv}",
+      "Could not start {title}": "{title} konnte nicht gestartet werden",
       "Turn the TV on to start one from here": "Zum Starten hier den Fernseher einschalten",
       "This home has no settings for films": "Für dieses Zuhause gibt es keine Filmeinstellungen"
     },
