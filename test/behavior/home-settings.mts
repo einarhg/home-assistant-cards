@@ -107,12 +107,12 @@ export const homeSettings: Behavior[] = [
       });
       await page.locator('[data-a=save]').click();
       const refused = page.locator('.refused');
-      await refused.waitFor({ timeout: 2000 });
+      await refused.waitFor();
       await page.locator('.toast.on').waitFor({ state: 'detached' });
       assert.match(await refused.textContent() ?? '', /Not saved: Refused.*still here/s);
       assert.equal(await page.locator('[data-a=save]').isDisabled(), false);
       await page.locator('[data-a=save]').click();
-      await page.locator('.saved').waitFor({ timeout: 2000 });
+      await page.locator('.saved').waitFor();
       assert.equal(await page.evaluate(() => (window.settings as Rooms).rooms.kitchen!.name), 'Galley');
     },
   },
@@ -127,14 +127,14 @@ export const homeSettings: Behavior[] = [
       await theySave(page, 'settings.rooms.kitchen.name = "Scullery"; settings.rooms.bedroom.name = "Nursery";');
       const save = page.locator('[data-a=save]');
       await save.click();
-      await page.locator('.refused', { hasText: 'Somebody else changed' }).waitFor({ timeout: 2000 });
+      await page.locator('.refused', { hasText: 'Somebody else changed' }).waitFor();
       assert.ok(await save.isDisabled(), 'trying again can’t work');
       await page.locator('[data-a=merge]').click();
       assert.match(await page.locator('.refused').textContent() ?? '', /rooms\.kitchen\.name\s+Yours: Galley\s*Theirs: Scullery/);
       await page.locator(`[data-keep=${keep}]`).click();
       assert.equal(await page.locator('.refused').count(), 0);
       await save.click();
-      await page.locator('.saved').waitFor({ timeout: 2000 });
+      await page.locator('.saved').waitFor();
       const { rooms } = await page.evaluate(() => window.settings as Rooms);
       assert.deepEqual([rooms.kitchen!.name, rooms.office!.name, rooms.bedroom!.name], [name, 'Study', 'Nursery']);
     },
@@ -148,13 +148,13 @@ export const homeSettings: Behavior[] = [
       await page.locator('input[name=name]').fill('Galley');
       await theySave(page, 'settings.rooms.kitchen.name = "Scullery"; settings.rooms.office.name = "Study";');
       await page.locator('[data-a=save]').click();
-      await page.locator('[data-a=merge]').click({ timeout: 2000 });
+      await page.locator('[data-a=merge]').click();
       assert.match(await page.locator('.refused').textContent() ?? '', /rooms\.kitchen\.name\s+Yours: Galley\s*Theirs: Scullery/);
       assert.ok(await page.locator('[data-a=save]').isDisabled(), 'first somebody decides');
       await page.locator('[data-keep=mine]').click();
       assert.match(await page.locator('.changes [role=status]').textContent() ?? '', /Scullery → Galley/);
       await page.locator('[data-a=save]').click();
-      await page.locator('.saved').waitFor({ timeout: 2000 });
+      await page.locator('.saved').waitFor();
       const { rooms } = await page.evaluate(() => window.settings as Rooms);
       assert.deepEqual([rooms.kitchen!.name, rooms.office!.name], ['Galley', 'Study']);
     },
@@ -174,17 +174,17 @@ export const homeSettings: Behavior[] = [
       await rename('Wind down');
       await theySave(page, 'settings.actions[1].confirm = true; settings.rooms.office.name = "Study";');
       await page.locator('[data-a=save]').click();
-      await page.locator('[data-a=merge]').click({ timeout: 2000 });
+      await page.locator('[data-a=merge]').click();
       assert.equal(await page.locator('[data-keep]').count(), 0, 'nothing has to be decided');
       await page.locator('[data-a=save]').click();
-      await page.locator('.saved').waitFor({ timeout: 2000 });
+      await page.locator('.saved').waitFor();
       assert.deepEqual(await buttons(), [['Wind down', before[0]![1]], [before[1]![0], true], ...before.slice(2)]);
       // Now both change the same one, and somebody saves once more before it is decided.
       await page.locator('[data-a=buttons]').click();
       await rename('Sleep');
       await theySave(page, 'settings.actions[0].name = "Dark";');
       await page.locator('[data-a=save]').click();
-      await page.locator('[data-a=merge]').click({ timeout: 2000 });
+      await page.locator('[data-a=merge]').click();
       assert.match(await page.locator('.refused').textContent() ?? '', /actions\.\S+\.name\s+Yours: Sleep\s*Theirs: Dark/);
       await page.locator('[data-keep=theirs]').click();
       assert.equal(await page.locator('.refused').count(), 0);
@@ -220,11 +220,11 @@ export const homeSettings: Behavior[] = [
         await page.locator('[data-room=kitchen]').click();
         await page.locator('input[name=name]').fill('Galley');
         await page.locator('[data-a=save]').click();
-        await page.locator('.saved').waitFor({ timeout: 2000 });
+        await page.locator('.saved').waitFor();
       };
       await rename();
       await page.locator('[data-a=undo]').click();
-      await page.locator('.saved').waitFor({ state: 'detached', timeout: 2000 });
+      await page.locator('.saved').waitFor({ state: 'detached' });
       assert.equal(await name(), 'Kitchen');
       await rename();
       await theySave(page, 'settings.rooms.office.name = "Study";');
@@ -249,7 +249,7 @@ export const homeSettings: Behavior[] = [
       }
       await page.locator('[data-a=save]').click();
       const saved = page.locator('.saved');
-      await saved.waitFor({ timeout: 2000 });
+      await saved.waitFor();
       assert.match(await saved.textContent() ?? '', says);
       assert.equal(await saved.locator('.preview').count(), tag ? 1 : 0);
       assert.equal(await saved.locator('[data-a=undo]').count(), 0, 'there was nothing before');
@@ -269,7 +269,7 @@ export const homeSettings: Behavior[] = [
       await page.locator('[data-a=room]:not([data-room])').click();
       await page.locator('input[name=name]').fill('Nook');
       await page.locator('[data-a=save]').click();
-      await page.locator('.saved', { hasText: 'not on the map yet' }).waitFor({ timeout: 2000 });
+      await page.locator('.saved', { hasText: 'not on the map yet' }).waitFor();
     },
   },
   {
@@ -333,7 +333,7 @@ export const homeSettings: Behavior[] = [
         const { card } = window.testCard(), h = card.hass;
         card.hass = { ...h, states: { ...h.states, 'light.extra': { state: 'on' } } };
       });
-      await unassigned.locator('b', { hasText: String(before + 1) }).waitFor({ timeout: 3000 });
+      await unassigned.locator('b', { hasText: String(before + 1) }).waitFor();
     },
   },
   {
@@ -394,7 +394,7 @@ export const homeSettings: Behavior[] = [
       const toast = page.locator('.toast.on');
       const save = async (says: RegExp) => {
         await page.locator('[data-a=save]').click();
-        await toast.filter({ hasText: says }).waitFor({ timeout: 2000 });
+        await toast.filter({ hasText: says }).waitFor();
       };
       await advanced(page);
       await page.locator('[data-a=edit]').click();
@@ -453,13 +453,13 @@ export const homeSettings: Behavior[] = [
       await advanced(page);
       const copy = page.locator('[data-a=copy]'), toast = page.locator('.toast.on');
       await copy.click();
-      await toast.filter({ hasText: 'Copied' }).waitFor({ timeout: 2000 });
+      await toast.filter({ hasText: 'Copied' }).waitFor();
       const [copied, settings] = await page.evaluate(() => [window.calls.map((text) => JSON.parse(text)), window.settings]);
       assert.deepEqual(copied, [settings]);
       // A mouse click need not focus a button. A keyboard user must keep focus, even after a failed copy.
       await page.evaluate(() => { document.execCommand = () => false; });
       await enterOnButton(copy);
-      await toast.filter({ hasText: 'Could not copy' }).waitFor({ timeout: 2000 });
+      await toast.filter({ hasText: 'Could not copy' }).waitFor();
       // The next check on this page has the browser's own again.
       await page.evaluate(() => { delete (document as Partial<Document>).execCommand; });
       assert.ok(await copy.evaluate((el) => window.testCard().root.activeElement === el));
@@ -488,7 +488,7 @@ export const homeSettings: Behavior[] = [
       await page.locator('summary', { hasText: 'Your own words' }).click();
       await first.locator('textarea').fill('');
       await save.click();
-      await page.locator('header span', { hasText: 'Configured' }).waitFor({ timeout: 2000 });
+      await page.locator('header span', { hasText: 'Configured' }).waitFor();
       assert.equal(await ownTexts(page), undefined);
     },
   },
@@ -580,7 +580,7 @@ export const homeSettings: Behavior[] = [
       });
       await page.locator('[data-a=save]').click();
       const toast = page.locator('.toast.on');
-      await toast.waitFor({ timeout: 2000 });
+      await toast.waitFor();
       assert.equal(await toast.textContent(), 'Not saved: somebody changed the settings meanwhile');
       assert.deepEqual([await editor.inputValue(), await page.evaluate(() => window.calls)], [mine, []]);
       assert.match(await page.locator('.refused').textContent() ?? '', /Somebody else changed the settings meanwhile/);

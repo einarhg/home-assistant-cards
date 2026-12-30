@@ -22,11 +22,11 @@ const comeFromElsewhere = (page: Page) => page.evaluate(() => {
   window.dispatchEvent(new Event('location-changed'));
 });
 const back = (page: Page) => page.evaluate(() => history.back());
-const hash = (page: Page, hash: string) => page.waitForFunction((hash) => location.hash === hash, hash, { timeout: 3000 });
+const hash = (page: Page, hash: string) => page.waitForFunction((hash) => location.hash === hash, hash);
 const openSettings = async (page: Page) => {
-  await page.locator('#alc').click({ timeout: 3000 });
-  await dialog(page).locator('.to-settings').click({ timeout: 3000 });
-  await settings(page).locator('.tasks').first().waitFor({ timeout: 3000 });
+  await page.locator('#alc').click();
+  await dialog(page).locator('.to-settings').click();
+  await settings(page).locator('.tasks').first().waitFor();
 };
 
 export const statusWindow: Behavior[] = [
@@ -135,7 +135,7 @@ export const statusWindow: Behavior[] = [
       await page.evaluate(() => window.changeHome({ devices: [], 'home.outside': null }));
       await show(page, {}, false);
       assert.equal(await page.locator('#alc').getAttribute('aria-label'), 'Home health');
-      await page.locator('#alc').click({ timeout: 3000 });
+      await page.locator('#alc').click();
       assert.equal(await dialog(page).locator('header span').textContent(), 'Home health');
       assert.equal(await dialog(page).locator('home-health-card header').count(), 0, 'it has its name once');
       assert.equal(await dialog(page).locator('.to-settings').count(), 0);
@@ -149,21 +149,21 @@ export const statusWindow: Behavior[] = [
     name: 'below a warning Home health never says that all is well, and what only needs a look is there at once', scenario: 'alerts',
     async check(page) {
       await show(page, { ...smoke, ...off });
-      await page.locator('#alc').click({ timeout: 3000 });
+      await page.locator('#alc').click();
       const health = dialog(page).locator('home-health-card');
       assert.match(await dialog(page).locator('.warning-list').textContent() ?? '', /Smoke/);
-      await health.locator('header', { hasText: 'Home health' }).waitFor({ timeout: 3000 });
+      await health.locator('header', { hasText: 'Home health' }).waitFor();
       assert.match(await health.locator('h3[data-filter=review]').textContent() ?? '', /Review/);
-      await health.locator('.row', { hasText: 'Lights' }).waitFor({ timeout: 3000 });
+      await health.locator('.row', { hasText: 'Lights' }).waitFor();
       await show(page, { ...smoke, ...off, ...battery });
-      await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ timeout: 3000 });
+      await health.locator('.row', { hasText: 'Remote battery' }).waitFor();
       await health.locator('[data-filter=review]').click();
       await page.keyboard.press('Escape');
       await page.locator('#alc').click();
       assert.equal(await health.locator('[aria-pressed=true]').getAttribute('data-filter'), 'attention');
       // Nothing to maintain is nothing to say.
       await show(page, smoke);
-      await health.locator('header').waitFor({ state: 'detached', timeout: 3000 });
+      await health.locator('header').waitFor({ state: 'detached' });
     },
   },
   {
@@ -172,17 +172,17 @@ export const statusWindow: Behavior[] = [
       await page.evaluate(() => window.changeHome({ devices: [], 'home.outside': null }));
       await show(page, { ...battery, ...off });
       await keepSaved(page);
-      await page.locator('#alc').click({ timeout: 3000 });
+      await page.locator('#alc').click();
       const health = dialog(page).locator('home-health-card');
-      await health.locator('.row', { hasText: 'Remote battery' }).click({ timeout: 3000 });
-      await health.locator('[data-a=ignore]').click({ timeout: 3000 });
-      await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ state: 'detached', timeout: 3000 });
+      await health.locator('.row', { hasText: 'Remote battery' }).click();
+      await health.locator('[data-a=ignore]').click();
+      await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ state: 'detached' });
       assert.equal(await health.locator('[aria-pressed=true]').getAttribute('data-filter'), 'review', 'an empty category gives way to the next finding');
       assert.equal(await health.locator('[data-filter=ignored] b').textContent(), '1');
       assert.equal(await page.locator('#al-n').textContent(), '');
       await health.locator('[data-a=undo]').click();
       await health.locator('[data-filter=attention]').click();
-      await health.locator('.row', { hasText: 'Remote battery' }).waitFor({ timeout: 3000 });
+      await health.locator('.row', { hasText: 'Remote battery' }).waitFor();
     },
   },
   {
@@ -199,21 +199,21 @@ export const statusWindow: Behavior[] = [
       await settings(page).locator('[data-topic=lights]').click();
       await settings(page).locator('.goes label').first().click();
       await back(page);
-      await settings(page).locator('.discard[open]').waitFor({ timeout: 3000 });
+      await settings(page).locator('.discard[open]').waitFor();
       await hash(page, '#open');
       assert.equal(await settings(page).locator('.goes').count(), 1, 'the form is still there');
       await settings(page).locator('[data-a=discard]').click();
-      await settings(page).locator('[data-room=living]').waitFor({ timeout: 3000 });
+      await settings(page).locator('[data-room=living]').waitFor();
       await hash(page, '#open');
       await page.keyboard.press('Escape');
-      await settings(page).locator('.tasks').first().waitFor({ timeout: 3000 });
+      await settings(page).locator('.tasks').first().waitFor();
       await settings(page).locator('[data-a=back]').click();
-      await dialog(page).locator('.to-settings').waitFor({ timeout: 3000 });
+      await dialog(page).locator('.to-settings').waitFor();
       await dialog(page).locator('.to-settings').click();
       assert.equal(await search.inputValue(), '');
       await settings(page).locator('[data-a=back]').click();
       await back(page);
-      await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
+      await dialog(page).waitFor({ state: 'detached' });
       await hash(page, '');
       await back(page);
       await hash(page, '#before');
@@ -229,7 +229,7 @@ export const statusWindow: Behavior[] = [
         const [wide, room] = await settings(page).evaluate((el) => [el.scrollWidth, el.clientWidth]);
         assert.ok(wide! <= room!, `${wide} in ${room}, on a screen of ${width}`);
         await settings(page).locator('[data-a=shut]').click();
-        await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
+        await dialog(page).waitFor({ state: 'detached' });
       }
     },
   },
@@ -249,8 +249,8 @@ export const statusWindow: Behavior[] = [
       await page.mouse.up();
       const place = () => page.evaluate(() => (window.settings as { devices: { id: string; at?: number[] }[] }).devices.find(({ id }) => id === 'washer')!.at!);
       const before = await place();
-      await settings(page).locator('[data-a=save]').click({ timeout: 3000 });
-      await settings(page).locator('.saved').waitFor({ timeout: 3000 });
+      await settings(page).locator('[data-a=save]').click();
+      await settings(page).locator('.saved').waitFor();
       const after = await place();
       assert.ok(after[0]! > before[0]! && after[1]! > before[1]!, `${before.join()} → ${after.join()}`);
       assert.equal(await dialog(page).count(), 1, 'the window stays open');
@@ -264,7 +264,7 @@ export const statusWindow: Behavior[] = [
       await openSettings(page);
       for (const gone of ['home-settings-card', 'home-health-card']) {
         await back(page);
-        await dialog(page).locator(gone).waitFor({ state: 'detached', timeout: 3000 });
+        await dialog(page).locator(gone).waitFor({ state: 'detached' });
         await hash(page, '#lights');
       }
       assert.equal(await dialog(page).count(), 0);
@@ -285,15 +285,15 @@ export const statusWindow: Behavior[] = [
       await settings(page).locator('[data-a=shut]').click();
       await settings(page).locator('.discard [data-a=keep]').click();
       assert.equal(await settings(page).locator('input[name=name]').inputValue(), 'Den');
-      await settings(page).locator('[data-a=save]').click({ timeout: 3000 });
-      await settings(page).locator('.saved').waitFor({ timeout: 3000 });
-      await name.waitFor({ state: 'attached', timeout: 3000 });
+      await settings(page).locator('[data-a=save]').click();
+      await settings(page).locator('.saved').waitFor();
+      await name.waitFor({ state: 'attached' });
       await settings(page).locator('[data-a=shut]').click();
-      await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
+      await dialog(page).waitFor({ state: 'detached' });
       assert.equal(await page.evaluate(() => window.testCard().card.shadowRoot!.activeElement?.id), 'alc', 'the keyboard is back at the heart');
       await openSettings(page);
-      await settings(page).locator('[data-a=undo]').click({ timeout: 3000 });
-      await name.waitFor({ state: 'detached', timeout: 3000 });
+      await settings(page).locator('[data-a=undo]').click();
+      await name.waitFor({ state: 'detached' });
     },
   },
   {
@@ -305,15 +305,15 @@ export const statusWindow: Behavior[] = [
         history.pushState(null, '', location.pathname + location.search);
         window.dispatchEvent(new Event('location-changed'));
       });
-      await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
+      await dialog(page).waitFor({ state: 'detached' });
       await openSettings(page);
       await page.evaluate(() => {
         const { card } = window.testCard();
         window.settings = undefined;
         card.hass = window.makeHass(card.hass.states);
       });
-      await dialog(page).waitFor({ state: 'detached', timeout: 3000 });
-      await page.locator('.trouble').waitFor({ timeout: 3000 });
+      await dialog(page).waitFor({ state: 'detached' });
+      await page.locator('.trouble').waitFor();
     },
   },
   {

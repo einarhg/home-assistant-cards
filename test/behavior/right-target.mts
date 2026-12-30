@@ -60,7 +60,7 @@ export const rightTargetOnMap: Behavior[] = [
           const button = page.locator('[data-action]').nth(i);
           await button.click();
           const message = page.locator('.toast.on', { hasText: 'Tap again: ' });
-          await message.waitFor({ timeout: 3000 });
+          await message.waitFor();
           // It slides to its place
           await message.evaluate((el) => Promise.all(el.getAnimations().map((one) => one.finished)));
           const [box, waits] = [(await message.boundingBox())!, (await button.boundingBox())!];

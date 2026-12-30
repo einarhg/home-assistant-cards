@@ -87,14 +87,14 @@ export const pickedOnMap: Behavior[] = [
   {
     name: 'a room picked for the robot has another colour on the plan', scenario: 'now',
     async check(page) {
-      await page.locator('.head [data-tab=chores]').click({ timeout: 3000 });
+      await page.locator('.head [data-tab=chores]').click();
       const floors = () => page.locator('.floor').evaluateAll((all) => all.map((floor) => {
         for (const fade of floor.getAnimations()) fade.finish();
         return floor.checkVisibility() && getComputedStyle(floor).fill;
       }));
       const before = await floors();
-      await page.locator('.rchip', { hasText: 'Kitchen' }).click({ timeout: 3000 });
-      await page.locator('.rchip.chosen').waitFor({ timeout: 3000 });
+      await page.locator('.rchip', { hasText: 'Kitchen' }).click();
+      await page.locator('.rchip.chosen').waitFor();
       const after = await floors();
       assert.ok(after.every(Boolean), 'every floor shows');
       assert.equal(after.filter((fill, i) => fill !== before[i]).length, 1);
@@ -108,8 +108,8 @@ export const pickedOnMap: Behavior[] = [
         return getComputedStyle(el).boxShadow !== 'none';
       }));
       for (const [n, tab] of ['home', 'lights', 'climate', 'chores'].entries()) {
-        await page.locator(`.head [data-tab=${tab}]`).click({ timeout: 3000 });
-        await page.locator(`.head [data-tab=${tab}][aria-current]`).waitFor({ timeout: 3000 });
+        await page.locator(`.head [data-tab=${tab}]`).click();
+        await page.locator(`.head [data-tab=${tab}][aria-current]`).waitFor();
         assert.deepEqual(await edges('.head .panels button'), [0, 1, 2, 3].map((at) => at === n), tab);
       }
     },

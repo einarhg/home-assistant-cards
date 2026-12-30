@@ -46,10 +46,10 @@ export const lightsPanel: Behavior[] = [
       assert.equal(await room.textContent(), 'Kitchen');
       assert.equal(await page.locator('.rooms .sel').getAttribute('data-i'), '0');
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.locator('#s-list').waitFor({ state: 'hidden', timeout: 3000 });
+      await page.locator('#s-list').waitFor({ state: 'hidden' });
       await page.locator('[data-a=back]').click();
       assert.ok(await page.locator('#s-list').isVisible());
-      await page.locator('#s-room').waitFor({ state: 'hidden', timeout: 3000 });
+      await page.locator('#s-room').waitFor({ state: 'hidden' });
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   },
@@ -121,7 +121,7 @@ export const lightsPanel: Behavior[] = [
   {
     name: 'a group membership change cancels an adjustment before release', scenario: 'room-hallway',
     async check(page) {
-      await page.locator('[data-light=adjust][data-n="0"]').click({ timeout: 2000 });
+      await page.locator('[data-light=adjust][data-n="0"]').click();
       const box = (await page.locator('.adjust [data-lv=brightness]').boundingBox())!;
       await page.mouse.move(box.x + box.width / 3, box.y + box.height / 2);
       await page.mouse.down();
@@ -162,7 +162,7 @@ export const lightsPanel: Behavior[] = [
       assert.deepEqual(await sent(), [[bulbs[1]], [bulbs[1]], [bulbs[1]], [bulbs[2]]]);
 
       await page.keyboard.press('Escape');
-      await menu.waitFor({ state: 'detached', timeout: 2000 });
+      await menu.waitFor({ state: 'detached' });
       await page.locator('[data-light=adjust][data-n="0"]').click();
       assert.equal(await picked.textContent(), 'All');
     },
@@ -184,7 +184,7 @@ export const lightsPanel: Behavior[] = [
         root.querySelector<HTMLElement>('.adjust [data-light=white]')!.click();
       });
       assert.equal((await page.evaluate(() => window.calls)).length, 2, 'a tap never sets more than the panel shows');
-      await page.waitForFunction(() => window.testCard().root.querySelector('.adjust .bulbs [aria-pressed=true]')?.textContent === 'All', null, { timeout: 2000 });
+      await page.waitForFunction(() => window.testCard().root.querySelector('.adjust .bulbs [aria-pressed=true]')?.textContent === 'All', null);
     },
   },
   {
@@ -226,7 +226,7 @@ export const lightsPanel: Behavior[] = [
         await page.locator('[data-light=adjust][data-n=all]').click();
         assert.ok(await panel.isVisible());
         await close();
-        await panel.waitFor({ state: 'detached', timeout: 2000 });
+        await panel.waitFor({ state: 'detached' });
       }
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },

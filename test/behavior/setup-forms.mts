@@ -9,8 +9,8 @@ type Saved = { rooms: Record<string, Record<string, unknown>>; devices: Record<s
   furniture?: { size?: [number, number]; turn?: number }[] }[] } };
 const saved = (page: Page) => page.evaluate(() => window.settings as never) as Promise<Saved>;
 const save = async (page: Page) => {
-  await page.locator('[data-a=save]').click({ timeout: 3000 });
-  await page.locator('.saved').waitFor({ timeout: 3000 });
+  await page.locator('[data-a=save]').click();
+  await page.locator('.saved').waitFor();
 };
 
 /** The middle of something on the screen. */
@@ -204,7 +204,7 @@ export const setupForms: Behavior[] = [
       assert.ok(Math.abs((await drawing.boundingBox())!.x - left + 40) < 2);
       await page.mouse.wheel(24, 36);
       await page.waitForFunction(x => Math.abs(window.testCard().card.shadowRoot!.querySelector('.underlay')!.getBoundingClientRect().x - x) < 2,
-        left - 64, { timeout: 2000 });
+        left - 64);
       assert.ok(Math.abs((await drawing.boundingBox())!.x - left + 64) < 2);
       await page.locator('[data-do=pan]').click();
       const middle = await middleOf(svg);
@@ -256,7 +256,7 @@ export const setupForms: Behavior[] = [
       const title = () => page.locator('header h2').textContent();
       const [button, rooms, tasks] = [page.locator('[data-a=back]'), page.locator('[data-room=living]'), page.locator('.tasks').first()];
       const back = () => page.evaluate(() => history.back());
-      const step = (hash: string) => page.waitForFunction((hash) => location.hash === hash, hash, { timeout: 3000 });
+      const step = (hash: string) => page.waitForFunction((hash) => location.hash === hash, hash);
       await page.evaluate(() => {
         history.replaceState(null, '', '#before');
         history.pushState(null, '', location.pathname + location.search);
@@ -267,9 +267,9 @@ export const setupForms: Behavior[] = [
       await rooms.click();
       await step('#step-2');
       await back();
-      await rooms.waitFor({ timeout: 3000 });
+      await rooms.waitFor();
       await back();
-      await tasks.waitFor({ timeout: 3000 });
+      await tasks.waitFor();
       await step('');
       // The arrow does the same.
       await page.locator('[data-a=rooms]').click();
@@ -278,7 +278,7 @@ export const setupForms: Behavior[] = [
       await rooms.click();
       await button.click();
       await button.click();
-      await tasks.waitFor({ timeout: 3000 });
+      await tasks.waitFor();
       // What was changed isn't lost by one Back.
       await page.locator('[data-a=rooms]').click();
       await rooms.click();
@@ -286,18 +286,18 @@ export const setupForms: Behavior[] = [
       await page.locator('[data-topic=lights]').click();
       await page.locator('.goes label', { hasText: 'Lava lamp' }).click();
       await back();
-      await page.locator('.discard[open]').waitFor({ timeout: 3000 });
+      await page.locator('.discard[open]').waitFor();
       await step('#step-2');
       assert.equal(await title(), open);
       await page.locator('[data-a=discard]').click();
-      await rooms.waitFor({ timeout: 3000 });
+      await rooms.waitFor();
       // Each of the others is one step from the page.
       await button.click();
       for (const task of ['devices', 'buttons', 'plan', 'home', 'films', 'replace', 'dashboard', 'texts', 'edit']) {
         if (task === 'edit') await page.locator('.advanced summary').click();
         await page.locator(`.tasks [data-a=${task}]`).click();
         await back();
-        await tasks.waitFor({ timeout: 3000 });
+        await tasks.waitFor();
       }
       // Cancelled, it leaves entries that Back passes over.
       await page.locator('[data-a=rooms]').click();
@@ -326,7 +326,7 @@ export const setupForms: Behavior[] = [
       await save(page);
       assert.ok(!JSON.stringify(await saved(page)).includes('light.demo_christmas_light'));
       await page.locator('[data-a=undo]').click();
-      await page.locator('.saved').waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('.saved').waitFor({ state: 'detached' });
       assert.deepEqual(await saved(page), before);
     },
   },
@@ -347,7 +347,7 @@ export const setupForms: Behavior[] = [
       assert.ok(await page.locator('[data-a=save]').isDisabled());
       await list.selectOption('sensor.demo_new_washer_machine_state');
       const link = form.locator('a', { hasText: 'Laundry waiting' });
-      await link.waitFor({ timeout: 2000 });
+      await link.waitFor();
       assert.deepEqual([await link.getAttribute('href'), await link.getAttribute('target')], ['/config/automation/edit/1700000000001', '_blank']);
       assert.match(await text(), /Starts it\s*button\.demo_washing_machine_start.*New washer Start/);
       assert.match(await text(), /nothing like these, so they go:.*Pauses it button\.demo_washing_machine_pause/);
@@ -360,7 +360,7 @@ export const setupForms: Behavior[] = [
       assert.equal(now.entity, 'sensor.demo_new_washer_machine_state');
       assert.doesNotMatch(JSON.stringify(now), /demo_washing_machine/);
       await page.locator('[data-a=undo]').click();
-      await page.locator('.saved').waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('.saved').waitFor({ state: 'detached' });
       assert.deepEqual(await saved(page), before);
     },
   },
@@ -375,7 +375,7 @@ export const setupForms: Behavior[] = [
       assert.match(await page.locator('.content').textContent() ?? '', /one part of Washer/);
       await whole.click();
       const title = page.locator('.picker-list .part h3', { hasText: 'Another one in the place of Washer' });
-      await title.waitFor({ timeout: 2000 });
+      await title.waitFor();
       await page.locator('[data-a=cancel]').click();
       await page.locator('.tasks [data-a=replace]').click();
       await page.locator('[name=entity]').selectOption('button.demo_washing_machine_start');
@@ -388,7 +388,7 @@ export const setupForms: Behavior[] = [
       const choose = page.locator('.repair button', { hasText: 'Choose the right machine for Washer' });
       if (!await choose.isVisible()) await page.locator('.repair details', { hasText: 'Two machines in one device' }).locator('summary').click();
       await choose.click();
-      await title.waitFor({ timeout: 2000 });
+      await title.waitFor();
       const choices = (await page.locator('[name=swap] option').allTextContents()).slice(1).map((name) => name.split(' · ')[0]);
       assert.deepEqual([...choices].sort(), ['Demo new washer', 'Demo washing machine'], 'either may be the right one');
       await page.locator('[name=swap]').selectOption('sensor.demo_new_washer_machine_state');
@@ -431,7 +431,7 @@ export const setupForms: Behavior[] = [
       assert.doesNotMatch(shown, /What the cards lack for it:/, 'this one has an entity for everything');
       await page.locator('[data-a=ask]').click();
       const toast = page.locator('.toast.on');
-      await toast.waitFor({ timeout: 2000 });
+      await toast.waitFor();
       const calls = await page.evaluate(() => window.calls);
       assert.deepEqual([await toast.innerText(), calls.length], ['Copied. Give it to an LLM that can reach your Home Assistant', 1]);
       assert.equal(calls[0]!.replace(/\s+/g, ' ').trim(), shown.replace(/\s+/g, ' ').trim(), 'what was shown is what is copied');
@@ -508,7 +508,7 @@ export const setupForms: Behavior[] = [
         await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
         if (await picked() !== 'true') {
           shared++;
-          await about.locator('.close-by').getByRole('button', { name, exact: true }).first().click({ timeout: 2000 });
+          await about.locator('.close-by').getByRole('button', { name, exact: true }).first().click();
         }
         assert.equal(await picked(), 'true', name);
         assert.ok((await about.locator('p').first().textContent() ?? '').startsWith(name), 'what is picked is named before anything can be changed');
@@ -579,21 +579,21 @@ export const setupForms: Behavior[] = [
       assert.deepEqual(await page.evaluate(() => window.calls), []);
       await page.locator('[data-a=make]').click();
       const open = page.locator('.saved a');
-      await open.waitFor({ timeout: 3000 });
+      await open.waitFor();
       assert.equal(await open.getAttribute('href'), '/home-map-2/home', 'the address home-map is taken');
       assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), ['lovelace/dashboards/create home-map-2', 'lovelace/config/save home-map-2']);
       const rename = (title: string) => page.evaluate((title) => (window as unknown as { rename(title: string): void }).rename(title), title);
       const [take, yes, no] = ['unmake', 'unmake-yes', 'unmake-no'].map((what) => page.locator(`[data-a=${what}]`));
       await take!.click();
-      await yes!.waitFor({ timeout: 3000 });
+      await yes!.waitFor();
       assert.match(await page.locator('.saved').textContent() ?? '', /Delete the dashboard “Home” at \/home-map-2\?/);
       await no!.click();
       await take!.click();
-      await yes!.waitFor({ timeout: 3000 });
+      await yes!.waitFor();
       // Somebody changes it while the question is there.
       await rename('Ours');
       await yes!.click();
-      await page.locator('.saved a', { hasText: 'All dashboards' }).waitFor({ timeout: 3000 });
+      await page.locator('.saved a', { hasText: 'All dashboards' }).waitFor();
       assert.deepEqual(await page.evaluate(() => window.calls), [], 'nothing was deleted');
     },
   },

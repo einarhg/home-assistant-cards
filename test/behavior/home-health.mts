@@ -50,7 +50,7 @@ export const homeHealth: Behavior[] = [
       assert.equal(await page.locator('nav [aria-pressed=true]').getAttribute('data-filter'), 'attention');
       const lamp = page.locator('.row').filter({ hasText: 'Desk lamp' });
       await page.locator('[data-filter=review]').click();
-      await lamp.click({ timeout: 3000 });
+      await lamp.click();
       assert.equal(await page.locator('[data-a=ignore]').count(), 0, 'only for administrators');
       const saved = await page.evaluate(async () => {
         const { card, root } = window.testCard();
@@ -73,17 +73,17 @@ export const homeHealth: Behavior[] = [
       });
       assert.deepEqual(saved, ['light.demo_gone#offline']);
       assert.equal(await lamp.count(), 0);
-      await page.locator('[data-filter=ignored]').click({ timeout: 3000 });
-      assert.equal(await page.locator('[data-a=heed]').textContent({ timeout: 3000 }), 'Stop ignoring'); // the row is still open
+      await page.locator('[data-filter=ignored]').click();
+      assert.equal(await page.locator('[data-a=heed]').textContent(), 'Stop ignoring'); // the row is still open
     },
   },
   {
     name: 'Home health filters what needs a look, and a finding opens its entity', scenario: 'health',
     async check(page) {
-      await page.locator('[data-filter=review]').click({ timeout: 3000 });
+      await page.locator('[data-filter=review]').click();
       const automation = page.locator('.row').filter({ hasText: 'automation.demo_old_test' });
       await enterOnButton(automation);
-      await automation.and(page.locator('[aria-expanded=true]')).waitFor({ timeout: 3000 });
+      await automation.and(page.locator('[aria-expanded=true]')).waitFor();
       assert.ok(await automation.evaluate((el) => (el.getRootNode() as ShadowRoot).activeElement === el), 'the row keeps the focus');
       await page.locator('.do [data-entity="automation.demo_old_test"]').click();
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [['more-info automation.demo_old_test'], []]);

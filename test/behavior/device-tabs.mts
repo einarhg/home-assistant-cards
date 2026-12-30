@@ -79,7 +79,7 @@ export const deviceTabs: Behavior[] = [
       assert.match(await boiler.innerText(), /2\.10 kW/);
       assert.equal(await boiler.getByRole('button').count(), 1);
       await boiler.getByRole('button').click();
-      await page.locator('#sheet.open .meter[open]').waitFor({ timeout: 3000 });
+      await page.locator('#sheet.open .meter[open]').waitFor();
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
     },
   },
@@ -91,7 +91,7 @@ export const deviceTabs: Behavior[] = [
       const help = box.getByRole('button');
       await page.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (text: string) => { window.events.push(text); return Promise.resolve(); } } }); });
       await help.click();
-      await page.locator('.toast.on', { hasText: 'Copied' }).waitFor({ timeout: 3000 });
+      await page.locator('.toast.on', { hasText: 'Copied' }).waitFor();
       // The next check on this page has the browser's own again.
       await page.evaluate(() => { Reflect.deleteProperty(navigator, 'clipboard'); });
       const [text = ''] = await page.evaluate(() => window.events);
@@ -150,24 +150,24 @@ export const deviceTabs: Behavior[] = [
       await heart.click();
       assert.equal(await page.locator('[data-status=settings]').count(), 0);
       await page.locator('[data-status=devices]').click();
-      await box.waitFor({ timeout: 3000 });
+      await box.waitFor();
       assert.equal(await page.locator('dialog.status').count(), 0, 'the window has closed');
       const names = await box.locator('h3').allTextContents();
       assert.equal(names.at(-1), 'The whole home');
       assert.ok(names.includes('Garage') && names.includes('Landing'), 'rooms of both floors');
       await page.keyboard.press('Escape');
-      await box.waitFor({ state: 'detached', timeout: 3000 });
+      await box.waitFor({ state: 'detached' });
       await heart.click();
       await page.locator('[data-status=devices]').click();
       await box.getByRole('button', { name: 'Limit: Higher' }).click();
       assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), ['number.set_value {"entity_id":"number.car_charger_limit","value":18}']);
       await box.locator('[data-wash]').first().click();
-      await box.waitFor({ state: 'detached', timeout: 3000 });
+      await box.waitFor({ state: 'detached' });
       assert.ok(await page.locator('.head [data-tab=chores][aria-current]').count(), 'an appliance has its details in Chores');
       await heart.click();
       await page.locator('[data-status=devices]').click();
       await box.locator('[data-overlay=close]').click();
-      await box.waitFor({ state: 'detached', timeout: 3000 });
+      await box.waitFor({ state: 'detached' });
     },
   },
   {

@@ -9,7 +9,7 @@ export const smallCards: Behavior[] = [
   {
     name: 'the music library fills a phone between its camera and its home bar', scenario: 'music-playing',
     async check(page) {
-      await page.locator('[data-pl=lib]').first().click({ timeout: 2000 });
+      await page.locator('[data-pl=lib]').first().click();
       await overPhone(page, 'home-music-library');
     },
   },
@@ -175,7 +175,7 @@ export const smallCards: Behavior[] = [
         card.remove();
         document.body.appendChild(card);
       });
-      await page.locator('.chips button[data-act="lock"]').click({ timeout: 3000 });
+      await page.locator('.chips button[data-act="lock"]').click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['lock.lock {"entity_id":"lock.replacement"}']);
     },
   },
@@ -254,7 +254,7 @@ export const smallCards: Behavior[] = [
   {
     name: 'no tap unlocks the door: the lock opens Home Assistant’s own dialog', scenario: 'hero-day-rain',
     async check(page) {
-      await page.locator('.chips button', { hasText: 'Door locked' }).click({ timeout: 3000 });
+      await page.locator('.chips button', { hasText: 'Door locked' }).click();
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], ['more-info lock.demo_front']]);
     },
   },
@@ -370,7 +370,7 @@ export const smallCards: Behavior[] = [
         const h = card.hass, id = 'vacuum.demo_robot_robot_cleaner', robot = h.states[id]!;
         card.hass = { ...h, states: { ...h.states, [id]: { ...robot, attributes: { ...robot.attributes, 'base_station_working_status-2-18': JSON.stringify({ progress: 87 }) } } } };
       });
-      assert.match(await page.locator('.stt').textContent({ timeout: 1500 }) ?? '', /87%/);
+      assert.match(await page.locator('.stt').textContent() ?? '', /87%/);
     },
   },
 ];

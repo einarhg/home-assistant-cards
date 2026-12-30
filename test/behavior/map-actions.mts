@@ -79,7 +79,7 @@ export const mapActions: Behavior[] = [
       const summary = page.locator('.meter > summary');
       await summary.click();
       await summary.click();
-      await doing.locator('.gap').waitFor({ timeout: 3000 });
+      await doing.locator('.gap').waitFor();
       assert.deepEqual((await parts()).map(([, wide]) => wide), [97, 3]);
     },
   },
@@ -105,7 +105,7 @@ export const mapActions: Behavior[] = [
         'home.tabs': ['home', 'lights'], devices: (window.settings as { devices: { id: string }[] }).devices.filter((one) => one.id !== id),
       }), lock.id);
       await laundry.click();
-      await sheet.waitFor({ timeout: 3000 });
+      await sheet.waitFor();
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
     },
   },

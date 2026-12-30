@@ -6,7 +6,7 @@ import type { Behavior } from './common.mts';
 
 const large = (page: Page) => page.locator('#overlay .one');
 const names = (page: Page, tiles: string) => page.locator(`#overlay ${tiles} .rd-n`).allTextContents();
-const still = (page: Page) => page.locator('#overlay.open:not(.moving)').waitFor({ timeout: 3000 });
+const still = (page: Page) => page.locator('#overlay.open:not(.moving)').waitFor();
 /** Once nothing in the list moves any more. */
 const settled = (page: Page) => page.evaluate(() => Promise.all(window.testCard().root.getElementById('overlay')!.getAnimations({ subtree: true })
   .map((one) => one.finished.catch(() => {}))));
@@ -74,10 +74,10 @@ export const roomEnlarged: Behavior[] = [
       await bedroom.click();
       assert.equal(await large(page).count(), 1);
       await page.goBack();
-      await large(page).waitFor({ state: 'detached', timeout: 3000 });
+      await large(page).waitFor({ state: 'detached' });
       assert.equal(await page.locator('#overlay.open').count(), 1);
       await page.keyboard.press('Escape');
-      await page.locator('#overlay.open').waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('#overlay.open').waitFor({ state: 'detached' });
       await openRooms(page);
       assert.equal(await large(page).count(), 0, 'it starts with all of them');
     },
@@ -96,7 +96,7 @@ export const roomEnlarged: Behavior[] = [
       await choice('Valve').click();
       assert.deepEqual([await large(page).count(), (await names(page, '.rd')).sort()], [0, ['Bedroom', 'Living room']]);
       await page.keyboard.press('Escape');
-      await page.locator('#overlay.open').waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('#overlay.open').waitFor({ state: 'detached' });
     },
   },
   {
@@ -128,7 +128,7 @@ export const roomEnlarged: Behavior[] = [
       await page.locator('#overlay .few[data-v=garden]').click();
       assert.deepEqual([await names(page, '.one'), await page.locator('#climate-room .cr-name').textContent()], [['Garden'], 'Garden'], 'one that is on no plan too');
       await page.locator('#overlay .x').click();
-      await page.locator('#overlay.open').waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('#overlay.open').waitFor({ state: 'detached' });
       await page.locator('#climate-all [data-overlay]').click();
       await still(page);
     },

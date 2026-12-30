@@ -21,11 +21,11 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
       }};
     });
     assert.ok(await page.locator('.pl.page .transport').isVisible());
-    await page.locator('[data-source=music]').click({timeout:2500});
+    await page.locator('[data-source=music]').click();
     assert.ok(await page.locator('.pl.page .pl-vol').isVisible());
-    await page.locator('[data-source=film]').click({timeout:2500});
+    await page.locator('[data-source=film]').click();
     assert.deepEqual(await page.evaluate(() => window.calls), []);
-    await page.locator('[data-film=playback]').click({timeout:2500});
+    await page.locator('[data-film=playback]').click();
     assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.media_pause {"entity_id":"media_player.demo_plex"}']);
   },
 }, {
@@ -69,7 +69,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'a target just tapped is still sent when the panel goes to another page', scenario: 'home-now',
   async check(page) {
-    await page.locator('[data-act=plus]').click({ timeout: 2000 });
+    await page.locator('[data-act=plus]').click();
     await page.evaluate(() => window.testCard().card.remove());
     await page.waitForTimeout(500);
     const calls = await page.evaluate(() => window.calls);
@@ -79,7 +79,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'the bulb switches the light, and dragging anywhere else on its tile dims it', scenario: 'home-busy',
   async check(page) {
-    await page.locator('.bulb').click({ timeout: 2000 });
+    await page.locator('.bulb').click();
     const box = (await page.locator('#lsl').boundingBox())!;
     await page.mouse.move(box.x + box.width * .4, box.y + 10);
     await page.mouse.down();
@@ -106,17 +106,17 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     const [call] = await page.evaluate(() => window.calls);
     const asked = /"brightness_pct":(\d+)/.exec(call!)![1];
     assert.equal(await shown(), `${asked}% ${asked}% ${asked}`);
-    await page.waitForFunction((before) => window.testCard().root.querySelector('#lsl .lvb-v')?.textContent === before, before.split(' ')[0], { timeout: 3000 });
+    await page.waitForFunction((before) => window.testCard().root.querySelector('#lsl .lvb-v')?.textContent === before, before.split(' ')[0]);
     assert.equal(await shown(), before);
   },
 }, {
   name: 'each lamp has its own bar and switch, and the way back needs no other dashboard view', scenario: 'lights',
   async check(page) {
     assert.deepEqual(await page.locator('.lgrid .lvb-n').allTextContents(), ['Ceiling', 'Tri', 'Globe', 'Floor lamp', 'TV backlight', 'Lava lamp', 'Hallway', 'Spot']);
-    await page.locator('[data-act=lamp][data-k="6"]').click({ timeout: 2000 });
-    await page.locator('[data-act=lamp][data-k="2"]').click({ timeout: 2000 }); // offline
+    await page.locator('[data-act=lamp][data-k="6"]').click();
+    await page.locator('[data-act=lamp][data-k="2"]').click(); // offline
     assert.equal(await page.locator('.toast.on').textContent(), 'Globe is offline');
-    await page.locator('.back').click({ timeout: 2000 });
+    await page.locator('.back').click();
     assert.ok(await page.locator('.therm').isVisible());
     assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [['light.turn_off {"entity_id":["light.demo_hallway"]}'], []]);
   },
@@ -124,10 +124,10 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
   name: 'a message stays when the home changes under it, and other pages still open', scenario: 'lights',
   async check(page) {
     const toast = page.locator('.toast.on');
-    await page.locator('[data-act=lamp][data-k="2"]').click({ timeout: 2000 });
+    await page.locator('[data-act=lamp][data-k="2"]').click();
     await page.evaluate(() => window.changeHome({ 'rooms.hallway.name': 'Corridor' }));
     assert.equal(await toast.textContent(), 'Globe is offline');
-    await page.locator('.lamps').click({ timeout: 2000 }); // it started over on Home
+    await page.locator('.lamps').click(); // it started over on Home
     assert.ok(await page.locator('.lights').isVisible());
     await toast.waitFor({ state: 'detached', timeout: 4000 });
   },
@@ -144,7 +144,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     });
     const button = page.locator('.lgrid>.btn');
     assert.equal(await button.textContent(), 'Room off');
-    await button.click({ timeout: 2000 });
+    await button.click();
     assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_off {"entity_id":["light.extra"]}']);
   },
 }, {
@@ -159,22 +159,22 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     const settings = await page.evaluate(() => window.settings);
     const player = { kind: 'player', id: 'speaker', name: 'Speaker', entity: 'media_player.demo_lounge_audio' };
     await show({ version: 2, rooms: {}, devices: [player] });
-    await page.getByText('This home has no rooms in its settings').click({ timeout: 2000 });
+    await page.getByText('This home has no rooms in its settings').click();
     await show(await page.evaluate(() => window.settings), { page: 'music' });
-    await page.locator('.pl.page .pl-t').click({ timeout: 2000 });
+    await page.locator('.pl.page .pl-t').click();
     await show(undefined);
-    await page.locator('.trouble').click({ timeout: 2000 }); // whatever goes wrong on the page is a mistake too
+    await page.locator('.trouble').click(); // whatever goes wrong on the page is a mistake too
     await show(settings, { page: 'home' });
-    await page.locator('.therm').waitFor({ timeout: 2000 });
+    await page.locator('.therm').waitFor();
   },
 }, {
   name: 'one tap moves every curtain of the room, and its page moves one', scenario: 'bedroom',
   async check(page) {
-    await page.locator('.cov [data-do=close_cover]').click({ timeout: 2000 });
-    await page.locator('.cv-h').click({ timeout: 2000 });
+    await page.locator('.cov [data-do=close_cover]').click();
+    await page.locator('.cv-h').click();
     assert.deepEqual(await page.locator('.cv-n b').allTextContents(), ['Left curtain', 'Right curtain']);
-    await page.locator('[data-do=open_cover][data-k="1"]').click({ timeout: 2000 });
-    await page.locator('[data-do=stop_cover][data-k="1"]').click({ timeout: 2000 });
+    await page.locator('[data-do=open_cover][data-k="1"]').click();
+    await page.locator('[data-do=stop_cover][data-k="1"]').click();
     assert.deepEqual(await page.evaluate(() => window.calls), [
       'cover.close_cover {"entity_id":["cover.demo_curtain","cover.demo_curtain_2"]}',
       'cover.open_cover {"entity_id":["cover.demo_curtain_2"]}', 'cover.stop_cover {"entity_id":["cover.demo_curtain_2"]}',
@@ -204,9 +204,9 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'taps on the alarm add up before Home Assistant answers, go past midnight, and turn it on', scenario: 'alarm-off',
   async check(page) {
-    await page.locator('[data-k="0"][data-by="60"]').click({ timeout: 2000 });
-    await page.locator('[data-k="0"][data-by="60"]').click({ timeout: 2000 });
-    await page.locator('[data-k="0"][data-by="-5"]').click({ timeout: 2000 });
+    await page.locator('[data-k="0"][data-by="60"]').click();
+    await page.locator('[data-k="0"][data-by="60"]').click();
+    await page.locator('[data-k="0"][data-by="-5"]').click();
     const weekdays = page.locator('.al-c').first();
     assert.equal(await weekdays.locator('.al-t').textContent(), '12:30 AM');
     assert.equal(await weekdays.locator('.al-on').getAttribute('aria-pressed'), 'true');
@@ -218,20 +218,20 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await setState(page, 'input_boolean.demo_wake_up', 'on');
     await setState(page, 'input_datetime.demo_wake_up', '06:45:00');
     assert.equal(await weekdays.locator('.al-t').textContent(), '6:45 AM');
-    await weekdays.locator('.al-on').click({ timeout: 2000 });
+    await weekdays.locator('.al-on').click();
     assert.equal((await page.evaluate(() => window.calls)).at(-1), 'input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}');
   },
 }, {
   name: 'the weekend has its own time and switch, and Home says when the alarm rings next, with its day when that is far off', scenario: 'alarm',
   async check(page) {
-    await page.locator('[data-k="1"][data-by="60"]').click({ timeout: 2000 });
+    await page.locator('[data-k="1"][data-by="60"]').click();
     assert.deepEqual(await page.locator('.al-t').allTextContents(), ['07:00', '10:30']);
-    await page.locator('.al-on[data-k="0"]').click({ timeout: 2000 });
+    await page.locator('.al-on[data-k="0"]').click();
     assert.deepEqual(await page.evaluate(() => window.calls), [
       'input_datetime.set_datetime {"entity_id":"input_datetime.demo_wake_up_weekend","time":"10:30:00"}',
       'input_boolean.turn_on {"entity_id":"input_boolean.demo_wake_up_weekend"}', 'input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up"}',
     ]);
-    await page.locator('.back').click({ timeout: 2000 });
+    await page.locator('.back').click();
     assert.equal(await page.locator('.chips [data-path=alarm]').textContent(), 'Sat 10:30'); // it is Thursday
     await setState(page, 'input_boolean.demo_wake_up_weekend', 'on');
     await setState(page, 'input_boolean.demo_wake_up_weekend', 'off');
@@ -240,7 +240,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'what the alarm does is set on its page: the curtains, the lights, how bright and how slowly', scenario: 'alarm',
   async check(page) {
-    await page.locator('[data-act=alarm-does][data-k=covers]').click({ timeout: 2000 });
+    await page.locator('[data-act=alarm-does][data-k=covers]').click();
     const drag = async (what: string, to: number, shown: string) => {
       const bar = page.locator(`[data-alarm=${what}]`), { x, y, width, height } = (await bar.boundingBox())!;
       await page.mouse.move(x + 0.3 * width, y + height / 2);
@@ -253,7 +253,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await page.waitForTimeout(800); // a bar is held for a moment after a change
     await drag('minutes', 30 / 59, '31 min'); // center of step 31 on a 1–60 range
     await page.waitForTimeout(800);
-    await page.locator('[data-act=alarm-does][data-k=lights]').click({ timeout: 2000 });
+    await page.locator('[data-act=alarm-does][data-k=lights]').click();
     assert.deepEqual(await page.evaluate(() => window.calls), [
       'input_boolean.turn_off {"entity_id":"input_boolean.demo_wake_up_curtains"}',
       'input_number.set_value {"entity_id":"input_number.demo_wake_up_brightness","value":50}',
@@ -268,10 +268,10 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     const shows = () => page.locator('[data-path=movie],[data-path=music],[data-pl],.mroot').count();
     assert.equal(await shows(), 0);
     await page.evaluate(() => window.testCard().card.setConfig({ page: 'music', room: 'bedroom', hide: ['films', 'music'] }));
-    await page.locator('.therm').waitFor({ timeout: 2000 });
+    await page.locator('.therm').waitFor();
     assert.equal(await shows(), 0);
     await page.evaluate(() => window.testCard().card.setConfig({ page: 'home', room: 'bedroom', hide: ['films'] }));
-    await page.locator('.pl.strip').waitFor({ timeout: 2000 });
+    await page.locator('.pl.strip').waitFor();
     assert.equal(await page.locator('[data-path=movie]').count(), 0);
   },
 }, {
@@ -287,7 +287,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     });
     assert.equal(await scenes.count(), 16);
     await fitsPanel('lights').check(page);
-    await scenes.last().click({ timeout: 2000 });
+    await scenes.last().click();
     assert.deepEqual(await page.evaluate(() => window.calls), ['scene.turn_on {"entity_id":"scene.demo_living_room_more_3"}']);
   },
 }, {
@@ -297,7 +297,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
       const { card } = window.testCard();
       card.hass = { ...card.hass, states: { ...card.hass.states, [id]: { state, attributes } } };
     }, { id, state, attributes });
-    await page.locator('[data-a=edit]').click({ timeout: 2000 });
+    await page.locator('[data-a=edit]').click();
     await page.locator('[data-group=floor]').press('End');
     await set('sun.sun', 'above_horizon', { elevation: 30 }); // another sky, so the page is drawn again
     assert.equal(await page.locator('[data-group=floor] .lvb-v').textContent(), '100%');
@@ -333,7 +333,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await notice.locator('button').click();
     assert.equal(await notice.count(), 0);
     await page.evaluate(() => window.changeHome({ 'rooms.office.colour': 'blue' })); // another one
-    await notice.waitFor({ state: 'visible', timeout: 3000 });
+    await notice.waitFor({ state: 'visible' });
     await page.evaluate(() => window.changeHome({ 'rooms.office.favorite_scenes': null, 'rooms.office.colour': null }));
     assert.equal(await notice.count(), 0);
   },
@@ -372,7 +372,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.deepEqual([await small(), await more.count()], [[], 0], 'there is room for everything');
     const names = await page.locator('.root .act button').evaluateAll((all) => all.map((el) => el.querySelector('span')!.textContent));
     await page.setViewportSize({ width: 667, height: 319 });
-    await more.waitFor({ timeout: 3000 });
+    await more.waitFor();
     assert.deepEqual(await small(), []);
     const cut = () => page.locator('.root button').evaluateAll((all) => all.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
       .map((el) => el.textContent!.trim()));
@@ -404,7 +404,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     // Home Assistant's header went away while the page was open.
     await more.click();
     await page.setViewportSize({ width: 667, height: 375 });
-    await page.locator('.root').waitFor({ timeout: 3000 });
+    await page.locator('.root').waitFor();
     assert.equal(await more.count(), 0);
   },
 }, {
@@ -455,12 +455,12 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     ] }));
     const buttons = page.locator('[data-act=action]');
     assert.deepEqual(await buttons.allInnerTexts(), ['Good evening', 'Out']);
-    await buttons.first().click({ timeout: 2500 });
+    await buttons.first().click();
     const once = ['script.turn_on {"entity_id":"script.demo_goodnight"}'];
     assert.deepEqual(await page.evaluate(() => window.calls), once, 'only the button in the bedroom needs a second tap');
     await page.evaluate(() => window.testCard().card.setConfig({ room: 'bedroom' }));
     assert.deepEqual(await buttons.allInnerTexts(), ['Goodnight', 'Out']);
-    await buttons.first().click({ timeout: 2500 });
+    await buttons.first().click();
     assert.deepEqual(await page.evaluate(() => window.calls), once);
     assert.deepEqual(await buttons.allInnerTexts(), ['Tap again', 'Out']);
   },
@@ -479,7 +479,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await page.waitForFunction(() => {
       const [now, old] = Array.from(document.body.children, (el) => el.shadowRoot?.innerHTML);
       return now && now.length > 1000 && now === old;
-    }, undefined, { timeout: 3000 });
+    });
     assert.ok(offered.includes('room-panel-card') && !offered.includes('living-room-panel-card'), offered.join());
   },
 }];

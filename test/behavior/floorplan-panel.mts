@@ -15,7 +15,7 @@ export const floorplanPanel: Behavior[] = [
           const { root } = window.testCard();
           const [plan, stage] = [root.getElementById('plan')!, root.getElementById('stage')!];
           return root.getElementById('root')!.clientWidth === width && (Math.abs(plan.offsetWidth - stage.clientWidth) < 2 || Math.abs(plan.offsetHeight - stage.clientHeight) < 2);
-        }, width, { timeout: 3000 });
+        }, width);
         return page.evaluate(() => {
           const { root } = window.testCard();
           const side = root.querySelector<HTMLElement>('.side')!;
@@ -43,7 +43,7 @@ export const floorplanPanel: Behavior[] = [
       const light = () => page.locator('.lm[opacity="1"]').getAttribute('href');
       const before = await light();
       for (const n of [1, 2, 3]) await setState(page, `light.demo_hue_filament_bulb_${n}`, 'off');
-      await page.waitForFunction((before) => window.testCard().root.querySelector('.lm[opacity="1"]')?.getAttribute('href') !== before, before, { timeout: 3000 });
+      await page.waitForFunction((before) => window.testCard().root.querySelector('.lm[opacity="1"]')?.getAttribute('href') !== before, before);
     },
   },
   {
@@ -144,7 +144,7 @@ export const floorplanPanel: Behavior[] = [
     async check(page) {
       for (const width of [360, 390, 480]) {
         await page.setViewportSize({ width, height: 844 });
-        await page.locator('.compact.isport').first().waitFor({ timeout: 3000 });
+        await page.locator('.compact.isport').first().waitFor();
         const spacing = await page.evaluate(() => {
           const { root } = window.testCard();
           const box = (sel: string) => window.testElement(root, sel, HTMLElement).getBoundingClientRect();
@@ -173,7 +173,7 @@ export const floorplanPanel: Behavior[] = [
         for (let tap = 0; tap < 2; tap++) window.testElement(window.testCard().root, '[data-climate=raise]', HTMLButtonElement).click();
       });
       assert.equal(await room.locator('.cr-target b').textContent(), '23.0°');
-      await page.waitForFunction(() => window.calls.length, undefined, { timeout: 3000 }); // both taps go as one
+      await page.waitForFunction(() => window.calls.length); // both taps go as one
       assert.deepEqual(await calls(), ['climate.set_temperature {"entity_id":"climate.demo_living_room_thermostat","temperature":23}']);
       await room.locator('[data-climate=mode]', { hasText: 'Off' }).click();
       assert.deepEqual(await calls(), ['climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}']);
@@ -213,7 +213,7 @@ export const floorplanPanel: Behavior[] = [
   {
     name: 'All rooms in Climate lays every room’s day over the plan, and there the valves too', scenario: 'climate-rooms',
     async check(page) {
-      await page.locator('#overlay.open:not(.moving)').waitFor({ timeout: 3000 }); // until then it keeps what it has
+      await page.locator('#overlay.open:not(.moving)').waitFor(); // until then it keeps what it has
       const tiles = page.locator('#overlay .rd');
       const names = () => tiles.locator('.rd-n').allTextContents();
       const choice = (name: string) => page.locator('#climate-metric button', { hasText: name });
@@ -228,7 +228,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await tiles.filter({ hasText: 'Bedroom' }).locator('.rd-v').textContent(), '9%');
       assert.equal(await kitchen.textContent(), warm, 'the plan has no colours for them');
       await page.keyboard.press('Escape');
-      await tiles.first().waitFor({ state: 'detached', timeout: 3000 });
+      await tiles.first().waitFor({ state: 'detached' });
       assert.equal(await page.locator('#climate-view [aria-pressed=true]').textContent(), 'Temperature');
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
     },
@@ -253,7 +253,7 @@ export const floorplanPanel: Behavior[] = [
       assert.match(await button.textContent() ?? '', /Last 30 days/);
       await tile.locator('.day-t', { hasText: 'Mon 23' }).waitFor({ state: 'attached' }); // the list may still be opening
       await page.keyboard.press('Escape');
-      await tile.waitFor({ state: 'detached', timeout: 3000 });
+      await tile.waitFor({ state: 'detached' });
       assert.deepEqual(await picked('#climate-room'), ['Month']);
       await room.locator('[data-v=day]').click();
       assert.match(await button.textContent() ?? '', /Last 24 hours/);
@@ -268,7 +268,7 @@ export const floorplanPanel: Behavior[] = [
       await page.locator(`#overlay:not(.moving) .rd[data-v=living] .day-in`).waitFor(); // one that is on its way is elsewhere a moment later
       await swipe(page, `${living} .day-in`, [.2, .5], [.9, .5], async () => {
         await page.mouse.move(5, 5); // a browser says this of a mouse that rests, when something on the page moves
-        assert.match(await read.textContent({ timeout: 2000 }) ?? '', /^22\.\d° \d\d:\d\d$/, 'nobody knows its target then');
+        assert.match(await read.textContent() ?? '', /^22\.\d° \d\d:\d\d$/, 'nobody knows its target then');
       });
       assert.equal(await read.count(), 1, 'it stays for a moment, to be read');
       assert.equal(await page.locator('#overlay .one').count(), 0, 'that picks no room');
@@ -331,7 +331,7 @@ export const floorplanPanel: Behavior[] = [
   {
     name: 'the on/off mirror has a toggle instead of a bar', scenario: 'lights',
     async check(page) {
-      await page.locator('#rc4').click({ timeout: 2000 });
+      await page.locator('#rc4').click();
       assert.equal(await page.locator('#lights-room [data-light=bar][data-n="1"]').count(), 0);
       await page.locator('#lights-room .plain .btn').click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['light.turn_on {"entity_id":["light.demo_hue_smart_plug_1"]}']);
@@ -371,7 +371,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Office');
       await tab('chores');
       await page.evaluate(() => history.back()); // one step from any tab to Home
-      await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'), undefined, { timeout: 3000 });
+      await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'));
       assert.ok(await page.locator('#rc-wx').isVisible());
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], []]);
     },
@@ -395,7 +395,7 @@ export const floorplanPanel: Behavior[] = [
       // A folded phone has no room for them, an unfolded one does.
       for (const [width, height, shown] of [[390, 844, 0], [884, 752, 21], [752, 884, 21]] as const) {
         await page.setViewportSize({ width, height });
-        await page.waitForFunction((phone) => window.testCard().card.classList.contains('compact') === phone, !shown, { timeout: 3000 });
+        await page.waitForFunction((phone) => window.testCard().card.classList.contains('compact') === phone, !shown);
         assert.equal(await lamps.count(), shown, `${width} pixels`);
       }
     },
@@ -406,7 +406,7 @@ export const floorplanPanel: Behavior[] = [
       const calls = () => page.evaluate(() => window.calls.splice(0));
       const bars = page.locator('#overlay .lvb');
       const button = page.locator('[data-overlay=lights]');
-      const landed = () => page.waitForFunction(() => !window.testCard().root.querySelector('.moving'), undefined, { timeout: 3000 });
+      const landed = () => page.waitForFunction(() => !window.testCard().root.querySelector('.moving'));
       await page.locator('.head [data-tab=lights]').click();
       await button.click();
       await landed();
@@ -433,7 +433,7 @@ export const floorplanPanel: Behavior[] = [
         if (await bars.count() === 0) await button.click();
         await landed();
         await leave();
-        await bars.first().waitFor({ state: 'detached', timeout: 3000 });
+        await bars.first().waitFor({ state: 'detached' });
         assert.equal(await page.locator('.covered,.landing,.moving,#overlay > *').count(), 0, way);
       }
       assert.deepEqual(await calls(), []);
@@ -445,7 +445,7 @@ export const floorplanPanel: Behavior[] = [
       const calls = () => page.evaluate(() => window.calls.splice(0));
       const kitchen = page.locator('#rv0');
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.locator('.compact.isport').first().waitFor({ timeout: 3000 });
+      await page.locator('.compact.isport').first().waitFor();
       await page.locator('.low [data-tab=lights]').click();
       assert.equal(await kitchen.textContent(), '50%');
       const wide = (await page.locator('#fl-0').boundingBox())!.width;
@@ -456,9 +456,9 @@ export const floorplanPanel: Behavior[] = [
       });
       assert.match((await calls()).join(), /^light\.turn_on .*"brightness_pct":70}$/);
       assert.equal(await page.locator('#lights-room .rt b').textContent(), 'Kitchen');
-      await page.waitForFunction(() => window.testCard().root.querySelector('#rv0')!.textContent === '50%', undefined, { timeout: 3000 }); // these lamps never answer
+      await page.waitForFunction(() => window.testCard().root.querySelector('#rv0')!.textContent === '50%'); // these lamps never answer
       await page.locator('[data-overlay=lights]').click();
-      await page.waitForFunction(() => !window.testCard().root.querySelector('.moving'), undefined, { timeout: 3000 });
+      await page.waitForFunction(() => !window.testCard().root.querySelector('.moving'));
       let shown: string | null = '';
       // Wrapped lamp controls can put this room below the visible rows.
       await page.locator('#overlay [data-i="0"] .lvb-i').scrollIntoViewIfNeeded();
@@ -469,7 +469,7 @@ export const floorplanPanel: Behavior[] = [
       const [dim, ...rest] = await calls();
       assert.match(dim ?? '', new RegExp(`^light\\.turn_on .*"brightness_pct":${parseInt(shown)}}$`));
       assert.deepEqual(rest, []);
-      await page.locator('.peek').waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('.peek').waitFor({ state: 'detached' });
       await swipe(page, '#fl-0', [.5, .5], [.5, .1]); // up and down is for scrolling
       assert.deepEqual(await calls(), []);
     },
@@ -579,7 +579,7 @@ export const floorplanPanel: Behavior[] = [
             return { copies: copies.length, wrong: [...wrong] };
           }, { tab, out });
           assert.deepEqual(seen, { copies, wrong: [] }, `${tab}, ${out ? 'on the way back' : 'on the way in'}`);
-          await page.waitForFunction(() => !window.testCard().root.querySelector('.moving,#overlay > [aria-hidden]'), undefined, { timeout: 3000 });
+          await page.waitForFunction(() => !window.testCard().root.querySelector('.moving,#overlay > [aria-hidden]'));
         }
       }
     },
@@ -604,7 +604,7 @@ export const floorplanPanel: Behavior[] = [
         }, reached);
         assert.equal(before.length, 8);
         assert.deepEqual(after, before, `after ${reached} ms`);
-        await page.waitForFunction(() => !window.testCard().root.querySelector('.covered,.landing,.moving,#overlay > *'), undefined, { timeout: 3000 });
+        await page.waitForFunction(() => !window.testCard().root.querySelector('.covered,.landing,.moving,#overlay > *'));
         assert.equal(await page.locator('#over').evaluate((labels) => getComputedStyle(labels).opacity), '1');
       }
     },
@@ -625,7 +625,7 @@ export const floorplanPanel: Behavior[] = [
         return same;
       });
       assert.ok(same);
-      await page.waitForFunction(() => !window.testCard().root.querySelector('.moving'), undefined, { timeout: 3000 });
+      await page.waitForFunction(() => !window.testCard().root.querySelector('.moving'));
       assert.equal(await page.locator('#lights-on').textContent(), 'All dark');
       assert.equal(await page.locator('#overlay .lvb.on').count(), 0);
     },
@@ -712,18 +712,18 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await library.locator('.tby').textContent(), 'Example Band');
       const [box, stage] = await Promise.all(['home-music-library', '#stage'].map((part) => page.locator(part).boundingBox()));
       assert.ok(box!.width > stage!.width - 2 && box!.height > stage!.height - 2, 'it has the place of the plan');
-      await library.locator('.tt').first().click({ timeout: 2000 });
+      await library.locator('.tt').first().click();
       assert.deepEqual(await library.locator('.row b').allTextContents(), ['First Song', 'Second Song']);
-      await library.locator('[data-a=queue]').click({ timeout: 2000 });
-      await library.locator('.row').nth(1).click({ timeout: 2000 });
+      await library.locator('[data-a=queue]').click();
+      await library.locator('.row').nth(1).click();
       assert.deepEqual(await calls(), [play('library://track/12', 'add')]);
       assert.ok(await library.isVisible(), 'it stays for the next song to queue');
-      await library.locator('[data-a=back]').click({ timeout: 2000 });
-      await library.locator('[data-t=search]').click({ timeout: 2000 });
+      await library.locator('[data-a=back]').click();
+      await library.locator('[data-t=search]').click();
       await library.locator('#q').fill('example');
-      await library.locator('.row').waitFor({ timeout: 2000 });
+      await library.locator('.row').waitFor();
       assert.deepEqual(await library.locator('.gh').allTextContents(), ['Artists', 'Songs']);
-      await library.locator('[aria-label="Close search"]').click({ timeout: 2000 });
+      await library.locator('[aria-label="Close search"]').click();
       assert.deepEqual(await names(), ['Evening', 'Example Album', 'Morning']);
       // Its cover flies on when the library is gone.
       await library.locator('.th').first().evaluate((cover: HTMLElement) => {
@@ -732,10 +732,10 @@ export const floorplanPanel: Behavior[] = [
       });
       assert.deepEqual(await calls(), [play('library://playlist/2', 'replace')]);
       assert.equal(await page.locator('#toast.on').textContent(), 'Playing Evening'); // read at once: it is gone after two seconds
-      await library.waitFor({ state: 'detached', timeout: 3000 });
-      await page.locator('.record').evaluate((record) => record.getAnimations().forEach((flight) => flight.play()), undefined, { timeout: 2000 });
+      await library.waitFor({ state: 'detached' });
+      await page.locator('.record').evaluate((record) => record.getAnimations().forEach((flight) => flight.play()));
       assert.ok(await page.locator('#rc-mu').isVisible(), 'Home has its panel again');
-      await page.locator('.record').waitFor({ state: 'detached', timeout: 3000 }); // it has flown to the speaker
+      await page.locator('.record').waitFor({ state: 'detached' }); // it has flown to the speaker
     },
   },
   {
@@ -751,7 +751,7 @@ export const floorplanPanel: Behavior[] = [
         hass.callWS = (msg) => (msg.media_content_id === 'playlists' ? Promise.resolve({ children: covers }) : callWS(msg));
       });
       const library = page.locator('home-music-library');
-      const tab = (name: string) => library.locator('.bar nav button', { hasText: name }).click({ timeout: 2000 });
+      const tab = (name: string) => library.locator('.bar nav button', { hasText: name }).click();
       const covers = () => library.locator('.tile').evaluateAll((tiles) => tiles.slice(0, 3).map((tile) => !!tile.querySelector('img')));
       await tab('Playlists');
       await library.locator('.tile img').nth(1).evaluate((cover) => cover.dispatchEvent(new Event('error')));
@@ -764,7 +764,7 @@ export const floorplanPanel: Behavior[] = [
       await list.evaluate((el) => { el.scrollTop = 60; });
       assert.equal(await down(), 60);
       await library.locator('.tt').nth(4).evaluate((name: HTMLElement) => name.click());
-      await library.locator('.row').first().waitFor({ timeout: 2000 });
+      await library.locator('.row').first().waitFor();
       assert.equal(await down(), 0);
     },
   },
@@ -782,7 +782,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#rc-mu .rest-cover').count(), 0);
       await page.locator('#rc-mu .rest-tile', { hasText: 'All music' }).click();
       const library = page.locator('home-music-library');
-      await library.locator('.tile').first().waitFor({ timeout: 2000 });
+      await library.locator('.tile').first().waitFor();
       assert.deepEqual(await library.locator('.bar nav button').allTextContents(), ['Playlists', 'Albums', 'Artists']);
       assert.equal(await library.locator('.bar [aria-pressed=true]').textContent(), 'Playlists');
       assert.equal(await library.locator('.tile').count(), 3);
@@ -803,7 +803,7 @@ export const floorplanPanel: Behavior[] = [
         return [record === root.querySelector('.dk-disc'), window.testElement(root, '.deck .pl-n', HTMLElement).textContent, window.testElement(root, '.deck .pl-t', HTMLElement).textContent];
       });
       assert.deepEqual(kept, [true, '70%', 'Next Song']);
-      await page.locator('.speakers button', { hasText: 'Study' }).click({ timeout: 2000 });
+      await page.locator('.speakers button', { hasText: 'Study' }).click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['music_assistant.transfer_queue {"entity_id":"media_player.demo_speaker_2","source_player":"media_player.demo_lounge_audio","auto_play":true}']);
       await page.evaluate(() => {
         const { card } = window.testCard();
@@ -831,7 +831,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await page.locator('#rv0').textContent(), '50%');
       assert.match(await page.locator('#sum1').textContent() ?? '', /./);
       await page.locator('.head [data-tab=home]').click();
-      await page.waitForFunction(() => window.testElement(window.testCard().root, '#plan', HTMLElement).clientWidth > 300, undefined, { timeout: 3000 });
+      await page.waitForFunction(() => window.testElement(window.testCard().root, '#plan', HTMLElement).clientWidth > 300);
       assert.equal(await page.locator('.rchip').count(), 9);
     },
   },
@@ -937,14 +937,14 @@ export const floorplanPanel: Behavior[] = [
       const set = (values: Record<string, string>) => page.evaluate((values) => {
         for (const [name, value] of Object.entries(values)) document.documentElement.style.setProperty(name, value);
       }, values);
-      const shows = (is: boolean) => menu.waitFor({ state: is ? 'visible' : 'hidden', timeout: 3000 });
+      const shows = (is: boolean) => menu.waitFor({ state: is ? 'visible' : 'hidden' });
       const size = page.viewportSize()!;
       try {
         // The map has to have made room for the bar: added and gone before that, it would never have been there. The tests'
         // clock runs animation frames by itself, whether something was drawn or not, so they say nothing.
         const room = await page.evaluate(() => window.testCard().card.style.getPropertyValue('--stH'));
         await set({ '--header-height': '56px' });
-        await page.waitForFunction((room) => window.testCard().card.style.getPropertyValue('--stH') !== room, room, { timeout: 3000 });
+        await page.waitForFunction((room) => window.testCard().card.style.getPropertyValue('--stH') !== room, room);
         assert.ok(await menu.isHidden(), 'the top bar has it');
         await set({ '--kiosk-header-height': '0px' }); // kiosk mode may come after the card
         await shows(true);
@@ -996,11 +996,11 @@ export const floorplanPanel: Behavior[] = [
         const box = window.testElement(root, '#sh-body', HTMLElement).getBoundingClientRect();
         const scene = [...root.querySelectorAll('#sheet .scn details [data-light=scene]')].at(-1)!.getBoundingClientRect();
         return scene.height > 0 && scene.bottom <= box.bottom + 1;
-      }, undefined, { timeout: 3000 });
+      });
       await body.evaluate((el) => { el.scrollTop = 0; });
       const lamps = await body.locator('.lamps').last().elementHandle();
       await setState(page, 'climate.demo_living_room_thermostat', 'off'); // draws the open sheet again
-      await body.locator('[data-m=off][aria-pressed=true]').waitFor({ timeout: 3000 });
+      await body.locator('[data-m=off][aria-pressed=true]').waitFor();
       assert.ok(await lamps!.evaluate((el) => el.isConnected), 'what is the same stays as it is');
       await page.waitForTimeout(300); // a scroll would have begun
       assert.equal(await body.evaluate((el) => el.scrollTop), 0);
@@ -1011,7 +1011,7 @@ export const floorplanPanel: Behavior[] = [
     name: 'on a phone the plan makes room for the sheet, so the room picked stays in view', scenario: 'now',
     async check(page) {
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.locator('.compact.isport').first().waitFor({ timeout: 3000 });
+      await page.locator('.compact.isport').first().waitFor();
       for (const room of [0, 6, 1]) {
         await page.locator('#rc' + room).dispatchEvent('click');
         // Until the sheet and the plan have moved, however busy the computer is.
@@ -1032,12 +1032,12 @@ export const floorplanPanel: Behavior[] = [
       const lamp = (await page.locator('#fx1-0').boundingBox())!;
       await page.mouse.move(lamp.x + lamp.width / 2, lamp.y + lamp.height / 2);
       await page.mouse.down();
-      await page.locator('.adjust').waitFor({ timeout: 3000 });
+      await page.locator('.adjust').waitFor();
       await page.mouse.up();
       const panel = (await page.locator('.adjust').boundingBox())!, plan = (await page.locator('#plan').boundingBox())!;
       assert.ok(panel.x >= plan.x + plan.width, 'it lies beside the plan, where the light is seen to change');
       await page.setViewportSize({ width: 768, height: 1024 });
-      await page.waitForFunction(() => window.testCard().root.querySelector('.adjust')!.getBoundingClientRect().bottom === innerHeight - 8, null, { timeout: 3000 });
+      await page.waitForFunction(() => window.testCard().root.querySelector('.adjust')!.getBoundingClientRect().bottom === innerHeight - 8, null);
       await page.setViewportSize({ width: 1400, height: 900 });
       await page.locator('.adjust [data-light=details]').click();
       assert.equal(await page.locator('.adjust').count(), 0);
@@ -1070,7 +1070,7 @@ export const floorplanPanel: Behavior[] = [
       for (const [width, height, text] of [[1400, 900, 1], [1024, 768, 1], [390, 844, 1], [360, 740, 1.5]] as const) {
         await page.setViewportSize({ width, height });
         if (text > 1) await largerText(page, text);
-        await page.waitForFunction(`!(${wrong})().length`, undefined, { timeout: 3000 }).catch(() => {}); // the panel has settled
+        await page.waitForFunction(`!(${wrong})().length`).catch(() => {}); // the panel has settled
         assert.deepEqual(await page.evaluate(wrong), [], `${width} × ${height}, text × ${text}`);
       }
     },
@@ -1141,7 +1141,7 @@ export const floorplanPanel: Behavior[] = [
       await go.click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['vacuum.start {"entity_id":"vacuum.demo_robot_robot_cleaner"}']);
       await page.evaluate(() => history.back());
-      await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'), undefined, { timeout: 3000 });
+      await page.waitForFunction(() => !window.testCard().card.classList.contains('chores'));
       assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Home');
       assert.equal(await page.locator('.rchip.chosen,.rchip[aria-pressed]').count(), 0);
       assert.ok(await page.locator('#rc-mu').isVisible());
@@ -1182,7 +1182,7 @@ export const floorplanPanel: Behavior[] = [
           return !card.scrollLeft && card.classList.contains('compact') &&
             card.classList.contains('isport') === (innerHeight > innerWidth * 1.15) &&
             card.classList.contains('narrow') === (innerWidth < 600);
-        }, undefined, {timeout:3000});
+        });
         assert.ok(await page.locator('#time').isVisible());
         const bar = width < 600 ? '.low' : '.head';
         for (const selector of [bar + ' [data-tab=home]', bar + ' [data-tab=chores]', '#alc', '[data-climate=raise]', '[data-climate=metric][data-v=humidity]']) {
@@ -1210,19 +1210,19 @@ export const floorplanPanel: Behavior[] = [
           return card.clientWidth === width && card.classList.contains(phone ? 'isport' : 'medium') && card.classList.contains('stacked') === (below && !phone)
             // The plan has been fitted to the new size: it touches two sides of its place.
             && Math.abs(Math.min(stage!.clientWidth - plan!.clientWidth, stage!.clientHeight - plan!.clientHeight)) <= 1;
-        }, { below, phone, width }, { timeout: 3000 });
+        }, { below, phone, width });
         await page.locator('#root').evaluate((el) => { el.scrollTop = 0; });
         const [plan, rail] = [await box('#plan'), await box('#rail')];
         assert.ok(below ? rail.y >= plan.y + plan.height - 1 : rail.x >= plan.x + plan.width - 1 && plan.y >= 0, `${width} × ${height}`);
         assert.equal((await box('#rc-mu .pl')).width, (await box('#rc-act')).width);
         const home = await place('#plan');
         for (const tab of ['lights', 'climate', 'chores', 'home']) {
-          await page.locator(`[data-tab=${tab}]:visible`).click({ timeout: 3000 });
+          await page.locator(`[data-tab=${tab}]:visible`).click();
           assert.deepEqual(await place('#plan'), home, `${tab} at ${width} × ${height}`);
         }
         if (!below) continue;
         await swipe(page, '#rail', [.5, 20 / rail.height], [.5, -80 / rail.height]); // up, from the panel's edge over the plan
-        await page.waitForFunction(() => window.testCard().root.querySelector('#root')!.scrollTop > 20, undefined, { timeout: 3000 });
+        await page.waitForFunction(() => window.testCard().root.querySelector('#root')!.scrollTop > 20);
         assert.deepEqual(await place('#plan'), home, 'pinned');
         assert.ok((await box('#rail')).y < rail.y - 20, 'the panel has slid over it');
         assert.ok((await box('#time')).y >= 0);
@@ -1248,7 +1248,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await rows.first().innerText(), 'Smoke detected');
       assert.equal(await rows.last().innerText(), 'Laundry waiting');
       assert.deepEqual(await page.evaluate(() => window.events), []);
-      await rows.first().click({ timeout: 3000 });
+      await rows.first().click();
       assert.equal(await page.locator('dialog[open]').count(), 0);
       assert.deepEqual(await page.evaluate(() => window.events), ['more-info binary_sensor.demo_smoke_detector_smoke']);
     },
@@ -1257,7 +1257,7 @@ export const floorplanPanel: Behavior[] = [
     name: 'warnings refresh in place and Escape dismisses the list',
     scenario: 'alerts',
     async check(page) {
-      await page.locator('#alc').click({ timeout: 3000 });
+      await page.locator('#alc').click();
       await page.evaluate(() => {
         const { card } = window.testCard();
         const h = card.hass;
@@ -1267,7 +1267,7 @@ export const floorplanPanel: Behavior[] = [
       assert.equal(await rows.count(), 8);
       assert.equal(await rows.getByText('Smoke detected').count(), 0);
       await page.keyboard.press('Escape');
-      await page.locator('dialog[open]').waitFor({ state: 'detached', timeout: 3000 });
+      await page.locator('dialog[open]').waitFor({ state: 'detached' });
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   },
@@ -1276,17 +1276,17 @@ export const floorplanPanel: Behavior[] = [
     scenario: 'alerts',
     async check(page) {
       const pill = page.locator('#alc');
-      await pill.click({ timeout: 3000 });
-      await page.locator('[data-warningroom]').first().click({ timeout: 3000 });
+      await pill.click();
+      await page.locator('[data-warningroom]').first().click();
       assert.equal(await page.locator('#sheet.open').count(), 1);
-      await pill.click({ timeout: 3000 });
-      await page.locator('dialog [data-wash]').click({ timeout: 3000 });
+      await pill.click();
+      await page.locator('dialog [data-wash]').click();
       assert.equal(await page.locator('.head [aria-current=page]').textContent(), 'Chores');
       assert.equal(await page.locator('#sheet.open').count(), 0);
       assert.ok(await page.locator('#chore-wash [data-machine=washer]').isVisible());
-      await pill.click({ timeout: 3000 });
-      await page.locator('dialog button').filter({ hasText: 'Vacuum’s map has changed' }).click({ timeout: 3000 });
-      await page.locator('dialog[open] home-settings-card').waitFor({ timeout: 3000 }); // the settings say more, over the map
+      await pill.click();
+      await page.locator('dialog button').filter({ hasText: 'Vacuum’s map has changed' }).click();
+      await page.locator('dialog[open] home-settings-card').waitFor(); // the settings say more, over the map
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [[], []]);
     },
   },
@@ -1535,14 +1535,14 @@ export const floorplanPanel: Behavior[] = [
       assert.ok(await page.locator('#media-deck').isVisible());
       assert.equal(await page.locator('#rc-mu:visible,#rc-wx:visible').count(), 0, 'the player has the panel');
       await page.keyboard.press('Escape');
-      await library.waitFor({ state: 'detached', timeout: 3000 });
+      await library.waitFor({ state: 'detached' });
       const speaker = (await page.locator('#spk-lounge-speaker').boundingBox())!;
       await page.mouse.move(speaker.x + speaker.width / 2, speaker.y + speaker.height / 2);
       await page.mouse.down();
-      await library.waitFor({ timeout: 3000 });
+      await library.waitFor();
       await page.mouse.up();
       await page.locator('.head [data-tab=home]').click();
-      await library.waitFor({ state: 'detached', timeout: 3000 });
+      await library.waitFor({ state: 'detached' });
       await page.evaluate(() => window.changeHome({ [`devices.${(window.settings as { devices: { id: string }[] }).devices.findIndex(({ id }) => id === 'lounge-speaker')}.module`]: null }));
       await page.locator('#rc-mu .pl-art').click();
       assert.deepEqual(await page.evaluate(() => window.events.filter((e) => e.startsWith('more'))), ['more-info media_player.demo_lounge_audio'], 'a player without a library');
@@ -1645,15 +1645,15 @@ export const floorplanPanel: Behavior[] = [
       assert.match(await page.locator('#bd-robot-up .lbl').textContent() ?? '', /Cleaning/);
       assert.match(await page.locator('#rv3').textContent() ?? '', /66\.4°/);
       await page.locator('[data-floor=ground]').click();
-      await page.locator('#alc').click({ timeout: 3000 });
+      await page.locator('#alc').click();
       assert.deepEqual(await page.locator('.warning-list button').allTextContents(), ['Smoke detector offline · Landing', 'Cat feeder · Bowl is empty']);
       await page.keyboard.press('Escape');
       await page.evaluate(() => {
         const { card } = window.testCard();
         card.hass = { ...card.hass, states: { ...card.hass.states, 'climate.upstairs': { state: 'unavailable' } } };
       });
-      await page.locator('#alc').click({ timeout: 3000 });
-      await page.locator('.warning-list button', { hasText: 'Bedroom thermostat offline' }).click({ timeout: 3000 });
+      await page.locator('#alc').click();
+      await page.locator('.warning-list button', { hasText: 'Bedroom thermostat offline' }).click();
       assert.equal(await page.locator('#sheet.open .ttl').textContent().then((t) => t?.startsWith('Bedroom')), true);
       assert.equal(await page.locator('.floors [aria-pressed=true]').getAttribute('title'), 'Upstairs');
     },

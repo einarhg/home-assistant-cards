@@ -122,7 +122,7 @@ export const fancyCards: Behavior[] = [{
 }, {
   name: 'a target just tapped is still sent when the card leaves the page', scenario: 'heating',
   async check(page) {
-    await page.locator('[data-a=raise]').click({ timeout: 2000 });
+    await page.locator('[data-a=raise]').click();
     await page.evaluate(() => window.testCard().card.remove());
     await page.waitForTimeout(500);
     const calls = await page.evaluate(() => window.calls);

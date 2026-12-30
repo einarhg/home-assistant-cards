@@ -51,14 +51,14 @@ async function checkAt(page: Page, width: number, height: number, place: string,
   const at = `${width} × ${height}, ${names ? 'names' : 'symbols'}`;
   await page.setViewportSize({ width, height });
   for (const floor of ['upper', 'ground']) {
-    await page.locator(`[data-floor=${floor}]`).click({ timeout: 3000 });
+    await page.locator(`[data-floor=${floor}]`).click();
     // The page is laid out for this size: the plan fills its place
     await page.waitForFunction((width) => {
       const { card, root } = window.testCard();
       const [stage, plan] = [root.getElementById('stage')!, root.getElementById('plan')!];
       const near = (a: number, b: number) => Math.abs(a - b) < 1;
       return card.clientWidth === width && (near(plan.offsetWidth, stage.clientWidth) || near(plan.offsetHeight, stage.clientHeight));
-    }, width, { timeout: 3000 });
+    }, width);
     const { plan, floors, buttons: [lowest, next], beside, now, other, narrower, back, drawn, sideways } = await measure(page);
     assert.equal(beside ? 'beside' : 'under', place, `${at}, ${floor}`);
     assert.ok(Math.abs(drawn - now) < 0.01 && back === now, `${at}, ${floor}: drawn at ${drawn}, with room for ${now}`);

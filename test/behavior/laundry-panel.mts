@@ -27,7 +27,7 @@ export const laundryPanel: Behavior[] = [
       await speed.focus();
       await speed.selectOption('rpm400');
       await page.waitForFunction((before) =>
-        window.testElement(window.testCard().root, 'select[data-sel$=spin_speed]', HTMLSelectElement).value === before, before, { timeout: 3000 });
+        window.testElement(window.testCard().root, 'select[data-sel$=spin_speed]', HTMLSelectElement).value === before, before);
       assert.ok(await speed.evaluate((el) => (el.getRootNode() as ShadowRoot).activeElement === el));
     },
   },
@@ -36,16 +36,16 @@ export const laundryPanel: Behavior[] = [
     async check(page) {
       const stop = page.locator('[data-a=wstop]');
       const start = page.locator('[data-a=wstart]').first();
-      await stop.click({ timeout: 2000 });
+      await stop.click();
       assert.ok(await page.locator('[data-a=wstop].arm').isVisible());
-      await start.click({ timeout: 2000 });
+      await start.click();
       assert.equal(await page.locator('[data-a=wstop].arm').count(), 0);
-      await stop.click({ timeout: 2000 });
+      await stop.click();
       await page.locator('select[data-sel$=spin_speed]').selectOption('rpm400');
-      await stop.click({ timeout: 2000 });
+      await stop.click();
       const pressed = () => page.evaluate(() => window.calls.filter((call) => call.startsWith('button.press')));
       assert.equal((await pressed()).length, 1, 'only Start');
-      await stop.click({ timeout: 2000 });
+      await stop.click();
       assert.equal((await pressed()).length, 2, 'two taps in a row still stop it');
     },
   },

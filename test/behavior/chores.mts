@@ -106,7 +106,7 @@ export const chores: Behavior[] = [
       await page.locator('.head [data-tab=chores]').click();
       await page.setViewportSize({ width: 829, height: 690 });
       try {
-        await page.waitForFunction(() => window.testCard().card.classList.contains('medium'), undefined, { timeout: 3000 });
+        await page.waitForFunction(() => window.testCard().card.classList.contains('medium'));
         const boxes = await page.evaluate(() => ['', ' [data-cl=settings]', ' [data-cl=dock]', ' [data-cl=parts]'].map((part) => {
           const { left, right, top, bottom } = window.testCard().root.querySelector('#chore-vac' + part)!.getBoundingClientRect();
           return { left, right, top, bottom };

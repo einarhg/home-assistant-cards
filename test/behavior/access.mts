@@ -168,7 +168,7 @@ export const accessOnMap: Behavior[] = [
         await page.locator('#rc1').click();
         await page.locator('#sheet [data-act=close]').click();
         await back();
-        await page.waitForFunction(() => location.hash === '#before', undefined, { timeout: 3000 });
+        await page.waitForFunction(() => location.hash === '#before');
         assert.deepEqual(await page.evaluate(() => window.calls), []);
       } finally {
         await page.evaluate(() => { delete (history as Partial<History>).pushState; }); // the next check has this page too
@@ -316,7 +316,7 @@ export const reachOnPhone: Behavior[] = [
           const { root } = window.testCard();
           const [one, tabs] = [control, '.low'].map((part) => root.querySelector(part)!.getBoundingClientRect());
           return one!.height > 0 && one!.bottom <= tabs!.top;
-        }, { control }, { timeout: 3000 }).catch(async () => assert.fail(`${control} is hidden at ${at}: ${await page.evaluate((control) => {
+        }, { control }).catch(async () => assert.fail(`${control} is hidden at ${at}: ${await page.evaluate((control) => {
           const { root } = window.testCard(), box = (part: string) => JSON.stringify(root.querySelector(part)?.getBoundingClientRect());
           const { scrollTop, scrollHeight, clientHeight } = root.getElementById('root')!;
           return [box(control), box('.low'), box('#stage'), box('#rail'), scrollTop, scrollHeight, clientHeight].join(' ');

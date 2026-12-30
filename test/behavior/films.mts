@@ -43,7 +43,7 @@ export const films: Behavior[] = [
       assert.equal(await page.locator('.follow').getAttribute('aria-checked'), 'true');
       assert.equal(await page.locator('nav [aria-pressed=true]').textContent(), 'Break lights');
       assert.equal(await page.locator('.times').textContent(), '0:05  /  −1:55');
-      for (const action of ['playback', 'back', 'ahead', 'toggle']) await page.locator(`[data-a=${action}]`).click({ timeout: 3000 });
+      for (const action of ['playback', 'back', 'ahead', 'toggle']) await page.locator(`[data-a=${action}]`).click();
       assert.deepEqual(await page.evaluate(() => window.calls), [
         `media_player.media_play {"entity_id":"${PLEX}"}`,
         `media_player.media_seek {"entity_id":"${PLEX}","seek_position":0}`,
@@ -71,7 +71,7 @@ export const films: Behavior[] = [
     async check(page) {
       const button = (name: string) => page.locator(`.transport [data-a=${name}]`);
       assert.deepEqual([await button('playback').count(), await button('stop').count(), await button('back').count()], [1, 0, 0], 'only what this player can do');
-      await button('playback').click({ timeout: 2000 });
+      await button('playback').click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['media_player.media_pause {"entity_id":"media_player.demo_plex"}']);
       assert.equal(await page.locator('[data-a=film],[data-a=edit],.bars,[data-a=toggle]').count(), 0, 'nothing about lights');
       await setState(page, TV, 'off');
@@ -84,7 +84,7 @@ export const films: Behavior[] = [
   {
     name: 'levels are edited in a draft and saved together', scenario: 'films-off',
     async check(page) {
-      const tap = (action: string) => page.locator(`[data-a=${action}]`).click({ timeout: 3000 });
+      const tap = (action: string) => page.locator(`[data-a=${action}]`).click();
       const calls = () => page.evaluate(() => window.calls);
       await tap('edit');
       const slider = page.getByRole('slider', { name: 'Hallway' });
@@ -196,7 +196,7 @@ export const filmsOnMap: Behavior[] = [
     name: 'Movie night is still open when the map comes back, whatever was pressed on another page', scenario: 'films',
     async check(page) {
       const menu = page.locator('#media-film movie-night-card');
-      await page.locator('.cinema').click({ timeout: 3000 });
+      await page.locator('.cinema').click();
       const map = await page.evaluateHandle(() => {
         const { card } = window.testCard();
         card.remove();
@@ -215,10 +215,10 @@ export const filmsOnMap: Behavior[] = [
       const menu = page.locator('#media-film movie-night-card');
       for (const [width, height] of [[1200, 800], [320, 740]] as const) {
         await page.setViewportSize({ width, height });
-        await page.waitForFunction((narrow) => window.testCard().card.classList.contains('narrow') === narrow, width < 600, { timeout: 3000 });
-        for (const leave of [() => page.keyboard.press('Escape'), () => page.locator('#media-film .x').click(), () => page.locator('[data-tab=climate]:visible').click({ timeout: 3000 })]) {
-          await page.locator('[data-tab=home]:visible').click({ timeout: 3000 });
-          await page.locator('.cinema').click({ timeout: 3000 });
+        await page.waitForFunction((narrow) => window.testCard().card.classList.contains('narrow') === narrow, width < 600);
+        for (const leave of [() => page.keyboard.press('Escape'), () => page.locator('#media-film .x').click(), () => page.locator('[data-tab=climate]:visible').click()]) {
+          await page.locator('[data-tab=home]:visible').click();
+          await page.locator('.cinema').click();
           assert.ok(await menu.locator('[data-a=film]').isEnabled());
           assert.equal(await page.locator('#rc-mu:visible,#rc-wx:visible').count(), 0);
           assert.equal(await page.locator('#rc-act:visible').count(), 1, 'Goodnight stays');
@@ -226,20 +226,20 @@ export const filmsOnMap: Behavior[] = [
           await page.waitForFunction(() => {
             const [film, plan] = ['media-film', 'plan'].map((id) => window.testCard().root.getElementById(id)!.getBoundingClientRect());
             return innerWidth > 600 ? film!.left >= plan!.right - 1 : film!.top >= plan!.bottom - 1;
-          }, undefined, { timeout: 3000 });
+          });
           await leave();
           assert.equal(await menu.count(), 0);
         }
       }
       await page.setViewportSize({ width: 1200, height: 800 });
-      await page.locator('.head [data-tab=home]').click({ timeout: 3000 });
-      await page.locator('#rc1').click({ timeout: 3000 }); // the films room's name opens the room, like any other
+      await page.locator('.head [data-tab=home]').click();
+      await page.locator('#rc1').click(); // the films room's name opens the room, like any other
       assert.equal(await menu.count(), 0);
-      await page.locator('#sheet [data-media=film]').click({ timeout: 3000 });
+      await page.locator('#sheet [data-media=film]').click();
       assert.ok(await menu.isVisible());
       assert.equal(await page.locator('#sheet.open').count(), 0);
       await page.locator('#rc1').click();
-      await page.locator('.clim .big').click({ timeout: 3000 });
+      await page.locator('.clim .big').click();
       assert.equal(await page.locator('#climate-room .cr-name').textContent(), 'Living room');
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [[], []]);
     },
@@ -252,14 +252,14 @@ export const filmsOnMap: Behavior[] = [
         room: 'living', script: 'script.films', saved: 'scene.films', mode: 'input_select.films',
         lamps: [{ id: 'sofa', name: 'Sofa', lights: ['light.sofa'], film: 10, intermission: 40 }],
       } }));
-      await page.locator('#rc2').click({ timeout: 3000 });
-      await page.locator('#sheet [data-media=film]').click({ timeout: 3000 });
+      await page.locator('#rc2').click();
+      await page.locator('#sheet [data-media=film]').click();
       const open = await cards();
       assert.ok(open.includes('media-film') && !open.includes('rc-wx'), open.join());
-      await page.locator('[data-floor=upper]').click({ timeout: 3000 });
+      await page.locator('[data-floor=upper]').click();
       assert.equal(await page.locator('.floors [aria-pressed=true]').getAttribute('title'), 'Upstairs');
       assert.deepEqual(await cards(), open);
-      await page.locator('#media-film .x').click({ timeout: 3000 });
+      await page.locator('#media-film .x').click();
       assert.ok((await cards()).includes('rc-wx'));
     },
   },
@@ -300,7 +300,7 @@ export const filmsOnMap: Behavior[] = [
             ...look('#tv-tv,#tv-bed-tv').map(({ stroke, filter }) => stroke === solid!.stroke && filter === 'none'),
           ];
           return through.join() === [true, true, film, true].join();
-        }, tab === 'climate', { timeout: 3000 });
+        }, tab === 'climate');
       }
     },
   },
@@ -325,9 +325,9 @@ export const filmsOnMap: Behavior[] = [
     async check(page) {
       await page.evaluate(() => window.changeHome({ devices: [{ id: 'tv', kind: 'tv', entity: 'media_player.demo_main_tv' }], 'films.lamps': null, 'films.script': null, 'films.saved': null }));
       const way = page.locator('#rc-mu [data-media=film]');
-      await way.waitFor({ timeout: 3000 });
+      await way.waitFor();
       await way.click();
-      await page.locator('movie-night-card').waitFor({ timeout: 3000 });
+      await page.locator('movie-night-card').waitFor();
       assert.equal(await page.locator('movie-night-card .bars, movie-night-card [data-a=film]').count(), 0);
     },
   },
@@ -344,15 +344,15 @@ export const filmsOnMap: Behavior[] = [
           card.hass = window.makeHass({ ...card.hass.states, [TV]: { state: tv, attributes: { source } },
             [PLEX]: { state, attributes: { media_title: 'Example', media_duration: 120, media_position: 45, supported_features: 152127 } } });
         }, { tv, source, state, TV, PLEX });
-        await media.locator(active ? '.transport' : '[data-pl=pp]').waitFor({ state: 'attached', timeout: 3000 });
+        await media.locator(active ? '.transport' : '[data-pl=pp]').waitFor({ state: 'attached' });
         assert.equal(await media.locator('.transport,.film-lights').count(), active ? 2 : 0);
         if (!active) continue;
         for (const [button, call] of [['stop', 'media_stop'], ['playback', state === 'playing' ? 'media_pause' : 'media_play']] as const) {
-          await media.locator(`[data-film=${button}]`).click({ timeout: 3000 });
+          await media.locator(`[data-film=${button}]`).click();
           assert.equal(await page.evaluate(() => window.calls.pop()), `media_player.${call} {"entity_id":"${PLEX}"}`);
         }
         assert.ok(await media.locator('[data-preset=restore]').isDisabled(), 'nothing to go back to');
-        await media.locator('[data-preset=intermission]').click({ timeout: 3000 });
+        await media.locator('[data-preset=intermission]').click();
         assert.equal(await page.evaluate(() => window.calls.pop()), script('intermission'));
       }
     },

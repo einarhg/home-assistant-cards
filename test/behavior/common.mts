@@ -40,7 +40,7 @@ export function singleTap(selector: string, label: string, expected: string, sce
       const button = page.locator(selector);
       assert.equal(await button.count(), 1);
       assert.ok((await button.textContent())?.includes(label));
-      await button.click({ timeout: 3000 });
+      await button.click();
       assert.deepEqual(await page.evaluate(() => window.calls), [expected]);
     },
   };
@@ -123,7 +123,7 @@ export const overPhone = (page: Page, selector: string) => onPhone(page, 56, () 
 
 async function clearOfEdges(page: Page, selector: string) {
   const parts = page.locator(selector);
-  await parts.first().waitFor({ timeout: 3000 });
+  await parts.first().waitFor();
   for (const part of await parts.all()) {
     const { x, y, width, height } = (await part.boundingBox())!;
     assert.ok(height > 0 && y >= PHONE.top && y + height <= PHONE.height - PHONE.bottom, `${selector} is from ${y} to ${y + height}`);

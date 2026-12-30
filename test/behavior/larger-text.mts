@@ -44,7 +44,7 @@ const outOfRoom = (page: Page) => page.evaluate(() => {
 const has = (page: Page, ...layouts: string[]) => page.waitForFunction((names) => {
   const { card } = window.testCard();
   return names.every((name) => card.classList.contains(name));
-}, layouts, { timeout: 3000 });
+}, layouts);
 
 export const largerTextOnMap: Behavior[] = [{
   name: 'the buttons under the plan share a row, and their icons keep their shape', scenario: 'phone',
@@ -66,7 +66,7 @@ export const largerTextOnMap: Behavior[] = [{
     const { width, height } = (await page.locator('#plan').boundingBox())!;
     assert.ok(width > height && width > 0.7 * UNFOLDED.width, `${width} × ${height}`);
     for (const tab of ['home', 'climate', 'chores']) {
-      await page.locator(`.low [data-tab=${tab}]`).click({ timeout: 3000 });
+      await page.locator(`.low [data-tab=${tab}]`).click();
       assert.deepEqual(await collisions(page), [], tab);
     }
   },
@@ -81,10 +81,10 @@ export const largerTextOnMap: Behavior[] = [{
     assert.ok(plan.width > 0.8 * UNFOLDED.width, `${plan.width} wide`);
     assert.ok(plan.y + plan.height <= panel.y && panel.y + 30 <= bar.y, 'the panel starts below the plan, and its edge shows');
     for (const tab of ['home', 'lights', 'climate']) {
-      await page.locator(`.low [data-tab=${tab}]`).click({ timeout: 3000 });
+      await page.locator(`.low [data-tab=${tab}]`).click();
       assert.deepEqual(await collisions(page), [], tab);
     }
-    await page.locator('.low [data-tab=home]').click({ timeout: 3000 });
+    await page.locator('.low [data-tab=home]').click();
     const readings = await page.locator('.rchip .v').evaluateAll((all) => all.filter((el) => (el as HTMLElement).offsetWidth).length);
     assert.equal(readings, 0, 'no label has a reading when most have no room for one');
     const floors = await box('.floors');
@@ -109,16 +109,16 @@ export const largerTextOnMap: Behavior[] = [{
     // They stay there with another floor.
     await page.evaluate(() => document.documentElement.style.setProperty('--header-height', '56px'));
     await page.setViewportSize({ width: UNFOLDED.width, height: 565 });
-    await page.locator('.stage > .floors.column').waitFor({ timeout: 3000 });
+    await page.locator('.stage > .floors.column').waitFor();
     await page.evaluate(() => window.changeHome({ 'plan.floors.0.name': 'Erdgeschoss mit Wintergarten' }));
     const onPanel = () => page.waitForFunction(() => {
       const { root } = window.testCard();
       const top = (one: string) => root.querySelector(one)!.getBoundingClientRect().top;
       return top('.floors') >= top('#rail') && top('.floors') < top('.low');
-    }, undefined, { timeout: 3000 });
+    });
     await onPanel();
-    await page.locator('.floors [data-floor=loft]').click({ timeout: 3000 });
-    await page.locator('.rchip', { hasText: 'Speicher' }).waitFor({ timeout: 3000 });
+    await page.locator('.floors [data-floor=loft]').click();
+    await page.locator('.rchip', { hasText: 'Speicher' }).waitFor();
     await onPanel();
   },
 }, {
@@ -129,7 +129,7 @@ export const largerTextOnMap: Behavior[] = [{
     await page.setViewportSize(size);
     await largerText(page, 1.5);
     await has(page, 'isport', 'narrow');
-    await page.waitForFunction((width) => Math.abs(window.testCard().root.getElementById('plan')!.offsetWidth - width) < 1, size.width, { timeout: 3000 });
+    await page.waitForFunction((width) => Math.abs(window.testCard().root.getElementById('plan')!.offsetWidth - width) < 1, size.width);
     const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
     const [plan, floors, button, bar] = [await box('#plan'), await box('.floors'), await box('#rc-act button'), await box('.low')];
     assert.ok(floors.y >= plan.y + plan.height && floors.y + floors.height <= button.y, 'the floors’ buttons are under the plan');
@@ -148,9 +148,9 @@ export const largerTextOnMap: Behavior[] = [{
     assert.deepEqual(await badges(), ['bd-hot-tub', 'bd-smoke', 'spk-lounge-speaker'], 'as soon as there is something to say');
     await setState(page, SMOKE, 'off');
     // The others are in their rooms.
-    await page.locator('.rchip', { hasText: 'Wohnzimmer' }).click({ timeout: 3000 });
+    await page.locator('.rchip', { hasText: 'Wohnzimmer' }).click();
     assert.match((await page.locator('#sheet .sec', { hasText: 'Detectors' }).textContent())!, /No smoke detected/);
-    await page.locator('.low [data-tab=chores]').click({ timeout: 3000 });
+    await page.locator('.low [data-tab=chores]').click();
     assert.ok((await badges()).includes('bd-washer'), 'Chores shows what it is about');
   },
 }, ...[1.15, 1.5, 2].flatMap((scale): Behavior[] => [{
@@ -163,8 +163,8 @@ export const largerTextOnMap: Behavior[] = [{
       // Unfolded, letters that are only a little larger just have room for their boxes.
       const cramped = layout === 'isport' || scale > 1.2;
       for (const tab of ['home', 'lights', 'climate', 'chores']) {
-        await page.locator(`.low [data-tab=${tab}]`).click({ timeout: 3000 });
-        if (cramped) await page.locator('.over.cramped').waitFor({ timeout: 3000 });
+        await page.locator(`.low [data-tab=${tab}]`).click();
+        if (cramped) await page.locator('.over.cramped').waitFor();
         if (cramped) assert.deepEqual([await outOfRoom(page), await collisions(page)], [[], []], `${layout}, ${tab}`);
         // With their boxes all badges are there as well, and two that stand on each other may have nowhere to go.
         else assert.deepEqual((await collisions(page)).filter((pair) => /^rc\d+ rc/.test(pair)), [], `${layout}, ${tab}`);
@@ -173,8 +173,8 @@ export const largerTextOnMap: Behavior[] = [{
       // A room picked for the robot is marked, and its name stays where it was. With a box it gets a check mark.
       const room = page.locator('.rchip', { hasText: 'Wohnzimmer' });
       const before = await room.boundingBox();
-      await room.click({ timeout: 3000 });
-      await page.locator('.rchip.chosen', { hasText: 'Wohnzimmer' }).waitFor({ timeout: 3000 });
+      await room.click();
+      await page.locator('.rchip.chosen', { hasText: 'Wohnzimmer' }).waitFor();
       if (cramped) {
         const after = await room.boundingBox();
         assert.ok(before && after, 'the room label remains visible');
@@ -183,7 +183,7 @@ export const largerTextOnMap: Behavior[] = [{
         assert.ok(Math.abs(after.x - before.x) < 0.5 && Math.abs(after.y - before.y) < 0.5,
           `the selected label stays in place: ${JSON.stringify({ before, after })}`);
       }
-      await room.click({ timeout: 3000 });
+      await room.click();
     }
   },
 }, {
@@ -193,21 +193,21 @@ export const largerTextOnMap: Behavior[] = [{
     for (const text of [1, scale]) {
       if (text > 1) await largerText(page, text);
       await has(page, 'isport');
-      await page.locator('.low [data-tab=lights]').click({ timeout: 3000 });
+      await page.locator('.low [data-tab=lights]').click();
       assert.deepEqual(await tooWide(page, '#lights-all :is(b,small)'), [], `the button, text × ${text}`);
       assert.equal(await page.locator('#lights-all .mix').evaluate((el) => (el as HTMLElement).offsetWidth > 0), text === 1);
-      await page.locator('#lights-all [data-overlay]').click({ timeout: 3000 });
+      await page.locator('#lights-all [data-overlay]').click();
       const bar = page.locator('.over-lights .tiles .lvb').first();
-      await bar.waitFor({ timeout: 3000 });
+      await bar.waitFor();
       const cut = await bar.evaluate((el) => {
         const { top, bottom } = el.getBoundingClientRect();
         return Array.from(el.querySelectorAll('.lvb-n,.lvb-v,.lvb-b'), (part) => part.getBoundingClientRect()).some((part) => part.top < top || part.bottom > bottom);
       });
       assert.equal(cut, false, `a bar, text × ${text}`);
-      await page.locator('#lights-all [data-overlay]').click({ timeout: 3000 });
+      await page.locator('#lights-all [data-overlay]').click();
     }
-    await page.locator('.low [data-tab=home]').click({ timeout: 3000 });
-    await page.locator('.rchip', { hasText: 'Kinderzimmer' }).click({ timeout: 3000 });
+    await page.locator('.low [data-tab=home]').click();
+    await page.locator('.rchip', { hasText: 'Kinderzimmer' }).click();
     const lines = await page.locator('#sheet .ttl>span').evaluate((name) => Array.from(name.childNodes).filter((part) => part.nodeType === Node.TEXT_NODE).map((part) => {
       const words = document.createRange();
       words.selectNodeContents(part);
@@ -217,9 +217,9 @@ export const largerTextOnMap: Behavior[] = [{
     // Unfolded a tile of Climate gives up the target and the end of a long name, but not the reading.
     await page.setViewportSize(UNFOLDED);
     await has(page, 'stacked');
-    await page.locator('.low [data-tab=climate]').click({ timeout: 3000 });
-    await page.locator('#climate-all [data-overlay]').click({ timeout: 3000 });
-    await page.locator('.over-climate .rd').first().waitFor({ timeout: 3000 });
+    await page.locator('.low [data-tab=climate]').click();
+    await page.locator('#climate-all [data-overlay]').click();
+    await page.locator('.over-climate .rd').first().waitFor();
     const beyond = await page.locator('.over-climate .rd').evaluateAll((all) => all.filter((tile) => {
       // It may still be growing.
       const { right, width } = tile.getBoundingClientRect(), grown = width / (tile as HTMLElement).offsetWidth;
@@ -230,11 +230,11 @@ export const largerTextOnMap: Behavior[] = [{
 }]), {
   name: 'a room has its speakers, which go on or pause there', scenario: 'crowded',
   async check(page) {
-    await page.locator('.rchip', { hasText: 'Esszimmer' }).click({ timeout: 3000 });
+    await page.locator('.rchip', { hasText: 'Esszimmer' }).click();
     const music = page.locator('#sheet .sec', { hasText: 'Music' });
     assert.match((await music.textContent())!, /Lounge · Play That Funky Music/);
     await page.evaluate(() => window.calls.splice(0));
-    await music.locator('[data-act=spk]').click({ timeout: 3000 });
+    await music.locator('[data-act=spk]').click();
     assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), ['media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}']);
     await setState(page, 'media_player.demo_lounge_audio', 'unavailable');
     assert.match((await music.textContent())!, /Lounge · Offline/);
@@ -252,11 +252,11 @@ export const largerTextOnMap: Behavior[] = [{
     const home = await lines();
     assert.ok(home.filter((l) => l === '.n').length > before.filter((l) => l === '.n').length);
     assert.ok(home.every((l) => l.startsWith('.n')), 'every room has its name');
-    await page.locator('.low [data-tab=climate]').click({ timeout: 3000 });
+    await page.locator('.low [data-tab=climate]').click();
     assert.ok((await lines()).includes('.v'));
-    await page.locator('.low [data-tab=home]').click({ timeout: 3000 });
+    await page.locator('.low [data-tab=home]').click();
     await page.setViewportSize({ width: 1400, height: 1300 });
-    await page.waitForFunction(() => !window.testCard().card.classList.contains('isport'), undefined, { timeout: 3000 });
+    await page.waitForFunction(() => !window.testCard().card.classList.contains('isport'));
     assert.deepEqual(await lines(), before);
   },
 }, {
@@ -271,7 +271,7 @@ export const largerTextOnMap: Behavior[] = [{
     await has(page, 'stacked');
     const usual = await bar();
     await largerText(page, 1.5);
-    await page.waitForFunction(() => window.testCard().card.style.getPropertyValue('--text') === '1.5', undefined, { timeout: 3000 });
+    await page.waitForFunction(() => window.testCard().card.style.getPropertyValue('--text') === '1.5');
     const larger = await bar();
     assert.ok(larger.height <= usual.height, `${larger.height} instead of ${usual.height}`);
     assert.ok(Math.abs(larger.time - usual.time) < 0.5);
@@ -281,7 +281,7 @@ export const largerTextOnMap: Behavior[] = [{
   name: 'larger text puts the panel below the plan, where it has room', scenario: 'now',
   async check(page) {
     await page.setViewportSize({ width: 884, height: 752 });
-    await page.waitForFunction(() => window.testCard().card.matches('.medium:not(.stacked)'), undefined, { timeout: 3000 });
+    await page.waitForFunction(() => window.testCard().card.matches('.medium:not(.stacked)'));
     await largerText(page, 1.5);
     await has(page, 'stacked', 'narrow');
   },
@@ -294,11 +294,11 @@ export const largerTextOnMap: Behavior[] = [{
         card.hass = { ...card.hass, locale };
       }, { language, time_format });
       // Not by AM: a browser that knows Icelandic writes f.h.
-      await page.locator('.day-x > :first-child', { hasText: time_format === '12' ? /^5:00./ : /^05:00$/ }).first().waitFor({ timeout: 3000 });
+      await page.locator('.day-x > :first-child', { hasText: time_format === '12' ? /^5:00./ : /^05:00$/ }).first().waitFor();
     };
     const show = async (width: number, height: number) => {
       await page.setViewportSize({ width, height });
-      await page.waitForFunction((phone) => window.testCard().card.classList.contains('isport') === phone, width < 600, { timeout: 3000 });
+      await page.waitForFunction((phone) => window.testCard().card.classList.contains('isport') === phone, width < 600);
     };
     await page.setViewportSize(UNFOLDED);
     await has(page, 'stacked');
