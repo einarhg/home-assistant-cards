@@ -211,6 +211,10 @@ installed. A change shows there with the next release, and in a home with the ca
 only matters in this repository. The Marketplace's own texts are elsewhere: the name is in `hacs.json`, and the line below it is the
 description of the repository on GitHub.
 
-The pictures are in `docs/pictures/`. `npm run pictures` draws them from the cards as they are, `-- lights` only one. When a card looks
-different, draw them again in the same commit. [tools/picture-scenes.mts](../tools/picture-scenes.mts) says what is on them: the townhouse,
-each time in other weather, with made-up states, songs and covers. **Never take one of a real home.**
+After `npm run build`, run `npm run pictures` for the whole gallery or `npm run pictures -- design` for one image.
+Regenerate affected images in the same commit as visual changes. [Scenes](../tools/picture-scenes.mts) supply the
+fictional townhouse, weather, device states and album covers. [Layouts](../tools/picture-layout.mts) arrange those
+screens and stack the two floor drawings for the cover. The dashboard itself shows one floor at a time.
+
+The photo frame uses [a generated landscape](../tools/fjord.webp) as its sample album. **Never use a real home's
+data or photos.** Keep the image names in `docs/pictures/`, the layout keys and README links in sync.

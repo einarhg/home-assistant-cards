@@ -5,7 +5,7 @@ import type { Settings } from '../config/load.mts';
 import type { BackgroundStyle } from '../src/home/settings.ts';
 import type { Scenario } from '../test/fixture-types.mts';
 import type { Extra } from '../test/harness.ts';
-import { s, thermostatDay } from '../test/states.mts';
+import { album, s, thermostatDay, withPhotos } from '../test/states.mts';
 import type { TestStates } from '../test/states.mts';
 import { townhouse, townhouseStates } from '../test/townhouse.mts';
 
@@ -24,10 +24,7 @@ const MOMENTS = {
   clouds: { time: '2026-05-16T17:00:00Z', sun: [68, 182], weather: 'partlycloudy', degrees: 19.4, wind: [5, 250] },
   sunset: { time: '2026-10-17T22:00:00Z', sun: [2, 257], weather: 'partlycloudy', degrees: 13.9, wind: [3, 225] },
   night: { time: '2026-10-26T01:30:00Z', sun: [-41, 300], weather: 'clear-night', degrees: 6.8, wind: [1, 300] },
-  rain: { time: '2026-10-17T23:42:00Z', sun: [-17, 275], weather: 'rainy', degrees: 10.2, wind: [7, 230] },
-  storm: { time: '2026-10-17T23:42:00Z', sun: [-17, 275], weather: 'lightning-rainy', degrees: 11.8, wind: [14, 240] },
   snow: { time: '2027-01-16T00:42:00Z', sun: [-32, 270], weather: 'snowy', degrees: -3.2, wind: [3, 40] },
-  fog: { time: '2026-11-14T12:40:00Z', sun: [8, 122], weather: 'fog', degrees: 4.1, wind: [1, 90] },
 } satisfies Record<string, Moment>;
 
 const cover = (n: number) => `/api/media_player_proxy/cover-${n}`;
@@ -108,11 +105,12 @@ const statesAt = (now: number, { sun: [elevation, azimuth], weather, degrees, wi
   'climate.downstairs': thermostat(21.4, 21, 'idle'), 'climate.upstairs': thermostat(19.1, 20, 'heating'), 'climate.study': thermostat(23, 22, 'idle'), 'climate.bathroom': thermostat(23.5, 24, 'heating'),
   'binary_sensor.smoke_upstairs': s('off'), 'lock.garage_side': s('locked'), 'binary_sensor.closet_door': s('off'), 'sensor.feeder_scale': s('180', { unit_of_measurement: 'g' }),
   'media_player.study_tv': s('off'),
+  'sensor.dishwasher_status': s(weather === 'partlycloudy' ? 'in_use' : 'inactive'),
   'vacuum.upstairs': s('docked', { supported_features: 8764 }), 'sensor.upstairs_battery': s('100'), 'script.goodnight': s('off'),
-  'light.living_room_all': room(190, 'light.living_room_ceiling', 'light.living_room_reading'), 'light.living_room_ceiling': lamp(170), 'light.living_room_reading': lamp(210, [255, 150, 60]),
+  'light.living_room_all': room(190, 'light.living_room_ceiling', 'light.living_room_reading'), 'light.living_room_ceiling': lamp(238, [255, 170, 79]), 'light.living_room_reading': lamp(210, [255, 150, 60]),
   'light.kitchen_all': room(220, 'light.kitchen_ceiling_1', 'light.kitchen_ceiling_2'), 'light.kitchen_ceiling_1': lamp(220, [255, 205, 140]), 'light.kitchen_ceiling_2': lamp(220, [255, 205, 140]),
-  'light.hall': lamp(90), 'light.garden_string': lamp(150, [255, 190, 90]), 'light.kids_room': lamp(120, [150, 110, 255]), 'light.bathroom_mirror': lamp(120), 'light.study': lamp(180, [90, 170, 255]),
-  'light.bedroom_all': room(80, 'light.bedroom_ceiling_lamp', 'light.bedroom_bedside'), 'light.bedroom_bedside': lamp(80, [255, 140, 60]),
+  'light.hall': lamp(165, [255, 123, 72]), 'light.garden_string': lamp(150, [255, 190, 90]), 'light.kids_room': lamp(245, [162, 101, 255]), 'light.bathroom_mirror': lamp(195, [75, 227, 228]), 'light.study': lamp(255, [72, 154, 255]),
+  'light.bedroom_all': room(80, 'light.bedroom_ceiling_lamp', 'light.bedroom_bedside'), 'light.bedroom_bedside': lamp(245, [255, 141, 62]),
   'media_player.kitchen': s('playing', {
     media_title: 'Paper Boats', media_artist: 'The Placeholders', media_album_name: 'Paper Boats', entity_picture: cover(0), friendly_name: 'Kitchen',
     media_duration: 214, media_position: 83, media_position_updated_at: new Date(now).toISOString(), volume_level: 0.35, is_volume_muted: false, shuffle: true, repeat: 'off', supported_features: 8320959,
@@ -127,7 +125,7 @@ function prepareHome(settings: Settings, style: BackgroundStyle) {
   settings.rooms.study!.climate = 'climate.study';
   settings.rooms.bath!.climate = 'climate.bathroom';
   const [ground] = settings.plan!.floors;
-  for (const floor of settings.plan!.floors) floor.flooring = { colour: '#4b3c30' }; // the sun shows best on a dark one
+  for (const floor of settings.plan!.floors) floor.flooring = { colour: '#604634', boards: 'across' }; // the sun shows best on a dark one
   ground!.rooms.garage!.plain = true;
   const living = ground!.rooms.living!;
   living.lamps = living.lamps!.filter(({ name }) => name !== 'Christmas tree');
@@ -147,16 +145,45 @@ function map(name: keyof typeof MOMENTS, style: BackgroundStyle = 'abstract') {
   } as const;
 }
 
-/** The screens, by name. Where it isn't the Home Map, `tag` says which card. */
+/** Screens for the guide. The two plates in the cover illustration use the map's floor drawings. */
+const evening = map('sunset', 'ribbons');
+const night = map('night', 'classic');
+const panel = map('sunset', 'subtle');
+const plan = { ...night, prep: [{ click: '.head [data-tab="lights"]' }] };
+const editor = map('sunny');
 export const screens = {
-  home: map('sunny'),
-  lights: { ...map('rain'), prep: [{ click: '.head [data-tab="lights"]' }] },
-  climate: { ...map('snow'), prep: [{ click: '.head [data-tab="climate"]' }] },
-  chores: { ...map('clouds', 'subtle'), prep: [{ click: '.head [data-tab="chores"]' }, { click: '#rc0' }, { click: '#rc1' }] },
-  music: { ...map('storm', 'classic'), prep: [{ click: '#rc-mu .pl-art' }, { wait: 800 }] },
-  'phone-night': { ...map('night'), viewport: 'phone' },
-  phone: { ...map('sunset', 'ribbons'), viewport: 'phone' },
-  'phone-lights': { ...map('fog'), viewport: 'phone', prep: [{ click: '.low [data-tab="lights"]' }] },
-  'phone-climate': { ...map('storm'), viewport: 'phone', prep: [{ click: '.low [data-tab="climate"]' }] },
-  panel: { ...map('sunset'), tag: 'room-panel-card', config: { page: 'home' }, viewport: 'panel' },
+  ground: plan,
+  upper: { ...plan, config: { floor: 'upper' } },
+  editor: {
+    ...editor, tag: 'home-settings-card', hass: { ...editor.hass, user: { is_admin: true } },
+    prep: [{ click: '[data-a=plan]' }, { click: '[data-mode=furniture]' }, { click: '.piece[data-key="piece 9"]' }],
+  },
+  styles: {
+    ...editor, tag: 'home-settings-card', hass: { ...editor.hass, user: { is_admin: true } },
+    prep: [{ click: '[data-a=background]' }],
+  },
+  live: { ...evening, viewport: 'phone' },
+  lights: { ...night, viewport: 'phone', config: { floor: 'upper' }, prep: [{ click: '.low [data-tab="lights"]' }] },
+  climate: { ...map('snow'), viewport: 'phone', prep: [{ click: '.low [data-tab="climate"]' }] },
+  chores: { ...map('clouds', 'classic'), viewport: 'phone', prep: [{ click: '.low [data-tab="chores"]' }, { click: '#rc0' }, { click: '#rc1' }] },
+  music: { ...evening, prep: [{ click: '#rc-mu .pl-art' }, { wait: 800 }] },
+  custom: {
+    ...editor, states: { ...editor.states, 'sensor.car_charger_full_at': s('2026-10-17T16:00:00Z', { device_class: 'timestamp' }) },
+    home: (settings: Settings) => {
+      prepareHome(settings, 'abstract');
+      settings.home!.tabs = ['home', 'lights', 'climate', 'chores'];
+      settings.home!.collections = [{
+        id: 'garage', name: 'Garage', icon: 'mdi:garage', map: true,
+        sections: [{ name: 'Parking', devices: ['car-charger'], actions: ['garage'] }, { name: 'Laundry', devices: ['dryer'] }],
+      }];
+    },
+    prep: [{ click: '.head [data-tab="garage"]' }],
+  },
+  panel: { ...panel, tag: 'room-panel-card', viewport: 'panel' },
+  idle: {
+    ...panel, tag: 'room-panel-card', viewport: 'panel',
+    home: (settings: Settings) => { panel.home(settings); withPhotos(settings); },
+    states: { ...panel.states, 'media_player.kitchen': s('idle') },
+    hass: { ...panel.hass, ws: { ...panel.hass.ws, ...album(1) } },
+  },
 } satisfies Record<string, Omit<Scenario, 'name'>>;
