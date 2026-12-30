@@ -3,20 +3,20 @@
 import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
-import { breath, breathing, endless, SMALL } from '../../ui/beat.ts';
+import { breath, breathing, endless, LARGE } from '../../ui/beat.ts';
 import { splitCss } from '../../ui/room-name.ts';
 import { BAD, BLINK, GOOD, NAVY, SKY, SKY_INK, SOFT, TEXT, spinKeyframes, k, px, u } from '../../ui/styles.ts';
 
 /** Small bulbs dim for a moment, and rest `rest` seconds. */
-const twinkle = (name: string, rest: number) => endless(name, SMALL, 'opacity:1', [rest, 'opacity:1'], [0.8, 'opacity:.3'], [0.8, 'opacity:1']);
-const TWINKLE = twinkle('twinkle', 2), SPARSE = twinkle('sparse', 3.2);
+const twinkle = (name: string, rest: number) => endless(name, LARGE, 'opacity:1', [rest, 'opacity:1'], [2, 'opacity:.3'], [2, 'opacity:1']);
+const TWINKLE = twinkle('twinkle', 3), SPARSE = twinkle('sparse', 4.4);
 /** The rings round a speaker that plays: quick at first, then slower and fainter. */
 const ring = (scale: number, opacity: number) => `transform:scale(${scale});opacity:${opacity}`;
-const RING = endless('ring', SMALL, ring(1, 0.7), [1.5, ring(2.05, 0.4)], [2, ring(2.9, 0.16)], [2.5, ring(3.4, 0)]);
-const WARM = breath('warm', 12, 0.42, 0.62);
+const RING = endless('ring', LARGE, ring(1, 0.7), [1.5, ring(2.05, 0.4)], [2, ring(2.9, 0.16)], [2.5, ring(3.4, 0)]);
+const WARM = breath('warm', 0.42, 0.62);
 /** The dot of somebody in the room, and the light round an appliance that waits for somebody. */
-const BREATHE = breath('breathe', 10, 0.6, 1);
-const WAITS = breathing('waitp', 10, (strength) => `box-shadow:0 0 calc(var(--k)*18px) rgba(255,170,60,${+(0.6 * strength).toFixed(4)})`);
+const BREATHE = breath('breathe', 0.75, 1);
+const WAITS = breathing('waitp', 0.3, (strength) => `box-shadow:0 0 calc(var(--k)*18px) rgba(255,170,60,${+(0.6 * strength).toFixed(4)})`);
 
 /** What stands on the plan: dark enough for its letters on a sunny floor. */
 const LABEL = `background:${NAVY}eb;border:1px solid #daecff30`;

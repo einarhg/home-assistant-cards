@@ -16,7 +16,7 @@ import { animationsCss, cardCss, chipsCss, dangerCss, EDGE, headerCss, LOOSE, PU
 import { SHORT, WHOLE } from './space.ts';
 
 /** The light round the chip that says that laundry is waiting. */
-const WAITS = breathing('lwglow', 8, (strength) => `box-shadow:0 0 ${u(2.5)} rgba(245,182,110,${+(0.45 * strength).toFixed(4)})`);
+const WAITS = breathing('lwglow', 0.25, (strength) => `box-shadow:0 0 ${u(2.5)} rgba(245,182,110,${+(0.45 * strength).toFixed(4)})`);
 /** The height of a button, and the row a back button takes at the top left. */
 const TAP = u(12.8);
 const TOP = u(2.2);

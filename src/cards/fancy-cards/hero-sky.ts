@@ -43,7 +43,7 @@ const stop = (at: number | string, colour: string, opacity?: number | string) =>
 /** Twinkling stars at night (46) and dusk (16). */
 const stars = (phase: Phase) => many(phase === 'night' ? 46 : phase === 'dusk' ? 16 : 0, (i) => {
   const [x, y, r] = [(800 * rand(3 * i + 1)).toFixed(0), (130 * rand(3 * i + 2)).toFixed(0), (0.6 + 1.3 * rand(3 * i + 3)).toFixed(1)];
-  const twinkle = moving('twinkle', 2 + 3 * rand(i + 9), SMALL, rand(i + 17), 2);
+  const twinkle = moving('twinkle', 3 + 3 * rand(i + 9), LARGE, rand(i + 17), 2);
   return svg`<circle cx=${x} cy=${y} r=${r} fill="#fff" style=${twinkle}></circle>`;
 });
 

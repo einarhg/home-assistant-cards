@@ -5,10 +5,10 @@
 /** Steps in a second at most. */
 export const BEAT = 30;
 /** Beats from one step to the next. Each is twice the one before, so what is slow moves in the frames of what is faster. */
-export type Every = 1 | 2 | 4;
-/** For something small that goes less than a pixel a step, and for what turns, drives or blinks. A glow has steps of its own, below. */
+export type Every = 1 | 2;
+/** For something faint that goes less than a pixel a step, and for everything else that moves. A glow has a pace of its own, below. */
 export const SMALL = 2, LARGE = 1;
-const GLOW = 4;
+const GLOW = 2;
 
 const stepsIn = (seconds: number, every: number) => Math.max(1, Math.round((seconds * BEAT) / every));
 const secondsOf = (steps: number, every: number) => `${+((steps * every) / BEAT).toFixed(4)}s`;
@@ -31,20 +31,23 @@ export function endless(name: string, every: Every, begin: string, ...stops: rea
   return { keyframes: `@keyframes ${name}{${looks.join('')}}`, late, run: `${name} ${secondsOf(all, every)} infinite` };
 }
 
+/** So many of a screen's 256 levels of brightness a glow changes in a step at most. With less than one, red, green and blue change in turn. */
+const LEVELS = 2 / 3;
 /** How far a wave has risen after each fifth of its way up. */
 const WAVE = [0.0955, 0.3455, 0.6545, 0.9045, 1];
 /**
- * A glow that comes and goes like breath. `look` is how it is at a strength from 0 to 1. A screen has 256 levels of brightness: with one or two
- * of them a step nobody sees that it has steps. So the more a glow changes, the longer it has to take: 8 seconds for a tenth of the brightness.
+ * A glow that comes and goes like breath. `look` is how it is at a strength from 0 to 1, and `change` how much of full brightness lies between
+ * the two. Two levels at once, a few times a second, look as if the glow stuttered. With `LEVELS` a glow in steps is on the screen what a smooth
+ * one is. So the more it changes the longer it takes: 11 seconds for a seventh, 16 for a fifth.
  */
-export function breathing(name: string, seconds: number, look: (strength: number) => string) {
-  const [up, leg] = [[...WAVE], seconds / (2 * WAVE.length)];
-  const down = up.slice(0, -1).reverse().concat(0);
-  return endless(name, GLOW, look(0), ...[...up, ...down].map((strength) => [leg, look(strength)] as const));
+export function breathing(name: string, change: number, look: (strength: number) => string) {
+  const steepest = Math.max(...WAVE.map((strength, n) => strength - (WAVE[n - 1] ?? 0)));
+  const leg = (Math.ceil((255 * change * steepest) / LEVELS) * GLOW) / BEAT, down = WAVE.slice(0, -1).reverse().concat(0);
+  return endless(name, GLOW, look(0), ...[...WAVE, ...down].map((strength) => [leg, look(strength)] as const));
 }
 /** The same for a glow that only changes how strong it is. */
-export const breath = (name: string, seconds: number, least: number, most: number) =>
-  breathing(name, seconds, (strength) => `opacity:${+(least + (most - least) * strength).toFixed(4)}`);
+export const breath = (name: string, least: number, most: number) =>
+  breathing(name, most - least, (strength) => `opacity:${+(least + (most - least) * strength).toFixed(4)}`);
 
 /** As `endless`, for keyframes that several things share, each at its own pace: `legs` parts of the same length. `share` as above. */
 export function paced(name: string, seconds: number, every: Every, { legs = 1, share = 0 } = {}) {
@@ -52,8 +55,8 @@ export function paced(name: string, seconds: number, every: Every, { legs = 1, s
   return `${name} ${secondsOf(all, every)} steps(${steps}) -${secondsOf(Math.round((share % 1) * all), every)} infinite`;
 }
 
-/** Milliseconds from one step of the slowest to the next: that of the clouds. */
-const GRID = (2 * GLOW * 1000) / BEAT;
+/** Milliseconds from one step of the clouds to the next in a breeze. */
+const GRID = (8 * 1000) / BEAT;
 
 /** Whatever begins to move without an end in this card begins on the beat. */
 export function keepBeat(root: ShadowRoot) {

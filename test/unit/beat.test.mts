@@ -14,7 +14,7 @@ function partsOf({ keyframes, run }: ReturnType<typeof endless>) {
 const isWhole = (v: number) => Math.abs(v - Math.round(v)) < 0.01;
 
 test('every step takes the same number of whole beats, whatever the parts are', () => {
-  for (const every of [1, 2, 4] as const) {
+  for (const every of [1, 2] as const) {
     const parts = partsOf(endless('x', every, 'a', [0.31, 'b'], [2.2, 'b'], [0.7, 'a']));
     assert.deepEqual(parts.map(({ from, to }) => from + to), ['ab', 'bb', 'ba']);
     for (const { beats, steps } of parts) assert.ok(steps > 0 && isWhole(beats / steps / every) && Math.round(beats / steps) === every, `${beats} beats, ${steps} steps`);
@@ -30,13 +30,11 @@ test('beats nest: each is a whole number of any that is quicker', () => {
   assert.equal(nearestBeats(9, 2), 2);
 });
 
-test('a glow never changes by more than a few levels of 256 in a step', () => {
-  for (const [seconds, least, most] of [[8, 0.12, 0.26], [10, 0.4, 0.62], [12, 0.42, 0.62], [10, 0.6, 1]] as const) {
+test('a glow never changes by more than two thirds of a level of 256 in a step, and takes no longer than that needs', () => {
+  for (const [least, most] of [[0.12, 0.26], [0.4, 0.62], [0.75, 1], [0, 1]] as const) {
     const strength = (look: string) => Number(look.replace('opacity:', ''));
-    for (const { from, to, steps } of partsOf(breath('x', seconds, least, most))) {
-      const levels = (255 * Math.abs(strength(to) - strength(from))) / steps;
-      assert.ok(levels < 4, `${least} to ${most} in ${seconds} s: ${levels.toFixed(1)} levels`);
-    }
+    const levels = partsOf(breath('x', least, most)).map(({ from, to, steps }) => (255 * Math.abs(strength(to) - strength(from))) / steps);
+    assert.ok(Math.max(...levels) < 0.68 && Math.max(...levels) > 0.6, `${least} to ${most}: ${levels.map((n) => n.toFixed(2)).join()}`);
   }
 });
 

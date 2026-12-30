@@ -408,7 +408,7 @@
 <button class="pl-art" aria-label="Music library" data-pl="lib">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info" role="button" tabindex="0">
-<div class="pl-k"><span class="eq"><i style="animation-delay:-0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.8s"></i><i style="animation-delay:-1.2667s"></i><i style="animation-delay:-0.0667s"></i></span><span>Now playing · Kitchen</span></div>
+<div class="pl-k"><span class="eq"><i style="animation-delay:-0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.8333s"></i><i style="animation-delay:-1.2333s"></i><i style="animation-delay:-0.0667s"></i></span><span>Now playing · Kitchen</span></div>
 <div class="pl-t">Morning Song</div>
 <div class="pl-s">The Examples</div></div></div>
 <div class="pl-prog off">

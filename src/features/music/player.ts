@@ -1,6 +1,6 @@
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
-import { endless, SMALL } from '../../ui/beat.ts';
+import { endless, LARGE } from '../../ui/beat.ts';
 import { attributes, html, live, nothing } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -14,7 +14,7 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 
 /** Bouncing equaliser bars shown while playing. */
 const bar = (height: number) => `transform:scaleY(${height})`;
-const EQ = endless('eq', SMALL, bar(0.2), [0.8, bar(1)], [0.8, bar(0.2)]);
+const EQ = endless('eq', LARGE, bar(0.2), [0.8, bar(1)], [0.8, bar(0.2)]);
 export const eqBars = () => [0, 1, 2, 3, 4].map((i) => html`<i style="animation-delay:${EQ.late(0.26 * i)}"></i>`);
 
 /** CSS pieces: the icon look, used by the player and the music library. */

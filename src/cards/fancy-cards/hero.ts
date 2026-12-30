@@ -23,7 +23,7 @@ import { FancyCard, fancyControls } from './base.ts';
 import { skyPhase, skyPicture } from './hero-sky.ts';
 
 /** The button of what plays or runs. */
-const LIVE = breath('flicker', 8, 0.78, 1);
+const LIVE = breath('flicker', 0.78, 1);
 
 class HeroCard extends FancyCard {
   private timer: ReturnType<typeof setInterval> | undefined;

@@ -45,7 +45,7 @@ still shows the cover of the album when it has one.
 ## Slow screens
 
 A small wall panel has a weak graphics chip, and drawing is most of its work. All that moves on the cards moves in few steps and at the same moments, so a
-panel that nobody touches draws a few times a second, or thirty in the rain, and not sixty. If one is still slow, try these in this order:
+panel that nobody touches draws fifteen times a second, or thirty in the rain and while music plays, and not sixty. If one is still slow, try these in this order:
 
 1. **Plain glass:** `glass: plain` on the card. Nothing behind its buttons and cards is blurred any more, and they are nearly solid. It
    takes any card, and the cards that open within it have it too. `glass: frosted`, or no such line, is the usual look. New in 3.4.0.

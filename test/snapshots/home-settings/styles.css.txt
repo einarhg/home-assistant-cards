@@ -549,44 +549,44 @@ article:not(.canvas) .content .save{position:sticky;bottom:0;z-index:1;max-heigh
 .vn{fill:none;stroke:rgba(225,240,230,.22);stroke-width:1}
 .f.ghost{fill:rgba(255,255,255,.03);stroke:rgba(225,235,255,.42);stroke-dasharray:7 7}
 .tub{fill:url(#water);opacity:.25;transition:opacity 1s}
-.tub.on{opacity:.9;animation:ripple 10.6667s infinite}
-@keyframes ripple{0%{opacity:0.78;animation-timing-function:steps(8)}
-10%{opacity:0.801;animation-timing-function:steps(8)}
-20%{opacity:0.856;animation-timing-function:steps(8)}
-30%{opacity:0.924;animation-timing-function:steps(8)}
-40%{opacity:0.979;animation-timing-function:steps(8)}
-50%{opacity:1;animation-timing-function:steps(8)}
-60%{opacity:0.979;animation-timing-function:steps(8)}
-70%{opacity:0.924;animation-timing-function:steps(8)}
-80%{opacity:0.856;animation-timing-function:steps(8)}
-90%{opacity:0.801;animation-timing-function:steps(8)}
+.tub.on{opacity:.9;animation:ripple 18s infinite}
+@keyframes ripple{0%{opacity:0.78;animation-timing-function:steps(27)}
+10%{opacity:0.801;animation-timing-function:steps(27)}
+20%{opacity:0.856;animation-timing-function:steps(27)}
+30%{opacity:0.924;animation-timing-function:steps(27)}
+40%{opacity:0.979;animation-timing-function:steps(27)}
+50%{opacity:1;animation-timing-function:steps(27)}
+60%{opacity:0.979;animation-timing-function:steps(27)}
+70%{opacity:0.924;animation-timing-function:steps(27)}
+80%{opacity:0.856;animation-timing-function:steps(27)}
+90%{opacity:0.801;animation-timing-function:steps(27)}
 100%{opacity:0.78}
 }
 .steam{opacity:0;transition:opacity 1s}
 .shower{opacity:0;transition:opacity 3s;pointer-events:none}
 .shower .mist{fill:rgba(225,240,255,.16);stroke:none;opacity:.7}
-.shower:has(.steam.on) .mist{animation:mist 9.3333s infinite}
-@keyframes mist{0%{opacity:0.7;animation-timing-function:steps(7)}
-10%{opacity:0.7286;animation-timing-function:steps(7)}
-20%{opacity:0.8036;animation-timing-function:steps(7)}
-30%{opacity:0.8963;animation-timing-function:steps(7)}
-40%{opacity:0.9713;animation-timing-function:steps(7)}
-50%{opacity:1;animation-timing-function:steps(7)}
-60%{opacity:0.9713;animation-timing-function:steps(7)}
-70%{opacity:0.8963;animation-timing-function:steps(7)}
-80%{opacity:0.8036;animation-timing-function:steps(7)}
-90%{opacity:0.7286;animation-timing-function:steps(7)}
+.shower:has(.steam.on) .mist{animation:mist 24s infinite}
+@keyframes mist{0%{opacity:0.7;animation-timing-function:steps(36)}
+10%{opacity:0.7286;animation-timing-function:steps(36)}
+20%{opacity:0.8036;animation-timing-function:steps(36)}
+30%{opacity:0.8963;animation-timing-function:steps(36)}
+40%{opacity:0.9713;animation-timing-function:steps(36)}
+50%{opacity:1;animation-timing-function:steps(36)}
+60%{opacity:0.9713;animation-timing-function:steps(36)}
+70%{opacity:0.8963;animation-timing-function:steps(36)}
+80%{opacity:0.8036;animation-timing-function:steps(36)}
+90%{opacity:0.7286;animation-timing-function:steps(36)}
 100%{opacity:0.7}
 }
 .steam.on{opacity:1}
 .steam path{fill:none;stroke:rgba(255,255,255,.35);stroke-width:3;stroke-linecap:round;opacity:0}
-.steam.on path{opacity:1;animation:steam 8s infinite}
-@keyframes steam{0%{opacity:0;transform:translateY(8px);animation-timing-function:steps(48)}
-40%{opacity:0.8;transform:translateY(-4px);animation-timing-function:steps(72)}
+.steam.on path{opacity:1;animation:steam 12s infinite}
+@keyframes steam{0%{opacity:0;transform:translateY(8px);animation-timing-function:steps(72)}
+40%{opacity:0.8;transform:translateY(-4px);animation-timing-function:steps(108)}
 100%{opacity:0;transform:translateY(-22px)}
 }
-.steam.on path:nth-child(2){animation-delay:-2.6667s}
-.steam.on path:nth-child(3){animation-delay:-5.3333s}
+.steam.on path:nth-child(2){animation-delay:-4s}
+.steam.on path:nth-child(3){animation-delay:-8s}
 .toast{position:fixed;left:50%;bottom:calc(calc(var(--s,1px)*28) + var(--safe-area-inset-bottom,0px));transform:translate(-50%,calc(var(--s,1px)*20));z-index:30;width:max-content;max-width:calc(100vw - 16px);padding:calc(var(--s,1px)*12) calc(var(--s,1px)*20);border-radius:calc(var(--s,1px)*12);background:#15243a;color:#f5f8fc;border:1px solid #f0f7ff1c;font-size:calc(var(--s,1px)*15);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 6px 20px rgba(2,6,18,.4)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}

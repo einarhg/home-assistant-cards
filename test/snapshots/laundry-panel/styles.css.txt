@@ -10,16 +10,16 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 }
 @keyframes spin{to{transform:rotate(360deg)}
 }
-@keyframes pulse{0%{opacity:0.4;animation-timing-function:steps(8)}
-10%{opacity:0.421;animation-timing-function:steps(8)}
-20%{opacity:0.476;animation-timing-function:steps(8)}
-30%{opacity:0.544;animation-timing-function:steps(8)}
-40%{opacity:0.599;animation-timing-function:steps(8)}
-50%{opacity:0.62;animation-timing-function:steps(8)}
-60%{opacity:0.599;animation-timing-function:steps(8)}
-70%{opacity:0.544;animation-timing-function:steps(8)}
-80%{opacity:0.476;animation-timing-function:steps(8)}
-90%{opacity:0.421;animation-timing-function:steps(8)}
+@keyframes pulse{0%{opacity:0.4;animation-timing-function:steps(27)}
+10%{opacity:0.421;animation-timing-function:steps(27)}
+20%{opacity:0.476;animation-timing-function:steps(27)}
+30%{opacity:0.544;animation-timing-function:steps(27)}
+40%{opacity:0.599;animation-timing-function:steps(27)}
+50%{opacity:0.62;animation-timing-function:steps(27)}
+60%{opacity:0.599;animation-timing-function:steps(27)}
+70%{opacity:0.544;animation-timing-function:steps(27)}
+80%{opacity:0.476;animation-timing-function:steps(27)}
+90%{opacity:0.421;animation-timing-function:steps(27)}
 100%{opacity:0.4}
 }
 @keyframes blink{0%{opacity:1;animation-timing-function:steps(15)}

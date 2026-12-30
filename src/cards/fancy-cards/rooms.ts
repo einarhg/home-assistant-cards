@@ -6,7 +6,7 @@ import { breathing } from '../../ui/beat.ts';
 import { html } from '../../ui/html.ts';
 import { FancyCard, fancyCss } from './base.ts';
 
-const SHINE = breathing('pulse', 8, (strength) => `opacity:${+(0.36 + 0.24 * strength).toFixed(4)};transform:scale(${+(1 + 0.04 * strength).toFixed(4)})`);
+const SHINE = breathing('pulse', 0.24, (strength) => `opacity:${+(0.36 + 0.24 * strength).toFixed(4)};transform:scale(${+(1 + 0.04 * strength).toFixed(4)})`);
 
 class RoomsCard extends FancyCard {
   getGridOptions() {

@@ -98,8 +98,9 @@ What goes wrong most often:
 - **For whoever asks for less motion** `stillCss` stops every animation of a card, so a new one needs no rule for it. What it says has to show without it.
 - **What moves without an end** moves in steps on one beat (`ui/beat.ts`), never smoothly: a test looks for that. Browsers draw the whole screen
   again when anything on it is a step further, with the blur behind every card. One smooth glow made a wall panel draw 60 times a second,
-  where the clouds need four. A glow gets so many steps that none of them changes it by more than a few of the screen's 256 levels
-  (`breath`, `breathing`), and then nobody sees them. What travels goes less than a pixel a step. A base card puts whatever begins on the beat.
+  where the clouds need four. A glow (`breath`, `breathing`) works out how slow it has to be: no step may change it by a whole one of the
+  screen's 256 levels of brightness, and then it looks as if it were drawn for every frame. Two or three levels at once do show. What travels goes
+  less than a pixel a step. A base card puts whatever begins on the beat.
 - **Don't let a length grow or shrink by itself,** such as a `width` with a transition of a second. Every frame of that is laid out and
   painted on the processor. Let it jump, or scale it with `transform`.
 - **Large canvases** are freed by hand (`discard` in `outside/picture.ts`). Browsers take their time, and the pictures of a stormy hour can fill

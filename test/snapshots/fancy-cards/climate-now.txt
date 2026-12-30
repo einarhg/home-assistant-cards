@@ -204,19 +204,19 @@ to{transform:translateY(290px)}
 .cell.busy{border-color:color-mix(in srgb,var(--c) 78%,transparent)}
 .cell.off{opacity:.55}
 svg{width:100%;max-width:190px;height:auto;margin-bottom:-16px;overflow:visible}
-.halo{animation:thpulse 8s infinite}
+.halo{animation:thpulse 11.3333s infinite}
 .drag .tg{opacity:1;font-weight:700;font-size:18px}
 .drag .reading{opacity:.55}
-@keyframes thpulse{0%{opacity:0.12;animation-timing-function:steps(6)}
-10%{opacity:0.1334;animation-timing-function:steps(6)}
-20%{opacity:0.1684;animation-timing-function:steps(6)}
-30%{opacity:0.2116;animation-timing-function:steps(6)}
-40%{opacity:0.2466;animation-timing-function:steps(6)}
-50%{opacity:0.26;animation-timing-function:steps(6)}
-60%{opacity:0.2466;animation-timing-function:steps(6)}
-70%{opacity:0.2116;animation-timing-function:steps(6)}
-80%{opacity:0.1684;animation-timing-function:steps(6)}
-90%{opacity:0.1334;animation-timing-function:steps(6)}
+@keyframes thpulse{0%{opacity:0.12;animation-timing-function:steps(17)}
+10%{opacity:0.1334;animation-timing-function:steps(17)}
+20%{opacity:0.1684;animation-timing-function:steps(17)}
+30%{opacity:0.2116;animation-timing-function:steps(17)}
+40%{opacity:0.2466;animation-timing-function:steps(17)}
+50%{opacity:0.26;animation-timing-function:steps(17)}
+60%{opacity:0.2466;animation-timing-function:steps(17)}
+70%{opacity:0.2116;animation-timing-function:steps(17)}
+80%{opacity:0.1684;animation-timing-function:steps(17)}
+90%{opacity:0.1334;animation-timing-function:steps(17)}
 100%{opacity:0.12}
 }
 .nm{font-size:14px;font-weight:600}

@@ -9,7 +9,7 @@ import { sectionCss } from '../../ui/section.ts';
 import { meterCss } from './heater-meters.ts';
 import { BLINK, BOTTOM_EDGE, CORNER, HEAT, INSET, px, SKY, SOFT, TYPE, u } from '../../ui/styles.ts';
 
-const HEATS = breath('warmi', 10, 0.65, 1);
+const HEATS = breath('warmi', 0.8, 1);
 
 export const roomSheetCss = [
   `.sheet{position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);

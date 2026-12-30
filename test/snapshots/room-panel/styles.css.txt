@@ -31,16 +31,16 @@ to{transform:var(--to)}
 :host{container-type:size;--tile:var(--glass,#15243a99);--frost:var(--blur,blur(12px))}
 @keyframes spin{to{transform:rotate(360deg)}
 }
-@keyframes pulse{0%{opacity:0.4;animation-timing-function:steps(8)}
-10%{opacity:0.421;animation-timing-function:steps(8)}
-20%{opacity:0.476;animation-timing-function:steps(8)}
-30%{opacity:0.544;animation-timing-function:steps(8)}
-40%{opacity:0.599;animation-timing-function:steps(8)}
-50%{opacity:0.62;animation-timing-function:steps(8)}
-60%{opacity:0.599;animation-timing-function:steps(8)}
-70%{opacity:0.544;animation-timing-function:steps(8)}
-80%{opacity:0.476;animation-timing-function:steps(8)}
-90%{opacity:0.421;animation-timing-function:steps(8)}
+@keyframes pulse{0%{opacity:0.4;animation-timing-function:steps(27)}
+10%{opacity:0.421;animation-timing-function:steps(27)}
+20%{opacity:0.476;animation-timing-function:steps(27)}
+30%{opacity:0.544;animation-timing-function:steps(27)}
+40%{opacity:0.599;animation-timing-function:steps(27)}
+50%{opacity:0.62;animation-timing-function:steps(27)}
+60%{opacity:0.599;animation-timing-function:steps(27)}
+70%{opacity:0.544;animation-timing-function:steps(27)}
+80%{opacity:0.476;animation-timing-function:steps(27)}
+90%{opacity:0.421;animation-timing-function:steps(27)}
 100%{opacity:0.4}
 }
 @keyframes blink{0%{opacity:1;animation-timing-function:steps(15)}
@@ -157,8 +157,8 @@ select:disabled{opacity:.45;cursor:default}
 .lvb.tall .lvb-v{grid-area:3/2;text-align:left}
 .mi{width:calc(var(--s,1px)*22);height:calc(var(--s,1px)*22);display:block;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mi .f{fill:currentColor;stroke-width:1.2}
-@keyframes eq{0%{transform:scaleY(0.2);animation-timing-function:steps(12)}
-50%{transform:scaleY(1);animation-timing-function:steps(12)}
+@keyframes eq{0%{transform:scaleY(0.2);animation-timing-function:steps(24)}
+50%{transform:scaleY(1);animation-timing-function:steps(24)}
 100%{transform:scaleY(0.2)}
 }
 :is(.pl-ctl,.dk-ctl) .mi{width:calc(var(--s,1px)*20);height:calc(var(--s,1px)*20)}
@@ -227,17 +227,17 @@ select:disabled{opacity:.45;cursor:default}
 .head :is(.chip,.btn){flex:0 1 auto;min-width:0;overflow:hidden;white-space:normal;text-align:left}
 .head .btn:not(.round){padding:0 calc(var(--s,1px)*12);gap:calc(var(--s,1px)*6)}
 .head .chip[class=chip]{flex:none}
-.lwp{animation:lwglow 8s infinite}
-@keyframes lwglow{0%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0);animation-timing-function:steps(6)}
-10%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.043);animation-timing-function:steps(6)}
-20%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.1555);animation-timing-function:steps(6)}
-30%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.2945);animation-timing-function:steps(6)}
-40%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.407);animation-timing-function:steps(6)}
-50%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.45);animation-timing-function:steps(6)}
-60%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.407);animation-timing-function:steps(6)}
-70%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.2945);animation-timing-function:steps(6)}
-80%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.1555);animation-timing-function:steps(6)}
-90%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.043);animation-timing-function:steps(6)}
+.lwp{animation:lwglow 20s infinite}
+@keyframes lwglow{0%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0);animation-timing-function:steps(30)}
+10%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.043);animation-timing-function:steps(30)}
+20%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.1555);animation-timing-function:steps(30)}
+30%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.2945);animation-timing-function:steps(30)}
+40%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.407);animation-timing-function:steps(30)}
+50%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.45);animation-timing-function:steps(30)}
+60%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.407);animation-timing-function:steps(30)}
+70%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.2945);animation-timing-function:steps(30)}
+80%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.1555);animation-timing-function:steps(30)}
+90%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0.043);animation-timing-function:steps(30)}
 100%{box-shadow:0 0 calc(var(--u)*2.5) rgba(245,182,110,0)}
 }
 .therm{grid-area:therm;display:flex;flex-direction:column;padding:calc(var(--u)*1.6) calc(var(--u)*1.8)}
@@ -252,20 +252,20 @@ select:disabled{opacity:.45;cursor:default}
 .modes.btn{flex:none;margin-left:auto}
 .modes>.mode{padding:0;min-width:calc(var(--s,1px)*44);min-height:calc(var(--s,1px)*44)}
 .modes ha-icon{--mdc-icon-size:calc(var(--s,1px)*24)}
-.shine{animation:pulse 10.6667s infinite}
-.halo{animation:thpulse 8s infinite}
+.shine{animation:pulse 18s infinite}
+.halo{animation:thpulse 11.3333s infinite}
 .drag .tg{opacity:1;font-weight:700;font-size:18px}
 .drag .reading{opacity:.55}
-@keyframes thpulse{0%{opacity:0.12;animation-timing-function:steps(6)}
-10%{opacity:0.1334;animation-timing-function:steps(6)}
-20%{opacity:0.1684;animation-timing-function:steps(6)}
-30%{opacity:0.2116;animation-timing-function:steps(6)}
-40%{opacity:0.2466;animation-timing-function:steps(6)}
-50%{opacity:0.26;animation-timing-function:steps(6)}
-60%{opacity:0.2466;animation-timing-function:steps(6)}
-70%{opacity:0.2116;animation-timing-function:steps(6)}
-80%{opacity:0.1684;animation-timing-function:steps(6)}
-90%{opacity:0.1334;animation-timing-function:steps(6)}
+@keyframes thpulse{0%{opacity:0.12;animation-timing-function:steps(17)}
+10%{opacity:0.1334;animation-timing-function:steps(17)}
+20%{opacity:0.1684;animation-timing-function:steps(17)}
+30%{opacity:0.2116;animation-timing-function:steps(17)}
+40%{opacity:0.2466;animation-timing-function:steps(17)}
+50%{opacity:0.26;animation-timing-function:steps(17)}
+60%{opacity:0.2466;animation-timing-function:steps(17)}
+70%{opacity:0.2116;animation-timing-function:steps(17)}
+80%{opacity:0.1684;animation-timing-function:steps(17)}
+90%{opacity:0.1334;animation-timing-function:steps(17)}
 100%{opacity:0.12}
 }
 .light{grid-area:light;display:flex;flex-direction:column;gap:calc(var(--u)*1.8);padding:0 0 calc(var(--u)*2);overflow:hidden}

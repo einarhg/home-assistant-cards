@@ -112,8 +112,8 @@
 .btns>.btn{flex:1 1 0;min-width:min-content}
 .mi{width:calc(var(--s,1px)*22);height:calc(var(--s,1px)*22);display:block;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mi .f{fill:currentColor;stroke-width:1.2}
-@keyframes eq{0%{transform:scaleY(0.2);animation-timing-function:steps(12)}
-50%{transform:scaleY(1);animation-timing-function:steps(12)}
+@keyframes eq{0%{transform:scaleY(0.2);animation-timing-function:steps(24)}
+50%{transform:scaleY(1);animation-timing-function:steps(24)}
 100%{transform:scaleY(0.2)}
 }
 :is(.pl-ctl,.dk-ctl) .mi{width:calc(var(--s,1px)*20);height:calc(var(--s,1px)*20)}

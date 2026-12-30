@@ -11,10 +11,10 @@ export const FURNITURE_FILL = 'rgba(255,255,255,.045)';
 export const SOFT = '<defs><radialGradient id="furniture-soft"><stop stop-color="#e1ebff" stop-opacity=".2"/>'
   + '<stop offset="1" stop-color="#e1ebff" stop-opacity=".07"/></radialGradient></defs>';
 
-const RIPPLE = breath('ripple', 10, 0.78, 1), MIST = breath('mist', 9, 0.7, 1);
+const RIPPLE = breath('ripple', 0.78, 1), MIST = breath('mist', 0.7, 1);
 /** A wisp rises, and is gone before it is up. */
 const wisp = (opacity: number, y: number) => `opacity:${opacity};transform:translateY(${y}px)`;
-const STEAM = endless('steam', SMALL, wisp(0, 8), [3.2, wisp(0.8, -4)], [4.8, wisp(0, -22)]);
+const STEAM = endless('steam', SMALL, wisp(0, 8), [4.8, wisp(0.8, -4)], [7.2, wisp(0, -22)]);
 
 export const artworkCss = [
   `.f{fill:none;stroke:${FURNITURE_LINE};stroke-width:2;stroke-linejoin:round;stroke-linecap:round}`,

@@ -213,7 +213,7 @@ export const pageCss = (
 
 export const spinKeyframes = '@keyframes spin{to{transform:rotate(360deg)}}';
 /** The light round a bulb. */
-export const PULSE = breath('pulse', 10, 0.4, 0.62);
+export const PULSE = breath('pulse', 0.4, 0.62);
 /** For what needs somebody now. */
 export const BLINK = endless('blink', LARGE, 'opacity:1', [0.5, 'opacity:.55'], [0.5, 'opacity:1']);
 

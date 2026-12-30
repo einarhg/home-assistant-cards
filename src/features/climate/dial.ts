@@ -97,7 +97,7 @@ export function dragDial(ev: PointerEvent, ring: SVGElement, targets: Thermostat
 }
 
 /** The glow of a dial whose room is being heated or cooled comes and goes slowly. Goes with dialSvg. */
-const HALO = breath('thpulse', 8, 0.12, 0.26);
+const HALO = breath('thpulse', 0.12, 0.26);
 export const dialGlowCss = `.halo{animation:${HALO.run}}
   .drag .tg{opacity:1;font-weight:700;font-size:18px}
   .drag .reading{opacity:.55}
