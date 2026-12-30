@@ -4,8 +4,7 @@
 // often as the screen can. All steps are on one beat, so that layers move in the same frames: rain, snow and clouds together cost
 // no more frames than one of them.
 
-/** Steps in a second at most. */
-export const BEAT = 30;
+import { BEAT, nearestBeats } from '../../../ui/beat.ts';
 
 export interface Movement {
   /** Where the picture is at the start and, `length` pixels further, at the end: CSS transforms. There it starts over, which nobody sees. */
@@ -14,11 +13,12 @@ export interface Movement {
   length: number;
   /** Pixels in a second. */
   pace: number;
+  /** Beats from one step to the next, or as many as it takes for half a pixel. */
+  beats?: number;
 }
 
 /** CSS for a movement without end. What creeps takes half a pixel at a time, which looks smooth and is still only a few steps a second. */
-export function gliding({ from, to, length, pace }: Movement) {
-  const beats = Math.max(1, Math.round((0.5 / pace) * BEAT));
+export function gliding({ from, to, length, pace, beats = nearestBeats((0.5 / pace) * BEAT) }: Movement) {
   const steps = Math.max(1, Math.round(((length / pace) * BEAT) / beats));
   return `--from:${from};--to:${to};animation-duration:${((steps * beats) / BEAT).toFixed(5)}s;animation-timing-function:steps(${steps})`;
 }

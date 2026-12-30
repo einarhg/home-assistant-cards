@@ -11,12 +11,14 @@ button,select{font-family:inherit;color:inherit;-webkit-appearance:none;appearan
 .weather-sky{overflow:hidden;contain:strict}
 .weather-sky>*,.weather-sky>*>*{position:absolute;inset:0}
 .weather-sky canvas{inset:auto;left:0;top:0}
-.lightning{opacity:0;background:radial-gradient(70% 90% at 68% 12%,rgba(214,206,255,.6),rgba(150,140,255,.22) 45%,transparent 80%)!important;animation:lightning 11s linear infinite}
-@keyframes lightning{0%,91.4%,100%{opacity:0}
-91.6%{opacity:.85}
-92%{opacity:.15}
-92.4%{opacity:.6}
-94%{opacity:0}
+.lightning{opacity:0;background:radial-gradient(70% 90% at 68% 12%,rgba(214,206,255,.6),rgba(150,140,255,.22) 45%,transparent 80%)!important;animation:lightning 11s infinite}
+@keyframes lightning{0%{opacity:0;animation-timing-function:steps(300)}
+90.9091%{opacity:0;animation-timing-function:steps(1)}
+91.2121%{opacity:.85;animation-timing-function:steps(1)}
+91.5152%{opacity:.15;animation-timing-function:steps(1)}
+91.8182%{opacity:.6;animation-timing-function:steps(6)}
+93.6364%{opacity:0;animation-timing-function:steps(21)}
+100%{opacity:0}
 }
 @keyframes glide{from{transform:var(--from)}
 to{transform:var(--to)}
@@ -26,8 +28,8 @@ to{transform:var(--to)}
 }
 .weather-sky,.weather-sky::after{position:absolute;inset:0;pointer-events:none}
 .weather-sky::after{content:"";background:#04112d59}
-:host{--tile:var(--glass,#15243a99);--frost:blur(12px);height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px))}
-.card{position:relative;min-width:0;padding:calc(var(--s,1px)*16);--tile:transparent;--frost:none;background:var(--glass,#15243a99);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:calc(var(--s,1px)*20)}
+:host{--tile:var(--glass,#15243a99);--frost:var(--blur,blur(12px));height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px))}
+.card{position:relative;min-width:0;padding:calc(var(--s,1px)*16);--tile:transparent;--frost:none;background:var(--glass,#15243a99);-webkit-backdrop-filter:var(--blur,blur(12px));backdrop-filter:var(--blur,blur(12px));border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:calc(var(--s,1px)*20)}
 .ttl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:calc(var(--s,1px)*8);min-height:calc(var(--s,1px)*28);font-size:calc(var(--s,1px)*15);font-weight:600;margin-bottom:calc(var(--s,1px)*12);padding-right:var(--close,0)}
 .ttl>span:first-child{display:flex;align-items:center;gap:calc(var(--s,1px)*10);min-width:0}
 .ttl>span:first-child ha-icon{--mdc-icon-size:calc(var(--s,1px)*20);color:#c1cfe0}
@@ -147,7 +149,7 @@ select:disabled{opacity:.45;cursor:default}
 .rooms .lvb-b{grid-area:b;display:flex;flex-wrap:wrap;gap:calc(var(--s,1px)*6)}
 .rooms .lamp{flex:none;width:calc(var(--s,1px)*42);height:calc(var(--s,1px)*42)}
 .rooms .lamp ha-icon{--mdc-icon-size:calc(var(--s,1px)*21)}
-.adjust{width:min(94vw,440px);max-height:calc(100dvh - 16px - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));overflow:auto;scrollbar-width:none;outline:none;padding:calc(var(--s,1px)*16);color:#f5f8fc;--tile:transparent;--frost:none;background:var(--glass,#15243a99);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:calc(var(--s,1px)*20);background:#15243a}
+.adjust{width:min(94vw,440px);max-height:calc(100dvh - 16px - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));overflow:auto;scrollbar-width:none;outline:none;padding:calc(var(--s,1px)*16);color:#f5f8fc;--tile:transparent;--frost:none;background:var(--glass,#15243a99);-webkit-backdrop-filter:var(--blur,blur(12px));backdrop-filter:var(--blur,blur(12px));border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:calc(var(--s,1px)*20);background:#15243a}
 .adjust[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--s,1px)*14)}
 .adjust::backdrop{background:#0408144d}
 .ad-top{display:flex;align-items:center;gap:calc(var(--s,1px)*12)}

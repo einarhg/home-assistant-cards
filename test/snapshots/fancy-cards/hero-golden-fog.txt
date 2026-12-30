@@ -25,19 +25,19 @@
 <rect fill="url(#sky)" height="260" width="800"></rect>
 <circle cx="544.4444444444445" cy="178" fill="url(#sunGlow)" r="64"></circle>
 <circle cx="544.4444444444445" cy="178" fill="#ffd08a" r="22"></circle>
-<g style="animation:drift 124.17389917885885s linear infinite;animation-delay:-74.50433950731531s;transform-box:view-box">
+<g style="animation:drift 124.2s steps(1863) -74.5333s infinite;transform-box:view-box">
 <g fill="#ffe3c4" opacity="0.85" transform="translate(0 77.98173740739003) scale(1.0815287049859763)">
 <ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
 <ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
 <ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
 <ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
-<g style="animation:drift 123.38818257208914s linear infinite;animation-delay:-26.898623800715427s;transform-box:view-box">
+<g style="animation:drift 123.4s steps(1851) -26.9333s infinite;transform-box:view-box">
 <g fill="#ffe3c4" opacity="0.85" transform="translate(0 50.29176020761952) scale(1.2933538275770844)">
 <ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
 <ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
 <ellipse cx="10" cy="-16" rx="28" ry="20"></ellipse>
 <ellipse cx="34" cy="-6" rx="20" ry="13"></ellipse></g></g>
-<g style="animation:drift 84.6024163858965s linear infinite;animation-delay:-70.72762009860946s;transform-box:view-box">
+<g style="animation:drift 84.6s steps(1269) -70.7333s infinite;transform-box:view-box">
 <g fill="#ffe3c4" opacity="0.85" transform="translate(0 54.99361213995144) scale(1.4725172174163164)">
 <ellipse cx="0" cy="0" rx="46" ry="16"></ellipse>
 <ellipse cx="-22" cy="-10" rx="24" ry="17"></ellipse>
@@ -53,10 +53,10 @@
 <rect fill="#ffd27a" height="12" width="12" x="92" y="208"></rect>
 <polygon fill="#0a1a1c" points="150,232 160,196 170,232"></polygon>
 <polygon fill="#0a1a1c" points="168,232 180,186 192,232"></polygon>
-<rect fill="url(#fogG)" height="26" opacity="0.5" style="animation:drift 60s linear infinite alternate;animation-delay:-0s" width="1000" x="-100" y="110"></rect>
-<rect fill="url(#fogG)" height="26" opacity="0.43" style="animation:drift 85s linear infinite alternate;animation-delay:-11s" width="1000" x="-100" y="138"></rect>
-<rect fill="url(#fogG)" height="26" opacity="0.36" style="animation:drift 110s linear infinite alternate;animation-delay:-22s" width="1000" x="-100" y="166"></rect>
-<rect fill="url(#fogG)" height="26" opacity="0.29" style="animation:drift 135s linear infinite alternate;animation-delay:-33s" width="1000" x="-100" y="194"></rect></svg>
+<rect fill="url(#fogG)" height="26" opacity="0.5" style="animation:drift 60s steps(900) -0s infinite alternate" width="1000" x="-100" y="110"></rect>
+<rect fill="url(#fogG)" height="26" opacity="0.43" style="animation:drift 85s steps(1275) -12.7333s infinite alternate" width="1000" x="-100" y="138"></rect>
+<rect fill="url(#fogG)" height="26" opacity="0.36" style="animation:drift 110s steps(1650) -33s infinite alternate" width="1000" x="-100" y="166"></rect>
+<rect fill="url(#fogG)" height="26" opacity="0.29" style="animation:drift 135s steps(2025) -60.7333s infinite alternate" width="1000" x="-100" y="194"></rect></svg>
 <div class="ov">
 <div class="top">
 <div>

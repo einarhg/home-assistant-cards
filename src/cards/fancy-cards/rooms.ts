@@ -2,8 +2,11 @@
 // temperature and humidity, and how many of its lamps are on. Tap a tile to toggle the light.
 
 import { roomTile, tileEntities, toggleTile } from '../../features/lights/tile.ts';
+import { breathing } from '../../ui/beat.ts';
 import { html } from '../../ui/html.ts';
 import { FancyCard, fancyCss } from './base.ts';
+
+const SHINE = breathing('pulse', 8, (strength) => `opacity:${+(0.36 + 0.24 * strength).toFixed(4)};transform:scale(${+(1 + 0.04 * strength).toFixed(4)})`);
 
 class RoomsCard extends FancyCard {
   getGridOptions() {
@@ -33,7 +36,7 @@ class RoomsCard extends FancyCard {
         .ic,.pw{position:absolute;top:10px;left:12px;opacity:.55}
         .pw{left:auto;right:12px}
         .bulb{width:58px;height:58px;margin:6px auto 0;display:block}
-        .shine{animation:pulse 3s ease-in-out infinite;transform-origin:32px 27px;transform-box:view-box}
+        ${SHINE.keyframes}.shine{animation:${SHINE.run};transform-origin:32px 27px;transform-box:view-box}
         .rn{font-size:14px;font-weight:600;margin-top:4px}
         .rm{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px;opacity:.78}`;
 }

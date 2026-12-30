@@ -3,8 +3,20 @@
 import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
+import { breath, breathing, endless, SMALL } from '../../ui/beat.ts';
 import { splitCss } from '../../ui/room-name.ts';
-import { BAD, GOOD, NAVY, SKY, SKY_INK, SOFT, TEXT, spinKeyframes, k, px, u } from '../../ui/styles.ts';
+import { BAD, BLINK, GOOD, NAVY, SKY, SKY_INK, SOFT, TEXT, spinKeyframes, k, px, u } from '../../ui/styles.ts';
+
+/** Small bulbs dim for a moment, and rest `rest` seconds. */
+const twinkle = (name: string, rest: number) => endless(name, SMALL, 'opacity:1', [rest, 'opacity:1'], [0.8, 'opacity:.3'], [0.8, 'opacity:1']);
+const TWINKLE = twinkle('twinkle', 2), SPARSE = twinkle('sparse', 3.2);
+/** The rings round a speaker that plays: quick at first, then slower and fainter. */
+const ring = (scale: number, opacity: number) => `transform:scale(${scale});opacity:${opacity}`;
+const RING = endless('ring', SMALL, ring(1, 0.7), [1.5, ring(2.05, 0.4)], [2, ring(2.9, 0.16)], [2.5, ring(3.4, 0)]);
+const WARM = breath('warm', 12, 0.42, 0.62);
+/** The dot of somebody in the room, and the light round an appliance that waits for somebody. */
+const BREATHE = breath('breathe', 10, 0.6, 1);
+const WAITS = breathing('waitp', 10, (strength) => `box-shadow:0 0 calc(var(--k)*18px) rgba(255,170,60,${+(0.6 * strength).toFixed(4)})`);
 
 /** What stands on the plan: dark enough for its letters on a sunny floor. */
 const LABEL = `background:${NAVY}eb;border:1px solid #daecff30`;
@@ -69,14 +81,12 @@ export const planCss = [
   // Small bulbs. They dim one after another, never two neighbours at once.
   '.twinkle.bulbs{stroke-width:7}',
   '.twinkle.bulbh{stroke-width:17}',
-  '.twinkle.on path{animation:twinkle 3.4s ease-in-out infinite}',
-  '.twinkle.on path:nth-child(3n+1){animation-delay:-1.2s}',
-  '.twinkle.on path:nth-child(3n+2){animation-delay:-2.5s;animation-duration:4.6s}',
-  '@keyframes twinkle{0%,55%,100%{opacity:1}78%{opacity:.3}}',
+  `.twinkle.on path{animation:${TWINKLE.run}}
+  .twinkle.on path:nth-child(3n+1){animation-delay:${TWINKLE.late(0.35)}}
+  .twinkle.on path:nth-child(3n+2){animation:${SPARSE.run};animation-delay:${SPARSE.late(0.54)}}`,
+  TWINKLE.keyframes, SPARSE.keyframes,
   `.spk .ring{position:absolute;inset:-1px;border-radius:50%;border:calc(var(--k)*1.5px) solid ${SKY}8c;opacity:0;pointer-events:none}`,
-  '.spk.on .ring{animation:ring 3.6s ease-out infinite}',
-  '.spk.on .ring.r2{animation-delay:1.8s}',
-  '@keyframes ring{0%{transform:scale(1);opacity:.7}100%{transform:scale(3.4);opacity:0}}',
+  `.spk.on .ring{animation:${RING.run}}.spk.on .ring.r2{animation-delay:${RING.late(0.5)}}${RING.keyframes}`,
 ].join('');
 
 /** The cloth of a curtain or a blind without a colour in the settings. */
@@ -91,8 +101,7 @@ export const fixturesCss = [
   '.rad{stroke:rgba(200,215,240,.75);stroke-width:7;stroke-dasharray:3 2;transition:stroke 2s}',
   '.radglow{opacity:0;transition:opacity 2s;pointer-events:none}',
   '.heat .rad{stroke:#e8a773}',
-  '.heat .radglow{animation:warm 12s ease-in-out infinite}',
-  '@keyframes warm{0%,100%{opacity:.42}50%{opacity:.62}}',
+  `.heat .radglow{animation:${WARM.run}}${WARM.keyframes}`,
   '.curt{fill:none;pointer-events:auto;stroke-linecap:round;stroke-linejoin:round}',
   '.curt-rail{stroke:rgba(225,235,255,.35);stroke-width:1.5;pointer-events:none}',
   `.curt :is(.cloth,.fold){stroke:var(--cloth,${LINEN});transition:d var(--moves,.8s)}`,
@@ -104,7 +113,7 @@ export const fixturesCss = [
   .rchip .n{font-size:clamp(12px,${k(18)},max(16px,${u(1.45)}));font-weight:550;white-space:nowrap;display:flex;align-items:center}
   .rchip .v{font-size:clamp(11px,${k(16)},max(14px,${u(1.27)}));white-space:nowrap;font-variant-numeric:tabular-nums}
   .rchip .dot{display:none;width:5px;height:5px;margin-right:5px;border-radius:50%;background:${GOOD}}
-  .rchip.occ .dot{display:block;animation:breathe 4s ease-in-out infinite}
+  .rchip.occ .dot{display:block;animation:${BREATHE.run}}
   .rchip:hover{border-color:white}
   .rchip.sel{${CHOSEN_LABEL}}`,
   splitCss,
@@ -115,7 +124,7 @@ export const fixturesCss = [
   #over.cramped .n{line-height:1}
   #over.cramped .dot{position:absolute;right:100%;margin:0}
   #over.cramped .ck{display:none}`,
-  '@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}',
+  BREATHE.keyframes,
   `.bd{width:${k(40)};height:${k(40)};border-radius:${k(13)};display:flex;align-items:center;justify-content:center;
     cursor:pointer;${LABEL};color:${TEXT};
     transition:background .5s,border-color .5s}`,
@@ -125,11 +134,10 @@ export const fixturesCss = [
   // Only its edge blinks: a word that fades with it is too faint to read for half of the time.
   `.bd.bad{color:${BAD};border-color:transparent}
   .bd.bad::after{content:'';position:absolute;inset:-2px;border:2px solid ${BAD};border-radius:inherit;box-shadow:0 0 8px ${BAD};pointer-events:none;
-    animation:blink 1s infinite}`,
+    animation:${BLINK.run}}`,
   '.bd.act{background:#205884;border-color:#96d7ff}',
   '.bd.hot{background:rgba(255,140,90,.45);border-color:rgba(255,190,140,.8)}',
-  '.bd.wait{color:#ffb347;border-color:rgba(255,179,71,.75);background:rgba(255,150,60,.22);animation:waitp 4s ease-in-out infinite}',
-  '@keyframes waitp{0%,100%{box-shadow:0 0 0 rgba(255,170,60,0)}50%{box-shadow:0 0 calc(var(--k)*18px) rgba(255,170,60,.7)}}',
+  `.bd.wait{color:#ffb347;border-color:rgba(255,179,71,.75);background:rgba(255,150,60,.22);animation:${WAITS.run}}${WAITS.keyframes}`,
   `.bd .lbl{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:${k(4)};font-size:max(12px,${k(11)});
     white-space:nowrap;background:${NAVY}e0;padding:2px 7px;border-radius:8px;line-height:1.25}
   .bd .lbl:empty{display:none}`,

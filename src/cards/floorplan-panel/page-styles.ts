@@ -2,7 +2,7 @@
 
 import { buttonCss } from '../../ui/button.ts';
 import { selectorCss } from '../../ui/selector.ts';
-import { blinkKeyframes, cardCss, dangerCss, headerCss, listCss, LOOSE, px, screenCss, sheetCss, toastCss, u } from '../../ui/styles.ts';
+import { BLINK, cardCss, dangerCss, headerCss, listCss, LOOSE, px, screenCss, sheetCss, toastCss, u } from '../../ui/styles.ts';
 
 export const pageCss = [
   // Page
@@ -10,7 +10,7 @@ export const pageCss = [
   // Alarm glow, header, chips and the plan area
   `.alarm{position:absolute;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 ${u(18)} ${u(4)} rgba(255,40,40,.9);transition:opacity .4s}`,
   `.root{position:absolute;inset:0;padding:${u(2.2)};display:flex;flex-direction:column;gap:${u(1.8)}}`,
-  cardCss, buttonCss, selectorCss, sheetCss, listCss, dangerCss, toastCss, blinkKeyframes, headerCss,
+  cardCss, buttonCss, selectorCss, sheetCss, listCss, dangerCss, toastCss, BLINK.keyframes, headerCss,
   // The top bar. The tabs stay in the middle while there is room; the summary gives way first. Where a phone makes text larger, the bar
   // leaves the room to the plan: its clock keeps its size, and its other text grows by a fifth at most (--calm).
   // On a screen higher than 1080 pixels the side panel gets wider with what is in it.

@@ -43,6 +43,8 @@ const LEAST_SUMMARY = 110, SENTENCE = 230, WIDE = 1060;
 export class TabsPart {
   card: HomeMap;
   tab: string = 'home';
+  /** The open tab is about devices, with all they say: Security, Energy, or one that the home has made. */
+  get listsDevices() { return !['home', 'lights', 'climate', 'chores'].includes(this.tab); }
   private dashboard = '';
   /** What the address was last. */
   private hash = '';

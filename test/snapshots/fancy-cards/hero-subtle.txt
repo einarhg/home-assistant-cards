@@ -10,12 +10,12 @@
 <div style="background: radial-gradient(84% 94% at 50% 95%, rgba(202, 217, 226, 0.06), rgba(202, 217, 226, 0.02) 44%, transparent 100%), linear-gradient(rgb(42, 58, 82), rgb(67, 85, 107) 55%, rgb(90, 102, 116));"></div></div>
 <div class="layer-stars"></div>
 <div class="layer-clouds">
-<canvas class="gliding" height="212" style="--from: translate(704px,160px) rotate(-0.7854rad) translate(-3394.1px,-742.0px) scale(10.360,7.000); --to: translate(704px,160px) rotate(-0.7854rad) translate(-742.0px,-742.0px) scale(10.360,7.000); animation-duration: 2203.6s; animation-timing-function: steps(5509);" width="400"></canvas></div>
+<canvas class="gliding" height="212" style="--from: translate(704px,160px) rotate(-0.7854rad) translate(-3394.1px,-742.0px) scale(10.360,7.000); --to: translate(704px,160px) rotate(-0.7854rad) translate(-742.0px,-742.0px) scale(10.360,7.000); animation-duration: 2203.73s; animation-timing-function: steps(4132);" width="400"></canvas></div>
 <div class="layer-ahead"></div>
 <div class="layer-fall">
-<canvas class="gliding" height="1639" style="--from: translate(704px,160px) rotate(-36.73deg) translate(-660px,-1089.5px) scale(1); --to: translate(704px,160px) rotate(-36.73deg) translate(-660px,-549.5px) scale(1); animation-duration: 47.4333s; animation-timing-function: steps(1423);" width="1320"></canvas>
-<canvas class="gliding" height="848" style="--from: translate(704px,160px) rotate(-35.32deg) translate(-667px,-1158.0px) scale(2); --to: translate(704px,160px) rotate(-35.32deg) translate(-667px,-538.0px) scale(2); animation-duration: 32.2s; animation-timing-function: steps(966);" width="667"></canvas>
-<canvas class="gliding" height="876" style="--from: translate(704px,160px) rotate(-33.90deg) translate(-674px,-1225.5px) scale(2); --to: translate(704px,160px) rotate(-33.90deg) translate(-674px,-525.5px) scale(2); animation-duration: 21.6s; animation-timing-function: steps(648);" width="674"></canvas></div>
+<canvas class="gliding" height="1639" style="--from: translate(704px,160px) rotate(-36.73deg) translate(-660px,-1089.5px) scale(1); --to: translate(704px,160px) rotate(-36.73deg) translate(-660px,-549.5px) scale(1); animation-duration: 47.4667s; animation-timing-function: steps(712);" width="1320"></canvas>
+<canvas class="gliding" height="848" style="--from: translate(704px,160px) rotate(-35.32deg) translate(-667px,-1158.0px) scale(2); --to: translate(704px,160px) rotate(-35.32deg) translate(-667px,-538.0px) scale(2); animation-duration: 32.2s; animation-timing-function: steps(483);" width="667"></canvas>
+<canvas class="gliding" height="876" style="--from: translate(704px,160px) rotate(-33.90deg) translate(-674px,-1225.5px) scale(2); --to: translate(704px,160px) rotate(-33.90deg) translate(-674px,-525.5px) scale(2); animation-duration: 21.6s; animation-timing-function: steps(324);" width="674"></canvas></div>
 <div class="layer-flash"></div></div>
 <div class="shade"></div>
 <div class="ov">

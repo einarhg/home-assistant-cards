@@ -1,6 +1,6 @@
 :host{display:block;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
-.card,.cell,.rt{position:relative;border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:var(--ha-card-border-radius,calc(var(--s,1px)*20));color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);background:color-mix(in srgb,var(--card-background-color,#15243a) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.card,.cell,.rt{position:relative;border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:var(--ha-card-border-radius,calc(var(--s,1px)*20));color:var(--primary-text-color,#fff);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);background:color-mix(in srgb,var(--card-background-color,#15243a) 92%,transparent);-webkit-backdrop-filter:var(--blur,blur(12px));backdrop-filter:var(--blur,blur(12px))}
 .card{overflow:hidden}
 ha-icon{--mdc-icon-size:20px}
 @keyframes spin{to{transform:rotate(360deg)}
@@ -13,12 +13,6 @@ to{transform:translateY(290px)}
 }
 @keyframes twinkle{0%,100%{opacity:.25}
 50%{opacity:1}
-}
-@keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}
-50%{opacity:.7;transform:scale(1.04)}
-}
-@keyframes flicker{0%,100%{opacity:1}
-50%{opacity:.75}
 }
 .taps{display:inline-grid;place-items:center;text-align:center;min-width:0}
 .taps>span,.taps::after{grid-area:1/1;min-width:0}
@@ -59,12 +53,14 @@ to{transform:translateY(290px)}
 .weather-sky{overflow:hidden;contain:strict}
 .weather-sky>*,.weather-sky>*>*{position:absolute;inset:0}
 .weather-sky canvas{inset:auto;left:0;top:0}
-.lightning{opacity:0;background:radial-gradient(70% 90% at 68% 12%,rgba(214,206,255,.6),rgba(150,140,255,.22) 45%,transparent 80%)!important;animation:lightning 11s linear infinite}
-@keyframes lightning{0%,91.4%,100%{opacity:0}
-91.6%{opacity:.85}
-92%{opacity:.15}
-92.4%{opacity:.6}
-94%{opacity:0}
+.lightning{opacity:0;background:radial-gradient(70% 90% at 68% 12%,rgba(214,206,255,.6),rgba(150,140,255,.22) 45%,transparent 80%)!important;animation:lightning 11s infinite}
+@keyframes lightning{0%{opacity:0;animation-timing-function:steps(300)}
+90.9091%{opacity:0;animation-timing-function:steps(1)}
+91.2121%{opacity:.85;animation-timing-function:steps(1)}
+91.5152%{opacity:.15;animation-timing-function:steps(1)}
+91.8182%{opacity:.6;animation-timing-function:steps(6)}
+93.6364%{opacity:0;animation-timing-function:steps(21)}
+100%{opacity:0}
 }
 @keyframes glide{from{transform:var(--from)}
 to{transform:var(--to)}
@@ -88,7 +84,19 @@ svg.bg{position:absolute;inset:0;width:100%;height:100%}
 .chips{align-items:center}
 .chips .btn,.chip{font-size:13px}
 .chip{display:flex;align-items:center;gap:7px;padding:7px 0;font-weight:500}
-.btn.live{animation:flicker 2.2s ease-in-out infinite}
+@keyframes flicker{0%{opacity:0.78;animation-timing-function:steps(6)}
+10%{opacity:0.801;animation-timing-function:steps(6)}
+20%{opacity:0.856;animation-timing-function:steps(6)}
+30%{opacity:0.924;animation-timing-function:steps(6)}
+40%{opacity:0.979;animation-timing-function:steps(6)}
+50%{opacity:1;animation-timing-function:steps(6)}
+60%{opacity:0.979;animation-timing-function:steps(6)}
+70%{opacity:0.924;animation-timing-function:steps(6)}
+80%{opacity:0.856;animation-timing-function:steps(6)}
+90%{opacity:0.801;animation-timing-function:steps(6)}
+100%{opacity:0.78}
+}
+.btn.live{animation:flicker 8s infinite}
 @media(max-width:520px){.big{font-size:48px}
 .name{font-size:28px}
 }

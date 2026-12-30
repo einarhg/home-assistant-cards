@@ -1,6 +1,6 @@
 // How the window of status-part.ts looks. The window has these styles in it: the settings are still there when they leave no map to show.
 
-import { BOTTOM_EDGE, CARD, EDGE, listCss, INSET, PANEL, px, SKY, SOFT, TEXT, TOP_EDGE, TYPE } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, CARD, EDGE, frost, listCss, INSET, PANEL, px, SKY, SOFT, TEXT, TOP_EDGE, TYPE } from '../../ui/styles.ts';
 import { buttonCss } from '../../ui/button.ts';
 
 export const statusCss = `
@@ -9,7 +9,7 @@ export const statusCss = `
   .status>header>ha-icon{color:${SKY};margin-right:${px(12)}}
   .status>header>span{flex:1;overflow-wrap:anywhere}
   .status[open]{display:flex;flex-direction:column}
-  .status::backdrop{background:#04081499;backdrop-filter:blur(6px)}
+  .status::backdrop{background:#04081499;backdrop-filter:${frost(6)}}
   .status>header{flex:none;display:flex;align-items:center;justify-content:space-between;font-size:${TYPE.title};font-weight:600;
     padding:${px(8)} ${px(8)} ${px(8)} ${INSET}}
   .status .inside{flex:0 1 auto;min-height:0;overflow:auto}

@@ -6,14 +6,15 @@ import { test } from 'node:test';
 import type { ForecastEntry } from '../../src/devices/weather.ts';
 import { DAYLIGHT } from '../../src/features/floorplan/daylight.ts';
 import { cloudPace } from '../../src/features/floorplan/outside/clouds.ts';
-import { haste, layersOf, slant } from '../../src/features/floorplan/outside/falling.ts';
+import { beatsOf, haste, layersOf, slant } from '../../src/features/floorplan/outside/falling.ts';
 import { floorOf, glassOf, lookOf } from '../../src/features/floorplan/outside/look.ts';
 import { REMEMBERED, snowColours, snowLying, trimWeather } from '../../src/features/floorplan/outside/lying.ts';
 import type { Spell } from '../../src/features/floorplan/outside/lying.ts';
-import { BEAT, gliding } from '../../src/features/floorplan/outside/motion.ts';
+import { gliding } from '../../src/features/floorplan/outside/motion.ts';
 import { FIELD, field } from '../../src/features/floorplan/outside/noise.ts';
 import { readOutside } from '../../src/features/floorplan/outside/outside.ts';
 import { wayTo } from '../../src/features/floorplan/outside/place.ts';
+import { BEAT } from '../../src/ui/beat.ts';
 import type { Way } from '../../src/features/floorplan/outside/place.ts';
 import { PLAIN, thrownBack } from '../../src/features/floorplan/flooring.ts';
 import { blend } from '../../src/ui/blend.ts';
@@ -237,6 +238,15 @@ test('everything moves on one beat, and what creeps takes only a few steps a sec
     assert.ok(Math.abs(real / pace - 1) < 0.1, `${pace} px/s became ${real}`);
   }
   assert.ok(1 / steps(5).each <= 10, 'clouds in a breeze');
+});
+
+test('all snow of a light wind takes half the steps, never more than its own width each, and rain takes all', () => {
+  for (const style of ['classic', 'abstract', 'subtle'] as const) for (const speed of [0, 1, 2]) {
+    const snow = layersOf({ rain: 0, snow: 1, wind: { speed, from: 0 } }, [0, 1], style), rain = layersOf({ rain: 1, snow: 0, wind: { speed, from: 0 } }, [0, 1], style);
+    assert.deepEqual([snow.map(beatsOf), rain.map(beatsOf)], [[2, 2, 2], [1, 1]], `${style} at ${speed} m/s`);
+    for (const layer of snow) assert.ok((2 * layer.pace) / BEAT < layer.size, `${style} at ${speed} m/s: ${layer.pace} px/s, ${layer.size} px wide`);
+  }
+  assert.deepEqual(layersOf({ rain: 0, snow: 1, wind: { speed: 18, from: 0 } }, [0, 1]).map(beatsOf), [1, 1, 1], 'a storm');
 });
 
 test('the clouds’ shape repeats at its edges, and covers as much as is asked', () => {

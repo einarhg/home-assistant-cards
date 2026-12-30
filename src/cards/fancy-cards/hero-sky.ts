@@ -1,6 +1,8 @@
 // The picture behind the banner: the sky at this hour with the sun or moon, the weather, hills, and the house.
 
 import { clamp } from '../../core/num.ts';
+import { LARGE, paced, SMALL } from '../../ui/beat.ts';
+import type { Every } from '../../ui/beat.ts';
 import { html, nothing, svg } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 
@@ -33,16 +35,15 @@ const rand = (n: number) => {
 };
 /** `count` drawings side by side. */
 const many = (count: number, draw: (i: number) => Html) => Array.from({ length: count }, (_, i) => draw(i));
-/** An animation that is `delay` seconds on its way already. */
-const moving = (name: string, seconds: string | number, how: string, delay: string | number) =>
-  `animation:${name} ${seconds}s ${how} infinite;animation-delay:-${delay}s`;
+/** An animation that is this share of its way already. */
+const moving = (name: string, seconds: number, every: Every, share: number, legs = 1) => `animation:${paced(name, seconds, every, { share, legs })}`;
 const stop = (at: number | string, colour: string, opacity?: number | string) =>
   svg`<stop offset=${at} stop-color=${colour} stop-opacity=${opacity ?? nothing}></stop>`;
 
 /** Twinkling stars at night (46) and dusk (16). */
 const stars = (phase: Phase) => many(phase === 'night' ? 46 : phase === 'dusk' ? 16 : 0, (i) => {
   const [x, y, r] = [(800 * rand(3 * i + 1)).toFixed(0), (130 * rand(3 * i + 2)).toFixed(0), (0.6 + 1.3 * rand(3 * i + 3)).toFixed(1)];
-  const twinkle = moving('twinkle', (2 + 3 * rand(i + 9)).toFixed(1), 'ease-in-out', (4 * rand(i + 17)).toFixed(1));
+  const twinkle = moving('twinkle', 2 + 3 * rand(i + 9), SMALL, rand(i + 17), 2);
   return svg`<circle cx=${x} cy=${y} r=${r} fill="#fff" style=${twinkle}></circle>`;
 });
 
@@ -64,7 +65,7 @@ function sunOrMoon(elevation: number, azimuth: number, phase: Phase) {
  */
 const clouds = (weather: string, phase: Phase) => many(CLOUDS[weather] ?? 0, (i) => {
   const seconds = 70 + 70 * rand(i + 70);
-  const drift = `${moving('drift', seconds, 'linear', seconds * ((0.6 + 0.618 * i) % 1))};transform-box:view-box`;
+  const drift = `${moving('drift', seconds, SMALL, 0.6 + 0.618 * i)};transform-box:view-box`;
   const place = `translate(0 ${40 + 70 * rand(i + 50)}) scale(${0.8 + 0.9 * rand(i + 60)})`;
   return svg`<g style=${drift}><g transform=${place} opacity=${SKY[phase].density} fill=${SKY[phase].cloud}>
     <ellipse cx="0" cy="0" rx="46" ry="16"/><ellipse cx="-22" cy="-10" rx="24" ry="17"/>
@@ -88,18 +89,18 @@ function overcast(weather: string, phase: Phase) {
 }
 
 const fog = (weather: string) => many(weather === 'fog' ? 4 : 0, (i) => {
-  const drift = moving('drift', 60 + 25 * i, 'linear', 11 * i).replace('infinite', 'infinite alternate');
+  const drift = moving('drift', 60 + 25 * i, SMALL, 0.15 * i).replace('infinite', 'infinite alternate');
   return svg`<rect x="-100" y=${110 + 28 * i} width="1000" height="26" fill="url(#fogG)" opacity=${0.5 - 0.07 * i} style=${drift}></rect>`;
 });
 
 const rain = (weather: string) => many(RAIN[weather] ?? 0, (i) => {
   const x = Math.round(820 * rand(i + 100));
-  const fall = moving('fall', (0.55 + 0.6 * rand(i + 110)).toFixed(2), 'linear', (1.2 * rand(i + 120)).toFixed(2));
+  const fall = moving('fall', 0.55 + 0.6 * rand(i + 110), LARGE, rand(i + 120));
   return svg`<line x1=${x} y1="-20" x2=${x - 6} y2="-4" stroke="#bfe0ff" stroke-width="1.3" opacity=".65" style=${fall}></line>`;
 });
 
 const snow = (weather: string) => many(SNOW[weather] ?? 0, (i) => {
-  const fall = moving('fall', (3.5 + 4 * rand(i + 220)).toFixed(1), 'linear', (6 * rand(i + 230)).toFixed(1));
+  const fall = moving('fall', 3.5 + 4 * rand(i + 220), LARGE, rand(i + 230));
   const [x, r] = [(800 * rand(i + 200)).toFixed(0), (1.3 + 2 * rand(i + 210)).toFixed(1)];
   return svg`<circle cx=${x} cy="-10" r=${r} fill="#fff" opacity=".9" style=${fall}></circle>`;
 });
