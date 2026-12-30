@@ -1147,6 +1147,7 @@
       "Not in Home Assistant: {list}": "Ekki í Home Assistant: {list}",
       "Its script and helpers are there.": "Skriftan og hjálpararnir eru til staðar.",
       "Its helpers are there. Home Assistant doesn’t say whether an automation uses them.": "Hjálpararnir eru til staðar. Home Assistant segir ekki hvort sjálfvirkni notar þá.",
+      "{name} has something else than the settings: {list}. Change it in Home Assistant too.": "{name} hefur annað en stillingarnar: {list}. Breyttu því líka í Home Assistant.",
       "Its automation is switched off: {name}": "Slökkt er á sjálfvirkninni: {name}",
       "Its automation last ran {time} ago.": "Sjálfvirknin keyrði síðast fyrir {time}.",
       "Its automation is on, and has not run yet.": "Kveikt er á sjálfvirkninni en hún hefur ekki keyrt enn.",

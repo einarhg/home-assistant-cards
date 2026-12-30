@@ -16,6 +16,8 @@ file.
 | [hot-tub-record.yaml](hot-tub-record.yaml) | An automation | [What a hot tub is doing](#what-a-hot-tub-is-doing), and what it was doing, for good: `record` of a heater |
 
 The page `/home-cards` says for each load, alarm, film menu and hot tub whether its helpers are there, and whether an automation that is on uses them, as far as Home Assistant can tell.
+What a blueprint has from the settings too, such as the lamps for films, has to be the same in both. The page names what isn't, to an administrator.
+It can't tell for a script or an automation of your own.
 
 [The Core integration test](../docs/development.md#home-assistant-core) exercises these blueprints with
 temporary helpers and a simulated light.

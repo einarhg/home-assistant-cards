@@ -1,7 +1,15 @@
 import type { Fixture } from '../fixture-types.mts';
-import { house, registry, s, withFilms } from '../states.mts';
+import { films, house, registry, s, withFilms } from '../states.mts';
+import type { Settings } from '../../config/load.mts';
 // The page of the home's settings: none yet, a mistake, and all in order with a few things to look at.
 
+/** What the script for films was given, before the last group of lamps was added to the settings. */
+const TOLD = (() => {
+  const settings = { version: 2, rooms: {} } as Settings;
+  withFilms(settings);
+  const { lamps, levels, mode } = settings.films!;
+  return { lamps: lamps!.slice(0, -1), levels_helper: levels, mode_helper: mode, saved: 'demo_movie_before' };
+})();
 const HASS = {
   entities: { ...registry, 'lawn_mower.demo_mower': { device_id: 'mower' }, 'lock.demo_back': { device_id: 'back_lock' }, 'light.demo_kitchen': { device_id: 'lamp' } },
   devices: {
@@ -72,6 +80,8 @@ export default {
     { name: 'beside', about: 'The dashboards that have the cards, and what the automations do for them.', states: { ...states,
       'automation.demo_laundry': s('on', { friendly_name: 'Laundry waiting', last_triggered: '2026-12-16T21:45:00Z' }) },
     hass: { ...HASS, ws: { 'lovelace/dashboards/list': [{ url_path: 'home-map', title: 'Home' }], 'lovelace/config': { views: [] }, 'search/related': { automation: ['automation.demo_laundry'] } } } },
+    { name: 'beside-differs', about: 'The script for films has one group of lamps less than the settings.', states: { ...states, ...films() }, home: withFilms,
+      hass: { ...HASS, ws: { 'script/config': { config: { variables: TOLD } } } } },
     { name: 'form-replace', about: 'Another entity in the place of one, with what is most like it first.', viewport: 'phone', states, hass: HASS,
       prep: [{ click: '[data-a=replace][data-entity="light.demo_christmas_light"]' }] },
     { name: 'form-buttons', about: 'The buttons, one of them open.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=buttons]' }, { click: '[data-do=open]' }] },

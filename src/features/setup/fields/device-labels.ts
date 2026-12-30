@@ -24,6 +24,12 @@ const place = {
   },
 } as const satisfies LabelsOf<Pick<DeviceSettings['lock'], 'at' | 'at_portrait' | 'tab'>>;
 
+export const RECORD: LabelsOf<NonNullable<DeviceSettings['heater']['record']>> = {
+  state: { name: 'What it is doing now', hint: 'A drop-down helper.' },
+  since: { name: 'Since when', hint: 'A helper with a date and a time.' },
+  calendar: { name: 'Calendar with what it was doing before' },
+};
+
 /** What is asked of every device, and between that what only this kind has. */
 const device = <K extends Kind>(own: Own<K>) => ({ ...about, ...own, ...place }) as LabelsOf<DeviceSettings[K]>;
 
@@ -101,11 +107,7 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     record: {
       name: 'What it is doing', add: 'Set it up',
       hint: 'Whether it is heating up, staying warm, cooling down or in use. An automation works that out, which a blueprint makes with these helpers.',
-      inside: {
-        state: { name: 'What it is doing now', hint: 'A drop-down helper.' },
-        since: { name: 'Since when', hint: 'A helper with a date and a time.' },
-        calendar: { name: 'Calendar with what it was doing before' },
-      } satisfies LabelsOf<NonNullable<DeviceSettings['heater']['record']>>,
+      inside: RECORD,
     },
     use_temperature: { name: 'Temperature for use', unit: '°' },
     standby_temperature: { name: 'Temperature on standby', unit: '°' },

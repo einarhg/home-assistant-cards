@@ -20,6 +20,7 @@ module for it.
 | One kind for any device without its own, with a small fixed set of answers and no HTML from a module | A home doesn't wait for a pull request and a release to see its mower. What homes draw themselves would have to be kept working for ever |
 | One file for all cards | One thing to install, one resource, one version. Home Assistant loads every card on every dashboard anyway |
 | Devices are a list, each with a kind, a room and an ID | A home can have none, one or several of anything |
+| The settings page compares what an automation has from the settings too, and changes nothing in it | An automation has to know its lamps and numbers while no card is open, and a blueprint can't read the settings. Nobody noticed when the two went apart. Automations are Home Assistant's, and somebody may have changed one on purpose |
 | Dashboards have almost no options of their own | The same fact in two places goes wrong. What differs between two screens is still an option |
 | Walls, doors, windows and furniture are data | An LLM places a door between two points far more reliably than it draws one |
 | Furniture is drawn for its measurements, and the light and the colour of the room show through it. No model has a symbol of its own | With the width and the depth from the maker's page a sofa looks like the one in the room, and the next home needs no new drawing |

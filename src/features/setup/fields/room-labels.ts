@@ -10,7 +10,7 @@ const WEEKEND: LabelsOf<NonNullable<Alarm['weekend']>> = {
   time: { name: 'Its time', hint: 'A helper that keeps a time, without a date.' },
   active: { name: 'On and off', hint: 'A helper that is on while the alarm is set.' },
 };
-const ALARM: LabelsOf<Alarm> = {
+export const ALARM: LabelsOf<Alarm> = {
   ...WEEKEND,
   weekend: { name: 'Another time at the weekend', add: 'Set it up', inside: WEEKEND },
   covers: { name: 'Whether it opens the curtains', hint: 'Each of these is a helper, for what can be changed on the room’s panel.' },
