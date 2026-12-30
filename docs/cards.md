@@ -179,7 +179,7 @@ With [the automation that works out what it is doing](devices.md#what-a-hot-tub-
 "Keeping about 38°", "Likely in use" or "Cooling down", with how long. A pause between two bursts of heat then changes nothing, and it steams while
 it is warm enough for use. This is an estimate, and "Likely in use" comes about 25 minutes after somebody gets in.
 In the expanded row a bar says what it was doing in those hours, above the one of its high draw, with how long each took. That is what the calendar of
-the automation has, also when somebody has changed an entry there.
+the automation has. Reopening the row or changing the period fetches calendar corrections immediately. The open row also checks periodically.
 Energy totals and plug readings appear when configured. After an off-to-on transition check the reset at the device.
 With a no-draw limit configured, ten minutes at or below it while on adds a reminder. Two minutes of draw clear
 the reset prompt. Lost contact breaks the timers. While there is a draw its number keeps moving, so one that stands still for five
@@ -602,7 +602,7 @@ in the same room comes first, and a search finds it by its name, room or ID. Wha
 first. Choose one, and look before you save:
 
 - **Each entity before and after.** The device keeps its ID, name, room, icon, places and reminder of a finished load. Its other entities become the ones
-  of the new machine that do the same. A plug or a helper that isn't a part of the old machine stays.
+  of the new machine that do the same. A plug or a helper that isn't a part of the old machine stays. A heater keeps its recording helpers and calendar, even if one needs repair.
 - **What still uses the old one** in Home Assistant: its automations, scripts and scenes, each a link to where it is changed. The cards don't change those.
   Home Assistant doesn't know what reads an entity only in a template. When it doesn't answer, the page says so.
 - **What goes,** because the new machine has nothing like it, or because it was only true of the old one, such as the place of a robot's map.
@@ -642,8 +642,8 @@ A home without a plan starts with how large it is, and gets its outer walls. [An
 - **After saving** a room it shows the card for it, and says on which dashboards that is already or how to add it. **Undo** puts the settings back as they were, but never over
   what somebody else has saved since. It is there until you leave the page, or the map, or save again. The first save of all has none: change the room again instead.
 
-**What automations do for the cards** lists the reminder of a finished load, the films, the lights that follow a film and the wake-up alarm: whether their helpers are
-there, and whether an automation that is on uses them, as far as Home Assistant can tell. The version of the cards is at the end of the page.
+**What automations do for the cards** checks the helpers and [automations](../home-assistant/README.md) for laundry, films, wake-up alarms and hot tubs.
+It checks the recording automation separately from notifications. It can find a changed film player through the lighting script and a changed alarm time through the wake-up blueprint. The version of the cards is at the end of the page.
 
 It also says which devices use a [private module](devices.md#writing-a-private-module), why one isn't used, and when the
 project has one with the same ID. In the editor each has a box of its own.

@@ -4,7 +4,7 @@ import { isRecord } from '../../home/rules.ts';
 import type { Ask } from '../../home/store.ts';
 
 /** By what it is: its automations, say. `silent`: Home Assistant didn't answer, so nobody knows. Nothing at all is an answer too: nothing uses it. */
-export async function relatedTo(ask: Ask, id: string, is: 'entity' | 'device' = 'entity') {
+export async function relatedTo(ask: Ask, id: string, is: 'entity' | 'device' | 'automation_blueprint' = 'entity') {
   const related = await Promise.resolve(ask({ type: 'search/related', item_type: is, item_id: id })).catch(() => undefined);
   const found = isRecord(related) ? related : {};
   return {

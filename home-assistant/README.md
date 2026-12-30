@@ -101,7 +101,9 @@ each phase in a calendar, with when it really began and ended: Home Assistant fo
 6. The two helpers and the calendar go into `record` of the heater.
 
 The drop-down is behind: "In use" shows about 25 minutes after somebody gets in. The calendar has the right times, but gets an entry only when
-the phase is over. A wrong guess can be changed or deleted there, like any other entry, and the cards show it so.
+the phase is over. The automation publishes the current phase and start time before writing calendar entries. A failed entry leaves a gap
+that you can fill in by hand. The automation skips it on later runs. You can also change or delete a wrong guess.
+Reimport `hot-tub-record.yaml` to apply this change to an existing automation.
 
 ## Other things a home may need
 

@@ -1,5 +1,5 @@
 # floorplan-panel / heater-in-use
-# The same one heating without a pause for 40 minutes, after it was warm already.
+# The same one in use for 40 minutes, with two completed phases in its editable calendar.
 
 ## HTML
 <style></style>

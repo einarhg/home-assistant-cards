@@ -315,22 +315,7 @@ actions:
           {%- endif -%}
         {%- endfor -%}
         {{ ns.list }}
-  - repeat:
-      for_each: "{{ ended if calendar else [] }}"
-      sequence:
-        - action: calendar.create_event
-          target:
-            entity_id: !input calendar
-          data:
-            summary: "{{ repeat.item[0] }}"
-            start_date_time: "{{ repeat.item[1] | timestamp_custom('%Y-%m-%d %H:%M:%S') }}"
-            end_date_time: "{{ repeat.item[2] | timestamp_custom('%Y-%m-%d %H:%M:%S') }}"
-        - alias: So that it is never written twice
-          action: input_datetime.set_datetime
-          target:
-            entity_id: !input since
-          data:
-            timestamp: "{{ repeat.item[2] }}"
+  # Publish once before writing history. A calendar error must never leave the previous phase on screen.
   - if: "{{ phases[-1][1] > open }}"
     then:
       - action: input_datetime.set_datetime
@@ -345,3 +330,15 @@ actions:
           entity_id: !input state
         data:
           option: "{{ phases[-1][0] }}"
+  - repeat:
+      for_each: "{{ ended if calendar else [] }}"
+      sequence:
+        # A failed entry leaves a gap. Still try the rest of the batch.
+        - action: calendar.create_event
+          continue_on_error: true
+          target:
+            entity_id: !input calendar
+          data:
+            summary: "{{ repeat.item[0] }}"
+            start_date_time: "{{ repeat.item[1] | timestamp_custom('%Y-%m-%d %H:%M:%S') }}"
+            end_date_time: "{{ repeat.item[2] | timestamp_custom('%Y-%m-%d %H:%M:%S') }}"

@@ -71,6 +71,16 @@ export const mapActions: Behavior[] = [
       const day = await parts();
       assert.deepEqual(day.map(([, wide]) => wide), [75, 22, 3], 'before that it was heating up');
       assert.equal(await doing.getAttribute('aria-label'), day.map(([title]) => title).join(', '), 'a reader hears each with its times');
+      // Delete the completed entries without touching the current phase.
+      await page.evaluate(() => {
+        const { hass } = window.testCard().card, ask = hass.callWS;
+        hass.callWS = msg => msg.domain === 'calendar' ? Promise.resolve({ response: { 'calendar.demo_hot_tub': { events: [] } } }) : ask(msg);
+      });
+      const summary = page.locator('.meter > summary');
+      await summary.click();
+      await summary.click();
+      await doing.locator('.gap').waitFor({ timeout: 3000 });
+      assert.deepEqual((await parts()).map(([, wide]) => wide), [97, 3]);
     },
   },
   {

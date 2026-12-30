@@ -20,8 +20,8 @@ type Named = Pick<Device, 'kind' | 'entity'> & { entities?: Readonly<Record<stri
 
 /** The device in Home Assistant that an entity belongs to. One without a device counts as one. */
 const machineOf = (hass: SetupHass, entity: string) => hass.entities?.[entity]?.device_id || entity;
-/** The entities of a device in the settings, without its reminder of a finished load: that is a helper of the home, not a part of the machine. */
-export const entitiesIn = (device: object) => mentions({ ...device, waiting: undefined }).map(({ entity }) => entity);
+/** The entities of a device in the settings, without the home's helpers and calendar. */
+export const entitiesIn = (device: object) => mentions({ ...device, waiting: undefined, record: undefined }).map(({ entity }) => entity);
 /** It is of this kind. Something that says what it is doing may be a washer whose name doesn't say so. */
 const isKind = (found: FoundDevice, kind: Device['kind']) => found.kind === kind || (kind === 'appliance' && !!found.unclear);
 const has = ({ entities }: FoundDevice, some: readonly string[]) => entities.some(({ id }) => some.includes(id));
@@ -68,8 +68,8 @@ export interface Replacement {
 
 /** What only counts for the old machine: the numbers and the place of its own map, its entry among the integrations, and from how many watts it runs. */
 const ITS_OWN = ['map', 'map_id', 'config_entry', 'running_watts'];
-/** What is seen to apart from the entities that stand alone. The reminder of a finished load stays as it is. */
-const APART = ['entity', 'entities', 'controls', 'module', 'waiting'];
+/** What is seen to apart from the entities that stand alone. Helpers and calendars stay with the home. */
+const APART = ['entity', 'entities', 'controls', 'module', 'waiting', 'record'];
 
 /** The device in place `n` of the settings, with `found` instead of the machine that it is now. */
 export function replacedBy(hass: SetupHass, settings: Settings, n: number, found: FoundDevice): Replacement {

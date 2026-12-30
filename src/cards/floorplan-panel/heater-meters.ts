@@ -27,6 +27,8 @@ interface Recordings {
   /** What its calendar said when this phase began. An entry is written when a phase is over, and then another one begins. */
   spells?: Spell[] | undefined;
   since?: number | undefined;
+  refreshAt?: number;
+  revision?: number;
 }
 
 /**
@@ -55,11 +57,15 @@ export class HeaterMeters {
     for (const h of heaters) {
       const record = this.records.get(h.id);
       const s = stateObj(hass, h.power);
-      if (!record || !s) continue;
+      if (!record) continue;
+      const visible = this.card().shadowRoot.getElementById('meter-' + h.id)?.hasAttribute('open');
+      if (visible && h.record?.calendar && (record.since !== phaseNow(hass, h)?.since || Date.now() >= (record.refreshAt ?? 0))) {
+        void this.recall(h, record);
+      }
+      if (!s) continue;
       const at = Date.parse(s.last_reported || s.last_updated || s.last_changed || '');
       if (at > (record.rows[record.rows.length - 1]?.at ?? 0)) record.rows.push({ at, state: String(powerSample(hass, h.power, s.state) ?? '') });
       while (record.rows.length && record.rows[0]!.at < Date.now() - 25 * HOUR) record.rows.shift();
-      if (record.spells && record.since !== phaseNow(hass, h)?.since) void this.recall(h, record);
     }
     if (this.connected) return;
     this.connected = true;
@@ -90,7 +96,7 @@ export class HeaterMeters {
 
   toggle(summary: Element) {
     const id = summary.parentElement?.dataset.meter;
-    if (id && !this.records.has(id)) this.period(id, 6);
+    if (id && !summary.parentElement?.hasAttribute('open')) this.period(id, this.records.get(id)?.hours ?? 6);
   }
 
   period(id: string, hours: number) {
@@ -102,7 +108,7 @@ export class HeaterMeters {
     before?.request.cancel();
     const record: Recordings = { hours, request: new HistoryRequest(), rows: [], spells: before?.spells, since: before?.since };
     this.records.set(id, record);
-    if (!record.spells) void this.recall(h, record);
+    void this.recall(h, record);
     card.sheet.draw();
     void record.request.load(card.hass, [power], hours * HOUR, ({ r, end }) => {
       const samples = (r[power] ?? []).map(s => ({ ...s, state: String(powerSample(card.hass, power, s.state) ?? '') }));
@@ -115,9 +121,14 @@ export class HeaterMeters {
   private async recall(h: Heater, record: Recordings) {
     const card = this.card(), { hass } = card, calendar = h.record?.calendar;
     if (!hass || !calendar) return;
+    // Calendar edits do not change the helpers. Refresh on reopening and periodically while visible.
+    const revision = record.revision = (record.revision ?? 0) + 1;
+    record.refreshAt = Infinity;
     record.since = phaseNow(hass, h)?.since;
     const end = Date.now(), spells = await recordedSpells(hass, calendar, end - 25 * HOUR, end).catch(() => undefined);
-    if (!spells || this.records.get(h.id) !== record) return;
+    if (revision !== record.revision || this.records.get(h.id) !== record) return;
+    record.refreshAt = Date.now() + MINUTE;
+    if (!spells) return;
     record.spells = spells;
     card.sheet.draw();
   }

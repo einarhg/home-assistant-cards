@@ -634,7 +634,7 @@ export default {
       [[300, '40'], [240, '2100'], [200, '40'], [35, '0']]),
     metered('heater-keeping', 'The same one between two bursts of heat, kept warm for use since six hours ago.', '40', 0,
       [[300, '40'], [290, '2100'], [240, '40'], [225, '2100'], [170, '40'], [150, '2100'], [100, '40'], [80, '2100'], [20, '40'], [0, '40']], 'on', [[40, 'Heating up'], [6, 'Ready']]),
-    metered('heater-in-use', 'The same one heating without a pause for 40 minutes, after it was warm already.', '2140', 0,
+    metered('heater-in-use', 'The same one in use for 40 minutes, with two completed phases in its editable calendar.', '2140', 0,
       [[300, '40'], [40, '2140'], [0, '2140']], 'on', [[40, 'Heating up'], [6, 'Ready'], [2 / 3, 'In use']]),
     metered('heater-off', 'The same one with its plug off.', '0', 5, [[300, '40'], [5, '0']], 'off'),
     {

@@ -7,6 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from homeassistant import bootstrap, config_entries, core, loader
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 from homeassistant.components import light
 from homeassistant.components.blueprint.models import Blueprint, BlueprintInputs
@@ -181,6 +182,14 @@ async def hot_tub(hass):
     assert [one[0] for one in written] == ["In use"], "nor what is older than the last entry"
     await read(bath, 60)
     assert states.is_state("input_select.tub", "Unknown"), "nothing new for an hour"
+
+    def reject_entry(call):
+        raise HomeAssistantError("Calendar write failed")
+
+    hass.services.async_register("calendar", "create_event", reject_entry)
+    await begin()
+    start = await read(bath)
+    assert states.is_state("input_select.tub", "Ready") and since() == start + 60 * 990
 
     # While it stays warm its heat may go on and off without a run each time.
     def runs():

@@ -209,3 +209,16 @@ test('one part of another machine is warned of where a single entity is replaced
   plug.input(field('by', 'sensor.plug_power'));
   assert.doesNotMatch(textOf(plug.html()), /parts of two machines/);
 });
+
+test('a replacement heater keeps the home’s recording helpers even when its calendar is missing', () => {
+  const hass = homeWith({ bath: 'Bath' }, {
+    New: ['bath', 'demo', ['water_heater.new', 'on']],
+    Helpers: ['bath', 'demo', ['input_select.tub', 'Ready'], ['input_datetime.since', 'unknown']],
+  });
+  const record = { state: 'input_select.tub', since: 'input_datetime.since', calendar: 'calendar.missing' };
+  const settings = home({ kind: 'heater', id: 'tub', entity: 'water_heater.old', record });
+  const { device, old } = replacedBy(hass, settings, 0, named(hass, 'New'));
+  assert.deepEqual(device.kind === 'heater' && device.record, record);
+  assert.ok(!old.includes(record.calendar));
+  assert.ok(readHome(home(device)).home);
+});
