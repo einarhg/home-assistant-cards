@@ -1558,6 +1558,8 @@
       "What is going on": "Hvað er í gangi",
       "A drop-down helper: a film, a break or nothing.": "Fellilistahjálpari: mynd, hlé eða ekkert.",
       "A toggle helper: what is started from the menu gets the film lights. The menu has a switch for it.": "Rofahjálpari: bíóljósin eru stillt sjálfkrafa þegar spilun hefst úr valmyndinni. Þar er líka rofinn.",
+      "Script that starts films": "Skrifta sem ræsir bíómyndir",
+      "A blueprint makes it. With it a film starts even when the screen goes dark after the tap.": "Forsnið (blueprint) býr hana til. Með henni byrjar myndin þótt það slokkni á skjánum eftir að ýtt er á hana.",
       "Your own drawing": "Þín eigin teikning",
       "An SVG of the room. Without it the menu shows bars.": "SVG af herberginu. Án þess sýnir valmyndin súlur.",
       "Room details": "Upplýsingar um herbergi",

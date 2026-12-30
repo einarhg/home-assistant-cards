@@ -4,7 +4,7 @@ import type { HassServices, HassStates } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { filmModule, filmOn, filmPlayers, filmSetup, filmTv, isRunning, readFilm } from '../../devices/player/film.ts';
+import { filmModule, filmOn, filmPlayers, filmSetup, filmTv, isRunning, readFilm, scriptStart } from '../../devices/player/film.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import type { Films } from '../../home/home.ts';
 import { canSet, filmLights, isPreset, presetCall, PRESETS, presetsHtml } from './lights.ts';
@@ -219,12 +219,14 @@ export class Movie extends BaseCard<object, MovieHass> {
   private async watch(i: number) {
     const { hass, setup, shelf: { items: { [i]: item }, settles } } = this;
     if (!hass || !item || settles || item.media_content_id === starter.starting(hass) || !canStart(hass, setup, item)) return;
-    const started = await starter.start(hass, setup, item), { title } = item;
+    const wantsLights = () => this.startLights === 'on' && this.lights.on !== 'film' && canSet(this.lights, 'film');
+    const byScript = !!scriptStart(hass, setup, item), { title } = item;
+    const started = await starter.start(hass, setup, item, wantsLights() ? this.films.script : undefined);
     // Something else was tapped meanwhile, or the home has other settings by now.
     if (started === undefined || !this.home.films) return;
     this.toast(started ? say('{title} starts on {tv}', { title, tv: filmTv(this.home)?.name ?? say('TV') }) : say('Could not start {title}', { title }));
-    const { lights } = this;
-    if (started && this.startLights === 'on' && lights.on !== 'film' && canSet(lights, 'film')) await this.set('film');
+    // The home's own script for starting has seen to the lights as well.
+    if (started && !byScript && wantsLights()) await this.set('film');
   }
   /** The levels kept in the helper. A lamp it doesn't have yet gets the ones of the settings. */
   private levelsFrom(text: string): Levels {

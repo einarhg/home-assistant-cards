@@ -63,6 +63,8 @@ def configuration():
             "lights": expand("film-lights", mode=mode, levels="input_text.levels", follow="Player", transition=0,
                              lamps=[{"id": "row", "lights": ["light.sample"], "film": 20, "intermission": 60}]),
             "guard": expand("settings-lock", holder="input_text.owner"),
+            "start": expand("film-start"),
+            "dim": {"fields": {"preset": {}}, "sequence": [{"action": "test.dim", "data": {"preset": "{{ preset }}"}}]},
         },
         "automation": [
             expand("film-follow", script="script.lights", mode=mode, player="media_player.player", tv="media_player.tv", patience=0),
@@ -105,6 +107,7 @@ async def run(hass):
     await writers(hass)
     await hot_tub(hass)
     await films(hass)
+    await film_start(hass)
     await laundry(hass)
     await wake_up(hass)
     await power(hass)
@@ -239,6 +242,73 @@ async def films(hass):
     assert level() == 51 and states.is_state("input_select.mode", "Inactive")
     assert not states.get("scene.before_film")
     print("Player pause, resume, TV off and missing scene passed")
+
+
+async def film_start(hass):
+    """A TV that is off, an app that refuses while it starts up, and a player that says "playing" of the film before."""
+    tv, player, asked = "media_player.big", "media_player.app", []
+    ready = asyncio.Event()
+
+    def tv_says(state, source=None):
+        hass.states.async_set(tv, state, {"source": source} if source else {})
+
+    async def turn_on(call):
+        asked.append("on")
+        tv_says("on", "HDMI")
+
+    async def select(call):
+        asked.append(call.data["source"])
+        asyncio.get_running_loop().call_later(.7, tv_says, "on", call.data["source"])
+
+    async def press(call):
+        asked.append("search")
+        hass.states.async_set(player, "idle")
+
+    async def play(call):
+        asked.append(call.data["media_content_id"])
+        if not ready.is_set():
+            raise ValueError("(401) unauthorized")  # as the Plex library does, which no script can go on from
+        asyncio.get_running_loop().call_later(.5, lambda: hass.states.async_set(player, "playing", {"n": len(asked)}))
+
+    async def dim(call):
+        asked.append(call.data["preset"])
+
+    for domain, name, handler in [("media_player", "turn_on", turn_on), ("media_player", "select_source", select),
+                                  ("media_player", "play_media", play), ("button", "press", press), ("test", "dim", dim)]:
+        hass.services.async_register(domain, name, handler)
+
+    async def tap(film, **more):
+        await hass.services.async_call("script", "turn_off", {"entity_id": "script.start"}, blocking=True)
+        await hass.services.async_call("script", "turn_on", {"entity_id": "script.start", "variables": {
+            "tv": tv, "player": player, "source": "App", "media_content_id": film, "media_content_type": "movie", **more}}, blocking=True)
+
+    def over():
+        return hass.states.is_state("script.start", "off")
+
+    tv_says("off")
+    hass.states.async_set(player, "playing", {"n": 0})  # still, of the film before
+    asyncio.get_running_loop().call_later(5, ready.set)
+    await tap("one", lights="script.dim")
+    await until(over, 20)
+    assert asked == ["on", "App", "one", "one", "one", "film"], asked
+
+    asked.clear()
+    tv_says("on", "HDMI")
+    hass.states.async_set(player, "unavailable")
+    await tap("two", search="button.look")
+    await until(over, 10)
+    assert asked == ["App", "search", "two"], asked
+
+    asked.clear()
+    ready.clear()
+    await tap("three")
+    await asyncio.sleep(1)
+    await tap("four")  # another one instead
+    await asyncio.sleep(1)
+    tv_says("on", "HDMI")  # and then the TV is used for something else
+    await until(over, 5)
+    assert asked == ["three", "four"], asked
+    print("film-start wakes the TV, asks an app that refuses again, takes the last tap, and leaves a TV that is used for something else")
 
 
 async def laundry(hass):

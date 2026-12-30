@@ -5,7 +5,7 @@ import { townhouse, townhouseStates } from '../townhouse.mts';
 // Fake HA states for the small cards, Heating by room and the menu for films. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
-import { APP, averagesBefore, CAST, episode, films, house, PLEX, s, SHELF, START_LIGHTS, thermostatDay, TV, tvApp, V, W, withChanges, withFilms, withStartLights } from '../states.mts';
+import { APP, averagesBefore, CAST, episode, films, house, PLEX, s, SHELF, START_LIGHTS, START_SCRIPT, thermostatDay, TV, tvApp, V, W, withChanges, withFilms, withStartLights, withStartScript } from '../states.mts';
 
 /** A home that only watches: what plays the film, and the TV it is on. */
 const watching = (settings: Settings) => { settings.films = { room: 'living', tv: 'tv', player: PLEX }; };
@@ -190,6 +190,9 @@ export default {
       home: withStartLights, states: at({ ...films(), [CAST]: s('off'), [START_LIGHTS]: s('on') }), hass: SHELF, prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }] },
     { name: 'films-shelf-app', about: 'The TV is off, and has a Plex app of its own: a poster turns it on first.', tag: 'movie-night-card',
       home: withStartLights, states: at({ ...films(), ...tvApp(), [START_LIGHTS]: s('on') }), hass: APP, prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }] },
+    { name: 'films-shelf-script', about: 'A script of the home starts what is picked, also when the screen goes dark.', tag: 'movie-night-card',
+      home: withStartScript, states: at({ ...films(), ...tvApp(), [START_LIGHTS]: s('on'), [START_SCRIPT]: s('off') }), hass: APP,
+      prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }] },
     { name: 'films-shelf-away', about: 'The TV doesn’t answer, and another Cast player shows the library: nothing can be started.', tag: 'movie-night-card',
       home: withFilms, states: at({ ...films(), [CAST]: s('unavailable'), 'media_player.demo_kitchen_cast': s('idle') }), prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }],
       hass: { ...SHELF, entities: { ...SHELF.entities, 'media_player.demo_kitchen_cast': { entity_id: 'media_player.demo_kitchen_cast', platform: 'cast' } } } },

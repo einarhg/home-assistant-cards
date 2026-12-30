@@ -515,6 +515,12 @@ test('photos for a screen at rest come from a folder of the media browser, after
   assert.deepEqual([wrong({ folder: '/local/photos' }), wrong({ minutes: 5 }), wrong({ folder: ALBUM, minutes: 0 })], [['home.photos.folder'], ['home.photos.folder'], ['home.photos.minutes']]);
 });
 
+test('a script may start films, also in a home without lights for them', () => {
+  const wrong = (films: object) => readHome({ version: 2, rooms: {}, films } as never).problems.map(({ path }) => path);
+  assert.deepEqual(wrong({ player: 'media_player.app', start_script: 'script.start_film' }), []);
+  assert.deepEqual(wrong({ start_script: 'automation.start_film' }), ['films.start_script']);
+});
+
 test('automatic film lights need the lights for films, and a toggle', () => {
   const lights = { lamps: [{ id: 'tv', name: 'TV', lights: ['light.tv'], film: 10, intermission: 40 }], script: 'script.film', saved: 'scene.before_film' };
   const wrong = (films: object) => readHome({ version: 2, rooms: {}, films } as never).problems.map(({ path }) => path);

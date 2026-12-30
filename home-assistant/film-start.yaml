@@ -1,0 +1,170 @@
+blueprint:
+  name: Start a film on the TV
+  description: >-
+    Turns a TV on, opens its app and starts a film or an episode there, for the menu for films in the Home Assistant cards. It goes on when the
+    screen that was tapped goes dark. There is nothing to fill in: the cards say what to start, and where.
+  domain: script
+  author: einarhg
+  source_url: https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/film-start.yaml
+  homeassistant:
+    min_version: "2026.3.0"
+
+# The cards end a run of before when somebody picks something else. Each try has a run of its own beside the one that waits.
+mode: parallel
+max: 4
+fields:
+  tv:
+    name: TV
+    required: true
+    selector:
+      entity:
+        domain: media_player
+  player:
+    name: Player of the app
+    required: true
+    selector:
+      entity:
+        domain: media_player
+  source:
+    name: What the TV calls the app
+    required: true
+    example: Plex
+    selector:
+      text:
+  search:
+    name: Button that looks for the player
+    selector:
+      entity:
+        domain: button
+  media_content_id:
+    name: What to start
+    required: true
+    selector:
+      text:
+  media_content_type:
+    name: Kind
+    required: true
+    example: movie
+    selector:
+      text:
+  lights:
+    name: Script for the lights
+    description: Gets the preset `film` once the app has taken the film.
+    selector:
+      entity:
+        domain: script
+  begun:
+    name: Since when, for a try
+    description: Only the script itself uses this.
+    selector:
+      text:
+sequence:
+  - alias: One try. An app that is starting up refuses, which ends this run and no other
+    if:
+      - condition: template
+        value_template: "{{ begun is defined }}"
+    then:
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ player }}"
+        data:
+          media_content_id: "{{ media_content_id }}"
+          media_content_type: "{{ media_content_type }}"
+      - if:
+          - condition: template
+            value_template: "{{ lights | default('') != '' }}"
+        then:
+          - action: script.turn_on
+            target:
+              entity_id: "{{ lights }}"
+            data:
+              variables:
+                preset: film
+      - alias: As long as this run waits, the app has taken it
+        wait_template: >-
+          {{ states(player) in ['playing', 'buffering'] and as_timestamp(states[player].last_updated) > begun | float }}
+        timeout: 20
+      - stop: The app has taken it
+  - variables:
+      since: "{{ as_timestamp(now()) }}"
+      steps: [wait, 'on', app, search, try]
+      last: wait
+      furthest: wait
+      asked: 0
+  - repeat:
+      while:
+        - condition: template
+          value_template: "{{ as_timestamp(now()) - since < 90 }}"
+      sequence:
+        - variables:
+            step: >-
+              {% if states(tv) in ['unavailable', 'unknown'] %}wait
+              {% elif states(tv) in ['off', 'standby'] %}on
+              {% elif state_attr(tv, 'source') != source %}app
+              {% elif states(player) in ['unavailable', 'unknown'] %}search
+              {% else %}try{% endif %}
+        - alias: Somebody turned the TV off or to something else meanwhile. That is what they want now
+          if:
+            - condition: template
+              value_template: >-
+                {{ (step == 'on' and furthest in ['app', 'search', 'try']) or (step == 'app' and furthest in ['search', 'try']) }}
+          then:
+            - stop: The TV is used for something else
+        - variables:
+            furthest: "{{ steps[[steps.index(step), steps.index(furthest)] | max] }}"
+        - if:
+            - condition: template
+              value_template: "{{ step != last or as_timestamp(now()) - asked >= 3 }}"
+          then:
+            - variables:
+                last: "{{ step }}"
+                asked: "{{ as_timestamp(now()) }}"
+            - choose:
+                - conditions: "{{ step == 'on' }}"
+                  sequence:
+                    - action: media_player.turn_on
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ tv }}"
+                - conditions: "{{ step == 'app' }}"
+                  sequence:
+                    - action: media_player.select_source
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ tv }}"
+                      data:
+                        source: "{{ source }}"
+                - conditions: "{{ step == 'search' and search | default('') != '' }}"
+                  sequence:
+                    - action: button.press
+                      continue_on_error: true
+                      target:
+                        entity_id: "{{ search }}"
+                - conditions: "{{ step == 'try' }}"
+                  sequence:
+                    - action: script.turn_on
+                      target:
+                        entity_id: "{{ this.entity_id }}"
+                      data:
+                        variables:
+                          tv: "{{ tv }}"
+                          player: "{{ player }}"
+                          source: "{{ source }}"
+                          media_content_id: "{{ media_content_id }}"
+                          media_content_type: "{{ media_content_type }}"
+                          lights: "{{ lights | default('') }}"
+                          begun: "{{ asked }}"
+                    - alias: A refusal comes at once. Otherwise the try waits for the film
+                      wait_template: "{{ state_attr(this.entity_id, 'current') | int(0) < 2 }}"
+                      timeout: 25
+                    - if:
+                        - condition: template
+                          value_template: >-
+                            {{ as_timestamp(now()) - asked > 15
+                              or (states(player) in ['playing', 'buffering'] and as_timestamp(states[player].last_updated) > asked) }}
+                      then:
+                        - stop: The film is on
+        - delay:
+            milliseconds: 500
+  - stop: The TV or its app didn't get ready in a minute and a half
+    error: true

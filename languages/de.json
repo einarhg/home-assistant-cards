@@ -1559,6 +1559,8 @@
       "What is going on": "Aktuelle Phase",
       "A drop-down helper: a film, a break or nothing.": "Ein Auswahlhelfer für Film, Pause oder keine Wiedergabe.",
       "A toggle helper: what is started from the menu gets the film lights. The menu has a switch for it.": "Ein Umschalthelfer: Was über das Menü gestartet wird, bekommt das Filmlicht. Das Menü hat einen Schalter dafür.",
+      "Script that starts films": "Skript zum Starten von Filmen",
+      "A blueprint makes it. With it a film starts even when the screen goes dark after the tap.": "Ein Blueprint erstellt es. Damit startet ein Film auch dann, wenn der Bildschirm nach dem Tippen dunkel wird.",
       "Your own drawing": "Eigene Zeichnung",
       "An SVG of the room. Without it the menu shows bars.": "Eine SVG-Zeichnung des Raums. Ohne sie zeigt das Menü Balken.",
       "Room details": "Raumdetails",

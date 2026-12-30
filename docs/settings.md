@@ -473,6 +473,7 @@ Use the shared fields below and the fields for the chosen `kind`. Each kind spec
 | `levels` | `input_text.…` | A text helper that keeps levels changed on screen |
 | `mode` | `input_select.…` | A drop-down helper with what is going on |
 | `start_lights` | `input_boolean.…` | A toggle helper: whether what is started from the menu gets the lights for a film. The menu has a switch for it. It needs `script`. New in 3.4.0 |
+| `start_script` | `script.…` | A script that starts what was picked from the menu in the app of the TV, also when the screen goes dark after the tap. home-assistant/README.md says how it is made. It needs `player`, the player of that app. New in 3.5.0 |
 | `artwork` | text | Your own SVG drawing of the room. Without it the menu shows level bars |
 
 ### `films.lamps[]`

@@ -2387,6 +2387,11 @@
           "pattern": "^(?:input_boolean)\\.[a-z0-9_]+$",
           "description": "A toggle helper: whether what is started from the menu gets the lights for a film. The menu has a switch for it. It needs `script`. New in 3.4.0"
         },
+        "start_script": {
+          "type": "string",
+          "pattern": "^(?:script)\\.[a-z0-9_]+$",
+          "description": "A script that starts what was picked from the menu in the app of the TV, also when the screen goes dark after the tap. home-assistant/README.md says how it is made. It needs `player`, the player of that app. New in 3.5.0"
+        },
         "artwork": {
           "type": "string",
           "minLength": 1,

@@ -10,7 +10,8 @@ import type { Home } from '../../home/home.ts';
 import { moduleFinder } from '../registry.ts';
 import { runs } from './player.ts';
 import { plex } from './plex.ts';
-import type { FilmModule, FilmSetup } from './types.ts';
+import type { FilmModule, FilmSetup, LibraryHass, ShelfItem } from './types.ts';
+import type { Call } from '../facts.ts';
 
 export type { FilmSetup } from './types.ts';
 
@@ -38,7 +39,19 @@ export function filmTv(home: Home) {
 export function filmSetup(home: Home): FilmSetup {
   const { films } = home, one = filmTv(home), any = one ? [] : devicesOf(home, 'tv'), tvs = any.map(({ entity }) => entity);
   const others = (one ? [one] : any).flatMap(({ also = [] }) => also).filter((id) => id !== films?.player);
-  return { player: films?.player, module: films?.module, tv: one?.entity, ...(tvs.length && { tvs }), ...(others.length && { others }) };
+  return { player: films?.player, module: films?.module, tv: one?.entity, ...(tvs.length && { tvs }), ...(others.length && { others }),
+    ...(films?.start_script && { script: films.start_script }) };
+}
+/**
+ * What tells the home's script to start this in the app of the TV, and to leave what it was starting before. `lights`: the script that sets the
+ * lights once the app has taken it. Nothing in a home without such a script, or where nothing needs an app.
+ */
+export function scriptStart(hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfItem, lights?: string): Call[] | undefined {
+  const { script, tv, player } = setup, { open, inScript } = filmModule(setup);
+  if (!script || isMissing(stateOf(hass, script)) || !tv || !player || !inScript || !open?.(hass, setup)) return undefined;
+  const { source, search } = inScript(hass), { media_content_id, media_content_type } = item;
+  return [['script', 'turn_off', { entity_id: script }], ['script', 'turn_on', { entity_id: script, variables: {
+    tv, player, source, media_content_id, media_content_type, ...(search && { search }), ...(lights && { lights }) } }]];
 }
 /** Every player that says something about the film. */
 export const filmPlayers = ({ player, tv, tvs = [], others = [] }: FilmSetup) => [player, tv, ...tvs, ...others];

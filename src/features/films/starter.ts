@@ -1,17 +1,21 @@
-// Starts something from the shelf on the TV. That may take a while: the TV wakes up and opens the app, and the app finds its server. It goes on
-// when the menu closes, so there is one for the whole page.
+// Starts something from the shelf on the TV. That may take a while: the TV wakes up and opens the app, and the app starts up. A script of the home
+// sees to it where there is one: a wall panel goes dark some seconds after the tap, and the page stops with it. Without one the page does the same
+// itself. It goes on when the menu closes, so there is one for the whole page.
 
-import { stateObj, tryService } from '../../core/ha.ts';
+import { stateObj, stateOf, tryService } from '../../core/ha.ts';
 import type { HassConnection, HassState } from '../../core/ha.ts';
 import { LiveStates } from '../../core/live-states.ts';
 import type { Call } from '../../devices/facts.ts';
-import { filmModule, filmPlayers } from '../../devices/player/film.ts';
+import { filmModule, filmPlayers, scriptStart } from '../../devices/player/film.ts';
+import { runs } from '../../devices/player/player.ts';
 import type { FilmSetup, LibraryHass, ShelfItem } from '../../devices/player/types.ts';
 
 /** How often it looks how far the TV is, when it asks for the same again, and when it gives up. A TV that was off took 26 s, once. */
 const LOOK = 500, AGAIN = 3000, PATIENCE = 90_000;
 /** So long after the start the film may need to show. On a real TV it took 4 s in its app, and 12 s through Cast. */
 const SHOWS = 20_000;
+/** The script gives up by itself, a little later than the page does. */
+const SCRIPT_ENDS = 130_000;
 
 type StartHass = LibraryHass & { connection?: HassConnection };
 /** `starts`: the call is the start itself, and not what comes before it. `again`: it is no failure when it is refused. No call: something takes its time. */
@@ -69,13 +73,37 @@ class Starter {
     this.begins(undefined);
   }
 
-  /** Whether Home Assistant has started it, or nothing when something else was tapped meanwhile. */
-  async start(hass: StartHass, setup: FilmSetup, item: ShelfItem): Promise<boolean | undefined> {
-    const run = ++this.run, ids = filmPlayers(setup).filter((id) => !!id) as string[];
-    const live = new LiveStates(hass, ids), until = Date.now() + PATIENCE, told = new Set<string>();
+  /**
+   * Whether Home Assistant has started it, or nothing when something else was tapped meanwhile, or it shows already. `lights`: the script that
+   * the home's own script for starting runs then (`scriptStart`).
+   */
+  async start(hass: StartHass, setup: FilmSetup, item: ShelfItem, lights?: string): Promise<boolean | undefined> {
+    const run = ++this.run, ids = [...filmPlayers(setup), setup.script].filter((id) => !!id) as string[];
+    const live = new LiveStates(hass, ids);
     this.home = hass.connection;
     this.before = { ...live.states };
     this.begins(item.media_content_id);
+    const calls = scriptStart(hass, setup, item, lights);
+    const started = calls ? await this.byScript(hass, setup, calls, live, run) : await this.byPage(hass, setup, item, live, run);
+    live.close();
+    if (run !== this.run) return undefined;
+    if (started) this.timer = setTimeout(() => this.begins(undefined), SHOWS);
+    else this.begins(undefined);
+    return started;
+  }
+
+  private async byScript(hass: StartHass, { script, player }: FilmSetup, calls: readonly Call[], live: LiveStates, run: number) {
+    for (const call of calls) if (!await tryService(hass, ...call)) return false;
+    const until = Date.now() + SCRIPT_ENDS;
+    // It says that it runs before Home Assistant answers the call, so one that is off is through.
+    for (let n = 0; n * LOOK < SCRIPT_ENDS && Date.now() < until && run === this.run && (!n || stateOf(live, script) === 'on'); n++) {
+      await new Promise((go) => { setTimeout(go, LOOK); });
+    }
+    return runs(stateOf(live, player));
+  }
+
+  private async byPage(hass: StartHass, setup: FilmSetup, item: ShelfItem, live: LiveStates, run: number) {
+    const until = Date.now() + PATIENCE, told = new Set<string>();
     let started = false, last = '';
     for (let n = 0, next = 0; n * LOOK < PATIENCE && Date.now() < until && run === this.run; n++) {
       const step = nextStep({ ...hass, states: Object.assign(Object.create(hass.states ?? null) as object, live.states) }, setup, item);
@@ -95,10 +123,6 @@ class Starter {
       }
       await new Promise((go) => { setTimeout(go, LOOK); });
     }
-    live.close();
-    if (run !== this.run) return undefined;
-    if (started) this.timer = setTimeout(() => this.begins(undefined), SHOWS);
-    else this.begins(undefined);
     return started;
   }
 }

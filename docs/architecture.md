@@ -198,7 +198,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Show photos over a screen that nobody uses | `RestingPhotos` in `features/photos/resting.ts`. The card says which photos and whether it may rest: `mayRest` there, `needsLook` in `features/warnings/warnings.ts` |
 | Say what it is like outside, with its icon | `outsideNow` in `devices/weather.ts` |
 | Write the time large | `clockHtml` in `ui/clock.ts` |
-| Start a film on the TV, which may be off | `starter` in `features/films/starter.ts`, one for the page. The module says what comes first (`open`) and what starts it (`play`) |
+| Start a film on the TV, which may be off | `starter` in `features/films/starter.ts`, one for the page. The module says what comes first (`open`) and what starts it (`play`). A home may have a script for it: `scriptStart` in `devices/player/film.ts` tells it what to do, and `inScript` of the module what only the module knows |
 | Have the posters before the menu opens | `readyShelf` in `features/films/shelf.ts`, with the clock of a card. `posters.ts` there keeps small copies in the browser |
 | Hear of entities without a card on the page | `LiveStates` in `core/live-states.ts` |
 | Ask for what may be refused, without Home Assistant saying so | `tryService` in `core/ha.ts` |

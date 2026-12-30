@@ -54,7 +54,7 @@ export const topics = {
     collection('sections', 'What is in it', 'format-list-bulleted', 'sections'),
   ],
   films: [
-    movie('play', 'Playback', 'play', 'name', 'room', 'tv', 'player', 'module'),
+    movie('play', 'Playback', 'play', 'name', 'room', 'tv', 'player', 'start_script', 'module'),
     movie('lights', 'Lighting', 'lightbulb-outline', 'script', 'saved', 'lamps', 'start_lights'),
     movie('more', 'More', 'dots-horizontal', 'levels', 'mode', 'artwork'),
   ],

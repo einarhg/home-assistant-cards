@@ -47,6 +47,11 @@ export interface FilmModule {
    * it is 'ready'. 'waits': nothing to do but wait. Nothing: `play` needs no app here.
    */
   open?(hass: LibraryHass | undefined, setup: FilmSetup): Call | 'ready' | 'waits' | undefined;
+  /**
+   * What a script of Home Assistant needs to know to do the same as `open`, because a screen that goes dark stops asking: what the TV calls the
+   * app, and the button that looks for its player.
+   */
+  inScript?(hass: LibraryHass | undefined): { source: string; search?: string | undefined };
   /** Starts something from the shelf on the TV for films, never on another one. Nothing while that can't be done. */
   play?(hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfItem): Call | undefined;
 }
@@ -62,4 +67,6 @@ export interface FilmSetup {
   tv?: string | undefined;
   tvs?: string[];
   others?: string[];
+  /** The home's script that starts them (home-assistant/film-start.yaml). */
+  script?: string;
 }

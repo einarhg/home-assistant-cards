@@ -38,6 +38,10 @@ function episodeOf({ title }: ShelfItem) {
   return series && { series, season: Number(season), episode: Number(episode) };
 }
 
+/** Home Assistant finds the app's player sooner when Plex is asked to look for it. */
+const searchButton = (hass: LibraryHass | undefined) =>
+  Object.entries(hass?.entities ?? {}).find(([id, its]) => id.startsWith('button.') && its?.platform === 'plex')?.[0];
+
 /** What the TV's own Plex app needs before something can start in it. */
 const inApp: NonNullable<FilmModule['open']> = (hass, { player, tv }) => {
   if (!player || !tv || player === tv || !stateObj(hass, player) || isCast(hass, player) || isMissing(stateOf(hass, tv))) return undefined;
@@ -46,9 +50,8 @@ const inApp: NonNullable<FilmModule['open']> = (hass, { player, tv }) => {
   if (!canDo(hass, tv, 'source') || (Array.isArray(sources) && !sources.includes(SOURCE))) return undefined;
   if (attrOf(hass, tv, 'source') !== SOURCE) return ['media_player', 'select_source', { entity_id: tv, source: SOURCE }];
   if (!isMissing(stateOf(hass, player))) return 'ready';
-  // The app is open, and Home Assistant finds its player sooner when Plex is asked to look for it.
-  const scan = Object.entries(hass?.entities ?? {}).find(([id, its]) => id.startsWith('button.') && its?.platform === 'plex')?.[0];
-  return scan ? ['button', 'press', { entity_id: scan }] : 'waits';
+  const search = searchButton(hass);
+  return search ? ['button', 'press', { entity_id: search }] : 'waits';
 };
 
 export const plex: FilmModule = {
@@ -88,6 +91,7 @@ export const plex: FilmModule = {
   },
 
   open: inApp,
+  inScript: (hass) => ({ source: SOURCE, search: searchButton(hass) }),
 
   play(hass, setup, { media_content_id, media_content_type }) {
     const app = inApp(hass, setup), player = app === 'ready' ? setup.player : app ? undefined : onTv(hass, setup);

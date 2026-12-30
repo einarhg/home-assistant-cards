@@ -129,6 +129,12 @@
 <button class="btn" aria-expanded="false" aria-label="What plays the film: media_player.demo_plex" data-at="films/player" data-do="f-open"><span>media_player.demo_plex<small>Not in Home Assistant</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
 <p id="hint-films/player" class="hint">A player with its own progress, or the TV itself.</p></div>
+<div class="field">
+<div aria-label="Script that starts films" role="group"><span>Script that starts films</span>
+<div class="picker">
+<button class="btn none" aria-expanded="false" aria-label="Script that starts films: None" data-at="films/start_script" data-do="f-open"><span>None</span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
+<p id="hint-films/start_script" class="hint">A blueprint makes it. With it a film starts even when the screen goes dark after the tap.</p></div>
 <details open="">
 <summary>More</summary>
 <div class="field">

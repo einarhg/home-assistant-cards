@@ -114,5 +114,6 @@ export const FILMS: LabelsOf<Films> = {
   levels: { name: 'Where changed levels are kept', hint: 'A text helper.', rare: true },
   mode: { name: 'What is going on', hint: 'A drop-down helper: a film, a break or nothing.', rare: true },
   start_lights: { name: 'Automatic film lights', hint: 'A toggle helper: what is started from the menu gets the film lights. The menu has a switch for it.' },
+  start_script: { name: 'Script that starts films', hint: 'A blueprint makes it. With it a film starts even when the screen goes dark after the tap.' },
   artwork: { name: 'Your own drawing', hint: 'An SVG of the room. Without it the menu shows bars.', rare: true },
 };

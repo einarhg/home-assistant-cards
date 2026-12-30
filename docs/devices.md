@@ -236,7 +236,7 @@ export default ({ base, numberOf }) => ({
   one that `entities` has under the ID of the button. [The cat feeder](../config/townhouse/modules/cat-feeder.js) is an example. A
   button that opens or starts something gets `confirm: true`. One that unlocks or disarms never shows.
 - **What plays films** (`films.module`) can have a shelf of what there is to watch: `shelf` gives it, with pictures of about 240 × 360 (one in Home Assistant itself starts with `/`: the cards get its address signed and make a small copy, so it may be large), what was `begun` first, and `play` the call that starts
-  one on the TV for films, or nothing while that can't be done. `app` is what a Cast player calls the app. The contract is `FilmModule` in [types.ts](../src/devices/player/types.ts).
+  one on the TV for films, or nothing while that can't be done. `app` is what a Cast player calls the app. For an app of the TV itself `open` says what comes before `play`, such as turning the TV on, and `inScript` what [a script in Home Assistant](../home-assistant/README.md#films) needs for the same. The contract is `FilmModule` in [types.ts](../src/devices/player/types.ts).
 - **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf`, `isMissing`,
   `wattsOf` for a power in watts whatever its unit, and `powerText` to write one. `silentFor` says for how many milliseconds an entity has said nothing, or `null`: with it
   a module knows which of its readings are too old. For the main entity `report_minutes` does that without code. The cards ask a module of the kind `other` again as

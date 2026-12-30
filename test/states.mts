@@ -205,6 +205,9 @@ export const films = (mode?: string) => ({
 });
 /** The same home with a switch in the menu: what is started there gets the lights for a film. */
 export const START_LIGHTS = 'input_boolean.demo_movie_start';
+/** The same, and a script that starts what is picked. */
+export const START_SCRIPT = 'script.demo_start_film';
+export const withStartScript = (settings: Settings) => { withStartLights(settings); settings.films!.start_script = START_SCRIPT; };
 export const withStartLights = (settings: Settings) => { withFilms(settings); settings.films!.start_lights = START_LIGHTS; };
 /** Plex on the TV, five seconds into an episode. */
 export const episode = (state = 'playing') => ({

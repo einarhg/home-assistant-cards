@@ -1,6 +1,6 @@
 // The menu for films, on its own and on the map.
 import assert from 'node:assert/strict';
-import { CAST, LEVELS, PLEX, SCAN, START_LIGHTS, TV, tvApp } from '../states.mts';
+import { CAST, LEVELS, PLEX, SCAN, START_LIGHTS, START_SCRIPT, TV, tvApp } from '../states.mts';
 import { offerNewerCards, setState } from './common.mts';
 import type { Behavior } from './common.mts';
 
@@ -232,6 +232,24 @@ export const filmShelf: Behavior[] = [
       await now(tvApp('Plex', 'idle'));
       assert.equal(await sent(4), `media_player.play_media {"entity_id":"${PLEX}","media_content_id":"plex://demo/21","media_content_type":"movie"}`);
       assert.match(String(await sent(5)), /^script\.demo_movie .*"film"/);
+    },
+  },
+  {
+    name: 'with a script of the home for it one tap is all: it gets the film, the TV, its app and the lights', scenario: 'films-shelf-script',
+    async check(page) {
+      const says = (state: string) => page.evaluate(([id, state]) => { for (const feed of [...window.feeds]) feed({ [id!]: { state: state! } } as never); }, [START_SCRIPT, state]);
+      await page.locator('button.poster').nth(2).click();
+      await page.waitForFunction(() => window.calls.length === 2);
+      await says('on');
+      const [off, on] = await page.evaluate(() => window.calls);
+      assert.equal(off, `script.turn_off {"entity_id":"${START_SCRIPT}"}`);
+      assert.deepEqual(JSON.parse(on!.replace('script.turn_on ', '')), { entity_id: START_SCRIPT, variables: { tv: TV, player: PLEX, source: 'Plex',
+        media_content_id: 'plex://demo/21', media_content_type: 'movie', search: SCAN, lights: 'script.demo_movie' } });
+      await page.waitForTimeout(1300); // the page itself asks for nothing more
+      assert.equal(await page.locator('.poster[aria-busy=true] b').textContent(), 'Starting…');
+      await says('off'); // it gave up, and no film is on
+      await page.locator('.toast.on', { hasText: 'Could not start' }).waitFor();
+      assert.equal(await page.evaluate(() => window.calls.length), 2);
     },
   },
   {

@@ -10,6 +10,7 @@ Create the corresponding script or automation, fill in its inputs and verify it 
 | Blueprint | Makes | For |
 |---|---|---|
 | [film-lights.yaml](film-lights.yaml) | A script | The menu for films: `films.script` |
+| [film-start.yaml](film-start.yaml) | A script | Starts what is picked from the menu, also when the screen goes dark: `films.start_script` |
 | [film-follow.yaml](film-follow.yaml) | An automation | Lights that follow the film: up in a pause, down when it goes on, restored when the TV goes off |
 | [appliance-waiting.yaml](appliance-waiting.yaml) | An automation | "Laundry waiting" for an appliance that says what it does: `waiting` |
 | [appliance-waiting-power.yaml](appliance-waiting-power.yaml) | An automation | The same for an appliance on a plug that measures power |
@@ -52,6 +53,11 @@ If the script itself is broken, repair it in Home Assistant before retrying.
 3. The automation from `film-follow.yaml`, if the lights should follow the player.
 4. A toggle (`input_boolean`) for `films.start_lights`, if the menu should have a switch for
    [automatic film lights](../docs/cards.md#new-to-watch). The cards read it themselves: it needs no automation.
+5. The script from `film-start.yaml` for `films.start_script`, if films should start from a wall panel. Its screen goes dark
+   some seconds after the tap, and the page stops with it. Until then the page can only start a film whose TV is ready at once.
+   There is nothing to fill in: the cards say what to start, on which TV, in which app, and which script sets the lights. It
+   needs `films.player` and a TV that Home Assistant can switch to the app, and no lights or lamps at all. While the app starts
+   up it refuses the film, and each time Home Assistant writes that into its log.
 
 For the suggested inputs, draft `films` with the planned entity IDs. Use `blueprints` from the
 [settings inspection](../config/README.md#inspect-before-saving) before installation or **Filled in from the settings**

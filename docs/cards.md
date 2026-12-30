@@ -558,7 +558,8 @@ controls take the place of the posters. New in 3.1.0. Up to 3.3.0 it took two ta
 - **Automatic film lights:** with a toggle helper as [`films.start_lights`](settings.md#films) the menu has a switch beside the posters. While it is on, what is started here also gets the lights for a film, as
   **Film lights** would set them, once Home Assistant has accepted it. It counts for every screen. With a lamp that is offline the film starts and the lights stay as they are. New in 3.4.0.
 - **It starts in the TV's own Plex app,** if `films.player` is the player of that app and Home Assistant can switch the TV to Plex. The TV is turned on first if it is off, and the app opened. That took
-  5 seconds on one TV with the app in memory, and up to half a minute from off. It goes on when the menu closes, not when the page does. If somebody turns the TV off or switches it to something else
+  5 seconds on one TV with the app in memory, and up to half a minute from off. It goes on when the menu closes, not when the page does or the screen goes dark: a wall panel
+  needs [a script in Home Assistant](../home-assistant/README.md#films) for it, as [`films.start_script`](settings.md#films) (new in 3.5.0). If somebody turns the TV off or switches it to something else
   meanwhile, that counts. So lights that [follow the player](../home-assistant/README.md#films) follow a film from here too. New in 3.4.0. The app has to let other devices control it: where its own settings have **Advertise as player**, that has to be on.
 - **To turn the TV on,** Home Assistant needs its own way to wake it, such as an automation with the trigger of LG's integration and a signal over the network.
 - **Otherwise it starts through Cast,** where the TV has its Cast player under [`also`](settings.md#kind-tv). Any Cast player can show the library, but only the one of the TV for films gets a film.

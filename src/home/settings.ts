@@ -294,6 +294,8 @@ const films = object({
   mode: maybe(about('A drop-down helper with what is going on', entity('input_select'))),
   start_lights: maybe(about('A toggle helper: whether what is started from the menu gets the lights for a film. The menu has a switch for it. It needs'
     + ' `script`. New in 3.4.0', entity('input_boolean'))),
+  start_script: maybe(about('A script that starts what was picked from the menu in the app of the TV, also when the screen goes dark after the tap.'
+    + ' home-assistant/README.md says how it is made. It needs `player`, the player of that app. New in 3.5.0', entity('script'))),
   artwork: maybe(about('Your own SVG drawing of the room. Without it the menu shows level bars', drawing)),
 });
 
