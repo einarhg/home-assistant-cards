@@ -181,6 +181,58 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     ]);
   },
 }, {
+  name: 'plain glass blurs nothing on any page of a panel, and only where it is asked for', scenario: 'movie',
+  async check(page) {
+    /** How much blurs what is behind it, also in the cards within this one. */
+    const blurred = () => page.evaluate(() => {
+      const within = (root: ShadowRoot): Element[] => [...root.querySelectorAll('*')].flatMap((el) => [el, ...(el.shadowRoot ? within(el.shadowRoot) : [])]);
+      return within(window.testCard().root).filter((el) => getComputedStyle(el).backdropFilter.startsWith('blur')).length;
+    });
+    const colour = () => page.locator('.card').first().evaluate((el) => getComputedStyle(el).backgroundColor);
+    const glass = async () => ({ blurred: await blurred(), colour: await colour() });
+    await page.evaluate(() => window.testCard().card.setConfig({}));
+    await page.locator('.card.light').waitFor();
+    const usual = await glass();
+    await page.evaluate(() => window.testCard().card.setConfig({ glass: 'plain' }));
+    const plain = await glass();
+    assert.equal(plain.blurred, 0);
+    assert.notEqual(plain.colour, usual.colour, 'nearly solid');
+    await page.evaluate(() => window.testCard().card.setConfig({ glass: 'plain', page: 'movie' }));
+    await page.locator('movie-night-card').waitFor();
+    assert.equal(await blurred(), 0);
+    await page.evaluate(() => window.testCard().card.setConfig({ glass: 'milky' }));
+    assert.match(await page.locator('.trouble').innerText(), /frosted or plain/);
+    await page.evaluate(() => window.testCard().card.setConfig({ glass: 'frosted' }));
+    await page.locator('.card.light').waitFor();
+    assert.deepEqual(await glass(), usual);
+  },
+}, {
+  name: 'what a panel doesn’t show takes it no work, and what it shows is there at once', scenario: 'home-now',
+  async check(page) {
+    const worked = await page.evaluate(async () => {
+      const { card } = window.testCard(), counted = card as typeof card & { signature(hass: unknown): string };
+      const { signature } = counted;
+      let times = 0;
+      counted.signature = function count(hass) {
+        times++;
+        return signature.call(this, hass);
+      };
+      const change = (id: string, state: string) => {
+        times = 0;
+        card.hass = { ...card.hass, states: { ...card.hass.states, [id]: { ...card.hass.states[id], state } } };
+        return times;
+      };
+      change('sensor.of_another_room', '0'); // one more entity: it might be a speaker or a scene
+      const other = [change('sensor.of_another_room', '1'), change('sensor.of_another_room', '2')];
+      const light = Object.keys(card.hass.states).filter((id) => id.startsWith('light.')).map((id) => change(id, 'unavailable'));
+      const own = card.hass;
+      times = 0;
+      card.hass = own;
+      return { other, light: light.some((n) => n === 1), clock: times };
+    });
+    assert.deepEqual(worked, { other: [0, 0], light: true, clock: 1 });
+  },
+}, {
   name: 'bad hide options stay on this panel and recover on correction', scenario: 'home-now',
   async check(page) {
     await page.evaluate(() => window.testCard().card.setConfig({ hide: true }));

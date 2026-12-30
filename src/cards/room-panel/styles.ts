@@ -8,12 +8,15 @@ import { dialGlowCss } from '../../features/climate/dial.ts';
 import { pageWeatherCss } from '../../features/floorplan/outside/page-weather.ts';
 import { playerCss, playerPageCss, playerStripCss } from '../../features/music/music.ts';
 import { restingCss } from '../../features/photos/resting.ts';
+import { breathing } from '../../ui/beat.ts';
 import { buttonCss } from '../../ui/button.ts';
 import { cardLevelCss, levelBarRowCss, levelBarTallCss } from '../../ui/level-bar.ts';
 import { selectorCss } from '../../ui/selector.ts';
-import { animationsCss, cardCss, chipsCss, dangerCss, EDGE, headerCss, LOOSE, px, screenCss, SOFT, TYPE, u } from '../../ui/styles.ts';
+import { animationsCss, cardCss, chipsCss, dangerCss, EDGE, headerCss, LOOSE, PULSE, px, screenCss, SOFT, TYPE, u } from '../../ui/styles.ts';
 import { SHORT, WHOLE } from './space.ts';
 
+/** The light round the chip that says that laundry is waiting. */
+const WAITS = breathing('lwglow', 8, (strength) => `box-shadow:0 0 ${u(2.5)} rgba(245,182,110,${+(0.45 * strength).toFixed(4)})`);
 /** The height of a button, and the row a back button takes at the top left. */
 const TAP = u(12.8);
 const TOP = u(2.2);
@@ -50,8 +53,7 @@ export const CSS = [
   `.head .btn:not(.round){padding:0 ${px(12)};gap:${px(6)}}`,
   '.head .chip[class=chip]{flex:none}', // a reading, such as the weather's
   // the Laundry waiting chip glows
-  '.lwp{animation:lwglow 6s ease-in-out infinite}',
-  `@keyframes lwglow{0%,100%{box-shadow:0 0 0 rgba(245,182,110,0)}50%{box-shadow:0 0 ${u(2.5)} rgba(245,182,110,.45)}}`,
+  `.lwp{animation:${WAITS.run}}${WAITS.keyframes}`,
 
   // --- home: thermostat ---
   `.therm{grid-area:therm;display:flex;flex-direction:column;padding:${u(1.6)} ${u(1.8)}}`,
@@ -64,9 +66,8 @@ export const CSS = [
   '.modes{flex:1}.modes.btn{flex:none;margin-left:auto}',
   `.modes>.mode{padding:0;min-width:${px(44)};min-height:${px(44)}}`,
   `.modes ha-icon{--mdc-icon-size:${px(24)}}`,
-  // its glow animations
-  '@keyframes flick{0%,100%{opacity:1}50%{opacity:.82}}',
-  '.shine{animation:pulse 2.6s ease-in-out infinite}',
+  // its glow, and that of the bulb
+  `.shine{animation:${PULSE.run}}`,
   dialGlowCss,
 
   // --- home: the light: a dimmer over the tile's whole top, its lamps, two scenes ---

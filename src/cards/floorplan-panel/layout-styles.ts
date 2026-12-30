@@ -1,6 +1,6 @@
 // How the page fits phones, unfolded phones and tall screens.
 
-import { BOTTOM_EDGE, CORNER, EDGE, FAINT, LOOSE, px, SHADE, TOP_EDGE, TRAY, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, CORNER, EDGE, FAINT, frost, LOOSE, px, SHADE, TOP_EDGE, TRAY, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
 import { LOWEST_PLAN, PANEL_PEEK } from './layout.ts';
 
 export const layoutCss = [
@@ -76,7 +76,7 @@ export const layoutCss = [
   :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;
     touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
   :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;margin-inline:calc(-1*var(--edge));padding:var(--edge);
-    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+    -webkit-backdrop-filter:${frost(14)};backdrop-filter:${frost(14)}}
   :host(.stacked.narrow) .head{padding-block:8px}
   ${withoutBlur(`:host(:is(.medium,.compact,.isport)) .head{background:${SHADE},var(--sky);background-size:100% ${pageHeight('100dvh')}}`)}
   :host(:is(.medium,.compact,.isport)) .main{flex:1 0 auto;overflow:visible}

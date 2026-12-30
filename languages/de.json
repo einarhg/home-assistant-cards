@@ -673,6 +673,7 @@
       "Go on with {title}": "{title} fortsetzen",
       "Starting… [film]": "Startet…",
       "{title} starts on {tv}": "{title} startet auf {tv}",
+      "Could not start {title}": "{title} konnte nicht gestartet werden",
       "Turn the TV on to start one from here": "Zum Starten hier den Fernseher einschalten",
       "This home has no settings for films": "Für dieses Zuhause gibt es keine Filmeinstellungen"
     },
@@ -973,6 +974,7 @@
       "After {time} without a touch": "Nach {time} ohne Berührung",
       "Not while guest mode is on": "Nicht, solange der Gästemodus an ist",
       "Set hide to a list of films, music or photos": "Für hide eine Liste mit films, music oder photos angeben",
+      "Set glass to frosted or plain": "Für glass entweder frosted oder plain angeben",
       "This card cannot use device “{id}”": "Diese Karte kann das Gerät „{id}“ nicht verwenden",
       "This home has no {option} “{id}”": "Kein Eintrag „{id}“ für {option} in diesem Zuhause",
       "This card’s options on the dashboard name it.": "Der Eintrag steht in den Kartenoptionen im Dashboard.",

@@ -5,10 +5,12 @@ import test from 'node:test';
 import { KeptList } from '../../src/core/kept-list.ts';
 import { episodeText, filmModule, filmSetup, readFilm } from '../../src/devices/player/film.ts';
 import type { FilmSetup, LibraryHass } from '../../src/devices/player/types.ts';
-import { FilmShelf, startCall } from '../../src/features/films/shelf.ts';
+import { Posters } from '../../src/features/films/posters.ts';
+import { readyShelf } from '../../src/features/films/shelf.ts';
+import { canStart } from '../../src/features/films/starter.ts';
 import { readHome } from '../../src/home/home.ts';
 import { loadModules, useModules } from '../../src/home/modules.ts';
-import { CAST, PLEX, SHELF, SHELF_AWAY, TV } from '../states.mts';
+import { CAST, PLEX, SHELF, TV } from '../states.mts';
 
 const setup: FilmSetup = { player: PLEX, module: 'plex', tv: TV, others: [CAST] };
 const OTHER = 'media_player.office_cast';
@@ -70,32 +72,34 @@ test('a home without series has its films, and one where no shelf answers has no
   assert.deepEqual(nobody.asked, [], 'nobody to ask');
 });
 
-test('Plex makes the pictures small at home, and elsewhere they come from Home Assistant', async () => {
-  const picture = async (thumbnail: unknown) => (await shelf(made({ [CAST]: 'off' }, {
-    [hub('home.continue')]: { children: [] }, [hub('home.ondeck')]: { children: [] }, [hub('home.movies.recent')]: { children: [{ ...item(1, 'movie', 'One'), thumbnail }] }, [hub('home.television.recent')]: { children: [] },
+test('every picture comes from Home Assistant itself, and never with Plex’s own key', async () => {
+  const picture = async (thumbnail: unknown, id = 'plex://demo/1') => (await shelf(made({ [CAST]: 'off' }, {
+    [hub('home.continue')]: { children: [] }, [hub('home.ondeck')]: { children: [] }, [hub('home.movies.recent')]: { children: [{ ...item(1, 'movie', 'One'), media_content_id: id, thumbnail }] },
+    [hub('home.television.recent')]: { children: [] },
   }).hass))[0]!.thumbnail;
-  const small = new URL((await picture('https://plex.test:32400/library/metadata/1/thumb/2?X-Plex-Token=test'))!);
-  assert.deepEqual([small.origin, small.pathname, small.searchParams.get('url'), small.searchParams.get('width'), small.searchParams.get('X-Plex-Token')],
-    ['https://plex.test:32400', '/photo/:/transcode', '/library/metadata/1/thumb/2', '240', 'test']);
-  // From elsewhere Home Assistant gives an address of its own, in full size. Whatever else isn't Plex's shows nothing.
-  assert.equal(await picture('/api/plex_image_proxy/demo/1'), '/api/plex_image_proxy/demo/1');
-  for (const other of ['/api/config', 'https://plex.test:32400/library/metadata/1/thumb/2', 'javascript:alert(1)', 'https://', '', null]) assert.equal(await picture(other), null);
+  for (const address of ['https://plex.test:32400/library/metadata/1/thumb/2?X-Plex-Token=test', '/api/plex_image_proxy/demo/1']) assert.equal(await picture(address), '/api/plex_image_proxy/demo/1');
+  assert.deepEqual([await picture(null), await picture('https://plex.test/1', 'other://demo/1')], [null, null]);
 });
 
-test('Home Assistant signs the addresses of its own pictures, and one that it doesn’t sign is left out', async () => {
-  const { hass } = made({ [CAST]: 'off' }, SHELF_AWAY.ws), signed: unknown[] = [];
-  const callWS = async (message: Record<string, unknown>) => {
-    if (message.type !== 'auth/sign_path') return hass.callWS!(message as never);
-    signed.push(message.expires);
-    if (message.path === '/api/plex_image_proxy/demo/22') throw new Error('No');
-    return { path: `${String(message.path)}?authSig=test` };
-  };
-  const list = await new Promise<FilmShelf>((done) => {
-    const one = new FilmShelf(() => done(one));
-    one.connect({ ...hass, callWS, hassUrl: (path: string) => `https://home.test${path}` } as never, setup);
-  });
-  assert.deepEqual(list.items.map(({ thumbnail }) => thumbnail), [24, 11, 21, 32, null, null, 23, 25].map((n) => n && `https://home.test/api/plex_image_proxy/demo/${n}?authSig=test`));
-  assert.ok(signed.length === 7 && signed.every((seconds) => Number(seconds) > 30 * 60), 'for longer than the list is kept');
+test('posters are made small one after the other, kept without an address, and only new ones the next time', async (t) => {
+  const store: Record<string, string> = {}, page = globalThis as Record<string, unknown>;
+  page.localStorage = { getItem: (key: string) => store[key] ?? null, setItem: (key: string, value: string) => { store[key] = value; } };
+  t.after(() => { delete page.localStorage; });
+  const own = (n: number, thumbnail: string | null = `/api/plex_image_proxy/demo/${n}`) => ({ ...item(n, 'movie', `Film ${n}`), thumbnail }), made: string[] = [];
+  const hass = { callWS: async ({ path }: Record<string, unknown>) => ({ path: `${String(path)}?authSig=test` }) } as never;
+  const posters = () => new Posters(async (url) => { if (url.includes('/3?')) throw new Error('No'); made.push(url); return `small ${made.length}`; });
+  const first = posters(), other = own(5, 'https://jelly.test/5?key=secret');
+  await first.take(hass, 'plex', [own(1), own(2), own(3), other], 1000);
+  assert.deepEqual(made, [1, 2].map((n) => `/api/plex_image_proxy/demo/${n}?authSig=test`));
+  assert.deepEqual([own(1), own(2), own(3), other].map((one) => first.of(one)), ['small 1', 'small 2', undefined, 'https://jelly.test/5?key=secret']);
+  assert.doesNotMatch(Object.values(store).join(), /secret|authSig/);
+  const second = posters();
+  assert.equal(second.recall('another'), undefined);
+  assert.deepEqual([second.recall('plex')!.items.length, second.recall('plex')!.at, second.of(own(2))], [4, 1000, 'small 2']);
+  await second.take(hass, 'plex', [own(4), own(2)]);
+  assert.deepEqual([made.length, second.of(own(2)), second.of(own(4)), second.of(own(1))], [3, 'small 2', 'small 3', undefined]);
+  store['home-cards-shelf'] = 'not JSON';
+  assert.equal(posters().recall('plex'), undefined);
 });
 
 test('a film starts on the TV for films, and on no other one', () => {
@@ -174,6 +178,28 @@ test('a home’s own module can give another app a shelf, and one that fails sta
   t.after(() => useModules(new Map()));
   const { hass } = made({ [CAST]: 'off' }), own = { player: CAST, module: 'jelly' }, one = item(1, 'movie', 'Tide');
   assert.deepEqual((await filmModule(own).shelf!(hass, own)).map(({ title }) => title), ['Tide']);
-  assert.deepEqual(startCall(hass, own, one)?.slice(0, 2), ['media_player', 'play_media']);
-  assert.equal(startCall(hass, { player: CAST, module: 'broken' }, one), undefined);
+  assert.equal(canStart(hass, own, one), true);
+  assert.equal(canStart(hass, { player: CAST, module: 'broken' }, one), false);
+});
+
+test('the posters are asked for before the menu opens, once an hour, and not on a page that nobody sees or that saves data', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: 50_000_000 });
+  const { hass, asked } = made({ [CAST]: 'off' }), page = globalThis as Record<string, unknown>, seen = { hidden: true }, own = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!;
+  const settled = () => new Promise((done) => { setImmediate(done); });
+  page.document = seen;
+  const saves = (saveData: boolean) => Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { connection: { saveData } } });
+  t.after(() => { delete page.document; Object.defineProperty(globalThis, 'navigator', own); });
+  const look = async () => { readyShelf(hass, setup); for (let i = 0; i < 6; i++) await settled(); return asked.length; };
+  saves(false);
+  assert.equal(await look(), 0);
+  seen.hidden = false;
+  saves(true);
+  assert.equal(await look(), 0);
+  saves(false);
+  const once = await look();
+  assert.ok(once > 0);
+  t.mock.timers.tick(59 * 60_000);
+  assert.equal(await look(), once);
+  t.mock.timers.tick(2 * 60_000);
+  assert.equal(await look(), 2 * once);
 });

@@ -26,23 +26,23 @@
 <div class="posters begun">
 <button class="poster" aria-busy="false" aria-label="Go on with Salt (2024)" data-a="watch" data-i="0" title="Salt (2024)"><span class="pic">
 <ha-icon icon="mdi:play-circle-outline"></ha-icon>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F24%2Fthumb%2F1&amp;X-Plex-Token=test"></span><span class="name">Salt (2024)</span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span><span class="name">Salt (2024)</span></button>
 <button class="poster" aria-busy="false" aria-label="Go on with Harbour Lights - S01E03 - Low water" data-a="watch" data-i="1" title="Harbour Lights - S01E03 - Low water"><span class="pic">
 <ha-icon icon="mdi:play-circle-outline"></ha-icon>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F11%2Fthumb%2F1&amp;X-Plex-Token=test"></span><span class="name">Harbour Lights</span><span class="which">S1 · E3</span></button></div>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span><span class="name">Harbour Lights</span><span class="which">S1 · E3</span></button></div>
 <h3>New to watch</h3>
 <div class="posters">
 <button class="poster" aria-busy="false" aria-label="Play The Lantern Maker (2026)" data-a="watch" data-i="2" title="The Lantern Maker (2026)"><span class="pic"><span class="name">The Lantern Maker (2026)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F21%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button>
 <button class="poster" aria-busy="false" aria-label="Play Understudies - Season 2" data-a="watch" data-i="3" title="Understudies - Season 2"><span class="pic"><span class="name">Understudies - Season 2</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F32%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button>
 <button class="poster" aria-busy="false" aria-label="Play Nine Quiet Miles (2025)" data-a="watch" data-i="4" title="Nine Quiet Miles (2025)"><span class="pic"><span class="name">Nine Quiet Miles (2025)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F22%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button>
 <button class="poster" aria-busy="false" aria-label="Play The Allotment (2026)" data-a="watch" data-i="5" title="The Allotment (2026)"><span class="pic"><span class="name">The Allotment (2026)</span></span></button>
 <button class="poster" aria-busy="false" aria-label="Play Paper Orchard (2026)" data-a="watch" data-i="6" title="Paper Orchard (2026)"><span class="pic"><span class="name">Paper Orchard (2026)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F23%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button>
 <button class="poster" aria-busy="false" aria-label="Play Twelve Ferries (2023)" data-a="watch" data-i="7" title="Twelve Ferries (2023)"><span class="pic"><span class="name">Twelve Ferries (2023)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F25%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button></div></section>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="data:image/jpeg"></span></button></div></section>
 <button class="btn quiet edit" data-a="edit">
 <ha-icon icon="mdi:tune"></ha-icon>Edit presets</button></article></main>
 <div class="toast" role="status"></div>
@@ -74,7 +74,7 @@
   tap 2: toast "Twelve Ferries (2023) starts on TV"
 
 ## CSS
-:host{display:block;color:#f5f8fc;background:#0b1424;--tile:var(--glass,#15243a99);--frost:blur(12px);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}
+:host{display:block;color:#f5f8fc;background:#0b1424;--tile:var(--glass,#15243a99);--frost:var(--blur,blur(12px));font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}
 :host(:not([embedded])){box-shadow:0 var(--safe-area-inset-bottom,0px) var(--under,#0b1424)}
 *{box-sizing:border-box}
 @supports (-moz-appearance:none){*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -82,7 +82,7 @@
 :host([embedded]){background:transparent}
 :host([embedded]) main{display:block;min-height:0;padding:0;background:none}
 main{min-height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));padding:clamp(8px,4cqw,60px) clamp(8px,3cqw,34px);background:radial-gradient(ellipse at top,#1b2c43,transparent 80%);display:grid;align-content:safe center}
-article{margin:auto;width:min(100%,920px);padding:clamp(14px,3cqw,28px);--tile:transparent;--frost:none;background:var(--glass,#15243a99);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:calc(var(--s,1px)*20);background:#15243a}
+article{margin:auto;width:min(100%,920px);padding:clamp(14px,3cqw,28px);--tile:transparent;--frost:none;background:var(--glass,#15243a99);-webkit-backdrop-filter:var(--blur,blur(12px));backdrop-filter:var(--blur,blur(12px));border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:calc(var(--s,1px)*20);background:#15243a}
 :host([embedded]) article{padding:calc(var(--s,1px)*16);background:var(--glass,#15243a99)}
 header,footer,h2{display:flex;align-items:center;gap:calc(var(--s,1px)*10)}
 header,footer{flex-wrap:wrap;justify-content:space-between}

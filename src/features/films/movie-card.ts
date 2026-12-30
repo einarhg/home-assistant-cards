@@ -9,7 +9,9 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 import type { Films } from '../../home/home.ts';
 import { canSet, filmLights, isPreset, presetCall, PRESETS, presetsHtml } from './lights.ts';
 import { controlFilm, filmCss, filmHtml, noFilmText, tickFilm } from './player.ts';
-import { FilmShelf, shelfCss, shelfHtml, startCall } from './shelf.ts';
+import { posters } from './posters.ts';
+import { FilmShelf, shelfCss, shelfHtml } from './shelf.ts';
+import { canStart, starter } from './starter.ts';
 import { html, raw } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { dragLevel, levelKey, levelBarHtml, levelBarRowCss } from '../../ui/level-bar.ts';
@@ -62,9 +64,6 @@ const wideCss = `@media (orientation:landscape){
   `)}}
 `;
 
-/** For so long a poster says that it starts. On a real TV the film showed after 12 s. */
-const STARTS = 20000;
-
 interface MovieHass extends PlayerHass, HassServices, HassWebSocket {}
 
 export class Movie extends BaseCard<object, MovieHass> {
@@ -74,9 +73,8 @@ export class Movie extends BaseCard<object, MovieHass> {
   tab: Preset = 'film';
   message = '';
   private shelf = new FilmShelf(() => { if (this.isConnected) this.redraw(); });
-  /** What was tapped on the shelf and isn't on the TV yet. */
-  private starting: string | undefined;
-  private startTimer: ReturnType<typeof setTimeout> | undefined;
+  /** What ends hearing of a poster that is ready, or that starts. */
+  private ends: (() => void)[] = [];
 
   constructor() {
     super();
@@ -111,7 +109,6 @@ export class Movie extends BaseCard<object, MovieHass> {
     this.draft = null;
     this.pending = false;
     this.shelf.reset();
-    this.begins(undefined);
   }
   override signature(h: HassStates | undefined) {
     const { films, setup } = this;
@@ -122,14 +119,18 @@ export class Movie extends BaseCard<object, MovieHass> {
   }
   timer?: ReturnType<typeof setInterval>;
   get playerId() { return filmOn(this.hass, this.setup); }
-  override start() { this.afterRender(); }
+  override start() {
+    const changed = () => this.redraw();
+    this.ends = [posters.listen(changed), starter.listen(changed)];
+    this.afterRender();
+  }
   override stop() {
     clearInterval(this.timer);
-    this.begins(undefined);
+    for (const end of this.ends.splice(0)) end();
   }
   override afterRender() {
     clearInterval(this.timer);
-    if (this.playerId) this.begins(undefined);
+    if (this.playerId) starter.done();
     if (!this.isConnected || !this.shadowRoot.querySelector('progress')) return;
     this.tick();
     if (isRunning(this.hass, this.playerId)) this.timer = setInterval(() => this.tick(), 1000);
@@ -212,29 +213,13 @@ export class Movie extends BaseCard<object, MovieHass> {
   }
   /** A tap on a poster starts it on the TV. Another tap on it does nothing until it is there, and one on another poster starts that instead. */
   private async watch(i: number) {
-    const { setup, shelf: { items: { [i]: item } } } = this, id = item?.media_content_id;
-    const call = item && id !== this.starting && startCall(this.hass, setup, item);
-    if (!call) return;
-    this.begins(id);
-    this.redraw();
-    const accepted = this.call(...call);
-    await this.report(accepted, say('{title} starts on {tv}', { title: item.title, tv: filmTv(this.home)?.name ?? say('TV') }));
-    if (await accepted) {
-      const { lights } = this;
-      if (this.startLights === 'on' && lights.on !== 'film' && canSet(lights, 'film')) await this.set('film');
-    } else if (this.starting === id) {
-      this.begins(undefined);
-      this.redraw();
-    }
-  }
-  /** The film takes the place of the posters once the TV shows it. If it never does, this one can be tapped again. */
-  private begins(id: string | undefined) {
-    clearTimeout(this.startTimer);
-    this.starting = id;
-    if (id) this.startTimer = setTimeout(() => {
-      this.starting = undefined;
-      this.redraw();
-    }, STARTS);
+    const { hass, setup, shelf: { items: { [i]: item }, settles } } = this;
+    if (!hass || !item || settles || item.media_content_id === starter.starting(hass) || !canStart(hass, setup, item)) return;
+    const started = await starter.start(hass, setup, item), { title } = item;
+    if (started === undefined) return; // something else was tapped meanwhile
+    this.toast(started ? say('{title} starts on {tv}', { title, tv: filmTv(this.home)?.name ?? say('TV') }) : say('Could not start {title}', { title }));
+    const { lights } = this;
+    if (started && this.startLights === 'on' && lights.on !== 'film' && canSet(lights, 'film')) await this.set('film');
   }
   /** The levels kept in the helper. A lamp it doesn't have yet gets the ones of the settings. */
   private levelsFrom(text: string): Levels {
@@ -311,9 +296,9 @@ export class Movie extends BaseCard<object, MovieHass> {
     const { setup, lights, playerId, shelf } = this;
     const levels = films.lamps.map((group) => this.level(group));
     // Nothing scrolls on a wall panel: there the posters have the place of the drawing, until the lights are set and nothing starts.
-    const wide = this.hasAttribute('wide'), browse = !playerId && (!(wide && lights.saved) || !!this.starting);
+    const wide = this.hasAttribute('wide'), browse = !playerId && (!(wide && lights.saved) || !!starter.starting(this.hass));
     if (browse) shelf.connect(this.hass, setup);
-    const posters = browse ? shelfHtml(this.hass, setup, shelf, this.starting) : '';
+    const posters = browse ? shelfHtml(this.hass, setup, shelf, starter.starting(this.hass)) : '';
     const row = (act: string, name: string, on: boolean, busy = false) => html`<button class="row ${act === 'toggle' ? 'follow' : act}" data-a=${act}
       role="switch" aria-checked=${on} ?disabled=${busy}>${name} ${haIcon(`mdi:toggle-switch${on ? '' : '-off-outline'}`)}</button>`;
     return html`<header>

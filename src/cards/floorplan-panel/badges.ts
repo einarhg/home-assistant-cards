@@ -140,7 +140,7 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
 function toned(root: ShadowRoot, { id, name }: Device, tone: string, says: string) {
   const el = root.getElementById('bd-' + id);
   if (el) {
-    el.className = 'bd ' + tone;
+    if (el.className !== 'bd ' + tone) el.className = 'bd ' + tone;
     const named = says.toLowerCase().includes(name.toLowerCase()); // "Empty washer" says enough
     el.setAttribute('aria-label', named ? says : [name, says].filter(Boolean).join(' · '));
   }
@@ -151,12 +151,14 @@ function write(el: Element, text: string) {
   if (el.textContent !== text) el.textContent = text;
 }
 
+/** The badges of one kind of device. */
+export function drawKind<K extends Device['kind']>(root: ShadowRoot, model: PlanModel, kind: K) {
+  for (const device of model.placed(kind)) DRAW[kind]?.(root, model.hass, device, model);
+}
+
 export function drawBadges(root: ShadowRoot, model: PlanModel) {
   const { hass } = model;
-  const drawAll = <K extends Device['kind']>(kind: K) => {
-    for (const device of model.placed(kind)) DRAW[kind]?.(root, hass, device, model);
-  };
-  for (const kind of Object.keys(DRAW) as Device['kind'][]) drawAll(kind);
+  for (const kind of Object.keys(DRAW) as Device['kind'][]) drawKind(root, model, kind);
   const heaters = model.placed('heater');
   const steaming = heaters.some((heater) => {
     const status = readHeater(hass, heater);

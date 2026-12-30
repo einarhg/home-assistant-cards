@@ -42,6 +42,27 @@ In [the settings document](settings.md#home) the choice is `home.background_styl
 All four keep the light and shadows on the plan, snow on the ground, the forecast and warnings. A room panel playing music
 still shows the cover of the album when it has one.
 
+## Slow screens
+
+A small wall panel has a weak graphics chip, and drawing is most of its work. All that moves on the cards moves in few steps and at the same moments, so a
+panel that nobody touches draws a few times a second, or thirty in the rain, and not sixty. If one is still slow, try these in this order:
+
+1. **Plain glass:** `glass: plain` on the card. Nothing behind its buttons and cards is blurred any more, and they are nearly solid. It
+   takes any card, and the cards that open within it have it too. `glass: frosted`, or no such line, is the usual look. New in 3.4.0.
+2. **Less motion** in the settings of the device, for example **Remove animations** on Android and **Reduce Motion** on an iPad. The weather stands
+   still then, and the glows are steady.
+3. **A calmer [background](#background-style)** for the whole home. On the map only `ribbons` has no moving weather, on the other pages `classic`
+   has none either.
+
+```yaml
+type: custom:room-panel-card
+room: study
+page: home
+glass: plain
+```
+
+An option counts for every screen that shows the dashboard. Give a slow tablet a dashboard of its own if the others should keep the frosted glass.
+
 ## Home Map
 
 `custom:floorplan-panel-card`
@@ -49,6 +70,7 @@ still shows the cover of the album when it has one.
 | Option | What it does |
 |---|---|
 | `floor` | The floor that shows first, by its ID. The first one unless set |
+| `glass` | `plain` for a [slow screen](#slow-screens) |
 
 With one available tab the map opens it without a tab bar. If Home is left out, a missing or outdated link opens the first available tab.
 With no available tabs the plan opens on Home.
@@ -128,7 +150,6 @@ rain, snow and fog are all round it, and stay out of the rooms. A room that is
   and the lamps on the way out.
 
 Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still.
-That is also the way to spare a slow wall tablet.
 
 With no room selected, the side panel begins with the home's buttons (`actions`), followed by [music and films](#music-and-films) and weather.
 A running script shows **Stop**. Holding Enter cannot confirm a command. Press again after releasing the key.
@@ -418,6 +439,7 @@ are one lamp.
 | `room` | Room ID from the settings. Defaults to the main room. An unknown ID displays an error |
 | `page` | Use `home` and, if needed, `music` in separate panel views |
 | `hide` | List any combination of `films`, `music` and [`photos`](#photos-when-nobody-uses-the-screen). Invalid values display an error |
+| `glass` | `plain` for a [slow panel](#slow-screens). Set it on the music view too |
 
 For a study panel with music but no films or idle photos, use this card configuration. Apply the same
 `room` and `hide` options to the music view.
@@ -528,18 +550,20 @@ With the module `plex`, the menu says what there is to watch while no film is on
 - **New to watch:** six posters, the newest films and series in turn. A series is there once, however many of its episodes are new, and not when it is
   in the row above. Plex doesn't tell Home Assistant when something was added.
 
-A tap on one starts it on the TV, where it was left. That takes some seconds, and the poster says so meanwhile: another tap on it does nothing, and one on another poster starts that instead. When the film shows, its
+A tap on one starts it on the TV, where it was left. The poster says so until the film shows: another tap on it does nothing, and one on another poster starts that instead. When the film shows, its
 controls take the place of the posters. New in 3.1.0. Up to 3.3.0 it took two taps.
 
 - **Automatic film lights:** with a toggle helper as [`films.start_lights`](settings.md#films) the menu has a switch beside the posters. While it is on, what is started here also gets the lights for a film, as
   **Film lights** would set them, once Home Assistant has accepted it. It counts for every screen. With a lamp that is offline the film starts and the lights stay as they are. New in 3.4.0.
-- **Nothing has to be set** where the TV has its Cast player under [`also`](settings.md#kind-tv). Home Assistant has a player for Plex's own app only
-  while that is open. Any Cast player can show the library, but only the one of the TV for films gets a film. When it doesn't answer, the
-  menu says to turn the TV on. With several TVs and none of them [`films.tv`](settings.md#films), nothing can be started.
-- **A film started this way** is on for the cards, and Stop closes the app. Lights that [follow the player](../home-assistant/README.md#films) follow Plex's own player, not this one.
-- **It is asked for when the menu opens,** and again after half an hour. With a large library the first time takes some seconds. The posters keep their place meanwhile.
-- **The pictures** come from Plex, made small, about 30 KB each. Inside the home Home Assistant gives each browser that is signed in an address at Plex with Plex's own key, as its media browser does.
-  At another address of Home Assistant, such as the one from outside, they come through Home Assistant, which has them only in full size: together up to about 10 MB, again after half an hour or when the page is loaded anew. A picture that doesn't load leaves its title.
+- **It starts in the TV's own Plex app,** if `films.player` is the player of that app and Home Assistant can switch the TV to Plex. The TV is turned on first if it is off, and the app opened. That took
+  5 seconds on one TV with the app in memory, and up to half a minute from off. It goes on when the menu closes, not when the page does. If somebody turns the TV off or switches it to something else
+  meanwhile, that counts. So lights that [follow the player](../home-assistant/README.md#films) follow a film from here too. New in 3.4.0. The app has to let other devices control it: where its own settings have **Advertise as player**, that has to be on.
+- **To turn the TV on,** Home Assistant needs its own way to wake it, such as an automation with the trigger of LG's integration and a signal over the network.
+- **Otherwise it starts through Cast,** where the TV has its Cast player under [`also`](settings.md#kind-tv). Any Cast player can show the library, but only the one of the TV for films gets a film.
+  When nothing can start it, the menu says to turn the TV on. A film in the Cast player is on for the cards, and Stop closes the app. Lights don't follow it. With several TVs and none of them [`films.tv`](settings.md#films), nothing can be started.
+- **The list and its pictures are ready before the menu opens.** The Home Map and the room panels ask for them soon after they open and then once an hour, unless the browser is to save data.
+  The browser keeps the last list with small copies of the pictures, without any address or key. The menu shows them at once and asks for news when they are older than five minutes.
+- **The pictures** come through Home Assistant, which has them only in full size: up to 2 MB each. Each browser loads one once and makes a small copy of about 15 KB. One that doesn't load leaves its title.
 - **On a wall panel** both have the place of the drawing until the lights are set, with the first three to continue.
 
 Another app can have a shelf too, with [a module](devices.md#writing-a-private-module).
@@ -731,7 +755,7 @@ These work on any dashboard.
 
 | Card | Shows | Options |
 |---|---|---|
-| `custom:lights-panel-card` | Every light, by room | `room`: opens there |
+| `custom:lights-panel-card` | Every light, by room | `room`: opens there. `glass`: `plain` for a [slow screen](#slow-screens) |
 | `custom:fancy-hero-card` | The sky, weather and a greeting, with chips for what goes on | |
 | `custom:fancy-washer-card` | An appliance, with its controls | `device`: which one, by its ID |
 | `custom:fancy-climate-card` | Thermostat dials | |

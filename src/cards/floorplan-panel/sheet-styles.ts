@@ -1,12 +1,15 @@
 // A room’s sheet, the banner for danger and the popup with a part of a robot's page.
 
 import { deviceRowsCss } from '../../features/device-list/styles.ts';
+import { breath } from '../../ui/beat.ts';
 import { openBarCss } from '../../ui/open-bar.ts';
 import { adjustCss } from '../../features/lights/adjust.ts';
 import { roomLightsCss } from '../../features/lights/room.ts';
 import { sectionCss } from '../../ui/section.ts';
 import { meterCss } from './heater-meters.ts';
-import { BOTTOM_EDGE, CORNER, HEAT, INSET, px, SKY, SOFT, TYPE, u } from '../../ui/styles.ts';
+import { BLINK, BOTTOM_EDGE, CORNER, HEAT, INSET, px, SKY, SOFT, TYPE, u } from '../../ui/styles.ts';
+
+const HEATS = breath('warmi', 10, 0.65, 1);
 
 export const roomSheetCss = [
   `.sheet{position:absolute;z-index:5;top:var(--map-top);right:var(--edge);bottom:var(--edge);
@@ -32,8 +35,8 @@ export const roomSheetCss = [
   .clim .big small{font-size:${TYPE.words};color:${SOFT}}
   .clim .st{display:flex;align-items:center;gap:${px(6)};margin-top:${px(4)};font-size:${TYPE.small};color:${SOFT};--mdc-icon-size:${px(18)}}
   .clim.heat .st{color:${HEAT}}.clim.cool .st{color:${SKY}}
-  .clim.heat .st ha-icon{animation:warmi 7s ease-in-out infinite}
-  @keyframes warmi{0%,100%{opacity:.45}50%{opacity:1}}
+  .clim.heat .st ha-icon{animation:${HEATS.run}}
+  ${HEATS.keyframes}
   .tgt{display:flex;align-items:center;gap:${px(2)}}
   .tgt .val{min-width:${px(58)};text-align:center;white-space:nowrap;font-size:${TYPE.title};font-variant-numeric:tabular-nums}`,
   roomLightsCss, adjustCss,
@@ -45,7 +48,7 @@ export const roomSheetCss = [
   `.danger.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};
     border-radius:${px(12)};font-size:${TYPE.title};display:none;flex-direction:row;gap:${px(10)}}.banner::before{animation:none}`,
   `.banner ha-icon{--mdc-icon-size:${px(26)}}.banner b{font-size:inherit}`,
-  ':host(.alarmon) .alarm{opacity:1;animation:blink 1.2s infinite}',
+  ':host(.alarmon) .alarm{opacity:1;animation:' + BLINK.run + '}',
   ':host(.alarmon) .banner{display:flex}',
   `.wpop{position:absolute;z-index:8;display:none}`,
   '.wpop.open{display:flex}',

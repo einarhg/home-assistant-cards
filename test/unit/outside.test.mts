@@ -10,10 +10,11 @@ import { haste, layersOf, slant } from '../../src/features/floorplan/outside/fal
 import { floorOf, glassOf, lookOf } from '../../src/features/floorplan/outside/look.ts';
 import { REMEMBERED, snowColours, snowLying, trimWeather } from '../../src/features/floorplan/outside/lying.ts';
 import type { Spell } from '../../src/features/floorplan/outside/lying.ts';
-import { BEAT, gliding } from '../../src/features/floorplan/outside/motion.ts';
+import { gliding } from '../../src/features/floorplan/outside/motion.ts';
 import { FIELD, field } from '../../src/features/floorplan/outside/noise.ts';
 import { readOutside } from '../../src/features/floorplan/outside/outside.ts';
 import { wayTo } from '../../src/features/floorplan/outside/place.ts';
+import { BEAT } from '../../src/ui/beat.ts';
 import type { Way } from '../../src/features/floorplan/outside/place.ts';
 import { PLAIN, thrownBack } from '../../src/features/floorplan/flooring.ts';
 import { blend } from '../../src/ui/blend.ts';

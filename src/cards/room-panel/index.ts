@@ -41,6 +41,7 @@ import { AlarmControl } from '../../features/alarm/alarm.ts';
 import { PageWeather } from '../../features/floorplan/outside/page-weather.ts';
 import { toggleRoom } from '../../features/lights/controls.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
+import { readyShelf } from '../../features/films/shelf.ts';
 import { LibraryHost, bindPlayer, playerHtml, playerSignature, tickPlayers } from '../../features/music/music.ts';
 import { mayRest, RestingPhotos } from '../../features/photos/resting.ts';
 import { needsLook } from '../../features/warnings/warnings.ts';
@@ -119,9 +120,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     }));
   }
 
-  static override getStubConfig() {
-    return { page: 'home' };
-  }
+  static override getStubConfig() { return { page: 'home' }; }
 
   override getCardSize() {
     return 10;
@@ -195,7 +194,9 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   override shouldUpdate(hass: PanelHass | undefined) {
+    const { page } = this;
     this.photos.update();
+    if (page !== this.page) this.drawnAs = null; // a photo comes or goes by what others read
     if (!this.room && ['home', 'lights', 'rest'].includes(this.page)) {
       draw(html`<p>${say('This home has no rooms in its settings')}</p>`, this.shadowRoot);
       return false;
@@ -336,6 +337,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     if (this.hass && this.page !== 'music' && this.minute !== minute) {
       this.minute = minute;
       this.update(this.hass);
+      if (this.home.films) readyShelf(this.hass, filmSetup(this.home));
     }
     if (!this.hass) return;
     const sr = this.shadowRoot;

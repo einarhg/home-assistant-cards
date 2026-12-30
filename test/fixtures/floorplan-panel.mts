@@ -889,7 +889,7 @@ export default {
       home: withFilms,
       states: { ...base, ...films(), [CAST]: s('off') },
       hass: { ...hass(NOW, null, SHELF.ws), entities: { ...REGISTRY.entities, ...SHELF.entities } },
-      prep: [{ click: '.cinema' }, { wait: 50 }],
+      prep: [{ click: '.cinema' }, { until: '.posters:not(.begun)>.poster:nth-child(6) img' }],
       controls: '#media-film button,.cinema',
       actions: [],
     },

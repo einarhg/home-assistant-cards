@@ -71,6 +71,9 @@ What goes wrong most often:
   entity that isn't in the signature freezes on the screen. The Home Map gets its light dependencies from
   `watchedLights` in the lights feature, using the same rows as the open list. The device's `lightTree` traversal
   supplies both the bulbs for brightness and every group whose membership can change.
+- **The signature is worked out again only when something that it read is different** (`core/reads.ts`), or after five seconds. It is noted what
+  `signature` reads through its `hass` or `this.hass`. What else it depends on, such as an open page or a photo, needs `redraw()` when it changes.
+  Leave out what changes all the time and hardly shows: `quietUpdate` can write that on the page.
 - **Missing isn't zero.** Use `isMissing` and `numberOf`, and show "–" or nothing.
 - **There may be none, one or several** of each device. Loop over `devicesOf(home, kind)`. Name them once there are two.
 - **Texts** go through `say`, when they are drawn and not before. [How](../languages/README.md#for-whoever-changes-the-code).
@@ -93,9 +96,12 @@ What goes wrong most often:
   radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does. The furniture has a drawing for
   itself for the same reason: it holds still, and the light below it fades.
 - **For whoever asks for less motion** `stillCss` stops every animation of a card, so a new one needs no rule for it. What it says has to show without it.
-- **What moves without an end** moves in `steps()`, like the weather behind the plan (`features/floorplan/outside/motion.ts`). Browsers draw the
-  screen again only when something is a step further. A smooth movement makes them draw 120 times a second on a fast screen, and a few flakes
-  then cost a third of a processor core. Layers that move together share a beat, or each of them asks for frames of its own.
+- **What moves without an end** moves in steps on one beat (`ui/beat.ts`), never smoothly: a test looks for that. Browsers draw the whole screen
+  again when anything on it is a step further, with the blur behind every card. One smooth glow made a wall panel draw 60 times a second,
+  where the clouds need four. A glow gets so many steps that none of them changes it by more than a few of the screen's 256 levels
+  (`breath`, `breathing`), and then nobody sees them. What travels goes less than a pixel a step. A base card puts whatever begins on the beat.
+- **Don't let a length grow or shrink by itself,** such as a `width` with a transition of a second. Every frame of that is laid out and
+  painted on the processor. Let it jump, or scale it with `transform`.
 - **Large canvases** are freed by hand (`discard` in `outside/picture.ts`). Browsers take their time, and the pictures of a stormy hour can fill
   a gigabyte.
 - **Private modules** rely on `HELPERS` in `devices/registry.ts` and on each kind's `types.ts`. Add to them. A change that
@@ -162,7 +168,8 @@ text of its own: then two buttons would look like two different things.
   has the sizes in `TYPE`, and no others.
 - **Colours that say something stay as they are:** on the plan a lamp that is on is a disc in its own colour, and a picked room's label keeps the
   colour of its reading. Appliances and robots have their drawings.
-- **The Home Map makes its glass darker** the brighter it is outside. Firefox gets no blur, and nearly solid glass.
+- **The Home Map makes its glass darker** the brighter it is outside. Firefox gets no blur, and nearly solid glass. So does a card with
+  [`glass: plain`](cards.md#slow-screens), which turns on the same rules (`withoutBlur`). Write a blur with `frost`, or it stays there.
 - **The small cards** use the same buttons and keep the dashboard's theme for their surfaces, text and border radius.
 
 Two checks in `test/behavior/` hold on to it: `sameParts` in `parts.mts` fails when something to tap isn't one of these parts, when it has corners, or
@@ -190,6 +197,10 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Show photos over a screen that nobody uses | `RestingPhotos` in `features/photos/resting.ts`. The card says which photos and whether it may rest: `mayRest` there, `needsLook` in `features/warnings/warnings.ts` |
 | Say what it is like outside, with its icon | `outsideNow` in `devices/weather.ts` |
 | Write the time large | `clockHtml` in `ui/clock.ts` |
+| Start a film on the TV, which may be off | `starter` in `features/films/starter.ts`, one for the page. The module says what comes first (`open`) and what starts it (`play`) |
+| Have the posters before the menu opens | `readyShelf` in `features/films/shelf.ts`, with the clock of a card. `posters.ts` there keeps small copies in the browser |
+| Hear of entities without a card on the page | `LiveStates` in `core/live-states.ts` |
+| Ask for what may be refused, without Home Assistant saying so | `tryService` in `core/ha.ts` |
 | Know which film is on, or why none is | `readFilm` in `devices/player/film.ts`, `canDo` in `player.ts` for what a player can do. `filmPlayers` are all that say something about it |
 | Ask Home Assistant for a list once, drop an answer that comes too late, and ask again when it is old | `KeptList` in `core/kept-list.ts` |
 | Look into a player's library | `askLibrary` in `devices/player/library.ts` |
@@ -282,6 +293,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Fill the screen, or fix something to it, clear of Home Assistant's top bar and a phone's camera and home bar | `pageHeight`, `TOP_EDGE` and `BOTTOM_EDGE` in `ui/styles.ts` |
 | Open Home Assistant's menu where its top bar is hidden, or know how high that bar is | `ui/menu.ts` |
 | Move something from one place on the screen to another | `ui/fly.ts` |
+| Let something move or glow without an end | `breath`, `breathing`, `endless` and `paced` in `ui/beat.ts` |
+| Know whether anything that was read of Home Assistant's states is different | `Reads` in `core/reads.ts` |
 | Let several things move on one clock, and turn back halfway | `Motion` in `ui/motion.ts` |
 | Show a room in the Home Map's side panel, on its floor | `card.pick` |
 | Show a card in a window over the Home Map, with its own steps back | `status-part.ts` of the Home Map, and `Within` in `features/setup/page/back.ts` |

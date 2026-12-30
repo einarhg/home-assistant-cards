@@ -1,5 +1,6 @@
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
+import { endless, SMALL } from '../../ui/beat.ts';
 import { attributes, html, live, nothing } from '../../ui/html.ts';
 import type { Attributes } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -12,7 +13,9 @@ import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 
 /** Bouncing equaliser bars shown while playing. */
-export const eqBars = () => [0, 1, 2, 3, 4].map((i) => html`<i style="animation-delay:-${(0.23 * i).toFixed(2)}s"></i>`);
+const bar = (height: number) => `transform:scaleY(${height})`;
+const EQ = endless('eq', SMALL, bar(0.2), [0.8, bar(1)], [0.8, bar(0.2)]);
+export const eqBars = () => [0, 1, 2, 3, 4].map((i) => html`<i style="animation-delay:${EQ.late(0.26 * i)}"></i>`);
 
 /** CSS pieces: the icon look, used by the player and the music library. */
 export const musicCss = {
@@ -99,7 +102,7 @@ const twoLines = 'white-space:normal;display:-webkit-box;-webkit-box-orient:vert
  */
 export const playerCss = `
   ${musicCss.icons}
-  @keyframes eq{0%,100%{height:20%}50%{height:100%}}
+  ${EQ.keyframes}
   :is(.pl-ctl,.dk-ctl) .mi{width:${px(20)};height:${px(20)}}
   :is(.pl-ctl,.dk-ctl) .go .mi{width:${px(24)};height:${px(24)}}
   .pl{container-type:inline-size;min-width:0;width:100%;max-width:576px}
@@ -113,7 +116,7 @@ export const playerCss = `
   .pl-k{display:flex;align-items:center;gap:${px(6)};font-size:${TYPE.small};color:${SOFT};white-space:nowrap;overflow:hidden}
   .pl-k span:last-child{overflow:hidden;text-overflow:ellipsis}
   .pl .eq{display:inline-flex;align-items:flex-end;gap:2px;height:${px(12)};flex:none}
-  .pl .eq i{width:${px(3)};height:40%;background:${SKY};border-radius:1px;animation:eq .9s ease-in-out infinite}
+  .pl .eq i{width:${px(3)};height:100%;background:${SKY};border-radius:1px;transform:scaleY(.4);transform-origin:bottom;animation:${EQ.run}}
   .pl-t{${TITLE};margin-top:${px(2)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pl-s{font-size:${TYPE.small};color:${SOFT};margin-top:${px(1)};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pl-prog{display:flex;flex-direction:column;gap:${px(4)}}
@@ -121,7 +124,7 @@ export const playerCss = `
   .pl-bar{position:relative;height:${px(5)};border-radius:${px(3)};background:#ffffff24;cursor:pointer}
   .pl-bar:focus-visible{outline:2px solid ${SKY};outline-offset:5px}
   .pl-bar:before{content:"";position:absolute;left:0;right:0;top:${px(-11)};bottom:${px(-11)}}
-  .pl-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:${SKY};transition:width 1s linear}
+  .pl-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:${SKY}}
   .pl-times{display:flex;justify-content:space-between;font-size:${TYPE.small};color:${SOFT};font-variant-numeric:tabular-nums}
   .pl-pick{align-self:flex-start}
   .pl-ctl{display:flex;align-items:center;justify-content:space-between}

@@ -1,18 +1,17 @@
-// Plex, on a TV that says which app it shows. Its shelf and its films go through a Cast player: Plex's own player is only in Home Assistant while
-// the app is open on the TV, and Home Assistant lets any Cast player look into the library.
+// Plex, on a TV that says which app it shows. Its films start in the TV's own Plex app, or through a Cast player where Home Assistant can't open
+// that. Its shelf always goes through a Cast player: the app's player only answers while the app is open.
 
-import { fields, isMissing, stateOf } from '../../core/ha.ts';
+import { attrOf, fields, isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import { mediaItems } from '../../core/media.ts';
 import { askLibrary } from './library.ts';
-import { isCast, runs } from './player.ts';
+import { canDo, isCast, playerCall, runs } from './player.ts';
 import type { FilmModule, FilmSetup, LibraryHass, ShelfItem } from './types.ts';
 
+/** What a TV calls it among its apps and inputs. */
+const SOURCE = 'Plex';
 /** How many of each there are at most: begun, and new. */
 const MOST = 6;
 const [GO_ON, NEW] = [['home.continue', 'home.ondeck'], ['home.movies.recent', 'home.television.recent']];
-/** As large as they are drawn on a sharp screen. */
-const PICTURE = { width: '240', height: '360' };
-
 /** One that isn't there can't be asked. One that is off can. */
 const casts = (hass: LibraryHass | undefined, ids: readonly (string | undefined)[]) =>
   ids.filter((id): id is string => !!id && isCast(hass, id) && !isMissing(stateOf(hass, id)));
@@ -20,15 +19,10 @@ const casts = (hass: LibraryHass | undefined, ids: readonly (string | undefined)
 const onTv = (hass: LibraryHass | undefined, { player, tv, tvs = [], others = [] }: FilmSetup) =>
   casts(hass, tvs.length ? [player] : [player, tv, ...others])[0];
 
-/**
- * Plex makes a picture small itself: posters in their own size are up to several megabytes. At home, Home Assistant gives an address at the server,
- * which takes that question. From elsewhere it gives one of its own, only in full size.
- */
-function picture(address: string | null | undefined) {
-  if (address?.startsWith('/api/plex_image_proxy/')) return address;
-  if (!address || !/^https?:\/\/[\w.-]+(?::\d+)?\//.test(address)) return null;
-  const { origin, pathname, searchParams } = new URL(address), key = searchParams.get('X-Plex-Token');
-  return key && `${origin}/photo/:/transcode?${String(new URLSearchParams({ ...PICTURE, minSize: '1', upscale: '1', url: pathname, 'X-Plex-Token': key }))}`;
+/** Where Home Assistant has the picture of something in the library. The address that it gives inside the home has Plex's own key in it. */
+function picture({ media_content_id: id, thumbnail }: ShelfItem) {
+  const [, server, key] = /^plex:\/\/([\w-]+)\/(\d+)/.exec(id) ?? [];
+  return thumbnail && key ? `/api/plex_image_proxy/${server}/${key}` : null;
 }
 
 /**
@@ -44,10 +38,23 @@ function episodeOf({ title }: ShelfItem) {
   return series && { series, season: Number(season), episode: Number(episode) };
 }
 
+/** What the TV's own Plex app needs before something can start in it. */
+const inApp: NonNullable<FilmModule['open']> = (hass, { player, tv }) => {
+  if (!player || !tv || player === tv || !stateObj(hass, player) || isCast(hass, player) || isMissing(stateOf(hass, tv))) return undefined;
+  if (['off', 'standby'].includes(stateOf(hass, tv))) return canDo(hass, tv, 'on') ? playerCall(tv, 'on') : undefined;
+  const sources = attrOf(hass, tv, 'source_list');
+  if (!canDo(hass, tv, 'source') || (Array.isArray(sources) && !sources.includes(SOURCE))) return undefined;
+  if (attrOf(hass, tv, 'source') !== SOURCE) return ['media_player', 'select_source', { entity_id: tv, source: SOURCE }];
+  if (!isMissing(stateOf(hass, player))) return 'ready';
+  // The app is open, and Home Assistant finds its player sooner when Plex is asked to look for it.
+  const scan = Object.entries(hass?.entities ?? {}).find(([id, its]) => id.startsWith('button.') && its?.platform === 'plex')?.[0];
+  return scan ? ['button', 'press', { entity_id: scan }] : 'waits';
+};
+
 export const plex: FilmModule = {
   kind: 'film', id: 'plex', name: 'Plex', icon: 'mdi:plex', app: 'Plex',
   // A disconnected Plex client can keep its last playing state indefinitely, so the TV has to show Plex too.
-  shows: (source, state) => source === 'Plex' && runs(state),
+  shows: (source, state) => source === SOURCE && runs(state),
 
   async shelf(hass, setup) {
     const through = onTv(hass, setup) ?? casts(hass, Object.keys(hass?.states ?? {}))[0];
@@ -68,7 +75,7 @@ export const plex: FilmModule = {
         const item = next.value;
         if (names.has(nameOf(item))) continue;
         names.add(nameOf(item));
-        return !!found.push({ ...item, ...episodeOf(item), thumbnail: picture(item.thumbnail), begun });
+        return !!found.push({ ...item, ...episodeOf(item), thumbnail: picture(item), begun });
       }
       return false;
     };
@@ -80,8 +87,10 @@ export const plex: FilmModule = {
     return found;
   },
 
+  open: inApp,
+
   play(hass, setup, { media_content_id, media_content_type }) {
-    const player = onTv(hass, setup);
+    const app = inApp(hass, setup), player = app === 'ready' ? setup.player : app ? undefined : onTv(hass, setup);
     return player ? ['media_player', 'play_media', { entity_id: player, media_content_id, media_content_type }] : undefined;
   },
 };

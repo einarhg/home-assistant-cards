@@ -14,12 +14,16 @@ import { PageWeather, pageWeatherCss } from '../../features/floorplan/outside/pa
 import { greetedName, homeFacts } from '../../features/warnings/facts.ts';
 import { devicesOf } from '../../home/home.ts';
 import { outsideReading } from '../../home/rooms.ts';
+import { breath } from '../../ui/beat.ts';
 import { ConfirmTap, armedAttributes, twoTapName } from '../../ui/confirm-tap.ts';
 import { attributes, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { pageSky, showsPageWeather, skyHtml } from '../../ui/sky.ts';
 import { FancyCard, fancyControls } from './base.ts';
 import { skyPhase, skyPicture } from './hero-sky.ts';
+
+/** The button of what plays or runs. */
+const LIVE = breath('flicker', 8, 0.78, 1);
 
 class HeroCard extends FancyCard {
   private timer: ReturnType<typeof setInterval> | undefined;
@@ -112,7 +116,7 @@ class HeroCard extends FancyCard {
         .chips{align-items:center}
         .chips .btn,.chip{font-size:13px}
         .chip{display:flex;align-items:center;gap:7px;padding:7px 0;font-weight:500}
-        .btn.live{animation:flicker 2.2s ease-in-out infinite}
+        ${LIVE.keyframes}.btn.live{animation:${LIVE.run}}
         @media(max-width:520px){.big{font-size:48px}.name{font-size:28px}}`;
 
   override onAction({ act, id = '' }: DOMStringMap) {

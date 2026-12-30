@@ -2,6 +2,8 @@
 // Each block is a plain CSS string; a card joins the blocks it uses with its own CSS, which places them. It has no colour, corner or size of
 // text of its own.
 
+import { breath, endless, LARGE } from './beat.ts';
+
 /**
  * Size unit. Every size is a multiple of --u, and --u follows the screen size,
  * so a page scales as a whole from phone to wall tablet.
@@ -54,7 +56,10 @@ export const HEAT = '#ffa35c';
 /** The glass of every card. A page that can be bright sets darker glass as --glass. */
 export const GLASS = `var(--glass,${PANEL}99)`;
 /** Behind it everything is blurred, or it would run through the words on it. */
-export const FROST = 'blur(12px)';
+export const frost = (n: number) => `var(--blur,blur(${n}px))`;
+export const FROST = frost(12);
+/** Glass without blur is nearly solid where weather moves behind it, or that would run right behind the letters. */
+export const SOLID_GLASS = '--glass:rgba(21,36,58,.93)';
 /**
  * For what stands on the page itself. A button or a selector there needs glass below it, and one on a card doesn't: --tile and --frost say
  * which it is, so that neither has to know.
@@ -162,8 +167,12 @@ export const backgroundCss = `
   .shade{background:${SHADE}}
 `;
 
-/** Rules for browsers without good backdrop blur (Firefox). */
-export const withoutBlur = (rules: string) => `@supports (-moz-appearance:none){${rules}}`;
+const NO_BLUR = '@supports (-moz-appearance:none)';
+/** Rules for browsers without good backdrop blur (Firefox), and for a card that is set to plain glass. */
+export const withoutBlur = (rules: string) => `${NO_BLUR}{${rules}}`;
+/** A card's CSS when it is set to plain glass: with those rules in every browser. Its own --blur does the rest, also for the cards within it. */
+export const plainGlass = (css: string) =>
+  `${css.split(NO_BLUR).join('@media all')}:host{${SOLID_GLASS}}::backdrop{backdrop-filter:none!important}`;
 /** They get plain glass. */
 export const noBlurCss = withoutBlur('*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}');
 
@@ -203,11 +212,13 @@ export const pageCss = (
 // --- Animations -------------------------------------------------------------------------------
 
 export const spinKeyframes = '@keyframes spin{to{transform:rotate(360deg)}}';
-export const pulseKeyframes = '@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.75}}';
-export const blinkKeyframes = '@keyframes blink{0%,100%{opacity:1}50%{opacity:.55}}';
+/** The light round a bulb. */
+export const PULSE = breath('pulse', 10, 0.4, 0.62);
+/** For what needs somebody now. */
+export const BLINK = endless('blink', LARGE, 'opacity:1', [0.5, 'opacity:.55'], [0.5, 'opacity:1']);
 
 /** Spinning, pulsing and blinking. */
-export const animationsCss = spinKeyframes + pulseKeyframes + blinkKeyframes;
+export const animationsCss = spinKeyframes + PULSE.keyframes + BLINK.keyframes;
 
 // --- Panels and text --------------------------------------------------------------------------
 
@@ -276,7 +287,7 @@ export const listCss = `
 /** A sheet (.sheet), and the dimmed page (.ov) below a popup. Without blur a sheet is solid: what is behind it would be readable. */
 export const sheetCss = `
   .ov{position:fixed;top:0;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;justify-content:center;
-    padding:${u(3)};background:rgba(4,8,20,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+    padding:${u(3)};background:rgba(4,8,20,.55);-webkit-backdrop-filter:${frost(6)};backdrop-filter:${frost(6)}}
   .sheet{${CARD};background:${PANEL}db}
   ${withoutBlur(`.sheet{background:${PANEL}}`)}
 `;
@@ -294,7 +305,7 @@ export const toastCss = `
 export const dangerCss = `
   .danger{position:absolute;top:0;left:0;right:0;bottom:0;z-index:9;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:${u(2)};padding:${u(2)};background:${NAVY}e6;font-weight:700}
-  .danger::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(200,20,20,.9);animation:blink 1s ease-in-out infinite}
+  .danger::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(200,20,20,.9);animation:${BLINK.run}}
   .danger ha-icon{--mdc-icon-size:${u(18)}}
   .danger b{font-size:${u(7)};text-align:center;overflow-wrap:anywhere}
 `;

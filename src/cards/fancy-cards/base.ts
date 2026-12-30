@@ -2,7 +2,7 @@
 // rooms cards. These are small dashboard cards (each in an <ha-card>) with animated pictures.
 
 import { buttonCss } from '../../ui/button.ts';
-import { CARD_EDGE, CORNER, FROST, PANEL } from '../../ui/styles.ts';
+import { CARD_EDGE, CORNER, FROST, PANEL, spinKeyframes } from '../../ui/styles.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import type { HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
@@ -18,12 +18,10 @@ export const fancyCss = `
       -webkit-backdrop-filter:${FROST};backdrop-filter:${FROST}}
     .card{overflow:hidden}
     ha-icon{--mdc-icon-size:20px}
-    @keyframes spin{to{transform:rotate(360deg)}}
+    ${spinKeyframes}
     @keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(920px)}}
     @keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(290px)}}
     @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
-    @keyframes pulse{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.7;transform:scale(1.04)}}
-    @keyframes flicker{0%,100%{opacity:1}50%{opacity:.75}}
   `;
 
 /** A device colour on a dashboard tile describes the drawing. Only the button's state colours its face. */
