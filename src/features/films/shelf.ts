@@ -1,4 +1,4 @@
-// What there is to watch while no film is on: what somebody is in the middle of, and below it what is new. The second tap on one starts it on the TV.
+// What there is to watch while no film is on: what somebody is in the middle of, and below it what is new. A tap on one starts it on the TV.
 
 import { KeptList } from '../../core/kept-list.ts';
 import type { Memory } from '../../core/kept-list.ts';
@@ -8,9 +8,7 @@ import { MINUTE } from '../../core/time.ts';
 import type { Call } from '../../devices/facts.ts';
 import { episodeText, filmModule } from '../../devices/player/film.ts';
 import type { FilmSetup, LibraryHass, ShelfItem } from '../../devices/player/types.ts';
-import { armedAttributes } from '../../ui/confirm-tap.ts';
-import type { ConfirmTap } from '../../ui/confirm-tap.ts';
-import { attributes, html } from '../../ui/html.ts';
+import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { EDGE, px, SOFT, TEXT, TYPE } from '../../ui/styles.ts';
 
@@ -55,28 +53,24 @@ export function startCall(hass: LibraryHass | undefined, setup: FilmSetup, item:
   try { return filmModule(setup).play?.(hass, setup, item); } catch { return undefined; } // the home's own module: Home settings says why
 }
 
-/** Which poster a tap is on, for `ConfirmTap`. */
-export const posterKey = (i: number) => `watch-${i}`;
-
 /** Its series and which episode it is, or its title. */
 const captionHtml = (item: ShelfItem) => html`<span class="name">${item.series ?? item.title}</span>${
   item.series ? html`<span class="which">${episodeText(item)}</span>` : ''}`;
 
-/** The posters, or nothing for a home whose film app has no shelf. */
-export function shelfHtml(hass: LibraryHass | undefined, setup: FilmSetup, { items, waiting }: Pick<FilmShelf, 'items' | 'waiting'>, confirm: ConfirmTap) {
+/** The posters, or nothing for a home whose film app has no shelf. `starting`: the ID of the one that was tapped, until the TV shows it. */
+export function shelfHtml(hass: LibraryHass | undefined, setup: FilmSetup, { items, waiting }: Pick<FilmShelf, 'items' | 'waiting'>, starting?: string) {
   if (!items.length && !waiting) return '';
   const starts = items.some((item) => startCall(hass, setup, item));
   const poster = (item: ShelfItem, i: number) => {
     const { title, thumbnail, begun } = item, says = say(begun ? 'Go on with {title}' : 'Play {title}', { title });
-    confirm.settle(posterKey(i), item.media_content_id);
-    const armed = confirm.isArmed(posterKey(i), item.media_content_id);
+    const begins = item.media_content_id === starting;
     // A still says little about what it is from, so what was begun has its name below. A poster has it on it, and behind it for when it doesn't load.
     const inside = html`<span class="pic">${begun ? haIcon('mdi:play-circle-outline') : html`<span class="name">${title}</span>`}${
       thumbnail ? html`<img loading="lazy" referrerpolicy="no-referrer" src=${thumbnail} alt="">` : ''}${
-      armed ? html`<b>${say('Tap again')}</b>` : ''}</span>${begun ? captionHtml(item) : ''}`;
+      begins ? html`<b>${say('Starting… [film]')}</b>` : ''}</span>${begun ? captionHtml(item) : ''}`;
     if (!starts) return html`<div class="poster" role="img" aria-label=${title} title=${title}>${inside}</div>`;
     return html`<button class="poster" data-a="watch" data-i=${i} title=${title}
-      ${attributes({ 'aria-label': says, ...(armed && armedAttributes(true, says)) })}>${inside}</button>`;
+      aria-label=${says} aria-busy=${begins}>${inside}</button>`;
   };
   const all = items.map((item, i) => ({ begun: !!item.begun, tile: poster(item, i) }));
   const [begun, fresh] = [true, false].map((which) => all.filter((one) => one.begun === which).map(({ tile }) => tile));

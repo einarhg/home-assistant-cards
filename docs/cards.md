@@ -528,7 +528,8 @@ With the module `plex`, the menu says what there is to watch while no film is on
 - **New to watch:** six posters, the newest films and series in turn. A series is there once, however many of its episodes are new, and not when it is
   in the row above. Plex doesn't tell Home Assistant when something was added.
 
-The first tap on one asks, the second starts it on the TV, where it was left. When the film shows, its controls take the place of the posters. New in 3.1.0.
+A tap on one starts it on the TV, where it was left. That takes some seconds, and the poster says so meanwhile: another tap on it does nothing, and one on another poster starts that instead. When the film shows, its
+controls take the place of the posters. New in 3.1.0. Up to 3.3.0 it took two taps.
 
 - **Nothing has to be set** where the TV has its Cast player under [`also`](settings.md#kind-tv). Home Assistant has a player for Plex's own app only
   while that is open. Any Cast player can show the library, but only the one of the TV for films gets a film. When it doesn't answer, the

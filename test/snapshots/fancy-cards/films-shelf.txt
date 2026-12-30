@@ -24,24 +24,24 @@
 <section class="shelf">
 <h3>Continue watching</h3>
 <div class="posters begun">
-<button class="poster" aria-label="Go on with Salt (2024)" data-a="watch" data-i="0" title="Salt (2024)"><span class="pic">
+<button class="poster" aria-busy="false" aria-label="Go on with Salt (2024)" data-a="watch" data-i="0" title="Salt (2024)"><span class="pic">
 <ha-icon icon="mdi:play-circle-outline"></ha-icon>
 <img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F24%2Fthumb%2F1&amp;X-Plex-Token=test"></span><span class="name">Salt (2024)</span></button>
-<button class="poster" aria-label="Go on with Harbour Lights - S01E03 - Low water" data-a="watch" data-i="1" title="Harbour Lights - S01E03 - Low water"><span class="pic">
+<button class="poster" aria-busy="false" aria-label="Go on with Harbour Lights - S01E03 - Low water" data-a="watch" data-i="1" title="Harbour Lights - S01E03 - Low water"><span class="pic">
 <ha-icon icon="mdi:play-circle-outline"></ha-icon>
 <img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F11%2Fthumb%2F1&amp;X-Plex-Token=test"></span><span class="name">Harbour Lights</span><span class="which">S1 · E3</span></button></div>
 <h3>New to watch</h3>
 <div class="posters">
-<button class="poster" aria-label="Play The Lantern Maker (2026)" data-a="watch" data-i="2" title="The Lantern Maker (2026)"><span class="pic"><span class="name">The Lantern Maker (2026)</span>
+<button class="poster" aria-busy="false" aria-label="Play The Lantern Maker (2026)" data-a="watch" data-i="2" title="The Lantern Maker (2026)"><span class="pic"><span class="name">The Lantern Maker (2026)</span>
 <img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F21%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
-<button class="poster" aria-label="Play Understudies - Season 2" data-a="watch" data-i="3" title="Understudies - Season 2"><span class="pic"><span class="name">Understudies - Season 2</span>
+<button class="poster" aria-busy="false" aria-label="Play Understudies - Season 2" data-a="watch" data-i="3" title="Understudies - Season 2"><span class="pic"><span class="name">Understudies - Season 2</span>
 <img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F32%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
-<button class="poster" aria-label="Play Nine Quiet Miles (2025)" data-a="watch" data-i="4" title="Nine Quiet Miles (2025)"><span class="pic"><span class="name">Nine Quiet Miles (2025)</span>
+<button class="poster" aria-busy="false" aria-label="Play Nine Quiet Miles (2025)" data-a="watch" data-i="4" title="Nine Quiet Miles (2025)"><span class="pic"><span class="name">Nine Quiet Miles (2025)</span>
 <img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F22%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
-<button class="poster" aria-label="Play The Allotment (2026)" data-a="watch" data-i="5" title="The Allotment (2026)"><span class="pic"><span class="name">The Allotment (2026)</span></span></button>
-<button class="poster" aria-label="Play Paper Orchard (2026)" data-a="watch" data-i="6" title="Paper Orchard (2026)"><span class="pic"><span class="name">Paper Orchard (2026)</span>
+<button class="poster" aria-busy="false" aria-label="Play The Allotment (2026)" data-a="watch" data-i="5" title="The Allotment (2026)"><span class="pic"><span class="name">The Allotment (2026)</span></span></button>
+<button class="poster" aria-busy="false" aria-label="Play Paper Orchard (2026)" data-a="watch" data-i="6" title="Paper Orchard (2026)"><span class="pic"><span class="name">Paper Orchard (2026)</span>
 <img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F23%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
-<button class="poster" aria-label="Play Twelve Ferries (2023)" data-a="watch" data-i="7" title="Twelve Ferries (2023)"><span class="pic"><span class="name">Twelve Ferries (2023)</span>
+<button class="poster" aria-busy="false" aria-label="Play Twelve Ferries (2023)" data-a="watch" data-i="7" title="Twelve Ferries (2023)"><span class="pic"><span class="name">Twelve Ferries (2023)</span>
 <img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F25%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button></div></section>
 <button class="btn quiet edit" data-a="edit">
 <ha-icon icon="mdi:tune"></ha-icon>Edit presets</button></article></main>
@@ -49,29 +49,29 @@
 
 ## Buttons
 [0] data-a=watch data-i=0 "Salt (2024)"
-  tap 1: button text "Tap againSalt (2024)"
-  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/24?resume=1","media_content_type":"movie"}; toast "Salt (2024) starts on TV"; button text "Salt (2024)"
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/24?resume=1","media_content_type":"movie"}; toast "Salt (2024) starts on TV"; button text "Starting…Salt (2024)"
+  tap 2: toast "Salt (2024) starts on TV"
 [1] data-a=watch data-i=1 "Harbour LightsS1 · E3"
-  tap 1: button text "Tap againHarbour LightsS1 · E3"
-  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/11?resume=1","media_content_type":"episode"}; toast "Harbour Lights - S01E03 - Low water starts on TV"; button text "Harbour LightsS1 · E3"
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/11?resume=1","media_content_type":"episode"}; toast "Harbour Lights - S01E03 - Low water starts on TV"; button text "Starting…Harbour LightsS1 · E3"
+  tap 2: toast "Harbour Lights - S01E03 - Low water starts on TV"
 [2] data-a=watch data-i=2 "The Lantern Maker (2026)"
-  tap 1: button text "The Lantern Maker (2026)Tap again"
-  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/21","media_content_type":"movie"}; toast "The Lantern Maker (2026) starts on TV"; button text "The Lantern Maker (2026)"
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/21","media_content_type":"movie"}; toast "The Lantern Maker (2026) starts on TV"; button text "The Lantern Maker (2026)Starting…"
+  tap 2: toast "The Lantern Maker (2026) starts on TV"
 [3] data-a=watch data-i=3 "Understudies - Season 2"
-  tap 1: button text "Understudies - Season 2Tap again"
-  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/32","media_content_type":"season"}; toast "Understudies - Season 2 starts on TV"; button text "Understudies - Season 2"
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/32","media_content_type":"season"}; toast "Understudies - Season 2 starts on TV"; button text "Understudies - Season 2Starting…"
+  tap 2: toast "Understudies - Season 2 starts on TV"
 [4] data-a=watch data-i=4 "Nine Quiet Miles (2025)"
-  tap 1: button text "Nine Quiet Miles (2025)Tap again"
-  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/22","media_content_type":"movie"}; toast "Nine Quiet Miles (2025) starts on TV"; button text "Nine Quiet Miles (2025)"
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/22","media_content_type":"movie"}; toast "Nine Quiet Miles (2025) starts on TV"; button text "Nine Quiet Miles (2025)Starting…"
+  tap 2: toast "Nine Quiet Miles (2025) starts on TV"
 [5] data-a=watch data-i=5 "The Allotment (2026)"
-  tap 1: button text "The Allotment (2026)Tap again"
-  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/34","media_content_type":"show"}; toast "The Allotment (2026) starts on TV"; button text "The Allotment (2026)"
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/34","media_content_type":"show"}; toast "The Allotment (2026) starts on TV"; button text "The Allotment (2026)Starting…"
+  tap 2: toast "The Allotment (2026) starts on TV"
 [6] data-a=watch data-i=6 "Paper Orchard (2026)"
-  tap 1: button text "Paper Orchard (2026)Tap again"
-  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/23","media_content_type":"movie"}; toast "Paper Orchard (2026) starts on TV"; button text "Paper Orchard (2026)"
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/23","media_content_type":"movie"}; toast "Paper Orchard (2026) starts on TV"; button text "Paper Orchard (2026)Starting…"
+  tap 2: toast "Paper Orchard (2026) starts on TV"
 [7] data-a=watch data-i=7 "Twelve Ferries (2023)"
-  tap 1: button text "Twelve Ferries (2023)Tap again"
-  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/25","media_content_type":"movie"}; toast "Twelve Ferries (2023) starts on TV"; button text "Twelve Ferries (2023)"
+  tap 1: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/25","media_content_type":"movie"}; toast "Twelve Ferries (2023) starts on TV"; button text "Twelve Ferries (2023)Starting…"
+  tap 2: toast "Twelve Ferries (2023) starts on TV"
 
 ## CSS
 :host{display:block;color:#f5f8fc;background:#0b1424;--tile:var(--glass,#15243a99);--frost:blur(12px);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}

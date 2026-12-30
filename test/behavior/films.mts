@@ -130,24 +130,35 @@ export const films: Behavior[] = [
 const posters = '.poster .name';
 export const filmShelf: Behavior[] = [
   {
-    name: 'the second tap on a poster starts it on the TV, and another tap in between takes the first one back', scenario: 'films-shelf',
+    name: 'a tap on a poster starts it on the TV, and another one on it does nothing until it is there', scenario: 'films-shelf',
     async check(page) {
-      const poster = (n: number) => page.locator('button.poster').nth(n);
-      const waits = () => page.locator('.poster[data-armed]').count();
+      const poster = (n: number) => page.locator('button.poster').nth(n), sent = () => page.evaluate(() => window.calls);
+      const starts = () => page.locator('.poster[aria-busy=true]').evaluateAll((all) => all.map((el) => el.getAttribute('data-i')));
+      const play = (id: string, type: string) => `media_player.play_media {"entity_id":"${CAST}","media_content_id":"plex://demo/${id}","media_content_type":"${type}"}`;
       assert.deepEqual(await page.locator(posters).allTextContents(), ['Salt (2024)', 'Harbour Lights', 'The Lantern Maker (2026)', 'Understudies - Season 2',
         'Nine Quiet Miles (2025)', 'The Allotment (2026)', 'Paper Orchard (2026)', 'Twelve Ferries (2023)']);
       assert.deepEqual([await poster(1).getAttribute('aria-label'), await poster(2).getAttribute('aria-label')],
         ['Go on with Harbour Lights - S01E03 - Low water', 'Play The Lantern Maker (2026)']);
       await poster(2).click();
-      assert.deepEqual([await waits(), await poster(2).getAttribute('aria-label')], [1, 'Tap again: Play The Lantern Maker (2026)']);
+      await page.getByText('The Lantern Maker (2026) starts on TV').waitFor();
+      assert.deepEqual([await starts(), await poster(2).locator('b').textContent()], [['2'], 'Starting…']);
+      await poster(2).click();
+      assert.deepEqual(await sent(), [play('21', 'movie')], 'an impatient tap starts nothing twice');
       await poster(1).click();
-      assert.equal(await waits(), 1, 'now the other one waits');
-      await page.locator('h2').click();
-      assert.deepEqual([await waits(), await page.evaluate(() => window.calls)], [0, []]);
-      for (const n of [2, 2, 1, 1]) await poster(n).click();
-      assert.deepEqual(await page.evaluate(() => window.calls), [['21', 'movie'], ['11?resume=1', 'episode']].map(([id, type]) =>
-        `media_player.play_media {"entity_id":"${CAST}","media_content_id":"plex://demo/${id}","media_content_type":"${type}"}`));
-      await page.getByText('Harbour Lights - S01E03 - Low water starts on TV').waitFor();
+      assert.deepEqual([await starts(), await sent()], [['1'], [play('21', 'movie'), play('11?resume=1', 'episode')]], 'whoever tapped the wrong one can tap the right one');
+    },
+  },
+  {
+    name: 'a poster that Home Assistant refuses to start can be tapped again', scenario: 'films-shelf',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject(new Error('No')); } } as never;
+      });
+      await page.locator('button.poster').nth(2).click();
+      await page.waitForFunction(() => window.calls.length && !window.testCard().root.querySelector('[aria-busy=true]'));
+      await page.locator('button.poster').nth(2).click();
+      await page.waitForFunction(() => window.calls.length === 2);
     },
   },
   {

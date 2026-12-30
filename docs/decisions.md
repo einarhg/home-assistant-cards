@@ -33,6 +33,7 @@ private modules in its own installation. Share reusable improvements separately 
 | The home chooses a [background style](cards.md#background-style). Each screen still decides whether anything moves | A wall panel can show the same weather as the map, standing still where somebody asks for less motion |
 | The Home Map is the one screen for the whole home. The pages Overview and Robot vacuum went in 2.0.0 | They showed what the map shows, and each had to be kept up beside it. A home without a floor plan has the [small cards](cards.md#pages-and-small-cards) |
 | Cleaning everywhere takes two taps on every card, and no card says that a robot cleans until the robot does | From one screen a tap by mistake did nothing, from another it sent the robot through the home. Home Assistant only says that it passed a command on |
+| A film [starts on the TV](cards.md#new-to-watch) with one tap | Whoever taps a poster wants to see it, and a wrong one is put right with a tap on another. Up to 3.3.0 it took two |
 | A few parts for everything: one card, one button, one selector, one level | Each card once drew its own. With the same colours on all of them there were still 35 plain buttons, and nobody could tell a button from a card |
 | The shape says what can be tapped: no corners | A button with a card's surface passed for a card |
 | Ordinary buttons have a slate face lit from above. Choices sit on a darker track | Blue buttons were hard to tell apart from selected options |
