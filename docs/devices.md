@@ -277,8 +277,8 @@ one it replaces in `config/local/backups/`. **To delete it,** take out the file,
 
 ### Many modules that share code
 
-The official way for a home with more than a few modules, or whose modules need the same code. It takes this repository, and is new after 2.32.0. Here
-the modules are files that you write, and Home Assistant still gets each as one text. Homes with 2.32.0 can use them too.
+The official way for a home with more than a few modules, or whose modules need the same code. It takes this repository. New in 3.1.0. Here
+the modules are files that you write, and Home Assistant still gets each as one text. Homes with 2.32.0 or later can use them.
 
 1. **Get what the home has, and start the folder:**
 

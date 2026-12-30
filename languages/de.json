@@ -838,7 +838,7 @@
       "Somebody else changed the settings meanwhile.": "Jemand hat die Einstellungen inzwischen geändert.",
       "Take that in, then look and save. What you changed stays.": "Übernimm die Änderungen, prüfe das Ergebnis und speichere es. Deine Änderungen bleiben erhalten.",
       "Take in their changes": "Andere Änderungen übernehmen",
-      "You both changed this place:|You both changed these {n} places:": { "one": "Ihr habt beide {n} Stelle geändert.", "other": "Ihr habt beide diese {n} Stellen geändert." },
+      "You both changed this place:|You both changed these {n} places:": { "one": "Ihr habt beide diese Stelle geändert.", "other": "Ihr habt beide diese {n} Stellen geändert." },
       "Yours:": "Deine Version",
       "Theirs:": "Andere Version",
       "Everything else that either of you changed is kept.": "Alle anderen Änderungen beider Personen bleiben erhalten.",
