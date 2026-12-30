@@ -36,3 +36,14 @@ export interface PlayerModule extends Described {
 }
 /** The code of a private module (docs/devices.md) exports this. */
 export type PrivatePlayerModule = MakeModule<PlayerModule>;
+
+/** What plays films on the TV, an app or the TV itself. */
+export interface FilmModule {
+  kind: 'film';
+  id: string;
+  /** As the cards call it in English, such as in "Follow Plex". */
+  name: string;
+  icon: string;
+  /** Whether what the player reports is what the TV shows. `source` is the TV's input or app, and `state` what the TV says of itself. */
+  shows(source: unknown, state: string): boolean;
+}

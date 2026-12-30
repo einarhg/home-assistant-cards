@@ -8,20 +8,10 @@ import { HOUR } from '../../core/time.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { moduleFinder } from '../registry.ts';
+import { runs } from './player.ts';
+import { plex } from './plex.ts';
+import type { FilmModule } from './types.ts';
 
-export interface FilmModule {
-  kind: 'film';
-  id: string;
-  /** As the cards call it in English, such as in "Follow Plex". */
-  name: string;
-  icon: string;
-  /** Whether what the player reports is what the TV shows. `source` is the TV's input or app, and `state` what the TV says of itself. */
-  shows(source: unknown, state: string): boolean;
-}
-
-/** Something is on: it plays, waits, or loads. */
-const RUNS = ['playing', 'paused', 'buffering'];
-const runs = (state: string) => RUNS.includes(state);
 /** What a player says that it plays when there is nothing to see. */
 const SOUNDS = ['music', 'podcast', 'track', 'album', 'artist', 'radio', 'audiobook'];
 /** Many TVs only say that they are on, whatever they show. */
@@ -29,8 +19,6 @@ const general: FilmModule = {
   kind: 'film', id: 'general', name: 'the film' satisfies Word, icon: 'mdi:movie-open-outline',
   shows: (_source, state) => !isMissing(state) && !['off', 'standby'].includes(state),
 };
-/** A disconnected Plex client can keep its last playing state indefinitely, so the TV has to show Plex too. */
-const plex: FilmModule = { kind: 'film', id: 'plex', name: 'Plex', icon: 'mdi:plex', shows: (source, state) => source === 'Plex' && runs(state) };
 
 /** The project's modules. A new app is a line here. */
 export const filmModules: readonly FilmModule[] = [plex];

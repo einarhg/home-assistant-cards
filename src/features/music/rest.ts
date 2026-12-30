@@ -1,6 +1,7 @@
 // A player at rest: what it played last, with a button to go on, and what was played lately, one tap each.
 
 import { pictureUrl } from '../../core/ha.ts';
+import { KeptList } from '../../core/kept-list.ts';
 import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
 import { readPlayer } from '../../devices/player/player.ts';
@@ -13,51 +14,23 @@ import { ICONS } from './icons.ts';
 
 /** What was played or added last, asked for once and again after `forget()`. */
 export class RecentMusic {
-  items: MediaItem[] = [];
-  private changed: () => void;
-  private player: string | undefined;
-  private connection: unknown;
-  private asked = false;
-  private revision = 0;
-  private retryAt = 0;
+  private list: KeptList<MediaItem>;
 
   constructor(changed: () => void) {
-    this.changed = changed;
+    this.list = new KeptList(changed);
   }
+
+  get items() { return this.list.items; }
 
   /** Goes with every update. */
   connect(hass: LibraryHass | undefined, library: Pick<PlayerModule, 'recent'> | undefined, player: string) {
     const connection = hass && 'connection' in hass ? hass.connection : hass?.callWS;
-    if (connection !== this.connection || this.player !== player) {
-      this.reset();
-      this.connection = connection;
-      this.player = player;
-    }
-    if (!library || !hass?.callWS || this.asked || Date.now() < this.retryAt) return;
-    const revision = ++this.revision;
-    this.asked = true;
-    library.recent(hass, player).then((items) => {
-      if (revision !== this.revision) return;
-      this.items = items;
-      this.changed();
-    }, () => {
-      if (revision !== this.revision) return;
-      this.asked = false;
-      this.retryAt = Date.now() + 30000;
-    });
+    this.list.connect([connection, player], library && hass?.callWS && (() => library.recent(hass, player)));
   }
 
-  /** Something was played: the next update asks again. What it has stays until then. */
-  forget() {
-    this.revision++;
-    this.retryAt = 0;
-    this.asked = false;
-  }
-
-  reset() {
-    this.forget();
-    this.items = [];
-  }
+  /** Something was played: the next update asks again. */
+  forget() { this.list.forget(); }
+  reset() { this.list.reset(); }
 }
 
 /** How many recent covers to show. */

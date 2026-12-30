@@ -8,6 +8,9 @@ import type { Call } from '../facts.ts';
 
 export interface PlayerHass extends HassStates, HassRegistry, HassPictures {}
 
+/** Something is on: it plays, waits, or loads. */
+export const runs = (state: string) => ['playing', 'paused', 'buffering'].includes(state);
+
 /** What a player says that it can do, by the numbers of Home Assistant (MediaPlayerEntityFeature). */
 const CAN = { pause: 1, seek: 2, stop: 4096, play: 16384 } as const;
 export const canDo = (hass: HassStates | undefined, id: string | undefined, what: keyof typeof CAN) =>
