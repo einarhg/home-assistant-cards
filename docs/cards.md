@@ -458,7 +458,9 @@ the same dashboard, or by `home.pages.panel_home` and `panel_music`.
 
 Drag anywhere on the light tile to dim the room, or press the bulb to switch it. The row of lamps opens the Lights page,
 with a bar for each lamp, a button that turns all of these off or on, the warmth of the lit ones, and every scene. The lamps are the same as [on the Home
-Map](#a-rooms-lights). A thermostat with more than three
+Map](#a-rooms-lights). What you tap shows at once, also when the lamps need a second to say so themselves: the light, its level, the
+thermostat's mode, and which scene you picked. If Home Assistant refuses, or nothing answers within three seconds, the panel shows how it really is.
+A tap counts when the finger comes up on the button where it went down, even if it rolled a little. A thermostat with more than three
 modes has one button for them, which opens its details, and three have a row of their own. The low tile shows humidity, or a one-row player while the
 speaker has something loaded. An appliance appears in the header only while it runs or needs attention. The robot's
 button cleans this room, and names the others when it knows several as one. When it can't clean this room on its own, it cleans everywhere, on the second

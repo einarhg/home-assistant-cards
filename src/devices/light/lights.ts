@@ -3,6 +3,7 @@
 import { attrOf, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
+import type { Change } from '../../core/pending.ts';
 import type { Call } from '../facts.ts';
 
 /** The colour of a light that reports none (plain warm white), as CSS and as [r, g, b]. */
@@ -91,6 +92,19 @@ export function lightCall(ids: string | readonly string[], look: LightLook): Cal
   const setting = 'brightness' in look ? { brightness_pct: look.brightness } : 'kelvin' in look ? { color_temp_kelvin: look.kelvin }
     : 'colour' in look ? { hs_color: look.colour } : { effect: look.effect };
   return ['light', 'turn_on', { entity_id: ids, ...setting, ...(look.fade === undefined ? {} : { transition: look.fade }) }];
+}
+
+/** How the lights will be after a command: these and all that are in them, as far as the command says so itself. */
+export function lightsAfter(hass: StateSource, [domain, service, data]: Call): Change[] {
+  const { entity_id: ids, brightness_pct: percent, color_temp_kelvin: kelvin } = data;
+  if (!['light', 'switch', 'homeassistant'].includes(domain) || !['turn_on', 'turn_off'].includes(service)) return [];
+  const attributes = {
+    ...(typeof percent === 'number' && { brightness: Math.round(percent * 2.55) }),
+    ...(typeof kelvin === 'number' && { color_temp_kelvin: kelvin }),
+  };
+  const meant = [ids].flat().filter((id): id is string => typeof id === 'string');
+  return [...lightTree(hass, meant).ids].filter((id) => /^(light|switch)\./.test(id))
+    .map((id) => ({ id, state: service === 'turn_on' ? 'on' : 'off', attributes }));
 }
 
 /** Has a white from warm to cool. */

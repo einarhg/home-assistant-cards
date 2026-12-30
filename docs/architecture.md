@@ -244,7 +244,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Lock a door | `lockDoor` in `features/device-list/actions.ts` |
 | Say in a header what goes on in the home | `homeFacts` in `features/warnings/facts.ts` |
 | Draw a light bulb, or a room as a tile | `ui/bulb.ts`, `features/lights/tile.ts` |
-| Show the new value until Home Assistant confirms it | `Pending` |
+| Show the new value until Home Assistant confirms it | `Pending`: `value` for one control, `expect` and `over` for all that reads the device. `AtOnce` in `features/at-once/at-once.ts` does it for each command a card sends, from what `lightsAfter` and `modeAfter` in `devices/` say of it |
+| Count a tap of a finger that rolls | `bindSureTaps` in `ui/sure-tap.ts` |
 | Ask for a second tap | `ConfirmTap` with the card's root, so that any other tap cancels it, and `twoTapName` and `armedAttributes` for the button, which must not change its size. A button that may do something else by the second tap goes through `go`, with what it means now, and through `settle` at every drawing. For a command that is `lineOf` in `devices/facts.ts`. The rest is in `ui/confirm-tap.ts` |
 | Send a robot through the whole home, or name every room behind a zone | `VacuumControl.everywhere`, `everywhereText`, `cleanRoomText`, `roomsBehind` in `devices/vacuum/` |
 | React to a long press | `bindHold` |

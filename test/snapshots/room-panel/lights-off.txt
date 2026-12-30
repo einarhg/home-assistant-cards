@@ -45,6 +45,8 @@
 
 ## Buttons
 [0] data-act=lamps "All on"
-  tap 1: call light.turn_on {"entity_id":["light.demo_living_room"]}; toast "Living room lights on"; html -1 +1
-    - <div class="toast" role="status"></div>
-    + <div class="toast on" role="status">Living room lights on</div>
+  tap 1: call light.turn_on {"entity_id":["light.demo_living_room"]}; toast "Living room lights on"; button text "Room off"; html -30 +30 e6797b1d
+    - <span>All off</span></div>
+    + <span>7 of 7 on</span></div>
+    - <div class="lvb tall" data-lamp="0" style="--lc:255,200,97;--lp:0%">
+    + <div class="lvb on tall" data-lamp="0" style="--lc:255,182,74;--lp:50%">

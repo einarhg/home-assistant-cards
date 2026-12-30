@@ -59,11 +59,12 @@ const pageHtml = (m: Pick<HomeModel, 'background' | 'danger'>, body: Html) => ht
  */
 function lightTile(h: HomeModel, short: boolean) {
   const l = h.light, name = String(l.name);
-  const value = h.allApart ? say('Each light on its own') : l.offline ? say('Offline') : !l.on ? say('Off') : l.dimmable ? `${l.pct}%` : say('On');
+  const value = h.allApart ? say('Each light on its own') : l.offline ? say('Offline') : !l.on ? say('Off')
+    : l.dimmable && !l.awaited ? `${l.pct}%` : say('On');
   const bulb = bulbSvg(l.on ? l.color : null, { box: '-6 -9 76 76' });
   const dimmer = levelBarHtml({
     disabled: l.offline || !l.dimmable,
-    level: l.on ? l.pct : 0, rgb: l.rgb, on: l.on, name, label: say('{name} brightness', { name }), value, attrs: { id: 'lsl' },
+    level: l.on && !l.awaited ? l.pct : 0, rgb: l.rgb, on: l.on, name, label: say('{name} brightness', { name }), value, attrs: { id: 'lsl' },
     cls: `tall${value.length > 8 ? ' long' : ''}`,
     iconHtml: h.allApart ? html`<span class="lvb-i">${bulb}</span>`
       : html`<button class="lvb-i" data-act="light" aria-label=${say(l.on ? 'Turn off' : 'Turn on')}>${bulb}</button>`,
@@ -77,8 +78,8 @@ function lightTile(h: HomeModel, short: boolean) {
 }
 
 /** The room's favourite scenes. */
-const scenesHtml = ({ scenes }: HomeModel) => (scenes.length ? html`<div class="scenes">${scenes.map(({ entity, icon = 'mdi:palette', name }) =>
-  html`<button class="btn" data-act="scene" data-ent=${entity}>${haIcon(icon)}${name}</button>`)}</div>` : '');
+const scenesHtml = ({ scenes }: HomeModel) => (scenes.length ? html`<div class="scenes">${scenes.map(({ entity, icon = 'mdi:palette', name, picked }) =>
+  html`<button class="btn${picked ? ' on' : ''}" data-act="scene" data-ent=${entity}>${haIcon(icon)}${name}</button>`)}</div>` : '');
 
 /** So many modes of a thermostat fit below − and +. Fewer are beside them. */
 const MOST_MODES = 3;
@@ -170,8 +171,9 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
   const together = m.lamps.filter(({ apart }) => !apart); // what the button for all of them switches
   const on = together.filter((lamp) => lamp.on).length;
   const lamps = m.lamps.map((lamp, k) => levelBarHtml({
-    disabled: lamp.na || !lamp.dimmable, level: lamp.pct, rgb: lamp.rgb, on: lamp.on, name: lamp.name, note: lamp.apart ? say('On its own') : '',
-    value: lamp.na ? say('Offline') : !lamp.on ? say('Off') : lamp.dimmable ? `${lamp.pct}%` : say('On'),
+    disabled: lamp.na || !lamp.dimmable, level: lamp.awaited ? 0 : lamp.pct, rgb: lamp.rgb, on: lamp.on, name: lamp.name,
+    note: lamp.apart ? say('On its own') : '',
+    value: lamp.na ? say('Offline') : !lamp.on ? say('Off') : lamp.dimmable && !lamp.awaited ? `${lamp.pct}%` : say('On'),
     cls: 'tall', attrs: { 'data-lamp': k },
     iconHtml: html`<button class="lvb-i" data-act="lamp" data-k=${k}
       aria-label=${lamp.na ? say('{name} is offline', { name: lamp.name })
@@ -181,8 +183,9 @@ export function lightsHtml(m: ReturnType<typeof readLights>) {
   const all = () => html`<button class="btn" data-act="lamps">${haIcon('mdi:power')}${say(on ? 'Room off [lights]' : 'All on [button]')}</button>`;
   // Four rows fit. With more scenes than two columns hold, narrower buttons have the icon above the name.
   const columns = Math.max(2, Math.ceil(m.scenes.length / 4));
-  const scenes = m.scenes.map(({ id, icon, name }) =>
-    html`<button class="btn${columns > 2 ? ' tile' : ''}" data-act="scene" data-ent=${id}>${haIcon(icon)}<span>${cap(name)}</span></button>`);
+  const scenes = m.scenes.map(({ id, icon, name, picked }) =>
+    html`<button class="btn${columns > 2 ? ' tile' : ''}${picked ? ' on' : ''}" data-act="scene" data-ent=${id}>${
+      haIcon(icon)}<span>${cap(name)}</span></button>`);
   const warmth = levelBarHtml({
     disabled: !m.warmth, on: !!m.warmth, range: m.warmth ?? undefined,
     level: m.warmth?.level ?? 0, scale: WARMTH_SCALE, icon: 'mdi:thermometer', name: say('Warmth'), value: '',

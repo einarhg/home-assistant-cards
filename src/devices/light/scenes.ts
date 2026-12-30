@@ -16,6 +16,8 @@ export interface RoomScene {
 const KNOWN = Object.keys(HUE_SCENES);
 
 export const sceneCall = (id: string): Call => ['scene', 'turn_on', { entity_id: id }];
+/** The scene that a command picks, if it is one that does. */
+export const sceneOf = ([domain, service, { entity_id: id }]: Call) => (domain === 'scene' && service === 'turn_on' && typeof id === 'string' ? id : undefined);
 
 export const nameOf = (hass: HassStates, id: string) => String(attrOf(hass, id, 'friendly_name') || id);
 

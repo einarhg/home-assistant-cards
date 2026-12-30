@@ -112,11 +112,17 @@
 [4] data-act=mode data-mode=heat ""
   tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"heat"}
 [5] data-act=mode data-mode=off ""
-  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}
+  tap 1: call climate.set_hvac_mode {"entity_id":"climate.demo_living_room_thermostat","hvac_mode":"off"}; html -4 +3 e06d9dbe
+    - <circle class="halo" cx="100" cy="100" fill="rgb(255,200,99)" opacity=".2" r="92"></circle>
+    - <text class="tg" fill="#fff" font-size="16" opacity=".92" text-anchor="middle" x="100" y="136">target 22.0°</text>
+    + <text class="tg" fill="#fff" font-size="16" opacity=".92" text-anchor="middle" x="100" y="136">OFF</text>
+    - <button class="mode" aria-label="Heat" aria-pressed="true" data-act="mode" data-mode="heat" style="--c:#ffa35c">
 [6] data-act=light ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html -1 +1
-    - <div class="toast" role="status"></div>
-    + <div class="toast on" role="status">Living room lights off</div>
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html -15 +14 a83a23e1
+    - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
+    + <div class="glow" style="background:none"></div>
+    - <div id="lsl" class="lvb on tall" style="--lc:255,182,74;--lp:50%">
+    + <div id="lsl" class="lvb tall" style="--lc:255,200,97;--lp:0%">
 [7] data-act=nav data-path=lights ""
   tap 1: button class "lvb-i"; html -92 +61 3d48a001
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,182,74,.26),rgba(0,0,0,0) 62%)"></div>
@@ -124,9 +130,13 @@
     - <div class="head">
     - <div class="when">
 [8] data-act=scene data-ent=scene.demo_living_room_chill_2 "Chill"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_chill_2"}; button class "btn on"; html -1 +1
+    - <button class="btn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
+    + <button class="btn on" data-act="scene" data-ent="scene.demo_living_room_chill_2">
 [9] data-act=scene data-ent=scene.demo_living_room_energize "Energize"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_energize"}; button class "btn on"; html -1 +1
+    - <button class="btn" data-act="scene" data-ent="scene.demo_living_room_energize">
+    + <button class="btn on" data-act="scene" data-ent="scene.demo_living_room_energize">
 [10] data-act=cleanup data-id=robot "Vacuum this roomCharged"
   tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["12"]}; button text "Vacuum this roomStarting…"; html -1 +1
     - <small>Charged</small></button>

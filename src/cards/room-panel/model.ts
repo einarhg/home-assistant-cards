@@ -8,7 +8,7 @@ import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
 import { emptiedKey } from '../../devices/appliance/index.ts';
 import { lampState, roomLights } from '../../devices/light/lamps.ts';
-import { brightnessTargets, hasColorTemp } from '../../devices/light/lights.ts';
+import { brightnessOf, brightnessTargets, hasColorTemp, lightTree } from '../../devices/light/lights.ts';
 import { lampsIn, lightRow } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { roomScenes } from '../../devices/light/scenes.ts';
@@ -81,19 +81,27 @@ function chips(hass: States | undefined, home: Home, alarm: AlarmNow | null, arm
  * The room's light: on, brightness 0–100, its colour (warm white when it has none; also as [r, g, b]), name, and what a drag sets.
  * All its lamps are one here, except the ones that its power button leaves alone.
  */
-function light(hass: HassStates | undefined, { name, lamps, groups }: LightRow) {
+function light(hass: HassStates | undefined, { name, lamps, groups }: LightRow, fresh: Fresh) {
   const { on, na, rgb } = lampState(hass, { lights: lamps.flatMap(({ lights }) => lights) });
   const { lit, level, rgb: colour = rgb } = together(hass, lamps);
   const { ids: target } = roomLights(hass, { lamps, groups });
   return {
-    on, offline: !!na, dimmable: brightnessTargets(hass, target).length > 0, pct: lit ? level : 0,
+    on, offline: !!na, dimmable: brightnessTargets(hass, target).length > 0, pct: lit ? level : 0, awaited: awaitsLevel(hass, target, fresh),
     color: `rgb(${colour.join(',')})`, rgb: colour, name, target,
   };
 }
 
+/** Something was tapped a moment ago, and hasn't answered yet. */
+type Fresh = (id: string) => boolean;
+/** They were turned on a moment ago, and nobody knows yet how bright they are. */
+const awaitsLevel = (hass: HassStates | undefined, ids: readonly string[], fresh: Fresh) =>
+  brightnessOf(hass, ids) === undefined && lightTree(hass, ids).leaves.some(fresh);
+
 /** The room's lamps, the same as on the Home Map. */
-const readLamps = (hass: HassStates | undefined, row: LightRow) => lampsIn(row).map(({ name, icon = 'mdi:lightbulb', lights, colours }, n) =>
-  ({ name, icon, ids: lights, apart: n >= row.lamps.length, dimmable: brightnessTargets(hass, lights).length > 0, ...lampState(hass, { lights, colours }) }));
+const readLamps = (hass: HassStates | undefined, row: LightRow, fresh: Fresh) => lampsIn(row).map(({ name, icon = 'mdi:lightbulb', lights, colours }, n) => ({
+  name, icon, ids: lights, apart: n >= row.lamps.length, ...lampState(hass, { lights, colours }),
+  dimmable: brightnessTargets(hass, lights).length > 0, awaited: awaitsLevel(hass, lights, fresh),
+}));
 
 /** Behind and over every page: the sky, and what is deadly. */
 const backdrop = (hass: HassStates | undefined, home: Home) => ({
@@ -105,10 +113,12 @@ const backdrop = (hass: HassStates | undefined, home: Home) => ({
 export const zoneOf = (hass: HassStates | undefined, home: Home, room: Room, vacuum: Vacuum) =>
   roomZones(hass, home, vacuum)[room.id];
 
-/** Everything the home page shows. `pending` is a target temperature just set here; `history` the humidity line; `alarm` the room's, if it has one. */
+/** Everything the home page shows. `pending` is a target temperature just set here; `history` the humidity line; `alarm` the room's, if it has one;
+ * `fresh` what was tapped a moment ago. */
 export function homePage(
   hass: States | undefined, home: Home, room: Room, pending: Target | null,
   history: number[] | null | undefined, pressed: (vacuum: Vacuum) => string, armed: string | null, alarm: AlarmNow | null,
+  fresh: Fresh,
 ) {
   const player = mainPlayer(home)?.entity;
   const row = lightRow(hass, home, room);
@@ -129,9 +139,9 @@ export function homePage(
     hasLight: lampsIn(row).length > 0,
     /** The home has taken every lamp out of the room's button, so there is none. */
     allApart: !row.lamps.length,
-    light: light(hass, row),
-    lamps: readLamps(hass, row),
-    scenes: room.favourites,
+    light: light(hass, row, fresh),
+    lamps: readLamps(hass, row, fresh),
+    scenes: room.favourites.map((scene) => ({ ...scene, picked: fresh(scene.entity) })),
     covers: readCovers(hass, home, room),
     films: home.films && (home.films.name ?? say('Movie night')),
     vacuums: vacuums.filter((vacuum) => {
@@ -162,8 +172,8 @@ export function homePage(
 }
 
 /** The Lights page: every lamp, the warmth of the lit ones that have it, and all the room's scenes. */
-export function readLights(hass: States | undefined, home: Home, room: Room) {
-  const lamps = readLamps(hass, lightRow(hass, home, room));
+export function readLights(hass: States | undefined, home: Home, room: Room, fresh: Fresh) {
+  const lamps = readLamps(hass, lightRow(hass, home, room), fresh);
   const ids = lamps.flatMap((lamp) => lamp.ids).filter((id) => stateOf(hass, id) === 'on' && hasColorTemp(hass, id));
   const read = (name: string, fallback: number) => ids.map((id) => Number(attrOf(hass, id, name)) || fallback);
   const lo = Math.min(...read('min_color_temp_kelvin', 2000));
@@ -176,7 +186,7 @@ export function readLights(hass: States | undefined, home: Home, room: Room) {
     name: room.name,
     lamps,
     warmth: ids.length ? { ids, lo, hi, value: Math.round(kelvin), level: Math.round(((kelvin - lo) / (hi - lo || 1)) * 100) } : null,
-    scenes: hass ? roomScenes(hass, room) : [],
+    scenes: hass ? roomScenes(hass, room).map((scene) => ({ ...scene, picked: fresh(scene.id) })) : [],
   };
 }
 

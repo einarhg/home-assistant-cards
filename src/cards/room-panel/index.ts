@@ -33,6 +33,7 @@ import type { PlayerHass } from '../../devices/player/player.ts';
 import { VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { AlarmControl } from '../../features/alarm/alarm.ts';
+import { AtOnce } from '../../features/at-once/at-once.ts';
 import { PageWeather } from '../../features/floorplan/outside/page-weather.ts';
 import { controlFilm, filmHtml } from '../../features/films/player.ts';
 import { readyShelf } from '../../features/films/shelf.ts';
@@ -45,6 +46,7 @@ import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { clockHtml } from '../../ui/clock.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { draw, html } from '../../ui/html.ts';
+import { bindSureTaps } from '../../ui/sure-tap.ts';
 import { act } from './actions.ts';
 import { HIDES, homeWithout } from './config.ts';
 import type { Page, PanelOptions } from './config.ts';
@@ -72,6 +74,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   vacuumControl = new VacuumControl(this);
   alarm = new AlarmControl(this);
   private humidity = new HumidityLine(() => this.redraw());
+  private atOnce = new AtOnce(this);
   private minute: number | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   private library = new LibraryHost(this, { inline: true, onClose: () => { if (this.isConnected) this.redraw(); } });
@@ -98,6 +101,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
 
   constructor() {
     super();
+    bindSureTaps(this.shadowRoot);
     this.shadowRoot.addEventListener('click', event => {
       const button = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-film]') : null;
       const id = button && filmOn(this.hass, filmSetup(this.home)); // without a button there may be no home yet
@@ -116,6 +120,16 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   static override getStubConfig() { return { page: 'home' }; }
+
+  /** With what was just tapped, before the lamps say so themselves. */
+  override get hass() { return this.atOnce.over(super.hass); }
+  override set hass(hass: PanelHass | undefined) { super.hass = hass; }
+
+  override call(domain: string, service: string, data?: ServiceData) {
+    const request = super.call(domain, service, data);
+    this.atOnce.sent(super.hass, [domain, service, data ?? {}], request);
+    return request;
+  }
 
   override getCardSize() {
     return 10;
@@ -157,6 +171,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     const { home } = this;
     this.room = home.rooms.find(({ id }) => id === config.room) ?? home.main;
     this.humidity.reset();
+    this.atOnce.forget();
     this.opened = null;
     this.movieCard = null;
   }
@@ -209,11 +224,11 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   }
 
   // Draw the same model we compared. The clock ticks independently.
-  override signature(hass: PanelHass | undefined) {
-    const { home, room } = this;
+  override signature(from: PanelHass | undefined) {
+    const { home, room } = this, hass = this.atOnce.over(from);
     const player = mainPlayer(home)?.entity;
     switch (this.page) {
-      case 'lights': return room && JSON.stringify(this.pageModel = readLights(hass, home, room));
+      case 'lights': return room && JSON.stringify(this.pageModel = readLights(hass, home, room, this.atOnce.fresh));
       case 'covers': return room && JSON.stringify(this.pageModel = readCoverPage(hass, home, room));
       case 'alarm': return room?.alarm && JSON.stringify(this.pageModel = readAlarmPage(hass, home, room, this.alarm.read(room.alarm)));
       case 'movie': return JSON.stringify(this.pageModel = readMovie(hass, home));
@@ -229,7 +244,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         const pressed = (vacuum: Vacuum) => this.vacuumControl.busy(vacuum);
         const alarm = room.alarm ? this.alarm.read(room.alarm) : null;
         settleHome(hass, home, this.confirm);
-        this.pageModel = homePage(hass, home, room, target, this.humidity.values, pressed, this.confirm.armed, alarm);
+        this.pageModel = homePage(hass, home, room, target, this.humidity.values, pressed, this.confirm.armed, alarm, this.atOnce.fresh);
         const { clock, ...shown } = this.pageModel;
         return JSON.stringify([this.page, this.space.short, clock.hour, shown, shown.player && playerSignature(hass, shown.player)]);
       }

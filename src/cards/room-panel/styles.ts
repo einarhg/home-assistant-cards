@@ -30,6 +30,8 @@ export const CSS = [
   pageWeatherCss,
   // Its buttons stand on the page.
   `:host{container-type:size;${LOOSE}}`,
+  // Nothing behind it scrolls, so a finger that rolls is a tap (ui/sure-tap.ts). Its lists scroll all the same.
+  ':host(.whole){touch-action:none}',
   animationsCss, cardCss, headerCss, chipsCss, buttonCss, selectorCss, dangerCss,
   levelBarRowCss,
   levelBarTallCss,

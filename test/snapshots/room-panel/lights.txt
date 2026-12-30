@@ -68,41 +68,85 @@
     - <div class="lights">
     - <div class="lh">
 [1] data-act=lamp data-k=0 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}; html -6 +6 43d48b5a
+    - <span>6 of 8 on</span></div>
+    + <span>5 of 8 on</span></div>
+    - <div class="lvb on tall" data-lamp="0" style="--lc:255,177,110;--lp:80%">
+    + <div class="lvb tall" data-lamp="0" style="--lc:255,200,97;--lp:0%">
 [2] data-act=lamp data-k=1 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}; html -5 +5 c7053a06
+    - <span>6 of 8 on</span></div>
+    + <span>5 of 8 on</span></div>
+    - <div class="lvb on tall" data-lamp="1" style="--lc:255,182,74;--lp:50%">
+    + <div class="lvb tall" data-lamp="1" style="--lc:255,200,97;--lp:0%">
 [3] data-act=lamp data-k=2 ""
   tap 1: toast "Globe is offline"; html -1 +1
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">Globe is offline</div>
 [4] data-act=lamp data-k=3 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
+  tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}; html -5 +5 5d41739c
+    - <span>6 of 8 on</span></div>
+    + <span>5 of 8 on</span></div>
+    - <div class="lvb on tall" data-lamp="3" style="--lc:120,80,255;--lp:35%">
+    + <div class="lvb tall" data-lamp="3" style="--lc:255,200,97;--lp:0%">
 [5] data-act=lamp data-k=4 ""
-  tap 1: call light.turn_on {"entity_id":["light.demo_tv_backlight"]}
+  tap 1: call light.turn_on {"entity_id":["light.demo_tv_backlight"]}; html -4 +4 29003c0b
+    - <span>6 of 8 on</span></div>
+    + <span>7 of 8 on</span></div>
+    - <div class="lvb tall" data-lamp="4" style="--lc:255,200,97;--lp:0%">
+    + <div class="lvb on tall" data-lamp="4" style="--lc:255,200,97;--lp:0%">
 [6] data-act=lamp data-k=5 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}
+  tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}; html -4 +4 055dd584
+    - <span>6 of 8 on</span></div>
+    + <span>5 of 8 on</span></div>
+    - <div class="lvb on tall" data-lamp="5" style="--lc:255,200,97;--lp:100%">
+    + <div class="lvb tall" data-lamp="5" style="--lc:255,200,97;--lp:0%">
 [7] data-act=lamp data-k=6 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}
+  tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}; html -6 +6 4d792b60
+    - <span>6 of 8 on</span></div>
+    + <span>5 of 8 on</span></div>
+    - <div class="lvb on tall" data-lamp="6" style="--lc:255,167,87;--lp:50%">
+    + <div class="lvb tall" data-lamp="6" style="--lc:255,200,97;--lp:0%">
 [8] data-act=lamp data-k=7 ""
-  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_2_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_4_2"]}
+  tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_2_2","light.demo_extended_color_light_3_2","light.demo_extended_color_light_4_2"]}; html -5 +5 9457d56e
+    - <span>6 of 8 on</span></div>
+    + <span>5 of 8 on</span></div>
+    - <div class="lvb on tall" data-lamp="7" style="--lc:255,200,97;--lp:100%">
+    + <div class="lvb tall" data-lamp="7" style="--lc:255,200,97;--lp:0%">
 [9] data-act=lamps "Room off"
-  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; html -1 +1
-    - <div class="toast" role="status"></div>
-    + <div class="toast on" role="status">Living room lights off</div>
+  tap 1: call light.turn_off {"entity_id":["light.demo_living_room"]}; toast "Living room lights off"; button text "All on"; html -27 +27 96e3e5ef
+    - <span>6 of 8 on</span></div>
+    + <span>All off</span></div>
+    - <div class="lvb on tall" data-lamp="0" style="--lc:255,177,110;--lp:80%">
+    + <div class="lvb tall" data-lamp="0" style="--lc:255,200,97;--lp:0%">
 [10] data-act=scene data-ent=scene.demo_living_room_concentrate "Concentrate"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_concentrate"}
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_concentrate"}; button class "btn tile on"; html -1 +1
+    - <button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_concentrate">
+    + <button class="btn tile on" data-act="scene" data-ent="scene.demo_living_room_concentrate">
 [11] data-act=scene data-ent=scene.demo_living_room_bright "Bright"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_bright"}
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_bright"}; button class "btn tile on"; html -1 +1
+    - <button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_bright">
+    + <button class="btn tile on" data-act="scene" data-ent="scene.demo_living_room_bright">
 [12] data-act=scene data-ent=scene.demo_living_room_read "Read"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_read"}
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_read"}; button class "btn tile on"; html -1 +1
+    - <button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_read">
+    + <button class="btn tile on" data-act="scene" data-ent="scene.demo_living_room_read">
 [13] data-act=scene data-ent=scene.demo_living_room_relax "Relax"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_relax"}
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_relax"}; button class "btn tile on"; html -1 +1
+    - <button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_relax">
+    + <button class="btn tile on" data-act="scene" data-ent="scene.demo_living_room_relax">
 [14] data-act=scene data-ent=scene.demo_living_room_orange_fields "Orange fields"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_orange_fields"}
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_orange_fields"}; button class "btn tile on"; html -1 +1
+    - <button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_orange_fields">
+    + <button class="btn tile on" data-act="scene" data-ent="scene.demo_living_room_orange_fields">
 [15] data-act=scene data-ent=scene.demo_living_room_nightlight "Nightlight"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_nightlight"}
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_nightlight"}; button class "btn tile on"; html -1 +1
+    - <button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_nightlight">
+    + <button class="btn tile on" data-act="scene" data-ent="scene.demo_living_room_nightlight">
 [16] data-act=scene data-ent=scene.demo_living_room_soho "Soho"
-  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_soho"}
+  tap 1: call scene.turn_on {"entity_id":"scene.demo_living_room_soho"}; button class "btn tile on"; html -1 +1
+    - <button class="btn tile" data-act="scene" data-ent="scene.demo_living_room_soho">
+    + <button class="btn tile on" data-act="scene" data-ent="scene.demo_living_room_soho">
 [17] slide data-lamp=0 "Ceiling 80%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; html -3 +3 050c29b3
     - <div class="lvb on tall" data-lamp="0" style="--lc:255,177,110;--lp:80%">

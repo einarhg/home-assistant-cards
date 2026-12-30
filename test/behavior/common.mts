@@ -144,6 +144,22 @@ export async function inNoTime(page: Page, act: () => Promise<unknown>) {
   }
 }
 
+/** A finger goes down on it, rolls so many pixels to the side, and comes up: a tap to whoever does it, and scrolling to a browser. */
+export async function rollingTap(page: Page, selector: string, pixels: number) {
+  const box = (await page.locator(selector).first().boundingBox())!, x = box.x + box.width / 2, y = box.y + box.height / 2;
+  const client = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', by?: number) => client.send('Input.dispatchTouchEvent', {
+    type, touchPoints: by === undefined ? [] : [{ x: x + by, y }],
+  });
+  await client.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  await touch('touchStart', 0);
+  for (const part of [0.25, 0.5, 0.75, 1]) await touch('touchMove', pixels * part);
+  await touch('touchEnd');
+  await page.waitForTimeout(100); // the browser's own click, if there is one
+  await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
+  await client.detach();
+}
+
 type Place = readonly [x: number, y: number];
 /**
  * Drags a finger over an element, from one place in it to another (parts of its size). These are the touches of a phone: a mouse,

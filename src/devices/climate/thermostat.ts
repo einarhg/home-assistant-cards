@@ -4,6 +4,7 @@ import { isMissing, stateObj } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import { clamp, oneDecimal } from '../../core/num.ts';
+import type { Change } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
 import { celsius } from '../../core/units.ts';
@@ -49,6 +50,9 @@ const MODES: Readonly<Record<string, Word | undefined>> = {
 /** A mode in words: "heat_cool" is "Heat/cool". */
 export const modeName = (mode: string) => (MODES[mode] ? say(MODES[mode]) : humanize(mode));
 export const modeCall = (id: string, mode: string): Call => ['climate', 'set_hvac_mode', { entity_id: id, hvac_mode: mode }];
+/** How it will be after such a command. */
+export const modeAfter = ([, service, data]: Call): Change[] => (service === 'set_hvac_mode' && typeof data.entity_id === 'string'
+  ? [{ id: data.entity_id, state: String(data.hvac_mode), ...(data.hvac_mode === 'off' && { attributes: { hvac_action: 'off' } }) }] : []);
 const targetCall = (id: string, target: Target): Call => ['climate', 'set_temperature', {
   entity_id: id, ...(typeof target === 'number' ? { temperature: target } : { target_temp_low: target[0], target_temp_high: target[1] }),
 }];

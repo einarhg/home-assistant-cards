@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { Settings } from '../../config/load.mts';
 import { CAST } from '../states.mts';
-import { fitsPanel, fitsPhone, setState, SMOKE } from './common.mts';
+import { fitsPanel, fitsPhone, rollingTap, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'movie-shelf', 'movie-shelf-lights', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm', 'alarm-simple'].map(fitsPanel),
@@ -92,6 +92,40 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.equal(calls[0], 'light.turn_off {"entity_id":["light.demo_living_room"]}');
     assert.match(calls[1]!, /^light\.turn_on .*"brightness_pct":75/);
     assert.ok(!calls[1]!.includes('lava'));
+  },
+}, {
+  name: 'a tap counts once, also when the finger rolls, and not when it comes up somewhere else', scenario: 'home-busy', finger: true,
+  async check(page) {
+    const taps = () => page.evaluate(() => window.calls.splice(0).length);
+    for (const pixels of [0, 6, 20, 35]) {
+      await rollingTap(page, '[data-act=scene]', pixels);
+      assert.equal(await taps(), 1, `${pixels} pixels`);
+    }
+    await rollingTap(page, '[data-act=scene]', 200);
+    assert.equal(await taps(), 0);
+  },
+}, {
+  name: 'a finger that rolls on a button with a second tap doesn’t give both', scenario: 'home-day', finger: true,
+  async check(page) {
+    for (const [pixels, calls] of [[4, 0], [20, 1]] as const) {
+      await rollingTap(page, '.chips [data-act=emptied]', pixels);
+      assert.equal(await page.evaluate(() => window.calls.length), calls);
+    }
+  },
+}, {
+  name: 'what was tapped shows before Home Assistant says so, and a second tap undoes it', scenario: 'home-busy',
+  async check(page) {
+    const light = () => page.locator('#lsl .lvb-v').textContent(), before = await light();
+    await page.locator('.bulb').click();
+    assert.equal(await light(), 'Off');
+    await page.locator('.bulb').click();
+    assert.equal(await light(), before);
+    assert.deepEqual(await page.evaluate(() => window.calls.splice(0).map((call) => call.split(' ')[0])), ['light.turn_off', 'light.turn_on']);
+    await page.locator('[data-act=scene]').first().click();
+    assert.ok(await page.locator('[data-act=scene].on').isVisible());
+    await page.locator('[data-act=scene].on').waitFor({ state: 'detached' });
+    await page.locator('[data-mode=off]').click();
+    assert.equal(await page.locator('[data-mode=off]').getAttribute('aria-pressed'), 'true');
   },
 }, {
   name: 'a light that doesn’t take a new level shows the one it has again', scenario: 'home-busy',
