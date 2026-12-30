@@ -38,7 +38,7 @@ A smart plug knows no temperature, and a tub's own thermostat tells nobody. But 
 
 | Its power | What it says |
 |---|---|
-| No pause for longer than it heats only to stay warm, 20 minutes unless set | Heating up. Where it was already warm for use: likely in use, with the cover off. After two hours, heating up again |
+| No pause for longer than it heats only to stay warm, 20 minutes unless set | Heating up. Where it was already warm for use: likely in use, with the cover off. After an hour, unless set, heating up again |
 | On and off | Keeping its temperature. The average says which one, for how warm it is outside |
 | No heat for half as long again, after it was warm for use | Cooling down. The heat that comes next is standby |
 
@@ -54,6 +54,8 @@ names them. Without it a heater only says whether it draws power.
 - It fits a tub that heats often and briefly. One that is insulated so well that it rests for hours on end needs a longer "Longest heating only to stay
   warm".
 - In a hard frost, where it takes nearly all of its power only to stay warm, it can't be seen that somebody is in it.
+- After a bath the tub draws on without a pause until it is warm again, and its power doesn't say when somebody got out. So a bath ends at "Longest
+  time in it", or at the first pause before that. Set it to a little more than you usually stay in: whoever stays longer is "Heating up".
 
 ### Any other device
 

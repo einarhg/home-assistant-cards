@@ -94,6 +94,16 @@ blueprint:
           max: 240
           mode: box
           unit_of_measurement: minutes
+    bath_minutes:
+      name: Longest time in it
+      description: Heating that goes on for longer than this is the tub getting warm again after a bath.
+      default: 60
+      selector:
+        number:
+          min: 10
+          max: 240
+          mode: box
+          unit_of_measurement: minutes
     no_load_watts:
       name: No draw up to
       description: "`no_load_watts` of the heater. Up to this it has no power at all. 0 if it draws nothing between two bursts of heat."
@@ -112,6 +122,7 @@ trace:
   stored_traces: 2
 trigger_variables:
   cycle_minutes: !input cycle_minutes
+  bath_minutes: !input bath_minutes
 # When it ran says nothing about when something began: that is in the statistics. So it only runs when the power says that something else may
 # have begun. Home Assistant adds five minutes to the statistics some seconds after each of them, hence the six minutes more.
 triggers:
@@ -128,7 +139,7 @@ triggers:
     value_template: *watts
     above: !input heating_watts
     for:
-      minutes: 131
+      minutes: "{{ bath_minutes + 11 }}"
   - trigger: numeric_state
     entity_id: !input power
     value_template: *watts
@@ -186,6 +197,7 @@ variables:
   standby: !input standby_temperature
   loss: !input watts_per_degree
   cycle_minutes: !input cycle_minutes
+  bath_minutes: !input bath_minutes
   nothing: !input no_load_watts
   # By hand it reads as far back as Home Assistant usually keeps such readings.
   hours: "{{ 72 if trigger.platform else 240 }}"
@@ -221,7 +233,8 @@ actions:
       # - The average counts from an hour on (12 rows) and looks back three (36). The temperature it was thought to keep stays, unless the average
       #   clearly says otherwise: by a fifth of the difference between the two.
       # - A long stretch of one kind isn't over yet, and would pull the average along: it only counts for ten minutes (600).
-      # - Nobody stays in for longer than two hours (7200). Then it is being heated again.
+      # - After a bath it draws on without a pause until it is warm again, often for longer than the bath took. Nothing in the power says when
+      #   somebody got out, so what goes on after the longest bath is a phase of its own. The bath before it stays one.
       # - In a hard frost it takes all of its power (0.9 of it) only to stay warm, and no pause says nothing.
       # - From standby it can only be on its way to the warmer temperature, and after a bath on its way back: `next`.
       # - Nobody knows what happened without power, or without readings for longer than one heating.
@@ -233,6 +246,7 @@ actions:
         {%- set air = read.statistics.get(outside, []) -%}
         {%- set warm = dict(zip(air | map(attribute='start') | list, air | map(attribute='mean') | list)) -%}
         {%- set cycle = cycle_minutes * 60 -%}
+        {%- set bath = bath_minutes * 60 -%}
         {%- set two = standby < use -%}
         {%- set ns = namespace(list=[], is='', level='', since=0, next='', look='', begun=0, start=0, last=0, air=[], new=false) -%}
         {%- for row in rows -%}
@@ -279,8 +293,8 @@ actions:
               {%- if ready and loss > 0 and outdoors is not none and (use - outdoors) * loss > 0.9 * row.mean -%}
               {%- elif ready -%}
                 {%- set ns.is = 'in use' -%}{%- set ns.level = '' -%}{%- set ns.since = ns.begun -%}{%- set ns.new = true -%}
-              {%- elif ns.is == 'in use' and lasts > 7200 -%}
-                {%- set ns.is = 'heating' -%}{%- set ns.next = 'use' -%}
+              {%- elif ns.is == 'in use' and lasts > bath -%}
+                {%- set ns.is = 'heating' -%}{%- set ns.next = 'use' -%}{%- set ns.since = ns.begun + bath -%}{%- set ns.new = true -%}
               {%- elif ns.is not in ['in use', 'heating'] -%}
                 {%- set ns.next = 'use' if ns.level == 'standby' else '' -%}
                 {%- set ns.is = 'heating' -%}{%- set ns.level = '' -%}{%- set ns.new = true -%}

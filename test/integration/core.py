@@ -186,6 +186,14 @@ async def hot_tub(hass):
     await read(bath, 60)
     assert states.is_state("input_select.tub", "Unknown"), "nothing new for an hour"
 
+    # A bath stays in the calendar when the tub needs hours to get warm again, also when it was already on screen.
+    again = next(case for case in TUB["cases"] if case["about"] == "after a bath it gets warm again")
+    await begin()
+    start = await read(again)
+    await begin(start + 60 * 960)
+    await read(again)
+    assert written == [["In use", start + 60 * 960, start + 60 * 1020], ["Heating up", start + 60 * 1020, start + 60 * 1105]], written
+
     def reject_entry(call):
         raise HomeAssistantError("Calendar write failed")
 
