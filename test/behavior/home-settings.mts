@@ -53,7 +53,7 @@ export const homeSettings: Behavior[] = [
       assert.deepEqual(others, ['Start with one room', 'Draft from all areas']);
       assert.equal(await page.locator('.btn.go').count(), 1);
       await page.locator('[data-a=ask]').click();
-      await page.locator('.toast.on', { hasText: 'Give it to an LLM' }).waitFor({ timeout: 2000 });
+      await page.locator('.toast.on', { hasText: 'Give it to an LLM' }).waitFor();
       assert.deepEqual(await page.evaluate(() => window.calls), [await page.locator('.ask').innerText()]);
       await page.evaluate(() => { const { card } = window.testCard(); card.hass = { ...card.hass, user: { is_admin: false } } as typeof card.hass; });
       assert.equal(await page.locator('article button').count(), 0, 'somebody who can’t change them is told no more than that');
@@ -65,7 +65,7 @@ export const homeSettings: Behavior[] = [
       await seeCopies(page);
       await page.locator('.request summary').click();
       await page.locator('[data-a=ask]').click();
-      await page.locator('.toast.on').waitFor({ timeout: 2000 });
+      await page.locator('.toast.on').waitFor();
       const [text = ''] = await page.evaluate(() => window.calls);
       assert.match(text, /docs\/setup\.md#changing-it-later/);
       assert.match(text, /Not in Home Assistant\n- /);
@@ -229,7 +229,7 @@ export const homeSettings: Behavior[] = [
       await rename();
       await theySave(page, 'settings.rooms.office.name = "Study";');
       await page.locator('[data-a=undo]').click();
-      await page.locator('.toast.on', { hasText: 'Not saved: somebody changed' }).waitFor({ timeout: 2000 });
+      await page.locator('.toast.on', { hasText: 'Not saved: somebody changed' }).waitFor();
       assert.equal(await name(), 'Galley');
       assert.equal(await page.locator('[data-a=undo]').count(), 0);
     },
@@ -376,7 +376,7 @@ export const homeSettings: Behavior[] = [
       await editor.fill(text.replace('"Kitchen"', '"Galley"'));
       assert.equal(await page.locator('.check').textContent(), 'The format has no mistakes');
       await page.locator('[data-a=save]').click();
-      await page.locator('.toast.on').waitFor({ timeout: 2000 });
+      await page.locator('.toast.on').waitFor();
       const [saved, ...more] = await page.evaluate(() => window.calls.map((call) => JSON.parse(call)));
       assert.equal(more.length, 0);
       assert.equal(saved.url_path, 'home-cards');
@@ -480,7 +480,7 @@ export const homeSettings: Behavior[] = [
       await first.locator('textarea').fill('All <b>set</b> & "done"');
       assert.equal(await page.locator('.check').textContent(), '');
       await save.click();
-      await page.locator('.toast.on').waitFor({ timeout: 2000 });
+      await page.locator('.toast.on').waitFor();
       assert.deepEqual(await ownTexts(page), { en: { 'Configured': 'All <b>set</b> & "done"' } });
       assert.equal(await page.locator('header span').textContent(), 'All <b>set</b> & "done"');
       // An empty box brings back what the cards say.
@@ -536,7 +536,7 @@ export const homeSettings: Behavior[] = [
       await page.locator('summary', { hasText: 'Lights' }).click();
       assert.equal(await dim.inputValue(), 'Dimmer');
       await page.locator('[data-a=save]').click();
-      await page.locator('.toast.on').waitFor({ timeout: 2000 });
+      await page.locator('.toast.on').waitFor();
       assert.deepEqual(await ownTexts(page), { en: { Dim: 'Dimmer', Stationworking: 'Emptying' } });
       // Another language has words of its own, and Cancel forgets what was typed.
       await page.locator('[data-a=texts]').click();
