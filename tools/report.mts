@@ -14,6 +14,7 @@ import { readHome } from '../src/home/home.ts';
 import { isRecord } from '../src/home/rules.ts';
 import { readSettings as readLive } from '../src/home/store.ts';
 import type { Connection } from './connection.mts';
+import { makeModules } from './modules.mts';
 import { open } from './target.mts';
 
 const list = (value: unknown) => (Array.isArray(value) ? value.filter(isRecord) : []);
@@ -44,6 +45,7 @@ try {
   } else {
     const live = await readLive(ha.send);
     if (process.argv.includes('--candidate')) {
+      await makeModules('local');
       const value = readSettings('local');
       const around = { areas: hass.areas, timeZone: hass.config.time_zone };
       const { home: _, ...result } = inspectCandidate(value, around, new Set(Object.keys(hass.states ?? {})), live);

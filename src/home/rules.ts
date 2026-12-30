@@ -105,7 +105,9 @@ export const code: Rule<string> = {
   sort: { is: 'long' },
   check(value, path, problems) {
     const bare = typeof value === 'string' ? value.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '') : '';
-    if (!/\bexport\s+default\b/.test(bare)) problems.push(mistake(path, say('the code of a device module, with `export default`'), value));
+    // A bundler writes the second one.
+    const isModule = /\bexport\s+default\b|\bexport\s*\{[^}]*\bas\s+default\b/.test(bare);
+    if (!isModule) problems.push(mistake(path, say('the code of a device module, with `export default`'), value));
     else if (/^\s*import\b|\bimport\s*\(/m.test(bare)) {
       problems.push({ path, message: say('a device module can’t import anything: it is given `base` and helpers') });
     }

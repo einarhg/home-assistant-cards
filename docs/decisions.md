@@ -17,6 +17,7 @@ module for it.
 | Anybody may use it, companies too, but whoever passes it on shares the source: AGPL-3.0, after 2.10.0 | With MIT a company could sell a version of its own and keep the changes to itself. A licence that forbids commercial use isn't open source, which the Marketplace's default list asks for |
 | Start with a [private module](devices.md#private-or-a-pull-request) and offer sharing separately | A household can finish setup independently |
 | The code of a private module is in the settings, not in a file | It needs no connection to Home Assistant's folders and no build. An LLM with ha-mcp alone can write it, backups have it, and only people who can log in can read it |
+| A home with many private modules writes them as files in a private Git repository, `config/local/`, and the tools make one text of each | Shared code, a history and types, and still nothing to install in Home Assistant. Files that the cards load from its `www` folder would be readable without logging in, and need access to it |
 | One kind for any device without its own, with a small fixed set of answers and no HTML from a module | A home doesn't wait for a pull request and a release to see its mower. What homes draw themselves would have to be kept working for ever |
 | One file for all cards | One thing to install, one resource, one version. Home Assistant loads every card on every dashboard anyway |
 | Devices are a list, each with a kind, a room and an ID | A home can have none, one or several of anything |

@@ -10,6 +10,6 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["src/**/*.ts", "config/*/modules/*.js", "test/harness.ts"],
+  "include": ["src/**/*.ts", "config/*/modules/*.js", "config/*/source/**/*.js", "test/harness.ts"],
   "exclude": ["config/test-*"]
 }

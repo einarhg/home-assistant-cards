@@ -233,7 +233,7 @@ export default ({ base, numberOf }) => ({
   one that `entities` has under the ID of the button. [The cat feeder](../config/townhouse/modules/cat-feeder.js) is an example. A
   button that opens or starts something gets `confirm: true`. One that unlocks or disarms never shows.
 - **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf`, `isMissing`,
-  `wattsOf` for a power in watts whatever its unit, and `powerText` to write one. The module can't import anything.
+  `wattsOf` for a power in watts whatever its unit, and `powerText` to write one. What is saved can't import anything: [modules that share code](#many-modules-that-share-code) are put together first.
 - **Its words** show as it gives them, so write them in the language of the home. `humanize` knows the usual ones in the language of
   the page.
 - **What it may do** is in the contract of its kind, `types.ts`, and in what [a module must](#writing-a-module).
@@ -268,6 +268,69 @@ ha_config_set_dashboard(url_path="home-cards", config_hash="…", patch=[
 **To change it,** start from what is in Home Assistant: `pull` first. Somebody may have changed it there. `push` keeps the
 one it replaces in `config/local/backups/`. **To delete it,** take out the file, or empty its box on the page, and the
 `module` of the device.
+
+### Many modules that share code
+
+The official way for a home with more than a few modules, or whose modules need the same code. It takes this repository, and is new after 2.32.0. Here
+the modules are files that you write, and Home Assistant still gets each as one text. Homes with 2.32.0 can use them too.
+
+1. **Get what the home has, and start the folder:**
+
+   ```
+   npm run settings -- pull
+   npm run settings -- init
+   ```
+
+   `init` makes `source/` with a sample, and a `.gitignore`. It never replaces a file, and works offline.
+2. **Keep `config/local/` in a private Git repository of its own.** This repository ignores the folder, so they don't get in each other's way. It has the floor
+   plan and the entity IDs of the home: never make it public.
+
+   ```
+   cd config/local
+   git init
+   git add .
+   git commit -m "Our home"
+   ```
+
+3. **Write each module as `source/<id>.js`,** and what they share in a folder below, such as `source/shared/`. Move a module that is in `modules/` already to `source/`:
+
+   ```js
+   import { numberSet } from './shared/settings.js';
+
+   export default ({ base, numberOf }) => ({ … });
+   ```
+
+   What is shared can't reach the helpers by itself: hand over what it needs, such as `numberOf`. Give the device its `"module": "<id>"` as for any other.
+4. **Check, then send:**
+
+   ```
+   npm run settings -- check
+   npm run settings -- push
+   ```
+
+   Both first make `modules/<id>.js` of every source that a device or the film menu asks for, with all it imports inside it. The others are named and not sent,
+   so a draft does no harm. `npm test` with `CARDS_TEST_LOCAL=1` does the same, and checks the types in `source/`.
+5. **Commit,** `source/` and `modules/` both. Then the history says what the home ran, and when.
+
+```
+config/local/
+  .gitignore
+  settings.json
+  source/          what you write
+    shared/
+    mower.js
+  modules/         what the home gets
+    mower.js       made from source/mower.js
+    old-dryer.js   without a source: written here
+```
+
+- **Change a module in `source/`,** never what was made of it. Its first lines say so, also in Home Assistant. When somebody changed it all the same, here or on the page
+  `/home-cards`, `check` and `push` stop: take the change into `source/`, then delete the file in `modules/`.
+- **To delete one,** take out its source, its file in `modules/` and the `module` of the device.
+- **On another computer,** clone the private repository into `config/local/`, then `pull`. Get the newest commits before you push: an older source would bring back
+  an older module.
+- **One module is for a kind of device,** not for each. Ten chargers of one brand share it, each with its own `entities` and [`parameters`](#optional-contracts).
+- **One that would help other homes** belongs [in the project](#private-or-a-pull-request).
 
 ### Optional contracts
 

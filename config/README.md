@@ -51,6 +51,7 @@ edits, pull and reapply them. Push honours the [server lock](../home-assistant/R
 A folder has `settings.json`. Drawings are files beside it, `<floor>.svg` and `films.svg`, and become `artwork` in the
 settings. The floor ID `films` uses `floor.films.svg` to keep the menu separate. Reserved filenames such as `con` also
 get a `floor.` prefix. [Private modules](../docs/devices.md#writing-a-private-module) live in `modules/<id>.js` and become `modules`.
+A home with many of them [writes them in `source/`](../docs/devices.md#many-modules-that-share-code), and `check` and `push` make `modules/` from it.
 `config/local/` can also hold [`home-assistant.json`](../docs/development.md#access-to-home-assistant) and pictures of the home for
 the floor plan.
 
@@ -60,6 +61,7 @@ The tools use `config/local/` when it is there, else the example. `CARDS_HOME=to
 
 - `npm run settings -- inspect townhouse` checks a named folder. Use `local` for your draft or `-` for a complete document on standard input.
 - `npm run report -- --candidate` checks the local draft against live inventory and lists changed paths. It writes nothing.
+- `npm run settings -- init` starts a folder for [many private modules](../docs/devices.md#many-modules-that-share-code).
 - `npm run settings -- recover` saves the unvalidated live document in the local backups folder without replacing the working copy.
 
 Inspection reports diagnostics, action and control targets and which checks remain unverified. An offline check cannot

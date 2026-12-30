@@ -8,6 +8,7 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { hasHome } from '../config/load.mts';
+import { makeModules } from '../tools/modules.mts';
 
 export function checkExit(name: string, code: number | null, signal: string | null) {
   return code === 0 && !signal ? undefined : new Error(`${name} failed (${signal ?? code})`);
@@ -60,7 +61,8 @@ async function oneByOne(...scripts: string[]) {
 }
 
 if (/check\.mts$/.test(process.argv[1] ?? '')) {
-  const full = !flags.length;
+  const full = !flags.length, local = process.env.CARDS_TEST_LOCAL === '1' && hasHome('local');
+  if (local) await makeModules('local');
   // First what only needs the processor. The browser tests press and hold, so nothing else runs beside them.
   const quick = [
     run(tsc, '-p', 'tsconfig.browser.json'),
@@ -71,7 +73,7 @@ if (/check\.mts$/.test(process.argv[1] ?? '')) {
   if (await all(quick)) process.exit(1);
   let failed = await all([run('test/run.mts', ...flags)]);
   if (full) {
-    const homes = ['example', 'studio', 'townhouse', ...(process.env.CARDS_TEST_LOCAL === '1' && hasHome('local') ? ['local'] : [])];
+    const homes = ['example', 'studio', 'townhouse', ...(local ? ['local'] : [])];
     failed += await all([
       run('test/collections.mts'),
       oneByOne('test/languages.mts', 'test/names.mts'),

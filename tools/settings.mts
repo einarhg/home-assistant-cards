@@ -5,8 +5,9 @@
 //   npm run settings -- pull             Home Assistant -> config/local
 //   npm run settings -- push             config/local -> Home Assistant, after the check
 //   npm run settings -- recover          a copy of what is in Home Assistant, also with mistakes, in the backups
+//   npm run settings -- init             a folder for many private modules that share code (docs/devices.md)
 //
-// Both keep what they replace in config/local/backups/.
+// Pull and push keep what they replace in config/local/backups/. Check, inspect and push first make modules/ from source/, where there is one.
 //
 // Small changes are easier directly in Home Assistant: in the dashboard /home-cards, or through ha-mcp (docs/settings.md).
 
@@ -18,6 +19,7 @@ import type { Surroundings } from '../src/home/home.ts';
 import { isRecord } from '../src/home/rules.ts';
 import type { Connection } from './connection.mts';
 import { readSettings as readLive, saveSettings as saveLive } from '../src/home/store.ts';
+import { makeModules, sayModules, startFolder } from './modules.mts';
 import { open } from './target.mts';
 
 /** Where two documents differ, as paths. */
@@ -82,7 +84,13 @@ export function checkBase(live: unknown, base: unknown) {
 
 async function main() {
   const [command, folder = selected] = process.argv.slice(2);
+  if (command === 'init') {
+    const files = startFolder('local');
+    console.log(files.length ? `made in config/local/: ${files.join(', ')}` : 'config/local/ has all of it already');
+    return;
+  }
   if (command === 'inspect') {
+    if (folder !== '-') await makeModules(folder);
     const input: unknown = folder === '-' ? JSON.parse(readFileSync(0, 'utf8')) : readSettings(folder);
     const { home: _, ...result } = inspectCandidate(input);
     result.errors.push(...(await slips(input)).map(issue => ({ ...issue, code: 'syntax' })));
@@ -91,11 +99,13 @@ async function main() {
     return;
   }
   if (command === 'check') {
+    await sayModules(folder);
     const home = await check(readSettings(folder));
     console.log(`${folder}: ${home.rooms.length} rooms, ${home.devices.length} devices, ${home.floors.length} floor${home.floors.length === 1 ? '' : 's'}, no mistakes`);
     return;
   }
-  if (command !== 'pull' && command !== 'push' && command !== 'recover') throw new Error('expected check, inspect, pull, push or recover');
+  if (command !== 'pull' && command !== 'push' && command !== 'recover') throw new Error('expected check, inspect, pull, push, recover or init');
+  if (command === 'push') await sayModules('local');
   const ha = await open();
   try {
     const live = await readLive(ha.send);
