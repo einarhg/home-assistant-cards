@@ -20,6 +20,7 @@ import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import { backToMap } from './overlay-part.ts';
 import type { Overlay } from './overlay-part.ts';
+import { revealMenu } from './page.ts';
 
 /** How long a cover flies to the speaker, and how far it rises on the way. */
 const THROW = 900, RISE = 60;
@@ -121,8 +122,10 @@ export class MediaPart {
     this.opened = opened;
     const { card, card: { shadowRoot: root } } = this;
     if (opened !== 'film') this.movie = null;
-    root.getElementById('root')?.scrollTo({ top: 0, behavior: 'smooth' }); // on a phone the panel may cover the plan
     card.redraw();
+    // Where the panel is below the plan, the menu for films slides it up. Anything else shows on the plan, which the panel may cover.
+    if (opened === 'film' && card.matches('.compact,.isport,.stacked')) revealMenu(root, '#media-film');
+    else root.getElementById('root')?.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
   }
 
   draw() {

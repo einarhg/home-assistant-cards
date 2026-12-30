@@ -47,11 +47,14 @@ export function placeFloors(root: ShadowRoot, place: FloorsPlace) {
 /** The panel has slid up over the plan. */
 const isUp = (root: ShadowRoot) => root.getElementById('root')!.scrollTop > 20;
 
+/** How far the panel can still slide up before its edge is right below the top bar, where it can be tapped. Less than 0: it is under the bar. */
+const roomAbove = (root: ShadowRoot) =>
+  root.getElementById('rail')!.getBoundingClientRect().top - root.querySelector('.head')!.getBoundingClientRect().bottom;
+
 /** Slides the side panel up over the plan, as far as its edge can still be tapped below the top bar, or back. */
 export function slidePanel(root: ShadowRoot) {
   const page = root.getElementById('root')!;
-  const room = root.getElementById('rail')!.getBoundingClientRect().top - root.querySelector('.head')!.getBoundingClientRect().bottom;
-  page.scrollTo({ top: isUp(root) ? 0 : Math.min(room, 0.6 * page.clientHeight), behavior: still() ? 'auto' : 'smooth' });
+  page.scrollTo({ top: isUp(root) ? 0 : Math.min(roomAbove(root), 0.6 * page.clientHeight), behavior: still() ? 'auto' : 'smooth' });
   if (still()) nameEdge(root);
 }
 
@@ -62,14 +65,18 @@ export function nameEdge(root: ShadowRoot) {
   edge?.setAttribute('aria-label', say(up ? 'Back to the map' : 'More below the map'));
 }
 
-/** Slides the panel up just as far as this control of it needs to show whole. Never down: whoever slid it further has it there. */
-export function reveal(root: ShadowRoot, control: string) {
+/** Slides the panel up just as far as this control of it needs to show whole, or `most`. Never down: whoever slid it further has it there. */
+export function reveal(root: ShadowRoot, control: string, most = Infinity) {
   const page = root.getElementById('root')!, el = root.querySelector(control);
   if (!el) return;
   const hidden = el.getBoundingClientRect().bottom + 10 - page.getBoundingClientRect().bottom;
-  if (hidden > 0) page.scrollBy({ top: hidden, behavior: still() ? 'auto' : 'smooth' });
+  const by = Math.min(Math.max(hidden, 0), most);
+  if (by) page.scrollBy({ top: by, behavior: still() ? 'auto' : 'smooth' });
   if (still()) nameEdge(root);
 }
+
+/** The same for a menu that has the panel to itself. A long one shows from its top: the panel's edge stops at the top bar, or comes back to it. */
+export const revealMenu = (root: ShadowRoot, menu: string) => reveal(root, menu, roomAbove(root));
 
 /** Scrolls a box as little as it takes to show all of `el` below `top`, or its upper part where there is no room for more. */
 export function bringInto(box: Element, el: Element, top = box.getBoundingClientRect().top) {

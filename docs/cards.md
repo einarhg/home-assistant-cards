@@ -248,7 +248,8 @@ the songs without playing anything, and there **Add to queue** to pick several. 
 library, the cover opens Home Assistant's details.
 
 **Movie night** opens the [menu for films](#films) in the side panel, and its lights show on the plan. The TV on the plan opens
-it too, and so does the films room's sheet.
+it too, and so does the films room's sheet. Where the panel is below the plan, it slides up as far as the menu needs, at most to the
+top bar, and back down when the menu closes.
 
 ### A room's lights
 

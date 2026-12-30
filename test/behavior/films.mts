@@ -368,10 +368,10 @@ export const filmsOnMap: Behavior[] = [
           assert.ok(await menu.locator('[data-a=film]').isEnabled());
           assert.equal(await page.locator('#rc-mu:visible,#rc-wx:visible').count(), 0);
           assert.equal(await page.locator('#rc-act:visible').count(), 1, 'Goodnight stays');
-          // Beside the plan or below it, once the page has scrolled there.
+          // Beside the plan, or slid up over it from below.
           await page.waitForFunction(() => {
             const [film, plan] = ['media-film', 'plan'].map((id) => window.testCard().root.getElementById(id)!.getBoundingClientRect());
-            return innerWidth > 600 ? film!.left >= plan!.right - 1 : film!.top >= plan!.bottom - 1;
+            return innerWidth > 600 ? film!.left >= plan!.right - 1 : film!.top < plan!.bottom;
           });
           await leave();
           assert.equal(await menu.count(), 0);
@@ -390,6 +390,36 @@ export const filmsOnMap: Behavior[] = [
       assert.deepEqual(await page.evaluate(() => [window.events, window.calls]), [[], []]);
     },
   },
+  ...(['films', 'movie-night-shelf'] as const).map((scenario): Behavior => ({
+    name: `Movie night slides the panel up where it is below the plan, as far as the menu needs or the top bar, and back when it closes: ${scenario}`,
+    scenario,
+    async check(page) {
+      const close = page.locator('#media-film .x');
+      if (await close.count()) await close.click();
+      const top = () => page.evaluate(() => window.testCard().root.getElementById('root')!.scrollTop);
+      const back = () => page.waitForFunction(() => !window.testCard().root.getElementById('root')!.scrollTop);
+      for (const [width, height] of [[390, 844], [320, 740], [844, 390], [690, 830]] as const) {
+        await page.setViewportSize({ width, height });
+        await page.waitForFunction((width) => window.testCard().card.clientWidth === width, width);
+        // From the card on Home, right where it shows and with the panel slid up past it, and from the TV on the plan.
+        for (const [from, slid] of [['#rc-mu [data-media=film]', 0], ['#rc-mu [data-media=film]', 1e4], ['.cinema', 0]] as const) {
+          const at = `${from} at ${width} × ${height}, slid ${slid}`;
+          await page.locator('#root').evaluate((el, slid) => { el.scrollTop = slid; }, slid);
+          await page.locator(from).click();
+          await page.waitForFunction(() => {
+            const { root } = window.testCard();
+            const [film, head, page] = ['#media-film', '.head', '#root'].map((part) => root.querySelector(part)!.getBoundingClientRect());
+            // Its title and ✕ are below the top bar, and it shows whole, or fills all there is below that.
+            return film!.top >= head!.bottom - 1 && (film!.bottom <= page!.bottom + 1 || film!.top <= head!.bottom + 40);
+          }).catch(() => assert.fail(`the menu is out of sight: ${at}`));
+          assert.ok(await top() > 20, at);
+          await close.click();
+          await back();
+        }
+      }
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  })),
   {
     name: 'Movie night keeps the side panel to itself when another floor shows', scenario: 'townhouse',
     async check(page) {
