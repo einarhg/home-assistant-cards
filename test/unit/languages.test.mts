@@ -9,7 +9,7 @@ import type { Text } from '../../src/core/languages.ts';
 import { oneDecimal } from '../../src/core/num.ts';
 import { say, sayCount, sayList, sayParts, sayWord, speak, spoken } from '../../src/core/say.ts';
 import { humanize } from '../../src/core/text.ts';
-import { clock, dateText, timeText } from '../../src/core/time.ts';
+import { clock, dateText, durationText, timeText } from '../../src/core/time.ts';
 import { unitsOf } from '../../src/core/units.ts';
 import { readHome } from '../../src/home/home.ts';
 import { flawIn, formsOf } from '../../src/home/own-words.ts';
@@ -107,6 +107,25 @@ test('a number takes the form that the language has for it', () => {
   speak('is');
   const says = (n: number, form: string) => icelandic(text, form).replace('{n}', String(n));
   assert.deepEqual([0, 1, 2, 11, 21].map(lights), [says(0, 'other'), says(1, 'one'), says(2, 'other'), says(11, 'other'), says(21, 'one')]);
+});
+
+test('Icelandic keeps the count when several conflicting edits take the singular form', () => {
+  speak('is');
+  for (const n of [2, 11, 21, 31]) {
+    const heading = sayCount(n, 'You both changed this place:|You both changed these {n} places:');
+    assert.ok(heading.includes(String(n)), heading);
+  }
+});
+
+test('an abbreviated duration at the end of a sentence has no doubled full stop', () => {
+  for (const id of FILES.keys()) {
+    speak(id);
+    for (const minutes of [8, 60, 75]) {
+      const time = durationText(minutes * 60000);
+      const message = say('Its automation last ran {time} ago.', { time });
+      assert.ok(message.includes(time) && !message.endsWith('..'), message);
+    }
+  }
 });
 
 test('French and German profiles use the local clock, decimal mark and number forms', () => {
