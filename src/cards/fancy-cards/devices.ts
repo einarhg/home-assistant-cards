@@ -2,6 +2,9 @@
 // what is on no plan.
 
 import { say } from '../../core/say.ts';
+import { MINUTE } from '../../core/time.ts';
+import { isTimed, timedReadings } from '../../devices/other/index.ts';
+import { devicesOf } from '../../home/home.ts';
 import { twoTapCss, ConfirmTap } from '../../ui/confirm-tap.ts';
 import { DeviceControls } from '../../features/device-list/actions.ts';
 import { collectionButton, runAction, settleActions } from '../../features/actions/actions.ts';
@@ -21,7 +24,8 @@ class DevicesCard extends FancyCard {
   private controls = new DeviceControls(this, this.confirm);
   private refresh?: ReturnType<typeof setInterval> | undefined;
   override start() {
-    if (this.home.devices.some(d => d.kind === 'other' && d.module)) this.refresh = setInterval(() => this.redraw(), 60000);
+    // Only where time alone may change something. It draws when it did.
+    if (devicesOf(this.home, 'other').some(isTimed)) this.refresh = setInterval(() => this.update(this.hass), MINUTE);
   }
 
   constructor() {
@@ -34,7 +38,8 @@ class DevicesCard extends FancyCard {
   }
 
   override signature(hass: typeof this.hass) {
-    return this.sigOf(hass, [...this.home.devices.flatMap(watched), ...this.home.actions.map(a => a.run)]) + '|' + this.confirm.armed;
+    return this.sigOf(hass, [...this.home.devices.flatMap(watched), ...this.home.actions.map(a => a.run)]) + '|' + this.confirm.armed
+      + JSON.stringify(timedReadings(hass, devicesOf(this.home, 'other'), this.home));
   }
 
   override onAction(data: DOMStringMap) {

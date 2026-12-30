@@ -346,7 +346,9 @@ button[data-a]{scroll-margin-top:80px}
 .extras .works ha-icon{color:#79d9a5}
 .extras .broken ha-icon{color:#f8cf9c}
 .extras b{display:block;font-weight:500}
+.extras span{min-width:0}
 .extras small{overflow-wrap:anywhere}
+.fill{margin:8px 0;padding:10px;border-radius:10px;background:#101e32;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .nowhere{margin:14px 0;padding:12px 0 0;border-top:1px solid #f0f7ff1c}
 .version{display:block;margin-top:18px;line-height:1.5}
 .places{list-style:none;padding:0;margin:6px 0 12px}
@@ -356,6 +358,9 @@ button[data-a]{scroll-margin-top:80px}
 .refused{margin:14px 0;padding:4px 14px 14px;border-radius:12px;border:1px solid #f5b66e8c;background:#3a241080}
 .refused p{font-size:15px;margin:10px 0}
 .changes ul{margin:0 0 10px}
+.implied{margin:10px 0;font-size:15px;line-height:1.5}
+.implied ul{margin:4px 0 0}
+.implied b{font-weight:550}
 .value{display:inline-block;max-width:100%;vertical-align:top;border:0;padding:0}
 .value summary{display:inline;min-height:0;font-size:inherit;text-decoration:underline dotted}
 .value pre{margin:6px 0;padding:10px;border-radius:10px;background:#101e32;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}

@@ -58,8 +58,12 @@ export interface Exchange { what: string; before?: string | undefined; after?: s
 export interface Replacement {
   device: Device;
   exchanges: Exchange[];
-  /** Settings that go, because they are only true of the old machine. */
-  drops: string[];
+  /** Settings that go, because they are only true of the old machine, with what they were. `what`: "map_id", or "parameters/cool" for one number. */
+  drops: { what: string; value: unknown }[];
+  /** The home's own module, which stays though it was written for the old machine. */
+  kept?: string | undefined;
+  /** Names among its entities that only the old module read. They stay, and do nothing. */
+  unread: string[];
   /** The old machine, by its device in Home Assistant, or by its entities where that is gone or is other things too, like a hub with two curtains. */
   old: string[];
   /** Buttons of the new one that nobody can tell apart by their names. */
@@ -70,6 +74,13 @@ export interface Replacement {
 const ITS_OWN = ['map', 'map_id', 'config_entry', 'running_watts'];
 /** What is seen to apart from the entities that stand alone. Helpers and calendars stay with the home. */
 const APART = ['entity', 'entities', 'controls', 'module', 'waiting', 'record'];
+
+/** What a device had and has no more, but for its entities, which are exchanged one by one, and its module. So nothing goes unsaid. */
+function lost(before: object, next: object, exchanges: readonly Exchange[]): Replacement['drops'] {
+  const told = new Set(['module', ...exchanges.map(({ what }) => what.split('/')[0]!)]);
+  return Object.entries(before).filter(([key, value]) => value !== undefined && !(key in next) && !told.has(key)).flatMap(([what, value]) =>
+    (what === 'parameters' ? (value as { id: string; value: number }[]).map((one) => ({ what: `${what}/${one.id}`, value: one.value })) : [{ what, value }]));
+}
 
 /** The device in place `n` of the settings, with `found` instead of the machine that it is now. */
 export function replacedBy(hass: SetupHass, settings: Settings, n: number, found: FoundDevice): Replacement {
@@ -85,7 +96,7 @@ export function replacedBy(hass: SetupHass, settings: Settings, n: number, found
   /** It was the old machine's, or it is gone. A plug, a helper or a thermometer on it stays. */
   const goes = (entity: string) => old.has(machineOf(hass, entity)) || old.has(entity) || !exists(entity);
   const like = counterparts(hass, all, found);
-  const exchanges: Exchange[] = [{ what: 'entity', before: before.entity, after: found.entity }], drops: string[] = [];
+  const exchanges: Exchange[] = [{ what: 'entity', before: before.entity, after: found.entity }];
   const next: Record<string, unknown> = { ...before, entity: found.entity };
   const put = (what: string, was: string | undefined, now: string | undefined) => exchanges.push({ what, before: was, after: now });
 
@@ -94,10 +105,7 @@ export function replacedBy(hass: SetupHass, settings: Settings, n: number, found
   const isOurs = !!before.module && before.module in (settings.modules ?? {})
     && !!platform && olds.some(({ entities }) => entities.some(e => e.id === before.entity && e.platform === platform));
   const module = isOurs ? before.module : found.module;
-  if (before.module !== module && before.parameters) {
-    delete next.parameters;
-    drops.push('parameters');
-  }
+  if (before.module !== module) delete next.parameters;
   if (module) next.module = module;
   else delete next.module;
   if (found.type) next.type = found.type;
@@ -126,11 +134,7 @@ export function replacedBy(hass: SetupHass, settings: Settings, n: number, found
   else delete next.controls;
 
   // The numbers of the rooms are for the old robot's map. One that cleans the areas of Home Assistant only takes from them which rooms it may clean.
-  for (const key of [...ITS_OWN, ...(before.kind === 'vacuum' && found.module ? ['rooms'] : [])]) {
-    if (!(key in next)) continue;
-    delete next[key];
-    drops.push(key);
-  }
+  for (const key of [...ITS_OWN, ...(before.kind === 'vacuum' && found.module ? ['rooms'] : [])]) delete next[key];
   for (const [key, value] of Object.entries(before)) {
     if (APART.includes(key) || !(key in next)) continue;
     const own = mentions({ [key]: value }).map(({ entity }) => entity);
@@ -145,7 +149,12 @@ export function replacedBy(hass: SetupHass, settings: Settings, n: number, found
   const gone = named.filter((entity) => !exists(entity) && !hass.entities?.[entity]);
   const stillThere = [...old].flatMap((id) => (all.filter((one) => one.id === id).length > 1 ? named.filter((entity) => machineOf(hass, entity) === id)
     : hass.devices?.[id] || exists(id) ? [id] : []));
-  return { device: next as unknown as Device, exchanges, drops, old: [...new Set([...stillThere, ...gone])],
+  // Of a device without a kind every entity is a fact or a button, whatever its module.
+  const knew = rolesOf(before, settings), wasOwn = !!before.module && before.module in (settings.modules ?? {});
+  const unread = before.kind === 'other' || before.module === module ? []
+    : Object.keys(roles).filter((role) => !(role in known) && (wasOwn || role in knew));
+  return { device: next as unknown as Device, exchanges, drops: lost(before, next, exchanges), kept: isOurs ? module : undefined, unread,
+    old: [...new Set([...stillThere, ...gone])],
     unsure: (found.unsure ?? []).filter((id) => !Object.values(roles).includes(id)) };
 }
 

@@ -1,0 +1,35 @@
+// What can be wrong with settings, by a name that stays the same in every language and version, and how to mend it. For the inspection that an
+// LLM or a tool reads (features/setup/inspect.ts). People read the message beside it. Homes' tools rely on these names: add, never rename.
+
+export const CODES = {
+  wrong_value: 'Give a value of the kind that the message names. docs/settings.md lists every field.',
+  missing: 'Add the field. docs/settings.md says what it takes.',
+  not_json: 'Correct the JSON in the place that the message names. Nothing else could be looked at.',
+  unknown_setting: 'Correct the spelling, or take the field out. The message lists the names known in this place. An older version doesn’t know a newer field.',
+  duplicate_id: 'Give one of the two another ID, and change whatever refers to it.',
+  unknown_room: 'Use an ID from `rooms`, or add the room there.',
+  unknown_area: 'Give the room a `name` of its own, or the ID of an area that Home Assistant has.',
+  unknown_opening: 'Use the `id` of an opening on a floor of the plan, or take the field out.',
+  unknown_tv: 'Use the `id` of a device of the kind `tv`.',
+  unknown_device: 'Use an `id` from `devices`, or take it out of the collection.',
+  unknown_action: 'Give the button in `actions` this `id`, or take it out of the collection.',
+  unknown_parameter: 'Use a parameter that the contract of the module in `home.adapters` declares, or declare it there.',
+  unknown_module: 'Use a module of the project for this kind, or add its code to `modules`. Until then the device works with the basics.',
+  unknown_base: 'Use a module of the project for the same kind as `base`, or leave `base` out.',
+  module_missing: 'Add the code to `modules` under this ID, or take out its contract in `home.adapters`.',
+  module_kind: 'Use a module whose contract is for this kind of device, or correct `kind` in the contract.',
+  module_code: 'Export one function with `export default`. A module can’t import anything: it is given `base` and helpers.',
+  module_syntax: 'Correct the JavaScript in the line that is named.',
+  out_of_range: 'Choose a value within the bounds that the message names, or change the bounds.',
+  role_domain: 'Choose an entity of the domain that this role takes. A command to another kind of entity would fail.',
+  time_zone: 'Use a name like Europe/Paris, or leave it out for Home Assistant’s own.',
+  plan_size: 'Give the floor a width and height above 0, and a `cell` that suits its size.',
+  placed_twice: 'Leave the room on one floor only.',
+  lamp_shape: 'Leave one shape for the lamp, with what that shape needs.',
+  unsafe_drawing: 'Take the script, event handler or outside address out of the drawing.',
+  wording: 'Keep every name in braces of the English text, and add none.',
+  missing_entity: 'Find what the entity is called now, or take it out. A device that was replaced needs all of its entities changed.',
+  unavailable_entity: 'It is there but doesn’t answer. Check the device before relying on it. The settings may be right.',
+  power_unit: 'Use a sensor in mW, W, kW or MW. An energy, such as kWh, is no power.',
+} as const satisfies Record<string, string>;
+export type Code = keyof typeof CODES;

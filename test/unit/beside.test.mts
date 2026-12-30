@@ -121,12 +121,12 @@ test('lights that follow the film are the work of the automation that uses the p
   const said = async (related: Record<string, string[]>) => {
     const ask = async ({ item_id: id }: Message) => ({ area: ['living'], automation: related[String(id)] ?? [] });
     const [menu, follow] = await checkExtras(ask, { states } as never, home, 0);
-    assert.deepEqual([menu!.state, follow!.name], ['works', `${menu!.name}: lights that follow the film`]);
-    return follow!.state;
+    assert.deepEqual([menu!.state, follow!.name], ['unknown', `${menu!.name}: lights that follow the film`]);
+    return [follow!.state, /not run yet/.test(follow!.about)];
   };
-  assert.equal(await said({ 'media_player.film': ['automation.follow', 'automation.wake_tv'], 'script.film': ['automation.follow'] }), 'works', 'the blueprint runs the script');
-  assert.equal(await said({ 'media_player.film': ['automation.follow'], 'input_select.film': ['automation.follow'] }), 'works', 'one of the home’s own reads the helper');
-  assert.equal(await said({ 'media_player.film': ['automation.wake_tv'] }), 'unknown');
+  assert.deepEqual(await said({ 'media_player.film': ['automation.follow', 'automation.wake_tv'], 'script.film': ['automation.follow'] }), ['unknown', true], 'it runs the script, and can’t be compared');
+  assert.deepEqual(await said({ 'media_player.film': ['automation.follow'], 'input_select.film': ['automation.follow'] }), ['unknown', true], 'one of the home’s own reads the helper');
+  assert.deepEqual(await said({ 'media_player.film': ['automation.wake_tv'] }), ['unknown', false]);
 });
 
 test('the alarm’s automation is found by its times, because the blueprint reads its switches only in templates', async () => {
@@ -143,7 +143,8 @@ test('the alarm’s automation is found by its times, because the blueprint read
     'automation.wake_up': { state: 'on', attributes: { last_triggered: '2026-12-20T09:00:00Z' } },
   };
   // As Home Assistant answered in a real home: the switches have their area, and no automation.
-  const ask = async ({ item_id: id }: Message) => (String(id).startsWith('input_datetime.') ? { area: ['bedroom'], automation: ['automation.wake_up'] } : { area: ['bedroom'] });
+  const variables = { helper: 'input_boolean.up', weekend_time: 'input_datetime.late', weekend_helper: 'input_boolean.late', covers_helper: [], lights_helper: [], brightness_helper: [], minutes_helper: [] };
+  const ask = async ({ type, item_id: id }: Message) => (type === 'automation/config' ? { config: { variables } } : String(id).startsWith('input_datetime.') ? { area: ['bedroom'], automation: ['automation.wake_up'] } : { area: ['bedroom'] });
   const [alarm] = await checkExtras(ask, { states } as never, home, Date.parse('2026-12-20T12:00:00Z'));
   assert.deepEqual([alarm!.state, alarm!.about], ['works', 'Its automation last ran 3 h ago.']);
 });

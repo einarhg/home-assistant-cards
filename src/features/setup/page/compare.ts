@@ -9,7 +9,7 @@ import { changesInWords } from '../fields/words.ts';
 import type { SetupHass } from '../inventory.ts';
 import { differences } from '../merge.ts';
 import { comparison } from '../preview.ts';
-import { valueHtml } from './review.ts';
+import { impliedHtml, valueHtml } from './review.ts';
 
 export function compareHtml(before: Settings, after: Settings, hass: SetupHass, index: number) {
   const changes = differences(before, after);
@@ -33,6 +33,7 @@ export function compareHtml(before: Settings, after: Settings, hass: SetupHass, 
         <button class="btn round" data-a="revert" data-n=${n} aria-label=${say('Revert {name}', { name: place.name })}>
           ${haIcon('mdi:undo')}</button></div>`;
     })}
+    ${impliedHtml(before, after, hass)}
     <nav class="btns"><button class="btn" data-a="resume">${say('Keep editing')}</button>
       <button class="btn go" data-a="apply">${say('Save changes')}</button></nav>`;
 }

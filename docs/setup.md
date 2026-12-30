@@ -230,6 +230,6 @@ once. If it was a mistake they say so, with the place, and go on as before. On t
 with what needs repair and the version of the cards. People can also change [everything by hand](cards.md#home-settings) there: the page doesn't save a mistake. With a copy of this repository, `npm run settings -- pull` brings the changes into it.
 
 **When a device is replaced,** keep its `id`, `name`, `room`, `at` and `waiting`. Change `entity`, `module` and every one of its `entities`, `controls` and `problems` to the
-new machine's: one that is left starts or reads the old one. Take out what was only true of that, such as `map`, `map_id`, the numbers in `rooms` and
-`config_entry`. Then look for what else uses the old one with `ha_search`, templates too, and ask before you change an automation. The page does the
+new machine's: one that is left starts or reads the old one. Take out what was only true of that, such as `map`, `map_id`, the numbers in `rooms`,
+`config_entry`, `running_watts` and the `parameters` of its module. A private module of the home was written for the old machine: read whether it fits the new one. Then look for what else uses the old one with `ha_search`, templates too, and ask before you change an automation. The page does the
 same [by hand](cards.md#another-machine-in-the-place-of-one).

@@ -48,7 +48,7 @@
     { "id": "study-blind", "kind": "cover", "name": "Study blind", "room": "study", "at": [440, 70], "entity": "cover.study_blind" },
     { "id": "blind", "kind": "cover", "name": "Blind", "room": "bedroom", "entity": "cover.bedroom_blind", "line": [100, 792, 190, 0], "colour": "#e8dfd0" },
     { "id": "mower", "kind": "other", "name": "Mower", "room": "garden", "at": [180, 900], "entity": "lawn_mower.garden", "entities": { "battery": "sensor.mower_battery" } },
-    { "id": "feeder", "kind": "other", "name": "Cat feeder", "icon": "mdi:cat", "room": "kitchen", "at": [250, 310], "entity": "sensor.feeder_scale", "module": "cat-feeder", "entities": { "last_meal": "sensor.feeder_last_meal", "feed": "script.feed_the_cat", "clean": "button.feeder_clean" } },
+    { "id": "feeder", "kind": "other", "name": "Cat feeder", "icon": "mdi:cat", "room": "kitchen", "at": [250, 310], "entity": "sensor.feeder_scale", "report_minutes": 1440, "module": "cat-feeder", "entities": { "last_meal": "sensor.feeder_last_meal", "feed": "script.feed_the_cat", "clean": "button.feeder_clean" } },
     { "id": "alarm", "kind": "other", "name": "House alarm", "room": "hall", "at": [75, 335], "tab": "security", "entity": "alarm_control_panel.house" },
     { "id": "garage-door", "kind": "other", "name": "Garage door", "room": "garage", "at": [760, 775], "tab": "security", "entity": "cover.garage_door" },
     { "id": "living-window", "kind": "other", "name": "Living room window", "room": "living", "at": [66, 520], "tab": "security", "entity": "binary_sensor.living_room_window" },

@@ -8,6 +8,7 @@ import type { Appliance } from '../../devices/appliance/index.ts';
 import { readThermostat } from '../../devices/climate/thermostat.ts';
 import type { Target } from '../../devices/climate/thermostat.ts';
 import { lampState, lampTarget } from '../../devices/light/lamps.ts';
+import { timedReadings } from '../../devices/other/index.ts';
 import { filmPlayers, filmSetup } from '../../devices/player/film.ts';
 import { playerSignature } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
@@ -57,7 +58,7 @@ export class PlanModel {
       ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...watchedLights(hass, home, room, list?.row)]);
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
     return JSON.stringify([
-      devicesOf(home, 'other').some(d => d.module) ? Math.floor(Date.now() / 60000) : 0,
+      timedReadings(hass, devicesOf(home, 'other'), home),
       this.floor.id, room?.id, list?.row.id, this.portrait, outsideReading(hass, home),
       devicesOf(home, 'heater').filter(h => h.manual_reset).map(h => [Math.floor(Date.now() / 30000), hass?.states?.[h.power ?? '']?.last_reported]),
       devicesOf(home, 'appliance').map((appliance) => this.applianceText(appliance)),

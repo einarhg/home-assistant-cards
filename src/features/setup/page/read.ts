@@ -28,8 +28,9 @@ export function together(source: () => unknown, codes: Record<string, string>, h
       if (all.length) settings.modules = Object.fromEntries(all);
     }
     const { errors } = inspectCandidate(settings, { areas: hass?.areas, timeZone: hass?.config?.time_zone });
-    return { settings, problems: errors.map(({ path, message }) => ({ path, message })) };
+    return { settings, problems: errors };
   } catch (error) {
-    return { problems: [{ path: '', message: say('isn’t JSON: {why}', { why: error instanceof Error ? error.message : String(error) }) }] };
+    const why = error instanceof Error ? error.message : String(error);
+    return { problems: [{ path: '', code: 'not_json', message: say('isn’t JSON: {why}', { why }) }] };
   }
 }

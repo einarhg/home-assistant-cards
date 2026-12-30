@@ -75,7 +75,7 @@ test('what would break a card is named, with the text it is in', () => {
   page.type(LIGHTS, 'one', '{m} ljós');
   page.type('Back', '', '');
   assert.deepEqual(page.problems, [
-    { path: 'Close', message: 'has {n}, which nothing fills in' },
-    { path: '{n} light on / {n} lights on', message: 'has {m}, which nothing fills in. Known here: {n}' },
+    { path: 'Close', code: 'wording', message: 'has {n}, which nothing fills in' },
+    { path: '{n} light on / {n} lights on', code: 'wording', message: 'has {m}, which nothing fills in. Known here: {n}' },
   ]);
 });

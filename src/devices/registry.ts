@@ -1,7 +1,7 @@
 // Finds the module a device asks for in its settings: a private one of the home first, then the project's, else the general one.
 // A private module only says what it does differently. One that fails is put aside, and the device works as without it.
 
-import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../core/ha.ts';
+import { attrOf, isMissing, numberOf, silentFor, stateObj, stateOf } from '../core/ha.ts';
 import { clamp } from '../core/num.ts';
 import { powerText, wattsOf } from '../core/power.ts';
 import { cap, humanize } from '../core/text.ts';
@@ -10,7 +10,7 @@ import type { PrivateModule } from '../home/modules.ts';
 import { isRecord } from '../home/rules.ts';
 
 /** What a private module is given. Homes rely on these names: add to them, but never rename, change or remove one. */
-export const HELPERS = { attrOf, cap, clamp, humanize, isMissing, numberOf, powerText, stateObj, stateOf, wattsOf };
+export const HELPERS = { attrOf, cap, clamp, humanize, isMissing, numberOf, powerText, silentFor, stateObj, stateOf, wattsOf };
 
 /** `base`: the project's module with the same ID, else the general one. Players have no general one. */
 export type Given<M> = typeof HELPERS & { base: M };

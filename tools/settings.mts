@@ -14,9 +14,10 @@
 import { transform } from 'esbuild';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { folderOf, hasHome, readSettings, sayProblems, selected, writeSettings } from '../config/load.mts';
-import { inspectCandidate } from '../src/features/setup/inspect.ts';
+import { diagnosed, inspectCandidate } from '../src/features/setup/inspect.ts';
 import type { Surroundings } from '../src/home/home.ts';
 import { isRecord } from '../src/home/rules.ts';
+import type { Problem } from '../src/home/rules.ts';
 import type { Connection } from './connection.mts';
 import { readSettings as readLive, saveSettings as saveLive } from '../src/home/store.ts';
 import { makeModules, sayModules, startFolder } from './modules.mts';
@@ -58,7 +59,8 @@ function keep(settings: unknown, where: 'home-assistant' | 'local') {
 async function slips(settings: unknown) {
   const modules = isRecord(settings) && isRecord(settings.modules) ? Object.entries(settings.modules) : [];
   const found = await Promise.all(modules.map(([id, code]) => transform(String(code), { loader: 'js', logLevel: 'silent' }).then(() => [], (error: { errors?: { text: string; location: { line: number } | null }[] }) =>
-    (error.errors ?? []).map(({ text, location }) => ({ path: `modules/${id}.js${location ? `, line ${location.line}` : ''}`, message: text })))));
+    (error.errors ?? []).map(({ text, location }): Problem =>
+      ({ path: `modules/${id}.js${location ? `, line ${location.line}` : ''}`, code: 'module_syntax', message: text })))));
   return found.flat();
 }
 
@@ -93,8 +95,10 @@ async function main() {
     if (folder !== '-') await makeModules(folder);
     const input: unknown = folder === '-' ? JSON.parse(readFileSync(0, 'utf8')) : readSettings(folder);
     const { home: _, ...result } = inspectCandidate(input);
-    result.errors.push(...(await slips(input)).map(issue => ({ ...issue, code: 'syntax' })));
-    console.log(JSON.stringify({ source: folder, ...result }, null, 2));
+    const wrong = await slips(input);
+    result.errors.push(...diagnosed('error', wrong));
+    const checks = { ...result.checks, syntax: wrong.length ? 'failed' : 'passed' };
+    console.log(JSON.stringify({ source: folder, ...result, checks }, null, 2));
     if (result.errors.length) process.exitCode = 1;
     return;
   }

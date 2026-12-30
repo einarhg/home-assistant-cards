@@ -49,6 +49,10 @@ If the script itself is broken, repair it in Home Assistant before retrying.
    lamps change, change both:** the script has to know them while no card is open.
 3. The automation from `film-follow.yaml`, if the lights should follow the player.
 
+The inputs of both are in the settings already. The page `/home-cards` shows them filled in under **What automations do for the cards**, until
+they work, and [the inspection](../config/README.md#inspect-before-saving) has them as `blueprints`. Put `films` into the settings first, with the names
+that the script and the helpers will have. The page says that they aren't there yet, and has what to fill in.
+
 The lights are only changed or restored while every lamp of the list is there. One that is offline stops it, and the lights stay
 as they are. Once it is back, **Restore** in the menu brings them back.
 

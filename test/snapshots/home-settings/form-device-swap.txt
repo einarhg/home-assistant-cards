@@ -135,7 +135,7 @@
 <li>Pauses it <small>button.demo_washing_machine_pause</small></li>
 <li>How often it has run <small>sensor.demo_washing_machine_completed_count</small></li>
 <li>Sensors that are on when something is wrong <small>binary_sensor.demo_washing_machine_fatal_error, binary_sensor.demo_washing_machine_pump_error, binary_sensor.demo_washing_machine_water_level_high, binary_sensor.demo_washing_machine_door_open_alarm</small></li></ul></div>
-<p class="note">Only true of the old one, so it goes: Its entry in Home Assistant’s integrations. Set it again if the new one needs it.</p>
+<p class="note">Only true of the old one, so it goes: Its entry in Home Assistant’s integrations (example_washer_entry). Set it again if the new one needs it.</p>
 <p class="note">The names don’t say which of these does what, so none is taken: New washer Quick pause. You can choose them in its fields.</p>
 <nav class="btns">
 <button class="btn" data-do="unswap">Keep the old one</button>

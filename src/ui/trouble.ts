@@ -15,6 +15,7 @@ export const PROJECT = 'https://github.com/einarhg/home-assistant-cards';
 export const VERSION = typeof CARDS_VERSION === 'undefined' ? 'main' : CARDS_VERSION;
 export const GUIDE = `${PROJECT}/blob/${VERSION}/docs/setup.md`;
 /** How to fill the tabs Security and Energy. */
+export const BLUEPRINTS = `${PROJECT}/blob/${VERSION}/home-assistant/README.md`;
 export const TABS_GUIDE = `${PROJECT}/blob/${VERSION}/docs/tabs.md`;
 /** For somebody whose device the cards don't know well. */
 export const DEVICES_GUIDE = `${PROJECT}/blob/${VERSION}/docs/devices.md`;

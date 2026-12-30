@@ -4,6 +4,7 @@
 //   npm run reference
 
 import { writeFileSync } from 'node:fs';
+import { CODES } from '../src/home/diagnostics.ts';
 import { settings } from '../src/home/settings.ts';
 import { isRecord } from '../src/home/rules.ts';
 import { applianceModules } from '../src/devices/appliance/index.ts';
@@ -86,6 +87,9 @@ export const reference = () => [
   '## Entities of a device, by module', '',
   'The names for `entities`. `npm run report -- --draft` and the settings page find them by the end of the entity ID.', '',
   ...roles([...vacuumModules, ...applianceModules, ...playerModules, ...otherModules]),
+  '## Diagnostics', '',
+  'What an [inspection](../config/README.md#inspect-before-saving) says about settings, by `code`. The names stay the same in every language and version.', '',
+  '| Code | What to do |', '|---|---|', ...Object.entries(CODES).map(([code, fix]) => `| \`${code}\` | ${fix} |`), '',
   '## Symbols for furniture', '',
   'Seen from above, with the back at the top, and left and right as seen from the front. The size is used when `size` is left out.',
   'Before 2.3.0 there were fewer of them. What the cards don\'t know isn\'t drawn.', '',

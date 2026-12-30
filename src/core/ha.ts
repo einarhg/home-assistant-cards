@@ -74,12 +74,18 @@ export const numberOf = (hass: HassStates | null | undefined, id?: string | null
   return Number.isFinite(v) ? v : null;
 };
 
-/** The state as a number, or null when the sensor hasn't reported for six hours. Repeated reports of the same value count. */
-export function freshNumber(hass: HassStates | null | undefined, id?: string) {
+/**
+ * How long an entity has said nothing, in milliseconds, or null when nobody knows. Home Assistant tells an open page only about changes, so a
+ * reading that stands still counts as silent there.
+ */
+export function silentFor(hass: HassStates | null | undefined, id?: string | null, now = Date.now()) {
   const s = stateObj(hass, id);
   const at = Date.parse(s?.last_reported || s?.last_updated || s?.last_changed || '');
-  return Date.now() - at > 6 * 3600e3 ? null : numberOf(hass, id);
+  return Number.isNaN(at) ? null : now - at;
 }
+
+/** The state as a number, or null when the sensor hasn't reported for six hours. */
+export const freshNumber = (hass: HassStates | null | undefined, id?: string) => ((silentFor(hass, id) ?? 0) > 6 * 3600e3 ? null : numberOf(hass, id));
 
 /** One attribute of an entity, or undefined. */
 export const attrOf = (hass: HassStates | null | undefined, id: string | null | undefined, name: string) => {

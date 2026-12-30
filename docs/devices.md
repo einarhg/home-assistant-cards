@@ -75,6 +75,8 @@ doing:
 - **To set something** on it, name it in `controls`: `{ "charging": "switch.charger", "limit": "number.charger_limit", "mode": "select.charger_mode" }`. A number goes in steps
   within its bounds, a choice is a list, and a switch waits for a second tap. Nothing else can be set, also not what `entities` names. A lock or an alarm system can't be here.
 - **What only tells when something happens,** such as `event.front_doorbell`, says when that was: "Ring at 12:04".
+- **A reading that gets too old:** with `report_minutes` it counts for so many minutes. After that the device says "No news for 3 h", and on Security the home no longer says
+  that all is quiet. Home Assistant tells the cards only about changes, so allow for how long the value may stand still. A warning stays. New in 3.1.0.
 - **When it reports an error,** that is a warning on the Home Map and on the small greeting card.
 - **A car** or an electric bike is one device, known by where it is or how far it went. The first draft takes none of its locks, thermostats or
   sensors for those of the room.
@@ -235,7 +237,9 @@ export default ({ base, numberOf }) => ({
 - **What plays films** (`films.module`) can have a shelf of what there is to watch: `shelf` gives it, with pictures of about 240 × 360, and `play` the call that starts
   one on the TV for films, or nothing while that can't be done. `app` is what a Cast player calls the app. The contract is `FilmModule` in [types.ts](../src/devices/player/types.ts).
 - **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf`, `isMissing`,
-  `wattsOf` for a power in watts whatever its unit, and `powerText` to write one. What is saved can't import anything: [modules that share code](#many-modules-that-share-code) are put together first.
+  `wattsOf` for a power in watts whatever its unit, and `powerText` to write one. `silentFor` says for how many milliseconds an entity has said nothing, or `null`: with it
+  a module knows which of its readings are too old. For the main entity `report_minutes` does that without code. The cards ask a module of the kind `other` again as
+  time passes, and draw when its answer is another one. What is saved can't import anything: [modules that share code](#many-modules-that-share-code) are put together first.
 - **Its words** show as it gives them, so write them in the language of the home. `humanize` knows the usual ones in the language of
   the page.
 - **What it may do** is in the contract of its kind, `types.ts`, and in what [a module must](#writing-a-module).

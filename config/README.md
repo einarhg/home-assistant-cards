@@ -64,5 +64,15 @@ The tools use `config/local/` when it is there, else the example. `CARDS_HOME=to
 - `npm run settings -- init` starts a folder for [many private modules](../docs/devices.md#many-modules-that-share-code).
 - `npm run settings -- recover` saves the unvalidated live document in the local backups folder without replacing the working copy.
 
-Inspection reports diagnostics, action and control targets and which checks remain unverified. An offline check cannot
-verify live entities. The local inspector parses JavaScript without running it. Review private code before activating it.
+The answer is JSON:
+
+| Field | Says |
+|---|---|
+| `errors`, `warnings` | Each with its `path`, a `message`, a `code` that is the same in every language and version, and a `fix`. [All codes](../docs/settings.md#diagnostics) |
+| `checks` | For each check `passed`, `failed` or `unverified`: nobody looked, because it needs Home Assistant or an earlier check failed |
+| `changes`, `defaultChanges` | With `--candidate`: what is different from the live settings, and what becomes another one without being set, such as the main speaker after a new order |
+| `defaults` | What the settings leave open and the cards decide: the main room, the main speaker, the TV for films, the tabs |
+| `actions`, `controls` | What the buttons start and what can be set |
+| `blueprints` | What to fill into [the blueprints for films](../home-assistant/README.md#films) |
+
+An offline check cannot verify live entities. The local inspector parses JavaScript without running it. Review private code before activating it.

@@ -65,7 +65,7 @@ test('a new machine takes the place of the old one: what is the home’s stays, 
     'problems: binary_sensor.old_washer_salt_low → –',
     'waiting: input_boolean.washer_waiting → input_boolean.washer_waiting',
   ]);
-  assert.deepEqual([drops, old, unsure], [['config_entry'], ['Old washer'], []]);
+  assert.deepEqual([drops, old, unsure], [[{ what: 'config_entry', value: 'abc' }], ['Old washer'], []]);
   assert.deepEqual(readHome(home(device), { areas: hass.areas }).problems, [], 'and it can be saved');
 });
 
@@ -115,10 +115,10 @@ test('a robot’s numbers and map are only its own, and which rooms it may clean
   });
   const robot = { id: 'robot', kind: 'vacuum', name: 'Robbie', at: [1, 2], entity: 'vacuum.robbie', rooms: { bath: 3 }, map_id: 'one', map: { matrix: [1, 0, 0, 0, 1, 0] } };
   const { device, drops, exchanges } = replacedBy(hass, home(robot), 0, named(hass, 'Dusty'));
-  assert.deepEqual(drops, ['map', 'map_id']);
+  assert.deepEqual(drops.map(({ what }) => what), ['map_id', 'map']);
   assert.deepEqual([(device as { rooms?: unknown }).rooms, device.name, device.at], [{ bath: 3 }, 'Robbie', [1, 2]]);
   assert.match(told(exchanges).join('\n'), /vacuum\.robbie → vacuum\.dusty/);
-  assert.deepEqual(replacedBy(hass, home(robot), 0, { ...named(hass, 'Dusty'), module: 'xiaomi-miot' }).drops, ['map', 'map_id', 'rooms']);
+  assert.deepEqual(replacedBy(hass, home(robot), 0, { ...named(hass, 'Dusty'), module: 'xiaomi-miot' }).drops.map(({ what }) => what), ['rooms', 'map_id', 'map']);
 });
 
 test('a module of the home’s own stays for another machine of the same integration, and goes with the last of them', () => {
@@ -131,7 +131,22 @@ test('a module of the home’s own stays for another machine of the same integra
     modules: { 'our-mower': 'export default {}' } } as unknown as Settings;
   assert.deepEqual(replacedBy(hass, settings, 0, named(hass, 'Second mower')).device,
     { id: 'mower', kind: 'other', entity: 'lawn_mower.second_mower', module: 'our-mower', entities: { battery: 'sensor.second_mower_battery' } });
+  assert.deepEqual(['Second mower', 'Third mower'].map((name) => replacedBy(hass, settings, 0, named(hass, name)).kept), ['our-mower', undefined]);
   assert.deepEqual(replacedBy(hass, settings, 0, named(hass, 'Third mower')).device, { id: 'mower', kind: 'other', entity: 'lawn_mower.third_mower' });
+});
+
+test('every number and name that a replacement takes away or leaves without a use is told', () => {
+  const hass = laundry(), entities = { start: 'button.old_washer_start', drum: 'sensor.plug_power' };
+  const old = { ...washer, module: 'ours', entities, running_watts: 12, parameters: [{ id: 'cool', value: 40 }, { id: 'rest', value: 5 }] } as unknown as Device;
+  const settings = { ...home(old), modules: { ours: 'export default () => ({})' } } as unknown as Settings;
+  const { device, drops, kept, unread } = replacedBy(hass, settings, 0, named(hass, 'New washer'));
+  assert.deepEqual(drops, [{ what: 'config_entry', value: 'abc' }, { what: 'running_watts', value: 12 }, { what: 'parameters/cool', value: 40 }, { what: 'parameters/rest', value: 5 }]);
+  assert.deepEqual([kept, unread], [undefined, ['drum']], 'the thermometer on the plug stays, and only the old module read it');
+  for (const key of ['parameters', 'module', 'running_watts', 'config_entry']) assert.ok(!(key in device), key);
+  const { form } = swapping(settings);
+  form.input(field('swap', 'sensor.new_washer_machine_state'));
+  assert.match(textOf(form.html()), /so it goes: [^<]*\(12\), cool \(40\), rest \(5\)/);
+  assert.match(textOf(form.html()), /do nothing now: drum/);
 });
 
 test('of two things in one device each can take the other’s place, and what else the settings name of the old one is told', () => {

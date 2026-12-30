@@ -3,10 +3,13 @@
 
 import type { Word } from '../core/languages.ts';
 import { say } from '../core/say.ts';
+import type { Code } from './diagnostics.ts';
 
 export interface Problem {
   /** Where, such as rooms.kitchen.light */
   path: string;
+  /** What kind of mistake it is, the same in every language (home/diagnostics.ts). */
+  code: Code;
   message: string;
 }
 type Schema = Record<string, unknown>;
@@ -51,8 +54,8 @@ function shown(value: unknown) {
 }
 
 /** `expected` finishes the sentence "expected …". */
-export const mistake = (path: string, expected: string, value: unknown): Problem =>
-  ({ path, message: say('expected {what}, got {value}', { what: expected, value: shown(value) }) });
+export const mistake = (path: string, expected: string, value: unknown, code: Code = 'wrong_value'): Problem =>
+  ({ path, code, message: say('expected {what}, got {value}', { what: expected, value: shown(value) }) });
 
 /** A rule for a single value. `expected` is a text, or makes one: only when a rule is broken is the language known. */
 function rule<T>(expected: Word | (() => string), schema: Schema, fits: (value: unknown) => boolean, sort: Sort = { is: 'text' }): Rule<T> {
@@ -96,7 +99,7 @@ export const drawing: Rule<string> = {
   check(value, path, problems) {
     text.check(value, path, problems);
     const found = typeof value === 'string' && unsafe(value);
-    if (found) problems.push({ path, message: say('a drawing may not run code or load anything: {found}', { found }) });
+    if (found) problems.push({ path, code: 'unsafe_drawing', message: say('a drawing may not run code or load anything: {found}', { found }) });
   },
 };
 /** The code of a device module. It gets all it needs from the cards, so it loads nothing. Whether it works shows when it runs. */
@@ -107,9 +110,9 @@ export const code: Rule<string> = {
     const bare = typeof value === 'string' ? value.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '') : '';
     // A bundler writes the second one.
     const isModule = /\bexport\s+default\b|\bexport\s*\{[^}]*\bas\s+default\b/.test(bare);
-    if (!isModule) problems.push(mistake(path, say('the code of a device module, with `export default`'), value));
+    if (!isModule) problems.push(mistake(path, say('the code of a device module, with `export default`'), value, 'module_code'));
     else if (/^\s*import\b|\bimport\s*\(/m.test(bare)) {
-      problems.push({ path, message: say('a device module can’t import anything: it is given `base` and helpers') });
+      problems.push({ path, code: 'module_code', message: say('a device module can’t import anything: it is given `base` and helpers') });
     }
   },
 };
@@ -198,11 +201,11 @@ export function object<F extends Fields>(fields: F, ...gone: readonly string[]):
       const at = (name: string) => (path ? `${path}.${name}` : name);
       for (const name of Object.keys(value)) {
         if (known(name) || gone.includes(name)) continue;
-        problems.push({ path: at(name), message: say('is not a setting. Known here: {names}', { names: names.join(', ') }) });
+        problems.push({ path: at(name), code: 'unknown_setting', message: say('is not a setting. Known here: {names}', { names: names.join(', ') }) });
       }
       for (const [name, field] of Object.entries(fields)) {
         if (value[name] !== undefined) field.check(value[name], at(name), problems);
-        else if (!field.optional) problems.push({ path: at(name), message: say('is missing') });
+        else if (!field.optional) problems.push({ path: at(name), code: 'missing', message: say('is missing') });
       }
     },
   };

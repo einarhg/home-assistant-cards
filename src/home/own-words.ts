@@ -28,12 +28,12 @@ export function flawIn(words: string, text: string): string | undefined {
 function flawsIn(wording: unknown, text: string, language: string, path: string): Problem[] {
   const look = (words: unknown, at: string): Problem[] => {
     const message = typeof words === 'string' && flawIn(words, text);
-    return typeof words !== 'string' ? [mistake(at, say('some text'), words)] : message ? [{ path: at, message }] : [];
+    return typeof words !== 'string' ? [mistake(at, say('some text'), words)] : message ? [{ path: at, code: 'wording', message }] : [];
   };
   if (!isRecord(wording) || !text.includes('|')) return look(wording, path);
   const forms = formsOf(language);
   return Object.entries(wording).flatMap(([form, words]) => (forms.includes(form) ? look(words, `${path}.${form}`)
-    : [{ path: `${path}.${form}`, message: say('is not a setting. Known here: {names}', { names: forms.join(', ') }) }]));
+    : [{ path: `${path}.${form}`, code: 'unknown_setting', message: say('is not a setting. Known here: {names}', { names: forms.join(', ') }) }]));
 }
 
 /** A text that the cards don't have is no mistake: an older version had it, or a device says it. */

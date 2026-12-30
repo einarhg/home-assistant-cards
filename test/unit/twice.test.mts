@@ -75,6 +75,8 @@ test('the page says it, and finds the one of several automations that it is abou
     };
     return (await checkExtras(ask, { states } as never, home, 0)).map(({ state, about }) => [state, about] as const);
   };
+  const own = await said({ 'automation.tub': TUB });
+  assert.deepEqual(own.map(([state]) => state), ['unknown', 'unknown', 'works', 'unknown'], 'a script or an automation of the home’s own is there, and nobody can compare it');
   const fine = { 'automation.tub': TUB, 'script.film': FILM, 'automation.follow': FOLLOW, 'automation.up': ALARM };
   assert.deepEqual((await said(fine)).map(([state]) => state), ['works', 'works', 'works', 'works']);
   const [film, follow, heater, alarm] = await said({ ...fine, 'script.film': { ...FILM, lamps: [] }, 'automation.tub': { ...TUB, power: 'sensor.other' } });

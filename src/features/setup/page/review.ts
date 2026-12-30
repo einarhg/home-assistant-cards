@@ -1,6 +1,10 @@
 // What somebody is about to save, all of it on demand, and why a save was refused and how to go on without typing anything again.
 
 import { say, sayCount } from '../../../core/say.ts';
+import type { Word } from '../../../core/languages.ts';
+import { impliedChanges } from '../implied.ts';
+import type { ImpliedChange } from '../implied.ts';
+import type { SetupHass } from '../inventory.ts';
 import { destination, jump } from './reveal.ts';
 import type { SetupForm } from '../form.ts';
 import type { Keep } from '../form.ts';
@@ -46,6 +50,16 @@ export function changesHtml(changes: readonly Difference[], inWords?: (changes: 
   const more = () => html`<details><summary>${say('Show {n} more', { n: rest.length })}</summary>${list(rest)}</details>`;
   return html`<details class="changes" ?open=${first.length > 0}><summary>${say('Changes to review')} <b>${changes.length}</b></summary>
     ${list(all.slice(0, shown))}${rest.length ? more() : ''}</details>`;
+}
+
+const IMPLIED: Readonly<Record<ImpliedChange['what'], Word>> = {
+  main_room: 'Main room', main_player: 'Main speaker', film_tv: 'TV for films', tabs: 'Tabs of the map',
+};
+/** What becomes another one because of the changes, though nobody set it. It can't be taken back alone: setting it in the settings fixes it. */
+export function impliedHtml(before: unknown, after: unknown, hass: SetupHass | undefined) {
+  const changes = same(before, after) ? [] : impliedChanges(before, after, { areas: hass?.areas });
+  return changes.length ? html`<div class="implied"><b>${say('These change with it, because the settings leave them open:')}</b><ul>${changes.map((one) =>
+    html`<li><b>${say(IMPLIED[one.what])}</b> ${one.before || say('nothing')} → ${one.after || say('nothing')}</li>`)}</ul></div>` : '';
 }
 
 /** The buttons below whatever is open. `copy`: its text can be copied too. */
@@ -105,6 +119,9 @@ export const reviewCss = `
   .refused{margin:14px 0;padding:4px 14px 14px;border-radius:12px;border:1px solid #f5b66e8c;background:#3a241080}
   .refused p{font-size:15px;margin:10px 0}
   .changes ul{margin:0 0 10px}
+  .implied{margin:10px 0;font-size:15px;line-height:1.5}
+  .implied ul{margin:4px 0 0}
+  .implied b{font-weight:550}
   .value{display:inline-block;max-width:100%;vertical-align:top;border:0;padding:0}
   .value summary{display:inline;min-height:0;font-size:inherit;text-decoration:underline dotted}
   .value pre{margin:6px 0;padding:10px;border-radius:10px;background:${TRAY};font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}

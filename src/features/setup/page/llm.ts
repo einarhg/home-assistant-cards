@@ -25,7 +25,7 @@ const partText = ({ title, lines }: { title: string; lines: readonly string[] })
 /** What to tell it for a change, with what the page found. The preview and clipboard share the same wording. */
 export function changeRequest(problems: readonly Problem[], report: readonly { title: string; lines: string[] }[]) {
   const found = [
-    ...(problems.length ? [{ title: say('Mistakes'), lines: problems.map(({ path, message }) => `${path} ${message}`) }] : []), ...report,
+    ...(problems.length ? [{ title: say('Mistakes'), lines: problems.map(({ path, code, message }) => `${path} ${message} [${code}]`) }] : []), ...report,
   ].map(partText);
   return [
     ...openingOf(`${GUIDE}#changing-it-later`),

@@ -110,7 +110,7 @@ export class HomeTexts {
   get problems(): Problem[] {
     return [...this.typed.values()].flatMap(({ text, words }) => {
       const message = tidy(words) && flawIn(tidy(words), text);
-      return message ? [{ path: english(text), message }] : [];
+      return message ? [{ path: english(text), code: 'wording', message }] : [];
     });
   }
 

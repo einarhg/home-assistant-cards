@@ -386,8 +386,8 @@
 <ha-icon icon="mdi:check-circle-outline"></ha-icon><span><b>Washer: a finished load</b><small>Its automation last ran 3 h ago.</small></span></li>
 <li class="broken">
 <ha-icon icon="mdi:alert-circle-outline"></ha-icon><span><b>Hot tub: what it is doing</b><small>Not in Home Assistant: input_select.demo_hot_tub_state, input_datetime.demo_hot_tub_since, calendar.demo_hot_tub</small></span></li>
-<li class="works">
-<ha-icon icon="mdi:check-circle-outline"></ha-icon><span><b>Bedroom: wake-up alarm</b><small>Its automation last ran 3 h ago.</small></span></li></ul>
+<li class="unknown">
+<ha-icon icon="mdi:help-circle-outline"></ha-icon><span><b>Bedroom: wake-up alarm</b><small>Its automation last ran 3 h ago. It isn’t from the blueprint, or Home Assistant doesn’t say. So nobody can tell whether it has the same as the settings.</small></span></li></ul>
 <p>Your home could also have lights for films. An LLM can set it up with you.</p>
 <footer class="version">Version 
 <a href="https://github.com/einarhg/home-assistant-cards/releases" rel="noreferrer" target="_blank">main</a> of the cards. Save from one device at a time, or 

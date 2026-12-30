@@ -168,7 +168,7 @@ test('a room can take its name, icon and sensors from its area in Home Assistant
   assert.equal(home?.timeZone, 'Europe/Paris');
   // Somebody deleted an area: the home works on, and it is named for whoever saves the settings next.
   assert.equal(hall?.name, 'Hall');
-  assert.deepEqual([problems, missing], [[], [{ path: 'rooms.hall.name', message: 'is missing, and Home Assistant has no area gone' }]]);
+  assert.deepEqual([problems, missing], [[], [{ path: 'rooms.hall.name', code: 'unknown_area', message: 'is missing, and Home Assistant has no area gone' }]]);
   assert.deepEqual(readHome(settings).missing, [], 'without a connection nobody knows');
 });
 
@@ -307,7 +307,7 @@ test('the store reads the settings once, follows changes, and says what is wrong
   assert.deepEqual([asked, told], [2, 1], 'the same settings change nothing');
   settings = { version: 2, rooms: { loft: { name: 5 } } };
   await save();
-  assert.deepEqual(store.trouble, { kind: 'wrong', problems: [{ path: 'rooms.loft.name', message: 'expected some text, got 5' }] });
+  assert.deepEqual(store.trouble, { kind: 'wrong', problems: [{ path: 'rooms.loft.name', code: 'wrong_value', message: 'expected some text, got 5' }] });
   assert.equal(store.home?.rooms[0]?.name, 'Loft', 'somebody’s slip leaves the home as it was');
   await assert.rejects(store.change(() => {}), /the settings have a mistake/);
   settings = readSettings('studio');

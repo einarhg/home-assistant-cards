@@ -58,7 +58,8 @@ const shown = () => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const { parentElement: parent } = node, text = node.nodeValue!.replace(/\s+/g, ' ').trim();
-      if (!text || !parent || parent.matches('style,textarea')) continue;
+      // What is filled in for a blueprint is for Home Assistant, which takes it in one form only.
+      if (!text || !parent || parent.matches('style,textarea,.fill')) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       const { left, right, width } = range.getBoundingClientRect();

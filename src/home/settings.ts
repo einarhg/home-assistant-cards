@@ -158,6 +158,9 @@ const devices = {
       + ' a button with that name', byName(entity()))),
     controls: maybe(about('What can be set where the device is listed, by names you choose: a switch, a number within its bounds, or one of its choices.'
       + ' A switch waits for a second tap. New in 2.29.0', byName(entity('switch', 'input_boolean', 'number', 'input_number', 'select', 'input_select')))),
+    report_minutes: maybe(about('For how many minutes a reading of `entity` counts. Without news for longer it is no reading, and the cards say since when.'
+      + ' Home Assistant tells the cards only about changes, so allow for how long the value may stand still. It counts for good unless set. New in 3.1.0',
+      positive)),
   }),
 };
 

@@ -134,7 +134,7 @@ test('a reading of an unusual kind is pointed out and does not keep a home from 
   const washer = (entities: object) => inspectCandidate({ version: 2, rooms: {},
     devices: [{ id: 'w', kind: 'appliance', type: 'washer', entity: 'sensor.w', module: 'home-connect', entities }] });
   const reading = washer({ progress: 'input_number.w' }), command = washer({ start: 'script.w' });
-  assert.deepEqual([reading.errors.length, reading.warnings.length], [0, 1]);
+  assert.deepEqual([reading.errors.length, reading.warnings.length, reading.checks.roles], [0, 1, 'failed']);
   assert.equal(command.errors[0]?.code, 'role_domain');
 });
 

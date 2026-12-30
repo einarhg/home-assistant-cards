@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { momentText } from '../../src/core/time.ts';
-import { controlsOf, readOther, setCall } from '../../src/devices/other/index.ts';
+import { controlsOf, readOther, setCall, timedReadings } from '../../src/devices/other/index.ts';
 import type { Other } from '../../src/devices/other/index.ts';
 import { DeviceControls } from '../../src/features/device-list/actions.ts';
 import { deviceSections } from '../../src/features/device-list/rows.ts';
@@ -100,4 +100,36 @@ test('the rows show the choices, and what the settings don’t name has no contr
   assert.match(text, /<output>16 A<\/output>/);
   assert.match(text, /<select[^>]*>.*Fast.*Solar only/s);
   assert.doesNotMatch(textOf(deviceSections({ states } as never, [device({ entity: 'switch.on', entities: { limit: 'number.limit' } })], look)), /data-act=set|<select/);
+});
+
+test('a reading older than the home allows is none, and a warning stays', () => {
+  const at = (minutes: number) => new Date(NOW - minutes * 60_000).toISOString();
+  const hass = { states: {
+    'sensor.solar': { ...is('800', { unit_of_measurement: 'W' }), last_updated: at(30) }, 'sensor.today': is('4', { unit_of_measurement: 'kWh' }),
+    'sensor.bad': { ...is('error'), last_updated: at(30) }, 'sensor.renewed': { ...is('5'), last_updated: at(600), last_reported: at(2) }, 'sensor.undated': is('5'),
+  } } as never;
+  const read = (entity: string, more: object = {}) => {
+    const { says, offline, facts } = readOther(hass, device({ entity, entities: { today: 'sensor.today' }, ...more }), undefined, NOW);
+    return [says, offline, facts.length];
+  };
+  assert.deepEqual(read('sensor.solar'), ['800 W', false, 1], 'it counts for good unless the home says how long');
+  assert.deepEqual(read('sensor.solar', { report_minutes: 30 }), ['800 W', false, 1]);
+  assert.deepEqual(read('sensor.solar', { report_minutes: 29 }), ['No news for 30 min', true, 1], 'the other entities still say what they say');
+  const later = (hours: number) => readOther(hass, device({ entity: 'sensor.solar', report_minutes: 29 }), undefined, NOW + (hours - 0.5) * 3_600_000).says;
+  assert.deepEqual([later(3.9), later(47), later(75)], ['No news for 3 h', 'No news for 47 h', 'No news for 3 days']);
+  assert.deepEqual(read('sensor.bad', { report_minutes: 5 }), ['Error', false, 1]);
+  assert.deepEqual([read('sensor.renewed', { report_minutes: 5 }), read('sensor.undated', { report_minutes: 5 })], [['5', false, 1], ['5', false, 1]]);
+});
+
+test('a card is drawn again when time alone changed what a device says, and not before', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW });
+  const hass = { states: { 'sensor.solar': { ...is('800'), last_updated: new Date(NOW).toISOString() }, 'sensor.other': is('1') } } as never;
+  const devices = [device({ entity: 'sensor.solar', report_minutes: 10 }), device({ entity: 'sensor.other' })];
+  const signature = () => JSON.stringify(timedReadings(hass, devices, WHEN));
+  const first = signature();
+  assert.equal(timedReadings(hass, devices, WHEN).length, 1, 'only of those that can change by themselves');
+  t.mock.timers.setTime(NOW + 9 * 60_000);
+  assert.equal(signature(), first);
+  t.mock.timers.setTime(NOW + 11 * 60_000);
+  assert.notEqual(signature(), first);
 });

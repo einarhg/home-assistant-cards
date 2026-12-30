@@ -4,7 +4,7 @@
 const DAY = 86_400_000;
 
 /** @type {import('../../../src/devices/other/types.ts').PrivateOtherModule} */
-export default ({ base, stateObj, wattsOf, powerText }) => ({
+export default ({ base, silentFor, wattsOf, powerText }) => ({
   read(hass, house) {
     const state = base.read(hass, house);
     const { solar, battery, car } = house.entities ?? {};
@@ -13,8 +13,8 @@ export default ({ base, stateObj, wattsOf, powerText }) => ({
      * @param {string | undefined} id
      */
     const now = (id) => {
-      const watts = wattsOf(hass, id), since = Date.parse(stateObj(hass, id)?.last_updated ?? '');
-      return watts && Date.now() - since > DAY ? null : watts;
+      const watts = wattsOf(hass, id);
+      return watts && (silentFor(hass, id) ?? 0) > DAY ? null : watts;
     };
     const [grid, sun, stored, charging] = [house.entity, solar, battery, car].map(now);
     if (grid == null) return wattsOf(hass, house.entity) == null ? state : { ...state, says: 'Its meter stands still', tone: 'attention', facts: [] };

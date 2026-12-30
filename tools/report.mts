@@ -48,7 +48,7 @@ try {
       await makeModules('local');
       const value = readSettings('local');
       const around = { areas: hass.areas, timeZone: hass.config.time_zone };
-      const { home: _, ...result } = inspectCandidate(value, around, new Set(Object.keys(hass.states ?? {})), live);
+      const { home: _, ...result } = inspectCandidate(value, around, hass, live);
       console.log(JSON.stringify({ source: 'local', ...result }, null, 2));
       if (result.errors.length) process.exitCode = 1;
     } else {

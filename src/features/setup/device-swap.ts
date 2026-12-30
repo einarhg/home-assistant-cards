@@ -2,7 +2,7 @@
 // the new one has nothing for, and what in Home Assistant still uses the old one. It changes the settings in the form, and sends nothing to a machine.
 
 import { attrOf } from '../../core/ha.ts';
-import { say, sayWord } from '../../core/say.ts';
+import { numberText, say, sayWord } from '../../core/say.ts';
 import type { Settings } from '../../home/settings.ts';
 import type { Ask } from '../../home/store.ts';
 import { html } from '../../ui/html.ts';
@@ -122,20 +122,39 @@ export class DeviceSwap {
       <ul>${users.map(({ name, page }) => html`<li>${page ? html`<a href=${page} target="_blank">${name}</a>` : name}</li>`)}</ul></div>`;
   }
 
-  private madeHtml({ exchanges, drops, unsure, old, device }: Replacement) {
+  /** Settings with what they are, if that is short: "It runs above (12)". */
+  private valuesOf(some: readonly { what: string; value: unknown }[]) {
+    return some.map(({ what, value }) => {
+      const says = typeof value === 'number' ? numberText(value) : typeof value === 'string' ? value : '';
+      return says ? `${this.nameOf(what)} (${says})` : this.nameOf(what);
+    }).join(', ');
+  }
+
+  /** What becomes of the module, and of what only the old one used. */
+  private moduleHtml({ device, kept, unread }: Replacement, was: string | undefined) {
+    const now = 'module' in device ? device.module : undefined;
+    const numbers = this.valuesOf((('parameters' in device && device.parameters) || []).map(({ id, value }) => ({ what: `parameters/${id}`, value })));
+    return html`${was !== now ? html`<p class="note">${say('Device module')} · ${was ?? say('The basics')} → ${now ?? say('The basics')}</p>` : ''}
+      ${kept ? html`<p class="note">${say('Your own module {id} stays. It was written for the old one, so check that it fits the new one.', { id: kept })} ${
+        numbers ? say('Its numbers stay too: {list}.', { list: numbers }) : ''}</p>` : ''}
+      ${unread.length ? html`<p class="note">${say('Only the old module used these entities. They stay, but do nothing now: {list}.',
+        { list: unread.join(', ') })}</p>` : ''}`;
+  }
+
+  private madeHtml(made: Replacement) {
+    const { exchanges, drops, unsure, old } = made;
     const previous = this.before.devices![this.n]!;
     const was = 'module' in previous ? previous.module : undefined;
-    const now = 'module' in device ? device.module : undefined;
     const { hass, draft } = this.form, goes = new Map<string, string[]>();
     for (const { what, before, after } of exchanges) if (!after) goes.set(this.nameOf(what), [...(goes.get(this.nameOf(what)) ?? []), before!]);
     const other = alsoNamed(hass, draft, old).map((path) => placeName(draft, hass.areas, pathOf(path)));
     return html`<ul class="exchanged">${exchanges.filter(({ after }) => after).map((one) => this.exchangeHtml(one))}</ul>
-      ${was !== now ? html`<p class="note">${say('Device module')} · ${was ?? say('The basics')} → ${now ?? say('The basics')}</p>` : ''}
+      ${this.moduleHtml(made, was)}
       ${this.usersHtml()}
       ${goes.size ? html`<div class="gone"><strong>${say('The new one has nothing like these, so they go:')}</strong>
         <ul>${[...goes].map(([name, entities]) => html`<li>${name} <small>${entities.join(', ')}</small></li>`)}</ul></div>` : ''}
       ${drops.length ? html`<p class="note">${say('Only true of the old one, so it goes: {list}. Set it again if the new one needs it.',
-        { list: drops.map((key) => this.nameOf(key)).join(', ') })}</p>` : ''}
+        { list: this.valuesOf(drops) })}</p>` : ''}
       ${unsure.length ? html`<p class="note">${say('The names don’t say which of these does what, so none is taken: {list}. You can choose them in its fields.',
         { list: unsure.map((id) => entityName(hass, id)).join(', ') })}</p>` : ''}
       ${other.length ? html`<p class="note">${say('The old one is in these places too: {places}.', { places: [...new Set(other)].join(', ') })}</p>` : ''}`;

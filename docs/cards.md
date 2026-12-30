@@ -582,7 +582,8 @@ A lamp can be linked to its room's power button right there, and the clock, the 
 and Escape empties it. Back from a form keeps the search. Clear, saving the settings or leaving Settings brings back the whole list.
 
 **Changes from several pages are saved together.** Going from one page to another keeps what was changed, unless something on it is wrong or missing: that is
-said, and the page stays open. **Review** lists every change, shows a room's lights, the films' lamps, the plan or the sky before and after, and can take back one change alone.
+said, and the page stays open. **Review** lists every change, shows a room's lights, the films' lamps, the plan or the sky before and after, and can take back one change alone. What the settings
+leave open and the cards decide, such as the main speaker or the room that opens first, is named below the list when it becomes another one.
 **Save** writes all of it at once.
 
 **Previews never touch the home.** A room shows its lamps on the plan: tap one to link it to the room's power button, and **Room off** shows what stays on.
@@ -622,7 +623,9 @@ first. Choose one, and look before you save:
   of the new machine that do the same. A plug or a helper that isn't a part of the old machine stays. A heater keeps its recording helpers and calendar, even if one needs repair.
 - **What still uses the old one** in Home Assistant: its automations, scripts and scenes, each a link to where it is changed. The cards don't change those.
   Home Assistant doesn't know what reads an entity only in a template. When it doesn't answer, the page says so.
-- **What goes,** because the new machine has nothing like it, or because it was only true of the old one, such as the place of a robot's map.
+- **What goes,** because the new machine has nothing like it, or because it was only true of the old one, such as the place of a robot's map or the numbers for
+  its private module. Each is named with what it was.
+- **What becomes of its module:** another one, or your own that stays and was written for the old machine. Entities that only the old module read are named too.
 - **What nobody can tell apart,** such as two buttons that both seem to pause it. None is taken until you choose one.
 
 No command goes to either machine. **Keep the old one** takes it all back, and so does **Undo** after a save. When a device has parts of two machines, the
@@ -660,7 +663,8 @@ A home without a plan starts with how large it is, and gets its outer walls. [An
   what somebody else has saved since. It is there until you leave the page, or the map, or save again. The first save of all has none: change the room again instead.
 
 **What automations do for the cards** checks the helpers and [automations](../home-assistant/README.md) for laundry, films, wake-up alarms and hot tubs.
-It checks the recording automation separately from notifications. It can find a changed film player through the lighting script and a changed alarm time through the wake-up blueprint. The version of the cards is at the end of the page.
+It checks the recording automation separately from notifications. It can find a changed film player through the lighting script and a changed alarm time through the wake-up blueprint. A question mark means that nobody can tell, such as for a script of your own.
+For films, **Filled in from the settings** has what the blueprint takes, to copy, until its script or automation works. The version of the cards is at the end of the page.
 
 It also says which devices use a [private module](devices.md#writing-a-private-module), why one isn't used, and when the
 project has one with the same ID. In the editor each has a box of its own.

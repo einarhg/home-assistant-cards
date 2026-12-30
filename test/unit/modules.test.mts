@@ -129,7 +129,7 @@ test('a device of no kind says and offers what its module makes of it, and no bu
 });
 
 test('homes rely on the helpers a module is given: add to this list, never take from it', () => {
-  assert.deepEqual(Object.keys(HELPERS).sort(), ['attrOf', 'cap', 'clamp', 'humanize', 'isMissing', 'numberOf', 'powerText', 'stateObj', 'stateOf', 'wattsOf']);
+  assert.deepEqual(Object.keys(HELPERS).sort(), ['attrOf', 'cap', 'clamp', 'humanize', 'isMissing', 'numberOf', 'powerText', 'silentFor', 'stateObj', 'stateOf', 'wattsOf']);
 });
 
 for (const name of ['townhouse', ...(process.env.CARDS_TEST_LOCAL === '1' ? ['local'] : [])].filter(hasHome)) {

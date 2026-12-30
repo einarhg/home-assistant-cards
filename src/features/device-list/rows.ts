@@ -16,7 +16,7 @@ import { lineOf } from '../../devices/facts.ts';
 import { buttonsOf, callOf, controlsOf, readOther } from '../../devices/other/index.ts';
 import type { Control } from '../../devices/other/index.ts';
 import { personName, whereabouts } from '../../devices/person.ts';
-import type { Other } from '../../devices/other/index.ts';
+import type { Other, OtherState } from '../../devices/other/index.ts';
 import { readPlayer } from '../../devices/player/player.ts';
 import type { PlayerHass } from '../../devices/player/player.ts';
 import { readVacuum } from '../../devices/vacuum/index.ts';
@@ -169,7 +169,7 @@ function heaterLine(hass: HassStates | undefined, heater: Device<'heater'>, { al
 }
 
 /** Any device by itself, with its name: for a list that isn't about one room. */
-function deviceRow(hass: PlayerHass | undefined, device: Device, look: Look) {
+function deviceRow(hass: PlayerHass | undefined, device: Device, look: Look, said?: OtherState) {
   const { entity, name } = device;
   const plain = (icon: string, says: string) => kv(device.icon ?? icon, [name, says].filter(Boolean).join(' · '), buttons(more(entity, say('More'))));
   switch (device.kind) {
@@ -182,7 +182,7 @@ function deviceRow(hass: PlayerHass | undefined, device: Device, look: Look) {
       return kv(wordsOf(device).icon, `${name} · ${applianceText(hass, device, false)}`,
         buttons(look.alone ? more(entity, say('More')) : ['', { 'data-wash': device.id }, say('Details')]));
     case 'other': {
-      const { says, icon } = readOther(hass, device, look.when);
+      const { says, icon } = said ?? readOther(hass, device, look.when);
       return plain(icon, says);
     }
     case 'vacuum': return plain('mdi:robot-vacuum', readVacuum(hass, device).text);
@@ -201,8 +201,8 @@ export function deviceSections(hass: PlayerHass | undefined, devices: readonly D
     plain = [];
   };
   for (const device of devices) {
-    const row = deviceRow(hass, device, look);
-    const facts = device.kind === 'other' ? readOther(hass, device, look.when).facts : [];
+    const said = device.kind === 'other' ? readOther(hass, device, look.when) : undefined, facts = said?.facts ?? [];
+    const row = deviceRow(hass, device, look, said);
     const pressed = device.kind === 'other' ? pressable(hass, device, look.armed) : '', set = device.kind === 'other' ? controlRows(hass, device, look) : [];
     if (!facts.length && !pressed && !set.length) plain.push(row);
     else {

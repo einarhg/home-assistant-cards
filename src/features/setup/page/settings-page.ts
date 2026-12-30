@@ -25,7 +25,7 @@ import type { Hass } from './editing.ts';
 import { listen } from './hands.ts';
 import { setupRequest } from './llm.ts';
 import { Refresh } from './refresh.ts';
-import { changesHtml, saveHtml } from './review.ts';
+import { changesHtml, impliedHtml, saveHtml } from './review.ts';
 import { roomsHtml } from './rooms-page.ts';
 import { CSS } from './styles.ts';
 import { focusEditor } from '../topics.ts';
@@ -264,6 +264,7 @@ export class HomeSettings extends Editing {
         await this.during(() => this.beside.act(a, this.ask, homeStore.home!));
         return this.shadowRoot.querySelector<HTMLElement>('[data-a=unmake-no]')?.focus();
       }
+      case 'copy-setup': return this.copy(this.beside.setupText(Number(data.n)));
       case 'copy-card': return this.copy(`type: custom:${this.saved?.card?.tag ?? ''}`);
       case 'rooms': this.form = 'rooms'; break;
       case 'draft': {
@@ -316,7 +317,7 @@ export class HomeSettings extends Editing {
   private editorHtml() {
     const { box, canSave } = this.checked(), { settings = this.from } = this.read();
     return html`<div class="scroll">${this.editor.html()}</div><div class="save">
-      ${box}${this.from === undefined ? '' : changesHtml(differences(this.from, settings))}${
+      ${box}${this.from === undefined ? '' : changesHtml(differences(this.from, settings))}${impliedHtml(this.from, settings, this.hass)}${
         this.refusal.html(this.stale)}${saveHtml(canSave, { copy: true, review: this.reviewable })}</div>`;
   }
   private textsPage(texts: HomeTexts) {
@@ -331,13 +332,14 @@ export class HomeSettings extends Editing {
     const { box, canSave } = this.checked(), settings = form.settings(), from = this.from as Settings | undefined;
     const changes = this.pending ? this.pendingChanges() : !form.changed ? html`<small>${say('No changes')}</small>` : form.review?.() ?? (!from ? ''
       : changesHtml(differences(from, settings), changesInWords(from, settings, this.hass ?? {}), form));
+    const implied = this.pending ? '' : from && impliedHtml(from, settings, this.hass);
     return html`<div class="scroll">${form.html()}</div>
-      <div class="save">${box}${changes}${this.refusal.html(this.stale)}${saveHtml(canSave, { review: this.reviewable })}</div>`;
+      <div class="save">${box}${changes}${implied || ''}${this.refusal.html(this.stale)}${saveHtml(canSave, { review: this.reviewable })}</div>`;
   }
 
   private pendingChanges() {
     const from = this.from as Settings, to = this.read().settings as Settings;
-    return changesHtml(differences(from, to), changesInWords(from, to, this.hass ?? {}), this.opened ?? undefined);
+    return html`${changesHtml(differences(from, to), changesInWords(from, to, this.hass ?? {}), this.opened ?? undefined)}${impliedHtml(from, to, this.hass)}`;
   }
 
   private pendingBar() {

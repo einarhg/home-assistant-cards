@@ -390,9 +390,23 @@
 <li class="unknown">
 <ha-icon icon="mdi:help-circle-outline"></ha-icon><span><b>Washer: a finished load</b><small>Its helpers are there. Home Assistant doesn’t say whether an automation uses them.</small></span></li>
 <li class="broken">
-<ha-icon icon="mdi:alert-circle-outline"></ha-icon><span><b>Movie night</b><small>script.demo_movie has something else than the settings: Hallway. Change it in Home Assistant too.</small></span></li>
+<ha-icon icon="mdi:alert-circle-outline"></ha-icon><span><b>Movie night</b><small>script.demo_movie has something else than the settings: Hallway. Change it in Home Assistant too.</small>
+<details>
+<summary>Filled in from the settings</summary>
+<p>Its blueprint takes this. Give it to an LLM, or paste it into Home Assistant’s editor under “Edit in YAML”. Import the blueprint first: 
+<a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md" rel="noreferrer" target="_blank">the blueprints</a>.</p>
+<pre class="fill">{ "alias": "Movie night", "use_blueprint": { "path": "einarhg/film-lights.yaml", "input": { "lamps": [ { "id": "tv", "name": "Backlight", "lights": ["light.demo_tv_backlight"], "film": 40, "intermission": 60 }, { "id": "floor", "name": "Floor", "lights": ["light.demo_hue_color_lamp_3"], "film": 0, "intermission": 30 }, { "id": "globe", "name": "Globes", "lights": ["light.demo_extended_color_light_5"], "film": 0, "intermission": 20 }, { "id": "lava", "name": "Lava", "lights": ["light.demo_lava_lamp"], "film": 100, "intermission": 100 }, { "id": "hallway", "name": "Hallway", "lights": ["light.demo_hallway"], "film": 5, "intermission": 40 } ], "levels": "input_text.demo_movie_levels", "mode": "input_select.demo_movie_mode", "saved": "demo_movie_before", "follow": "Plex" } } }</pre>
+<nav class="btns">
+<button class="btn" data-a="copy-setup" data-n="1">Copy</button></nav></details></span></li>
 <li class="unknown">
-<ha-icon icon="mdi:help-circle-outline"></ha-icon><span><b>Movie night: lights that follow the film</b><small>Its helpers are there. Home Assistant doesn’t say whether an automation uses them.</small></span></li>
+<ha-icon icon="mdi:help-circle-outline"></ha-icon><span><b>Movie night: lights that follow the film</b><small>Its helpers are there. Home Assistant doesn’t say whether an automation uses them.</small>
+<details>
+<summary>Filled in from the settings</summary>
+<p>Its blueprint takes this. Give it to an LLM, or paste it into Home Assistant’s editor under “Edit in YAML”. Import the blueprint first: 
+<a href="https://github.com/einarhg/home-assistant-cards/blob/main/home-assistant/README.md" rel="noreferrer" target="_blank">the blueprints</a>.</p>
+<pre class="fill">{ "alias": "Movie night: lights that follow the film", "use_blueprint": { "path": "einarhg/film-follow.yaml", "input": { "script": "script.demo_movie", "mode": "input_select.demo_movie_mode", "player": "media_player.demo_plex", "tv": "media_player.demo_main_tv", "source": "Plex" } } }</pre>
+<nav class="btns">
+<button class="btn" data-a="copy-setup" data-n="2">Copy</button></nav></details></span></li>
 <li class="broken">
 <ha-icon icon="mdi:alert-circle-outline"></ha-icon><span><b>Hot tub: what it is doing</b><small>Not in Home Assistant: input_select.demo_hot_tub_state, input_datetime.demo_hot_tub_since, calendar.demo_hot_tub</small></span></li>
 <li class="unknown">
@@ -427,3 +441,7 @@
   tap 1: button text "Floor plan Drag things where they are 1"
 [1] data-a=replace data-entity=media_player.demo_plex "Replace"
   tap 1: only the screen changed
+[2] data-a=copy-setup data-n=1 "Copy"
+  tap 1: toast "Copied"
+[3] data-a=copy-setup data-n=2 "Copy"
+  tap 1: toast "Copied"

@@ -11,14 +11,21 @@ import type { Home } from '../../../home/home.ts';
 import type { Ask } from '../../../home/store.ts';
 import { html, live } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
-import { EDGE, GOOD, SOFT } from '../../../ui/styles.ts';
-import { GUIDE, PROJECT, VERSION } from '../../../ui/trouble.ts';
+import { EDGE, GOOD, SOFT, TRAY } from '../../../ui/styles.ts';
+import { BLUEPRINTS, PROJECT, VERSION } from '../../../ui/trouble.ts';
 
 /** The cards that show the home, and not only its settings. */
 const SHOWS = [
   'floorplan-panel-card', 'room-panel-card', 'living-room-panel-card', 'lights-panel-card', 'heating-history-card', 'home-health-card', 'movie-night-card',
   'fancy-hero-card', 'fancy-washer-card', 'fancy-climate-card', 'fancy-rooms-card', 'fancy-vacuum-card', 'fancy-music-card', 'fancy-devices-card',
 ];
+
+/** What to fill into a blueprint. Home Assistant's own editor takes it as it is, and so does an LLM. */
+const setupHtml = ({ text, imported }: NonNullable<Extra['setup']>, n: number) => html`<details><summary>${say('Filled in from the settings')}</summary>
+  <p>${say('Its blueprint takes this. Give it to an LLM, or paste it into Home Assistant’s editor under “Edit in YAML”.')} ${
+    imported ? '' : sayParts('Import the blueprint first: {link}.',
+      { link: html`<a href=${BLUEPRINTS} target="_blank" rel="noreferrer">${say('the blueprints')}</a>` })}</p>
+  <pre class="fill">${text}</pre><nav class="btns"><button class="btn" data-a="copy-setup" data-n=${n}>${say('Copy')}</button></nav></details>`;
 
 export class Beside {
   /** Where the cards are, once Home Assistant has said. */
@@ -78,6 +85,9 @@ export class Beside {
     else this.made = this.read = this.leaving = undefined;
   }
 
+  /** What to fill in for one of what automations do. */
+  setupText(n: number) { return this.extras[n]?.setup?.text ?? ''; }
+
   /** On which dashboards a card is. */
   placesHtml(card: string) {
     const on = (this.places ?? []).filter((place) => place.card === card);
@@ -125,8 +135,9 @@ export class Beside {
   extrasHtml(home: Home) {
     const { extras } = this, other = notSetUp(home);
     const icon = { works: 'check-circle-outline', broken: 'alert-circle-outline', unknown: 'help-circle-outline' };
-    return html`${extras.length ? html`<h3>${say('What automations do for the cards')}</h3><ul class="extras">${extras.map(({ name, state, about }) =>
-        html`<li class=${state}>${haIcon(`mdi:${icon[state]}`)}<span><b>${name}</b><small>${about}</small></span></li>`)}</ul>` : ''}
+    return html`${extras.length ? html`<h3>${say('What automations do for the cards')}</h3><ul class="extras">${extras.map(({ name, state, about, setup }, n) =>
+        html`<li class=${state}>${haIcon(`mdi:${icon[state]}`)}<span><b>${name}</b><small>${about}</small>${
+          setup ? setupHtml(setup, n) : ''}</span></li>`)}</ul>` : ''}
       ${extras.length && other.length
         ? html`<p>${say('Your home could also have {list}. An LLM can set it up with you.', { list: other.join(', ') })}</p>` : ''}`;
   }
@@ -135,7 +146,7 @@ export class Beside {
 /** Which version this is, and whether two editors keep out of each other's way. `lock`: the script that sees to that. */
 export function versionHtml(lock: string | undefined) {
   const link = (to: string, text: string) => html`<a href=${to} target="_blank" rel="noreferrer">${text}</a>`;
-  const guide = `${GUIDE.replace('docs/setup.md', 'home-assistant/README.md')}#coordinating-settings-saves`;
+  const guide = `${BLUEPRINTS}#coordinating-settings-saves`;
   return html`<footer class="version">${sayParts('Version {version} of the cards.', { version: link(`${PROJECT}/releases`, VERSION) })} ${
     lock ? say('A lock keeps two editors apart: {entity}.', { entity: lock })
       : sayParts('Save from one device at a time, or {guide}.', { guide: link(guide, say('set up a lock')) })}</footer>`;
@@ -148,7 +159,9 @@ export const besideCss = `
   .extras .works ha-icon{color:${GOOD}}
   .extras .broken ha-icon{color:#f8cf9c}
   .extras b{display:block;font-weight:500}
+  .extras span{min-width:0}
   .extras small{overflow-wrap:anywhere}
+  .fill{margin:8px 0;padding:10px;border-radius:10px;background:${TRAY};font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
   .nowhere{margin:14px 0;padding:12px 0 0;border-top:1px solid ${EDGE}}
   .version{display:block;margin-top:18px;line-height:1.5}
 `;

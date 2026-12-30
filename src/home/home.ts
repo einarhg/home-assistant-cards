@@ -12,6 +12,7 @@ import type { Point } from './plan.ts';
 import { BACKGROUND_STYLES, settings as rules, TABS } from './settings.ts';
 import type { ActionSettings, BackgroundStyle, DeviceSettings, DeviceTab, FloorSettings, RoomSettings, Screen, Settings, Tab } from './settings.ts';
 import { checkExtensions } from './extensions.ts';
+import type { Code } from './diagnostics.ts';
 import type { Problem } from './rules.ts';
 
 export interface Room {
@@ -199,6 +200,8 @@ interface Reading {
    * take every dashboard away, so the home works without it. It has to be mended before the settings are saved again.
    */
   missing: Problem[];
+  /** Every field is right by itself, so what refers to what was looked at too. */
+  further: boolean;
 }
 
 /** The home the settings describe, or what is wrong with them. All mistakes are found at once. */
@@ -206,34 +209,35 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   const problems: Problem[] = [];
   const missing: Problem[] = [];
   rules.check(value, '', problems);
-  if (problems.length) return { problems, missing };
+  if (problems.length) return { problems, missing, further: false };
   const set = value as Settings;
-  const problem = (path: string, message: string) => problems.push({ path, message });
+  const problem = (code: Code, path: string, message: string) => problems.push({ path, code, message });
   const quoted = (id: string | undefined) => ({ id: `"${id}"` });
 
   const rooms = Object.entries(set.rooms).map(([id, r]) => {
     const path = `rooms.${id}.name`;
-    if (!r.name && !r.area) problem(path, say('is missing'));
-    else if (!r.name && areas && !areas[r.area!]) missing.push({ path, message: say('is missing, and Home Assistant has no area {area}', { area: r.area! }) });
+    if (!r.name && !r.area) problem('missing', path, say('is missing'));
+    else if (!r.name && areas && !areas[r.area!])
+      missing.push({ path, code: 'unknown_area', message: say('is missing, and Home Assistant has no area {area}', { area: r.area! }) });
     return room(id, r, areas);
   });
   const find = (id: string | undefined, path: string) => {
     if (id === undefined) return undefined;
     const found = rooms.find((r) => r.id === id);
-    if (!found) problem(path, say('there is no room {id} in rooms', quoted(id)));
+    if (!found) problem('unknown_room', path, say('there is no room {id} in rooms', quoted(id)));
     return found;
   };
   const zone = set.home?.time_zone ?? timeZone;
   try {
     new Intl.DateTimeFormat('en', { timeZone: zone });
   } catch {
-    problem('home.time_zone', say('{id} is not a time zone', quoted(zone)));
+    problem('time_zone', 'home.time_zone', say('{id} is not a time zone', quoted(zone)));
   }
 
   const known = new Set<string>();
   const devices = (set.devices ?? []).map((d, i): Device => {
     const path = `devices[${i}]`;
-    if (known.has(d.id)) problem(path + '.id', say('{id} is used twice', quoted(d.id)));
+    if (known.has(d.id)) problem('duplicate_id', path + '.id', say('{id} is used twice', quoted(d.id)));
     known.add(d.id);
     if (d.kind === 'vacuum') for (const id of Object.keys(d.rooms ?? {})) find(id, `${path}.rooms.${id}`);
     const { room: roomId, name, at_portrait: atPortrait, ...rest } = d;
@@ -248,16 +252,16 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   const openings = new Set<string>();
   const levels = new Set<string>();
   set.plan?.floors.forEach((f, i) => {
-    if (levels.has(f.id)) problem(`plan.floors[${i}].id`, say('{id} is used twice', quoted(f.id)));
+    if (levels.has(f.id)) problem('duplicate_id', `plan.floors[${i}].id`, say('{id} is used twice', quoted(f.id)));
     levels.add(f.id);
     f.openings?.forEach(({ id }, n) => {
-      if (id && openings.has(id)) problem(`plan.floors[${i}].openings[${n}].id`, say('{id} is used twice', quoted(id)));
+      if (id && openings.has(id)) problem('duplicate_id', `plan.floors[${i}].openings[${n}].id`, say('{id} is used twice', quoted(id)));
       if (id) openings.add(id);
     });
   });
   devices.forEach((d, i) => {
     if (d.kind !== 'door' || !d.opening || openings.has(d.opening)) return;
-    problem(`devices[${i}].opening`, say('there is no opening {id} on the plan', quoted(d.opening)));
+    problem('unknown_opening', `devices[${i}].opening`, say('there is no opening {id} on the plan', quoted(d.opening)));
   });
 
   const placed = new Set<string>();
@@ -265,24 +269,25 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     const path = `plan.floors[${i}]`;
     const { north = 0, units_per_metre: unitsPerMetre = 85, cell = 8 } = set.plan!;
     const [, , width, height] = f.view;
-    if (width <= 0 || height <= 0) problem(path + '.view', say('width and height must be above 0'));
-    else if (Math.ceil(width / cell) * Math.ceil(height / cell) > 500000) problem('plan.cell', say('is too small for a plan of this size'));
+    if (width <= 0 || height <= 0) problem('plan_size', path + '.view', say('width and height must be above 0'));
+    else if (Math.ceil(width / cell) * Math.ceil(height / cell) > 500000) problem('plan_size', 'plan.cell', say('is too small for a plan of this size'));
     return {
       ...geometry(f), id: f.id, name: f.name ?? f.id, short: f.short ?? f.name ?? f.id, north, unitsPerMetre, cell, flooring: f.flooring,
       furniture: f.furniture ?? [], layers: layersOf(f.artwork),
       rooms: Object.entries(f.rooms).flatMap(([id, shape]) => {
         const at = `${path}.rooms.${id}`;
-        if (placed.has(id)) problem(at, say('is on the plan twice'));
+        if (placed.has(id)) problem('placed_twice', at, say('is on the plan twice'));
         placed.add(id);
         const own = find(id, at);
         if (shape.colours_from) find(shape.colours_from, at + '.colours_from');
         shape.lamps?.forEach((l, n) => {
           const shapes = (['string', 'strip', 'spots', 'beams'] as const).filter((name) => l[name]);
-          if (shapes.length > 1) problem(`${at}.lamps[${n}]`, say('has {shapes}. It can only be one of them', { shapes: shapes.join(` ${say('and')} `) }));
-          if (l.twinkle && !l.spots) problem(`${at}.lamps[${n}].twinkle`, say('needs spots: the places of the bulbs that twinkle'));
+          if (shapes.length > 1)
+            problem('lamp_shape', `${at}.lamps[${n}]`, say('has {shapes}. It can only be one of them', { shapes: shapes.join(` ${say('and')} `) }));
+          if (l.twinkle && !l.spots) problem('lamp_shape', `${at}.lamps[${n}].twinkle`, say('needs spots: the places of the bulbs that twinkle'));
           l.beams?.forEach(({ at: from, to }, i) => {
             const nowhere = from[0] === to[0] && from[1] === to[1];
-            if (nowhere) problem(`${at}.lamps[${n}].beams[${i}].to`, say('is where the bulb hangs. It has to be what the bulb points at'));
+            if (nowhere) problem('lamp_shape', `${at}.lamps[${n}].beams[${i}].to`, say('is where the bulb hangs. It has to be what the bulb points at'));
           });
         });
         return own ? [{
@@ -300,13 +305,13 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   find(set.films?.room, 'films.room');
   // The lights for a film take all three.
   const lighting = ['lamps', 'script', 'saved'] as const;
-  if (lighting.some((key) => set.films?.[key])) for (const key of lighting) if (!set.films![key]) problem(`films.${key}`, say('is missing'));
+  if (lighting.some((key) => set.films?.[key])) for (const key of lighting) if (!set.films![key]) problem('missing', `films.${key}`, say('is missing'));
   set.films?.lamps?.forEach(({ id }, i, lamps) => {
-    if (lamps.findIndex((lamp) => lamp.id === id) !== i) problem(`films.lamps[${i}].id`, say('{id} is used twice', quoted(id)));
+    if (lamps.findIndex((lamp) => lamp.id === id) !== i) problem('duplicate_id', `films.lamps[${i}].id`, say('{id} is used twice', quoted(id)));
   });
   set.actions?.forEach(({ rooms: on }, i) => on?.forEach((id, n) => find(id, `actions[${i}].rooms[${n}]`)));
   const tv = set.films?.tv;
-  if (tv && !devices.some((d) => d.kind === 'tv' && d.id === tv)) problem('films.tv', say('there is no TV {id} in devices', quoted(tv)));
+  if (tv && !devices.some((d) => d.kind === 'tv' && d.id === tv)) problem('unknown_tv', 'films.tv', say('there is no TV {id} in devices', quoted(tv)));
 
   const collections = checkExtensions(set, known, problems);
   const lit = rooms.filter((r): r is Home['lit'][number] => !!r.light);
@@ -323,7 +328,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     thermostatLowBattery: set.home?.thermostat_low_battery, ignoredFindings: set.home?.ignored_findings ?? [],
     pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab, i, all) => TABS.includes(tab) && all.indexOf(tab) === i),
   };
-  return problems.length ? { problems, missing } : { home, problems, missing };
+  return problems.length ? { problems, missing, further: true } : { home, problems, missing, further: true };
 }
 
 export const lightRooms = (home: Pick<Home, 'rooms'>) => home.rooms.filter(r => r.light || r.moreLights.length);

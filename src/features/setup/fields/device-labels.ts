@@ -117,6 +117,7 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     entity: { name: 'What says what it is doing' }, module, parameters,
     entities: { name: 'Its facts and buttons', hint: 'Give each a name: “battery” shows as “Battery 62%”. A button, script or scene becomes a button.' },
     controls: { name: 'What can be set on it', hint: 'A switch, a number or a choice, each with a name. A switch waits for a second tap.' },
+    report_minutes: { name: 'Reading valid for (minutes)', hint: 'Without news for longer, the cards say so and no longer show the reading.', rare: true },
   }),
 };
 
