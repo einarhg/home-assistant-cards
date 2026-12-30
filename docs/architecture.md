@@ -185,7 +185,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Say when something was or will be | `momentText` in `core/time.ts` |
 | Know which film is on, or why none is | `readFilm` in `devices/player/film.ts`, `canDo` in `player.ts` for what a player can do. `filmPlayers` are all that say something about it |
 | Ask Home Assistant for a list once, drop an answer that comes too late, and ask again when it is old | `KeptList` in `core/kept-list.ts` |
-| Look into a player's library | `askLibrary`, `mediaItems` in `devices/player/library.ts` |
+| Look into a player's library | `askLibrary` in `devices/player/library.ts` |
+| Read what Home Assistant's media browser answers | `mediaItems` in `core/media.ts` |
 | Know which devices belong on Security or Energy | `tabOf`, `devicesOn` in `home/home.ts` |
 | Read a power in any unit, or write one | `wattsOf`, `powerText` in `core/power.ts` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |

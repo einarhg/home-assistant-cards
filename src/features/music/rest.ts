@@ -2,10 +2,11 @@
 
 import { pictureUrl } from '../../core/ha.ts';
 import { KeptList } from '../../core/kept-list.ts';
+import type { MediaItem } from '../../core/media.ts';
 import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
 import { readPlayer } from '../../devices/player/player.ts';
-import type { LibraryHass, MediaItem, PlayerModule } from '../../devices/player/types.ts';
+import type { LibraryHass, PlayerModule } from '../../devices/player/types.ts';
 import { attributes, html, nothing } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';

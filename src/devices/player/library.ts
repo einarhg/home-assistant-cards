@@ -1,19 +1,6 @@
 // Asking Home Assistant's media browser for what a player can play.
 
-import { fields } from '../../core/ha.ts';
-import type { Folder, LibraryHass, MediaItem } from './types.ts';
-
-function isMediaItem(value: unknown): value is MediaItem {
-  const item = fields(value);
-  return typeof item.title === 'string' && typeof item.media_content_id === 'string' &&
-    typeof item.media_content_type === 'string' &&
-    (item.media_class == null || typeof item.media_class === 'string') &&
-    (item.thumbnail == null || typeof item.thumbnail === 'string') &&
-    (item.can_play == null || typeof item.can_play === 'boolean') &&
-    (item.can_expand == null || typeof item.can_expand === 'boolean');
-}
-/** The items of an answer, without what isn't one. */
-export const mediaItems = (value: unknown) => (Array.isArray(value) ? value.filter(isMediaItem) : []);
+import type { Folder, LibraryHass } from './types.ts';
 
 export const ask = (hass: LibraryHass | undefined, message: Record<string, unknown> & { type: string }) => Promise.resolve(hass?.callWS?.(message));
 

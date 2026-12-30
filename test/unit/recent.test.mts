@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { RecentMusic } from '../../src/features/music/rest.ts';
-import type { MediaItem } from '../../src/devices/player/types.ts';
+import type { MediaItem } from '../../src/core/media.ts';
 
 test('a late response cannot replace newer music on the same player and failed requests can retry', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1000 });

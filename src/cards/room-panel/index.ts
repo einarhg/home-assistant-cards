@@ -22,7 +22,6 @@
 
 import { navigate, openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, ServiceData } from '../../core/ha.ts';
-import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { say } from '../../core/say.ts';
 import { clock } from '../../core/time.ts';
@@ -50,7 +49,7 @@ import { ConfirmTap } from '../../ui/confirm-tap.ts';
 import { draw, html } from '../../ui/html.ts';
 import { homeWithout } from './config.ts';
 import type { Page, PanelOptions } from './config.ts';
-import { dayOfHumidity } from './humidity.ts';
+import { HumidityLine } from './humidity.ts';
 import { homePage, settleHome, readAlarmPage, readCoverPage, readLights, readMovie, readMusic, zoneOf } from './model.ts';
 import { Sliders } from './sliders.ts';
 import { Space } from './space.ts';
@@ -73,9 +72,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   private shown: Home | undefined;
   private vacuumControl = new VacuumControl(this);
   alarm = new AlarmControl(this);
-  private history = new HistoryRequest();
-  private humidity: number[] | null = null;
-  private humidityAt = 0;
+  private humidity = new HumidityLine(() => this.redraw());
   private minute: number | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   private library = new LibraryHost(this, { inline: true, onClose: () => { if (this.isConnected) this.redraw(); } });
@@ -152,9 +149,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     this.shown = homeWithout(super.home, config.hide ?? []);
     const { home } = this;
     this.room = home.rooms.find(({ id }) => id === config.room) ?? home.main;
-    this.history.cancel();
-    this.humidity = null;
-    this.humidityAt = 0;
+    this.humidity.reset();
     this.opened = null;
     this.movieCard = null;
   }
@@ -180,8 +175,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     clearInterval(this.timer);
     this.space.disconnect();
     this.weather.stop();
-    this.history.cancel();
-    this.humidityAt = 0;
+    this.humidity.stop();
     this.library.close();
   }
 
@@ -222,7 +216,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
         const pressed = (vacuum: Vacuum) => this.vacuumControl.busy(vacuum);
         const alarm = room.alarm ? this.alarm.read(room.alarm) : null;
         settleHome(hass, home, this.confirm);
-        this.pageModel = homePage(hass, home, room, target, this.humidity, pressed, this.confirm.armed, alarm);
+        this.pageModel = homePage(hass, home, room, target, this.humidity.values, pressed, this.confirm.armed, alarm);
         const { clock, ...shown } = this.pageModel;
         return JSON.stringify([this.page, this.space.short, clock.hour, shown, shown.player && playerSignature(hass, shown.player)]);
       }
@@ -334,18 +328,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       if (el.textContent !== now.date) el.textContent = now.date;
     });
     if (this.page === 'music') tickPlayers(sr, this.hass);
-    else if (['home', 'rest'].includes(this.page) && Date.now() - this.humidityAt > 9e5) this.loadHumidity();
-  }
-
-  private loadHumidity() {
-    this.humidityAt = Date.now();
-    const { hass, room } = this, id = room?.humidity;
-    if (!hass?.callWS || !id) return;
-    void this.history.load(hass, [id], 864e5, (history) => {
-      if (history.err) return;
-      this.humidity = dayOfHumidity(history, id);
-      this.redraw();
-    }, { include_start_time_state: true });
+    else if (['home', 'rest'].includes(this.page)) this.humidity.tick(this.hass, this.room?.humidity);
   }
 
   override render() {

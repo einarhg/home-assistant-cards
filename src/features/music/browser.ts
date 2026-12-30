@@ -10,9 +10,10 @@ import { bindPressFeedback } from '../../ui/press.ts';
 import { barHtml, itemsHtml, openedHtml, searchHtml, topHtml } from './browser-view.ts';
 import { fields, pictureUrl } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
+import type { MediaItem } from '../../core/media.ts';
 import { say } from '../../core/say.ts';
 import { shuffleCall } from '../../devices/player/player.ts';
-import type { Folder, LibraryHass, MediaItem, PlayerModule } from '../../devices/player/types.ts';
+import type { Folder, LibraryHass, PlayerModule } from '../../devices/player/types.ts';
 import { CSS, EMBEDDED_CSS } from './browser-styles.ts';
 
 /** The tabs beside the library's folders. Recent comes first when embedded. */

@@ -2,7 +2,8 @@
 // the app is open on the TV, and Home Assistant lets any Cast player look into the library.
 
 import { fields, isMissing, stateOf } from '../../core/ha.ts';
-import { askLibrary, mediaItems } from './library.ts';
+import { mediaItems } from '../../core/media.ts';
+import { askLibrary } from './library.ts';
 import { isCast, runs } from './player.ts';
 import type { FilmModule, FilmSetup, LibraryHass, ShelfItem } from './types.ts';
 

@@ -3,21 +3,13 @@
 
 import type { HassServices } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
+import type { MediaItem } from '../../core/media.ts';
 import type { Call, Described } from '../facts.ts';
 import type { MakeModule } from '../registry.ts';
 import type { PlayerHass } from './player.ts';
 
 export type LibraryHass = PlayerHass & Partial<HassServices & HassWebSocket>;
 
-export interface MediaItem {
-  title: string;
-  media_content_id: string;
-  media_content_type: string;
-  media_class?: string | null;
-  thumbnail?: string | null;
-  can_play?: boolean | null;
-  can_expand?: boolean | null;
-}
 /** A list to open: one of the library's folders, or an item such as an album. */
 export interface Folder { id: string; type: string }
 

@@ -2,8 +2,9 @@
 
 import { fields, stateOf } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
+import { mediaItems } from '../../core/media.ts';
 import { usesPlatform } from '../facts.ts';
-import { ask, askLibrary, mediaItems } from './library.ts';
+import { ask, askLibrary } from './library.ts';
 import type { Folder, PlayerModule } from './types.ts';
 
 const TYPE = 'music_assistant';

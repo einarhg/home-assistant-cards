@@ -1,11 +1,12 @@
 // The music library's items and bar: tiles, track rows and groups.
 
 import type { Word } from '../../core/languages.ts';
+import type { MediaItem } from '../../core/media.ts';
 import { say, sayWord } from '../../core/say.ts';
 import { attributes, html, live } from '../../ui/html.ts';
 import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
-import type { Folder, MediaItem } from '../../devices/player/types.ts';
+import type { Folder } from '../../devices/player/types.ts';
 import { ICONS } from './icons.ts';
 
 /** Icon for each kind of item (its media_class). */
