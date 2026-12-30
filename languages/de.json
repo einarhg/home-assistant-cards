@@ -2,7 +2,7 @@
   "name": "Deutsch",
   "clock": "24",
   "decimal": ",",
-  "keepListCase": true,
+  "keepCase": true,
   "texts": {
     "Everywhere": {
       "Off requested": "Ausschalten angefordert",

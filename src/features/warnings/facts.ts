@@ -1,6 +1,6 @@
 // Short facts about the home for the header of a card: its lights, dangers, locks, open doors, appliances and who is there.
 
-import { say, sayCount } from '../../core/say.ts';
+import { midLine, say, sayCount } from '../../core/say.ts';
 import { cap } from '../../core/text.ts';
 import { canLock, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
@@ -67,7 +67,7 @@ export function homeFacts(hass: Hass, home: Home): Fact[] {
     }),
     ...people.flatMap((person): Fact[] => {
       const where = whereabouts(hass, person.entity);
-      const text = people.length > 1 ? `${personName(hass, person)} · ${where.toLowerCase()}` : where;
+      const text = people.length > 1 ? `${personName(hass, person)} · ${midLine(where)}` : where;
       return where ? [{ icon: 'mdi:account', text, tone: isHome(hass, person.entity) ? 'good' : '' }] : [];
     }),
   ];

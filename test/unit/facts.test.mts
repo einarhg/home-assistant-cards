@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pictureUrl } from '../../src/core/ha.ts';
 import type { HassState } from '../../src/core/ha.ts';
+import { say, speak } from '../../src/core/say.ts';
 import { cssUrl } from '../../src/core/text.ts';
 import { greetedName, homeFacts } from '../../src/features/warnings/facts.ts';
 import { summaryLine } from '../../src/features/warnings/summary.ts';
@@ -36,6 +37,10 @@ test('several locks and people go by their names, and only somebody alone is gre
   const hass = { states: { [person.entity]: states[person.entity]! } } as { states: Record<string, HassState> };
   assert.equal(greetedName(hass, alone), 'Alex');
   assert.equal(greetedName(hass, more), '');
+  speak('de');
+  try {
+    assert.ok(facts(more, states).some(({ text }) => text === `Robin · ${say('Away')}`), 'German keeps the capital of a noun');
+  } finally { speak('en'); }
 });
 
 test('the weather of the morning is a sentence, with a temperature or without', () => {

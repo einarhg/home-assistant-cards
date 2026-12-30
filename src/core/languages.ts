@@ -13,8 +13,8 @@ export interface LanguageFile {
   /** 12 or 24 hours, and what is between 21 and 5. A browser may not know the language: Chrome knows no Icelandic. */
   clock: string;
   decimal: string;
-  /** Keep capitals after the first name in a list, for languages that capitalise nouns. */
-  keepListCase?: boolean;
+  /** Names and words keep their capital in the middle of a line, for a language that writes nouns with one. */
+  keepCase?: boolean;
   /** By where they show, for whoever reads the file. */
   texts: Readonly<Record<string, Readonly<Record<string, Wording>>>>;
 }

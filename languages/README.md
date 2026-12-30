@@ -39,7 +39,7 @@ better for everybody, put it in the file too.
 - Keep it as short as the English. A button on a phone has little room.
 - `name` is what its speakers call the language. `clock` is how it writes the time, 12 or 24 hours, unless the Home Assistant profile says
   otherwise. `decimal` is what stands between 21 and 5.
-- Set `keepListCase` to `true` when names in a list keep their capitals, as in German.
+- Set `keepCase` to `true` when names and words keep their capital in the middle of a line, as in German.
 - Use every form returned by `Intl.PluralRules` for counted texts that vary. French uses `one` for 0 and 1, `many` for
   whole multiples of a million above zero and `other` for the remaining whole numbers.
 

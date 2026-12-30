@@ -51,10 +51,12 @@ export function sayCount<T extends Counted>(n: number, text: T, values?: Readonl
   return fill(words(page.own[text]) ?? words(page.texts[text]) ?? (n === 1 ? one : many), { n, ...values });
 }
 
+/** What doesn't stand first in its line, so in small letters. German keeps them as they are: its nouns have a capital anywhere. */
+export const midLine = (words: string) => (languageFor(page.id)?.file?.keepCase ? words : words.toLowerCase());
+
 /** "Kitchen, hallway and office". */
 export function sayList(names: readonly string[]) {
-  const keepCase = languageFor(page.id)?.file?.keepListCase;
-  const words = names.map((name, i) => (i && !keepCase ? name.toLowerCase() : name));
+  const words = names.map((name, i) => (i ? midLine(name) : name));
   const last = words.pop() ?? '';
   return words.length ? say('{list} and {last}', { list: words.join(', '), last }) : last;
 }
