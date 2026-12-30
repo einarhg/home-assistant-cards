@@ -106,18 +106,6 @@ export async function hourlyAverages(hass: HassWebSocket, ids: string[], start: 
   return { start, end, r: Object.fromEntries(ids.map((id) => [id, samples(answer[id])])) };
 }
 
-export interface Spread { start: number; mean: number; min: number; max: number }
-
-/** The average, the lowest and the highest of sensors in every five minutes, power in watts. Home Assistant keeps them as long as the readings. */
-export async function fiveMinutes(hass: HassWebSocket, ids: string[], start: number, end: number): Promise<Record<string, Spread[] | undefined>> {
-  const answer = fields(await hass.callWS({
-    type: 'recorder/statistics_during_period', ...period(start, end), statistic_ids: ids, period: '5minute', types: ['mean', 'min', 'max'],
-    units: { power: 'W' },
-  }));
-  return Object.fromEntries(ids.map((id) => [id, (Array.isArray(answer[id]) ? answer[id] : []).map(fields)
-    .filter((row): row is Spread & Record<string, unknown> => [row.start, row.mean, row.min, row.max].every((v) => typeof v === 'number'))]));
-}
-
 /** So many questions wait at Home Assistant at the same time. */
 const AT_ONCE = 12;
 

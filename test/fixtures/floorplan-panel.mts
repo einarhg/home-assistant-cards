@@ -403,20 +403,21 @@ const allRooms: Omit<Fixture['scenarios'][number], 'name' | 'about'> = {
 
 /**
  * The hot tub as one that needs a reset by hand after a power cut. `rows`: the watts so many minutes ago, repeated each minute while it draws.
- * `phases`: the average, lowest and highest of every five minutes since so many hours ago, for a home that says how warm it is kept.
+ * `phases`: what its automation says that it is doing since so many hours ago. The last one is now, and the others are in its calendar.
  */
-const metered = (name: string, about: string, watts: string, since: number, rows: [number, string][], plug = 'on', phases?: [number, [number, number, number]][]) => ({
+const metered = (name: string, about: string, watts: string, since: number, rows: [number, string][], plug = 'on', phases: [number, string][] = []) => ({
   name, about,
   home: (settings: Settings) => {
     Object.assign(settings.devices!.find(({ kind }) => kind === 'heater')!, { manual_reset: true, heating_watts: 1500, no_load_watts: 3,
-      energy_today: 'sensor.demo_hot_tub_today', energy_yesterday: 'sensor.demo_hot_tub_yesterday', voltage: 'sensor.demo_hot_tub_voltage',
-      ...(phases && { use_temperature: 38, standby_temperature: 18, watts_per_degree: 50 }) });
+      energy_today: 'sensor.demo_hot_tub_today', energy_yesterday: 'sensor.demo_hot_tub_yesterday', voltage: 'sensor.demo_hot_tub_voltage' });
   },
   states: states({
     'switch.demo_hot_tub': s(plug, { friendly_name: 'Hot tub' }, { last_changed: ago(plug === 'on' ? 3000 : 5) }),
     'sensor.demo_hot_tub_power': s(watts, { unit_of_measurement: 'W', device_class: 'power' }, { last_changed: ago(since), last_updated: ago(since) }),
     'sensor.demo_hot_tub_today': s('3.45', { unit_of_measurement: 'kWh' }), 'sensor.demo_hot_tub_yesterday': s('7.8', { unit_of_measurement: 'kWh' }),
     'sensor.demo_hot_tub_voltage': s('229.4', { unit_of_measurement: 'V' }),
+    ...Object.fromEntries(phases.slice(-1).flatMap(([hours, word]) => [['input_select.demo_hot_tub_state', s(word)],
+      ['input_datetime.demo_hot_tub_since', s('', { has_date: true, has_time: true, timestamp: NOW / 1e3 - 3600 * hours })]])),
   }),
   hass: hass(NOW, null, { 'history/history_during_period': {
     'switch.demo_hot_tub': [{ s: 'on', lu: NOW / 1e3 - 3000 * 60 }, ...(plug === 'on' ? [] : [{ s: plug, lu: NOW / 1e3 - 300 }])],
@@ -424,8 +425,8 @@ const metered = (name: string, about: string, watts: string, since: number, rows
       const until = rows[i + 1]?.[0] ?? from - 1, repeated = Number(watt) > 0 ? from - until : 1;
       return Array.from({ length: repeated }, (_, n) => ({ s: watt, lu: NOW / 1e3 - (from - n) * 60 }));
     }),
-  }, ...(phases && { 'recorder/statistics_during_period': { 'sensor.demo_hot_tub_power': phases.flatMap(([from, [mean, min, max]], i) =>
-    Array.from({ length: Math.round((from - (phases[i + 1]?.[0] ?? 0)) * 12) }, (_, n) => ({ start: NOW - from * 36e5 + n * 3e5, mean, min, max }))) } }) }),
+  }, 'calendar.get_events': { response: { 'calendar.demo_hot_tub': { events: phases.slice(0, -1).map(([hours, summary], i) =>
+    ({ summary, start: iso(NOW - hours * 36e5), end: iso(NOW - phases[i + 1]![0] * 36e5) })) } } } }),
   prep: [{ click: '[data-heater]' }],
   controls: SHEET,
   actions: [],
@@ -632,9 +633,9 @@ export default {
     metered('heater-check', 'The same one without any draw for 35 minutes: a flat 0 that Home Assistant told once.', '0', 35,
       [[300, '40'], [240, '2100'], [200, '40'], [35, '0']]),
     metered('heater-keeping', 'The same one between two bursts of heat, kept warm for use since six hours ago.', '40', 0,
-      [[300, '40'], [290, '2100'], [240, '40'], [225, '2100'], [170, '40'], [150, '2100'], [100, '40'], [80, '2100'], [20, '40'], [0, '40']], 'on', [[40, [2100, 2050, 2150]], [6, [1600, 40, 2150]]]),
+      [[300, '40'], [290, '2100'], [240, '40'], [225, '2100'], [170, '40'], [150, '2100'], [100, '40'], [80, '2100'], [20, '40'], [0, '40']], 'on', [[40, 'Heating up'], [6, 'Ready']]),
     metered('heater-in-use', 'The same one heating without a pause for 40 minutes, after it was warm already.', '2140', 0,
-      [[300, '40'], [40, '2140'], [0, '2140']], 'on', [[40, [2100, 2050, 2150]], [6, [1600, 40, 2150]], [2 / 3, [2140, 2100, 2150]]]),
+      [[300, '40'], [40, '2140'], [0, '2140']], 'on', [[40, 'Heating up'], [6, 'Ready'], [2 / 3, 'In use']]),
     metered('heater-off', 'The same one with its plug off.', '0', 5, [[300, '40'], [5, '0']], 'off'),
     {
       name: 'room-office-offline',

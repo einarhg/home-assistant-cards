@@ -6,11 +6,14 @@ import { powerSample, powerText } from '../../core/power.ts';
 import { say } from '../../core/say.ts';
 import { MINUTE } from '../../core/time.ts';
 import type { Device } from '../../home/home.ts';
-import { phaseNow, phaseText, threshold } from './phase.ts';
+import { phaseNow, phaseText } from './phase.ts';
 
 type Heater = Device<'heater'>;
 export const heaterIcon = ({ entity, icon }: Pick<Heater, 'entity' | 'icon'>) =>
   icon ?? (entity.startsWith('water_heater.') ? 'mdi:water-boiler' : 'mdi:hot-tub');
+
+/** It is heating above so many watts. */
+export const threshold = ({ heating_watts: watts }: Pick<Heater, 'heating_watts'>) => watts ?? 200;
 
 interface Meter {
   at: number;
@@ -103,7 +106,8 @@ export function readHeater(hass: HassStates | undefined, h: Heater, now = Date.n
   const state = stateOf(hass, h.entity);
   const on = !['off', 'unavailable', 'unknown'].includes(state);
   const w = powerSample(hass, h.power, stateOf(hass, h.power));
-  const phase = on ? phaseNow(h, now) : undefined;
+  // The automation goes by the power. Without a reading it has nothing to go by, and may not have noticed yet.
+  const phase = on && !(h.power && w == null) ? phaseNow(hass, h) : undefined;
   // Between two bursts of heat a tub that is kept warm is still warm.
   const says = phase && { heating: phase.is === 'heating', phase, word: phaseText(h, phase), short: phaseText(h, phase, true),
     hot: phase.is === 'heating' || phase.is === 'in-use' || phase.is === 'keeping' && phase.level === 'use' };

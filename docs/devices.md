@@ -40,19 +40,22 @@ A smart plug knows no temperature, and a tub's own thermostat tells nobody. But 
 
 | Its power | What it says |
 |---|---|
-| No pause for longer than `cycle_minutes` | Heating up. Where it was already warm for use: likely in use, with the cover off. After two hours, heating up again |
+| No pause for longer than it heats only to stay warm, 20 minutes unless set | Heating up. Where it was already warm for use: likely in use, with the cover off. After two hours, heating up again |
 | On and off | Keeping its temperature. The average says which one, for how warm it is outside |
-| No heat for half as long again as `cycle_minutes`, after it was warm for use | Cooling down. The heat that comes next is standby |
+| No heat for half as long again, after it was warm for use | Cooling down. The heat that comes next is standby |
 
-For this a [heater](settings.md#kind-heater) needs `power`, `heating_watts` between its pump and its heating, and `use_temperature`. With
-`standby_temperature` and `watts_per_degree` it knows the two apart. To find the last one, take a day on which it only kept one known temperature:
-its average power, divided by how many degrees warmer that is than the average outside. A tub that takes 600 W to stay at 38° when it is 8° outside has 20.
-It needn't be exact. How warm it is outside comes from [`outside`](settings.md#home), or else from the weather.
+[An automation](../home-assistant/README.md#what-a-hot-tub-is-doing) works this out, and nothing else does: it goes on while no card is open. It keeps
+what the tub is doing in helpers, and writes what it did in a calendar. The cards show both, once `record` of the [heater](settings.md#kind-heater)
+names them. Without it a heater only says whether it draws power.
 
-- The power sensor needs long-term statistics, which it has with a `state_class`. The cards read three days of them.
-- It fits a tub that heats often and briefly. One that is insulated so well that it rests for hours on end needs a larger `cycle_minutes`.
+- It needs the power, with a number between that of the pump and that of the heating, and the temperature for use. With the temperature on standby and
+  the power for each degree it knows the two apart. To find the last one, take a day on which the tub only kept one known temperature: its average
+  power, divided by how many degrees warmer that is than the average outside. A tub that takes 600 W to stay at 38° when it is 8° outside has 20.
+  It needn't be exact.
+- The power sensor needs long-term statistics, which it has with a `state_class`. So does the sensor of how warm it is outside.
+- It fits a tub that heats often and briefly. One that is insulated so well that it rests for hours on end needs a longer "Longest heating only to stay
+  warm".
 - In a hard frost, where it takes nearly all of its power only to stay warm, it can't be seen that somebody is in it.
-- The cards keep nothing of it. [An automation](../home-assistant/README.md#what-a-hot-tub-was-doing) writes it in a calendar, also while no card is open.
 
 ### Any other device
 

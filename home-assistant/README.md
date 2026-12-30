@@ -13,9 +13,9 @@ file.
 | [appliance-waiting-power.yaml](appliance-waiting-power.yaml) | An automation | The same for an appliance on a plug that measures power |
 | [settings-lock.yaml](settings-lock.yaml) | A script | Coordinate settings saves from several browsers and the CLI |
 | [wake-up.yaml](wake-up.yaml) | An automation | The wake-up alarm of a room: `alarm` |
-| [hot-tub-record.yaml](hot-tub-record.yaml) | An automation | [What a hot tub was doing, and when](#what-a-hot-tub-was-doing), for good |
+| [hot-tub-record.yaml](hot-tub-record.yaml) | An automation | [What a hot tub is doing](#what-a-hot-tub-is-doing), and what it was doing, for good: `record` of a heater |
 
-The page `/home-cards` says for each load, alarm and film menu whether its helpers are there, and whether an automation that is on uses them, as far as Home Assistant can tell.
+The page `/home-cards` says for each load, alarm, film menu and hot tub whether its helpers are there, and whether an automation that is on uses them, as far as Home Assistant can tell.
 
 [The Core integration test](../docs/development.md#home-assistant-core) exercises these blueprints with
 temporary helpers and a simulated light.
@@ -83,22 +83,23 @@ Both thresholds use watts, matching `running_watts`. Unknown readings cannot fin
 Turning off the alarm or the lights stops them from getting brighter. A light that is on already stays as it is, so turn off another alarm for the
 same lights, such as one in the Hue app.
 
-## What a hot tub was doing
+## What a hot tub is doing
 
-The cards work out [what a hot tub is doing](../docs/devices.md#what-a-hot-tub-is-doing) while they are open, and keep nothing. This automation
-does the same without them, and writes each phase in a calendar, with when it really began and ended. Home Assistant forgets states after some
-days, and never forgets a calendar.
+This automation works out [what a hot tub is doing](../docs/devices.md#what-a-hot-tub-is-doing) from its power, and the cards show what it says. It writes
+each phase in a calendar, with when it really began and ended: Home Assistant forgets states after some days, and never forgets a calendar.
 
 1. A drop-down (`input_select`) with the options `Unknown`, `Heating up`, `Ready`, `In use`, `Cooling down`, `Standby` and `Keeping warm`. It is
-   what the tub is doing now, for automations such as a message once it is `Ready`.
-2. A date and time (`input_datetime`). Set it to a day some weeks ago: a new one says today, and nothing before that is written down.
+   what the tub is doing now, also for automations such as a message once it is `Ready`.
+2. A date and time (`input_datetime`). Set it to a day some weeks ago: a new one says today, and nothing before that is written down. The cards say
+   since when from it, which is right once the tub has done something else.
 3. A **Local calendar** for only this.
-4. The automation from `hot-tub-record.yaml`, with the numbers that the heater has in [the settings](../docs/settings.md#kind-heater). **When those
-   change, change both.** A tub with one temperature gets the same twice.
+4. The automation from `hot-tub-record.yaml`. Its power, both temperatures, "It is heating above" and "No draw up to" are also in [the
+   settings](../docs/settings.md#kind-heater) of the heater. **When one of those changes, change both.** A tub with one temperature gets the same twice.
 5. Run the automation once by hand. It writes down what Home Assistant still knows, usually ten days.
+6. The two helpers and the calendar go into `record` of the heater.
 
 The drop-down is behind: "In use" shows about 25 minutes after somebody gets in. The calendar has the right times, but gets an entry only when
-the phase is over. A wrong guess can be deleted there, like any other entry.
+the phase is over. A wrong guess can be changed or deleted there, like any other entry, and the cards show it so.
 
 ## Other things a home may need
 

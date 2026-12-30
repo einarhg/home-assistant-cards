@@ -8,7 +8,6 @@ import { collectionButton, runAction, settleActions } from '../../features/actio
 import { collectionHtml, devicesHtml } from '../../features/device-list/list.ts';
 import { deviceListCss, deviceRowsCss } from '../../features/device-list/styles.ts';
 import { watched } from '../../features/device-list/watched.ts';
-import { HeaterFeed } from '../../devices/heater/feed.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { html } from '../../ui/html.ts';
 import { openBarCss } from '../../ui/open-bar.ts';
@@ -24,7 +23,6 @@ class DevicesCard extends FancyCard {
   override start() {
     if (this.home.devices.some(d => d.kind === 'other' && d.module)) this.refresh = setInterval(() => this.redraw(), 60000);
   }
-  private heaters = new HeaterFeed();
 
   constructor() {
     super();
@@ -48,13 +46,11 @@ class DevicesCard extends FancyCard {
 
   override stop() {
     clearInterval(this.refresh);
-    this.heaters.stop();
     this.confirm.clear();
   }
 
   override render() {
     const { hass, home, config: { name } } = this;
-    if (hass) this.heaters.follow(hass, home, () => this.redraw());
     const id = this.config.collection;
     if (id) {
       settleActions(hass, home.actions, this.confirm);

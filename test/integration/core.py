@@ -14,7 +14,9 @@ from homeassistant.components.blueprint.schemas import BLUEPRINT_SCHEMA
 from homeassistant.util.yaml import load_yaml_dict
 
 ROOT = Path(__file__).resolve().parents[2] / "home-assistant"
-PHASES = json.loads((ROOT.parent / "test/fixtures/heater-phases.json").read_text("utf8"))
+TUB = json.loads((ROOT.parent / "test/integration/hot-tub.json").read_text("utf8"))
+# The tub of most cases, and each one that is different.
+TUBS = [{}, *({json.dumps(case["heater"]): case["heater"] for case in TUB["cases"] if "heater" in case}).values()]
 
 
 def expand(name, **inputs):
@@ -23,10 +25,6 @@ def expand(name, **inputs):
     instance = BlueprintInputs(blueprint, {"use_blueprint": {"input": inputs}})
     instance.validate()
     return instance.async_substitute()
-
-
-WORDS = {("heating", None): "Heating up", ("in-use", None): "In use", ("cooling", None): "Cooling down",
-         ("keeping", "use"): "Ready", ("keeping", "standby"): "Standby", ("keeping", None): "Keeping warm"}
 
 
 class Lamp(light.LightEntity):
@@ -56,7 +54,7 @@ def configuration():
         "scene": [],
         "light": [],
         "input_select": {"mode": {"options": ["Inactive", "Film", "Intermission", "Film · Player", "Intermission · Player"]},
-                         "tub": {"options": ["Unknown", *WORDS.values()]}},
+                         "tub": {"options": ["Unknown", "Heating up", "Ready", "In use", "Cooling down", "Standby", "Keeping warm"]}},
         "input_text": {"levels": {"max": 255}, "owner": {"max": 32}},
         "input_boolean": {name: {} for name in ["wash", "load", "other", "alarm", "rang"]},
         "input_datetime": {"wake": {"has_time": True, "has_date": False}, "tub_since": {"has_time": True, "has_date": True}},
@@ -72,8 +70,10 @@ def configuration():
             expand("appliance-waiting-power", power="sensor.other", helper="input_boolean.other", pause=1),
             expand("wake-up", time="input_datetime.wake", helper="input_boolean.alarm",
                    also=[{"action": "input_boolean.turn_on", "target": {"entity_id": "input_boolean.rang"}}]),
-            {"alias": "tub", **expand("hot-tub-record", power="sensor.tub", outside="sensor.garden", state="input_select.tub",
-                                      since="input_datetime.tub_since", calendar=["calendar.tub"], **PHASES["heater"])},
+            # Only the first one runs by itself.
+            *({"alias": f"tub {n}", "initial_state": n == 0,
+               **expand("hot-tub-record", power="sensor.tub", outside="sensor.garden", state="input_select.tub",
+                        since="input_datetime.tub_since", calendar=["calendar.tub"], **{**TUB["heater"], **tub})} for n, tub in enumerate(TUBS)),
         ],
     }
 
@@ -99,7 +99,7 @@ async def run(hass):
     await hass.data[light.DATA_COMPONENT].async_add_entities([Lamp()])
     await hass.async_start()
     await hass.async_block_till_done()
-    assert len(hass.states.async_entity_ids("automation")) == 6, hass.states.async_entity_ids()
+    assert len(hass.states.async_entity_ids("automation")) == 5 + len(TUBS), hass.states.async_entity_ids()
     assert "http" not in hass.config.components
     await writers(hass)
     await hot_tub(hass)
@@ -130,7 +130,7 @@ async def writers(hass):
 
 
 async def hot_tub(hass):
-    """The automation says the same as the cards, and writes each phase down once. Statistics and the calendar are stand-ins."""
+    """It says what the tub is doing, and writes each phase down once. Statistics and the calendar are stand-ins."""
     states, rows, written = hass.states, {}, []
     hass.services.async_register("recorder", "get_statistics", lambda call: {"statistics": rows},
                                  supports_response=core.SupportsResponse.ONLY)
@@ -140,17 +140,17 @@ async def hot_tub(hass):
 
     async def read(case, minutes=0):
         """Its readings, up to so many minutes ago. Gives when they began."""
-        parts = [part for one in case["draws"] for part in (PHASES["standby"] if one == "standby" else [one])]
+        parts = [part for one in case["draws"] for part in (TUB["standby"] if one == "standby" else [one])]
         draws = [(look, mean) for length, look, mean in parts for _ in range(length // 5)]
         start = datetime.now(timezone.utc).timestamp() // 300 * 300 - 300 * len(draws) - 60 * minutes
         at = [datetime.fromtimestamp(start + 300 * i, timezone.utc).isoformat() for i in range(len(draws))]
-        outside = case.get("outside", PHASES["outside"])
+        outside = case.get("outside", TUB["outside"])
         rows.clear()
-        rows["sensor.tub"] = [{"start": t, "mean": mean, "min": PHASES["looks"][look][0], "max": PHASES["looks"][look][1]}
-                              for t, (look, mean) in zip(at, draws)]
+        rows["sensor.tub"] = [{"start": t, "mean": mean, "min": TUB["looks"][look][0], "max": TUB["looks"][look][1]}
+                              for t, (look, mean) in zip(at, draws) if TUB["looks"][look]]
         if outside is not None:
             rows["sensor.garden"] = [{"start": t, "mean": outside, "min": outside, "max": outside} for t in at]
-        await hass.services.async_call("automation", "trigger", {"entity_id": "automation.tub"}, blocking=True)
+        await hass.services.async_call("automation", "trigger", {"entity_id": f"automation.tub_{TUBS.index(case.get('heater', {}))}"}, blocking=True)
         await hass.async_block_till_done()
         return start
 
@@ -162,15 +162,14 @@ async def hot_tub(hass):
     def since():
         return states.get("input_datetime.tub_since").attributes["timestamp"]
 
-    for case in PHASES["cases"]:
+    for case in TUB["cases"]:
         await begin()
-        start, says = await read(case), case["says"]
-        word = WORDS[tuple(says[:2])] if says else "Unknown"
+        start, (word, minutes) = await read(case), case["says"]
         assert states.is_state("input_select.tub", word), (case["about"], word, states.get("input_select.tub").state)
-        if says and says[2] is not None:
-            assert since() == start + 60 * says[2], case["about"]
+        if minutes is not None:
+            assert since() == start + 60 * minutes, case["about"]
 
-    bath = next(case for case in PHASES["cases"] if case["about"] == "and out again")
+    bath = next(case for case in TUB["cases"] if case["about"] == "and out again")
     await begin()
     start = await read(bath)
     whole = [["Heating up", 180, 780], ["Ready", 780, 960], ["In use", 960, 990]]
@@ -185,7 +184,7 @@ async def hot_tub(hass):
 
     # While it stays warm its heat may go on and off without a run each time.
     def runs():
-        return states.get("automation.tub").attributes["current"]
+        return states.get("automation.tub_0").attributes["current"]
 
     async def turn(word):
         await hass.services.async_call("input_select", "select_option", {"entity_id": "input_select.tub", "option": word}, blocking=True)
@@ -195,10 +194,13 @@ async def hot_tub(hass):
 
     await turn("Ready")
     assert runs() == 0
-    await turn("Cooling down")
-    assert runs() == 1
-    await hass.services.async_call("automation", "turn_off", {"entity_id": "automation.tub"}, blocking=True)
-    print("A hot tub's phases are those of the cards, and each is written down once")
+    for word in ["Cooling down", "Unknown"]:
+        await turn(word)
+        assert runs() == 1, word
+        await hass.services.async_call("automation", "turn_off", {"entity_id": "automation.tub_0"}, blocking=True)
+        await hass.services.async_call("automation", "turn_on", {"entity_id": "automation.tub_0"}, blocking=True)
+    await hass.services.async_call("automation", "turn_off", {"entity_id": "automation.tub_0"}, blocking=True)
+    print("What a hot tub is doing is worked out from its power, and each phase is written down once")
 
 
 async def films(hass):

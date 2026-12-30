@@ -2,7 +2,7 @@ blueprint:
   name: What a hot tub is doing
   description: >-
     Works out from a hot tub's power whether it is heating up, staying warm, in use or cooling down, also while no card is
-    open, and writes each of them down in a calendar with when it began and ended. The rules are those of the cards.
+    open, and writes each of them down in a calendar with when it began and ended. The cards show what it says.
     Run it once by hand to write down what Home Assistant still knows of the last days.
   domain: automation
   author: einarhg
@@ -12,7 +12,7 @@ blueprint:
   input:
     power:
       name: Power
-      description: The same as `power` of the heater in the settings of the cards. It needs long-term statistics.
+      description: "`power` of the heater in the settings of the cards. It needs long-term statistics."
       selector:
         entity:
           domain: sensor
@@ -28,19 +28,19 @@ blueprint:
     state:
       name: What it is doing
       description: >-
-        A drop-down with the options Heating up, Ready, Standby, Keeping warm, In use, Cooling down and Unknown.
+        A drop-down with the options Heating up, Ready, Standby, Keeping warm, In use, Cooling down and Unknown. `record.state` of the heater.
       selector:
         entity:
           domain: input_select
     since:
       name: Since when
-      description: A date and time. The next entry in the calendar begins there.
+      description: "A date and time. The next entry in the calendar begins there. `record.since` of the heater."
       selector:
         entity:
           domain: input_datetime
     calendar:
       name: Calendar
-      description: Where to write it down, such as a local calendar for only this. Nothing is written without one.
+      description: "Where to write it down, such as a local calendar for only this. Nothing is written without one. `record.calendar` of the heater."
       default: []
       selector:
         entity:
@@ -48,6 +48,7 @@ blueprint:
           multiple: true
     heating_watts:
       name: It is heating above
+      description: "`heating_watts` of the heater."
       default: 200
       selector:
         number:
@@ -57,6 +58,7 @@ blueprint:
           unit_of_measurement: W
     use_temperature:
       name: Temperature for use
+      description: "`use_temperature` of the heater."
       selector:
         number:
           min: 0
@@ -65,7 +67,7 @@ blueprint:
           mode: box
     standby_temperature:
       name: Temperature on standby
-      description: The same as for use, if it has only one.
+      description: "`standby_temperature` of the heater. The same as for use, if it has only one."
       selector:
         number:
           min: 0
@@ -94,7 +96,7 @@ blueprint:
           unit_of_measurement: minutes
     no_load_watts:
       name: No draw up to
-      description: Up to this it has no power at all. 0 if it draws nothing between two bursts of heat.
+      description: "`no_load_watts` of the heater. Up to this it has no power at all. 0 if it draws nothing between two bursts of heat."
       default: 0
       selector:
         number:
@@ -143,6 +145,20 @@ triggers:
     entity_id: !input power
     value_template: *watts
     below: !input heating_watts
+  # Without power or readings nobody knows any more, and the cards show what this says.
+  - trigger: numeric_state
+    entity_id: !input power
+    value_template: *watts
+    below: !input no_load_watts
+    for:
+      minutes: 11
+  - trigger: state
+    entity_id: !input power
+    to:
+      - unavailable
+      - unknown
+    for:
+      minutes: 26
   - trigger: time_pattern
     hours: "/3"
     minutes: "2"
@@ -158,6 +174,7 @@ conditions:
           - Heating up
           - In use
           - Cooling down
+          - Unknown
 variables:
   power: !input power
   outside: !input outside
@@ -194,8 +211,23 @@ actions:
         power: W
     response_variable: read
   - variables:
-      # The same steps as phaseOf in src/devices/heater/phase.ts, which says why. test/fixtures/heater-phases.json holds both to the same answers.
-      # Gives [what, since when] of each phase, oldest first. Nobody saw the beginning of one that has 0.
+      # What a heater with a thermostat of its own is doing, from its power over the last days: its plug knows no temperature.
+      #
+      # While it warms up it draws without a pause. Then its thermostat turns the heat on and off, and the average of that says how warm it is kept:
+      # what it loses goes with the difference to outside. No heat for long, after the warmer temperature, is the way down to the other one. And a
+      # draw without a pause where it was warm already means that people are in it, with the cover off.
+      #
+      # Every five minutes are heat (it never rested), rest, or both. The numbers:
+      # - The average counts from an hour on (12 rows) and looks back three (36). The temperature it was thought to keep stays, unless the average
+      #   clearly says otherwise: by a fifth of the difference between the two.
+      # - A long stretch of one kind isn't over yet, and would pull the average along: it only counts for ten minutes (600).
+      # - Nobody stays in for longer than two hours (7200). Then it is being heated again.
+      # - In a hard frost it takes all of its power (0.9 of it) only to stay warm, and no pause says nothing.
+      # - From standby it can only be on its way to the warmer temperature, and after a bath on its way back: `next`.
+      # - Nobody knows what happened without power, or without readings for longer than one heating.
+      #
+      # test/integration/hot-tub.json has what it says to made-up draws. Gives [what, since when] of each phase, oldest first. Nobody saw the
+      # beginning of one that has 0. src/devices/heater/phase.ts reads the words.
       phases: >-
         {%- set rows = read.statistics.get(power, []) -%}
         {%- set air = read.statistics.get(outside, []) -%}

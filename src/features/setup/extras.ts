@@ -1,5 +1,5 @@
 // What the cards can show only because an automation of Home Assistant keeps it: a load that waits, lights for films, the wake-up
-// alarm. The settings name the helpers. This says whether they are there, and whether an automation does anything with them.
+// alarm, what a hot tub is doing. The settings name the helpers. This says whether they are there, and whether an automation does anything with them.
 
 import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
@@ -35,6 +35,8 @@ function needsOf(home: Home): Needs[] {
       name: say('{name}: lights that follow the film', { name: films.name ?? say('Movie night') }), helpers: [films.mode], drives: [player],
       beside: [films.script, films.mode],
     }] : []),
+    ...devicesOf(home, 'heater').flatMap(({ name, record }) =>
+      (record ? [{ name: say('{name}: what it is doing', { name }), helpers: [record.state, record.since, record.calendar], drives: [record.state] }] : [])),
     ...home.rooms.flatMap(({ name, alarm }) => {
       if (!alarm) return [];
       const { time, active, weekend, covers, lights, brightness, minutes } = alarm;
@@ -48,6 +50,7 @@ function needsOf(home: Home): Needs[] {
 export const notSetUp = (home: Home) => [
   ...(devicesOf(home, 'appliance').some(({ waiting }) => !waiting) ? [say('a reminder of a finished load')] : []),
   ...(!home.films && devicesOf(home, 'tv').length ? [say('lights for films')] : []),
+  ...(devicesOf(home, 'heater').some(({ power, record }) => power && !record) ? [say('what a hot tub is doing')] : []),
   ...(!home.rooms.some(({ alarm }) => alarm) ? [say('a wake-up alarm')] : []),
 ];
 

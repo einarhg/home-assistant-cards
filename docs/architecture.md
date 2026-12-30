@@ -185,7 +185,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Know which devices belong on Security or Energy | `tabOf`, `devicesOn` in `home/home.ts` |
 | Read a power in any unit, or write one | `wattsOf`, `powerText` in `core/power.ts` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |
-| Know what a hot tub is doing, from its power over the last days | `readHeater` in `devices/heater/heater.ts`, once a card lets `HeaterFeed` in `feed.ts` follow it. The rules are in `phase.ts` |
+| Know what a hot tub is doing, or was | `readHeater` in `devices/heater/heater.ts`, `recordedSpells` and `spellsBetween` in `phase.ts`. [Its automation](../home-assistant/README.md#what-a-hot-tub-is-doing) works it out |
 | Open, stop and close a cover, and show how far it is open | `coverCommands` in `devices/cover.ts`, `openBarHtml` in `ui/open-bar.ts` |
 | Show and set a room's wake-up alarm, or know when it rings next | `AlarmControl`, `nextRing` in `features/alarm/alarm.ts` |
 | Know the day of the week and the time where the home is | `weekMoment` in `core/time.ts` |

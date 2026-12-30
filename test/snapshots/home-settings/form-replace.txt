@@ -94,7 +94,10 @@
 <option value="button.demo_robot_start_dry">button.demo_robot_start_dry · Not in Home Assistant</option>
 <option value="button.demo_robot_start_dust_arrest">button.demo_robot_start_dust_arrest · Not in Home Assistant</option>
 <option value="button.demo_robot_start_mop_wash">button.demo_robot_start_mop_wash · Not in Home Assistant</option>
+<option value="calendar.demo_hot_tub">calendar.demo_hot_tub · Not in Home Assistant</option>
 <option value="input_boolean.demo_vacuum_mop_phase">input_boolean.demo_vacuum_mop_phase · Not in Home Assistant</option>
+<option value="input_datetime.demo_hot_tub_since">input_datetime.demo_hot_tub_since · Not in Home Assistant</option>
+<option value="input_select.demo_hot_tub_state">input_select.demo_hot_tub_state · Not in Home Assistant</option>
 <option value="light.demo_bathroom_ceiling">light.demo_bathroom_ceiling · Not in Home Assistant</option>
 <option value="light.demo_bedroom_ceiling">light.demo_bedroom_ceiling · Not in Home Assistant</option>
 <option selected="" value="light.demo_christmas_light">light.demo_christmas_light · Not in Home Assistant</option>

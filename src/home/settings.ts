@@ -139,14 +139,16 @@ const devices = {
     current: maybe(about('Current', entity('sensor'))),
     voltage: maybe(about('Voltage', entity('sensor'))),
     heating_watts: maybe(about('It is heating above this. 200 unless set', positive)),
-    use_temperature: maybe(about('How warm it is kept for use, in Home Assistant\'s unit. With this the cards tell from its power whether it is'
-      + ' heating up, staying warm, cooling down or likely in use. New in 2.30.0', number)),
+    record: maybe(about('What the automation that works out what it is doing keeps: heating up, staying warm, cooling down or likely in use.'
+      + ' The blueprint home-assistant/hot-tub-record.yaml makes it. New in 3.0.0', object({
+      state: about('The drop-down that says what it is doing now', entity('input_select')),
+      since: about('Since when, with a date and a time', entity('input_datetime')),
+      calendar: maybe(about('The calendar with what it was doing before', entity('calendar'))),
+    }))),
+    use_temperature: maybe(about('How warm it is kept for use, in Home Assistant\'s unit. The cards say it while the automation says that it is ready.'
+      + ' New in 2.30.0', number)),
     standby_temperature: maybe(about('How warm it is kept while nobody needs it, if that is another temperature. New in 2.30.0', number)),
-    watts_per_degree: maybe(about('How many watts it takes on average to stay one degree warmer than outside. This tells the two temperatures'
-      + ' apart. New in 2.30.0', positive)),
-    cycle_minutes: maybe(about('The longest it heats at a time only to stay warm. For longer means that it is heating up, or in use. 20 unless set.'
-      + ' New in 2.30.0', positive)),
-  }),
+  }, 'watts_per_degree', 'cycle_minutes'),
   person: object({ ...device, kind: oneOf('person'), entity: entity('person') }),
   other: object({
     ...device, kind: oneOf('other'), module: moduleName, parameters,

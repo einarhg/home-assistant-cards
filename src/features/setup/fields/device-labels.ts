@@ -98,16 +98,17 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     current: { name: 'Current' },
     voltage: { name: 'Voltage' },
     heating_watts: { name: 'It is heating above', hint: '200 without a choice.', unit: 'W' },
-    use_temperature: {
-      name: 'Temperature for use', unit: '°',
-      hint: 'With this and its power the cards say whether it is heating up, staying warm or in use.',
+    record: {
+      name: 'What it is doing', add: 'Set it up',
+      hint: 'Whether it is heating up, staying warm, cooling down or in use. An automation works that out, which a blueprint makes with these helpers.',
+      inside: {
+        state: { name: 'What it is doing now', hint: 'A drop-down helper.' },
+        since: { name: 'Since when', hint: 'A helper with a date and a time.' },
+        calendar: { name: 'Calendar with what it was doing before' },
+      } satisfies LabelsOf<NonNullable<DeviceSettings['heater']['record']>>,
     },
+    use_temperature: { name: 'Temperature for use', unit: '°' },
     standby_temperature: { name: 'Temperature on standby', unit: '°' },
-    watts_per_degree: {
-      name: 'Power for each degree warmer than outside', unit: 'W',
-      hint: 'What it takes on average to stay warm. It tells the two temperatures apart.',
-    },
-    cycle_minutes: { name: 'Longest heating only to stay warm (minutes)', hint: '20 without a choice.', rare: true },
   }),
   person: device<'person'>({ entity: { name: 'Person' } }),
   other: device<'other'>({

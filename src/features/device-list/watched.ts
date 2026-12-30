@@ -10,7 +10,8 @@ export function watched(device: Device): (string | undefined)[] {
   switch (device.kind) {
     case 'vacuum': return moduleOf(device).watches(device);
     case 'appliance': return watches(device);
-    case 'heater': return [device.entity, device.power, device.current, device.voltage, device.energy_today, device.energy_yesterday, device.energy_month];
+    case 'heater': return [device.entity, device.power, device.current, device.voltage, device.energy_today, device.energy_yesterday, device.energy_month,
+      device.record?.state, device.record?.since];
     case 'tv': return [device.entity, ...(device.also ?? [])];
     case 'other': return watchesOther(device);
     default: return [device.entity];

@@ -248,9 +248,13 @@
       "at": [1024, 865],
       "entity": "switch.demo_hot_tub",
       "power": "sensor.demo_hot_tub_power",
+      "record": {
+        "state": "input_select.demo_hot_tub_state",
+        "since": "input_datetime.demo_hot_tub_since",
+        "calendar": "calendar.demo_hot_tub"
+      },
       "use_temperature": 38,
-      "standby_temperature": 18,
-      "watts_per_degree": 50
+      "standby_temperature": 18
     },
     { "id": "person", "kind": "person", "entity": "person.demo_resident" }
   ],

@@ -5,10 +5,9 @@ import { HistoryRequest } from '../../core/history.ts';
 import type { Sample } from '../../core/history.ts';
 import { numberText, say } from '../../core/say.ts';
 import { durationText, HOUR, MINUTE, timeText } from '../../core/time.ts';
-import { HeaterFeed } from '../../devices/heater/feed.ts';
-import { heaterIcon, highSince, lifetime, readHeater, restoreHeater } from '../../devices/heater/heater.ts';
-import { phaseText, spellsBetween, threshold } from '../../devices/heater/phase.ts';
-import type { Phase } from '../../devices/heater/phase.ts';
+import { heaterIcon, highSince, lifetime, readHeater, restoreHeater, threshold } from '../../devices/heater/heater.ts';
+import { phaseNow, phaseText, recordedSpells, spellsBetween } from '../../devices/heater/phase.ts';
+import type { Phase, Spell } from '../../devices/heater/phase.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Device } from '../../home/home.ts';
 import { DEEP_BLUE, PINK } from '../../ui/colors.ts';
@@ -21,7 +20,14 @@ import type { MapHass } from './model.ts';
 import { bringInto } from './page.ts';
 
 type Heater = Device<'heater'>;
-interface Recordings { request: HistoryRequest; hours: number; rows: Sample[] }
+interface Recordings {
+  request: HistoryRequest;
+  hours: number;
+  rows: Sample[];
+  /** What its calendar said when this phase began. An entry is written when a phase is over, and then another one begins. */
+  spells?: Spell[] | undefined;
+  since?: number | undefined;
+}
 
 /**
  * A colour for each thing it does, in the order of their words below the bar. Any two of them can be told apart, also by somebody who sees
@@ -38,14 +44,12 @@ const DOING: readonly [is: (phase: Phase) => boolean, colour: string][] = [
 export class HeaterMeters {
   private card: () => HomeMap;
   private recent = new HistoryRequest();
-  private feed = new HeaterFeed();
   private records = new Map<string, Recordings>();
   private connected = false;
   constructor(card: () => HomeMap) { this.card = card; }
 
   connect(hass?: MapHass) {
     if (!hass) return this.stop();
-    this.feed.follow(hass, this.card().home, () => this.card().redraw());
     const heaters = devicesOf(this.card().home, 'heater').filter(h => h.manual_reset && h.power);
     if (!heaters.length) return;
     for (const h of heaters) {
@@ -55,6 +59,7 @@ export class HeaterMeters {
       const at = Date.parse(s.last_reported || s.last_updated || s.last_changed || '');
       if (at > (record.rows[record.rows.length - 1]?.at ?? 0)) record.rows.push({ at, state: String(powerSample(hass, h.power, s.state) ?? '') });
       while (record.rows.length && record.rows[0]!.at < Date.now() - 25 * HOUR) record.rows.shift();
+      if (record.spells && record.since !== phaseNow(hass, h)?.since) void this.recall(h, record);
     }
     if (this.connected) return;
     this.connected = true;
@@ -68,7 +73,6 @@ export class HeaterMeters {
   stop() {
     this.connected = false;
     this.recent.cancel();
-    this.feed.stop();
     for (const record of this.records.values()) record.request.cancel();
     this.records.clear();
   }
@@ -94,9 +98,11 @@ export class HeaterMeters {
     const h = devicesOf(card.home, 'heater').find(d => d.manual_reset && d.id === id);
     if (!h?.power || !card.hass) return;
     const power = h.power;
-    this.records.get(id)?.request.cancel();
-    const record: Recordings = { hours, request: new HistoryRequest(), rows: [] };
+    const before = this.records.get(id);
+    before?.request.cancel();
+    const record: Recordings = { hours, request: new HistoryRequest(), rows: [], spells: before?.spells, since: before?.since };
     this.records.set(id, record);
+    if (!record.spells) void this.recall(h, record);
     card.sheet.draw();
     void record.request.load(card.hass, [power], hours * HOUR, ({ r, end }) => {
       const samples = (r[power] ?? []).map(s => ({ ...s, state: String(powerSample(card.hass, power, s.state) ?? '') }));
@@ -105,9 +111,20 @@ export class HeaterMeters {
     });
   }
 
-  /** What it was doing, in colours, with their words and how long below. Nothing for a heater whose settings don't say how warm it is kept. */
-  private doing(h: Heater, start: number, end: number, pick: Html) {
-    const { home } = this.card(), spells = spellsBetween(h, start, end);
+  /** Reads in its calendar what it did in the longest time that the bars show. */
+  private async recall(h: Heater, record: Recordings) {
+    const card = this.card(), { hass } = card, calendar = h.record?.calendar;
+    if (!hass || !calendar) return;
+    record.since = phaseNow(hass, h)?.since;
+    const end = Date.now(), spells = await recordedSpells(hass, calendar, end - 25 * HOUR, end).catch(() => undefined);
+    if (!spells || this.records.get(h.id) !== record) return;
+    record.spells = spells;
+    card.sheet.draw();
+  }
+
+  /** What it was doing, in colours, with their words and how long below. Nothing for a heater without a calendar that has it. */
+  private doing(h: Heater, { spells: recorded }: Recordings, start: number, end: number, pick: Html) {
+    const { home, hass } = this.card(), spells = recorded ? spellsBetween(recorded, phaseNow(hass, h), start, end) : [];
     if (!spells.length) return '';
     const said = spells.map(({ from, to, phase }) => ({
       from, to, look: phase ? DOING.findIndex(([is]) => is(phase)) : DOING.length, word: phase ? phaseText(h, phase) : say('No readings'),
@@ -161,7 +178,7 @@ export class HeaterMeters {
     const pick = html`<div class="pick small" role="group" aria-label=${label}>${[6, 24].map((n) =>
         html`<button data-periodheat=${n} data-id=${h.id} aria-pressed=${hours === n}>${say('{n} h [period]', { n })}</button>`)}</div>`;
     // The period is that of both bars, so it stands by the first.
-    const doing = this.doing(h, start, end, pick);
+    const doing = this.doing(h, record, start, end, pick);
     return html`${doing}<div class="hours"><div><small>${label}</small><b>${!known ? say('No readings')
         : total ? `≈ ${durationText(total)}` : say('{n} min', { n: 0 })}</b></div>
       ${doing ? '' : pick}</div>
