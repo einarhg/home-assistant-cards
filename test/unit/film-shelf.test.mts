@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { KeptList } from '../../src/core/kept-list.ts';
-import { filmModule, filmSetup, readFilm } from '../../src/devices/player/film.ts';
+import { episodeText, filmModule, filmSetup, readFilm } from '../../src/devices/player/film.ts';
 import type { FilmSetup, LibraryHass } from '../../src/devices/player/types.ts';
-import { startCall } from '../../src/features/films/shelf.ts';
+import { FilmShelf, startCall } from '../../src/features/films/shelf.ts';
 import { readHome } from '../../src/home/home.ts';
 import { loadModules, useModules } from '../../src/home/modules.ts';
-import { CAST, PLEX, SHELF, TV } from '../states.mts';
+import { CAST, PLEX, SHELF, SHELF_AWAY, TV } from '../states.mts';
 
 const setup: FilmSetup = { player: PLEX, module: 'plex', tv: TV, others: [CAST] };
 const OTHER = 'media_player.office_cast';
@@ -33,39 +33,69 @@ const shelf = (hass: LibraryHass, of = setup) => plex.shelf!(hass, of);
 const hub = (name: string) => `media_player/browse_media plex://demo/server/${name}`;
 const item = (n: number, type: string, title: string) => ({ title, media_content_type: type, media_content_id: `plex://demo/${n}` });
 
-test('what was begun comes first, then films and series in turn, and a series only once', async () => {
+test('what was begun comes first, then films and series in turn, and each only once', async () => {
   const { hass, asked } = made({ [CAST]: 'off' }), found = await shelf(hass);
-  assert.deepEqual(found.map(({ title, begun }) => [title, begun]), [['Harbour Lights - S01E03 - Low water', true], ['The Lantern Maker (2026)', false],
-    ['Understudies - Season 2', false], ['Nine Quiet Miles (2025)', false], ['The Allotment (2026)', false], ['Paper Orchard (2026)', false]]);
-  assert.equal(found[0]!.media_content_id, 'plex://demo/11?resume=1', 'it goes on where it was');
+  assert.deepEqual(found.map(({ title, begun }) => [title, begun]), [['Salt (2024)', true], ['Harbour Lights - S01E03 - Low water', true], ['The Lantern Maker (2026)', false],
+    ['Understudies - Season 2', false], ['Nine Quiet Miles (2025)', false], ['The Allotment (2026)', false], ['Paper Orchard (2026)', false], ['Twelve Ferries (2023)', false]],
+  'a film that was begun has another ID there than among the new ones');
+  assert.equal(found[1]!.media_content_id, 'plex://demo/11?resume=1', 'it goes on where it was');
+  assert.deepEqual(found.map(({ series, season, episode }) => [series, season, episode]).filter(([series]) => series), [['Harbour Lights', 1, 3]]);
   assert.ok(asked.every(({ through }) => through === CAST));
 });
 
-test('at most three that were begun, so that there is something new, and hundreds of films are no more work', async () => {
+test('an episode says which one it is, also with a dash in the name of its series', async () => {
+  const of = async (title: string) => {
+    const { hass } = made({ [CAST]: 'off' }, { [hub('home.ondeck')]: { children: [item(1, 'episode', title)] }, [hub('home.continue')]: { children: [] } });
+    const { series, season, episode } = (await shelf(hass))[0]!;
+    return [series, episodeText({ season, episode })];
+  };
+  assert.deepEqual(await of('Tide - Low water - S12E104 - The end - part 2'), ['Tide - Low water', 'S12 · E104']);
+  assert.deepEqual(await of('Tide'), [undefined, '']);
+});
+
+test('at most six that were begun and six that are new, and hundreds of films are no more work', async () => {
   const many = (n: number, type: string, name: string) => ({ children: Array.from({ length: n }, (_, i) => item(1000 + i, type, `${name} ${i}`)) });
-  const { hass } = made({ [CAST]: 'off' }, { [hub('home.ondeck')]: many(20, 'episode', 'Begun'), [hub('home.movies.recent')]: many(600, 'movie', 'Film'), [hub('home.television.recent')]: { children: [] } });
-  assert.deepEqual((await shelf(hass)).map(({ title }) => title), ['Begun 0', 'Begun 1', 'Begun 2', 'Film 0', 'Film 1', 'Film 2']);
+  const { hass } = made({ [CAST]: 'off' }, { [hub('home.continue')]: { children: [] }, [hub('home.ondeck')]: many(20, 'episode', 'Begun'), [hub('home.movies.recent')]: many(600, 'movie', 'Film'), [hub('home.television.recent')]: { children: [] } });
+  const six = (name: string) => Array.from({ length: 6 }, (_, i) => `${name} ${i}`);
+  assert.deepEqual((await shelf(hass)).map(({ title }) => title), [...six('Begun'), ...six('Film')]);
 });
 
 test('a home without series has its films, and one where no shelf answers has no shelf', async () => {
   const none = new Error('No such shelf');
   const films = made({ [CAST]: 'off' }, { [hub('home.television.recent')]: none, [hub('home.ondeck')]: none, [hub('home.continue')]: none });
-  assert.equal((await shelf(films.hass)).length, 4);
+  assert.equal((await shelf(films.hass)).length, 5);
   await assert.rejects(shelf(made({ [CAST]: 'off' }, Object.fromEntries(['home.continue', 'home.ondeck', 'home.movies.recent', 'home.television.recent'].map((name) => [hub(name), none]))).hass));
   const nobody = made({ [PLEX]: 'unavailable', [TV]: 'on', [CAST]: 'unavailable' });
   await assert.rejects(shelf(nobody.hass));
   assert.deepEqual(nobody.asked, [], 'nobody to ask');
 });
 
-test('Plex makes the pictures small, and where it can’t be asked there are none', async () => {
+test('Plex makes the pictures small at home, and elsewhere they come from Home Assistant', async () => {
   const picture = async (thumbnail: unknown) => (await shelf(made({ [CAST]: 'off' }, {
-    [hub('home.ondeck')]: { children: [] }, [hub('home.movies.recent')]: { children: [{ ...item(1, 'movie', 'One'), thumbnail }] }, [hub('home.television.recent')]: { children: [] },
+    [hub('home.continue')]: { children: [] }, [hub('home.ondeck')]: { children: [] }, [hub('home.movies.recent')]: { children: [{ ...item(1, 'movie', 'One'), thumbnail }] }, [hub('home.television.recent')]: { children: [] },
   }).hass))[0]!.thumbnail;
   const small = new URL((await picture('https://plex.test:32400/library/metadata/1/thumb/2?X-Plex-Token=test'))!);
   assert.deepEqual([small.origin, small.pathname, small.searchParams.get('url'), small.searchParams.get('width'), small.searchParams.get('X-Plex-Token')],
     ['https://plex.test:32400', '/photo/:/transcode', '/library/metadata/1/thumb/2', '240', 'test']);
-  // From elsewhere Home Assistant gives an address of its own, in full size. And whatever else isn't Plex's.
-  for (const other of ['/api/plex_image_proxy/demo/1', 'https://plex.test:32400/library/metadata/1/thumb/2', 'javascript:alert(1)', 'https://', '', null]) assert.equal(await picture(other), null);
+  // From elsewhere Home Assistant gives an address of its own, in full size. Whatever else isn't Plex's shows nothing.
+  assert.equal(await picture('/api/plex_image_proxy/demo/1'), '/api/plex_image_proxy/demo/1');
+  for (const other of ['/api/config', 'https://plex.test:32400/library/metadata/1/thumb/2', 'javascript:alert(1)', 'https://', '', null]) assert.equal(await picture(other), null);
+});
+
+test('Home Assistant signs the addresses of its own pictures, and one that it doesn’t sign is left out', async () => {
+  const { hass } = made({ [CAST]: 'off' }, SHELF_AWAY.ws), signed: unknown[] = [];
+  const callWS = async (message: Record<string, unknown>) => {
+    if (message.type !== 'auth/sign_path') return hass.callWS!(message as never);
+    signed.push(message.expires);
+    if (message.path === '/api/plex_image_proxy/demo/22') throw new Error('No');
+    return { path: `${String(message.path)}?authSig=test` };
+  };
+  const list = await new Promise<FilmShelf>((done) => {
+    const one = new FilmShelf(() => done(one));
+    one.connect({ ...hass, callWS, hassUrl: (path: string) => `https://home.test${path}` } as never, setup);
+  });
+  assert.deepEqual(list.items.map(({ thumbnail }) => thumbnail), [24, 11, 21, 32, null, null, 23, 25].map((n) => n && `https://home.test/api/plex_image_proxy/demo/${n}?authSig=test`));
+  assert.ok(signed.length === 7 && signed.every((seconds) => Number(seconds) > 30 * 60), 'for longer than the list is kept');
 });
 
 test('a film starts on the TV for films, and on no other one', () => {

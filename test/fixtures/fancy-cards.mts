@@ -5,7 +5,7 @@ import { townhouse, townhouseStates } from '../townhouse.mts';
 // Fake HA states for the small cards, Heating by room and the menu for films. Starts from the demo states in
 // test/states.mts; each scenario changes what it needs.
 
-import { averagesBefore, CAST, episode, films, house, PLEX, s, SHELF, thermostatDay, TV, V, W, withChanges, withFilms } from '../states.mts';
+import { averagesBefore, CAST, episode, films, house, PLEX, s, SHELF, SHELF_AWAY, thermostatDay, TV, V, W, withChanges, withFilms } from '../states.mts';
 
 /** A home that only watches: what plays the film, and the TV it is on. */
 const watching = (settings: Settings) => { settings.films = { room: 'living', tv: 'tv', player: PLEX }; };
@@ -184,8 +184,10 @@ export default {
     { name: 'films-tv-off', about: 'The same with the TV off: the menu says why it shows nothing.', tag: 'movie-night-card', home: watching,
       states: at({ [PLEX]: s('playing', { friendly_name: 'Jelly on the TV', media_title: 'Example film' }), [TV]: s('off') }) },
 
-    { name: 'films-shelf', about: 'What there is to watch, from Plex through the Cast player of the TV: one begun, then a film and a series in turn, each once.', tag: 'movie-night-card',
+    { name: 'films-shelf', about: 'What there is to watch, from Plex through the Cast player of the TV: a film and a series that were begun, then a film and a series in turn, each once.', tag: 'movie-night-card',
       home: withFilms, states: at({ ...films(), [CAST]: s('off') }), hass: SHELF, prep: [{ wait: 50 }] },
+    { name: 'films-shelf-outside', about: 'The same away from home, where Home Assistant has the pictures itself and signs their addresses.', tag: 'movie-night-card',
+      home: withFilms, states: at({ ...films(), [CAST]: s('off') }), hass: SHELF_AWAY, prep: [{ wait: 50 }] },
     { name: 'films-shelf-away', about: 'The TV doesn’t answer, and another Cast player shows the library: nothing can be started.', tag: 'movie-night-card',
       home: withFilms, states: at({ ...films(), [CAST]: s('unavailable'), 'media_player.demo_kitchen_cast': s('idle') }), prep: [{ wait: 50 }],
       hass: { ...SHELF, entities: { ...SHELF.entities, 'media_player.demo_kitchen_cast': { entity_id: 'media_player.demo_kitchen_cast', platform: 'cast' } } } },

@@ -1,5 +1,5 @@
 # floorplan-panel / movie-night-shelf
-# Movie night with something to watch: six posters below the lights.
+# Movie night with something to watch: what was begun, and six new posters below the lights.
 
 ## HTML
 <style></style>

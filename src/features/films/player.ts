@@ -2,7 +2,7 @@
 
 import { attrOf, stateObj } from '../../core/ha.ts';
 import type { HassPictures, HassStates } from '../../core/ha.ts';
-import { filmModule, isRunning, readFilm } from '../../devices/player/film.ts';
+import { episodeText, filmModule, isRunning, readFilm } from '../../devices/player/film.ts';
 import type { FilmSetup } from '../../devices/player/film.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
@@ -30,8 +30,7 @@ export function filmHtml(
   const playing = isRunning(hass, id);
   const title = a.media_title || from;
   const { media_series_title: series, media_season: season, media_episode: episode } = a;
-  const parts = [series, season != null && `S${String(season)}`, episode != null && `E${String(episode)}`];
-  const [first, second] = series ? [parts.filter(Boolean).join(' · '), title] : [title, ''];
+  const [first, second] = series ? [[series, episodeText({ season, episode })].filter(Boolean).join(' · '), title] : [title, ''];
   const picture = coverOf(hass, id);
   const progress = playPosition(hass, id);
   const status = `${from} · ${say(st.state === 'buffering' ? 'Loading…' : playing ? 'Playing' : 'Paused')}`;

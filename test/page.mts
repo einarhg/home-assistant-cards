@@ -60,6 +60,9 @@ export async function openPage(browser: Browser, cards: Buffer, { timezone, shar
     if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: html });
     if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: script });
     if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cards });
+    if (path.startsWith('/api/plex_image_proxy/')) {
+      return searchParams.has('authSig') ? route.fulfill({ contentType: 'image/svg+xml', body: posterSvg(Number(/\d+$/.exec(path))) }) : route.fulfill({ status: 401, body: '' });
+    }
     if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
     if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
     return route.fulfill({ status: 404, body: '' });

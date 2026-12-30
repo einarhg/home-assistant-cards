@@ -33,6 +33,7 @@ interface Query {
   service_data?: ServiceData;
   forecast_type?: string;
   media_content_id?: string;
+  path?: string;
 }
 export interface ClickOptions {
   how?: Use | undefined;
@@ -88,6 +89,7 @@ function makeHass(states: States, extra: Extra = {}) {
   const answer = (msg: Query) => {
     if (msg.type === 'lovelace/config/save' && msg.url_path === SETTINGS_PAGE) settings = msg.config?.[SETTINGS_KEY];
     if (msg.type === 'lovelace/config' && msg.url_path === SETTINGS_PAGE) return { [SETTINGS_KEY]: settings };
+    if (msg.type === 'auth/sign_path') return { path: `${msg.path}?authSig=test` };
     const sd = msg.service_data || {};
     const keys = msg.type === 'call_service' ? [`${msg.domain}.${msg.service} ${sd.type || sd.media_type || ''}`.trim(), `${msg.domain}.${msg.service}`] : [];
     if (msg.media_content_id) keys.push(`${msg.type} ${msg.media_content_id}`);

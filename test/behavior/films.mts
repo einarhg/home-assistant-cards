@@ -134,32 +134,49 @@ export const filmShelf: Behavior[] = [
     async check(page) {
       const poster = (n: number) => page.locator('button.poster').nth(n);
       const waits = () => page.locator('.poster[data-armed]').count();
-      assert.deepEqual(await page.locator(posters).allTextContents(), ['Harbour Lights - S01E03 - Low water', 'The Lantern Maker (2026)', 'Understudies - Season 2',
-        'Nine Quiet Miles (2025)', 'The Allotment (2026)', 'Paper Orchard (2026)']);
-      assert.deepEqual([await poster(0).getAttribute('aria-label'), await poster(1).getAttribute('aria-label')],
+      assert.deepEqual(await page.locator(posters).allTextContents(), ['Salt (2024)', 'Harbour Lights', 'The Lantern Maker (2026)', 'Understudies - Season 2',
+        'Nine Quiet Miles (2025)', 'The Allotment (2026)', 'Paper Orchard (2026)', 'Twelve Ferries (2023)']);
+      assert.deepEqual([await poster(1).getAttribute('aria-label'), await poster(2).getAttribute('aria-label')],
         ['Go on with Harbour Lights - S01E03 - Low water', 'Play The Lantern Maker (2026)']);
+      await poster(2).click();
+      assert.deepEqual([await waits(), await poster(2).getAttribute('aria-label')], [1, 'Tap again: Play The Lantern Maker (2026)']);
       await poster(1).click();
-      assert.deepEqual([await waits(), await poster(1).getAttribute('aria-label')], [1, 'Tap again: Play The Lantern Maker (2026)']);
-      await poster(0).click();
       assert.equal(await waits(), 1, 'now the other one waits');
       await page.locator('h2').click();
       assert.deepEqual([await waits(), await page.evaluate(() => window.calls)], [0, []]);
-      await poster(1).click();
-      await poster(1).click();
-      assert.deepEqual(await page.evaluate(() => window.calls),
-        [`media_player.play_media {"entity_id":"${CAST}","media_content_id":"plex://demo/21","media_content_type":"movie"}`]);
-      await page.getByText('The Lantern Maker (2026) starts on TV').waitFor();
+      for (const n of [2, 2, 1, 1]) await poster(n).click();
+      assert.deepEqual(await page.evaluate(() => window.calls), [['21', 'movie'], ['11?resume=1', 'episode']].map(([id, type]) =>
+        `media_player.play_media {"entity_id":"${CAST}","media_content_id":"plex://demo/${id}","media_content_type":"${type}"}`));
+      await page.getByText('Harbour Lights - S01E03 - Low water starts on TV').waitFor();
+    },
+  },
+  {
+    name: 'what was begun is above what is new, and is one line of tiles as wide as each other', scenario: 'films-shelf',
+    async check(page) {
+      assert.deepEqual(await page.locator('.shelf h3').allTextContents(), ['Continue watching', 'New to watch']);
+      const boxes = await page.locator('.pic').evaluateAll((all) => all.map((el) => { const { top, bottom, width } = el.getBoundingClientRect(); return { top, bottom, width }; }));
+      const [one, two, fresh] = boxes;
+      assert.ok(one!.top === two!.top && one!.bottom === two!.bottom && fresh!.top > two!.bottom && Math.abs(one!.width - fresh!.width) < 1, JSON.stringify(boxes));
+    },
+  },
+  {
+    name: 'the posters show away from home too, with the addresses that Home Assistant signed', scenario: 'films-shelf-outside',
+    async check(page) {
+      const pictures = page.locator('.poster img');
+      assert.equal(await pictures.count(), 7, 'one has none');
+      await page.waitForFunction(() => { const all = [...window.testCard().root.querySelectorAll<HTMLImageElement>('.poster img')]; return all.every((img) => img.naturalWidth > 0); });
+      for (const src of await pictures.evaluateAll((all) => all.map((img) => img.getAttribute('src')))) assert.match(new URL(src!).pathname + new URL(src!).search, /^\/api\/plex_image_proxy\/demo\/\d+\?authSig=test$/);
     },
   },
   {
     name: 'while the TV can’t be asked nothing can be started, and the menu says what to do', scenario: 'films-shelf-away',
     async check(page) {
-      assert.deepEqual([await page.locator('div.poster').count(), await page.locator('button.poster').count()], [6, 0]);
+      assert.deepEqual([await page.locator('div.poster').count(), await page.locator('button.poster').count()], [8, 0]);
       assert.equal(await page.locator('.shelf p').textContent(), 'Turn the TV on to start one from here');
       await page.locator('.poster').first().click();
       assert.deepEqual(await page.evaluate(() => window.calls), [], 'and never on another player');
       await setState(page, CAST, 'off');
-      assert.deepEqual([await page.locator('button.poster').count(), await page.locator('.shelf p').count()], [6, 0]);
+      assert.deepEqual([await page.locator('button.poster').count(), await page.locator('.shelf p').count()], [8, 0]);
     },
   },
   {

@@ -875,7 +875,7 @@ export default {
     },
     {
       name: 'movie-night-shelf',
-      about: 'Movie night with something to watch: six posters below the lights.',
+      about: 'Movie night with something to watch: what was begun, and six new posters below the lights.',
       home: withFilms,
       states: { ...base, ...films(), [CAST]: s('off') },
       hass: { ...hass(NOW, null, SHELF.ws), entities: { ...REGISTRY.entities, ...SHELF.entities } },

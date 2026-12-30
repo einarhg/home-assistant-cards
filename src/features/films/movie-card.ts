@@ -41,7 +41,13 @@ const wideCss = `@media (orientation:landscape){
     :is(.scene,.film,.bars){margin:0;grid-area:2/1}
     .shelf{grid-area:2/1/5;margin:0;min-height:0;display:flex;flex-direction:column}
     .posters{flex:1;min-height:0;grid-template:repeat(2,minmax(0,1fr))/repeat(3,auto);justify-content:start}
-    .poster{width:auto;height:100%}
+    .poster{height:100%}
+    .posters:not(.begun) .poster{width:auto;aspect-ratio:2/3}
+    .posters.begun{flex:none;grid-template:auto/repeat(3,minmax(0,1fr))}
+    .begun>:nth-child(n+4){display:none}
+    .begun~.posters{grid-template:minmax(0,1fr)/repeat(6,minmax(0,1fr));justify-content:stretch}
+    .posters.begun~.posters .poster{aspect-ratio:auto}
+    .begun~.posters .name{padding:${px(4)}}
     .scene svg{border-radius:${px(12)}}
     article>nav{grid-area:2/2/4;flex-flow:column nowrap;margin:0}
     article>nav>button{justify-content:flex-start;padding-left:${px(18)};min-height:${px(48)}}

@@ -48,15 +48,15 @@ export interface FilmModule {
   shows(source: unknown, state: string): boolean;
   /** What the TV's other players call its app while it plays there, such as a Cast player. Without it only `player` tells of a film. */
   app?: string;
-  /** What there is to watch: first what somebody is in the middle of, then the newest. With small pictures, or none. */
+  /** What there is to watch: first what somebody is in the middle of, then the newest. With small pictures, or none. One in Home Assistant starts with `/`. */
   shelf?(hass: LibraryHass | undefined, setup: FilmSetup): Promise<ShelfItem[]>;
   /** Starts something from the shelf on the TV for films, never on another one. Nothing while that can't be done. */
   play?(hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfItem): Call | undefined;
 }
 /** The code of a private module for what plays films exports this. */
 export type PrivateFilmModule = MakeModule<FilmModule>;
-/** Something to watch. `begun`: somebody is in the middle of it. */
-export interface ShelfItem extends MediaItem { begun?: boolean }
+/** Something to watch. `begun`: somebody is in the middle of it. An episode may say which one it is, and of which series. */
+export interface ShelfItem extends MediaItem { begun?: boolean; series?: string; season?: number; episode?: number }
 
 /** `tvs`: with several, and nobody has said which one shows films, any of them may. `others`: more players of these TVs. */
 export interface FilmSetup {

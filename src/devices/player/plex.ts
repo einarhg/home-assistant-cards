@@ -6,8 +6,8 @@ import { askLibrary, mediaItems } from './library.ts';
 import { isCast, runs } from './player.ts';
 import type { FilmModule, FilmSetup, LibraryHass, ShelfItem } from './types.ts';
 
-/** How many there are on the shelf, and how many of them at most were begun: the others are new. */
-const ALL = 6, BEGUN = 3;
+/** How many of each there are at most: begun, and new. */
+const MOST = 6;
 const [GO_ON, NEW] = [['home.continue', 'home.ondeck'], ['home.movies.recent', 'home.television.recent']];
 /** As large as they are drawn on a sharp screen. */
 const PICTURE = { width: '240', height: '360' };
@@ -21,17 +21,27 @@ const onTv = (hass: LibraryHass | undefined, { player, tv, tvs = [], others = []
 
 /**
  * Plex makes a picture small itself: posters in their own size are up to several megabytes. At home, Home Assistant gives an address at the server,
- * which takes that question. From elsewhere it gives one of its own, only in full size: then there is no picture.
+ * which takes that question. From elsewhere it gives one of its own, only in full size.
  */
-function small(address: string | null | undefined) {
+function picture(address: string | null | undefined) {
+  if (address?.startsWith('/api/plex_image_proxy/')) return address;
   if (!address || !/^https?:\/\/[\w.-]+(?::\d+)?\//.test(address)) return null;
   const { origin, pathname, searchParams } = new URL(address), key = searchParams.get('X-Plex-Token');
   return key && `${origin}/photo/:/transcode?${String(new URLSearchParams({ ...PICTURE, minSize: '1', upscale: '1', url: pathname, 'X-Plex-Token': key }))}`;
 }
 
-/** An episode, its season and its series are one thing to watch: "Tide - S01E02 - Low water", "Tide - Season 1", "Tide (2020)". */
+/**
+ * An episode, its season and its series are one thing to watch: "Tide - S01E02 - Low water", "Tide - Season 1", "Tide (2020)". A film that
+ * was begun has more behind its ID.
+ */
 const nameOf = ({ media_content_type: type, media_content_id: id, title }: ShelfItem) =>
-  (type === 'movie' ? id : title.split(' - ')[0]!.replace(/ \(\d{4}\)$/, ''));
+  (type === 'movie' ? id.split('?')[0]! : title.split(' - ')[0]!.replace(/ \(\d{4}\)$/, ''));
+
+/** What the title of an episode says: "Tide - S01E02 - Low water". */
+function episodeOf({ title }: ShelfItem) {
+  const [, series, season, episode] = /^(.+?) - S(\d+)E(\d+)\b/i.exec(title) ?? [];
+  return series && { series, season: Number(season), episode: Number(episode) };
+}
 
 export const plex: FilmModule = {
   kind: 'film', id: 'plex', name: 'Plex', icon: 'mdi:plex', app: 'Plex',
@@ -57,14 +67,15 @@ export const plex: FilmModule = {
         const item = next.value;
         if (names.has(nameOf(item))) continue;
         names.add(nameOf(item));
-        return !!found.push({ ...item, thumbnail: small(item.thumbnail), begun });
+        return !!found.push({ ...item, ...episodeOf(item), thumbnail: picture(item.thumbnail), begun });
       }
       return false;
     };
     const old = [...goOn, ...onDeck].values(), turns = [films.values(), series.values()];
-    while (found.length < BEGUN && add(old, true));
+    while (found.length < MOST && add(old, true));
     // A film, a series, a film. Where one of them has no more, the other goes on.
-    for (let more = true; more;) more = turns.map((turn) => found.length < ALL && add(turn, false)).some(Boolean);
+    const all = found.length + MOST;
+    for (let more = true; more;) more = turns.map((turn) => found.length < all && add(turn, false)).some(Boolean);
     return found;
   },
 

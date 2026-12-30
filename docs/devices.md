@@ -234,7 +234,7 @@ export default ({ base, numberOf }) => ({
   the times stay out. Buttons that are entities need no `call`: `base` presses the
   one that `entities` has under the ID of the button. [The cat feeder](../config/townhouse/modules/cat-feeder.js) is an example. A
   button that opens or starts something gets `confirm: true`. One that unlocks or disarms never shows.
-- **What plays films** (`films.module`) can have a shelf of what there is to watch: `shelf` gives it, with pictures of about 240 × 360, and `play` the call that starts
+- **What plays films** (`films.module`) can have a shelf of what there is to watch: `shelf` gives it, with pictures of about 240 × 360 (one in Home Assistant itself starts with `/`, and the cards get its address signed), what was `begun` first, and `play` the call that starts
   one on the TV for films, or nothing while that can't be done. `app` is what a Cast player calls the app. The contract is `FilmModule` in [types.ts](../src/devices/player/types.ts).
 - **The helpers** are `HELPERS` in [registry.ts](../src/devices/registry.ts), such as `stateOf`, `numberOf`, `isMissing`,
   `wattsOf` for a power in watts whatever its unit, and `powerText` to write one. `silentFor` says for how many milliseconds an entity has said nothing, or `null`: with it

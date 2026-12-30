@@ -215,20 +215,25 @@ const toWatch = (n: number, type: string, title: string, more = '') => ({
   title, media_class: type, media_content_type: type, media_content_id: `plex://demo/${n}${more}`, can_play: true, can_expand: type !== 'movie',
   thumbnail: n === 34 ? null : `http://plex.test:32400/library/metadata/${n}/thumb/1?X-Plex-Token=test`,
 });
-const answers = (hubs: Record<string, ReturnType<typeof toWatch>[]>) => Object.fromEntries(Object.entries(hubs).map(([hub, children]) =>
+type Hubs = Record<string, ReturnType<typeof toWatch>[]>;
+const answers = (hubs: Hubs) => Object.fromEntries(Object.entries(hubs).map(([hub, children]) =>
   [`media_player/browse_media plex://demo/server/${hub}`, { title: hub, media_content_type: 'hub', children }]));
+const HUBS: Hubs = {
+  'home.continue': [toWatch(24, 'movie', 'Salt (2024)', '?resume=1')],
+  'home.ondeck': [toWatch(11, 'episode', 'Harbour Lights - S01E03 - Low water', '?resume=1')],
+  'home.movies.recent': [toWatch(21, 'movie', 'The Lantern Maker (2026)'), toWatch(22, 'movie', 'Nine Quiet Miles (2025)'), toWatch(23, 'movie', 'Paper Orchard (2026)'),
+    toWatch(24, 'movie', 'Salt (2024)'), toWatch(25, 'movie', 'Twelve Ferries (2023)')],
+  'home.television.recent': [toWatch(31, 'episode', 'Harbour Lights - S01E04 - High water'), toWatch(32, 'season', 'Understudies - Season 2'),
+    toWatch(33, 'show', 'Understudies (2023)'), toWatch(34, 'show', 'The Allotment (2026)')],
+};
 /** Made-up films and series in Plex's library, as Home Assistant's media browser gives them. One has no picture. */
 export const SHELF = {
   entities: { [CAST]: { entity_id: CAST, platform: 'cast' } },
   ws: {
     'media_player/browse_media': { title: 'demo', media_content_type: 'server', media_content_id: 'plex://demo/server', children: [] },
-    ...answers({
-      'home.continue': [],
-      'home.ondeck': [toWatch(11, 'episode', 'Harbour Lights - S01E03 - Low water', '?resume=1')],
-      'home.movies.recent': [toWatch(21, 'movie', 'The Lantern Maker (2026)'), toWatch(22, 'movie', 'Nine Quiet Miles (2025)'), toWatch(23, 'movie', 'Paper Orchard (2026)'),
-        toWatch(24, 'movie', 'Salt (2024)')],
-      'home.television.recent': [toWatch(31, 'episode', 'Harbour Lights - S01E04 - High water'), toWatch(32, 'season', 'Understudies - Season 2'),
-        toWatch(33, 'show', 'Understudies (2023)'), toWatch(34, 'show', 'The Allotment (2026)')],
-    }),
+    ...answers(HUBS),
   },
 };
+/** The same for a browser away from home: Home Assistant's own addresses for the pictures, for who is signed in. */
+export const SHELF_AWAY = { ...SHELF, ws: { ...SHELF.ws, ...answers(Object.fromEntries(Object.entries(HUBS).map(([hub, items]) =>
+  [hub, items.map((item) => ({ ...item, thumbnail: item.thumbnail && `/api/plex_image_proxy/demo/${/\d+/.exec(item.media_content_id)![0]}` }))]))) } };

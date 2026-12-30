@@ -260,7 +260,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Draw a card, or a part of it | `html` and what goes with it in `ui/html.ts`. [How to write a template](#drawing) |
 | Put a text on the screen, with a name or a number in it, or several names | `say`, `sayCount`, `sayList` in `core/say.ts` |
 | Turn a code into words, or make an address safe in a style | `humanize`, `cssUrl` in `core/text.ts` |
-| Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts` |
+| Show a picture from Home Assistant | `pictureUrl` in `core/ha.ts`, or `signedUrl` in `core/signed.ts` for one that only who is signed in may see |
 | Copy a text for somebody, also over http | `copyText` in `ui/clipboard.ts` |
 | Keep an open page from loading newer cards while something is unsaved | `unsaved` of the card. `ui/self-update.ts` does the rest |
 | Tell Home Assistant's log that something can't be drawn | `tellFailure` in `ui/failure.ts`. The base card does it for a whole card |

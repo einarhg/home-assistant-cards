@@ -1,5 +1,5 @@
 # fancy-cards / films-shelf
-# What there is to watch, from Plex through the Cast player of the TV: one begun, then a film and a series in turn, each once.
+# What there is to watch, from Plex through the Cast player of the TV: a film and a series that were begun, then a film and a series in turn, each once.
 
 ## HTML
 <style></style>
@@ -22,43 +22,56 @@
 <button class="btn" data-a="restore" disabled="">
 <ha-icon icon="mdi:restore"></ha-icon>Restore</button></nav>
 <section class="shelf">
+<h3>Continue watching</h3>
+<div class="posters begun">
+<button class="poster" aria-label="Go on with Salt (2024)" data-a="watch" data-i="0" title="Salt (2024)"><span class="pic">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F24%2Fthumb%2F1&amp;X-Plex-Token=test"></span><span class="name">Salt (2024)</span></button>
+<button class="poster" aria-label="Go on with Harbour Lights - S01E03 - Low water" data-a="watch" data-i="1" title="Harbour Lights - S01E03 - Low water"><span class="pic">
+<ha-icon icon="mdi:play-circle-outline"></ha-icon>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F11%2Fthumb%2F1&amp;X-Plex-Token=test"></span><span class="name">Harbour Lights</span><span class="which">S1 · E3</span></button></div>
 <h3>New to watch</h3>
 <div class="posters">
-<button class="poster" aria-label="Go on with Harbour Lights - S01E03 - Low water" data-a="watch" data-i="0" title="Harbour Lights - S01E03 - Low water"><span class="name">Harbour Lights - S01E03 - Low water</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F11%2Fthumb%2F1&amp;X-Plex-Token=test">
-<ha-icon icon="mdi:play-circle-outline"></ha-icon></button>
-<button class="poster" aria-label="Play The Lantern Maker (2026)" data-a="watch" data-i="1" title="The Lantern Maker (2026)"><span class="name">The Lantern Maker (2026)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F21%2Fthumb%2F1&amp;X-Plex-Token=test"></button>
-<button class="poster" aria-label="Play Understudies - Season 2" data-a="watch" data-i="2" title="Understudies - Season 2"><span class="name">Understudies - Season 2</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F32%2Fthumb%2F1&amp;X-Plex-Token=test"></button>
-<button class="poster" aria-label="Play Nine Quiet Miles (2025)" data-a="watch" data-i="3" title="Nine Quiet Miles (2025)"><span class="name">Nine Quiet Miles (2025)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F22%2Fthumb%2F1&amp;X-Plex-Token=test"></button>
-<button class="poster" aria-label="Play The Allotment (2026)" data-a="watch" data-i="4" title="The Allotment (2026)"><span class="name">The Allotment (2026)</span></button>
-<button class="poster" aria-label="Play Paper Orchard (2026)" data-a="watch" data-i="5" title="Paper Orchard (2026)"><span class="name">Paper Orchard (2026)</span>
-<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F23%2Fthumb%2F1&amp;X-Plex-Token=test"></button></div></section>
+<button class="poster" aria-label="Play The Lantern Maker (2026)" data-a="watch" data-i="2" title="The Lantern Maker (2026)"><span class="pic"><span class="name">The Lantern Maker (2026)</span>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F21%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
+<button class="poster" aria-label="Play Understudies - Season 2" data-a="watch" data-i="3" title="Understudies - Season 2"><span class="pic"><span class="name">Understudies - Season 2</span>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F32%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
+<button class="poster" aria-label="Play Nine Quiet Miles (2025)" data-a="watch" data-i="4" title="Nine Quiet Miles (2025)"><span class="pic"><span class="name">Nine Quiet Miles (2025)</span>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F22%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
+<button class="poster" aria-label="Play The Allotment (2026)" data-a="watch" data-i="5" title="The Allotment (2026)"><span class="pic"><span class="name">The Allotment (2026)</span></span></button>
+<button class="poster" aria-label="Play Paper Orchard (2026)" data-a="watch" data-i="6" title="Paper Orchard (2026)"><span class="pic"><span class="name">Paper Orchard (2026)</span>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F23%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button>
+<button class="poster" aria-label="Play Twelve Ferries (2023)" data-a="watch" data-i="7" title="Twelve Ferries (2023)"><span class="pic"><span class="name">Twelve Ferries (2023)</span>
+<img alt="" loading="lazy" referrerpolicy="no-referrer" src="http://plex.test:32400/photo/:/transcode?width=240&amp;height=360&amp;minSize=1&amp;upscale=1&amp;url=%2Flibrary%2Fmetadata%2F25%2Fthumb%2F1&amp;X-Plex-Token=test"></span></button></div></section>
 <button class="btn quiet edit" data-a="edit">
 <ha-icon icon="mdi:tune"></ha-icon>Edit presets</button></article></main>
 <div class="toast" role="status"></div>
 
 ## Buttons
-[0] data-a=watch data-i=0 "Harbour Lights - S01E03 - Low water"
-  tap 1: button text "Harbour Lights - S01E03 - Low water Tap again"
-  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/11?resume=1","media_content_type":"episode"}; toast "Harbour Lights - S01E03 - Low water starts on TV"; button text "Harbour Lights - S01E03 - Low water"
-[1] data-a=watch data-i=1 "The Lantern Maker (2026)"
-  tap 1: button text "The Lantern Maker (2026) Tap again"
+[0] data-a=watch data-i=0 "Salt (2024)"
+  tap 1: button text "Tap againSalt (2024)"
+  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/24?resume=1","media_content_type":"movie"}; toast "Salt (2024) starts on TV"; button text "Salt (2024)"
+[1] data-a=watch data-i=1 "Harbour LightsS1 · E3"
+  tap 1: button text "Tap againHarbour LightsS1 · E3"
+  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/11?resume=1","media_content_type":"episode"}; toast "Harbour Lights - S01E03 - Low water starts on TV"; button text "Harbour LightsS1 · E3"
+[2] data-a=watch data-i=2 "The Lantern Maker (2026)"
+  tap 1: button text "The Lantern Maker (2026)Tap again"
   tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/21","media_content_type":"movie"}; toast "The Lantern Maker (2026) starts on TV"; button text "The Lantern Maker (2026)"
-[2] data-a=watch data-i=2 "Understudies - Season 2"
-  tap 1: button text "Understudies - Season 2 Tap again"
+[3] data-a=watch data-i=3 "Understudies - Season 2"
+  tap 1: button text "Understudies - Season 2Tap again"
   tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/32","media_content_type":"season"}; toast "Understudies - Season 2 starts on TV"; button text "Understudies - Season 2"
-[3] data-a=watch data-i=3 "Nine Quiet Miles (2025)"
-  tap 1: button text "Nine Quiet Miles (2025) Tap again"
+[4] data-a=watch data-i=4 "Nine Quiet Miles (2025)"
+  tap 1: button text "Nine Quiet Miles (2025)Tap again"
   tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/22","media_content_type":"movie"}; toast "Nine Quiet Miles (2025) starts on TV"; button text "Nine Quiet Miles (2025)"
-[4] data-a=watch data-i=4 "The Allotment (2026)"
-  tap 1: button text "The Allotment (2026) Tap again"
+[5] data-a=watch data-i=5 "The Allotment (2026)"
+  tap 1: button text "The Allotment (2026)Tap again"
   tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/34","media_content_type":"show"}; toast "The Allotment (2026) starts on TV"; button text "The Allotment (2026)"
-[5] data-a=watch data-i=5 "Paper Orchard (2026)"
-  tap 1: button text "Paper Orchard (2026) Tap again"
+[6] data-a=watch data-i=6 "Paper Orchard (2026)"
+  tap 1: button text "Paper Orchard (2026)Tap again"
   tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/23","media_content_type":"movie"}; toast "Paper Orchard (2026) starts on TV"; button text "Paper Orchard (2026)"
+[7] data-a=watch data-i=7 "Twelve Ferries (2023)"
+  tap 1: button text "Twelve Ferries (2023)Tap again"
+  tap 2: call media_player.play_media {"entity_id":"media_player.demo_main_cast","media_content_id":"plex://demo/25","media_content_type":"movie"}; toast "Twelve Ferries (2023) starts on TV"; button text "Twelve Ferries (2023)"
 
 ## CSS
 :host{display:block;color:#f5f8fc;background:#0b1424;--tile:var(--glass,#15243a99);--frost:blur(12px);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-variant-numeric:tabular-nums;container-type:inline-size}
@@ -169,15 +182,20 @@ button:not(.btn,.pick>button):focus-visible{outline:2px solid #7dd3fc;outline-of
 .shelf h3{margin:0 0 calc(var(--s,1px)*8);font-size:calc(var(--s,1px)*15);font-weight:600}
 .shelf p{margin:calc(var(--s,1px)*8) 0 0;font-size:calc(var(--s,1px)*13);color:#c1cfe0}
 .posters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--s,1px)*8)}
+.posters+h3{margin-top:calc(var(--s,1px)*16)}
 @container (min-width:560px){.posters{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
-.poster{position:relative;display:block;width:100%;min-width:0;aspect-ratio:2/3;overflow:hidden;border-radius:calc(var(--s,1px)*12);background:#ffffff14;box-shadow:inset 0 0 0 1px #f0f7ff1c;color:#f5f8fc}
+.poster{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;min-width:0;color:#f5f8fc;font-size:calc(var(--s,1px)*13);line-height:1.3;text-align:left}
 button.poster{transition:scale .12s}
 button.poster:active{scale:.97}
-.poster .name{position:absolute;inset:0;padding:calc(var(--s,1px)*8);overflow:hidden;font-size:calc(var(--s,1px)*13);line-height:1.3;overflow-wrap:anywhere;text-align:left}
-.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.poster ha-icon{position:absolute;right:calc(var(--s,1px)*6);bottom:calc(var(--s,1px)*6);display:grid;border-radius:50%;background:#08101ecc;--mdc-icon-size:calc(var(--s,1px)*22)}
-.poster b{position:absolute;inset:0;display:grid;place-items:center;padding:calc(var(--s,1px)*6);background:#08101ed9;font-size:calc(var(--s,1px)*15);font-weight:600;text-align:center}
+.pic{position:relative;min-height:0;aspect-ratio:2/3;overflow:hidden;border-radius:calc(var(--s,1px)*12);background:#ffffff14;box-shadow:inset 0 0 0 1px #f0f7ff1c}
+.pic .name{position:absolute;inset:0;padding:calc(var(--s,1px)*8);overflow:hidden;overflow-wrap:anywhere}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic b{position:absolute;inset:0;display:grid;place-items:center;padding:calc(var(--s,1px)*6);background:#08101ed9;font-size:calc(var(--s,1px)*15);font-weight:600;text-align:center}
+.begun .pic{display:grid;place-items:center;aspect-ratio:16/9;margin-bottom:calc(var(--s,1px)*4);color:#c1cfe0;--mdc-icon-size:calc(var(--s,1px)*24)}
+.begun img{object-position:50% 25%}
+.begun .poster>span:not(.pic){display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.which{color:#c1cfe0}
 .bars{display:grid;gap:calc(var(--s,1px)*10);margin-top:calc(var(--s,1px)*16)}
 .bars span{display:grid;grid-template-columns:calc(var(--s,1px)*24) minmax(calc(var(--s,1px)*80),auto) 1fr;align-items:center;gap:calc(var(--s,1px)*12);font-size:calc(var(--s,1px)*15);--mdc-icon-size:calc(var(--s,1px)*20)}
 .bars ha-icon{color:#c1cfe0}
@@ -205,7 +223,13 @@ footer{justify-content:center;text-align:center;margin-top:calc(var(--s,1px)*16)
 :host([wide]) :is(.scene,.film,.bars){margin:0;grid-area:2/1}
 :host([wide]) .shelf{grid-area:2/1/5;margin:0;min-height:0;display:flex;flex-direction:column}
 :host([wide]) .posters{flex:1;min-height:0;grid-template:repeat(2,minmax(0,1fr))/repeat(3,auto);justify-content:start}
-:host([wide]) .poster{width:auto;height:100%}
+:host([wide]) .poster{height:100%}
+:host([wide]) .posters:not(.begun) .poster{width:auto;aspect-ratio:2/3}
+:host([wide]) .posters.begun{flex:none;grid-template:auto/repeat(3,minmax(0,1fr))}
+:host([wide]) .begun>:nth-child(n+4){display:none}
+:host([wide]) .begun~.posters{grid-template:minmax(0,1fr)/repeat(6,minmax(0,1fr));justify-content:stretch}
+:host([wide]) .posters.begun~.posters .poster{aspect-ratio:auto}
+:host([wide]) .begun~.posters .name{padding:calc(var(--s,1px)*4)}
 :host([wide]) .scene svg{border-radius:calc(var(--s,1px)*12)}
 :host([wide]) article>nav{grid-area:2/2/4;flex-flow:column nowrap;margin:0}
 :host([wide]) article>nav>button{justify-content:flex-start;padding-left:calc(var(--s,1px)*18);min-height:calc(var(--s,1px)*48)}

@@ -77,5 +77,8 @@ function ofPlayer(hass: HassStates | undefined, setup: FilmSetup, now: number): 
 }
 /** The player of the film that is on now, or undefined. */
 export const filmOn = (hass: HassStates | undefined, setup: FilmSetup) => readFilm(hass, setup).on;
+/** Which episode it is: "S1 · E2". */
+export const episodeText = ({ season, episode }: { season?: unknown; episode?: unknown }) =>
+  [season != null && `S${String(season)}`, episode != null && `E${String(episode)}`].filter(Boolean).join(' · ');
 /** It plays, or loads what comes next. */
 export const isRunning = (hass: HassStates | undefined, player?: string) => ['playing', 'buffering'].includes(stateOf(hass, player));

@@ -31,11 +31,13 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'the posters are all on the screen and large enough for a finger, and make place for the drawing once the lights are set', scenario: 'movie-shelf',
   async check(page) {
-    const boxes = () => page.locator('.poster').evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    const boxes = (of = '.poster') => page.locator(of).evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
     const buttons = await page.locator('nav.btns .btn').evaluateAll((all) => Math.min(...all.map((el) => el.getBoundingClientRect().left)));
     const all = await boxes(), { width, height } = page.viewportSize()!;
-    assert.equal(all.length, 6);
+    assert.equal(all.length, 8);
     for (const box of all) assert.ok(box.width >= 48 && box.height >= 72 && box.bottom <= height && box.right <= Math.min(width, buttons), JSON.stringify(box));
+    const pictures = await boxes('.pic');
+    pictures.forEach((box, i) => assert.ok(pictures.every((other, j) => i === j || box.right <= other.left || other.right <= box.left || box.bottom <= other.top || other.bottom <= box.top), 'none lies on another'));
     assert.equal(await page.locator('.bars').count(), 0);
     await setState(page, 'scene.demo_movie_before', 'unknown');
     await page.locator('.bars').waitFor();

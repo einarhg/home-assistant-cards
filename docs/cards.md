@@ -488,18 +488,22 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 
 ### New to watch
 
-With the module `plex`, the menu has six posters while no film is on: at most three that somebody is in the middle of, then the newest films and
-series in turn. A series is there once, however many of its episodes are new. Plex doesn't tell Home Assistant when something was added.
-The first tap on a poster asks, the second starts it on the TV. When the film shows, its controls take the place of the posters. New in 3.1.0.
+With the module `plex`, the menu says what there is to watch while no film is on:
+
+- **Continue watching:** up to six that somebody is in the middle of, or whose next episode is waiting. An episode has its series and number below its picture. Without any, the row isn't there. New in 3.2.0.
+- **New to watch:** six posters, the newest films and series in turn. A series is there once, however many of its episodes are new, and not when it is
+  in the row above. Plex doesn't tell Home Assistant when something was added.
+
+The first tap on one asks, the second starts it on the TV, where it was left. When the film shows, its controls take the place of the posters. New in 3.1.0.
 
 - **Nothing has to be set** where the TV has its Cast player under [`also`](settings.md#kind-tv). Home Assistant has a player for Plex's own app only
   while that is open. Any Cast player can show the library, but only the one of the TV for films gets a film. When it doesn't answer, the
   menu says to turn the TV on. With several TVs and none of them [`films.tv`](settings.md#films), nothing can be started.
 - **A film started this way** is on for the cards, and Stop closes the app. Lights that [follow the player](../home-assistant/README.md#films) follow Plex's own player, not this one.
 - **It is asked for when the menu opens,** and again after half an hour. With a large library the first time takes some seconds. The posters keep their place meanwhile.
-- **The pictures** come from Plex, made small. Away from home there are only the titles, because Home Assistant has the pictures there only in full size.
-  Inside the home it gives each browser that is signed in an address at Plex with Plex's own key, as its media browser does.
-- **On a wall panel** the posters have the place of the drawing until the lights are set.
+- **The pictures** come from Plex, made small, about 30 KB each. Inside the home Home Assistant gives each browser that is signed in an address at Plex with Plex's own key, as its media browser does.
+  At another address of Home Assistant, such as the one from outside, they come through Home Assistant, which has them only in full size: together up to about 10 MB, again after half an hour or when the page is loaded anew. A picture that doesn't load leaves its title.
+- **On a wall panel** both have the place of the drawing until the lights are set, with the first three to continue.
 
 Another app can have a shelf too, with [a module](devices.md#writing-a-private-module).
 
