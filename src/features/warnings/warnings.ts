@@ -31,6 +31,22 @@ export interface Warning {
   settings?: true;
   /** A door is open, so what it is like outside matters. */
   open?: true;
+  /** Nobody knows how it is: a device or a sensor doesn't answer. That is no hazard, and it isn't fine either. */
+  silent?: true;
+}
+
+export interface WarningGroup { title: string; items: Warning[] }
+/**
+ * The warnings by how urgent they are: danger, what needs somebody, what doesn't answer, and reminders. The order stays that of the warnings, so the
+ * first one is the same as in a headline. Each is in one group, and a group without any isn't there.
+ */
+export function byUrgency(all: readonly Warning[]): WarningGroup[] {
+  const groups = new Map<string, Warning[]>();
+  for (const one of all) {
+    const title = one.level === 3 ? say('Danger') : one.silent ? say('Not answering') : say(one.level === 2 ? 'Needs attention' : 'Reminders');
+    groups.set(title, [...(groups.get(title) ?? []), one]);
+  }
+  return [...groups].map(([title, items]) => ({ title, items }));
 }
 
 function climateWarning(hass: HassStates | undefined, room: Room, now: number): Warning | undefined {
@@ -43,7 +59,7 @@ function climateWarning(hass: HassStates | undefined, room: Room, now: number): 
     safety: say('{room} heating in safety mode', named),
     silent: say(room.temperature ? '{room} temperature sensor not responding for {n} h' : '{room} radiator not responding for {n} h', silent),
   }[problem.kind];
-  return { level: 2, text, room: room.id };
+  return { level: 2, text, room: room.id, ...(problem.kind !== 'safety' && { silent: true }) };
 }
 
 /** What the weather service warns of. None is a danger of level 3: that covers the map until it is over, and a storm may last all day. */
@@ -64,11 +80,12 @@ function weatherWarnings(hass: HassStates | undefined, home: Home, now: number) 
 
 function otherWarning(hass: HassStates | undefined, device: Other): Warning | undefined {
   const trouble = troubleOf(hass, device);
-  return trouble && { level: trouble.level, text: trouble.text, entity: device.entity, ...(trouble.level === 3 && { icon: trouble.icon }) };
+  return trouble && { level: trouble.level, text: trouble.text, entity: device.entity, ...(trouble.level === 3 && { icon: trouble.icon }),
+    ...(readOther(hass, device).offline && { silent: true }) };
 }
 
 /** Whether a device that guards the home answers and rests. One on Security that says nothing may be a window that stands open. */
-function rests(hass: HassStates | undefined, device: Other) {
+export function rests(hass: HassStates | undefined, device: Other) {
   const { entity, module, tab } = device, state = stateOf(hass, entity), said = readOther(hass, device);
   if (tab === 'security') {
     if (said.offline) return false;
@@ -108,13 +125,14 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
     ...doors.filter((door) => on(door) && !door.inside)
       .map(({ entity, name }): Warning => ({ level: 2, text: say('{name} open', { name }), entity, open: true })),
     ...weatherWarnings(hass, home, now),
-    ...detectors.filter(({ says }) => says === 'offline').map(({ detector: { entity }, text }): Warning => ({ level: 2, text, entity })),
+    ...detectors.filter(({ says }) => says === 'offline').map(({ detector: { entity }, text }): Warning => ({ level: 2, text, entity, silent: true })),
     ...locks.filter(({ entity }) => isMissing(stateOf(hass, entity)))
-      .map(({ name, entity }): Warning => ({ level: 2, text: say('{name} offline', { name }), entity })),
+      .map(({ name, entity }): Warning => ({ level: 2, text: say('{name} offline', { name }), entity, silent: true })),
     ...doors.filter(offline)
-      .map(({ entity, name }): Warning => ({ level: 2, text: say('{name} sensor offline', { name: doors.length > 1 ? name : say('Door') }), entity })),
+      .map(({ entity, name }): Warning =>
+        ({ level: 2, text: say('{name} sensor offline', { name: doors.length > 1 ? name : say('Door') }), entity, silent: true })),
     outside?.temperature && outsideReading(hass, home).fallback
-      && { level: 2, text: say('{room} temperature not reporting', { room: outside.name }), entity: outside.temperature },
+      && { level: 2, text: say('{room} temperature not reporting', { room: outside.name }), entity: outside.temperature, silent: true },
     ...home.rooms.map((room) => climateWarning(hass, room, now)),
     ...vacuums.filter((vacuum) => readVacuum(hass, vacuum).error)
       .map((vacuum): Warning => ({ level: 2, text: say('{name} needs help', { name: robotName(vacuum) }), entity: vacuum.entity })),
@@ -130,5 +148,10 @@ export function warnings(hass: HassStates | undefined, home: Home, now = Date.no
     ...devicesOf(home, 'appliance').filter((appliance) => isWaiting(hass, appliance))
       .map((appliance): Warning => ({ level: 1, text: wordsOf(appliance).waiting, appliance: appliance.id })),
   ];
-  return found.filter((warning) => !!warning).sort((a, b) => b.level - a.level);
+  // Two devices in the settings may be the same thing: it is told, and counted, once.
+  const told = new Set<string>();
+  return found.filter((warning) => !!warning).filter(({ entity, room, text }) => {
+    const key = [entity, room, text].join();
+    return !told.has(key) && told.add(key);
+  }).sort((a, b) => b.level - a.level);
 }

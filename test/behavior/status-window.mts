@@ -31,6 +31,51 @@ const openSettings = async (page: Page) => {
 
 export const statusWindow: Behavior[] = [
   {
+    name: 'the warnings are grouped by how urgent they are, each counted once, and each leads to what it is about', scenario: 'alerts',
+    async check(page) {
+      assert.equal(await page.locator('#danger').innerText(), 'Smoke detected · Hallway', 'a single detector says where it is');
+      assert.match(await page.locator('#alc').getAttribute('aria-label') ?? '', /9 warnings · 1 of them danger/);
+      await page.locator('#alc').click();
+      const groups = await dialog(page).locator('.warning-list h3').allInnerTexts();
+      assert.deepEqual(groups.map((text) => text.replace(/\s+/g, ' ')), ['Danger 1', 'Needs attention 3', 'Not answering 3', 'Reminders 2']);
+      const items = dialog(page).locator('.warning-list .li');
+      assert.equal(await items.count(), 9);
+      assert.match(await items.first().innerText(), /Smoke detected · Hallway/);
+      await items.first().click();
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], ['more-info binary_sensor.demo_smoke_detector_smoke']]);
+      assert.equal(await page.evaluate(() => window.testCard().root.activeElement?.id), 'alc', 'the keyboard is back where it came from');
+    },
+  },
+  {
+    name: 'on the smallest phone the worst comes before the clock, and an alert that stays is told once', scenario: 'alerts',
+    async check(page) {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.waitForFunction(() => window.testCard().card.classList.contains('compact') && !!window.testCard().root.querySelector<HTMLElement>('#sum1 .short')?.offsetWidth);
+      const { said, clock, cut, danger } = await page.evaluate(() => {
+        const { root } = window.testCard(), size = (sel: string) => root.querySelector(sel)!.getBoundingClientRect();
+        const text = [...root.querySelectorAll<HTMLElement>('#sum1 span')].find((one) => one.offsetWidth)!;
+        return { said: text.innerText, clock: size('#clock').width, cut: text.scrollHeight > text.clientHeight + 1, danger: size('#danger') };
+      });
+      assert.equal(said, 'Smoke detected · Hallway.', 'how many more there are is on the button beside it');
+      assert.ok(!cut && clock < 90, `cut: ${cut}, the clock takes ${clock}`);
+      assert.ok(danger.left >= 0 && danger.right <= 320 && danger.height < 110, JSON.stringify(danger));
+      const told = await page.evaluate(async () => {
+        const { root, card } = window.testCard();
+        let changes = 0;
+        const watch = new MutationObserver((all) => { changes += all.length; });
+        watch.observe(root.querySelector('#danger')!, { childList: true, subtree: true, characterData: true, attributes: true });
+        for (let n = 0; n < 5; n++) {
+          const id = 'sensor.demo_outdoor_temperature', { states } = card.hass;
+          card.hass = { ...card.hass, states: { ...states, [id]: { state: String(n), attributes: {} } } } as typeof card.hass;
+          await new Promise((done) => { setTimeout(done, 20); });
+        }
+        watch.disconnect();
+        return changes;
+      });
+      assert.equal(told, 0, 'other news doesn’t announce it again');
+    },
+  },
+  {
     name: 'an alarm that goes off has the red banner on the map, and stays in sight above the settings', scenario: 'now',
     async check(page) {
       await page.evaluate(() => window.changeHome({ devices: [{ id: 'panel', kind: 'other', name: 'House alarm', entity: 'alarm_control_panel.house' }] }));

@@ -69,14 +69,14 @@ function banners(hass: HassStates | undefined, appliance: Appliance, st: Applian
 }
 
 /** The program, what it allows, and why something can't be chosen now. */
-function programs({ id }: Appliance, st: ApplianceState, x: LaundryView, program: ProgramChoice, others: ProgramChoice[], picked: boolean) {
+function programs({ id, name }: Appliance, st: ApplianceState, x: LaundryView, program: ProgramChoice, others: ProgramChoice[], picked: boolean) {
   const busy = st.running || st.paused || st.scheduled;
   const locked = busy;
   const updating = !!x.program || x.loading;
   const prompt = locked ? '–' : say(updating ? 'Updating…' : !picked ? 'Pick a program first' : 'Choose');
   const note = busy ? say('Settings are locked while it is running') : updating ? say('Waiting for the machine to load the program…') : '';
   const list = (choice: ProgramChoice, placeholder: string, disabled: boolean) =>
-    html`<span class="lbl">${choice.name}</span>${select(id, choice, x.shown(choice.id), placeholder, disabled)}`;
+    html`<label class="lbl" for=${`pick-${choice.id}`}>${choice.name}</label>${select(id, name, choice, x.shown(choice.id), placeholder, disabled)}`;
   return html`${list(program, say('Choose program'), locked)}
     ${others.length ? html`<div class="grid2">${others.map((choice) => html`<div>${list(choice, prompt, locked || updating)}</div>`)}</div>` : ''}
     <span class="note">${note || '\u00a0'}</span>`;
@@ -109,10 +109,11 @@ function buttons(hass: HassStates | undefined, appliance: Appliance, st: Applian
   ].filter((one) => one !== '');
 }
 
-/** A list for one choice, or what the program says instead. */
-function select(id: string, { id: entity, options, fixed }: ProgramChoice, value: string, placeholder: string, disabled: boolean) {
+/** A list for one choice, or what the program says instead. Its name has the appliance too: a home may have two with the same choices. */
+function select(id: string, appliance: string, { id: entity, name, options, fixed }: ProgramChoice, value: string, placeholder: string, disabled: boolean) {
   const known = options.some((o) => o.value === value);
-  return html`<select data-sel=${entity} data-w=${id} ?disabled=${disabled || !options.length || !!fixed}>
+  return html`<select id=${`pick-${entity}`} aria-label=${`${appliance}: ${name}`} data-sel=${entity} data-w=${id}
+    ?disabled=${disabled || !options.length || !!fixed}>
     ${fixed || !known ? optionHtml('', fixed || placeholder, true, true) : ''}${
     fixed ? '' : options.map((o) => optionHtml(o.value, o.label, o.value === value))}</select>`;
 }

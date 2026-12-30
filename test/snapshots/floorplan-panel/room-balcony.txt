@@ -508,7 +508,7 @@
 <div class="k">
 <ha-icon icon="mdi:hot-tub"></ha-icon>Hot tub</div>
 <div class="btns">
-<button class="btn warn" data-act="more" data-e="switch.demo_hot_tub">On</button></div></div></div></div></div>
+<button class="btn warn" aria-label="Hot tub: On" data-act="more" data-e="switch.demo_hot_tub">On</button></div></div></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
 <button class="btn round x" aria-label="Close" data-act="wclose">

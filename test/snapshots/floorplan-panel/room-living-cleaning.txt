@@ -569,9 +569,9 @@
 <div class="k">
 <ha-icon icon="mdi:speaker-play"></ha-icon>Lounge · Play That Funky Music</div>
 <div class="btns">
-<button class="btn on" aria-label="Play or pause" data-act="spk" data-e="media_player.demo_lounge_audio">
+<button class="btn on" aria-label="Lounge: Play or pause" data-act="spk" data-e="media_player.demo_lounge_audio">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn quiet" data-act="more" data-e="media_player.demo_lounge_audio">More</button></div></div></div>
+<button class="btn quiet" aria-label="More about Lounge" data-act="more" data-e="media_player.demo_lounge_audio">More</button></div></div></div>
 <div class="sec">
 <button class="btn on" data-act="vacreturn" data-id="12" data-robot="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Send vacuum home</button></div></div></div>

@@ -23,7 +23,7 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline (+7 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">Smoke detector offline · Hallway (+7 more).</span><span class="short">Smoke detector offline · Hallway.</span></button>
 <div id="sum2" class="s2">25 lights unavailable</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -455,14 +455,14 @@
 <div id="toast" class="toast" role="status"></div>
 
 ## Buttons
-[0] data-alert= "Smoke detector offline (+7 more)."
-  tap 1: button text "Smoke detector offline"; button class "li warn"; html -0 +44 a7eb2ca8
+[0] data-alert= "Smoke detector offline · Hallway (+7 more).Smoke detector offline · Hallway."
+  tap 1: button text "Smoke detector offline · Hallway"; button class "li warn"; html -0 +46 7ae82d2c
     + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
     + <span>Warnings · 8</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "8"
-  tap 1: button text "Home"; button class "null"; html -0 +44 a7eb2ca8
+  tap 1: button text "Home"; button class "null"; html -0 +46 7ae82d2c
     + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
     + <span>Warnings · 8</span>
@@ -474,7 +474,7 @@
     - <div id="rc0" class="rchip" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
     + <div id="rc0" class="rchip sel" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
 [3] data-room=1 "Living room –°"
-  tap 1: button class "rchip sel"; html -6 +60 7e210bac
+  tap 1: button class "rchip sel"; html -6 +60 1b71fb9d
     - <polygon id="fl-1" class="floor" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
@@ -504,7 +504,7 @@
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [8] data-room=8 "Balcony –°"
-  tap 1: button class "rchip sel"; html -6 +27 2bdfcdff
+  tap 1: button class "rchip sel"; html -6 +27 04af33f3
     - <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     + <polygon id="fl-8" class="floor sel" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     - <div id="rc8" class="rchip" data-room="8" role="button" style="left:60.156%;top:91.875%" tabindex="0">

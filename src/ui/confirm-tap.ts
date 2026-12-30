@@ -92,9 +92,9 @@ export class ConfirmTap {
   }
 }
 
-/** What marks the button that waits, and says to a screen reader what the second tap does. */
-export const armedAttributes = (armed: boolean, name: string): Attributes =>
-  (armed ? { 'data-armed': '', 'aria-label': say('Tap again: {name}', { name }) } : { 'data-armed': undefined, 'aria-label': undefined });
+/** What marks the button that waits, and says to a screen reader what the second tap does. `always`: `name` says more than what is on the button. */
+export const armedAttributes = (armed: boolean, name: string, always = false): Attributes =>
+  (armed ? { 'data-armed': '', 'aria-label': say('Tap again: {name}', { name }) } : { 'data-armed': undefined, 'aria-label': always ? name : undefined });
 
 /** Puts a message above the button that waits, where it would lie over it: whoever taps again has to see what they tap. */
 export function clearOfWaiting(message: HTMLElement, root: ShadowRoot) {

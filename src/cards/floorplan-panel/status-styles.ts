@@ -14,6 +14,8 @@ export const statusCss = `
     padding:${px(8)} ${px(8)} ${px(8)} ${INSET}}
   .status .inside{flex:0 1 auto;min-height:0;overflow:auto}
   ${listCss}${buttonCss}
+  .status .warning-list h3{display:flex;align-items:center;gap:${px(8)};margin:0;
+    padding:${px(12)} ${INSET} ${px(2)};font-size:${TYPE.small};font-weight:600;color:${SOFT}}
   .status .li{width:100%;padding:${px(8)} ${INSET};text-align:left}
   .status .li:active{background:#ffffff14}
   .status .li:focus-visible{outline:2px solid ${SKY};outline-offset:-3px}

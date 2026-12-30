@@ -45,7 +45,7 @@ export const roomSheetCss = [
   :host(:is(.isport,.stacked)) .adjust{margin-bottom:calc(8px + ${BOTTOM_EDGE})}`,
   ...deviceRowsCss,
   openBarCss, meterCss,
-  `.danger.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);padding:${u(1.6)} ${u(3)};
+  `.danger.banner{inset:${u(15)} auto auto 50%;transform:translateX(-50%);width:max-content;max-width:min(92%,560px);padding:${u(1.6)} ${u(3)};
     border-radius:${px(12)};font-size:${TYPE.title};display:none;flex-direction:row;gap:${px(10)}}.banner::before{animation:none}`,
   `.banner ha-icon{--mdc-icon-size:${px(26)}}.banner b{font-size:inherit}`,
   ':host(.alarmon) .alarm{opacity:1;animation:' + BLINK.run + '}',

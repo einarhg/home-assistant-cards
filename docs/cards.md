@@ -172,7 +172,8 @@ gate closed, no siren sounds, and an alarm system is disarmed or armed without a
 connection may stand open. While one of them is open, moves or doesn't answer the greeting leaves that out. A siren that sounds is a warning, on every tab.
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
 it is on, how warm it is, the lamps, the music, and what heats for hours. A headline about a warning has up to two lines, on a small screen in the place
-of that one, and a tap on it opens all warnings. So does [the heart](#the-heart), the button at the top right.
+of that one, and a tap on it opens all warnings. So does [the heart](#the-heart), the button at the top right. On an upright phone the worst warning and its
+place come before the clock, which gets smaller, and how many more there are is only on the button.
 
 **Official weather warnings** are among the warnings when `weather_warnings` in the [settings](settings.md#home) names an entity that has
 them: "Severe gale or storm · orange warning from 18:00". The list behind the button has the rest of what the weather service says.
@@ -213,12 +214,13 @@ dialog.
 
 A lock that is jammed or doesn't answer is a warning. So is an alarm system that waits for its code or doesn't answer: it comes before an open door. One
 that went off is a danger, with the red banner that smoke, gas and leaks have. These remain visible while editing settings, including during review.
-Of two dangers the headline names both.
+Of two dangers the headline names both. A detector in danger or offline always says its room, also when it is the only one of its kind. Without a room in the
+settings it says none.
 For administrators a small gear on the heart or warning button indicates access to settings.
 The button at the top right shows the number of warnings, or a heart with how many things need attention in [Home health](#home-health). It opens
 a window over the map with
 
-- the warnings, each of which leads to its room or device
+- the warnings, each of which leads to its room or device, in [groups](#how-warnings-are-grouped) with the number in each
 - all of Home health. Below a warning it leaves itself out when there is nothing to look at, so that nobody reads it as an all-clear
 - **All devices:** every device of the settings in a list over the plan, by room, with what each says and what can be done there. The rooms with a warning come
   first. It has the devices of every floor, and also the ones that are in no room and not on the plan. Lights and thermostats have lists of their own
@@ -227,6 +229,21 @@ a window over the map with
   shows what changed. What was saved last can still be undone after a look at the map.
 
 Neither needs a dashboard of its own.
+
+#### How warnings are grouped
+
+| Group | What is in it |
+|---|---|
+| **Danger** | Smoke, carbon monoxide, gas, a leak, an alarm system that went off, or what a private module calls `danger`. The red banner has these too |
+| **Needs attention** | What somebody has to do something about soon: an alarm that waits for its code, a jammed lock, an open door, a robot that is stuck, an orange or red weather warning |
+| **Not answering** | A detector, lock, sensor, thermostat or alarm system that is offline. Nobody knows how it is: that is no danger, and it isn't fine either |
+| **Reminders** | What can wait, such as a finished load or a yellow weather warning |
+
+- The first warning is always the one in the headline. **Not answering** therefore comes before **Needs attention** when the headline is about something silent.
+- A group without a warning isn't there, and every warning is in one group and counted once. Two devices in the settings with the same entity and name count as one.
+- The number on the button is all of them. Its name for a screen reader also says how many are a danger.
+- What Home health finds, such as low batteries, is below the warnings and not among them.
+- A screen reader hears a danger when it begins or changes, not each time something else in the home does.
 
 ### Music and films
 
@@ -369,7 +386,9 @@ Two tabs that a home picks and fills with its own devices. They are only there w
 - **On Security** are the locks, the doors to the outside and the detectors, without any setting. Everything else says so with
   [`tab`](settings.md#devices): an alarm system, a garage door, a window, a camera.
 - **On Energy** is what says so: a meter, solar panels, a battery, a charger, a boiler.
-- **The side panel** lists them, also those that are in no room. What there is a warning about comes first. One with facts, buttons or something to set has a section of its own.
+- **Security begins with a few counts** of what is on the tab: "1 unlocked, 1 locked", "4 clear, 1 unavailable". The group with the worst in it is first. A
+  device that doesn't answer is counted as unavailable, never as locked, closed or clear. [What counts as what](tabs.md#the-counts-on-security).
+- **The side panel** lists them, also those that are in no room. What there is a warning about comes first, and on Security then what is open or unlocked. One with facts, buttons or something to set has a section of its own.
 - **On the plan** only the badges of these devices show, and the lamps step back. A tap on a room opens it, as on Home.
 - **An empty tab** says what belongs there, and gives an administrator a request to copy for an LLM.
 
@@ -732,6 +751,7 @@ A confirmed deletion clears the browser copy. During an outage, the cards show t
 
 - **Back** returns to the previous selection or page. When leaving an unsaved draft, choose **Keep editing** or **Discard**.
   The same prompt applies to Cancel, Escape and Close.
+- **Cancel, Review and Save** stay in sight on every screen. What they are about scrolls above them, a mistake first.
 - **Review** expands automatically for removals and changes to confirmation requirements. Expand long values for details.
 - **If a save fails**, the draft stays open. If somebody saved first, choose **Take in their changes** to merge edits.
   Resolve overlapping changes. The merge identifies buttons by their targets and treats the whole list as one change if targets repeat.

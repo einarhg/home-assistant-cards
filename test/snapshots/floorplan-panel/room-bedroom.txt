@@ -559,11 +559,11 @@
 <div class="k">
 <ha-icon icon="mdi:curtains"></ha-icon><span class="how-open"><span>Both</span><span class="minis"><span class="mini" style="--p:40%"><i></i></span><span class="mini" style="--p:0%"><i></i></span></span></span></div>
 <div class="btns">
-<button class="btn" aria-label="Open" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.open_cover">
+<button class="btn" aria-label="Both: Open" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.open_cover">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="btn" aria-label="Stop" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.stop_cover">
+<button class="btn" aria-label="Both: Stop" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn" aria-label="Close" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.close_cover">
+<button class="btn" aria-label="Both: Close" data-act="svc" data-e="cover.demo_curtain,cover.demo_curtain_2" data-s="cover.close_cover">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div>
 <details class="each">
 <summary>One at a time</summary>
@@ -571,21 +571,21 @@
 <div class="k">
 <ha-icon icon="mdi:curtains"></ha-icon><span class="how-open"><span>Left curtain</span><span class="minis"><span class="mini" style="--p:40%"><i></i></span></span></span></div>
 <div class="btns">
-<button class="btn" aria-label="Open" data-act="svc" data-e="cover.demo_curtain" data-s="cover.open_cover">
+<button class="btn" aria-label="Left curtain: Open" data-act="svc" data-e="cover.demo_curtain" data-s="cover.open_cover">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="btn" aria-label="Stop" data-act="svc" data-e="cover.demo_curtain" data-s="cover.stop_cover">
+<button class="btn" aria-label="Left curtain: Stop" data-act="svc" data-e="cover.demo_curtain" data-s="cover.stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn" aria-label="Close" data-act="svc" data-e="cover.demo_curtain" data-s="cover.close_cover">
+<button class="btn" aria-label="Left curtain: Close" data-act="svc" data-e="cover.demo_curtain" data-s="cover.close_cover">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:curtains-closed"></ha-icon><span class="how-open"><span>Right curtain</span><span class="minis"><span class="mini" style="--p:0%"><i></i></span></span></span></div>
 <div class="btns">
-<button class="btn" aria-label="Open" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.open_cover">
+<button class="btn" aria-label="Right curtain: Open" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.open_cover">
 <ha-icon icon="mdi:arrow-expand-horizontal"></ha-icon></button>
-<button class="btn" aria-label="Stop" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.stop_cover">
+<button class="btn" aria-label="Right curtain: Stop" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn" aria-label="Close" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.close_cover">
+<button class="btn" aria-label="Right curtain: Close" data-act="svc" data-e="cover.demo_curtain_2" data-s="cover.close_cover">
 <ha-icon icon="mdi:arrow-collapse-horizontal"></ha-icon></button></div></div></details></div>
 <div class="sec">
 <button class="btn" data-act="cleanroom" data-id="17" data-robot="robot">

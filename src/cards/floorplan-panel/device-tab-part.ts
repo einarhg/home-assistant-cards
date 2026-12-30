@@ -8,8 +8,10 @@ import { tabRequest } from '../../features/setup/page/llm.ts';
 import { collectionButton } from '../../features/actions/actions.ts';
 import { collectionHtml, devicesHtml } from '../../features/device-list/list.ts';
 import { deviceSections } from '../../features/device-list/rows.ts';
+import { guardsHtml, isAtRest } from '../../features/warnings/guards.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { devicesOn } from '../../home/home.ts';
+import type { Device } from '../../home/home.ts';
 import { DEVICE_TABS } from '../../home/settings.ts';
 import type { DeviceTab } from '../../home/settings.ts';
 import { copyText } from '../../ui/clipboard.ts';
@@ -43,14 +45,16 @@ export class DeviceTabPart {
       return;
     }
     if (!open) return;
-    // In the order of the warnings, the worst first. The others stay as they are in the settings.
+    // In the order of the warnings, the worst first. Then what is open or unlocked, and the others as they are in the settings.
     const worst = warnings(hass, home);
     const placeOf = ({ entity, id }: { entity: string; id: string }) => {
       const i = worst.findIndex(w => w.entity === entity || w.appliance === id);
       return i < 0 ? worst.length : i;
     };
-    const devices = devicesOn(home, open).sort((a, b) => placeOf(a) - placeOf(b));
-    card.fill('device-tab', devices.length ? html`${deviceSections(hass, devices, card.sheet.devices.look)}` : this.emptyHtml(open));
+    const isQuiet = (device: Device) => Number(open !== 'security' || isAtRest(hass, device));
+    const devices = devicesOn(home, open).sort((a, b) => placeOf(a) - placeOf(b) || isQuiet(a) - isQuiet(b));
+    const counts = open === 'security' ? guardsHtml(hass, devices) : '';
+    card.fill('device-tab', devices.length ? html`${counts}${deviceSections(hass, devices, card.sheet.devices.look)}` : this.emptyHtml(open));
   }
 
   /** What belongs here. Whoever may change the settings gets the words for an LLM, which can fill it. */

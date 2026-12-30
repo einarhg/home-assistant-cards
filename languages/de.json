@@ -89,7 +89,9 @@
       "Up": "Nach oben",
       "Down": "Nach unten",
       "Keep editing": "Weiter bearbeiten",
-      "Discard": "Verwerfen"
+      "Discard": "Verwerfen",
+      "More about {name}": "Mehr zu {name}",
+      "Details about {name}": "Details zu {name}"
     },
     "Names of devices": {
       "Robot vacuum": "Saugroboter",
@@ -245,7 +247,23 @@
       "{what} · {warning:lower} until {time}": "{what} · {warning} bis {time}",
       "{what} · {warning:lower}": "{what} · {warning}",
       "{what} · from {time}": "{what} · ab {time}",
-      "{what} · until {time}": "{what} · bis {time}"
+      "{what} · until {time}": "{what} · bis {time}",
+      "Danger": "Gefahr",
+      "Not answering": "Keine Antwort",
+      "Reminders": "Erinnerungen",
+      "{n} of them danger": "davon {n} Gefahr",
+      "On this tab": "Auf diesem Tab",
+      "Locks": "Schlösser",
+      "Other devices": "Andere Geräte",
+      "{n} jammed|{n} jammed": { "one": "{n} klemmt", "other": "{n} klemmen" },
+      "{n} in alarm|{n} in alarm": { "one": "{n} schlägt Alarm", "other": "{n} schlagen Alarm" },
+      "{n} unlocked|{n} unlocked": { "one": "{n} entriegelt", "other": "{n} entriegelt" },
+      "{n} open|{n} open": { "one": "{n} offen", "other": "{n} offen" },
+      "{n} unavailable|{n} unavailable": { "one": "{n} nicht erreichbar", "other": "{n} nicht erreichbar" },
+      "{n} moving|{n} moving": { "one": "{n} in Bewegung", "other": "{n} in Bewegung" },
+      "{n} locked|{n} locked": { "one": "{n} verriegelt", "other": "{n} verriegelt" },
+      "{n} closed|{n} closed": { "one": "{n} geschlossen", "other": "{n} geschlossen" },
+      "{n} clear|{n} clear": { "one": "{n} ohne Alarm", "other": "{n} ohne Alarm" }
     },
     "Home Map": {
       "Home [tab]": "Zuhause",
@@ -1459,8 +1477,7 @@
       "How close to the dock counts as being there": "Abstand, bis zu dem der Roboter als angedockt gilt",
       "In the robot’s own units. 300 without a choice.": "In den Einheiten des Roboters. Standardwert 300.",
       "What it is": "Geräteart",
-      "What says what it is doing": "Quelle der Aktivitätsmeldung",
-      "Its state, or its power in watts.": "Zustand oder Leistung in Watt.",
+      "Operating status": "Betriebszustand",
       "It runs above": "Betrieb oberhalb von",
       "Only for a sensor in watts. 5 without a choice.": "Nur bei einem Sensor in Watt. Standardwert 5.",
       "Sensors that are on when something is wrong": "Bei Problemen aktive Sensoren",
@@ -1591,7 +1608,10 @@
       "5 without a choice.": "Ohne Auswahl 5.",
       "No photos for now": "Vorerst keine Fotos",
       "Turns them off on every screen, and keeps the folder for later.": "Schaltet sie auf jedem Bildschirm aus und behält den Ordner für später.",
-      "The Home Map says when it is on.": "Der Hausplan zeigt an, wenn er eingeschaltet ist."
+      "The Home Map says when it is on.": "Der Hausplan zeigt an, wenn er eingeschaltet ist.",
+      "Device type": "Geräteart",
+      "What says what it is doing: its state, or its power in watts.": "Was sagt, was es gerade macht: Zustand oder Leistung in Watt.",
+      "What says what it is doing.": "Was sagt, was es gerade macht."
     },
     "Drawing the floor plan": {
       "How far it shines": "Leuchtweite",

@@ -11,6 +11,7 @@ export const layoutCss = [
   `:host(.compact) .head{gap:10px;--u:4px}
   :host(.compact) .head :is(.hsep,.clock .h2){display:none}
   :host(.compact) .head .h1{font-size:calc(28px*var(--steady))}
+  :host(.compact) .head:has(button.s1) .h1{font-size:calc(17px*var(--steady));letter-spacing:0}
   :host(.compact) .head .sum .s2{font-size:calc(12.5px*var(--calm))}
   :host(:is(.compact,.medium)) .head button.s1~.s2{display:none}
   :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}

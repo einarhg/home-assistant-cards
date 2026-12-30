@@ -105,14 +105,16 @@ export const accessOnMap: Behavior[] = [
     },
   },
   {
-    name: 'a warning in the headline has two lines, and a tap on it opens all of them', scenario: 'weather-warnings',
+    name: 'a warning in the headline has as many lines as it needs, and a tap on it opens all of them', scenario: 'weather-warnings',
     async check(page) {
       const size = page.viewportSize()!;
       await page.setViewportSize({ width: 375, height: 812 });
       const headline = page.locator('#sum1');
       assert.equal(await headline.evaluate((el) => el.localName), 'button');
-      const lines = await headline.locator('span').evaluate((el) => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)));
-      assert.equal(lines, 2);
+      await headline.locator('.short').waitFor();
+      const { lines, isCut } = await headline.locator('.short').evaluate((el) =>
+        ({ lines: Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)), isCut: el.scrollHeight > el.clientHeight + 1 }));
+      assert.ok(lines >= 2 && lines <= 3 && !isCut, `${lines} lines, cut: ${isCut}`);
       assert.equal(await page.locator('#sum2:visible').count(), 0, 'the facts leave it the room');
       await headline.click();
       assert.match(await page.locator('dialog[open]').getAttribute('aria-label') ?? '', /^Warnings · \d+$/);

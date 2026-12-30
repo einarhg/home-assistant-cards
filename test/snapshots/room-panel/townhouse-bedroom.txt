@@ -27,7 +27,7 @@
 <button class="btn" data-act="more" data-ent="sensor.dryer_plug_power">
 <ha-icon icon="mdi:tumble-dryer"></ha-icon>Dryer on</button>
 <div class="chip warn">
-<ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline</div></div></div>
+<ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline · Landing</div></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">

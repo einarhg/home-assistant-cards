@@ -102,7 +102,7 @@
 <option value="">Choose one</option>
 <option selected="" value="sensor.demo_new_washer_machine_state">Demo new washer · Kitchen · Stop</option></select></label>
 <ul class="exchanged">
-<li><b>What says what it is doing</b>
+<li><b>Operating status</b>
 <div><span>Siemens Washer Operation State<small>Inactive · sensor.demo_washing_machine_operation_state</small></span>
 <ha-icon icon="mdi:arrow-right"></ha-icon><span>New washer State<small>Stop · sensor.demo_new_washer_machine_state</small></span></div></li>
 <li><b>Time left, or when it finishes</b>

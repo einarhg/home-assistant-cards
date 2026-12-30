@@ -7,7 +7,7 @@ import { topicCss } from '../topics.ts';
 import { formCss } from '../form-styles.ts';
 import { textsCss } from '../texts-view.ts';
 import { panelCss } from '../../../ui/panel.ts';
-import { EDGE, GOOD, SKY, SOFT, TEXT, TRAY, TYPE, WARN, px, pageHeight } from '../../../ui/styles.ts';
+import { EDGE, GOOD, NAVY, SKY, SOFT, TEXT, TRAY, TYPE, WARN, px, pageHeight } from '../../../ui/styles.ts';
 import { backCss } from './back.ts';
 import { besideCss } from './beside.ts';
 import { llmCss } from './llm.ts';
@@ -20,12 +20,13 @@ export const CSS = `${panelCss}
   main:has(.scroll){height:${pageHeight('100dvh', '56px')};grid-template-rows:minmax(0,1fr);padding-block:8px}
   :host([embedded]) main:has(.scroll){height:100%;padding:0}
   .scroll{overflow:auto;min-height:0;flex:1;padding:4px;margin-inline:-4px;scroll-padding:6px}
-  .save{border-top:1px solid ${EDGE};padding-top:8px;display:flex;flex-direction:column;max-height:45%}
+  /* One scroll area, for all that it says. The buttons stay at its lower edge, whatever is open above them. */
+  .save{border-top:1px solid ${EDGE};padding-top:8px;display:flex;flex-direction:column;max-height:45%;overflow:auto;scroll-padding-bottom:64px}
+  .save>*{flex:none}
   .save .row{overflow-wrap:anywhere;min-height:44px;color:${SKY};text-align:left}
   .save .check{margin:0;padding:4px 0}
   .save .check:empty{display:none}
-  .save>.refused{overflow:auto}
-  .save>nav{margin:0;flex:none}
+  .save>nav{margin:0;padding-bottom:10px;position:sticky;bottom:0;z-index:1;background:${NAVY}}
   p{font-size:16px;line-height:1.5;margin:16px 0}
   a:not(.btn){color:${SKY}}
   ul{margin:10px 0;padding-left:20px;line-height:1.6;font-size:15px;overflow-wrap:anywhere}

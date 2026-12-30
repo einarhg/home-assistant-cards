@@ -5,6 +5,7 @@ import { homeStore } from '../../../home/store.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { draw, html, live, nothing } from '../../../ui/html.ts';
+import type { Html } from '../../../ui/html.ts';
 import { HomeForm } from '../home-form.ts';
 import type { SetupHass } from '../inventory.ts';
 import { versionHtml } from './beside.ts';
@@ -62,15 +63,18 @@ export class FirstPage {
     this.quick = undefined;
   }
 
-  get tools() {
-    if (!this.context) return undefined;
+  /** `searchBelow`: the search has a line of its own below the button that adds, and comes after it. */
+  tools(searchBelow: boolean, close: Html | '') {
+    if (!this.context) return close;
     const label = say('Find a setting');
-    return html`${this.active ? html`<button class="btn quiet round" data-a="search" aria-label=${label}>${haIcon('mdi:magnify')}</button>`
-      : html`<div class="lookup">${haIcon('mdi:magnify')}
+    const add = html`<button class="btn plus" data-a="create" aria-label=${say('Add')}>${haIcon('mdi:plus')}<b>${say('Add')}</b></button>`;
+    const isBelow = searchBelow && !this.active;
+    return html`${isBelow ? html`${add}${close}` : ''}${this.active ? html`<button class="btn quiet round" data-a="search"
+      aria-label=${label}>${haIcon('mdi:magnify')}</button>` : html`<div class="lookup">${haIcon('mdi:magnify')}
         <input type="search" name="task-search" aria-label=${label} placeholder=${label} autocomplete="off" .value=${live(this.query)}>
         <button class="btn quiet" data-a="clear-query" aria-label=${say('Clear [button]')}>${haIcon('mdi:close')}</button>
       </div>`}
-      <button class="btn plus" data-a="create" aria-label=${say('Add')}>${haIcon('mdi:plus')}<b>${say('Add')}</b></button>`;
+      ${isBelow ? '' : html`${add}${close}`}`;
   }
 
   rail() {

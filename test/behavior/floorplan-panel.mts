@@ -1245,7 +1245,7 @@ export const floorplanPanel: Behavior[] = [
       const rows = page.locator('dialog[open] .warning-list button');
       assert.equal(await rows.count(), 9);
       assert.equal(await rows.getByText(/jammed/).count(), 1);
-      assert.equal(await rows.first().innerText(), 'Smoke detected');
+      assert.equal(await rows.first().innerText(), 'Smoke detected · Hallway');
       assert.equal(await rows.last().innerText(), 'Laundry waiting');
       assert.deepEqual(await page.evaluate(() => window.events), []);
       await rows.first().click();

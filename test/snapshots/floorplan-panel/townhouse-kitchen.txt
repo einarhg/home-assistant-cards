@@ -23,7 +23,7 @@
 <div id="date" class="h2">Sunday, December 20</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline · Landing (+1 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">Smoke detector offline · Landing (+1 more).</span><span class="short">Smoke detector offline · Landing.</span></button>
 <div id="sum2" class="s2">71.3° inside · 39° outside</div></div>
 <nav class="pick panels snug" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -498,33 +498,33 @@
 <div class="k">
 <ha-icon icon="mdi:dishwasher"></ha-icon>48 min left</div>
 <div class="btns">
-<button class="btn" data-wash="dishwasher">Details</button></div></div></div>
+<button class="btn" aria-label="Details about Dishwasher" data-wash="dishwasher">Details</button></div></div></div>
 <div class="sec">
 <div class="h">Cat feeder</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:cat"></ha-icon>Bowl is empty</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.feeder_scale">More</button></div></div>
+<button class="btn quiet" aria-label="More about Cat feeder" data-act="more" data-e="sensor.feeder_scale">More</button></div></div>
 <div class="facts">Last meal 07:30</div>
 <div class="btns">
-<button class="btn" data-act="press" data-button="feed" data-id="feeder"><span class="taps" data-other="Tap again"><span>Feed now</span></span></button></div></div>
+<button class="btn" aria-label="Cat feeder: Feed now" data-act="press" data-button="feed" data-id="feeder"><span class="taps" data-other="Tap again"><span>Feed now</span></span></button></div></div>
 <div class="sec">
 <div class="h">Music</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:speaker-play"></ha-icon>Kitchen · Morning Song</div>
 <div class="btns">
-<button class="btn on" aria-label="Play or pause" data-act="spk" data-e="media_player.kitchen">
+<button class="btn on" aria-label="Kitchen: Play or pause" data-act="spk" data-e="media_player.kitchen">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn quiet" data-act="more" data-e="media_player.kitchen">More</button></div></div></div>
+<button class="btn quiet" aria-label="More about Kitchen" data-act="more" data-e="media_player.kitchen">More</button></div></div></div>
 <div class="sec">
 <div class="h">Detectors</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:meter-gas-outline"></ha-icon>No gas detected</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div>
+<button class="btn quiet" aria-label="More about Gas detector" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div>
 <div class="sec">
 <button class="btn" data-act="cleanroom" data-id="kitchen" data-robot="robot-down">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room · Dusty</button></div></div></div>
@@ -547,11 +547,11 @@
 [1] data-e=sensor.feeder_scale data-act=more "More"
   tap 1: more-info sensor.feeder_scale
 [2] data-act=press data-button=feed data-id=feeder "Feed now"
-  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 70cf4a80
-    - <button class="btn" data-act="press" data-button="feed" data-id="feeder">
+  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 ca397e63
+    - <button class="btn" aria-label="Cat feeder: Feed now" data-act="press" data-button="feed" data-id="feeder">
     - <span class="taps" data-other="Tap again">
     - <span>Feed now</span></span></button></div></div>
-    + <button class="btn warn" aria-label="Tap again: Feed now" data-act="press" data-armed="" data-button="feed" data-id="feeder">
+    + <button class="btn warn" aria-label="Tap again: Cat feeder: Feed now" data-act="press" data-armed="" data-button="feed" data-id="feeder">
 [3] data-e=media_player.kitchen data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}
 [4] data-e=media_player.kitchen data-act=more "More"

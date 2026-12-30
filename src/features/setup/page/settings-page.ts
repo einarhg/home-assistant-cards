@@ -8,6 +8,7 @@ import type { Settings } from '../../../home/settings.ts';
 import { homeStore } from '../../../home/store.ts';
 import { copyText } from '../../../ui/clipboard.ts';
 import { html } from '../../../ui/html.ts';
+import type { Html } from '../../../ui/html.ts';
 import { readHome } from '../../../home/home.ts';
 import { RoomEditor } from '../room-editor.ts';
 import { compareHtml } from './compare.ts';
@@ -24,6 +25,7 @@ import { Editing } from './editing.ts';
 import type { Hass } from './editing.ts';
 import { listen } from './hands.ts';
 import { setupRequest } from './llm.ts';
+import { Order } from './order.ts';
 import { Refresh } from './refresh.ts';
 import { changesHtml, impliedHtml, saveHtml } from './review.ts';
 import { roomsHtml } from './rooms-page.ts';
@@ -134,11 +136,18 @@ export class HomeSettings extends Editing {
   /** The keyboard goes to the top of it. */
   focusTop() { this.shadowRoot.querySelector<HTMLElement>('.back')?.focus(); }
 
-  override start() { this.back.start(); }
+  /** The parts of the page follow each other as they are seen. */
+  private order = new Order(this, () => this.redraw());
+
+  override start() {
+    this.back.start();
+    this.order.start();
+  }
 
   override stop(leaving: boolean) {
     if (leaving) this.first.leave(this.shadowRoot);
     this.back.stop();
+    this.order.stop();
     this.idle.stop();
   }
 
@@ -361,10 +370,12 @@ export class HomeSettings extends Editing {
       : this.editor.text !== null ? this.editorHtml() : this.beside.planning && home ? this.beside.planHtml(home)
         : this.first.html(this.hass, this.mayEdit, this.beside, this.saved);
     const work = this.first.context ? this.first.active === 'plan' ? 'canvas' : this.first.active ? 'workspace editing' : 'workspace' : '';
+    const below = this.order.directoryBelow && !this.first.active;
+    const tools = (close: Html | '') => this.first.tools(this.order.searchBelow, close);
     return html`<main><article class=${work} ?inert=${this.saving}>
-      ${this.back.headerHtml(title || state, this.fromRooms, this.first.tools, !!this.first.context && !this.first.active)}
-      <div class="body">${this.first.rail()}
-        <div class="content">${editing ? content : html`<div class="scroll">${content}</div>`}</div></div>
+      ${this.back.headerHtml(title || state, this.fromRooms, tools, !!this.first.context && !this.first.active)}
+      <div class="body">${below ? '' : this.first.rail()}
+        <div class="content">${editing ? content : html`<div class="scroll">${content}</div>`}</div>${below ? this.first.rail() : ''}</div>
       ${this.pendingBar()}${this.first.navigation()}
       <dialog class="compare" aria-label=${say('Changes to review')} @close=${() => { if (!this.comparison?.open) this.comparing = false; }}>
         ${this.comparing && this.reviewable ? compareHtml(this.from as Settings, this.read().settings as Settings, this.hass ?? {}, this.sample) : ''}

@@ -79,8 +79,10 @@ export class HeaderPart {
     // The second line goes through the facts, one every 8 s. Each fades in, so it is an element of its own.
     if (this.tip && (al.length || !this.tip.visible() || Date.now() >= this.tip.until)) this.tip = undefined;
     const fact = this.tip?.text ?? facts[Math.floor(Date.now() / 8000) % facts.length] ?? '';
-    // A warning is worth two lines, and leads to all there is to know about it. On a small screen it takes the place of the second line.
-    const headline = al.length ? html`<button class="s1" id="sum1" data-alert aria-haspopup="dialog"><span>${line.text}</span></button>`
+    // A warning is worth two lines, and leads to all there is to know about it. On a small screen it takes the place of the second line,
+    // and the clock gives it room. How many more there are is on the button beside it.
+    const headline = al.length ? html`<button class="s1" id="sum1" data-alert aria-haspopup="dialog">${line.short === line.text
+      ? html`<span>${line.text}</span>` : html`<span class="whole">${line.text}</span><span class="short">${line.short}</span>`}</button>`
       : html`<div class="s1" id="sum1">${line.text}</div>`;
     card.fill('sum', html`${headline}${keyed(fact, html`<div class="s2" id="sum2">${fact}</div>`)}`);
     if (!this.timer)
@@ -99,10 +101,12 @@ export class HeaderPart {
   private chipHtml(al: Warning[], maintenance: number) {
     const admin = this.card.hass?.user?.is_admin;
     const count = al.length || maintenance;
-    const status = al.length ? say('Warnings and Home health') + ' · ' + sayCount(count, '{n} warning|{n} warnings')
+    const urgent = al.filter(({ level }) => level >= 3).length;
+    const status = al.length ? [say('Warnings and Home health'), sayCount(count, '{n} warning|{n} warnings'),
+      urgent && urgent < count && say('{n} of them danger', { n: urgent })].filter(Boolean).join(' · ')
       : count ? say('Home health: {n} need attention', { n: count }) : say('Home health');
     const label = admin ? [status, say('Settings')].join(' · ') : status;
-    const look = `${count ? '' : ' round'}${al.some(({ level }) => level >= 3) ? ' bad' : al.length ? ' warn' : ''}`;
+    const look = `${count ? '' : ' round'}${urgent ? ' bad' : al.length ? ' warn' : ''}`;
     return html`<button class="btn${look}" id="alc" title=${label} aria-haspopup="dialog" aria-label=${label} data-alert>${
       haIcon(al.length ? 'mdi:alert-outline' : 'mdi:heart-pulse')}<b id="al-n">${count || ''}</b>${
       admin ? html`<span class="gear">${haIcon('mdi:cog-outline')}</span>` : ''}</button>`;

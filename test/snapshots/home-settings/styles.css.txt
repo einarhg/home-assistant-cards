@@ -78,12 +78,12 @@ button:not(.btn,.pick>button):focus-visible{outline:2px solid #7dd3fc;outline-of
 main:has(.scroll){height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));grid-template-rows:minmax(0,1fr);padding-block:8px}
 :host([embedded]) main:has(.scroll){height:100%;padding:0}
 .scroll{overflow:auto;min-height:0;flex:1;padding:4px;margin-inline:-4px;scroll-padding:6px}
-.save{border-top:1px solid #f0f7ff1c;padding-top:8px;display:flex;flex-direction:column;max-height:45%}
+/* One scroll area, for all that it says. The buttons stay at its lower edge, whatever is open above them. */ .save{border-top:1px solid #f0f7ff1c;padding-top:8px;display:flex;flex-direction:column;max-height:45%;overflow:auto;scroll-padding-bottom:64px}
+.save>*{flex:none}
 .save .row{overflow-wrap:anywhere;min-height:44px;color:#7dd3fc;text-align:left}
 .save .check{margin:0;padding:4px 0}
 .save .check:empty{display:none}
-.save>.refused{overflow:auto}
-.save>nav{margin:0;flex:none}
+.save>nav{margin:0;padding-bottom:10px;position:sticky;bottom:0;z-index:1;background:#0b1424}
 p{font-size:16px;line-height:1.5;margin:16px 0}
 a:not(.btn){color:#7dd3fc}
 ul{margin:10px 0;padding-left:20px;line-height:1.6;font-size:15px;overflow-wrap:anywhere}
@@ -136,6 +136,10 @@ details[open]>summary::before{transform:rotate(45deg)}
 .room nav{margin:0}
 .room>.btns:has(>[data-do=end]){padding-top:12px;border-top:1px solid #f0f7ff1c}
 @container editor (min-width:480px){.room>.btns>[data-do=end]{flex:0 1 auto;max-width:100%;overflow-wrap:anywhere}
+}
+/* Two short fields beside each other. What has a list to search takes the whole width. */ @container editor (min-width:565px){.room:has(>.field>label){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.room:has(>.field>label)>*{grid-column:1/-1}
+.room>.field:has(>label>:is(input,select,.unit),>div>.icon>div:only-child){grid-column:auto}
 }
 .room>label[title]>span{overflow-wrap:anywhere;line-height:1.4}
 .room>label[title]>span small{display:block;margin-top:2px}
@@ -203,7 +207,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .picker-list .part>nav.btns>.btn{min-width:0;overflow-wrap:anywhere;padding-inline:10px}
 .order>div{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
 .adding .listed{margin:0}
-/* It stays in sight, and never covers the form. */ .save :is(.changes,.check){max-height:min(30vh,300px);overflow-y:auto;margin:0}
+.save :is(.changes,.check){margin:0}
 .field{display:grid;gap:5px;min-width:0}
 .field>:is(label,div[role=group])>span:first-child{font-size:calc(var(--s,1px)*15);font-weight:550;line-height:1.4;overflow-wrap:anywhere}
 .field>div{display:grid;gap:6px;min-width:0}
@@ -511,7 +515,7 @@ header>.plus b{font-weight:550}
 .workspace:has(.searching) .dock{display:none}
 article:has(.searching) .content{display:contents}
 article:has(.searching) .scroll{display:none}
-article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:32dvh}
+article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px 0;max-height:32dvh}
 .searching>.room,.matches{margin:0 0 16px}
 .hit,.intro,.map-tools,.map-tools small{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .hit{border-bottom:1px solid #f0f7ff1c;padding-block:5px}
@@ -541,7 +545,7 @@ article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:3
 .content :is(.repair,.away,.more)>summary b{color:inherit;font-size:calc(var(--s,1px)*13);background:#08101e8c}
 .content .request{margin-top:14px}
 .canvas .scroll{padding-inline:4px}
-.save{padding-block:10px;gap:8px;flex:none;overflow:auto;background:#0b1424}
+.save{padding-block:10px 0;gap:8px;flex:none;background:#0b1424}
 .save>.btns{gap:8px;justify-content:flex-end}
 .save>.btns>.btn,.scroll>.btns>.btn:only-child,.scroll>.btns:has([data-a=make])>.btn{max-width:100%;overflow-wrap:anywhere}
 .save>small{line-height:1.4}
@@ -561,7 +565,8 @@ article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:3
 .create>.btn{margin-top:6px}
 @container(min-width:540px){.save>.btns>.btn,.scroll>.btns>.btn:only-child,.scroll>.btns:has([data-a=make])>.btn{flex:0 1 auto;min-width:108px}
 .save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied)){flex-flow:row wrap;align-items:center;justify-content:space-between}
-.save>.btns{max-width:100%;margin-left:auto}
+.save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied))>.btns{max-width:100%;margin-left:auto}
+.save:has(>small)>small{padding-bottom:10px}
 }
 @container(min-width:740px){.workspace{grid-template-columns:clamp(208px,23cqw,244px) minmax(0,1fr)}
 .workspace .content{grid-column:2;container:editor / inline-size}
@@ -578,14 +583,14 @@ article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:3
 }
 @container(width < 740px){article.workspace{grid-template-rows:auto minmax(0,1fr) auto}
 .workspace:not(.editing,.workspace:has(.searching)) .body{display:flex;flex-direction:column;overflow:auto;grid-row:2}
-.workspace:not(.editing,.workspace:has(.searching)) .content{order:-1;flex:none}
+.workspace:not(.editing,.workspace:has(.searching)) .content{flex:none}
 .workspace:not(.editing,.workspace:has(.searching)) .scroll{overflow:visible;flex:none}
 .workspace:not(.editing) .task-list:not(.searching){flex:none;border-right:0;border-top:1px solid #f0f7ff1c}
 .task-list:not(.searching) section:first-of-type h3{display:block}
 .task-list:not(.searching) .tasks{grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr));gap:0 8px}
 .task-list:not(.searching) .tasks .row{min-height:max(50px,calc(var(--s,1px)*50))}
 .task-list .advanced>summary{padding-inline:8px}
-.workspace.editing .task-list,.canvas .dock{display:none}
+.workspace.editing .task-list,.canvas .dock,.workspace:not(.editing) .overview-link{display:none}
 .workspace:has(>.save) .dock{grid-row:4}
 .workspace:not(:has(.searching)) .dock{display:flex;padding:5px;background:#15243a;border-top:1px solid #f0f7ff1c;gap:3px}
 .dock .row{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:48px;text-align:center;gap:4px;overflow-wrap:anywhere;font-size:calc(var(--s,1px)*13);color:#c1cfe0;border-radius:10px;padding:4px}
@@ -606,9 +611,10 @@ header>.plus{width:max(44px,calc(var(--s,1px)*44));padding:0}
 .workspace .save .btns .btn{padding-inline:8px}
 .atlas{padding:2px 0;margin-inline:-6px}
 }
-@container(width < 600px){header>.lookup{order:5;flex-basis:100%;max-width:none}
+@container(width < 600px){header>.lookup{flex-basis:100%;max-width:none}
 :host([embedded]) header>.lookup{margin-inline:-54px;flex-basis:calc(100% + 108px)}
-header>.plus{margin-left:auto}
+header>:is(.plus,.x){margin-left:auto}
+header>.plus~.x{margin-left:0}
 header>[data-a=search]+.plus{margin-left:0}
 header>span:has(button){order:4;flex-basis:100%}
 article>header>span:has([data-a=directory]:only-child){display:none}

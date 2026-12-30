@@ -111,6 +111,9 @@ select:disabled{opacity:.45;cursor:default}
 .head .sum .s2{font-size:calc(clamp(13px,1.6vmin,17px)*var(--calm));animation:sfade .7s ease}
 .head button.s1{align-self:start;max-width:100%;text-align:left;white-space:normal;line-height:inherit}
 button.s1 span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+button.s1 .short,:host(.compact) button.s1 .whole{display:none}
+:host(.compact) button.s1 .short{display:-webkit-box}
+:host(.compact) .head button.s1 span{-webkit-line-clamp:3}
 #alc{position:relative}
 #alc .gear{position:absolute;right:-3px;bottom:-2px;display:grid;padding:2px;border-radius:50%;background:#14243b;color:#dceeff}
 #alc .gear ha-icon{--mdc-icon-size:14px}
@@ -621,7 +624,7 @@ to{transform:var(--to)}
 .meter .each summary{font-size:calc(var(--s,1px)*13)}
 @media(prefers-reduced-motion:reduce){.meter ha-icon{transition:none!important}
 }
-.danger.banner{inset:calc(var(--u)*15) auto auto 50%;transform:translateX(-50%);padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--s,1px)*12);font-size:calc(var(--s,1px)*19);display:none;flex-direction:row;gap:calc(var(--s,1px)*10)}
+.danger.banner{inset:calc(var(--u)*15) auto auto 50%;transform:translateX(-50%);width:max-content;max-width:min(92%,560px);padding:calc(var(--u)*1.6) calc(var(--u)*3);border-radius:calc(var(--s,1px)*12);font-size:calc(var(--s,1px)*19);display:none;flex-direction:row;gap:calc(var(--s,1px)*10)}
 .banner::before{animation:none}
 .banner ha-icon{--mdc-icon-size:calc(var(--s,1px)*26)}
 .banner b{font-size:inherit}
@@ -840,6 +843,7 @@ to{transform:var(--to)}
 :host(.compact) .head{gap:10px;--u:4px}
 :host(.compact) .head :is(.hsep,.clock .h2){display:none}
 :host(.compact) .head .h1{font-size:calc(28px*var(--steady))}
+:host(.compact) .head:has(button.s1) .h1{font-size:calc(17px*var(--steady));letter-spacing:0}
 :host(.compact) .head .sum .s2{font-size:calc(12.5px*var(--calm))}
 :host(:is(.compact,.medium)) .head button.s1~.s2{display:none}
 :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
@@ -1138,6 +1142,13 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 .dev-room .kv{flex-wrap:nowrap}
 .dev-room .kv .btns{flex:none}
 .dev-room .facts div+div{margin-top:calc(var(--s,1px)*2)}
+.guards{list-style:none;margin:0;padding:0;display:grid;gap:calc(var(--s,1px)*6)}
+.guards li{display:flex;align-items:baseline;flex-wrap:wrap;gap:calc(var(--s,1px)*2) calc(var(--s,1px)*10);line-height:1.35}
+.guards ha-icon{flex:none;align-self:center;--mdc-icon-size:calc(var(--s,1px)*20);color:#c1cfe0}
+.guards b{flex:1 1 auto;font-weight:500;overflow-wrap:anywhere}
+.guards li>span{color:#c1cfe0}
+.guards .warn{color:#f5b66e;font-weight:600}
+.guards .bad{color:#ff8585;font-weight:600}
 /* Each room as high as its devices, on any screen: not the even tiles of the other lists. */ .overlay.open.over-devices .tiles.by-room{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(var(--s,1px)*300)),1fr));grid-auto-rows:max-content;align-items:start;max-height:none;font-size:inherit}
 .dt-empty{margin:0 0 calc(var(--s,1px)*12);line-height:1.45}
 .photo{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 0s 1.6s}

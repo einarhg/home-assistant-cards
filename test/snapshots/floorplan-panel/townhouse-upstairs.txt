@@ -23,7 +23,7 @@
 <div id="date" class="h2">Sunday, December 20</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline · Landing (+1 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">Smoke detector offline · Landing (+1 more).</span><span class="short">Smoke detector offline · Landing.</span></button>
 <div id="sum2" class="s2">71.3° inside · 39° outside</div></div>
 <nav class="pick panels snug" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -430,11 +430,11 @@
 <div class="k">
 <ha-icon icon="mdi:blinds-open"></ha-icon><span class="how-open"><span>Blind</span><span class="minis"><span class="mini" style="--p:70%"><i></i></span></span></span></div>
 <div class="btns">
-<button class="btn" aria-label="Open" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.open_cover">
+<button class="btn" aria-label="Blind: Open" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.open_cover">
 <ha-icon icon="mdi:arrow-up"></ha-icon></button>
-<button class="btn" aria-label="Stop" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.stop_cover">
+<button class="btn" aria-label="Blind: Stop" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn" aria-label="Close" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.close_cover">
+<button class="btn" aria-label="Blind: Close" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.close_cover">
 <ha-icon icon="mdi:arrow-down"></ha-icon></button></div></div></div>
 <div class="sec">
 <div class="h">Music</div>
@@ -442,9 +442,9 @@
 <div class="k">
 <ha-icon icon="mdi:speaker"></ha-icon>Bedroom · Nothing playing</div>
 <div class="btns">
-<button class="btn" aria-label="Play or pause" data-act="spk" data-e="media_player.bedroom">
+<button class="btn" aria-label="Bedroom: Play or pause" data-act="spk" data-e="media_player.bedroom">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="btn quiet" data-act="more" data-e="media_player.bedroom">More</button></div></div></div></div></div>
+<button class="btn quiet" aria-label="More about Bedroom" data-act="more" data-e="media_player.bedroom">More</button></div></div></div></div></div>
 <div id="wpop" class="ov wpop">
 <div class="wcol">
 <button class="btn round x" aria-label="Close" data-act="wclose">

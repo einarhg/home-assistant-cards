@@ -23,7 +23,7 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Severe gale or storm · orange warning from 18:20 (+5 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">Severe gale or storm · orange warning from 18:20 (+5 more).</span><span class="short">Severe gale or storm · orange warning from 18:20.</span></button>
 <div id="sum2" class="s2">23.5° inside · 6° outside</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -497,14 +497,14 @@
 <div id="toast" class="toast" role="status"></div>
 
 ## Buttons
-[0] data-alert= "Severe gale or storm · orange warning from 18:20 (+5 more)."
-  tap 1: html -0 +38 3a2007bd
+[0] data-alert= "Severe gale or storm · orange warning from 18:20 (+5 more).Severe gale or storm · orange warning from 18:20."
+  tap 1: html -0 +44 b6e2b5f6
     + <dialog class="status" aria-label="Warnings · 6" closedby="none" open="">
     + <header>
     + <span>Warnings · 6</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "6"
-  tap 1: html -0 +38 3a2007bd
+  tap 1: html -0 +44 b6e2b5f6
     + <dialog class="status" aria-label="Warnings · 6" closedby="none" open="">
     + <header>
     + <span>Warnings · 6</span>

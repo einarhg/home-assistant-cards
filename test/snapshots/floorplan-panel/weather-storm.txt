@@ -27,7 +27,7 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Living room temperature sensor not responding for 17 h (+3 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">Living room temperature sensor not responding for 17 h (+3 more).</span><span class="short">Living room temperature sensor not responding for 17 h.</span></button>
 <div id="sum2" class="s2">10 lights on</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">

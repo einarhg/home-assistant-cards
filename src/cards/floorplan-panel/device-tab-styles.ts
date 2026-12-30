@@ -3,6 +3,7 @@
 
 import { DEVICE_TABS } from '../../home/settings.ts';
 import { deviceListCss } from '../../features/device-list/styles.ts';
+import { guardsCss } from '../../features/warnings/guards.ts';
 import { onlyFor, px } from '../../ui/styles.ts';
 
 const OPEN = `:is(.collection,${DEVICE_TABS.map((tab) => `.${tab}`).join()})`;
@@ -20,6 +21,7 @@ export const deviceTabCss = `
   .dt .kv .btns{flex:none}
   .dt .facts div+div{margin-top:${px(2)}}
   ${deviceListCss}
+  ${guardsCss}
   /* Each room as high as its devices, on any screen: not the even tiles of the other lists. */
   .overlay.open.over-devices .tiles.by-room{grid-template-columns:repeat(auto-fill,minmax(min(100%,${px(300)}),1fr));grid-auto-rows:max-content;
     align-items:start;max-height:none;font-size:inherit}

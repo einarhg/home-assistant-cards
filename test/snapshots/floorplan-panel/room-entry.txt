@@ -23,7 +23,7 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Front door open, -2° outside (+1 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">Front door open, -2° outside (+1 more).</span><span class="short">Front door open, -2° outside.</span></button>
 <div id="sum2" class="s2">Guest mode on</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -531,8 +531,8 @@
 <div class="k">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Front door · Unlocked</div>
 <div class="btns">
-<button class="btn" data-act="lock" data-e="lock.demo_front">Lock</button>
-<button class="btn quiet" data-act="more" data-e="lock.demo_front">More</button></div></div>
+<button class="btn" aria-label="Front door: Lock" data-act="lock" data-e="lock.demo_front">Lock</button>
+<button class="btn quiet" aria-label="More about Front door" data-act="more" data-e="lock.demo_front">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:door-open"></ha-icon>Door is open</div></div></div>

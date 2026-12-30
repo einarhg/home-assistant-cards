@@ -55,7 +55,7 @@ export const workspaceCss = `
   .workspace:has(.searching) .dock{display:none}
   article:has(.searching) .content{display:contents}
   article:has(.searching) .scroll{display:none}
-  article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:32dvh}
+  article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px 0;max-height:32dvh}
   .searching>.room,.matches{margin:0 0 16px}
   .hit,.intro,.map-tools,.map-tools small{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
   .hit{border-bottom:1px solid ${EDGE};padding-block:5px}
@@ -86,7 +86,7 @@ export const workspaceCss = `
   .content :is(.repair,.away,.more)>summary b{color:inherit;font-size:${TYPE.small};background:${WELL}}
   .content .request{margin-top:14px}
   .canvas .scroll{padding-inline:4px}
-  .save{padding-block:10px;gap:8px;flex:none;overflow:auto;background:${NAVY}}
+  .save{padding-block:10px 0;gap:8px;flex:none;background:${NAVY}}
   .save>.btns{gap:8px;justify-content:flex-end}
   .save>.btns>.btn,.scroll>.btns>.btn:only-child,.scroll>.btns:has([data-a=make])>.btn{max-width:100%;overflow-wrap:anywhere}
   .save>small{line-height:1.4}
@@ -108,7 +108,8 @@ export const workspaceCss = `
     .save>.btns>.btn,.scroll>.btns>.btn:only-child,.scroll>.btns:has([data-a=make])>.btn{flex:0 1 auto;min-width:108px}
     .save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied)){
       flex-flow:row wrap;align-items:center;justify-content:space-between}
-    .save>.btns{max-width:100%;margin-left:auto}
+    .save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied))>.btns{max-width:100%;margin-left:auto}
+    .save:has(>small)>small{padding-bottom:10px}
   }
   @container(min-width:740px){
     .workspace{grid-template-columns:clamp(208px,23cqw,244px) minmax(0,1fr)}
@@ -130,14 +131,14 @@ export const workspaceCss = `
   @container(width < 740px){
     article.workspace{grid-template-rows:auto minmax(0,1fr) auto}
     .workspace:not(.editing,.workspace:has(.searching)) .body{display:flex;flex-direction:column;overflow:auto;grid-row:2}
-    .workspace:not(.editing,.workspace:has(.searching)) .content{order:-1;flex:none}
+    .workspace:not(.editing,.workspace:has(.searching)) .content{flex:none}
     .workspace:not(.editing,.workspace:has(.searching)) .scroll{overflow:visible;flex:none}
     .workspace:not(.editing) .task-list:not(.searching){flex:none;border-right:0;border-top:1px solid ${EDGE}}
     .task-list:not(.searching) section:first-of-type h3{display:block}
     .task-list:not(.searching) .tasks{grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr));gap:0 8px}
     .task-list:not(.searching) .tasks .row{min-height:max(50px,${px(50)})}
     .task-list .advanced>summary{padding-inline:8px}
-    .workspace.editing .task-list,.canvas .dock{display:none}
+    .workspace.editing .task-list,.canvas .dock,.workspace:not(.editing) .overview-link{display:none}
     .workspace:has(>.save) .dock{grid-row:4}
     .workspace:not(:has(.searching)) .dock{display:flex;padding:5px;background:${PANEL};border-top:1px solid ${EDGE};gap:3px}
     .dock .row{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:48px;
@@ -160,9 +161,10 @@ export const workspaceCss = `
     .atlas{padding:2px 0;margin-inline:-6px}
   }
   @container(width < 600px){
-    header>.lookup{order:5;flex-basis:100%;max-width:none}
+    header>.lookup{flex-basis:100%;max-width:none}
     :host([embedded]) header>.lookup{margin-inline:-54px;flex-basis:calc(100% + 108px)}
-    header>.plus{margin-left:auto}
+    header>:is(.plus,.x){margin-left:auto}
+    header>.plus~.x{margin-left:0}
     header>[data-a=search]+.plus{margin-left:0}
     header>span:has(button){order:4;flex-basis:100%}
     article>header>span:has([data-a=directory]:only-child){display:none}

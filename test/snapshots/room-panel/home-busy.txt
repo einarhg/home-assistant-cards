@@ -17,7 +17,7 @@
 <button class="btn live" data-act="more" data-ent="sensor.demo_washing_machine_operation_state">
 <ha-icon icon="mdi:washing-machine"></ha-icon>Washing · 45 min left</button>
 <div class="chip warn">
-<ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline</div></div></div>
+<ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline · Hallway</div></div></div>
 <div class="card therm">
 <div class="dial">
 <svg viewBox="-12 -12 224 204">
@@ -98,7 +98,7 @@
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min left"
   tap 1: more-info sensor.demo_washing_machine_operation_state
 [1] data-act=nav data-path=movie "Movie night"
-  tap 1: html -102 +4 35a4c956
+  tap 1: html -102 +4 913ab52f
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,177,110,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root">
     - <div class="head">

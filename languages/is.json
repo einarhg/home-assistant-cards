@@ -88,7 +88,9 @@
       "Up": "Upp",
       "Down": "Niður",
       "Keep editing": "Halda áfram að breyta",
-      "Discard": "Henda"
+      "Discard": "Henda",
+      "More about {name}": "Meira um {name}",
+      "Details about {name}": "Nánar um {name}"
     },
     "Names of devices": {
       "Robot vacuum": "Ryksuguvélmenni",
@@ -244,7 +246,23 @@
       "{what} · {warning:lower} until {time}": "{what} · {warning:lower} til {time}",
       "{what} · {warning:lower}": "{what} · {warning:lower}",
       "{what} · from {time}": "{what} · frá {time}",
-      "{what} · until {time}": "{what} · til {time}"
+      "{what} · until {time}": "{what} · til {time}",
+      "Danger": "Hætta",
+      "Not answering": "Svarar ekki",
+      "Reminders": "Áminningar",
+      "{n} of them danger": "þar af {n} hættur",
+      "On this tab": "Á þessum flipa",
+      "Locks": "Lásar",
+      "Other devices": "Önnur tæki",
+      "{n} jammed|{n} jammed": { "one": "{n} stendur á sér", "other": "{n} standa á sér" },
+      "{n} in alarm|{n} in alarm": { "one": "{n} varar við", "other": "{n} vara við" },
+      "{n} unlocked|{n} unlocked": { "one": "{n} ólæstur", "other": "{n} ólæstir" },
+      "{n} open|{n} open": { "one": "{n} opið", "other": "{n} opin" },
+      "{n} unavailable|{n} unavailable": { "one": "{n} svarar ekki", "other": "{n} svara ekki" },
+      "{n} moving|{n} moving": { "one": "{n} á hreyfingu", "other": "{n} á hreyfingu" },
+      "{n} locked|{n} locked": { "one": "{n} læstur", "other": "{n} læstir" },
+      "{n} closed|{n} closed": { "one": "{n} lokað", "other": "{n} lokuð" },
+      "{n} clear|{n} clear": { "one": "{n} án viðvörunar", "other": "{n} án viðvörunar" }
     },
     "Home Map": {
       "Home [tab]": "Heim",
@@ -1458,8 +1476,7 @@
       "How close to the dock counts as being there": "Hversu nálægt stöðinni telst vera á henni",
       "In the robot’s own units. 300 without a choice.": "Í einingum vélmennisins sjálfs. 300 ef ekkert er valið.",
       "What it is": "Hvað það er",
-      "What says what it is doing": "Það sem segir hvað það er að gera",
-      "Its state, or its power in watts.": "Staða þess, eða aflið í vöttum.",
+      "Operating status": "Staða tækis",
       "It runs above": "Telst í gangi yfir",
       "Only for a sensor in watts. 5 without a choice.": "Aðeins fyrir skynjara í vöttum. 5 ef ekkert er valið.",
       "Sensors that are on when something is wrong": "Skynjarar sem eru á þegar eitthvað er að",
@@ -1590,7 +1607,10 @@
       "5 without a choice.": "5 ef ekkert er valið.",
       "No photos for now": "Engar myndir í bili",
       "Turns them off on every screen, and keeps the folder for later.": "Slekkur á þeim á öllum skjám og geymir möppuna þar til síðar.",
-      "The Home Map says when it is on.": "Heimiliskortið segir þegar hann er á."
+      "The Home Map says when it is on.": "Heimiliskortið segir þegar hann er á.",
+      "Device type": "Gerð tækis",
+      "What says what it is doing: its state, or its power in watts.": "Það sem segir hvað það er að gera: staða þess eða aflið í vöttum.",
+      "What says what it is doing.": "Það sem segir hvað það er að gera."
     },
     "Drawing the floor plan": {
       "How far it shines": "Hve langt hann lýsir",

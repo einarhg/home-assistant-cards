@@ -21,8 +21,9 @@
 <div class="big" style="color:#9aa6c0">Ready</div>
 <div class="sub">Cotton</div></div>
 <button class="btn round on" data-a="wpower" data-to="off" data-w="washer" title="Power">
-<ha-icon icon="mdi:power"></ha-icon></button></div><span class="lbl">Program</span>
-<select data-sel="select.demo_washing_machine_selected_program" data-w="washer">
+<ha-icon icon="mdi:power"></ha-icon></button></div>
+<label class="lbl" for="pick-select.demo_washing_machine_selected_program">Program</label>
+<select id="pick-select.demo_washing_machine_selected_program" aria-label="Washer: Program" data-sel="select.demo_washing_machine_selected_program" data-w="washer">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
 <option selected="" value="laundrycare_washer_program_cotton_cotton_cotton">Cotton</option>
 <option value="laundrycare_washer_program_darkwash_darkwash_darkwash">Dark wash</option>
@@ -42,8 +43,9 @@
 <option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
 <option value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
 <div class="grid2">
-<div><span class="lbl">Temperature</span>
-<select data-sel="select.demo_washing_machine_washing_temperature" data-w="washer">
+<div>
+<label class="lbl" for="pick-select.demo_washing_machine_washing_temperature">Temperature</label>
+<select id="pick-select.demo_washing_machine_washing_temperature" aria-label="Washer: Temperature" data-sel="select.demo_washing_machine_washing_temperature" data-w="washer">
 <option value="cold">Cold</option>
 <option value="gc20">20°C</option>
 <option selected="" value="gc30">30°C</option>
@@ -53,8 +55,9 @@
 <option value="gc70">70°C</option>
 <option value="gc80">80°C</option>
 <option value="gc90">90°C</option></select></div>
-<div><span class="lbl">Spin</span>
-<select data-sel="select.demo_washing_machine_spin_speed" data-w="washer">
+<div>
+<label class="lbl" for="pick-select.demo_washing_machine_spin_speed">Spin</label>
+<select id="pick-select.demo_washing_machine_spin_speed" aria-label="Washer: Spin" data-sel="select.demo_washing_machine_spin_speed" data-w="washer">
 <option value="rpm400">400 rpm</option>
 <option value="rpm600">600 rpm</option>
 <option value="rpm700">700 rpm</option>

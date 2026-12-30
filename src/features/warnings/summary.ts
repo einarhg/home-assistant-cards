@@ -29,13 +29,13 @@ interface Now {
 }
 type Hass = HassStates | undefined;
 
-/** The worst one, and of two dangers both: each may need something else done. */
+/** The worst one, and of two dangers both: each may need something else done. `short`: without how many more there are, where a number beside it says so. */
 function problem(all: Warning[], outside: string) {
   const [worst] = all;
   if (!worst) return undefined;
   const named = [worst, ...all.slice(1, 2).filter(({ level }) => level === 3)], more = all.length - named.length;
   const text = worst.open && outside ? say('{text}, {outside} outside', { text: worst.text, outside }) : named.map((one) => one.text).join(', ');
-  return more ? say('{text} (+{n} more).', { text, n: more }) : `${text}.`;
+  return { text: more ? say('{text} (+{n} more).', { text, n: more }) : `${text}.`, short: `${text}.` };
 }
 
 function robots(hass: Hass, home: Home, roomOf: Now['roomOf']) {
@@ -110,17 +110,18 @@ function timeOfDay(hass: Hass, home: Home, { hour, lights }: Now, outside: strin
 }
 
 /** The one most useful thing right now: the first of these there is. What goes on for days, like a hot tub that heats, is
- *  no news and belongs elsewhere. `outside` is its temperature, like "-2°". */
+ *  no news and belongs elsewhere. `short`: the same in less room. `outside` is its temperature, like "-2°". */
 export function summaryLine(hass: Hass, home: Home, now: Now) {
   const { temp, fallback } = outsideReading(hass, home);
   const degrees = temp == null ? '' : `${Math.round(temp)}°`;
   const outside = degrees && fallback ? say('{temp} forecast', { temp: degrees }) : degrees;
-  const text = problem(now.warnings, outside)
+  const warned = problem(now.warnings, outside);
+  const text = warned?.text
     ?? robots(hass, home, now.roomOf)
     ?? appliances(hass, home)
     ?? weatherAhead(hass, home, now)
     ?? timeOfDay(hass, home, now, outside)
     ?? (now.maintenance ? sayCount(now.maintenance, '{n} maintenance item|{n} maintenance items')
       : isCalm(hass, home) ? say('{greeting}. All quiet.', { greeting: greeting(now.hour) }) : `${greeting(now.hour)}.`);
-  return { text, outside };
+  return { text, short: warned?.short ?? text, outside };
 }

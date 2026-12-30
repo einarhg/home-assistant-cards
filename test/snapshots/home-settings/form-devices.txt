@@ -125,17 +125,17 @@
 <section class="room" data-group-id="connection">
 <h3>Connection</h3>
 <div class="field">
-<label><span>What it is</span>
+<label><span>Device type</span>
 <select name="devices/1/type">
 <option selected="" value="washer">Washer</option>
 <option value="dryer">Dryer</option>
 <option value="dishwasher">Dishwasher</option></select></label></div>
 <div class="field">
-<div aria-label="What says what it is doing" role="group"><span>What says what it is doing</span>
+<div aria-label="Operating status" role="group"><span>Operating status</span>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="What says what it is doing: Siemens Washer Operation State" data-at="devices/1/entity" data-do="f-open"><span>Siemens Washer Operation State<small>Inactive · sensor.demo_washing_machine_operation_state</small></span>
+<button class="btn" aria-expanded="false" aria-label="Operating status: Siemens Washer Operation State" data-at="devices/1/entity" data-do="f-open"><span>Siemens Washer Operation State<small>Inactive · sensor.demo_washing_machine_operation_state</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-devices/1/entity" class="hint">Its state, or its power in watts.</p></div>
+<p id="hint-devices/1/entity" class="hint">What says what it is doing: its state, or its power in watts.</p></div>
 <div class="field">
 <label><span>It runs above</span><span class="unit">
 <input aria-describedby="hint-devices/1/running_watts" autocomplete="off" inputmode="decimal" name="devices/1/running_watts"><span>W</span></span></label>

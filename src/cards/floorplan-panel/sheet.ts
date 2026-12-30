@@ -15,7 +15,7 @@ import type { LightRow } from '../../devices/light/room-lights.ts';
 import { cleanRoomText, readVacuum, roomsBehind, roomZones } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import type { RoomScene } from '../../devices/light/scenes.ts';
-import { buttons, coverRows, detectorRow, doorRow, heaterRow, kv, lockRow, otherSection, rows, speakerRow } from '../../features/device-list/rows.ts';
+import { buttons, coverRows, details, detectorRow, doorRow, heaterRow, kv, lockRow, otherSection, rows, speakerRow } from '../../features/device-list/rows.ts';
 import type { Look } from '../../features/device-list/rows.ts';
 import { eachLampHtml, roomMainHtml } from '../../features/lights/room.ts';
 import { devicesIn, devicesOf } from '../../home/home.ts';
@@ -111,7 +111,7 @@ function deviceSections(model: PlanModel, room: MapRoom, look: Look, meters: Hea
   const own = <K extends Parameters<typeof devicesIn>[2]>(kind: K) => devicesIn(home, room.id, kind);
   const doors = [...own('lock').map((lock) => lockRow(hass, lock)), ...own('door').map((door, _, all) => doorRow(hass, door, all.length > 1))];
   const machines = own('appliance').map((machine) => sectionHtml(machine.name,
-    kv(wordsOf(machine).icon, model.applianceText(machine), buttons(['', { 'data-wash': machine.id }, say('Details')]))));
+    kv(wordsOf(machine).icon, model.applianceText(machine), buttons(details({ 'data-wash': machine.id }, machine.name)))));
   const detectors = home.devices.filter(isDetector).filter((one) => one.room?.id === room.id);
   return [
     rows(say('Door'), doors),

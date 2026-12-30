@@ -85,6 +85,8 @@ What goes wrong most often:
   times with `areaText` and `timeText`.
 - **Say that something worked only when Home Assistant accepted it:** `card.report(card.call(…), 'Done')`. It accepts a command for a robot that then does
   nothing, so say that it was asked.
+- **A button says by itself what it is for.** Whoever hears a list of buttons doesn't hear the row: "More about Front door", not "More". `heardNames` in
+  `features/device-list/rows.ts` tells two of a name apart by their room. What is written on the button is a part of that name.
 - **Name a room by its ID,** never by its light or its name: two rooms may share either.
 - **Climate history.** Keep at most one completed week and month per set of entities for an hour. Switching
   periods cancels further batches. Changing entities or forgetting a home discards both. The last day still
@@ -192,6 +194,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Keep a command from another machine's button, or from one that restarts the device | `isStray` and `otherMachine` in `devices/strays.ts`. For an appliance ask `offerOf`, `commandOf` and `choicesOf`, which do it |
 | Get everything Home Assistant has of a device, hidden entities too | `factsOf` in `devices/facts.ts` |
 | Know whether everything that guards the home is closed and answers | `isCalm` in `features/warnings/warnings.ts` |
+| Count what guards the home, or know whether one of these devices is at rest | `guards`, `isAtRest` in `features/warnings/guards.ts` |
+| List warnings by how urgent they are | `byUrgency` in `features/warnings/warnings.ts`. One about something that doesn't answer is `silent` |
 | List devices of any kind, each with its name, its facts, its buttons and what can be set on it | `deviceSections` in `features/device-list/rows.ts`, by room `devicesHtml` in `list.ts`. `DeviceControls` in `actions.ts` does what a tap on a row says |
 | Let a home set something on a device of no kind | `controlsOf`, `setCall` in `devices/other/controls.ts` |
 | Say when something was or will be | `momentText` in `core/time.ts` |
@@ -218,6 +222,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Command any other device: `card.call(...lightCall(ids, look))` | `switchLights`, `lightCall`, `sceneCall`, `coverCall`, `coverButtonCall`, `modeCall`, `lockCall`, and `playerCall` with those beside it, each in the folder or file of its kind in `devices/` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
+| Put parts of the settings page in the order in which a narrow page shows them | `Order` in `features/setup/page/order.ts`. Never move them with `order` alone: the keyboard follows the page |
 | Compose the settings report and search the directory of tools | `FirstPage` in `features/setup/page/first-page.ts`, `tasksHtml` in `tasks.ts`, and `searchHome` in `search.ts` for the names in a home |
 | Show the plan of the Home Map in the settings, or what a change would look like | `pictureHtml`, `roomPicture`, `comparison` in `features/setup/preview.ts`. The Home Map draws it: `PlanPreview` in `cards/floorplan-panel/preview.ts`, which can't call Home Assistant |
 | Keep changes from one page of the settings to the next until they are saved | `pending` and `stage` in `features/setup/page/editing.ts` |

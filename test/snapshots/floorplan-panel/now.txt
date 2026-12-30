@@ -531,19 +531,19 @@
     - <div id="rc0" class="rchip" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
     + <div id="rc0" class="rchip sel" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
 [6] data-room=1 ""
-  tap 1: button class "floor occ sel"; html -6 +67 1d793317
+  tap 1: button class "floor occ sel"; html -6 +67 0cb06ce6
     - <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor occ sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip occ" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
     + <div id="rc1" class="rchip occ sel" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
 [7] data-room=2 ""
-  tap 1: button class "floor sel"; html -6 +32 521bd099
+  tap 1: button class "floor sel"; html -6 +32 d9999667
     - <polygon id="fl-2" class="floor" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
     + <polygon id="fl-2" class="floor sel" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
     - <div id="rc2" class="rchip sm" data-room="2" role="button" style="left:48.047%;top:36.667%" tabindex="0">
     + <div id="rc2" class="rchip sm sel" data-room="2" role="button" style="left:48.047%;top:36.667%" tabindex="0">
 [8] data-room=3 ""
-  tap 1: button class "floor sel"; html -6 +39 b1d5139f
+  tap 1: button class "floor sel"; html -6 +39 9479e304
     - <polygon id="fl-3" class="floor" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
     + <polygon id="fl-3" class="floor sel" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
     - <div id="rc3" class="rchip sm" data-room="3" role="button" style="left:32.813%;top:23.125%" tabindex="0">
@@ -561,7 +561,7 @@
     - <div id="rc5" class="rchip" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
     + <div id="rc5" class="rchip sel" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
 [11] data-room=6 ""
-  tap 1: button class "floor sel"; html -6 +99 b1c03268
+  tap 1: button class "floor sel"; html -6 +99 f28ffce2
     - <polygon id="fl-6" class="floor" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon id="fl-6" class="floor sel" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
@@ -573,7 +573,7 @@
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [13] data-room=8 ""
-  tap 1: button class "floor sel"; html -6 +29 da588cd1
+  tap 1: button class "floor sel"; html -6 +29 9bc80acb
     - <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     + <polygon id="fl-8" class="floor sel" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     - <div id="rc8" class="rchip" data-room="8" role="button" style="left:60.156%;top:91.875%" tabindex="0">
@@ -593,19 +593,19 @@
     - <div id="rc0" class="rchip" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
     + <div id="rc0" class="rchip sel" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
 [17] data-room=1 "Living room 22.4° · 39%"
-  tap 1: button class "rchip occ sel"; html -6 +67 1d793317
+  tap 1: button class "rchip occ sel"; html -6 +67 0cb06ce6
     - <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor occ sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip occ" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
     + <div id="rc1" class="rchip occ sel" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
 [18] data-room=2 "Hallway"
-  tap 1: button class "rchip sm sel"; html -6 +32 521bd099
+  tap 1: button class "rchip sm sel"; html -6 +32 d9999667
     - <polygon id="fl-2" class="floor" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
     + <polygon id="fl-2" class="floor sel" data-room="2" points="330,260 900,260 900,390 330,390"></polygon>
     - <div id="rc2" class="rchip sm" data-room="2" role="button" style="left:48.047%;top:36.667%" tabindex="0">
     + <div id="rc2" class="rchip sm sel" data-room="2" role="button" style="left:48.047%;top:36.667%" tabindex="0">
 [19] data-room=3 "Entry"
-  tap 1: button class "rchip sm sel"; html -6 +39 b1d5139f
+  tap 1: button class "rchip sm sel"; html -6 +39 9479e304
     - <polygon id="fl-3" class="floor" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
     + <polygon id="fl-3" class="floor sel" data-room="3" points="290,40 550,40 550,260 290,260"></polygon>
     - <div id="rc3" class="rchip sm" data-room="3" role="button" style="left:32.813%;top:23.125%" tabindex="0">
@@ -623,7 +623,7 @@
     - <div id="rc5" class="rchip" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
     + <div id="rc5" class="rchip sel" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
 [22] data-room=6 "Bedroom 19.5° · 42%"
-  tap 1: button class "rchip sel"; html -6 +99 b1c03268
+  tap 1: button class "rchip sel"; html -6 +99 f28ffce2
     - <polygon id="fl-6" class="floor" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon id="fl-6" class="floor sel" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
@@ -635,7 +635,7 @@
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [24] data-room=8 "Balcony 5.8° · 43%"
-  tap 1: button class "rchip sel"; html -6 +29 da588cd1
+  tap 1: button class "rchip sel"; html -6 +29 9bc80acb
     - <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     + <polygon id="fl-8" class="floor sel" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     - <div id="rc8" class="rchip" data-room="8" role="button" style="left:60.156%;top:91.875%" tabindex="0">

@@ -35,7 +35,7 @@ test('gas and leaks are dangers like smoke, and only what is deadly covers a scr
   assert.equal(dangerOf(leak, all), null);
   assert.ok(homeFacts(leak, all).some(({ text }) => text === 'Water leak detected · Cellar'));
   const deadly = states({ 'binary_sensor.s': 'on', 'binary_sensor.c': 'on', 'binary_sensor.l1': 'on', 'binary_sensor.l2': 'off' });
-  assert.equal(dangerOf(deadly, all)?.text, 'Smoke detected, Carbon monoxide detected');
+  assert.equal(dangerOf(deadly, all)?.text, 'Smoke detected · Hall, Carbon monoxide detected');
   assert.deepEqual(detectorsOf(undefined, all).map(({ says }) => says), ['offline', 'offline', 'offline', 'offline']);
 });
 

@@ -473,12 +473,21 @@
 <div id="chore-wash" class="cl"></div>
 <div id="device-tab" class="card rc dt">
 <div class="sec">
+<div class="h">On this tab</div>
+<ul class="guards">
+<li>
+<ha-icon icon="mdi:lock"></ha-icon><b>Locks</b><span><span class="warn">1 unlocked</span></span></li>
+<li>
+<ha-icon icon="mdi:door"></ha-icon><b>Doors and windows</b><span><span class="">1 closed</span></span></li>
+<li>
+<ha-icon icon="mdi:smoke-detector-variant"></ha-icon><b>Detectors</b><span><span class="">1 clear</span></span></li></ul></div>
+<div class="sec">
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Front door · Unlocked</div>
 <div class="btns">
-<button class="btn" data-act="lock" data-e="lock.demo_front">Lock</button>
-<button class="btn quiet" data-act="more" data-e="lock.demo_front">More</button></div></div>
+<button class="btn" aria-label="Front door: Lock" data-act="lock" data-e="lock.demo_front">Lock</button>
+<button class="btn quiet" aria-label="More about Front door" data-act="more" data-e="lock.demo_front">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:door-closed"></ha-icon>Front door is closed</div></div>
@@ -486,7 +495,7 @@
 <div class="k">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>No smoke detected · Hallway</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.demo_smoke_detector_smoke">More</button></div></div></div></div>
+<button class="btn quiet" aria-label="More about Smoke detector" data-act="more" data-e="binary_sensor.demo_smoke_detector_smoke">More</button></div></div></div></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
 <nav class="pick panels low" aria-label="Screens">

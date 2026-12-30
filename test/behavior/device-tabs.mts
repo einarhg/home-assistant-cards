@@ -1,7 +1,7 @@
 // Security and Energy: tabs that a home picks and fills with its own devices, and the tabs as a whole, of which each can be left out.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { largerText, setState } from './common.mts';
+import { largerText, setState, setStates } from './common.mts';
 import type { Behavior } from './common.mts';
 
 const ALL = ['home', 'lights', 'climate', 'chores', 'security', 'energy'];
@@ -35,8 +35,8 @@ export const deviceTabs: Behavior[] = [
     async check(page) {
       const rows = await page.locator('#device-tab .kv .k').allInnerTexts();
       assert.deepEqual(rows.map((text) => text.trim()), [
-        'House alarm · Pending', 'Smoke detector offline · Landing', 'Front door · Locked', 'Side door · Unlocked', 'Front door is closed', 'No smoke detected · Hall',
-        'No carbon monoxide detected · Garage', 'No gas detected · Kitchen', 'No water leak · Bathroom', 'Garage door · Closed', 'Living room window · Open',
+        'House alarm · Pending', 'Smoke detector offline · Landing', 'Side door · Unlocked', 'Living room window · Open', 'Front door · Locked', 'Front door is closed',
+        'No smoke detected · Hall', 'No carbon monoxide detected · Garage', 'No gas detected · Kitchen', 'No water leak · Bathroom', 'Garage door · Closed',
       ]);
       const seen = await badges(page);
       assert.ok(['alarm', 'garage-door', 'front-lock', 'living-window', 'smoke-down'].every((id) => seen.includes(id)), seen.join());
@@ -45,8 +45,54 @@ export const deviceTabs: Behavior[] = [
       await row(page, 'House alarm').getByRole('button').click();
       assert.equal(await page.locator('#device-tab').getByRole('button', { name: /unlock|disarm/i }).count(), 0);
       assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], ['more-info alarm_control_panel.house']]);
-      await row(page, 'Side door').getByRole('button', { name: 'Lock' }).click();
+      await row(page, 'Side door').getByRole('button', { name: 'Side door: Lock' }).click();
       assert.deepEqual(await page.evaluate(() => window.calls), ['lock.lock {"entity_id":"lock.garage_side"}']);
+    },
+  },
+  {
+    name: 'Security says in a few counts how what guards the home is, follows it live, and never calls a silent one closed or clear', scenario: 'townhouse-security',
+    async check(page) {
+      const counts = async () => (await page.locator('.guards li').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
+      assert.deepEqual(await counts(), ['House alarm Pending', 'Locks 1 unlocked, 1 locked', 'Doors and windows 1 open, 2 closed', 'Detectors 1 unavailable, 4 clear']);
+      assert.deepEqual(await page.evaluate(() => window.calls), [], 'drawing it sends nothing');
+      await setState(page, 'alarm_control_panel.house', 'triggered');
+      assert.equal((await counts())[0], 'House alarm Triggered');
+      assert.equal(await page.locator('#danger').innerText(), 'House alarm · Triggered');
+      // It is over, one lock is silent, and gas is in the kitchen.
+      await setStates(page, { 'alarm_control_panel.house': { state: 'armed_night' }, 'lock.front': { state: 'unavailable' }, 'binary_sensor.kitchen_gas': { state: 'on' } });
+      assert.deepEqual(await counts(), ['Detectors 1 in alarm, 1 unavailable, 3 clear', 'Locks 1 unlocked, 1 unavailable', 'Doors and windows 1 open, 2 closed', 'House alarm Armed night']);
+      assert.equal(await page.locator('#danger').innerText(), 'Gas detected · Kitchen', 'the only gas detector says where it is');
+      assert.equal((await page.locator('#device-tab .kv .k').first().innerText()).trim(), 'Gas detected · Kitchen');
+      assert.doesNotMatch(await page.locator('#device-tab').innerText(), /secure|safe|all quiet/i);
+    },
+  },
+  {
+    name: 'Security without a device counts nothing, and with one its row is enough', scenario: 'energy-empty',
+    async check(page) {
+      const lock = { id: 'lock', kind: 'lock', name: 'Front door', entity: 'lock.demo_front' };
+      for (const devices of [[], [lock]]) {
+        await page.evaluate((devices) => window.changeHome({ devices, 'home.tabs': ['home', 'security'] }), devices);
+        await tab(page, 'security').click();
+        assert.equal(await page.locator('.guards').count(), 0);
+        assert.equal(await page.locator('.dt-empty').isVisible(), !devices.length);
+        assert.equal(await page.locator('#device-tab .kv').count(), devices.length);
+        await tab(page, 'home').click();
+      }
+    },
+  },
+  {
+    name: 'every button in the lists of Security and Energy says by itself which device it is for', scenario: 'townhouse-security',
+    async check(page) {
+      const names = () => page.locator('#device-tab').getByRole('button').evaluateAll((all) => all.map((el) => el.getAttribute('aria-label') ?? el.textContent!.trim()));
+      const list = await names();
+      assert.ok(list.includes('More about Front door') && list.includes('Side door: Lock'), list.join(', '));
+      assert.equal(new Set(list).size, list.length, `no two are the same: ${list.join(', ')}`);
+      assert.ok(list.includes('More about Smoke detector, Landing') && list.includes('More about Smoke detector, Hall'), 'a room tells two of a name apart');
+      await page.getByRole('button', { name: 'More about Smoke detector, Landing' }).click();
+      assert.deepEqual(await page.evaluate(() => [window.calls, window.events]), [[], ['more-info binary_sensor.smoke_upstairs']]);
+      await tab(page, 'energy').click();
+      const energy = await names();
+      assert.equal(new Set(energy).size, energy.length, energy.join(', '));
     },
   },
   {
@@ -105,7 +151,7 @@ export const deviceTabs: Behavior[] = [
     async check(page) {
       const box = page.locator('#device-tab'), calls = () => page.evaluate(() => window.calls.splice(0));
       assert.match(await box.innerText(), /Car charger · Charging[\s\S]*Full at 12:40\sPM/);
-      const up = box.getByRole('button', { name: 'Limit: Higher' });
+      const up = box.getByRole('button', { name: 'Car charger · Limit: Higher' });
       await up.click();
       await up.click();
       assert.equal(await box.locator('output').innerText(), '20 A', 'they add up before Home Assistant answers');
@@ -159,7 +205,7 @@ export const deviceTabs: Behavior[] = [
       await box.waitFor({ state: 'detached' });
       await heart.click();
       await page.locator('[data-status=devices]').click();
-      await box.getByRole('button', { name: 'Limit: Higher' }).click();
+      await box.getByRole('button', { name: 'Car charger · Limit: Higher' }).click();
       assert.deepEqual(await page.evaluate(() => window.calls.splice(0)), ['number.set_value {"entity_id":"number.car_charger_limit","value":18}']);
       await box.locator('[data-wash]').first().click();
       await box.waitFor({ state: 'detached' });

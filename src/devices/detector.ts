@@ -41,7 +41,9 @@ export function detectorsOf(hass: HassStates | undefined, home: Home) {
   const all = home.devices.filter(isDetector);
   return all.map((detector) => {
     const words = wordsOf(detector), says = readDetector(hass, detector);
-    const place = all.filter(({ kind }) => kind === detector.kind).length > 1 && detector.room ? ` · ${detector.room.name}` : '';
+    // Whoever hears of danger, or of a detector that is silent, has to know where to go. One that is clear only needs it to be told from others.
+    const isOne = all.filter(({ kind }) => kind === detector.kind).length === 1;
+    const place = detector.room && !(isOne && says === 'clear') ? ` · ${detector.room.name}` : '';
     return {
       detector, says, name: words.name + place, text: words[says] + place, icon: says === 'danger' ? words.alert : words.icon, deadly: words.deadly,
     };

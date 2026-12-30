@@ -88,7 +88,9 @@
       "Up": "Monter",
       "Down": "Descendre",
       "Keep editing": "Continuer la modification",
-      "Discard": "Abandonner"
+      "Discard": "Abandonner",
+      "More about {name}": "Plus sur {name}",
+      "Details about {name}": "Détails sur {name}"
     },
     "Names of devices": {
       "Robot vacuum": "Aspirateur robot",
@@ -244,7 +246,23 @@
       "{what} · {warning:lower} until {time}": "{what} · {warning:lower} jusqu’à {time}",
       "{what} · {warning:lower}": "{what} · {warning:lower}",
       "{what} · from {time}": "{what} · dès {time}",
-      "{what} · until {time}": "{what} · jusqu’à {time}"
+      "{what} · until {time}": "{what} · jusqu’à {time}",
+      "Danger": "Danger",
+      "Not answering": "Sans réponse",
+      "Reminders": "Rappels",
+      "{n} of them danger": "dont {n} danger",
+      "On this tab": "Sur cet onglet",
+      "Locks": "Serrures",
+      "Other devices": "Autres appareils",
+      "{n} jammed|{n} jammed": { "one": "{n} bloquée", "many": "{n} bloquées", "other": "{n} bloquées" },
+      "{n} in alarm|{n} in alarm": { "one": "{n} en alerte", "many": "{n} en alerte", "other": "{n} en alerte" },
+      "{n} unlocked|{n} unlocked": { "one": "{n} déverrouillée", "many": "{n} déverrouillées", "other": "{n} déverrouillées" },
+      "{n} open|{n} open": { "one": "{n} ouverte", "many": "{n} ouvertes", "other": "{n} ouvertes" },
+      "{n} unavailable|{n} unavailable": { "one": "{n} indisponible", "many": "{n} indisponibles", "other": "{n} indisponibles" },
+      "{n} moving|{n} moving": { "one": "{n} en mouvement", "many": "{n} en mouvement", "other": "{n} en mouvement" },
+      "{n} locked|{n} locked": { "one": "{n} verrouillée", "many": "{n} verrouillées", "other": "{n} verrouillées" },
+      "{n} closed|{n} closed": { "one": "{n} fermée", "many": "{n} fermées", "other": "{n} fermées" },
+      "{n} clear|{n} clear": { "one": "{n} sans alerte", "many": "{n} sans alerte", "other": "{n} sans alerte" }
     },
     "Home Map": {
       "Home [tab]": "Accueil",
@@ -1458,8 +1476,7 @@
       "How close to the dock counts as being there": "Distance maximale pour être considéré à la station",
       "In the robot’s own units. 300 without a choice.": "Dans les unités du robot. Par défaut, 300.",
       "What it is": "Type d’appareil",
-      "What says what it is doing": "Source de l’activité",
-      "Its state, or its power in watts.": "État ou puissance en watts.",
+      "Operating status": "État de fonctionnement",
       "It runs above": "Seuil de fonctionnement",
       "Only for a sensor in watts. 5 without a choice.": "Uniquement pour un capteur en watts. Par défaut, 5.",
       "Sensors that are on when something is wrong": "Capteurs actifs en cas de problème",
@@ -1590,7 +1607,10 @@
       "5 without a choice.": "5 sans choix.",
       "No photos for now": "Pas de photos pour le moment",
       "Turns them off on every screen, and keeps the folder for later.": "Les désactive sur tous les écrans et garde le dossier pour plus tard.",
-      "The Home Map says when it is on.": "Le plan interactif indique quand il est activé."
+      "The Home Map says when it is on.": "Le plan interactif indique quand il est activé.",
+      "Device type": "Type d’appareil",
+      "What says what it is doing: its state, or its power in watts.": "Ce qui dit ce que fait l’appareil : son état ou sa puissance en watts.",
+      "What says what it is doing.": "Ce qui dit ce que fait l’appareil."
     },
     "Drawing the floor plan": {
       "How far it shines": "Portée de l’éclairage",

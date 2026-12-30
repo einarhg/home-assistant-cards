@@ -23,6 +23,12 @@ export const formCss = `
   @container editor (min-width:480px){
     .room>.btns>[data-do=end]{flex:0 1 auto;max-width:100%;overflow-wrap:anywhere}
   }
+  /* Two short fields beside each other. What has a list to search takes the whole width. */
+  @container editor (min-width:565px){
+    .room:has(>.field>label){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+    .room:has(>.field>label)>*{grid-column:1/-1}
+    .room>.field:has(>label>:is(input,select,.unit),>div>.icon>div:only-child){grid-column:auto}
+  }
   .room>label[title]>span{overflow-wrap:anywhere;line-height:1.4}
   .room>label[title]>span small{display:block;margin-top:2px}
   .room .note{margin:0;font-size:${TYPE.small};color:${WARN}}
@@ -50,8 +56,7 @@ export const formCss = `
   .picker-list .part>nav.btns>.btn{min-width:0;overflow-wrap:anywhere;padding-inline:10px}
   .order>div{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
   .adding .listed{margin:0}
-  /* It stays in sight, and never covers the form. */
-  .save :is(.changes,.check){max-height:min(30vh,300px);overflow-y:auto;margin:0}
+  .save :is(.changes,.check){margin:0}
   ${widgetsCss}
   ${planCss}
   .entities{list-style:none;padding:0}

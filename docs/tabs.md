@@ -115,6 +115,23 @@ Start with a module: it shows what is worth drawing, and it works today.
 
 An alarm system needs no module: one that waits for its code, goes off or doesn't answer warns by itself.
 
+### The counts on Security
+
+Above the list the tab counts what its devices say. There is nothing to set, and a single device has none: its row is enough.
+
+| Row | Counts | As |
+|---|---|---|
+| An alarm system by its name | Each `alarm_control_panel` | What it says, such as "Pending" or "Armed night" |
+| **Locks** | Devices of the kind `lock` | jammed, unlocked, open, unavailable, moving, locked |
+| **Doors and windows** | `door` and `cover`, and an `other` whose `entity` is a cover or has the class `door`, `garage_door`, `window` or `opening` | open, unavailable, moving, closed |
+| **Detectors** | `smoke`, `carbon-monoxide`, `gas`, `leak` | in alarm, unavailable, clear |
+| **Other devices** | Any other device that doesn't answer | unavailable |
+
+- **The row with the worst in it is first:** an alarm that waits or goes off, a jammed lock or a detector in alarm, then what is unlocked, open or unavailable.
+- **A device with a module isn't counted,** unless it doesn't answer: only the module knows what its readings mean. Its row says it.
+- **The list below** has what there is a warning about first, then what is unlocked or open, and the rest in the order of the settings.
+- **No countdown is made up.** An alarm system shows the state that it gives, and its own dialog under **More** has the rest.
+
 ## Energy: what to look for
 
 `sensor` with the class `power` or `energy`: the meter to the grid, solar panels, a battery, a charger, a heat pump, sockets that measure. With ha-mcp
