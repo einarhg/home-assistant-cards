@@ -24,7 +24,7 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 |---|---|---|
 | `adapters` | list of fields below | Optional private module contracts. See docs/devices.md |
 | `collections` | list of fields below | Named lists for the map or a device card. Sections refer to device and button IDs. See docs/tabs.md |
-| `language` | `en`, `is` | The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that |
+| `language` | `en`, `is`, `fr`, `de` | The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that |
 | `time_zone` | text | Like Europe/Paris. Home Assistant's own unless set |
 | `clock` | `12`, `24` | 12 or 24 hours. As in the Home Assistant profile unless set |
 | `background_style` | `classic`, `abstract`, `subtle`, `ribbons` | The sky on the Home Map, room panel, Lights page and greeting. `classic` unless set. Choose `abstract` for simplified weather, `subtle` for soft light and gentle motion, or `ribbons` for still bands of colour. New in 2.17.0 |
@@ -476,6 +476,8 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `en` | by name: text |  |
 | `is` | by name: text |  |
+| `fr` | by name: text |  |
+| `de` | by name: text |  |
 
 ## Entities of a device, by module
 

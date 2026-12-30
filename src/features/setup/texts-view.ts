@@ -15,10 +15,13 @@ import type { HomeTexts, TextRow } from './texts.ts';
 /** The most that a search shows. */
 const MOST = 40;
 
+/** French has a separate form for whole millions. */
+const counts = [...Array.from({ length: 101 }, (_, n) => n), 1_000_000, 2_000_000, 3_000_000, 4_000_000];
+
 /** Some numbers that a form is for: "1, 21, 31 …". */
 function numbersOf(language: string, form: string) {
   const rules = new Intl.PluralRules(language);
-  const numbers = Array.from({ length: 101 }, (_, n) => n).filter((n) => rules.select(n) === form);
+  const numbers = counts.filter((n) => rules.select(n) === form);
   return numbers.slice(0, 3).join(', ') + (numbers.length > 3 ? ' …' : '');
 }
 

@@ -53,7 +53,8 @@ export function sayCount<T extends Counted>(n: number, text: T, values?: Readonl
 
 /** "Kitchen, hallway and office". */
 export function sayList(names: readonly string[]) {
-  const words = names.map((name, i) => (i ? name.toLowerCase() : name));
+  const keepCase = languageFor(page.id)?.file?.keepListCase;
+  const words = names.map((name, i) => (i && !keepCase ? name.toLowerCase() : name));
   const last = words.pop() ?? '';
   return words.length ? say('{list} and {last}', { list: words.join(', '), last }) : last;
 }

@@ -670,7 +670,8 @@ It also says which devices use a [private module](devices.md#writing-a-private-m
 project has one with the same ID. In the editor each has a box of its own.
 
 **Texts** has every text of the cards, for administrators to correct in any of their languages. Search for what the screen says,
-also with the name or the number in it, or open a part of the cards. Change what is in the box and save: open pages show it at once.
+also with the name or the number in it, or open a part of the cards. For texts that change with a count, the numbers beside each
+box show when those words are used. Change what is in the box and save. Open pages show it at once.
 An empty box brings back what the cards say. A word that a device says and the cards don't know can get other words there too. All of it
 is kept in [`texts`](settings.md#texts) of this home. [languages/README.md](../languages/README.md) says how to correct a text for every
 home.

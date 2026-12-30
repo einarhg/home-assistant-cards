@@ -1,8 +1,8 @@
 # Languages
 
-The cards speak English and [Icelandic](is.json). A screen has the language that whoever is signed in has chosen in their Home
-Assistant profile, or the one in [`home.language`](../docs/settings.md#home) for the whole home. When the cards don't have it, it is
-English.
+The cards speak English, [Icelandic](is.json), [French](fr.json) and [German](de.json). Each screen follows the signed-in
+person’s Home Assistant profile, including regional choices such as `fr-CA` and `de-AT`. An unsupported language falls back
+to English. To use one language on every screen, set [`home.language`](../docs/settings.md#home) to `en`, `is`, `fr` or `de`.
 
 ## Correct a text
 
@@ -39,15 +39,18 @@ better for everybody, put it in the file too.
 - Keep it as short as the English. A button on a phone has little room.
 - `name` is what its speakers call the language. `clock` is how it writes the time, 12 or 24 hours, unless the Home Assistant profile says
   otherwise. `decimal` is what stands between 21 and 5.
+- Set `keepListCase` to `true` when names in a list keep their capitals, as in German.
+- Use every form returned by `Intl.PluralRules` for counted texts that vary. French uses `one` for 0 and 1, `many` for
+  whole multiples of a million above zero and `other` for the remaining whole numbers.
 
 What isn't in the files: the names of rooms, devices and buttons, which are in the settings of the home, and what a device says
 that the cards have no word for. It shows as it is, and the page **Texts** can give it other words.
 
 ## Add a language
 
-1. Copy `is.json` to a file named after the language's code in Home Assistant, such as `de.json`, and translate what is on the right.
+1. Copy `is.json` to a file named after the language's code in Home Assistant, such as `es.json`, and translate what is on the right.
    An LLM can write the first version. Then somebody who speaks the language should read it on the screen.
-2. Add it to `FILES` in [src/core/languages.ts](../src/core/languages.ts), and run `npm run reference`.
+2. Add it to `files` in [src/core/languages.ts](../src/core/languages.ts), and run `npm run reference`.
 3. `npm test` says what is missing or doesn't fit.
 
 A language that is written from right to left needs work on the layout first.

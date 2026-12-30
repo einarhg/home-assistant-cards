@@ -176,7 +176,9 @@
         "language": {
           "enum": [
             "en",
-            "is"
+            "is",
+            "fr",
+            "de"
           ],
           "description": "The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that"
         },
@@ -2387,6 +2389,42 @@
           }
         },
         "is": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          }
+        },
+        "fr": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ]
+          }
+        },
+        "de": {
           "type": "object",
           "additionalProperties": {
             "anyOf": [

@@ -25,7 +25,7 @@ control it there. The cards work in any home: yours is described in settings, no
 - **Choose the sky.** [Background style](docs/cards.md#background-style) offers the original sky, abstract or subtle weather and still ribbons of colour.
 - **It works with any brand.** Basics for lights, thermostats, locks, blinds, robots, appliances and speakers, more for some brands, and a
   place on the plan for anything else, such as a mower or a camera. [What works with which device](docs/devices.md#what-works-today)
-- **It speaks your language,** if that is [English or Icelandic](languages/README.md), in °C or °F. Others can be added.
+- **Choose [English, Icelandic, French or German](languages/README.md)** and see temperatures in °C or °F.
 
 ## On every screen
 

@@ -86,7 +86,9 @@
 <select name="home/language">
 <option selected="" value="">What each person has in their profile</option>
 <option value="en">English</option>
-<option value="is">Íslenska</option></select></label></div>
+<option value="is">Íslenska</option>
+<option value="fr">Français</option>
+<option value="de">Deutsch</option></select></label></div>
 <div class="field">
 <label><span>Clock</span>
 <select name="home/clock">

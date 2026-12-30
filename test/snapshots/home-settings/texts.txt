@@ -80,7 +80,9 @@
 <div class="find">
 <select aria-label="Language">
 <option selected="" value="en">English</option>
-<option value="is">Íslenska</option></select>
+<option value="is">Íslenska</option>
+<option value="fr">Français</option>
+<option value="de">Deutsch</option></select>
 <input aria-label="Search for what you see on the screen" autocomplete="off" placeholder="Search for what you see on the screen" spellcheck="false" type="search" value=""></div>
 <div class="texts">
 <details data-group="">

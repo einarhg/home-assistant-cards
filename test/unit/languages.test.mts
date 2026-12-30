@@ -7,7 +7,7 @@ import { readSettings } from '../../config/load.mts';
 import { FILES, HOLE, LANGUAGES, languageFor } from '../../src/core/languages.ts';
 import type { Text } from '../../src/core/languages.ts';
 import { oneDecimal } from '../../src/core/num.ts';
-import { say, sayCount, sayParts, sayWord, speak, spoken } from '../../src/core/say.ts';
+import { say, sayCount, sayList, sayParts, sayWord, speak, spoken } from '../../src/core/say.ts';
 import { humanize } from '../../src/core/text.ts';
 import { clock, dateText, timeText } from '../../src/core/time.ts';
 import { unitsOf } from '../../src/core/units.ts';
@@ -22,11 +22,12 @@ after(() => speak('en'));
 const [first, model] = [...FILES][0]!;
 const english = Object.values(model.texts).flatMap((texts) => Object.keys(texts));
 const holesIn = (words: string) => [...new Set([...words.matchAll(HOLE)].map(([, name]) => name!))].sort();
-/** What the Icelandic file says, for a number of this form. */
-function icelandic(text: Text, form = 'other') {
-  const wording = Object.values(FILES.get('is')!.texts).find((texts) => text in texts)![text]!;
+/** What the file says, for a number of this form. */
+function translation(id: string, text: Text, form = 'other') {
+  const wording = Object.values(FILES.get(id)!.texts).find((texts) => text in texts)![text]!;
   return typeof wording === 'string' ? wording : wording[form]!;
 }
+const icelandic = (text: Text, form?: string) => translation('is', text, form);
 
 test('every file in languages/ is a language, and a home can choose it', () => {
   assert.deepEqual(readdirSync('languages').filter((name) => name.endsWith('.json')).sort(), [...FILES.keys()].map((id) => `${id}.json`).sort());
@@ -108,6 +109,32 @@ test('a number takes the form that the language has for it', () => {
   assert.deepEqual([0, 1, 2, 11, 21].map(lights), [says(0, 'other'), says(1, 'one'), says(2, 'other'), says(11, 'other'), says(21, 'one')]);
 });
 
+test('French and German profiles use the local clock, decimal mark and number forms', () => {
+  const lights = '{n} light on|{n} lights on';
+  for (const [language, id, forms] of [
+    ['fr-CA', 'fr', ['one', 'one', 'other', 'many']],
+    ['de-AT', 'de', ['other', 'one', 'other', 'other']],
+  ] as const) {
+    speak(language);
+    assert.equal(spoken(), id);
+    assert.equal(say('Close'), translation(id, 'Close'));
+    assert.equal(humanize('docked'), translation(id, 'Docked'));
+    assert.equal(oneDecimal(21.5), '21,5');
+    assert.equal(unitsOf({ locale: { language, time_format: 'language' } }).hour12, false);
+    const counts = [0, 1, 2, 1_000_000];
+    assert.deepEqual(counts.map((n) => sayCount(n, lights)), counts.map((n, i) => translation(id, lights, forms[i]).replace('{n}', String(n))));
+  }
+});
+
+test('German lists keep the capitals of all room names', () => {
+  speak('de');
+  const rooms = ['Küche', 'Flur', 'Büro'];
+  const list = sayList(rooms);
+  for (const room of rooms) assert.ok(list.includes(room));
+  speak('en');
+  assert.equal(sayList(['Kitchen', 'Hall', 'Office']), 'Kitchen, hall and office');
+});
+
 test('what a device says is translated when the cards know the word, and else stays', () => {
   speak('is');
   assert.deepEqual([sayWord('Docked'), humanize('docked'), humanize('armed_away'), humanize('deep_clean_7')],
@@ -140,9 +167,14 @@ test('Icelandic has its own days, months, clock and decimals, which not every br
 test('a home can choose its language and have its own words, and what is wrong with them is named', () => {
   const problems = (more: object) => readHome({ ...readSettings('studio') as object, ...more }).problems.map(({ path, message }) => `${path}: ${message}`);
   const lights = '{n} light on|{n} lights on';
+  const languages = LANGUAGES.map(({ id }) => id);
+  for (const language of ['fr', 'de']) {
+    assert.deepEqual(problems({ home: { language }, texts: { [language]: { Close: '×' } } }), []);
+  }
   assert.deepEqual(problems({ home: { language: 'is' }, texts: { is: { Close: 'Loka', [lights]: { one: 'Eitt ljós', other: '{n} ljós' }, 'Nobody says this': 'any more' } } }), []);
   assert.deepEqual(problems({ home: { language: 'xx' }, texts: { is: { Close: 5, Back: ' ', Save: 'R&B "<3"', Copy: 'Afrita {this}', [lights]: { few: '{n}' } }, xx: {} } }), [
-    'home.language: expected one of "en", "is", got "xx"', 'texts.xx: is not a setting. Known here: en, is',
+    `home.language: expected one of ${languages.map((id) => JSON.stringify(id)).join(', ')}, got "xx"`,
+    `texts.xx: is not a setting. Known here: ${languages.join(', ')}`,
     'texts.is.Close: expected some text, got 5', 'texts.is.Back: is empty',
     'texts.is.Copy: has {this}, which nothing fills in', `texts.is.${lights}.few: is not a setting. Known here: one, other`,
   ]);
