@@ -34,7 +34,7 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 
 In `src/`, a folder may import the ones above it in this table, never the ones below. Two kinds of device don't import
 each other, two features don't, and two cards don't: a card puts them together. `test/structure.mts` checks this on
-every test run, along with brand names outside `devices/`, cards registered elsewhere, HTML that isn't [in a template](#drawing), files over
+every test run, along with brand names and written-out commands to devices outside `devices/`, cards registered elsewhere, HTML that isn't [in a template](#drawing), files over
 400 lines and lines over 160 characters.
 
 A device kind with little to know is one file, such as `devices/cover.ts`. The same boundary applies to these files.
@@ -191,6 +191,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Know the day of the week and the time where the home is | `weekMoment` in `core/time.ts` |
 | Draw an appliance or a robot | `applianceSvg`, `runningBadge` in `devices/appliance/`, `drawing.ts` in `devices/vacuum/` |
 | Command a robot | `VacuumControl` |
+| Command any other device: `card.call(...lightCall(ids, look))` | `switchLights`, `lightCall`, `sceneCall`, `coverCall`, `modeCall`, `lockCall`, and `playerCall` with those beside it, each in the folder or file of its kind in `devices/` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
 | Compose the settings report and search the directory of tools | `FirstPage` in `features/setup/page/first-page.ts`, `tasksHtml` in `tasks.ts`, and `searchHome` in `search.ts` for the names in a home |

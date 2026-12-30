@@ -7,7 +7,7 @@ import type { FilmSetup } from '../../devices/player/film.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
 import { durationText } from '../../core/time.ts';
-import { canDo, coverOf, playPosition, trackTime, rememberSeek } from '../../devices/player/player.ts';
+import { canDo, coverOf, playerCall, playPosition, rememberSeek, seekCall, trackTime } from '../../devices/player/player.ts';
 import type { CardHost } from '../../ui/host.ts';
 import { attributes, html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
@@ -95,14 +95,14 @@ export function tickFilm(root: ParentNode, hass: HassStates | undefined, id?: st
 export async function controlFilm(card: Pick<CardHost, 'hass' | 'call'>, id: string, a: string, tick: () => void) {
   const { hass } = card, does = isRunning(hass, id) ? 'pause' : 'play';
   if (a === 'stop' && canDo(hass, id, 'stop')) {
-    await card.call('media_player', 'media_stop', {entity_id:id});
+    await card.call(...playerCall(id, 'media_stop'));
   } else if (a === 'playback' && canDo(hass, id, does)) {
-    await card.call('media_player', `media_${does}`, {entity_id:id});
+    await card.call(...playerCall(id, `media_${does}`));
   } else if (a === 'back' || a === 'ahead') {
     const p = playPosition(card.hass, id);
     if (!p) return;
     const position = clamp(Math.round(p.position + (a === 'back' ? -10 : 30)), 0, p.duration);
-    if (await card.call('media_player','media_seek',{entity_id:id,seek_position:position})) {
+    if (await card.call(...seekCall(id, position))) {
       rememberSeek(id,position);
       tick();
     }

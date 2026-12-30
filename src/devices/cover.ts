@@ -3,6 +3,7 @@
 import { attrOf, isMissing, stateObj, stateOf } from '../core/ha.ts';
 import type { HassStates } from '../core/ha.ts';
 import { say } from '../core/say.ts';
+import type { Call } from './facts.ts';
 
 type Hass = HassStates | undefined;
 
@@ -48,8 +49,10 @@ export function coverLook(hass: Hass, id: string) {
   const { icon, closed } = lookOf(hass, id);
   return { icon: stateOf(hass, id) === 'closed' ? closed : icon };
 }
+export type CoverCommand = 'open_cover' | 'stop_cover' | 'close_cover';
+export const coverCall = (service: CoverCommand, ids: string | readonly string[]): Call => ['cover', service, { entity_id: ids }];
 /** Its buttons, in their order: what each calls, with its arrow. */
-export function coverCommands(hass: Hass, id: string) {
+export function coverCommands(hass: Hass, id: string): { service: CoverCommand; icon: string; label: string }[] {
   const { open, close } = lookOf(hass, id).arrows;
   return [
     { service: 'open_cover', icon: open, label: say('Open [button]') },

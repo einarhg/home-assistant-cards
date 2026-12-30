@@ -6,9 +6,10 @@ import type { ServiceData } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { dragBrightness, sameLightTargets } from '../../devices/light/brightness.ts';
 import { lampState, lampTarget, roomLights } from '../../devices/light/lamps.ts';
-import { blink, switchLights } from '../../devices/light/lights.ts';
+import { blink, lightCall, switchLights } from '../../devices/light/lights.ts';
 import { lampsIn } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
+import { sceneCall } from '../../devices/light/scenes.ts';
 import type { CardHost } from '../../ui/host.ts';
 import { draw } from '../../ui/html.ts';
 import { bindLevelKeys, dragLevel, scaleEnds } from '../../ui/level-bar.ts';
@@ -106,7 +107,7 @@ export class LightControls {
         else if (lamp) toggleLamp(card, lamp);
         return;
       }
-      case 'scene': return void card.report(card.call('scene', 'turn_on', { entity_id: e }), text);
+      case 'scene': return void card.report(card.call(...sceneCall(e)), text);
       case 'adjust':
         // What is on in the room can change while the panel is open.
         if (lamp) this.adjust(n === 'all' ? () => this.lamp(n) ?? lamp : () => lamp);
@@ -137,7 +138,7 @@ export class LightControls {
 
   private set(data: ServiceData) {
     const ids = this.targets();
-    if (ids.length) void this.card.call('light', 'turn_on', { entity_id: ids, ...data });
+    if (ids.length) void this.card.call(...lightCall(ids, data));
   }
 
   /** Opens the panel for a lamp: for all of it, whichever bulb was picked the last time. */
@@ -206,7 +207,7 @@ export class LightControls {
       },
       onEnd: (v) => {
         const valid = v != null && bar.isConnected && unchanged();
-        if (valid) void card.call('light', 'turn_on', { entity_id: ids, ...data(v) });
+        if (valid) void card.call(...lightCall(ids, data(v)));
         this.finish(valid ? v : null);
       },
     });

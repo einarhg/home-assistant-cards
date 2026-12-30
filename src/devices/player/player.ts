@@ -4,6 +4,7 @@ import { areaName, isMissing, pictureUrl, stateObj, stateOf } from '../../core/h
 import type { HassPictures, HassRegistry, HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
+import type { Call } from '../facts.ts';
 
 export interface PlayerHass extends HassStates, HassRegistry, HassPictures {}
 
@@ -11,6 +12,19 @@ export interface PlayerHass extends HassStates, HassRegistry, HassPictures {}
 const CAN = { pause: 1, seek: 2, stop: 4096, play: 16384 } as const;
 export const canDo = (hass: HassStates | undefined, id: string | undefined, what: keyof typeof CAN) =>
   !!(Number(stateObj(hass, id)?.attributes?.supported_features) & CAN[what]);
+
+/** Asks something of a player. `canDo` says whether it can. */
+export const playerCall = (
+  id: string,
+  does: 'media_play_pause' | 'media_play' | 'media_pause' | 'media_stop' | 'media_previous_track' | 'media_next_track' | 'turn_on' | 'turn_off',
+): Call => ['media_player', does, { entity_id: id }];
+/** `position`: in seconds. */
+export const seekCall = (id: string, position: number): Call => ['media_player', 'media_seek', { entity_id: id, seek_position: position }];
+export const shuffleCall = (id: string, on: boolean): Call => ['media_player', 'shuffle_set', { entity_id: id, shuffle: on }];
+export const repeatCall = (id: string, repeat: string): Call => ['media_player', 'repeat_set', { entity_id: id, repeat }];
+export const muteCall = (id: string, muted: boolean): Call => ['media_player', 'volume_mute', { entity_id: id, is_volume_muted: muted }];
+/** `level`: 0–100, as on a slider. */
+export const volumeCall = (id: string, level: number): Call => ['media_player', 'volume_set', { entity_id: id, volume_level: clamp(level / 100, 0, 1) }];
 
 /** The address of the cover of what a player has loaded, or ''. */
 export function coverOf(hass: (HassStates & HassPictures) | undefined, id?: string) {

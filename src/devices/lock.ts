@@ -6,6 +6,7 @@ import type { HassStates } from '../core/ha.ts';
 import type { Word } from '../core/languages.ts';
 import { say } from '../core/say.ts';
 import { humanize } from '../core/text.ts';
+import type { Call } from './facts.ts';
 
 export interface LockLook {
   icon: string;
@@ -23,6 +24,9 @@ const LOOKS: Readonly<Record<string, Look | undefined>> = {
   jammed: { icon: 'mdi:lock-alert', tone: 'bad', word: 'jammed', about: 'lock' },
 };
 const OFFLINE: Look = { icon: 'mdi:lock-question', tone: 'warn', word: 'offline', about: 'lock' };
+
+/** There is none that unlocks: see `canLock`. */
+export const lockCall = (id: string): Call => ['lock', 'lock', { entity_id: id }];
 
 export function readLock(hass: HassStates | undefined, { entity }: { entity: string }): LockLook & { state: string } {
   const state = stateOf(hass, entity);

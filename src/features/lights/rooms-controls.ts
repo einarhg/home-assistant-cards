@@ -3,7 +3,7 @@
 
 import { dragBrightness } from '../../devices/light/brightness.ts';
 import { roomLights } from '../../devices/light/lamps.ts';
-import { brightnessTargets, hasColorTemp } from '../../devices/light/lights.ts';
+import { brightnessTargets, hasColorTemp, lightCall } from '../../devices/light/lights.ts';
 import { allLightsOff, lampsIn } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import type { ServiceData } from '../../core/ha.ts';
@@ -121,7 +121,7 @@ export class RoomControls {
   /** Every light that is on: dimmed, warm white, or bright and cool. */
   private async setAll(how: 'dim' | 'warm' | 'bright') {
     const { card, card: { hass }, lit } = this;
-    const set = (ids: string[], data: ServiceData) => card.call('light', 'turn_on', { entity_id: ids, ...data });
+    const set = (ids: string[], data: ServiceData) => card.call(...lightCall(ids, data));
     const dimmable = brightnessTargets(hass, lit);
     const white = lit.filter((id) => hasColorTemp(hass, id));
     if (how === 'warm') {

@@ -18,6 +18,8 @@ const DRAWS = 'ui/html.ts';
 /** HTML in a string: nothing in it is made safe, and it is drawn anew each time. A drawing without a name in it may be one. */
 const STRING = /(?<!\b(?:html|svg))[`'"]\s*<\/?[a-z][\w-]*[\s/>]/;
 const DRAWINGS = /^features\/(?:floorplan\/|music\/icons\.ts$)/;
+/** A command to a device, written out. How each kind is asked is in its folder of `devices/`, for every card the same. */
+const COMMAND = /\b(?:call|callService)(?:\?\.)?\(\s*['"](?:light|switch|cover|climate|lock|media_player|scene|vacuum|water_heater|fan|humidifier)['"]/;
 /** The only place that registers a card, so a card has one folder to look in, and importing a feature adds no card. */
 const CARD = /^cards\/[^/]+\/index\.ts$/;
 /** Puts every card in one file, and does nothing else. */
@@ -49,6 +51,7 @@ export function problems(sources: Source[]) {
       const brand = code.match(BRANDS)?.[0];
       if (brand) out.push(`${path}: names a brand`);
     }
+    if (layer !== 'devices' && COMMAND.test(code)) out.push(`${path}: writes a command to a device, not from devices/`);
     if (/^import [^;]*\bdefineCard\b/m.test(text) && !CARD.test(path)) out.push(`${path}: registers a card outside src/cards/<name>/index.ts`);
     if (path !== DRAWS && /from ['"]lit-html/.test(code)) out.push(`${path}: imports lit-html, not ${DRAWS}`);
     if (/\b(?:inner|outer)HTML\b|\binsertAdjacentHTML\b/.test(code)) out.push(`${path}: writes HTML into the page, not with draw()`);

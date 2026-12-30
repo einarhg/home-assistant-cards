@@ -2,7 +2,9 @@ import { isMissing, attrOf, openMoreInfo, stateOf } from '../../core/ha.ts';
 import type { HassStates, ServiceData } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
 import { say } from '../../core/say.ts';
-import { canDo, playPosition, rememberSeek, trackTime } from '../../devices/player/player.ts';
+import {
+  canDo, muteCall, playerCall, playPosition, rememberSeek, repeatCall, seekCall, shuffleCall, trackTime, volumeCall,
+} from '../../devices/player/player.ts';
 
 type Call = (domain: string, service: string, data: ServiceData) => unknown;
 /** What a tap on Repeat asks for, by how it is now. */
@@ -47,7 +49,7 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
   };
   const seek = (id: string, position: number) => {
     const { hass, call } = ctx();
-    call('media_player', 'media_seek', { entity_id: id, seek_position: Math.round(position) });
+    call(...seekCall(id, Math.round(position)));
     rememberSeek(id, position);
     tickPlayers(root, hass);
   };
@@ -57,15 +59,15 @@ export function bindPlayer(root: ShadowRoot | HTMLElement, ctx: () => PlayerCont
     if (!el || !id) return;
     ev.stopPropagation();
     const { hass, call, card, library } = ctx();
-    const media = (service: string, data: ServiceData = {}) => call('media_player', service, { entity_id: id, ...data });
+    const media = (does: Parameters<typeof playerCall>[1]) => call(...playerCall(id, does));
     const act = el.getAttribute('data-pl');
     if (act !== 'lib' && act !== 'info' && isMissing(stateOf(hass, id))) return;
     if (act === 'pp') media('media_play_pause');
     else if (act === 'stop' && canDo(hass, id, 'stop')) media('media_stop');
     else if (act === 'prev') media('media_previous_track');
     else if (act === 'next') media('media_next_track');
-    else if (act === 'shuf') media('shuffle_set', { shuffle: !attrOf(hass, id, 'shuffle') });
-    else if (act === 'rep') media('repeat_set', { repeat: NEXT_REPEAT[String(attrOf(hass, id, 'repeat') || 'off')] ?? 'off' });
+    else if (act === 'shuf') call(...shuffleCall(id, !attrOf(hass, id, 'shuffle')));
+    else if (act === 'rep') call(...repeatCall(id, NEXT_REPEAT[String(attrOf(hass, id, 'repeat') || 'off')] ?? 'off'));
     else if (act === 'mute') toggleMute(call, hass, id);
     else if (act === 'power') media(stateOf(hass, id) === 'off' ? 'turn_on' : 'turn_off');
     else if (act === 'info') openMoreInfo(card, id);
@@ -130,8 +132,8 @@ export function tickPlayers(root: ShadowRoot | HTMLElement | undefined, hass: Ha
 }
 
 export const toggleMute = (call: Call, hass: HassStates | undefined, id: string) =>
-  call('media_player', 'volume_mute', { entity_id: id, is_volume_muted: !attrOf(hass, id, 'is_volume_muted') });
+  call(...muteCall(id, !attrOf(hass, id, 'is_volume_muted')));
 
 /** Sets the volume from a 0–100 slider value. */
 export const setVolume = (call: Call, id: string, value: string | number) =>
-  call('media_player', 'volume_set', { entity_id: id, volume_level: clamp(parseInt(String(value), 10) / 100, 0, 1) });
+  call(...volumeCall(id, parseInt(String(value), 10)));

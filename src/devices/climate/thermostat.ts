@@ -10,6 +10,7 @@ import { celsius } from '../../core/units.ts';
 import type { Units } from '../../core/units.ts';
 import type { Home } from '../../home/home.ts';
 import { tempColor } from '../../ui/colors.ts';
+import type { Call } from '../facts.ts';
 import type { CardHost } from '../../ui/host.ts';
 
 /** The temperatures on a dial, and what a thermostat that doesn't say gets. */
@@ -47,6 +48,10 @@ const MODES: Readonly<Record<string, Word | undefined>> = {
 };
 /** A mode in words: "heat_cool" is "Heat/cool". */
 export const modeName = (mode: string) => (MODES[mode] ? say(MODES[mode]) : humanize(mode));
+export const modeCall = (id: string | undefined, mode: string | undefined): Call => ['climate', 'set_hvac_mode', { entity_id: id, hvac_mode: mode }];
+const targetCall = (id: string, target: Target): Call => ['climate', 'set_temperature', {
+  entity_id: id, ...(typeof target === 'number' ? { temperature: target } : { target_temp_low: target[0], target_temp_high: target[1] }),
+}];
 /** What it says it is doing (`hvac_action`), in a word. "off" in another mode than off means that it rests. */
 const DOING: Readonly<Record<string, Word | undefined>> = {
   heating: 'Heating', preheating: 'Heating', cooling: 'Cooling', drying: 'Drying', fan: 'Fan', defrosting: 'Defrosting', idle: 'Idle', off: 'Idle',
@@ -163,7 +168,6 @@ export class ThermostatTargets {
 
   set(id: string, value: Target, delay = 0) {
     clearTimeout(this.pending.get(id)?.timer);
-    const target = typeof value === 'number' ? { temperature: value } : { target_temp_low: value[0], target_temp_high: value[1] };
     const send = async () => {
       clearTimeout(item.timer);
       item.sent = true;
@@ -171,7 +175,7 @@ export class ThermostatTargets {
         this.pending.delete(id);
         if (this.card.isConnected) this.card.redraw();
       }, 5000);
-      const accepted = await this.card.call('climate', 'set_temperature', { entity_id: id, ...target });
+      const accepted = await this.card.call(...targetCall(id, value));
       if (!accepted && this.pending.get(id) === item) {
         clearTimeout(item.timer);
         this.pending.delete(id);

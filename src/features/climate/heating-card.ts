@@ -1,6 +1,6 @@
 // Heating by room, a page of its own: every room with a thermostat and its last 24 hours, and the room picked beside them.
 
-import { readThermostat, targetText, ThermostatTargets } from '../../devices/climate/thermostat.ts';
+import { modeCall, readThermostat, targetText, ThermostatTargets } from '../../devices/climate/thermostat.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { openMoreInfo } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
@@ -69,7 +69,7 @@ export class Heating extends BaseCard<object, Hass> {
     if (!room) return;
     if (a === 'details') openMoreInfo(this, room.climate);
     if (a === 'lower' || a === 'raise') this.targets.step(room.climate, a === 'raise' ? 1 : -1);
-    if (a === 'mode') void this.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: v });
+    if (a === 'mode') void this.call(...modeCall(room.climate, v));
   }
   private view(room: HeatedRoom) {
     return { metric: this.metric, past: this.past, pending: this.targets.get(room.climate) };

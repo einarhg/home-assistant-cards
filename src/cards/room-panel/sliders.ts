@@ -2,6 +2,7 @@
 // nor for a moment after a change, until HA reports it.
 
 import { dragBrightness } from '../../devices/light/brightness.ts';
+import { lightCall } from '../../devices/light/lights.ts';
 import { dragDial } from '../../features/climate/dial.ts';
 import { bindLevelKeys, dragLevel, scaleEnds } from '../../ui/level-bar.ts';
 import { amountText } from './alarm.ts';
@@ -47,7 +48,7 @@ export class Sliders {
         dragLevel(bar, ev, {
           lo: warmth.lo, hi: warmth.hi, step: 50, ends: scaleEnds(bar),
           onEnd: (kelvin) => {
-            if (kelvin != null) void card.call('light', 'turn_on', { entity_id: warmth.ids, color_temp_kelvin: kelvin });
+            if (kelvin != null) void card.call(...lightCall(warmth.ids, { color_temp_kelvin: kelvin }));
             done(kelvin != null);
           },
         });

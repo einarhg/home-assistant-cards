@@ -11,6 +11,7 @@ import { barHtml, itemsHtml, openedHtml, searchHtml, topHtml } from './browser-v
 import { fields, pictureUrl } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
+import { shuffleCall } from '../../devices/player/player.ts';
 import type { Folder, LibraryHass, MediaItem, PlayerModule } from '../../devices/player/types.ts';
 import { CSS, EMBEDDED_CSS } from './browser-styles.ts';
 
@@ -239,7 +240,7 @@ class MusicLibrary extends HTMLElement {
     const { latest: hass, library } = this;
     if (!hass?.callService || !library || !item) return;
     const mode = this.mode;
-    const order = shuffle == null ? undefined : hass.callService('media_player', 'shuffle_set', { entity_id: this.entity, shuffle });
+    const order = shuffle == null ? undefined : hass.callService(...shuffleCall(this.entity, shuffle));
     const accepted = Promise.resolve(order).catch(() => {})
       .then(() => hass.callService?.(...library.play(this.entity, item, mode === 'add')))
       .then(() => {

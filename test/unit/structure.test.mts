@@ -30,6 +30,8 @@ test('each rule is noticed when it is broken', () => {
   assert.match(found('devices/cover.ts', "import './vacuum/general.ts';")[0]!, /neighbour/);
   assert.deepEqual(found('devices/vacuum/general.ts', "import { moduleFinder } from '../registry.ts';"), []);
   assert.match(found('cards/one/index.ts', "const id = 'xiaomi_miot.call';")[0]!, /brand/);
+  assert.match(found('cards/one/index.ts', "void this.call('light', 'turn_on', { entity_id: id });")[0]!, /command to a device/);
+  assert.deepEqual(found('cards/one/index.ts', "void this.call(...lightCall(id, {}));\nthis.call('input_text', 'set_value', {});"), []);
   assert.match(found('features/music/card.ts', "import { BaseCard, defineCard } from '../../ui/base-card.ts';")[0]!, /registers a card/);
   assert.deepEqual(found('cards/music/index.ts', "import { defineCard } from '../../ui/base-card.ts';"), []);
   assert.deepEqual(found('devices/vacuum/xiaomi.ts', "const id = 'xiaomi_miot.call';"), []);

@@ -4,7 +4,7 @@
 import { openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { isWaiting, markEmptied } from '../../devices/appliance/index.ts';
-import { coverName, coverPosition } from '../../devices/cover.ts';
+import { coverCall, coverName, coverPosition } from '../../devices/cover.ts';
 import { runAction } from '../../features/actions/actions.ts';
 import { controlFilm } from '../../features/films/player.ts';
 import { toggleLamp } from '../../features/lights/controls.ts';
@@ -123,7 +123,7 @@ export function wireActions(card: HomeMap) {
       if (position === null) return card.toast(say('Offline'));
       const open = position > 50;
       const says = say(open ? '{name} closes' : '{name} opens', { name: coverName(card.hass, cover) });
-      void card.report(card.call('cover', open ? 'close_cover' : 'open_cover', { entity_id: cover.entity }), says);
+      void card.report(card.call(...coverCall(open ? 'close_cover' : 'open_cover', cover.entity)), says);
     },
     room: (_el, index) => tapRoom(Number(index)),
     wash(_el, id) {

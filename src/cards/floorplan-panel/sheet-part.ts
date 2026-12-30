@@ -2,6 +2,7 @@
 
 import { clamp } from '../../core/num.ts';
 import { say, sayList } from '../../core/say.ts';
+import { modeCall } from '../../devices/climate/thermostat.ts';
 import { lightRow } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
@@ -140,7 +141,7 @@ export class SheetPart {
         if (room?.climate) card.targets.step(room.climate, Number(el.dataset.d));
         return;
       case 'mode':
-        if (room?.climate) void card.call('climate', 'set_hvac_mode', { entity_id: room.climate, hvac_mode: el.dataset.m });
+        if (room?.climate) void card.call(...modeCall(room.climate, el.dataset.m));
         return;
       default:
     }

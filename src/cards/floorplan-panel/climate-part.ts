@@ -5,6 +5,7 @@
 
 import { openMoreInfo } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
+import { modeCall } from '../../devices/climate/thermostat.ts';
 import { METRICS, readingAt } from '../../features/climate/chart.ts';
 import type { Metric } from '../../features/climate/chart.ts';
 import { ChartReader } from '../../features/climate/chart-reader.ts';
@@ -135,7 +136,7 @@ export class ClimatePart {
       case 'details': return void openMoreInfo(card, id);
       case 'lower': return card.targets.step(id, -1);
       case 'raise': return card.targets.step(id, 1);
-      case 'mode': return void card.call('climate', 'set_hvac_mode', { entity_id: id, hvac_mode: value });
+      case 'mode': return void card.call(...modeCall(id, value));
       default:
     }
   }

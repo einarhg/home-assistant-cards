@@ -3,9 +3,12 @@
 import { canLock, openMoreInfo, stateOf } from '../../core/ha.ts';
 import { Pending } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
-import { coverPosition } from '../../devices/cover.ts';
+import { coverCall, coverPosition } from '../../devices/cover.ts';
+import type { CoverCommand } from '../../devices/cover.ts';
 import { lineOf } from '../../devices/facts.ts';
+import { lockCall } from '../../devices/lock.ts';
 import { buttonsOf, callOf, controlsOf, moduleOf, setCall } from '../../devices/other/index.ts';
+import { playerCall } from '../../devices/player/player.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
@@ -14,7 +17,7 @@ import type { Look } from './rows.ts';
 
 /** Locks a door that is unlocked. No card unlocks one. */
 export function lockDoor(card: Pick<CardHost, 'hass' | 'report' | 'call'>, entity: string) {
-  if (canLock(stateOf(card.hass, entity))) void card.report(card.call('lock', 'lock', { entity_id: entity }), say('Locking…'));
+  if (canLock(stateOf(card.hass, entity))) void card.report(card.call(...lockCall(entity)), say('Locking…'));
 }
 
 /** The devices of no kind that a card lists: what can be pressed or set on them. */
@@ -58,12 +61,11 @@ export class DeviceControls {
       case 'lock': lockDoor(card, entity); break;
       case 'press': this.press(id, button); break;
       case 'set': this.set(id, set, to); break;
-      case 'spk': void card.call('media_player', 'media_play_pause', { entity_id: entity }); break;
+      case 'spk': void card.call(...playerCall(entity, 'media_play_pause')); break;
       case 'more': if (entity) openMoreInfo(card, entity); break;
       case 'svc': {
-        const [domain, service] = command.split('.');
-        const entities = entity.split(',').filter((one) => domain !== 'cover' || coverPosition(card.hass, one) !== null);
-        if (domain && service && entities.length) void card.call(domain, service, { entity_id: entities.length > 1 ? entities : entities[0] });
+        const [first, ...others] = entity.split(',').filter((one) => coverPosition(card.hass, one) !== null);
+        if (first) void card.call(...coverCall(command.slice('cover.'.length) as CoverCommand, others.length ? [first, ...others] : first));
         break;
       }
       default: return false;
