@@ -30,7 +30,7 @@ export const problemsHtml = (problems: readonly Problem[], nameOf?: (path: strin
 
 export function found(hass: SetupHass, context?: { home: Home; settings: Settings }) {
   const { home, settings } = context ?? homeStore;
-  return home && isRead() ? reportLines(report(hass, settings, home)) : [];
+  return home && isRead() ? reportLines(report(hass, settings, home, home === homeStore.home && settings === homeStore.settings)) : [];
 }
 
 /** What to tell an LLM about these settings. What only could be added it finds by itself. */

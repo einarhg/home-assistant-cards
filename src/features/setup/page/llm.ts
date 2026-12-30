@@ -19,7 +19,8 @@ const openingOf = (guide: string) => [
   say('Follow {link}, and ask me before you change anything. The cards are version {version}.', { link: guide, version: VERSION }),
 ];
 /** A heading and its lines, as text. */
-const partText = ({ title, lines }: { title: string; lines: readonly string[] }) => `${title}\n${lines.map((line) => `- ${line}`).join('\n')}`;
+const partText = ({ title, lines }: { title: string; lines: readonly string[] }) =>
+  `${title}\n${lines.map((line) => `- ${line.replace(/[\r\n]+/g, ' ')}`).join('\n')}`;
 
 /** What to tell it for a change, with what the page found. The preview and clipboard share the same wording. */
 export function changeRequest(problems: readonly Problem[], report: readonly { title: string; lines: string[] }[]) {

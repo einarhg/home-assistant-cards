@@ -127,7 +127,8 @@ function controlRow(device: Other, control: Control, { armed }: Look) {
     const tap = { ...about, 'data-act': 'set', 'data-to': to ?? '', 'aria-label': `${name}: ${label}` };
     return html`<button class="btn round" ${attributes(tap)} ?disabled=${!to}>${haIcon(icon)}</button>`;
   };
-  return kv(CONTROL_ICONS.number, name, html`<div class="btns step">${step(control.down, say('Lower'), 'mdi:minus')}<output>${says}</output>${
+  return kv(CONTROL_ICONS.number, name, html`<div class="btns step">${step(control.down, say('Lower'), 'mdi:minus')}<button
+    class="btn quiet" data-act="more" data-e=${control.entity} aria-label=${`${name} · ${says}`}><output>${says}</output></button>${
     step(control.up, say('Higher'), 'mdi:plus')}</div>`);
 }
 const controlRows = (hass: HassStates | undefined, device: Other, look: Look) =>

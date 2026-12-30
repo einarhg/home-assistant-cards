@@ -71,8 +71,9 @@ if (/check\.mts$/.test(process.argv[1] ?? '')) {
   if (await all(quick)) process.exit(1);
   let failed = await all([run('test/run.mts', ...flags)]);
   if (full) {
-    const homes = ['example', 'studio', 'townhouse', ...(hasHome('local') ? ['local'] : [])];
+    const homes = ['example', 'studio', 'townhouse', ...(process.env.CARDS_TEST_LOCAL === '1' && hasHome('local') ? ['local'] : [])];
     failed += await all([
+      run('test/collections.mts'),
       oneByOne('test/languages.mts', 'test/names.mts'),
       ...homes.map((home) => run('test/homes.mts', home)),
     ]);

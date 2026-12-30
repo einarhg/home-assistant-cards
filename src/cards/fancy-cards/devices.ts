@@ -4,7 +4,8 @@
 import { say } from '../../core/say.ts';
 import { twoTapCss, ConfirmTap } from '../../ui/confirm-tap.ts';
 import { DeviceControls } from '../../features/device-list/actions.ts';
-import { devicesHtml } from '../../features/device-list/list.ts';
+import { collectionButton, runAction, settleActions } from '../../features/actions/actions.ts';
+import { collectionHtml, devicesHtml } from '../../features/device-list/list.ts';
 import { deviceListCss, deviceRowsCss } from '../../features/device-list/styles.ts';
 import { watched } from '../../features/device-list/watched.ts';
 import { HeaterFeed } from '../../devices/heater/feed.ts';
@@ -19,6 +20,10 @@ import { FancyCard, fancyControls } from './base.ts';
 class DevicesCard extends FancyCard {
   private confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
   private controls = new DeviceControls(this, this.confirm);
+  private refresh?: ReturnType<typeof setInterval> | undefined;
+  override start() {
+    if (this.home.devices.some(d => d.kind === 'other' && d.module)) this.refresh = setInterval(() => this.redraw(), 60000);
+  }
   private heaters = new HeaterFeed();
 
   constructor() {
@@ -31,12 +36,18 @@ class DevicesCard extends FancyCard {
   }
 
   override signature(hass: typeof this.hass) {
-    return this.sigOf(hass, this.home.devices.flatMap(watched)) + '|' + this.confirm.armed;
+    return this.sigOf(hass, [...this.home.devices.flatMap(watched), ...this.home.actions.map(a => a.run)]) + '|' + this.confirm.armed;
   }
 
-  override onAction(data: DOMStringMap) { this.controls.tap(data); }
+  override onAction(data: DOMStringMap) {
+    if (data.act !== 'collection') return void this.controls.tap(data);
+    const action = this.home.actions.find(a => a.id === data.collection);
+    if (action) runAction(this, action, this.confirm);
+    this.redraw();
+  }
 
   override stop() {
+    clearInterval(this.refresh);
     this.heaters.stop();
     this.confirm.clear();
   }
@@ -44,6 +55,13 @@ class DevicesCard extends FancyCard {
   override render() {
     const { hass, home, config: { name } } = this;
     if (hass) this.heaters.follow(hass, home, () => this.redraw());
+    const id = this.config.collection;
+    if (id) {
+      settleActions(hass, home.actions, this.confirm);
+      const title = home.collections?.find(c => c.id === id)?.name ?? id;
+      return html`<ha-card class="card"><h2>${name ?? title}</h2>${collectionHtml(hass, home, id, { ...this.controls.look, alone: true },
+        action => collectionButton(hass, this.confirm.armed, action, true))}</ha-card>`;
+    }
     const rooms = devicesHtml(hass, home, warnings(hass, home), { ...this.controls.look, alone: true });
     return html`<ha-card class="card"><h2>${name ?? say('All devices')}</h2>${
       rooms.length ? html`<div class="rooms">${rooms}</div>` : html`<p>${say('This home has no devices in its settings yet.')}</p>`}</ha-card>`;

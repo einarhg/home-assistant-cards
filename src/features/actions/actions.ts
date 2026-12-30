@@ -5,11 +5,19 @@ import { say } from '../../core/say.ts';
 import { allLightsOff } from '../../devices/light/room-lights.ts';
 import type { Action } from '../../home/home.ts';
 import type { HassStates } from '../../core/ha.ts';
-import { armedKey } from '../../ui/confirm-tap.ts';
+import { html, attributes } from '../../ui/html.ts';
+import { armedAttributes, twoTapName, armedKey } from '../../ui/confirm-tap.ts';
 import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
 
 type Host = Pick<CardHost, 'home' | 'hass' | 'toast' | 'report' | 'call' | 'redraw'>;
+
+export function collectionButton(hass: HassStates | undefined, armed: string | null, action: Action, alone = false) {
+  const waits = armed === actionKey(hass, action);
+  return html`<button class="btn" ${attributes(alone ? { 'data-act': 'collection' } : {})} data-collection=${action.id}
+    ${attributes(armedAttributes(waits, action.name))}>${
+    twoTapName(waits, action.name)}</button>`;
+}
 
 const domainOf = (run: string) => run.split('.')[0]!;
 /** What a tap on a button does now. It stops a script that runs, and turns a switch over. */

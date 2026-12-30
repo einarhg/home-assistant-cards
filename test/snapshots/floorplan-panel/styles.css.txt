@@ -1014,16 +1014,20 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 :host(.v2:is(.isport,.stacked).chores) .cl-top :is(.bot,.bat){width:42px;height:42px}
 :host(.v2:is(.isport,.stacked).chores) .cl-go .btn{min-height:48px}
 :host(.isport.chores) .rchip.no{display:none}
-:host(:not(:is(.security,.energy))) .dt{display:none!important}
-:host(:is(.security,.energy)) .rc:not(.dt){display:none!important}
-:host(:is(.security,.energy)) .glow{opacity:.25}
-:host(:is(.security,.energy)) :is(.fx,.spk,.cinema,.vdot,.vtrail){opacity:0;visibility:hidden;pointer-events:none}
-:host(:is(.security,.energy)) :is(.bulbs,.bulbh,.tvl,.radglow,.steam){opacity:0;pointer-events:none}
+:host(:not(:is(.collection,.security,.energy))) .dt{display:none!important}
+:host(:is(.collection,.security,.energy)) .rc:not(.dt){display:none!important}
+:host(:is(.collection,.security,.energy)) .glow{opacity:.25}
+:host(:is(.collection,.security,.energy)) :is(.fx,.spk,.cinema,.vdot,.vtrail){opacity:0;visibility:hidden;pointer-events:none}
+:host(:is(.collection,.security,.energy)) :is(.bulbs,.bulbh,.tvl,.radglow,.steam){opacity:0;pointer-events:none}
 :host(.security) .bd:not([data-on=security]){opacity:0;visibility:hidden;pointer-events:none}
 :host(.energy) .bd:not([data-on=energy]){opacity:0;visibility:hidden;pointer-events:none}
+:host(.collection) .bd{visibility:hidden;pointer-events:none}
 .dt .kv{flex-wrap:nowrap}
 .dt .kv .btns{flex:none}
 .dt .facts div+div{margin-top:calc(var(--s,1px)*2)}
+.collection-links{display:flex;gap:calc(var(--s,1px)*6);flex-wrap:wrap}
+.collection-links:not(:empty){margin-top:calc(var(--s,1px)*8)}
+.collection-links a{color:inherit;text-decoration:none}
 .dev-room{padding:calc(var(--s,1px)*12) calc(var(--s,1px)*14);min-width:0}
 .dev-room>h3{margin:0 0 calc(var(--s,1px)*6);font-size:calc(var(--s,1px)*15);font-weight:600;overflow-wrap:anywhere}
 .dev-room.warns>h3{color:#f5b66e}

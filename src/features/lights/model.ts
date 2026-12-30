@@ -9,14 +9,14 @@ import { lampsOf } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { sceneIds } from '../../devices/light/scenes.ts';
 import type { SceneRoom } from '../../devices/light/scenes.ts';
-import { lampsOnPlan } from '../../home/home.ts';
+import { lampsOnPlan, lightGroups } from '../../home/home.ts';
 import type { Home, HomeLamp } from '../../home/home.ts';
 
 export interface LightList { rows: LightRow[]; row: LightRow }
 
 /** All that the plan and the rooms' lights show of the lights: each of them, the groups they are in, and the scenes of the open rooms. */
 export function watchedLights(hass: HassStates | undefined, home: Home, ...open: (SceneRoom | undefined)[]) {
-  const roots = [...lampsOnPlan(home).flatMap(({ lights }) => lights), ...home.lit.flatMap(({ light, moreLights }) => [light, ...moreLights])];
+  const roots = [...lampsOnPlan(home).flatMap(({ lights }) => lights), ...lightGroups(home)];
   return [...lightTree(hass, roots).ids, ...open.flatMap((room) => sceneIds(hass, room))];
 }
 

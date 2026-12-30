@@ -220,7 +220,10 @@
 <div aria-label="How often it has run" role="group"><span>How often it has run</span>
 <div class="picker">
 <button class="btn" aria-expanded="false" aria-label="How often it has run: sensor.demo_washing_machine_completed_count" data-at="devices/1/entities/cycles" data-do="f-open"><span>sensor.demo_washing_machine_completed_count<small>3</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div></details>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
+<div class="new">
+<input aria-label="Name of another entity" autocapitalize="none" autocomplete="off" name="f-fresh" placeholder="battery" spellcheck="false">
+<button class="btn" data-at="devices/1/entities" data-do="f-free" disabled="">Add</button></div></details>
 <div class="field">
 <div aria-label="Sensors that are on when something is wrong" role="group"><span>Sensors that are on when something is wrong</span>
 <div class="rows">
@@ -266,6 +269,10 @@
 <p id="hint-devices/1/tab" class="hint">It shows there besides its room, once the home has that tab. Locks, doors and detectors are on Security without a choice.</p></div>
 <details open="">
 <summary>More</summary>
+<div class="field">
+<div aria-label="Parameters" role="group"><span>Parameters</span>
+<button class="btn" data-at="devices/1/parameters" data-do="f-add">
+<ha-icon icon="mdi:plus"></ha-icon>Add one</button></div></div>
 <div class="field">
 <label><span>Its entry in Home Assistant’s integrations</span>
 <input aria-describedby="hint-devices/1/config_entry" autocomplete="off" name="devices/1/config_entry"></label>

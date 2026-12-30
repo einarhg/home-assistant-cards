@@ -11,6 +11,7 @@ import { geometry } from './plan.ts';
 import type { Point } from './plan.ts';
 import { BACKGROUND_STYLES, settings as rules, TABS } from './settings.ts';
 import type { ActionSettings, BackgroundStyle, DeviceSettings, DeviceTab, FloorSettings, RoomSettings, Screen, Settings, Tab } from './settings.ts';
+import { checkExtensions } from './extensions.ts';
 import type { Problem } from './rules.ts';
 
 export interface Room {
@@ -126,6 +127,7 @@ export interface Home {
   main?: Room | undefined;
   devices: Device[];
   actions: Action[];
+  collections?: NonNullable<Settings['home']>['collections'];
   climateModes: string[];
   separateLights: string[];
   /** From how many percent down the battery of a thermostat or a radiator's valve is low, when the home says so. */
@@ -306,13 +308,14 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   const tv = set.films?.tv;
   if (tv && !devices.some((d) => d.kind === 'tv' && d.id === tv)) problem('films.tv', say('there is no TV {id} in devices', quoted(tv)));
 
+  const collections = checkExtensions(set, known, problems);
   const lit = rooms.filter((r): r is Home['lit'][number] => !!r.light);
   const home: Home = {
     timeZone: zone, units: unitsOf(shows, set.home), weather: set.home?.weather, weatherWarnings: set.home?.weather_warnings, sun: 'sun.sun',
     backgroundStyle: set.home?.background_style ?? BACKGROUND_STYLES[0],
     guestMode: set.home?.guest_mode,
     outside: find(set.home?.outside, 'home.outside'), main: find(set.home?.main_room, 'home.main_room') ?? lit[0] ?? rooms[0],
-    rooms, lit, devices, floors, films: set.films && { ...set.films, lamps: set.films.lamps ?? [] },
+    rooms, lit, devices, floors, ...(collections && { collections }), films: set.films && { ...set.films, lamps: set.films.lamps ?? [] },
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }, i, all) => ({
       ...a, show, message: message ?? a.name, key: all.findIndex(({ run }) => a.run === run) === i ? a.run : a.run + '#' + i,
     })),
@@ -322,6 +325,9 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   };
   return problems.length ? { problems, missing } : { home, problems, missing };
 }
+
+export const lightRooms = (home: Pick<Home, 'rooms'>) => home.rooms.filter(r => r.light || r.moreLights.length);
+export const lightGroups = (home: Pick<Home, 'rooms'>) => lightRooms(home).flatMap(r => r.light ? [r.light, ...r.moreLights] : r.moreLights);
 
 /** The devices of a kind, in the order of the settings. */
 export const devicesOf = <K extends Kind>(home: Home, kind: K) => home.devices.filter((d) => d.kind === kind) as Device<K>[];
@@ -339,7 +345,8 @@ export const devicesOn = (home: Home, tab: DeviceTab) => home.devices.filter((de
 export const mainPlayer = (home: Home) => devicesOf(home, 'player').find((p) => p.main) ?? devicesOf(home, 'player')[0];
 /** An option of a card on a dashboard that names something this home doesn't have, or undefined. */
 export function unknownOption(home: Home, options: Readonly<Record<string, unknown>>, kind?: Kind) {
-  const names = { room: home.rooms, floor: home.floors, vacuum: devicesOf(home, 'vacuum'), device: kind ? devicesOf(home, kind) : home.devices };
+  const names = { collection: home.collections ?? [], room: home.rooms, floor: home.floors,
+    vacuum: devicesOf(home, 'vacuum'), device: kind ? devicesOf(home, kind) : home.devices };
   return Object.entries(names).flatMap(([option, list]) => {
     const id = options[option];
     return id == null || list.some((one) => one.id === id) ? [] : [{ option, id: String(id), known: list.map((one) => one.id) }];

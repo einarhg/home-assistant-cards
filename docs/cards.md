@@ -667,7 +667,7 @@ These work on any dashboard.
 | `custom:fancy-rooms-card` | Room tiles with their lights. A tap switches the lights that go with the room's power button | |
 | `custom:fancy-vacuum-card` | A robot: start, or stop and go home | `device` |
 | `custom:fancy-music-card` | A player, with the music library | `device`, `name` |
-| `custom:fancy-devices-card` | Every device by room, what needs a look first, with what can be done there. New in 2.29.0 | `name` |
+| `custom:fancy-devices-card` | Every device by room, what needs a look first, with what can be done there. New in 2.29.0 | `name`, optional [`collection` ID](tabs.md#collections) |
 
 A card with `device` set accepts only an ID of the right kind. Leave it out to use the default. Home Assistant's list of cards has these with **Fancy** in
 front of their names.

@@ -8,7 +8,8 @@ import { say } from '../../core/say.ts';
 import type { HomeMap } from './card.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
-import { DEVICE_TABS, TABS } from '../../home/settings.ts';
+import { tabsOf } from '../../home/tabs.ts';
+import { TABS } from '../../home/settings.ts';
 import type { Tab } from '../../home/settings.ts';
 import { draw, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
@@ -22,25 +23,11 @@ const LOOK: Record<Tab, { name: Word; icon: string }> = {
   energy: { name: 'Energy', icon: 'home-lightning-bolt-outline' },
 };
 
-/** The ones that a home has without picking any. */
-const USUAL = TABS.filter((tab) => !DEVICE_TABS.some((one) => one === tab));
-
-/** The tabs this home picked, or else the usual ones, as far as it has something for them. Security and Energy say themselves what is missing. */
-export function tabsOf(home: Home) {
-  const has: Record<Tab, boolean> = {
-    home: true,
-    lights: home.lit.length > 0 || home.floors.some((floor) => floor.rooms.some((room) => room.lamps.length)),
-    climate: home.rooms.some((room) => room.climate || room.temperature || room.humidity),
-    chores: devicesOf(home, 'vacuum').length + devicesOf(home, 'appliance').length > 0,
-    security: true, energy: true,
-  };
-  return (home.tabs ?? USUAL).filter((tab) => has[tab]);
-}
-
-function tabsHtml(home: Home, open: Tab) {
+function tabsHtml(home: Home, open: string) {
   const icon = (tab: Tab) => (tab === 'chores' && !devicesOf(home, 'vacuum').length ? 'washing-machine' : LOOK[tab].icon);
   return html`${tabsOf(home).map((tab) => html`<button data-tab=${tab} aria-current=${tab === open ? 'page' : nothing}>${
-    haIcon(`mdi:${icon(tab)}`)}<span>${say(LOOK[tab].name)}</span></button>`)}`;
+    haIcon(home.collections?.find(c => c.id === tab)?.icon ?? (TABS.some(t => t === tab) ? `mdi:${icon(tab as Tab)}` : 'mdi:view-grid'))}<span>${
+    home.collections?.find(c => c.id === tab)?.name ?? say(LOOK[tab as Tab].name)}</span></button>`)}`;
 }
 
 /**
@@ -55,7 +42,7 @@ const LEAST_SUMMARY = 110, SENTENCE = 230, WIDE = 1060;
 
 export class TabsPart {
   card: HomeMap;
-  tab: Tab = 'home';
+  tab: string = 'home';
   private dashboard = '';
   /** What the address was last. */
   private hash = '';
@@ -127,7 +114,7 @@ export class TabsPart {
   };
 
   /** The tab that shows without one in the address. */
-  private get first(): Tab {
+  private get first(): string {
     const tabs = tabsOf(this.card.home);
     return tabs.includes('home') ? 'home' : tabs[0] ?? 'home';
   }
@@ -149,6 +136,7 @@ export class TabsPart {
 
   /** The styles go by the tab that is open. */
   mark() {
+    this.card.classList.toggle('collection', !!this.card.home.collections?.some(c => c.id === this.tab));
     for (const tab of TABS) if (tab !== 'home') this.card.classList.toggle(tab, tab === this.tab);
   }
 
@@ -174,11 +162,11 @@ export class TabsPart {
   }
 
   /** This home has the tab. */
-  has(tab: Tab) {
+  has(tab: string) {
     return tabsOf(this.card.home).includes(tab);
   }
 
-  open(tab: Tab) {
+  open(tab: string) {
     if (!this.has(tab)) return;
     if (tab === this.tab) {
       if (tab === 'home') this.card.clear();
@@ -190,7 +178,7 @@ export class TabsPart {
     if (tab === 'lights') this.card.lights.hint();
   }
 
-  private show(tab: Tab) {
+  private show(tab: string) {
     if (tab === this.tab) return;
     this.tab = tab;
     this.card.showTab(tab);

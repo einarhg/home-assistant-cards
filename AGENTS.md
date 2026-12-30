@@ -17,6 +17,12 @@ and keeping the code in good order through every change, matters more than being
 | Test or release | [docs/development.md](docs/development.md) |
 | Question why something is built this way | [docs/decisions.md](docs/decisions.md) |
 
+## Household setup or project development
+
+For household requests follow [the local workflow](docs/setup.md#customize-an-installed-home).
+Finish in the household's settings whenever possible. A reusable improvement can be offered upstream separately.
+The repository change, commit and push instructions apply to requested project development only.
+
 ## 1. Decide where it belongs
 
 Before writing anything, ask these in order. The first yes decides.
@@ -53,7 +59,7 @@ When a home has a device or brand without support, say so and offer to build a m
 works now, what is missing and what you would build. [docs/devices.md](docs/devices.md) has the steps and an example.
 Don't work around it in a card or the settings, and don't leave the device out silently.
 
-Decide with the owner whether it is [private or a pull request](docs/devices.md#private-or-a-pull-request). A private one
+Start [privately](docs/devices.md#private-or-a-pull-request) and offer a contribution separately. A private one
 lives in the home's settings, never in this repository. Nothing about a home becomes public without its owner's yes.
 
 ## 3. Keep the structure

@@ -26,8 +26,12 @@ export const modulesOf = (kind: unknown): readonly Described[] =>
 function moduleOptions(settings: Settings, at: string): Options {
   const kind = at.startsWith('films') ? 'film' : (valueAt(settings, stepsOf(at).slice(0, -1).join('/')) as { kind?: string }).kind;
   const known: readonly { id: string; name: string }[] = kind === 'film' ? filmModules : modulesOf(kind);
-  const own = Object.keys(settings.modules ?? {}).filter((id) => !known.some((module) => module.id === id));
-  return [...known.filter(({ id }) => id !== 'general').map(({ id, name }): [string, string] => [id, sayWord(name)]),
+  const own = Object.keys(settings.modules ?? {}).filter((id) => {
+    const spec = settings.home?.adapters?.find(a => a.id === id);
+    return (!spec || spec.kind === kind) && !known.some(module => module.id === id);
+  });
+  const available = known.filter(({ id }) => id !== 'general' && !settings.home?.adapters?.some(a => a.id === id && a.kind !== kind));
+  return [...available.map(({ id, name }): [string, string] => [id, sayWord(name)]),
     ...own.map((id): [string, string] => [id, say('{id} (your own)', { id })])];
 }
 

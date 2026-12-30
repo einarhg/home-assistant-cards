@@ -196,7 +196,7 @@ export class ThingsMode extends Mode {
       ? html`<button class="btn" data-do=${what}
       data-entity=${data.entity ?? ''} data-device=${data.device ?? ''} aria-label=${say('Put {name} on the plan', { name })}>${
         say('Put it there')}</button>` : ''}</li>`;
-    const lights = report(hass, settings, home).notOnPlan;
+    const lights = report(hass, settings, home, false).notOnPlan;
     const devices = home.devices.filter(({ id, kind }) => !placed.has(id) && kind !== 'person');
     const count = rooms.length + lights.length + devices.length;
     return count ? html`<details class="unplaced"><summary>${say('Not on the plan')} <b>${count}</b></summary>

@@ -7,6 +7,18 @@ type HomeSettings = NonNullable<Settings['home']>;
 type Films = NonNullable<Settings['films']>;
 
 export const HOME: LabelsOf<HomeSettings> = {
+  adapters: { name: 'Module settings', rare: true, inside: {
+    id: { name: 'ID' }, kind: { name: 'Kind' }, base: { name: 'Base module' },
+    roles: { name: 'Entity roles', inside: { id: { name: 'ID' }, domain: { name: 'Domain' }, required: { name: 'Required' } } },
+    parameters: { name: 'Parameters', inside: { id: { name: 'ID' }, min: { name: 'Lower bound' }, max: { name: 'Upper bound' } } },
+  } },
+  collections: { name: 'Collections', rare: true, inside: {
+    id: { name: 'ID' }, name: { name: 'Name' }, icon: { name: 'Icon' }, map: { name: 'On the map' },
+    sections: { name: 'Sections', inside: {
+      name: { name: 'Name' }, devices: { name: 'Devices' }, actions: { name: 'Buttons' },
+      links: { name: 'Links', inside: { name: { name: 'Name' }, page: { name: 'Dashboard' } } },
+    } },
+  } },
   language: { name: 'Language', empty: 'What each person has in their profile' },
   clock: { name: 'Clock', empty: 'What each person has in their profile', choices: { 12: '12 hours', 24: '24 hours [clock]' } },
   main_room: { name: 'Main room', hint: 'It is open first, and on a room panel without a room of its own.', empty: 'The first room with a light' },
@@ -37,6 +49,7 @@ export const HOME: LabelsOf<HomeSettings> = {
 };
 
 export const ACTION: LabelsOf<ActionSettings> = {
+  id: { name: 'ID', rare: true },
   name: { name: 'Name' },
   short: { name: 'Shorter name for the map' },
   run: { name: 'What it runs' },

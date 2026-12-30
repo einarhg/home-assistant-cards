@@ -114,6 +114,7 @@
 <li><b>Whether the finished load is still inside</b>
 <div><span>Laundry waiting<small>Off · input_boolean.demo_laundry_waiting</small></span>
 <ha-icon icon="mdi:arrow-right"></ha-icon><span>Stays</span></div></li></ul>
+<p class="note">Device module · home-connect → The basics</p>
 <div class="gone"><strong>These use the old one. Change them in Home Assistant:</strong>
 <ul>
 <li>

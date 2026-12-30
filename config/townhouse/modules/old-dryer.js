@@ -5,7 +5,8 @@
 export default ({ base, numberOf }) => ({
   read(hass, dryer) {
     const state = base.read(hass, dryer);
-    const hot = (numberOf(hass, dryer.entities?.drum) ?? 0) > 105;
+    const cool = dryer.parameters?.find(p => p.id === 'cool')?.value ?? 105;
+    const hot = (numberOf(hass, dryer.entities?.drum) ?? 0) > cool;
     return state.off && hot ? { ...state, off: false, says: 'Cooling down' } : state;
   },
 });

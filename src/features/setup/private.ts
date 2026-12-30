@@ -24,6 +24,10 @@ export interface PrivateReport {
 }
 
 const PROJECT = new Set([...vacuumModules, ...applianceModules, ...playerModules, ...filmModules, ...otherModules].map(({ id }) => id));
+const knownFor = (kind: string, id: string) => {
+  const modules = { vacuum: vacuumModules, appliance: applianceModules, player: playerModules, other: otherModules, film: filmModules };
+  return modules[kind as keyof typeof modules]?.some(m => m.id === id);
+};
 const moduleIn = (device: Device) => ('module' in device ? device.module : undefined);
 
 /** Asks a device's module everything there is to read. One that fails is put aside. */
@@ -50,15 +54,16 @@ function ask(hass: SetupHass, home: Home, device: Device) {
 }
 
 /** The home's private modules, and the devices that ask for a module that is nowhere. The film menu can too. */
-export function privateModules(hass: SetupHass, settings: unknown, home: Home): { own: PrivateReport[]; nowhere: { name: string; module: string }[] } {
+export function privateModules(hass: SetupHass, settings: unknown, home: Home, active = true): {
+  own: PrivateReport[]; nowhere: { name: string; module: string }[] } {
   const ids = Object.keys(isRecord(settings) && isRecord(settings.modules) ? settings.modules : {});
   const own = ids.map((id): PrivateReport => {
     const devices = home.devices.filter((device) => moduleIn(device) === id);
-    if (privateModule(id)) for (const device of devices) ask(hass, home, device);
-    return { id, devices, films: home.films?.module === id, trouble: privateModule(id)?.trouble, replaces: PROJECT.has(id) };
+    if (active && privateModule(id)) for (const device of devices) ask(hass, home, device);
+    return { id, devices, films: home.films?.module === id, trouble: active ? privateModule(id)?.trouble : undefined, replaces: PROJECT.has(id) };
   });
-  const asked = [...home.devices.map((device) => ({ name: device.name, module: moduleIn(device) })),
-    ...(home.films ? [{ name: home.films.name ?? say('Movie night'), module: home.films.module }] : [])];
-  const nowhere = asked.flatMap(({ name, module }) => (module && !PROJECT.has(module) && !ids.includes(module) ? [{ name, module }] : []));
+  const asked = [...home.devices.map((device) => ({ kind: device.kind, name: device.name, module: moduleIn(device) })),
+    ...(home.films ? [{ kind: 'film', name: home.films.name ?? say('Movie night'), module: home.films.module }] : [])];
+  const nowhere = asked.flatMap(({ kind, name, module }) => (module && !knownFor(kind, module) && !ids.includes(module) ? [{ name, module }] : []));
   return { own, nowhere };
 }

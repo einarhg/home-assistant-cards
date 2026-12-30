@@ -3,6 +3,13 @@
   "home": {
     "language": "en", "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"], "thermostat_low_battery": 10,
     "background_style": "abstract",
+    "adapters": [
+      { "id": "old-dryer", "kind": "appliance", "base": "general", "roles": [{ "id": "drum", "domain": "sensor" }],
+        "parameters": [{ "id": "cool", "min": 60, "max": 150 }] }
+    ],
+    "collections": [
+      { "id": "utilities", "name": "Utilities", "sections": [{ "name": "Garage", "devices": ["dryer"], "actions": ["garage"] }] }
+    ],
     "tabs": ["home", "lights", "climate", "chores", "security", "energy"],
     "settings_lock": "script.save_guard",
     "ignored_findings": ["light.garden_party#offline"]
@@ -24,7 +31,7 @@
     { "id": "robot-down", "kind": "vacuum", "name": "Dusty", "room": "kitchen", "entity": "vacuum.downstairs", "at": [600, 330] },
     { "id": "robot-up", "kind": "vacuum", "name": "Sweeps", "room": "landing", "entity": "vacuum.upstairs", "entities": { "battery": "sensor.upstairs_battery" }, "at": [70, 380] },
     { "id": "dishwasher", "kind": "appliance", "type": "dishwasher", "room": "kitchen", "at": [330, 75], "entity": "sensor.dishwasher_status", "entities": { "time_left": "sensor.dishwasher_remaining_time", "stop": "button.dishwasher_stop" }, "waiting": "input_boolean.dishes_waiting" },
-    { "id": "dryer", "kind": "appliance", "type": "dryer", "room": "garage", "at": [840, 430], "entity": "sensor.dryer_plug_power", "running_watts": 20, "module": "old-dryer", "entities": { "drum": "sensor.dryer_drum_temperature" } },
+    { "id": "dryer", "kind": "appliance", "type": "dryer", "room": "garage", "at": [840, 430], "entity": "sensor.dryer_plug_power", "running_watts": 20, "module": "old-dryer", "parameters": [{ "id": "cool", "value": 105 }], "entities": { "drum": "sensor.dryer_drum_temperature" } },
     { "id": "sofa-tv", "kind": "tv", "name": "TV", "room": "living", "at": [58, 590], "turn": 270, "entity": "media_player.living_room_tv" },
     { "id": "study-tv", "kind": "tv", "name": "Study TV", "room": "study", "at": [276, 180], "turn": 300, "width": 75, "entity": "media_player.study_tv" },
     { "id": "kitchen-speaker", "kind": "player", "name": "Kitchen", "room": "kitchen", "at": [590, 80], "entity": "media_player.kitchen", "main": true },
@@ -51,7 +58,7 @@
     { "id": "sam", "kind": "person", "entity": "person.sam" }
   ],
   "actions": [
-    { "name": "Garage door", "short": "Garage", "icon": "mdi:garage", "colour": "#fbbf24", "run": "script.garage_door", "message": "The garage door moves", "confirm": true, "rooms": ["living", "hall"] },
+    { "id": "garage", "name": "Garage door", "short": "Garage", "icon": "mdi:garage", "colour": "#fbbf24", "run": "script.garage_door", "message": "The garage door moves", "confirm": true, "rooms": ["living", "hall"] },
     { "name": "Everybody out", "short": "Out", "icon": "mdi:exit-run", "colour": "#818cf8", "run": "scene.away" }
   ],
   "plan": {

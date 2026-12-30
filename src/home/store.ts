@@ -6,7 +6,7 @@ import type { HassConnection } from '../core/ha.ts';
 import { LANGUAGES } from '../core/languages.ts';
 import { say, speak } from '../core/say.ts';
 import type { UnitSource } from '../core/units.ts';
-import { loadModules, onFailure, useModules } from './modules.ts';
+import { modulesFor, onFailure, useModules } from './modules.ts';
 import { readHome } from './home.ts';
 import type { Home, Surroundings } from './home.ts';
 import { ownWordsIn } from './own-words.ts';
@@ -263,7 +263,7 @@ export class HomeStore {
       } else await this.restore(true, reading);
       return stale() ? undefined : this.tell(this.home, { kind: 'wrong', problems });
     }
-    const modules = await loadModules(isRecord(settings) ? settings.modules : undefined);
+    const modules = await modulesFor(settings);
     if (stale()) return;
     useModules(modules);
     this.shown = kept;
@@ -309,7 +309,7 @@ export class HomeStore {
       const { home } = readHome(settings, surroundings);
       if (!home) return;
       if (own) {
-        const modules = await loadModules(settings.modules);
+        const modules = await modulesFor(settings);
         if (this.home || turn !== this.turn || reading !== this.reading) return;
         useModules(modules);
       }

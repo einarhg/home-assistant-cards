@@ -6,7 +6,7 @@ import { closeButton } from '../../ui/close.ts';
 import { still } from '../../ui/fly.ts';
 import { html, nothing } from '../../ui/html.ts';
 import { menuButton } from '../../ui/menu.ts';
-import { tabsOf } from './tabs-part.ts';
+import { tabsOf } from '../../home/tabs.ts';
 import { say } from '../../core/say.ts';
 import { FLOORS_GAP } from './layout.ts';
 import type { FloorsPlace } from './layout.ts';

@@ -78,6 +78,10 @@ What a hot tub is doing is worked out twice, by the cards and by an automation. 
 
 ## Tests
 
+Set `CARDS_TEST_LOCAL=1` explicitly to include a private home in module and browser checks. Review the code first.
+These checks can execute the module in Node as well as in a browser. By default the examples provide the coverage.
+Stable tags require a successful full main workflow for the same commit.
+
 Run `npm test` before pushing. The build, type checks and unit tests run together. The interaction and snapshot
 suite runs next, with the language and home checks in a separate batch so they cannot delay taps and holds.
 The command includes

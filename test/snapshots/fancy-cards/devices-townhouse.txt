@@ -137,7 +137,8 @@
 <div class="btns step">
 <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<output>16 A</output>
+<button class="btn quiet" aria-label="Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
+<output>16 A</output></button>
 <button class="btn round" aria-label="Limit: Higher" data-act="set" data-id="car-charger" data-set="limit" data-to="18">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <label class="kv"><span class="k">
@@ -290,46 +291,49 @@
 [22] data-act=set data-id=car-charger data-set=limit data-to=14 ""
   tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":14}
   tap 2: call number.set_value {"entity_id":"number.car_charger_limit","value":12}
-[23] data-act=set data-id=car-charger data-set=limit data-to=18 ""
+[23] data-e=number.car_charger_limit data-act=more "16 A"
+  tap 1: more-info number.car_charger_limit
+  tap 2: more-info number.car_charger_limit
+[24] data-act=set data-id=car-charger data-set=limit data-to=18 ""
   tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":18}
   tap 2: call number.set_value {"entity_id":"number.car_charger_limit","value":20}
-[24] data-id=car-charger data-set=mode "FastSolar onlyOff peak"
+[25] data-id=car-charger data-set=mode "FastSolar onlyOff peak"
   tap 1: picked off_peak; call select.select_option {"entity_id":"select.car_charger_mode","option":"off_peak"}
   tap 2: picked solar_only; call select.select_option {"entity_id":"select.car_charger_mode","option":"solar_only"}
-[25] data-e=media_player.bedroom data-act=spk ""
+[26] data-e=media_player.bedroom data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.bedroom"}
   tap 2: call media_player.media_play_pause {"entity_id":"media_player.bedroom"}
-[26] data-e=media_player.bedroom data-act=more "More"
+[27] data-e=media_player.bedroom data-act=more "More"
   tap 1: more-info media_player.bedroom
   tap 2: more-info media_player.bedroom
-[27] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
+[28] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
   tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}
   tap 2: call cover.open_cover {"entity_id":"cover.bedroom_blind"}
-[28] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
+[29] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
   tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}
   tap 2: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}
-[29] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
+[30] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
   tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}
   tap 2: call cover.close_cover {"entity_id":"cover.bedroom_blind"}
-[30] data-e=media_player.study_tv data-act=more "More"
+[31] data-e=media_player.study_tv data-act=more "More"
   tap 1: more-info media_player.study_tv
   tap 2: more-info media_player.study_tv
-[31] data-e=cover.study_blind data-act=svc data-s=cover.open_cover ""
+[32] data-e=cover.study_blind data-act=svc data-s=cover.open_cover ""
   tap 1: call cover.open_cover {"entity_id":"cover.study_blind"}
   tap 2: call cover.open_cover {"entity_id":"cover.study_blind"}
-[32] data-e=cover.study_blind data-act=svc data-s=cover.stop_cover ""
+[33] data-e=cover.study_blind data-act=svc data-s=cover.stop_cover ""
   tap 1: call cover.stop_cover {"entity_id":"cover.study_blind"}
   tap 2: call cover.stop_cover {"entity_id":"cover.study_blind"}
-[33] data-e=cover.study_blind data-act=svc data-s=cover.close_cover ""
+[34] data-e=cover.study_blind data-act=svc data-s=cover.close_cover ""
   tap 1: call cover.close_cover {"entity_id":"cover.study_blind"}
   tap 2: call cover.close_cover {"entity_id":"cover.study_blind"}
-[34] data-e=binary_sensor.bathroom_leak data-act=more "More"
+[35] data-e=binary_sensor.bathroom_leak data-act=more "More"
   tap 1: more-info binary_sensor.bathroom_leak
   tap 2: more-info binary_sensor.bathroom_leak
-[35] data-e=lawn_mower.garden data-act=more "More"
+[36] data-e=lawn_mower.garden data-act=more "More"
   tap 1: more-info lawn_mower.garden
   tap 2: more-info lawn_mower.garden
-[36] data-e=sensor.grid_power data-act=more "More"
+[37] data-e=sensor.grid_power data-act=more "More"
   tap 1: more-info sensor.grid_power
   tap 2: more-info sensor.grid_power
 
@@ -439,6 +443,9 @@ select:disabled{opacity:.45;cursor:default}
 .minis{display:flex;gap:calc(var(--s,1px)*8)}
 .mini{flex:1 1 20px;min-width:20px;max-width:calc(var(--u)*12);height:calc(var(--u)*1.2);border-radius:calc(var(--u)*0.6);background:#04102485;box-shadow:inset 0 0 0 1px #dceeff24;overflow:hidden}
 .mini i{display:block;height:100%;width:var(--p);border-radius:inherit;background:color-mix(in srgb,#81d6ff 50%,#101f36);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,#81d6ff) 78%,transparent)}
+.collection-links{display:flex;gap:calc(var(--s,1px)*6);flex-wrap:wrap}
+.collection-links:not(:empty){margin-top:calc(var(--s,1px)*8)}
+.collection-links a{color:inherit;text-decoration:none}
 .dev-room{padding:calc(var(--s,1px)*12) calc(var(--s,1px)*14);min-width:0}
 .dev-room>h3{margin:0 0 calc(var(--s,1px)*6);font-size:calc(var(--s,1px)*15);font-weight:600;overflow-wrap:anywhere}
 .dev-room.warns>h3{color:#f5b66e}

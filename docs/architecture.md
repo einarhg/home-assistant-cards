@@ -296,6 +296,10 @@ when a part looks different from the others on its screen, and `readable` in `re
 
 ### A button or tab
 
+For a household-defined tab use [collections](tabs.md#collections). `home/extensions.ts` checks references and contracts,
+`home/tabs.ts` selects visible tabs and `features/device-list/list.ts` draws shared sections. The host supplies its action buttons.
+`features/setup/inspect.ts` checks candidates without activating modules. Only add a specialized built-in tab when composition cannot express it.
+
 - **A script, scene, switch or button on the screen:** `actions` in the settings. No code needed.
 - **A tab on the Home Map:** its name in `TABS` in `src/home/settings.ts`, its look and when it shows in `tabs-part.ts`, a place in the side
   panel for each of its cards in `page.ts`, and a part that draws them. One that only lists devices goes into `DEVICE_TABS` instead: then the

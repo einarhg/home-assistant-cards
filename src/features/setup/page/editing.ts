@@ -1,8 +1,7 @@
 // The lifetime of an edit, from opening a form to checking, merging, saving and undoing it.
 import type { HassRegistry, HassStates, HassServices } from '../../../core/ha.ts';
 import { say } from '../../../core/say.ts';
-import { loadModules } from '../../../home/modules.ts';
-import { isRecord } from '../../../home/rules.ts';
+import { syntaxIssue } from '../../../home/modules.ts';
 import { FirstPage } from './first-page.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { homeStore, saveSettings } from '../../../home/store.ts';
@@ -133,16 +132,20 @@ export abstract class Editing extends BaseCard<object, Hass> {
   /** Saves what is open, and closes it. */
   protected async save() {
     const { texts, opened } = this;
-    const [before, room] = [homeStore.settings, opened?.savedId || this.savedRoom];
-    let warning: string | undefined;
+    const [before, room] = [structuredClone(homeStore.settings), opened?.savedId || this.savedRoom];
+    let warning: string | undefined, after: unknown;
     this.refusal.clear();
     const done = await this.during(async () => {
-      warning = texts && !this.pending ? await homeStore.change((settings) => texts.putIn(settings)) : await this.saveEditor();
+      if (texts && !this.pending) warning = await homeStore.change((settings) => {
+        texts.putIn(settings);
+        after = structuredClone(settings);
+      });
+      else ({ after, warning } = await this.saveEditor());
     }, (why) => { this.refusal.why = why; });
     if (!done) return homeStore.load(); // somebody else may have been first
     this.close();
     this.first.reset();
-    this.saved = new Saved(before, homeStore.settings, room);
+    this.saved = new Saved(before, after, room);
     this.redraw();
     this.toast(warning ?? say('Saved. Every dashboard shows it now'));
   }
@@ -205,10 +208,11 @@ export abstract class Editing extends BaseCard<object, Hass> {
   protected async saveEditor() {
     const { settings } = this.read();
     const broken = (!this.opened || this.pending) &&
-      [...(await loadModules(isRecord(settings) ? settings.modules : undefined)).values()].find(({ trouble }) => trouble);
+      await syntaxIssue(settings);
     if (broken) throw new Error(say('the module {id} doesn’t run: {why}', { id: broken.id, why: broken.trouble! }));
-    const warning = await saveSettings(this.ask, settings, { settings: this.from });
+    const after = structuredClone(settings);
+    const warning = await saveSettings(this.ask, after, { settings: this.from });
     await homeStore.load();
-    return warning;
+    return { warning, after };
   }
 }

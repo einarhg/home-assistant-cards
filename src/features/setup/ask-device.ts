@@ -37,7 +37,7 @@ const entityLine = (hass: SetupHass) => (one: EntityFacts) =>
 function lacksOf(hass: SetupHass, found: FoundDevice | undefined, device?: NonNullable<Settings['devices']>[number]) {
   const why = found && !device ? whyNot(found) : undefined, own = device as { module?: string; entities?: Record<string, string> } | undefined;
   // What stands for the device has its role by that.
-  const isMain = ({ domain, ends }: Role) => !!device?.entity.startsWith(`${domain}.`) && ends.test(device.entity);
+  const isMain = ({ domain, ends }: Pick<Role, 'domain' | 'ends'>) => !!device?.entity.startsWith(`${domain}.`) && ends.test(device.entity);
   const nothing = !device ? [] : Object.entries(rolesOf(device)).filter(([role, one]) => !own?.entities?.[role] && !isMain(one))
     .map(([, { about }]) => sayWord(about));
   const gone = device ? mentions(device).map(({ entity }) => entity).filter((id) => !stateObj(hass, id)) : [];
@@ -56,7 +56,9 @@ function lacksOf(hass: SetupHass, found: FoundDevice | undefined, device?: NonNu
 export function requestAbout(hass: SetupHass, found: FoundDevice | undefined, device?: NonNullable<Settings['devices']>[number]) {
   const maker = found && [found.manufacturer, found.model].filter(Boolean).join(' '), room = hass.areas?.[found?.area ?? '']?.name;
   const all = found?.entities ?? [], platforms = [...new Set(all.map(({ platform }) => platform).filter(Boolean))].join(', ');
-  const { at: _, at_portrait: __, ...settings } = (device ?? {}) as Record<string, unknown>;
+  const share = new Set(['id', 'kind', 'name', 'type', 'icon', 'room', 'entity', 'module', 'entities', 'controls', 'parameters', 'problems',
+    'waiting', 'running_watts', 'tab', 'manual_reset', 'power', 'heating_watts', 'no_load_watts', 'report_minutes']);
+  const settings = Object.fromEntries(Object.entries(device ?? {}).filter(([key]) => share.has(key)));
   return deviceRequest([
     { title: say('It is about this device:'), lines: [
       [...new Set([device && deviceName(device), found?.name, maker])].filter(Boolean).join(', '),

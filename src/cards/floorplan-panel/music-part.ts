@@ -89,7 +89,9 @@ export class MusicPart {
     if (!e || e === from) return;
     const state = stateObj(card.hass, from)?.state;
     if (this.module && from && (state === 'playing' || state === 'paused')) {
-      if (!(await card.call(...this.module.move(from, e, state === 'playing')))) return;
+      let call;
+      try { call = this.module.move(from, e, state === 'playing'); } catch { return card.toast(say('Command failed')); }
+      if (!(await card.call(...call))) return;
       card.toast(say('Moving the music to {name}', { name: speakerName(card.home, card.hass, e) }));
     }
     this.pending = { id: e, until: Date.now() + 15000 };

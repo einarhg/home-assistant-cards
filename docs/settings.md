@@ -22,6 +22,8 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 
 | Field | Value | |
 |---|---|---|
+| `adapters` | list of fields below | Optional private module contracts. See docs/devices.md |
+| `collections` | list of fields below | Named lists for the map or a device card. Sections refer to device and button IDs. See docs/tabs.md |
 | `language` | `en`, `is` | The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English when the cards don't speak that |
 | `time_zone` | text | Like Europe/Paris. Home Assistant's own unless set |
 | `clock` | `12`, `24` | 12 or 24 hours. As in the Home Assistant profile unless set |
@@ -38,6 +40,58 @@ A field with * must be there. [config/example/settings.json](../config/example/s
 | `tabs` | list of `home`, `lights`, `climate`, `chores`, `security`, `energy` | Which tabs the Home Map has, in order. Each can be left out. Unless set, `home` and what there is something for of `lights`, `climate` and `chores`. `security` and `energy` are only there for a home that lists them. `energy` is new in 2.27.0 |
 | `ignored_findings` | list of text | Home health ignores an entity for one kind of issue, e.g. `sensor.cell#battery`. The kinds are `battery`, `offline`, `stale`, `disabled` and `failed`. An outage covers the device. Older IDs without a suffix cover every kind |
 | `pages` | fields below | Where the cards link to |
+
+### `home.adapters[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `kind` * | `vacuum`, `appliance`, `other`, `player`, `film` |  |
+| `base` | ID |  |
+| `roles` | list of fields below |  |
+| `parameters` | list of fields below |  |
+
+#### `home.adapters[].roles[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `domain` * | text |  |
+| `required` | `true` or `false` |  |
+
+#### `home.adapters[].parameters[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `min` | number |  |
+| `max` | number |  |
+
+### `home.collections[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `name` * | text |  |
+| `icon` | icon, like `mdi:sofa` |  |
+| `map` | `true` or `false` | Add a tab after the built-in tabs of the Home Map |
+| `sections` * | list of fields below |  |
+
+#### `home.collections[].sections[]`
+
+| Field | Value | |
+|---|---|---|
+| `name` * | text |  |
+| `devices` | list of ID |  |
+| `actions` | list of ID |  |
+| `links` | list of fields below |  |
+
+#### `home.collections[].sections[].links[]`
+
+| Field | Value | |
+|---|---|---|
+| `name` * | text |  |
+| `page` * | page, like `/home-map/home` |  |
 
 ### `home.pages`
 
@@ -116,10 +170,18 @@ Every device has a `kind`, an `entity`, and these:
 |---|---|---|
 | `entity` * | `vacuum.…` |  |
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
+| `parameters` | list of fields below | Numeric settings for this instance of a private module |
 | `entities` | by name: any entity | The device's other entities, by what they are for. The names are at the end of docs/settings.md |
 | `rooms` | by name: number | Which room has which number on the robot's own map. Rooms it knows as one have the same number. A robot that cleans areas of Home Assistant takes only these rooms, whatever their number |
 | `map_id` | text | Which of the robot's own maps `rooms` and `map` were made for, when it says. The cards warn once it has another one. The page /home-cards says the ID it has now |
 | `map` | fields below | For a robot that says where it is: how its own map lies on the plan. `npm run plan -- robot` works it out |
+
+#### `devices[].parameters[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `value` * | number |  |
 
 #### `devices[].map`
 
@@ -135,11 +197,19 @@ Every device has a `kind`, an `entity`, and these:
 | `type` * | `washer`, `dryer`, `dishwasher` |  |
 | `entity` * | `sensor.…`, `binary_sensor.…`, `switch.…` | What it is doing: its state, or its power in watts |
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
+| `parameters` | list of fields below | Numeric settings for this instance of a private module |
 | `entities` | by name: any entity | The device's other entities, by what they are for. The names are at the end of docs/settings.md |
 | `problems` | list of `binary_sensor.…` | Sensors that are on when something is wrong |
 | `waiting` | `input_boolean.…` | A helper that is on while the finished load is still inside |
 | `running_watts` | number above 0 | For a power sensor: it runs above this. 5 unless set |
 | `config_entry` | text | The integration's config entry, reloaded when its lists of options are out of date |
+
+#### `devices[].parameters[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `value` * | number |  |
 
 ### Kind `player`
 
@@ -236,14 +306,23 @@ Every device has a `kind`, an `entity`, and these:
 | Field | Value | |
 |---|---|---|
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
+| `parameters` | list of fields below | Numeric settings for this instance of a private module |
 | `entity` * | any entity | Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details |
 | `entities` | by name: any entity | More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes a button with that name |
 | `controls` | by name: `switch.…`, `input_boolean.…`, `number.…`, `input_number.…`, `select.…`, `input_select.…` | What can be set where the device is listed, by names you choose: a switch, a number within its bounds, or one of its choices. A switch waits for a second tap. New in 2.29.0 |
+
+#### `devices[].parameters[]`
+
+| Field | Value | |
+|---|---|---|
+| `id` * | ID |  |
+| `value` * | number |  |
 
 ## `actions[]`
 
 | Field | Value | |
 |---|---|---|
+| `id` | ID | Stable ID for referring to this button in collections |
 | `name` * | text | What the button says |
 | `short` | text | A shorter name for the map |
 | `icon` | icon, like `mdi:sofa` |  |

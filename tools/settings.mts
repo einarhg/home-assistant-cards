@@ -1,8 +1,10 @@
 // Your home's settings, between Home Assistant and the folder config/local/.
 //
 //   npm run settings -- check [folder]   says what is wrong with the settings in a folder (config/local unless named)
+//   npm run settings -- inspect [folder] the same as JSON, for an LLM. - reads the settings from standard input
 //   npm run settings -- pull             Home Assistant -> config/local
 //   npm run settings -- push             config/local -> Home Assistant, after the check
+//   npm run settings -- recover          a copy of what is in Home Assistant, also with mistakes, in the backups
 //
 // Both keep what they replace in config/local/backups/.
 //
@@ -11,7 +13,7 @@
 import { transform } from 'esbuild';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { folderOf, hasHome, readSettings, sayProblems, selected, writeSettings } from '../config/load.mts';
-import { readHome } from '../src/home/home.ts';
+import { inspectCandidate } from '../src/features/setup/inspect.ts';
 import type { Surroundings } from '../src/home/home.ts';
 import { isRecord } from '../src/home/rules.ts';
 import type { Connection } from './connection.mts';
@@ -59,8 +61,8 @@ async function slips(settings: unknown) {
 }
 
 async function check(settings: unknown, around?: Surroundings) {
-  const { home, problems, missing } = readHome(settings, around);
-  const wrong = [...problems, ...missing, ...await slips(settings)];
+  const { home, errors } = inspectCandidate(settings, around);
+  const wrong = [...errors, ...await slips(settings)];
   if (!home || wrong.length) throw new Error(`the settings have ${wrong.length} mistake${wrong.length === 1 ? '' : 's'}:\n${sayProblems(wrong)}`);
   return home;
 }
@@ -80,15 +82,27 @@ export function checkBase(live: unknown, base: unknown) {
 
 async function main() {
   const [command, folder = selected] = process.argv.slice(2);
+  if (command === 'inspect') {
+    const input: unknown = folder === '-' ? JSON.parse(readFileSync(0, 'utf8')) : readSettings(folder);
+    const { home: _, ...result } = inspectCandidate(input);
+    result.errors.push(...(await slips(input)).map(issue => ({ ...issue, code: 'syntax' })));
+    console.log(JSON.stringify({ source: folder, ...result }, null, 2));
+    if (result.errors.length) process.exitCode = 1;
+    return;
+  }
   if (command === 'check') {
     const home = await check(readSettings(folder));
     console.log(`${folder}: ${home.rooms.length} rooms, ${home.devices.length} devices, ${home.floors.length} floor${home.floors.length === 1 ? '' : 's'}, no mistakes`);
     return;
   }
-  if (command !== 'pull' && command !== 'push') throw new Error('expected check, pull or push');
+  if (command !== 'pull' && command !== 'push' && command !== 'recover') throw new Error('expected check, inspect, pull, push or recover');
   const ha = await open();
   try {
     const live = await readLive(ha.send);
+    if (command === 'recover') {
+      if (live === undefined) throw new Error('Home Assistant has no settings yet');
+      return keep(live, 'home-assistant');
+    }
     const mine = hasHome('local') ? readSettings('local') : undefined;
     const changed = differences(live, mine);
     const say = () => console.log(changed.length > 20 ? `${changed.length} differences` : changed.map((path) => '  ' + path).join('\n'));

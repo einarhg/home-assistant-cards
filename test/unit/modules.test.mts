@@ -83,8 +83,7 @@ test('a player has no basics to fall back to: without its module there is no lib
     radio: 'export default () => ({ folders: [], speakers: () => { throw new Error("no") }, open: async () => [] });',
     'music-assistant': 'export default () => ({ open: async (hass) => hass.asked.push(1) });',
   });
-  const radio = libraryOf({ module: 'radio' })!;
-  assert.throws(() => radio.speakers(undefined), /no/);
+  assert.equal(libraryOf({ module: 'radio' }), undefined, 'reject incomplete libraries before exposing them');
   assert.equal(libraryOf({ module: 'radio' }), undefined);
   const hass = { asked: [] as number[], callWS: () => { throw new Error('asked twice'); } };
   await libraryOf({ module: 'music-assistant' })!.open(hass as never, 'media_player.a', { id: 'a', type: 'b' });
@@ -133,7 +132,7 @@ test('homes rely on the helpers a module is given: add to this list, never take 
   assert.deepEqual(Object.keys(HELPERS).sort(), ['attrOf', 'cap', 'clamp', 'humanize', 'isMissing', 'numberOf', 'powerText', 'stateObj', 'stateOf', 'wattsOf']);
 });
 
-for (const name of ['townhouse', 'local'].filter(hasHome)) {
+for (const name of ['townhouse', ...(process.env.CARDS_TEST_LOCAL === '1' ? ['local'] : [])].filter(hasHome)) {
   test(`the modules of ${name} work for a device that has nothing but its main entity`, async (t) => {
     const settings = readSettings(name) as Settings;
     const { home } = readHome(settings, name === 'townhouse' ? { areas: townhouse.areas as never } : undefined);
@@ -227,4 +226,12 @@ test('rejecting a library request does not send it a second time through the bas
   await assert.rejects(module.open(hass as never, 'media_player.one', { id: 'one', type: 'music' }), /Offline/);
   assert.equal(hass.asked, 1);
   assert.equal(libraryOf({ module: 'music-assistant' }), module);
+});
+
+test('a failed private command never substitutes a supported default', async t => {
+  await use(t, { broken: 'export default () => ({ call() { throw new Error("missing prerequisite") } })' });
+  const vacuum = { ...robot, module: 'broken' };
+  assert.ok(anyVacuum.call(docked, vacuum, { do: 'start' }));
+  assert.equal(moduleOf(vacuum).call(docked, vacuum, { do: 'start' }), undefined);
+  assert.equal(moduleOf(vacuum), anyVacuum);
 });

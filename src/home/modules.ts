@@ -5,6 +5,8 @@ import { isRecord } from './rules.ts';
 
 export interface PrivateModule {
   readonly id: string;
+  readonly base?: string;
+  readonly kind?: string;
   /** What its code exports: says what the module does differently from what it is given. */
   readonly make?: (given: object) => unknown;
   /** Why it isn't used. */
@@ -18,9 +20,50 @@ let tell = () => {};
 /** Code as an address, so it needs no file. The name is what the browser calls it in its messages. */
 const addressOf = (id: string, code: string) => `data:text/javascript;charset=utf-8,${encodeURIComponent(`${code}\n//# sourceURL=home-cards/${id}.js`)}`;
 
+async function boundedImport(id: string, code: string) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      import(addressOf(id, code)) as Promise<{ default?: unknown }>,
+      new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('module load timed out')), 5000); }),
+    ]);
+  } finally { clearTimeout(timer); }
+}
+
+// Let the browser parse the whole module, stopping before its first statement. No factory or top-level initializer runs.
+export async function syntaxIssue(settings: unknown) {
+  if (!isRecord(settings) || !isRecord(settings.modules)) return;
+  for (const [id, code] of Object.entries(settings.modules)) {
+    try { await boundedImport(id, 'throw null;\n' + String(code)); }
+    catch (error) { if (error !== null) return { id, trouble: wordsOf(error) }; }
+  }
+  return undefined;
+}
+
+export async function modulesFor(settings: unknown) {
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('disable_home_modules')) return new Map<string, PrivateModule>();
+  const loaded = await loadModules(activeModules(settings));
+  const home = isRecord(settings) && isRecord(settings.home) ? settings.home : {};
+  const adapters: unknown[] = Array.isArray(home.adapters) ? home.adapters : [];
+  const result = new Map(loaded);
+  for (const item of adapters) {
+    if (!isRecord(item) || typeof item.id !== 'string' || typeof item.kind !== 'string') continue;
+    const own = loaded.get(item.id);
+    if (own) result.set(item.id, { ...own, kind: item.kind, ...(typeof item.base === 'string' && { base: item.base }) });
+  }
+  return result;
+}
+
+export function activeModules(settings: unknown) {
+  if (!isRecord(settings) || !isRecord(settings.modules)) return {};
+  const devices: unknown[] = Array.isArray(settings.devices) ? settings.devices : [];
+  const ids = new Set([...devices, settings.films].filter(isRecord).map(item => item.module));
+  return Object.fromEntries(Object.entries(settings.modules).filter(([id]) => ids.has(id)));
+}
+
 async function load(id: string, code: string): Promise<PrivateModule> {
   try {
-    const { default: make } = await import(addressOf(id, code)) as { default?: unknown };
+    const { default: make } = await boundedImport(id, code);
     if (typeof make !== 'function') throw new Error('its `export default` is no function');
     return { id, make: make as (given: object) => unknown };
   } catch (error) {

@@ -21,14 +21,17 @@ const deviceAt = (settings: Settings, at: string) => valueAt(settings, stepsOf(a
 const entitiesOf = (value: unknown) => (value ?? {}) as Readonly<Record<string, string>>;
 
 /** The entities that the module of a device can use, by what for. */
-export function rolesOf({ kind, module }: Pick<Device, 'kind'> & { module?: string | undefined }) {
+export function rolesOf({ kind, module }: Pick<Device, 'kind'> & { module?: string | undefined }, settings?: Settings) {
   const all = modulesOf(kind);
-  return (all.find(({ id }) => id === (module ?? 'general')) ?? all.find(({ id }) => id === 'general'))?.roles ?? {};
+  const spec = settings?.home?.adapters?.find(a => a.id === module && a.kind === kind);
+  const base = (all.find(({ id }) => id === (spec?.base ?? module ?? 'general')) ?? all.find(({ id }) => id === 'general'))?.roles ?? {};
+  const own = Object.fromEntries((spec?.roles ?? []).map(({ id, domain }) => [id, { domain, ends: /$^/, about: id }]));
+  return { ...base, ...own };
 }
 
 /** What Home Assistant has for the entities that nobody has chosen yet. */
 function missingRoles(hass: SetupHass, settings: Settings, at: string) {
-  const device = deviceAt(settings, at), now = entitiesOf(valueAt(settings, at)), known = rolesOf(device);
+  const device = deviceAt(settings, at), now = entitiesOf(valueAt(settings, at)), known = rolesOf(device, settings);
   const found = inventory(hass).find(({ entity, kind }) => entity === device.entity && kind === device.kind);
   return Object.entries(found?.roles ?? {}).filter(([role, id]) => known[role] && !now[role] && !Object.values(now).includes(id));
 }
@@ -48,7 +51,7 @@ export function addFree(form: Fields, at: string) {
 /** The entities of a device, or what can be set on it: that has no names of a module's, and only takes what can be set. */
 export function entitiesHtml(form: Fields, { at, rule, label, value }: Place, about: About) {
   const sets = at.endsWith('/controls') && rule.sort.is === 'names' ? rule.sort.item : undefined;
-  const { hass, settings } = form, now = entitiesOf(value), device = deviceAt(settings, at), roles = sets ? {} : rolesOf(device);
+  const { hass, settings } = form, now = entitiesOf(value), device = deviceAt(settings, at), roles = sets ? {} : rolesOf(device, settings);
   const free = Object.keys(now).filter((name) => !roles[name]), chosen = Object.keys(now).length;
   const row = (role: string, name: string, domain?: string) => html`<div class="field"><div role="group" aria-label=${name}><span>${name}</span>${
     form.entity({ at: `${at}/${role}`, rule: sets ?? entityRule(...(domain ? [domain] : [])), label: { name: label.name }, value: now[role] || undefined },
@@ -64,7 +67,7 @@ export function entitiesHtml(form: Fields, { at, rule, label, value }: Place, ab
     <details ?open=${sets ? chosen > 0 : device.kind === 'other'}><summary>${about.name} <b>${chosen}</b></summary>${
       about.hint ? html`<p class="hint">${about.hint}</p>` : ''}
       ${Object.entries(roles).map(([role, { about: what, domain }]) => row(role, sayWord(what), domain))}${free.map(freeRow)}${
-        device.kind === 'other' || free.length ? add() : ''}</details>`;
+        device.kind === 'other' || device.module || free.length ? add() : ''}</details>`;
 }
 
 /** A number for each room. What the robot says that its map has helps to find it. */

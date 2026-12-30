@@ -130,7 +130,7 @@ export class Fields {
       }
       case 'colour': return fieldHtml(about, colourHtml(about, text), { label: false });
       case 'area': case 'choice': case 'id': {
-        if (sort.is === 'id' && !sort.of) return html``;
+        if (sort.is === 'id' && !sort.of) return fieldHtml(about, textInput(about, this.textOf(at, value)));
         return fieldHtml(about, selectHtml({ ...about, empty: about.empty || say(optional ? 'None' : 'Choose one') }, String(value ?? ''),
           optionsOf(this, place), !!optional));
       }
@@ -232,7 +232,7 @@ export class Fields {
         this.choose(at, value || undefined);
         break;
       case 'f-item':
-        this.item = this.item === at ? '' : at;
+        this.item = this.item === at ? (at.split('/').length > 3 ? at.split('/').slice(0, -2).join('/') : '') : at;
         break;
       case 'f-clear': this.set(at, undefined); break;
       case 'f-drop':

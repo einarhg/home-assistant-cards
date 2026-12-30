@@ -5,7 +5,7 @@ import { Pending } from '../../core/pending.ts';
 import { say } from '../../core/say.ts';
 import { coverPosition } from '../../devices/cover.ts';
 import { lineOf } from '../../devices/facts.ts';
-import { buttonsOf, callOf, controlsOf, setCall } from '../../devices/other/index.ts';
+import { buttonsOf, callOf, controlsOf, moduleOf, setCall } from '../../devices/other/index.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { ConfirmTap } from '../../ui/confirm-tap.ts';
 import type { CardHost } from '../../ui/host.ts';
@@ -74,10 +74,11 @@ export class DeviceControls {
   private device(id: string | undefined) { return devicesOf(this.card.home, 'other').find((other) => other.id === id); }
 
   press(id: string | undefined, pressed: string | undefined) {
-    const { card, confirm } = this, device = this.device(id);
+    const { card, confirm } = this, device = this.device(id), module = device && moduleOf(device);
     const button = device && buttonsOf(card.hass, device).find((one) => one.id === pressed);
     const call = button && callOf(card.hass, device, button.id);
-    if (!call) return;
+    // A module that fails during the tap leaves the basics, whose button of that name may do something else.
+    if (!call || moduleOf(device) !== module) return card.redraw();
     const sure = confirm.go(pressKey(device.id, button.id), lineOf(call), !!button.confirm);
     card.redraw();
     if (sure) void card.report(card.call(...call), `${device.name} · ${button.name}`);

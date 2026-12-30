@@ -58,6 +58,7 @@ export class PlanModel {
       ...home.devices.flatMap(watched), ...home.actions.map(({ run }) => run), ...watchedLights(hass, home, room, list?.row)]);
     for (const r of home.rooms) for (const id of [r.temperature, r.humidity, r.climate, ...r.presence]) ids.add(id);
     return JSON.stringify([
+      devicesOf(home, 'other').some(d => d.module) ? Math.floor(Date.now() / 60000) : 0,
       this.floor.id, room?.id, list?.row.id, this.portrait, outsideReading(hass, home),
       devicesOf(home, 'heater').filter(h => h.manual_reset).map(h => [Math.floor(Date.now() / 30000), hass?.states?.[h.power ?? '']?.last_reported]),
       devicesOf(home, 'appliance').map((appliance) => this.applianceText(appliance)),

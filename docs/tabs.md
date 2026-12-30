@@ -147,3 +147,32 @@ may be charging. Show how old the reading of a car is that sleeps, and never wak
 
 On purpose, because no two homes agree on them: sums and balances, prices, long histories (**More** has them), which car is at which charger, who rang and when, pictures of cameras,
 and which windows count before leaving. If you build something that would make sense in any home with that device, [offer it](devices.md#private-or-a-pull-request).
+
+## Collections
+
+New in 2.32.0. A collection lists existing devices and buttons in named sections. In the settings editor look under the home's additional fields.
+Give a button an ID before referencing it. Enter one ID per line. Devices and buttons can appear in several collections.
+Their confirmations and warning behavior stay with the originals. A collection is an explicit additional placement.
+
+For example, with a device `pump` and a button whose ID is `water`, add this list under `home.collections`.
+
+```json
+[
+  {
+    "id": "garden",
+    "name": "Garden",
+    "map": true,
+    "icon": "mdi:sprout",
+    "sections": [{
+      "name": "Irrigation",
+      "devices": ["pump"],
+      "actions": ["water"],
+      "links": [{ "name": "History", "page": "/garden-view/history" }]
+    }]
+  }
+]
+```
+
+`map: true` appends a tab after the built-in tabs in collection order. Leave it out for a standalone list.
+On any dashboard use `type: custom:fancy-devices-card` with `collection: garden`.
+The link opens an existing local dashboard. A chart or camera view can live there.

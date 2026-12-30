@@ -37,6 +37,12 @@ function build<M extends object>(own: PrivateModule, base: M | undefined): M {
   const made = own.make!({ ...HELPERS, base });
   if (!isRecord(made)) throw new Error(`it gives ${formOf(made)}, expected a module`);
   const answers: Answers = { ...base, ...made, id: own.id };
+  if (!base) {
+    const missing = ['speakers', 'open', 'recent', 'search', 'play', 'move'].find(key => typeof answers[key] !== 'function');
+    if (missing) throw new Error(missing + ' must be a function');
+  }
+  if ((!base || 'folders' in made) && (!Array.isArray(answers.folders) || !answers.folders.length || answers.folders.some(f => !isRecord(f) || !f.id)))
+    throw new Error('expected library folders');
   for (const [name, answer] of Object.entries(made)) {
     if (typeof answer !== 'function') {
       if (typeof (base as Answers | undefined)?.[name] === 'function') throw new Error(name + ' must be a function');
@@ -48,14 +54,26 @@ function build<M extends object>(own: PrivateModule, base: M | undefined): M {
       try {
         const said: unknown = answer.apply(made, args);
         // An answer that Home Assistant still has to give. Asking the base too would ask it twice.
-        if (said instanceof Promise) return said;
+        if (said instanceof Promise) {
+          if (['open', 'recent', 'search'].includes(name)) return said;
+          void said.catch(() => {});
+          throw new Error(name + ' must be synchronous');
+        }
+        if (['call', 'play', 'move'].includes(name) && said !== undefined &&
+          (!Array.isArray(said) || said.length !== 3 || ![said[0], said[1]].every(v => typeof v === 'string' && v) || !isRecord(said[2])))
+          throw new Error(name + ' returned an invalid service call');
+        if (name === 'buttons' && Array.isArray(said) && said.some(b => !isRecord(b) || !b.id)) throw new Error('invalid button');
+        if (name === 'speakers' && (!Array.isArray(said) || said.some(s => typeof s !== 'string'))) throw new Error('invalid speakers');
         // A device that isn't there: what a state always has, whatever this one says now.
         const wrong = typeof general === 'function' && wrongWith(name, said, usual(name === 'read' ? [undefined, ...args.slice(1)] : args));
         if (wrong) throw new Error(wrong);
         return said;
       } catch (error) {
         giveUp(own, error);
-        if (typeof general !== 'function') throw error;
+        // Never another command in the place of the one that failed.
+        if (name === 'call') return undefined;
+        if (name === 'speakers') return [];
+        if (typeof general !== 'function' || ['play', 'move'].includes(name)) throw error;
         return usual();
       }
     };
@@ -70,8 +88,11 @@ export function moduleFinder<M extends { id: string }, G extends M | undefined>(
   return (id: string | undefined): M | G => {
     if (!id) return general;
     const known = modules.find((module) => module.id === id) ?? (general?.id === id ? general : undefined);
-    const base = known ?? general;
     const own = privateModule(id);
+    const parent = own?.base && modules.find(m => m.id === own.base);
+    if (own?.base && !parent) giveUp(own, new Error('unknown base ' + own.base));
+    const base = parent || known || general;
+    if (own?.kind && own.kind !== kind) return known ?? general;
     if (own && !own.trouble) {
       try {
         const module = built.get(own) ?? build<M>(own, base);

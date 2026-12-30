@@ -2,7 +2,7 @@
 
 import type { HassRegistry, HassStates } from '../../../core/ha.ts';
 import { say } from '../../../core/say.ts';
-import { readHome } from '../../../home/home.ts';
+import { inspectCandidate } from '../inspect.ts';
 import { print } from '../../../home/print.ts';
 import { isRecord } from '../../../home/rules.ts';
 import type { Problem } from '../../../home/rules.ts';
@@ -27,8 +27,8 @@ export function together(source: () => unknown, codes: Record<string, string>, h
       delete settings.modules;
       if (all.length) settings.modules = Object.fromEntries(all);
     }
-    const { problems, missing } = readHome(settings, { areas: hass?.areas, timeZone: hass?.config?.time_zone });
-    return { settings, problems: [...problems, ...missing] };
+    const { errors } = inspectCandidate(settings, { areas: hass?.areas, timeZone: hass?.config?.time_zone });
+    return { settings, problems: errors.map(({ path, message }) => ({ path, message })) };
   } catch (error) {
     return { problems: [{ path: '', message: say('isn’t JSON: {why}', { why: error instanceof Error ? error.message : String(error) }) }] };
   }

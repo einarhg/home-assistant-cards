@@ -4,7 +4,7 @@
 import { isRecord } from '../../home/rules.ts';
 
 /** One place in the settings where two versions differ. `undefined`: it isn't there. `steps`: the parts of its path, which may have dots in them. */
-export interface Difference { path: string; steps: readonly string[]; before: unknown; after: unknown }
+export interface Difference { order?: boolean; path: string; steps: readonly string[]; before: unknown; after: unknown }
 export interface Conflict { path: string; mine: unknown; theirs: unknown }
 
 type Fields = Record<string, unknown>;
@@ -43,12 +43,27 @@ export function differences(before: unknown, after: unknown, path = '', steps: r
   }
   const [old, now] = both.parts as [Fields, Fields];
   const found = keysOf(old, now).flatMap((key) => differences(old[key], now[key], join(path, key), [...steps, key]));
+  if (found.length && (both.list || path === 'rooms')) {
+    const shared = (a: Fields, b: Fields) => Object.keys(a).filter(key => Object.prototype.hasOwnProperty.call(b, key));
+    const a = shared(old, now), b = shared(now, old);
+    if (!same(a, b)) found.push({ path, steps, before: a, after: b, order: true });
+  }
   return found.length ? found : [{ path, steps, before, after }]; // only their order is another one
 }
 
 /** Reverse just one change, including a keyed item which may have moved. A removed item returns in its old place. */
 export function revert<T>(original: T, current: T, change: Difference): T {
   const restore = (before: unknown, after: unknown, [key, ...rest]: readonly string[]): unknown => {
+    if (key === undefined && change.order) {
+      const data = inside([before, after])!;
+      const values = data.parts[1]!;
+      const old = (change.before as string[]).slice();
+      const out = Object.fromEntries(Object.keys(values).map(k => {
+        const id = (change.after as string[]).includes(k) ? old.shift()! : k;
+        return [id, values[id]];
+      }));
+      return data.list ? Object.values(out) : out;
+    }
     if (key === undefined) return before;
     const data = inside([before, after]);
     if (!data) {

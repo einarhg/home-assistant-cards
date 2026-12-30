@@ -10,6 +10,7 @@ import { strangerIn as robotIn } from '../../devices/vacuum/index.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions, usedEntities } from '../../home/used.ts';
 import { rolesOf } from './fields/device-parts.ts';
+import { asOther } from './left-out.ts';
 import { inventory } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
 
@@ -41,7 +42,8 @@ export function mixedIn<D extends Named>(hass: SetupHass, devices: readonly D[],
 export function candidatesFor(hass: SetupHass, settings: Settings, n: number) {
   const device = settings.devices![n]!, own = entitiesIn(device);
   const elsewhere = usedEntities({ ...settings, devices: settings.devices!.filter((_, at) => at !== n) });
-  const all = inventory(hass).filter((one) => isKind(one, device.kind) && one.entity && !elsewhere.has(one.entity));
+  const items = inventory(hass).map(one => device.kind === 'other' && !one.kind ? asOther(one) ?? one : one);
+  const all = items.filter((one) => isKind(one, device.kind) && one.entity && !elsewhere.has(one.entity));
   // Of one that is made of two machines, either may be the right one.
   const now = all.filter((one) => has(one, own)), isMixed = new Set(now.map(({ id }) => id)).size > 1;
   const area = device.room && settings.rooms[device.room]?.area;
@@ -72,7 +74,8 @@ const APART = ['entity', 'entities', 'controls', 'module', 'waiting'];
 /** The device in place `n` of the settings, with `found` instead of the machine that it is now. */
 export function replacedBy(hass: SetupHass, settings: Settings, n: number, found: FoundDevice): Replacement {
   type Names = Record<string, string>;
-  const before = settings.devices![n]! as Device & { module?: string; type?: string; waiting?: string; entities?: Names; controls?: Names };
+  const before = settings.devices![n]! as Device & { parameters?: unknown;
+    module?: string; type?: string; waiting?: string; entities?: Names; controls?: Names };
   const all = inventory(hass), named = entitiesIn(before), exists = (entity: string) => !!stateObj(hass, entity);
   const olds = all.filter((one) => one.id !== found.id && isKind(one, before.kind) && has(one, named));
   const old = new Set([machineOf(hass, before.entity), ...olds.map(({ id }) => id)]);
@@ -87,15 +90,19 @@ export function replacedBy(hass: SetupHass, settings: Settings, n: number, found
   const put = (what: string, was: string | undefined, now: string | undefined) => exchanges.push({ what, before: was, after: now });
 
   // What the home made for its old machine knows another one of the same integration too.
-  const platforms = new Set(found.entities.map(({ platform }) => platform));
+  const platform = found.entities.find(e => e.id === found.entity)?.platform;
   const isOurs = !!before.module && before.module in (settings.modules ?? {})
-    && olds.some(({ entities }) => entities.some(({ platform }) => platforms.has(platform)));
+    && !!platform && olds.some(({ entities }) => entities.some(e => e.id === before.entity && e.platform === platform));
   const module = isOurs ? before.module : found.module;
+  if (before.module !== module && before.parameters) {
+    delete next.parameters;
+    drops.push('parameters');
+  }
   if (module) next.module = module;
   else delete next.module;
   if (found.type) next.type = found.type;
 
-  const roles: Record<string, string> = {}, known = rolesOf({ kind: before.kind, module: found.module });
+  const roles: Record<string, string> = {}, known = rolesOf({ kind: before.kind, module }, settings);
   /** Of a button that the module knows, the search for devices has the last word: where it wasn't sure, somebody has to choose. */
   const decided = (role: string, entity: string) => role in known && doesSomething(entity);
   for (const [role, entity] of Object.entries(before.entities ?? {})) {

@@ -35,7 +35,7 @@ interface FancyHass extends PlayerHass, HassServices, HassWebSocket {
 }
 
 /** On a dashboard `device` says which appliance, robot or player, by its ID; the first one unless set. */
-export interface FancyOptions { device?: string; name?: string }
+export interface FancyOptions { collection?: string; device?: string; name?: string }
 
 export abstract class FancyCard extends BaseCard<FancyOptions, FancyHass> {
   static override actionKey = 'act';

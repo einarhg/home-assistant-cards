@@ -12,5 +12,10 @@ export function wattsOf(hass: HassStates | null | undefined, id?: string | null)
   return value === null || factor === undefined ? null : value * factor;
 }
 
+export function powerSample(hass: HassStates | undefined, id: string | undefined, state: string) {
+  const scale = WATTS[String(attrOf(hass, id, 'unit_of_measurement') ?? 'W')];
+  return scale && state.trim() && Number.isFinite(Number(state)) ? Number(state) * scale : null;
+}
+
 export const powerText = (watts: number) =>
   (Math.abs(watts) >= 1000 ? `${numberText((watts / 1000).toFixed(2))} kW` : `${numberText(String(Math.round(watts)))} W`);

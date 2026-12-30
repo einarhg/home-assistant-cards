@@ -4,6 +4,9 @@ import { px, SKY, SOFT, TYPE, WARN } from '../../ui/styles.ts';
 
 /** The boxes of list.ts, each as high as what is in it. The card gives them their place. */
 export const deviceListCss = `
+  .collection-links{display:flex;gap:${px(6)};flex-wrap:wrap}
+  .collection-links:not(:empty){margin-top:${px(8)}}
+  .collection-links a{color:inherit;text-decoration:none}
   .dev-room{padding:${px(12)} ${px(14)};min-width:0}
   .dev-room>h3{margin:0 0 ${px(6)};font-size:${TYPE.words};font-weight:600;overflow-wrap:anywhere}
   .dev-room.warns>h3{color:${WARN}}

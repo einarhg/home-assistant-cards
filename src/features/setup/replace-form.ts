@@ -13,6 +13,7 @@ import { DraftForm } from './form.ts';
 import type { FormField } from './form.ts';
 import type { SetupHass } from './inventory.ts';
 import { hides } from './ignored-form.ts';
+import { rolesOf } from './fields/device-parts.ts';
 import { pathOf } from './fields/paths.ts';
 import { deviceName, placeName } from './fields/words.ts';
 import { ignoredOf, pathsOf, placeOf, withReplaced } from './places.ts';
@@ -33,13 +34,18 @@ const wordsOf = (text: string) => new Set(text.toLowerCase().split(/[^\p{L}\d]+/
 export function candidates(hass: SetupHass, settings: Settings, entity: string) {
   const classOf = (id: string) => stateObj(hass, id)?.attributes?.device_class as string | undefined;
   const paths = pathsOf(settings, entity);
+  const required = (settings.devices ?? []).flatMap(device => {
+    if (!('entities' in device)) return [];
+    const roles = rolesOf(device, settings);
+    return Object.entries(device.entities ?? {}).flatMap(([role, id]) => id === entity && roles[role] ? [roles[role].domain] : []);
+  });
   const domain = domainOf(entity);
   const sensor = /sensor$/.test(domain);
   const measures = sensor ? classOf(entity) ?? MEASURES.find((word) => `${entity} ${paths.join(' ')}`.includes(word)) : undefined;
   const areas = new Set(paths.map((path) => settings.rooms[placeOf(settings, path).room ?? '']?.area).filter((area) => area));
   const like = wordsOf(`${domain === entity ? '' : entity.split('.')[1]} ${stateObj(hass, entity)?.attributes?.friendly_name ?? ''}`);
   const fits = Object.keys(hass.states ?? {}).filter((id) => id !== entity && (ALIKE[domain] ?? [domain]).includes(domainOf(id)) && !hass.entities?.[id]?.hidden
-    && (!measures || classOf(id) === measures));
+    && required.every(target => target === domainOf(id)) && (!measures || classOf(id) === measures));
   const score = (id: string) => (areas.has(areaOf(hass, id) ?? undefined) ? 3 : 0)
     + [...wordsOf(`${id.split('.')[1]} ${stateObj(hass, id)?.attributes?.friendly_name ?? ''}`)].filter((word) => like.has(word)).length;
   const rated = byEntityName(hass, fits).map((id) => ({ id, score: score(id) })).sort((a, b) => b.score - a.score);

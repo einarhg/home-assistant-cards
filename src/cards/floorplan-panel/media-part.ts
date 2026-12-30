@@ -88,8 +88,10 @@ export class MediaPart {
     const { card, module } = this;
     const [item, id] = [this.recent.items[index], card.music.player()];
     if (!item || !module || !id) return;
+    let call;
+    try { call = module.play(id, item, false); } catch { return card.toast(say('Command failed')); } // the home's own module: Home settings says why
     this.toSpeaker(cover);
-    void card.report(card.call(...module.play(id, item, false)), say('Playing {title}', { title: item.title }));
+    void card.report(card.call(...call), say('Playing {title}', { title: item.title }));
   }
 
   // --- Opened --------------------------------------------------------------------------------------------------------

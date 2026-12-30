@@ -41,8 +41,15 @@ export abstract class ListForm<T extends object> extends DraftForm {
   protected instead(_item: T): Html | undefined { return undefined; }
   /** What else can be done with it, beside its place in the list. */
   protected more(_item: T, _n: number): Html | '' { return ''; }
-  /** One is taken out. */
-  protected remove(n: number) { this.list = this.list.filter((_, at) => at !== n); }
+  /** One is taken out, also of the collections that show it. */
+  protected remove(n: number) {
+    const { id } = this.list[n] as { id?: string }, { home } = this.draft;
+    this.list = this.list.filter((_, at) => at !== n);
+    if (!id || !home?.collections?.some(({ sections }) => sections.some((one) => one[this.key]?.includes(id)))) return;
+    const collections = home.collections.map((one) => ({ ...one, sections: one.sections.map((section) =>
+      (section[this.key]?.includes(id) ? { ...section, [this.key]: section[this.key]!.filter((other) => other !== id) } : section)) }));
+    this.draft = { ...this.draft, home: { ...home, collections } };
+  }
 
   protected put(item: T) {
     this.list = [...this.list, item];

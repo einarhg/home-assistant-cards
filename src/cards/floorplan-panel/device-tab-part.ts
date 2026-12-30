@@ -5,7 +5,8 @@
 import { say } from '../../core/say.ts';
 import type { Word } from '../../core/languages.ts';
 import { tabRequest } from '../../features/setup/page/llm.ts';
-import { devicesHtml } from '../../features/device-list/list.ts';
+import { collectionButton } from '../../features/actions/actions.ts';
+import { collectionHtml, devicesHtml } from '../../features/device-list/list.ts';
 import { deviceSections } from '../../features/device-list/rows.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { devicesOn } from '../../home/home.ts';
@@ -36,10 +37,18 @@ export class DeviceTabPart {
 
   draw() {
     const { open, card, card: { hass, home } } = this;
+    if (home.collections?.some(c => c.id === card.tabs.tab)) {
+      card.fill('device-tab', html`${collectionHtml(hass, home, card.tabs.tab, card.sheet.devices.look,
+        action => collectionButton(hass, card.confirm.armed, action))}`);
+      return;
+    }
     if (!open) return;
     // In the order of the warnings, the worst first. The others stay as they are in the settings.
-    const worst = warnings(hass, home).map(({ entity }) => entity);
-    const placeOf = ({ entity }: { entity: string }) => (worst.includes(entity) ? worst.indexOf(entity) : worst.length);
+    const worst = warnings(hass, home);
+    const placeOf = ({ entity, id }: { entity: string; id: string }) => {
+      const i = worst.findIndex(w => w.entity === entity || w.appliance === id);
+      return i < 0 ? worst.length : i;
+    };
     const devices = devicesOn(home, open).sort((a, b) => placeOf(a) - placeOf(b));
     card.fill('device-tab', devices.length ? html`${deviceSections(hass, devices, card.sheet.devices.look)}` : this.emptyHtml(open));
   }

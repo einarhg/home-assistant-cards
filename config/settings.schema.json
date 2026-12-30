@@ -13,6 +13,166 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "adapters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "kind": {
+                "enum": [
+                  "vacuum",
+                  "appliance",
+                  "other",
+                  "player",
+                  "film"
+                ]
+              },
+              "base": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]*$"
+                    },
+                    "domain": {
+                      "type": "string",
+                      "pattern": "^[a-z_]+$"
+                    },
+                    "required": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "domain"
+                  ]
+                }
+              },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]*$"
+                    },
+                    "min": {
+                      "type": "number"
+                    },
+                    "max": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "id",
+              "kind"
+            ]
+          },
+          "description": "Optional private module contracts. See docs/devices.md"
+        },
+        "collections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "map": {
+                "type": "boolean",
+                "description": "Add a tab after the built-in tabs of the Home Map"
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "devices": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_-]*$"
+                      }
+                    },
+                    "actions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_-]*$"
+                      }
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "page": {
+                            "type": "string",
+                            "pattern": "^/(?!/)[\\w/-]+$"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "page"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "name"
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "sections"
+            ]
+          },
+          "description": "Named lists for the map or a device card. Sections refer to device and button IDs. See docs/tabs.md"
+        },
         "language": {
           "enum": [
             "en",
@@ -384,6 +544,27 @@
                 "pattern": "^[a-z][a-z0-9_-]*$",
                 "description": "The device module that knows this brand or integration. Without it the basics work"
               },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]*$"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "value"
+                  ]
+                },
+                "description": "Numeric settings for this instance of a private module"
+              },
               "entities": {
                 "type": "object",
                 "additionalProperties": {
@@ -509,6 +690,27 @@
                 "type": "string",
                 "pattern": "^[a-z][a-z0-9_-]*$",
                 "description": "The device module that knows this brand or integration. Without it the basics work"
+              },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]*$"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "value"
+                  ]
+                },
+                "description": "Numeric settings for this instance of a private module"
               },
               "entities": {
                 "type": "object",
@@ -1429,6 +1631,27 @@
                 "pattern": "^[a-z][a-z0-9_-]*$",
                 "description": "The device module that knows this brand or integration. Without it the basics work"
               },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_-]*$"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "value"
+                  ]
+                },
+                "description": "Numeric settings for this instance of a private module"
+              },
               "entity": {
                 "type": "string",
                 "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$",
@@ -1473,6 +1696,11 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "description": "Stable ID for referring to this button in collections"
+          },
           "name": {
             "type": "string",
             "minLength": 1,
@@ -1492,7 +1720,15 @@
             "pattern": "^#[0-9a-fA-F]{6}$"
           },
           "run": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:script|scene|button|input_button|switch|input_boolean)\\.[a-z0-9_]+$"
+              },
+              {
+                "const": "lights-off"
+              }
+            ],
             "description": "A script, scene, button or switch."
           },
           "message": {

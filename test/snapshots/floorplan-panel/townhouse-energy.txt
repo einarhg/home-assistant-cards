@@ -495,7 +495,8 @@
 <div class="btns step">
 <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<output>16 A</output>
+<button class="btn quiet" aria-label="Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
+<output>16 A</output></button>
 <button class="btn round" aria-label="Limit: Higher" data-act="set" data-id="car-charger" data-set="limit" data-to="18">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <label class="kv"><span class="k">
@@ -549,14 +550,16 @@
     - <span>On</span></span></button></div></div>
     + <button class="btn warn" aria-checked="true" aria-label="Tap again: Charging · Off" data-act="set" data-armed="" data-id="car-charger" data-set="charging" dat…
 [4] data-act=set data-id=car-charger data-set=limit data-to=14 ""
-  tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":14}; html -3 +3 b32fde69
+  tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":14}; html -4 +4 70445efd
     - <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
     + <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="12">
-    - <output>16 A</output>
-    - <button class="btn round" aria-label="Limit: Higher" data-act="set" data-id="car-charger" data-set="limit" data-to="18">
-[5] data-act=set data-id=car-charger data-set=limit data-to=18 ""
-  tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":18}; html -3 +3 7358f9d8
+    - <button class="btn quiet" aria-label="Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
+    - <output>16 A</output></button>
+[5] data-e=number.car_charger_limit data-act=more "16 A"
+  tap 1: more-info number.car_charger_limit
+[6] data-act=set data-id=car-charger data-set=limit data-to=18 ""
+  tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":18}; html -4 +4 c017d1d8
     - <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
     + <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="16">
-    - <output>16 A</output>
-    - <button class="btn round" aria-label="Limit: Higher" data-act="set" data-id="car-charger" data-set="limit" data-to="18">
+    - <button class="btn quiet" aria-label="Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
+    - <output>16 A</output></button>

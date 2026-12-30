@@ -28,12 +28,14 @@ const place = {
 const device = <K extends Kind>(own: Own<K>) => ({ ...about, ...own, ...place }) as LabelsOf<DeviceSettings[K]>;
 
 const module: Label = { name: 'Device module', hint: 'What knows this brand. Without one the basics work.', empty: 'The basics' };
+const parameters: Label = { name: 'Parameters', rare: true, when: d => !!d.module || !!d.parameters,
+  inside: { id: { name: 'ID' }, value: { name: 'Parameter value' } } };
 const entities: Label = { name: 'Its other entities' };
 const danger = (classes: string): Pick<Own<'smoke'>, 'entity'> => ({ entity: { name: 'Sensor', hint: 'It is on in danger.', classes: [classes] } });
 
 export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
   vacuum: device<'vacuum'>({
-    entity: { name: 'Robot vacuum' }, module, entities,
+    entity: { name: 'Robot vacuum' }, module, parameters, entities,
     rooms: {
       name: 'Its number for each room', hint: 'The robot’s app says which number a room has on its map. Leave out a room that it must not clean on its own.',
     },
@@ -51,7 +53,7 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     type: { name: 'What it is', choices: { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' } },
     entity: { name: 'What says what it is doing', hint: 'Its state, or its power in watts.' },
     running_watts: { name: 'It runs above', hint: 'Only for a sensor in watts. 5 without a choice.', unit: 'W' },
-    module, entities,
+    module, parameters, entities,
     problems: { name: 'Sensors that are on when something is wrong', add: 'Add a sensor' },
     waiting: { name: 'Whether the finished load is still inside', hint: 'A helper that an automation turns on. A blueprint makes that automation.' },
     config_entry: {
@@ -109,7 +111,7 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
   }),
   person: device<'person'>({ entity: { name: 'Person' } }),
   other: device<'other'>({
-    entity: { name: 'What says what it is doing' }, module,
+    entity: { name: 'What says what it is doing' }, module, parameters,
     entities: { name: 'Its facts and buttons', hint: 'Give each a name: “battery” shows as “Battery 62%”. A button, script or scene becomes a button.' },
     controls: { name: 'What can be set on it', hint: 'A switch, a number or a choice, each with a name. A switch waits for a second tap.' },
   }),

@@ -14,7 +14,7 @@ export function mentions(settings: unknown): { entity: string; path: string }[] 
     } else if (Array.isArray(value)) value.forEach((item, i) => look(item, `${path}[${i}]`));
     else if (isRecord(value)) {
       // The keys of these dictionaries are IDs chosen by the home, including words like "name".
-      const ids = path === 'rooms' || /^devices\[\d+\]\.(rooms|entities|controls)$/.test(path) || /^plan\.floors\[\d+\]\.rooms$/.test(path);
+      const ids = path === 'rooms' || /^(?:devices\[\d+\]\.)?(rooms|entities|controls)$/.test(path) || /^plan\.floors\[\d+\]\.rooms$/.test(path);
       for (const [key, item] of Object.entries(value)) if (ids || !NOT.has(key)) look(item, path ? `${path}.${key}` : key);
     }
   };

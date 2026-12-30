@@ -55,3 +55,12 @@ get a `floor.` prefix. [Private modules](../docs/devices.md#writing-a-private-mo
 the floor plan.
 
 The tools use `config/local/` when it is there, else the example. `CARDS_HOME=townhouse` picks another folder.
+
+## Inspect before saving
+
+- `npm run settings -- inspect townhouse` checks a named folder. Use `local` for your draft or `-` for a complete document on standard input.
+- `npm run report -- --candidate` checks the local draft against live inventory and lists changed paths. It writes nothing.
+- `npm run settings -- recover` saves the unvalidated live document in the local backups folder without replacing the working copy.
+
+Inspection reports diagnostics, action and control targets and which checks remain unverified. An offline check cannot
+verify live entities. The local inspector parses JavaScript without running it. Review private code before activating it.

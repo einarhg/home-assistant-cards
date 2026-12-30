@@ -72,9 +72,16 @@ const entities = maybe(about('The device\'s other entities, by what they are for
 
 const detector = <K extends string>(kind: K) => object({ ...device, kind: oneOf(kind), entity: about('On in danger', entity('binary_sensor')) });
 
+const parameters = maybe(about('Numeric settings for this instance of a private module', list(object({ id, value: number }))));
+const adapter = object({
+  id, kind: oneOf('vacuum', 'appliance', 'other', 'player', 'film'), base: maybe(id),
+  roles: maybe(list(object({ id, domain: written('Domain', /^[a-z_]+$/), required: maybe(flag) }))),
+  parameters: maybe(list(object({ id, min: maybe(number), max: maybe(number) }))),
+});
+
 const devices = {
   vacuum: object({
-    ...device, kind: oneOf('vacuum'), entity: entity('vacuum'), module: moduleName, entities,
+    ...device, kind: oneOf('vacuum'), entity: entity('vacuum'), module: moduleName, parameters, entities,
     rooms: maybe(about('Which room has which number on the robot\'s own map. Rooms it knows as one have the same number.'
       + ' A robot that cleans areas of Home Assistant takes only these rooms, whatever their number', byName(number, roomId))),
     map_id: maybe(about('Which of the robot\'s own maps `rooms` and `map` were made for, when it says. The cards warn once it has another one.'
@@ -86,7 +93,7 @@ const devices = {
   }),
   appliance: object({
     ...device, kind: oneOf('appliance'), type: oneOf('washer', 'dryer', 'dishwasher'),
-    entity: about('What it is doing: its state, or its power in watts', entity('sensor', 'binary_sensor', 'switch')), module: moduleName, entities,
+    entity: about('What it is doing: its state, or its power in watts', entity('sensor', 'binary_sensor', 'switch')), module: moduleName, parameters, entities,
     problems: maybe(about('Sensors that are on when something is wrong', list(entity('binary_sensor')))),
     waiting: maybe(about('A helper that is on while the finished load is still inside', entity('input_boolean'))),
     running_watts: maybe(about('For a power sensor: it runs above this. 5 unless set', positive)),
@@ -142,7 +149,7 @@ const devices = {
   }),
   person: object({ ...device, kind: oneOf('person'), entity: entity('person') }),
   other: object({
-    ...device, kind: oneOf('other'), module: moduleName,
+    ...device, kind: oneOf('other'), module: moduleName, parameters,
     entity: about('Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing.'
       + ' A tap opens its details', entity()),
     entities: maybe(about('More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes'
@@ -155,13 +162,23 @@ const devices = {
 const SCREENS = ['map', 'room-panel'] as const;
 const target = entity('script', 'scene', 'button', 'input_button', 'switch', 'input_boolean');
 const runnable: Rule<string> = {
-  schema: { type: 'string' },
+  schema: { anyOf: [target.schema, { const: 'lights-off' }] },
   sort: target.sort,
   check(value, path, problems) {
     if (value !== 'lights-off') target.check(value, path, problems);
   },
 };
+const collection = object({
+  id, name: text, icon: maybe(icon),
+  map: maybe(about('Add a tab after the built-in tabs of the Home Map', flag)),
+  sections: list(object({
+    name: text, devices: maybe(list(id)), actions: maybe(list(id)),
+    links: maybe(list(object({ name: text, page }))),
+  }), 1),
+});
+
 const action = object({
+  id: maybe(about('Stable ID for referring to this button in collections', id)),
   name: about('What the button says', text),
   short: maybe(about('A shorter name for the map', text)),
   icon: maybe(icon),
@@ -286,6 +303,8 @@ const finding = written('an entity ID with an optional issue kind', /^[a-z_]+\.[
 export const settings = object({
   version: oneOf(2),
   home: maybe(object({
+    adapters: maybe(about('Optional private module contracts. See docs/devices.md', list(adapter))),
+    collections: maybe(about('Named lists for the map or a device card. Sections refer to device and button IDs. See docs/tabs.md', list(collection))),
     language: maybe(about('The language of the cards, on every screen. What somebody has chosen in their Home Assistant profile unless set, and English'
       + ' when the cards don\'t speak that', oneOf(...LANGUAGES.map(({ id }) => id)))),
     time_zone: maybe(about('Like Europe/Paris. Home Assistant\'s own unless set', text)),

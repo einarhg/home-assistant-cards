@@ -94,7 +94,7 @@ export class DeviceSwap {
   /** What a place in the settings of the device is for: "Starts it" for "entities/start". */
   private nameOf(what: string) {
     const { form: { hass, draft }, before, n } = this, [, role] = what.split('/');
-    const about = role && (rolesOf(draft.devices![n]!)[role] ?? rolesOf(before.devices![n]!)[role])?.about;
+    const about = role && (rolesOf(draft.devices![n]!, draft)[role] ?? rolesOf(before.devices![n]!, before)[role])?.about;
     return about ? sayWord(about) : role ?? placeName(draft, hass.areas, `devices/${n}/${what}`).split(' · ').pop()!;
   }
 
@@ -122,11 +122,15 @@ export class DeviceSwap {
       <ul>${users.map(({ name, page }) => html`<li>${page ? html`<a href=${page} target="_blank">${name}</a>` : name}</li>`)}</ul></div>`;
   }
 
-  private madeHtml({ exchanges, drops, unsure, old }: Replacement) {
+  private madeHtml({ exchanges, drops, unsure, old, device }: Replacement) {
+    const previous = this.before.devices![this.n]!;
+    const was = 'module' in previous ? previous.module : undefined;
+    const now = 'module' in device ? device.module : undefined;
     const { hass, draft } = this.form, goes = new Map<string, string[]>();
     for (const { what, before, after } of exchanges) if (!after) goes.set(this.nameOf(what), [...(goes.get(this.nameOf(what)) ?? []), before!]);
     const other = alsoNamed(hass, draft, old).map((path) => placeName(draft, hass.areas, pathOf(path)));
     return html`<ul class="exchanged">${exchanges.filter(({ after }) => after).map((one) => this.exchangeHtml(one))}</ul>
+      ${was !== now ? html`<p class="note">${say('Device module')} · ${was ?? say('The basics')} → ${now ?? say('The basics')}</p>` : ''}
       ${this.usersHtml()}
       ${goes.size ? html`<div class="gone"><strong>${say('The new one has nothing like these, so they go:')}</strong>
         <ul>${[...goes].map(([name, entities]) => html`<li>${name} <small>${entities.join(', ')}</small></li>`)}</ul></div>` : ''}

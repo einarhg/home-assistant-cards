@@ -30,7 +30,7 @@ import { HEAT } from '../../ui/styles.ts';
 import { LIT } from './lights-styles.ts';
 import type { PlanModel } from './model.ts';
 import type { HeaterMeters } from './heater-meters.ts';
-import { tabsOf } from './tabs-part.ts';
+import { tabsOf } from '../../home/tabs.ts';
 
 export function sheetHeadHtml(model: PlanModel, room: MapRoom, row: LightRow) {
   const { temp, humidity } = model.readings(room);

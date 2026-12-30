@@ -73,7 +73,7 @@ function isCovered(hass: SetupHass, home: Home, id: string) {
     climate && stateObj(hass, climate) && area && area === areaOf(hass, id) && does(id).every((mode) => does(climate).includes(mode)));
 }
 
-export function report(hass: SetupHass, settings: unknown, home: Home): SetupReport {
+export function report(hass: SetupHass, settings: unknown, home: Home, active = true): SetupReport {
   const used = usedEntities(settings);
   const found = inventory(hass);
   const named = [...used].map(([entity, path]) => ({ entity, path }));
@@ -91,7 +91,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home): SetupRep
     return several.has(device.id) && device.entity ? used.has(device.entity) : device.entities.some(({ id }) => used.has(id));
   };
   const moduleNow = (device: FoundDevice) => home.devices.find((d) => d.entity === device.entity);
-  const { own, nowhere } = privateModules(hass, settings, home);
+  const { own, nowhere } = privateModules(hass, settings, home, active);
   // What the home made for a device knows better than any of the project's.
   const hasOwn = (device: FoundDevice) => own.some(({ devices }) => devices.some((d) => d === moduleNow(device)));
   const roomOf = (device: FoundDevice) => home.rooms.find(({ area }) => area && area === device.area)?.id;

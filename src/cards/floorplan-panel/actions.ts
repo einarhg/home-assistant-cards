@@ -102,6 +102,11 @@ export function wireActions(card: HomeMap) {
     more: (_el, id) => openMoreInfo(card, id),
     request: (_el, tab) => card.deviceTab.copyRequest(tab),
     floor: (_el, id) => card.showFloor(id),
+    collection(_el, id) {
+      const action = card.home.actions.find(a => a.id === id);
+      if (action) runAction(card, action, card.confirm);
+      card.redraw();
+    },
     action(_el, key) {
       const action = actionsOn(card.home, 'map').find((a) => a.key === key);
       if (action) runAction(card, action, card.confirm);

@@ -112,10 +112,10 @@ export const general: ApplianceModule = {
 
   call(hass, appliance, command) {
     const { entities = {} } = appliance;
-    if (command.do === 'power') return entities.power ? ['switch', 'toggle', { entity_id: entities.power }] : undefined;
+    if (command.do === 'power') return entities.power?.startsWith('switch.') ? ['switch', 'toggle', { entity_id: entities.power }] : undefined;
     if (command.do === 'choose' || command.do === 'refresh') return undefined;
     const id = entities[command.do] ?? bothInOne(hass, appliance, command.do);
-    return id ? ['button', 'press', { entity_id: id }] : undefined;
+    return id?.startsWith('button.') ? ['button', 'press', { entity_id: id }] : undefined;
   },
   choices: () => [],
   accepts: () => true,

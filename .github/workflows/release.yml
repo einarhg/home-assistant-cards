@@ -39,6 +39,9 @@ jobs:
           echo "passed=$passed" | tee -a "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Require the complete main workflow for stable releases
+        if: steps.tested.outputs.passed != '1' && !contains(github.ref_name, '-')
+        run: exit 1
       - if: steps.tested.outputs.passed != '1'
         run: npm test
       # Only the version in it is new, so it is enough to see that it is there and that every card draws.

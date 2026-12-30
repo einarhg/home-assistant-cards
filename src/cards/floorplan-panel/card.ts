@@ -7,7 +7,6 @@ import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { daysOf, ForecastFeed } from '../../devices/weather.ts';
 import { devicesOf, floorOf } from '../../home/home.ts';
 import type { Floor, MapRoom } from '../../home/home.ts';
-import type { Tab } from '../../home/settings.ts';
 import { homeStore } from '../../home/store.ts';
 import { inside } from '../../home/plan.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
@@ -279,7 +278,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   get isOpen() { return !!(this.status.isOpen || this.popup.panel || this.overlay.shown || this.media.opened || this.room); }
 
   /** The tabs are one map: what it shows, the side panel and what a tap on a room does change. */
-  showTab(tab: Tab) {
+  showTab(tab: string) {
     this.confirm.clear();
     this.overlay.close();
     this.media.close();

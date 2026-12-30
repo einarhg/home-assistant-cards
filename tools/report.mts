@@ -9,6 +9,7 @@ import { folderOf, hasHome, readSettings, sayProblems, writeSettings } from '../
 import { draft } from '../src/features/setup/draft.ts';
 import type { SetupHass } from '../src/features/setup/inventory.ts';
 import { report, reportLines } from '../src/features/setup/report.ts';
+import { inspectCandidate } from '../src/features/setup/inspect.ts';
 import { readHome } from '../src/home/home.ts';
 import { isRecord } from '../src/home/rules.ts';
 import { readSettings as readLive } from '../src/home/store.ts';
@@ -42,12 +43,20 @@ try {
     console.log(`Wrote config/local/settings.json: ${Object.keys(settings.rooms).length} rooms, ${settings.devices?.length ?? 0} devices.\n\nTo ask or look at:\n${questions.map((q) => '- ' + q).join('\n')}`);
   } else {
     const live = await readLive(ha.send);
+    if (process.argv.includes('--candidate')) {
+      const value = readSettings('local');
+      const around = { areas: hass.areas, timeZone: hass.config.time_zone };
+      const { home: _, ...result } = inspectCandidate(value, around, new Set(Object.keys(hass.states ?? {})), live);
+      console.log(JSON.stringify({ source: 'local', ...result }, null, 2));
+      if (result.errors.length) process.exitCode = 1;
+    } else {
     const settings = live ?? (hasHome('local') ? readSettings('local') : undefined);
     if (settings === undefined) throw new Error('this home has no settings yet: npm run report -- --draft makes a first version');
     const { home, problems } = readHome(settings, { areas: hass.areas, timeZone: hass.config.time_zone });
     if (!home) throw new Error(`the settings have mistakes:\n${sayProblems(problems)}`);
     console.log(live === undefined ? 'Settings: config/local (Home Assistant has none yet)' : 'Settings: in Home Assistant');
-    for (const { title, lines } of reportLines(report(hass, settings, home))) console.log(`\n${title}\n${lines.map((line) => '  ' + line).join('\n')}`);
+    for (const { title, lines } of reportLines(report(hass, settings, home, false))) console.log(`\n${title}\n${lines.map((line) => '  ' + line).join('\n')}`);
+    }
   }
 } catch (error) {
   console.error(`report: ${error instanceof Error ? error.message : String(error)}`);

@@ -28,7 +28,7 @@ function entitiesHtml(form: Fields, place: Place, about: About) {
 function partsHtml(form: Fields, { at, label, value }: Place, about: About) {
   const items = (value as unknown[] | undefined) ?? [];
   return fieldHtml(about, html`${items.map((item, n) => {
-    const path = `${at}/${n}`, open = form.item === path, { name, icon } = isRecord(item) ? item : {};
+    const path = `${at}/${n}`, open = form.item === path || form.item.startsWith(path + '/'), { name, icon } = isRecord(item) ? item : {};
     return html`<div class="item"><button class="btn" data-do="f-item" data-at=${path} aria-expanded=${open}><span>${name ? String(name) : say('New')}</span>${
       icon ? haIcon(String(icon)) : ''}${haIcon(`mdi:chevron-${open ? 'up' : 'down'}`)}</button>${
       open ? html`${form.html(path)}${itemButtons(path, n, items.length)}` : ''}</div>`;

@@ -7,13 +7,14 @@ import { isMissing, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
 import { cap } from '../../core/text.ts';
+import { lightGroups, lightRooms } from '../../home/home.ts';
 import type { Home, HomeLamp, Lamp, Room } from '../../home/home.ts';
 import type { CardHost } from '../../ui/host.ts';
 import { lampState, lightTargets } from './lamps.ts';
 import { lightMembers, switchLights } from './lights.ts';
 import { nameOf, withoutRoom } from './scenes.ts';
 
-type Rooms = Pick<Home, 'floors' | 'lit' | 'separateLights'>;
+type Rooms = Pick<Home, 'floors' | 'rooms' | 'separateLights'>;
 type AnyRoom = Room & { lamps?: readonly Lamp[] };
 
 /** A room and its lamps. */
@@ -87,7 +88,7 @@ const planRooms = ({ floors }: Pick<Home, 'floors'>) => floors.flatMap(({ rooms 
 /** The floor plan's rooms with lamps, then the rooms whose lights aren't on the plan. */
 export function lightRows(hass: HassStates | undefined, home: Rooms): LightRow[] {
   const plan = planRooms(home).filter(({ lamps }) => lamps.length);
-  const others = home.lit.filter((room) => !plan.some(({ id }) => id === room.id));
+  const others = lightRooms(home).filter((room) => !plan.some(({ id }) => id === room.id));
   return [...plan, ...others].map((room) => rowOf(hass ?? {}, home, room));
 }
 
@@ -118,7 +119,7 @@ export function allLightsOff(card: Pick<CardHost, 'home' | 'hass' | 'toast' | 'r
   const lit = lightMembers(hass, lamps.flatMap(({ lights }) => lights)).filter((id) => stateOf(hass, id) === 'on');
   const missing = unavailableLights(hass, lamps);
   if (!lit.length) return card.toast(missing ? sayCount(missing, '{n} light unavailable|{n} lights unavailable') : say('Already dark'));
-  const groups = home.lit.flatMap(({ light, moreLights }) => [light, ...moreLights]);
+  const groups = lightGroups(home);
   const ids = lightTargets(hass, lamps.filter((lamp) => lampState(hass, lamp).on), groups, lamps);
   void card.report(card.call(...switchLights('turn_off', ids)), message);
 }

@@ -54,6 +54,7 @@ variables:
   mode_helper: !input mode
   tv: !input tv
   source: !input source
+  player_entity: !input player
 triggers:
   - trigger: state
     id: pause
@@ -79,7 +80,8 @@ conditions:
       - alias: The TV shows the film, and the lights are not already so
         condition: template
         value_template: >-
-          {{ ' · ' in states(mode_helper) and (source == '' or is_state_attr(tv, 'source', source))
+          {{ state_attr(player_entity, 'media_content_type') not in ['music', 'podcast', 'track', 'album', 'artist', 'radio', 'audiobook']
+             and ' · ' in states(mode_helper) and (source == '' or is_state_attr(tv, 'source', source))
              and states(mode_helper).startswith('Film' if trigger.id == 'pause' else 'Intermission') }}
 actions:
   - action: script.turn_on

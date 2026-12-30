@@ -40,9 +40,12 @@ function read(hass: Hass, id: string, entity: string, state: State): Control {
   }
   const { lo, hi, own, tap } = boundsOf(hass, entity), value = parseFloat(now), unit = String(attrOf(hass, entity, 'unit_of_measurement') ?? '');
   const places = Math.max(digits(own), digits(lo));
+  // The highest value may not be a whole number of steps from the lowest.
+  const last = lo + Math.floor((hi - lo) / own + 1e-9) * own;
+  /** A value of its own steps in that direction, or nothing at its end. */
   const to = (next: number) => {
-    const at = clamp(next, lo, hi);
-    return offline || at === value ? undefined : at.toFixed(places);
+    const at = clamp(lo + Math.round((next - lo) / own) * own, lo, last);
+    return !offline && (next > value ? at > value : at < value) ? at.toFixed(places) : undefined;
   };
   const says = () => `${numberText(Number(value.toFixed(places)))}${/^[%°]/.test(unit) ? '' : ' '}${unit}`.trim();
   return { ...named, is: 'number', down: to(value - tap), up: to(value + tap), says: offline || !Number.isFinite(value) ? say('Offline') : says() };
@@ -61,6 +64,8 @@ export function setCall(hass: Hass, { controls = {} }: Other, id: string, to: st
     const options = attrOf(hass, entity, 'options');
     return Array.isArray(options) && options.includes(to) ? [domain, 'select_option', { entity_id: entity, option: to }] : undefined;
   }
-  const { lo, hi } = boundsOf(hass, entity), value = Number(to);
+  if (domain !== 'number' && domain !== 'input_number') return undefined;
+  const { lo, hi, own } = boundsOf(hass, entity), value = Number(to), steps = (value - lo) / own;
+  if (!to.trim() || !(own > 0) || !Number.isFinite(steps) || Math.abs(steps - Math.round(steps)) > 1e-7) return undefined;
   return to !== '' && value >= lo && value <= hi ? [domain, 'set_value', { entity_id: entity, value }] : undefined;
 }

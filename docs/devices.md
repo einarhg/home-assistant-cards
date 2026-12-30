@@ -180,19 +180,19 @@ Ask in this order. The first yes decides:
 2. **Would it be wrong, or mean nothing, in another home with the same device?** A device somebody built, a sensor put on
    an old machine, a template sensor, a habit like "done means ten minutes later": **private**.
 3. **Does the owner not want it public?** **Private.** That needs no reason.
-4. **Else a pull request.** Also for a word, a program or an entity that a module of the project doesn't know yet.
+4. **Start private.** Even for a common word, program or integration, offer a pull request as a separate contribution.
 
 | For example | |
 |---|---|
-| "My robot's dock says `wash_duster`" | Pull request: it says so in every home |
+| "My robot's dock says `wash_duster`" | Private override, then offer to share the translation |
 | "The old dryer is only done when the drum is cool" | Private: [the thermometer](../config/townhouse/modules/old-dryer.js) is this home's idea |
-| "My washer has a program the cards don't know" | Pull request, and until then a private module with the ID of the project's |
+| "My washer has a program the cards don't know" | Private override of the existing module |
 | "Call the robot Dusty" | A setting |
 | "Show my lawn mower" | A setting: [any other device](#any-other-device) |
 | "Say when the cat's bowl is empty", for a feeder somebody built | Private: [its scale](../config/townhouse/modules/cat-feeder.js) says so only here |
 | "Draw where the mower has been" | Pull request: a new kind of device |
 
-**Both, when the home shouldn't wait:** start private, use it for a few days, then make the pull request. A module that
+If the owner wants to contribute, start private and try it before making the pull request. A module that
 has met the real device is a better one.
 
 **Not sure? Private.** It can go public later. What was public once can't be taken back.
@@ -214,7 +214,8 @@ The module says only what it does differently. This is
 export default ({ base, numberOf }) => ({
   read(hass, dryer) {
     const state = base.read(hass, dryer);
-    const hot = (numberOf(hass, dryer.entities?.drum) ?? 0) > 105;
+    const cool = dryer.parameters?.find(p => p.id === 'cool')?.value ?? 105;
+    const hot = (numberOf(hass, dryer.entities?.drum) ?? 0) > cool;
     return state.off && hot ? { ...state, off: false, says: 'Cooling down' } : state;
   },
 });
@@ -245,9 +246,9 @@ export default ({ base, numberOf }) => ({
 
    | With this repository | With ha-mcp only | By hand |
    |---|---|---|
-   | `npm run settings -- pull` | Read `types.ts` and `general.ts` of its kind [on GitHub](https://github.com/einarhg/home-assistant-cards/tree/main/src/devices) | Open `/home-cards` as an administrator, **Advanced** → **JSON editor** |
+   | `npm run settings -- pull` | Read `types.ts` and `general.ts` of its kind [in this release](../src/devices) | Open `/home-cards` as an administrator, **Advanced** → **JSON editor** |
    | Write `config/local/modules/<id>.js`, and give the device `"module": "<id>"` | Write the code | **Add a module**, and write or paste the code |
-   | `npm test` asks it what every module must answer, and draws every card with it | – | It checks the code when you save |
+   | With `CARDS_TEST_LOCAL=1`, `npm test` asks it what every module must answer, and draws every card with it | – | It checks the code when you save |
    | `npm run settings -- push` | Save it as below | **Save**, and then pick it as **Device module** of the device under **Devices** |
 
 5. **Look at `/home-cards`.** It says which device uses the module, or why it isn't used.
@@ -265,7 +266,23 @@ ha_config_set_dashboard(url_path="home-cards", config_hash="…", patch=[
 one it replaces in `config/local/backups/`. **To delete it,** take out the file, or empty its box on the page, and the
 `module` of the device.
 
+### Optional contracts
+
+See the [townhouse](../config/townhouse/settings.json) and its [dryer](../config/townhouse/modules/old-dryer.js).
+New in 2.32.0. `home.adapters` describes private code by `id` and `kind`. An optional `base` names a built-in of the same kind.
+A distinct private ID lets another machine keep using the original implementation. Existing source strings work without a contract.
+
+List private entity roles with `id`, `domain` and optional `required`. For appliances, robots and generic devices,
+declare numeric `parameters` by ID with optional `min` and `max`. Each device supplies its own list of ID and value pairs.
+The module should supply defaults for omitted parameters. The editor checks required roles and numeric bounds.
+
 ### When it fails
+
+Only referenced modules load. A pending import times out after five seconds. To repair blocking code, reload the
+settings dashboard with `?disable_home_modules=1` before any fragment. This skips private code. Fix the source,
+save and remove the query parameter before trying the device. The browser cannot interrupt a synchronous loop.
+A failed command builder cancels its call. A failed aggregate cannot establish that all is quiet.
+
 
 A module that doesn't run, throws, or answers in another form than `base` is put aside as a whole, and its devices work as
 without it. `/home-cards` and the browser's console say why. It gets another chance when the settings change or the page
@@ -275,7 +292,7 @@ Overriding a function with a value such as `null` also puts the module aside. To
 leave its name out. Players without a base lose their library if the module fails. When an asynchronous request fails,
 the caller receives the error. The cards never repeat the same command through the base.
 
-After an update of the cards, look at `/home-cards`, or run `npm test` with your own home in `config/local/`. The names of
+After an update of the cards, look at `/home-cards`, or opt into [local checks](development.md#tests) with your own home in `config/local/`. The names of
 the helpers stay, and so does what a module is given. `base` may learn more.
 
 **It is code.** It runs for everybody who opens a dashboard, with their rights in Home Assistant. Read what comes from

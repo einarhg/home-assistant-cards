@@ -109,7 +109,7 @@ function natureOf(hass: SetupHass, all: EntityFacts[], isHub: boolean): Nature {
 /** Everything that a device is. */
 function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, more, vehicle }: Nature): Thing[] {
   const own = byModule(device);
-  if (own) return [own];
+  if (own && !own.unclear) return [own];
   // Its locks and its climate are details of the one thing that it is.
   if (vehicle) return [{ kind: 'other', entity: vehicleEntity(device), support: 'basics' }];
   const nameOf = (id: string) => String(stateObj(hass, id)?.attributes?.friendly_name ?? id);
@@ -122,8 +122,11 @@ function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, mor
   if (speaker) things.push({ kind: 'player', entity: speaker.id, support: 'basics' });
   // A thermostat's own "window" is its guess that one is open.
   const telling = device.entities.filter((entity) => !thermostat || !suits(entity, { domain: 'binary_sensor', classes: ['window'] }));
+  // Its other cameras, windows and sirens are offered by left-out.ts.
   const [other] = OTHERS.flatMap((one) => telling.filter((entity) => suits(entity, one)).map(({ id }) => ({ id, tab: one.tab })));
   if (other) things.push({ kind: 'other', entity: other.id, support: 'basics', ...(other.tab && { tab: other.tab }) });
+  // Something that says what it is doing is only maybe an appliance: what else it surely is comes first.
+  if (own && !things.length) return [own];
   // Two of a kind need a name of their own.
   const named = things.map((thing) => (things.filter(({ kind }) => kind === thing.kind).length > 1 ? { ...thing, name: nameOf(thing.entity!) } : thing));
   // A wall switch that notices people too has a switch called like the device itself.
@@ -171,7 +174,8 @@ export function inventory(hass: SetupHass): FoundDevice[] {
     const area = about?.area_id ?? all.map((e) => hass.entities?.[e.id]?.area_id).find(Boolean) ?? undefined;
     const nature = natureOf(hass, everything.get(id) ?? [], hubs.has(id));
     return thingsOf(hass, device, nature).map((thing): FoundDevice => ({
-      support: 'none', roles: {}, ...device, id, area, ...((nature.light || nature.thermostat) && { ofRoom: true }), ...thing,
+      support: 'none', roles: {}, ...device, id, area: (thing.entity && hass.entities?.[thing.entity]?.area_id) || area,
+      ...((nature.light || nature.thermostat) && { ofRoom: true }), ...thing,
     }));
   }).sort((a, b) => a.name.localeCompare(b.name));
 }

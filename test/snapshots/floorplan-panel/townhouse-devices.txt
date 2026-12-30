@@ -529,7 +529,8 @@
 <div class="btns step">
 <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<output>16 A</output>
+<button class="btn quiet" aria-label="Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
+<output>16 A</output></button>
 <button class="btn round" aria-label="Limit: Higher" data-act="set" data-id="car-charger" data-set="limit" data-to="18">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <label class="kv"><span class="k">
@@ -707,7 +708,7 @@
 [1] data-e=vacuum.downstairs data-act=more "More"
   tap 1: more-info vacuum.downstairs
 [2] data-wash=dishwasher "Details"
-  tap 1: html -248 +58 b83fb924
+  tap 1: html -249 +58 8541d51a
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -715,7 +716,7 @@
 [3] data-e=media_player.living_room_tv data-act=more "More"
   tap 1: more-info media_player.living_room_tv
 [4] data-wash=dryer "Details"
-  tap 1: html -248 +58 b83fb924
+  tap 1: html -249 +58 8541d51a
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

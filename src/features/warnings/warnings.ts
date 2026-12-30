@@ -8,7 +8,7 @@ import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
 import { readHeater } from '../../devices/heater/heater.ts';
-import { alarmRests, isAlarmPanel, isContact, isSiren, readOther, troubleOf } from '../../devices/other/index.ts';
+import { alarmRests, isAlarmPanel, isContact, isSiren, moduleOf, readOther, troubleOf } from '../../devices/other/index.ts';
 import type { Other } from '../../devices/other/index.ts';
 import { mapChange, readVacuum } from '../../devices/vacuum/index.ts';
 import { weatherAlerts } from '../../devices/weather-alerts.ts';
@@ -73,7 +73,7 @@ function rests(hass: HassStates | undefined, device: Other) {
   if (tab === 'security') {
     if (said.offline) return false;
     // The home's own module knows best what it means.
-    if (module) return ['', 'good'].includes(said.tone);
+    if (module) return moduleOf(device).id === module && ['', 'good'].includes(said.tone);
     // A window on Security is one that has to be closed. One that only shows in its room may stand open.
     if (isContact(hass, entity)) return state === 'off';
   }

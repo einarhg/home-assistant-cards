@@ -2,7 +2,7 @@
 
 import type { Word } from '../../core/languages.ts';
 import { say } from '../../core/say.ts';
-import { devicesOf } from '../../home/home.ts';
+import { devicesOf, lightRooms } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { isRecord } from '../../home/rules.ts';
 import { SETTINGS_PAGE } from '../../home/store.ts';
@@ -61,17 +61,18 @@ export function planDashboard(home: Home): PlannedDashboard {
       ? [{ name: 'Fancy device list' as const, card: card('fancy-devices-card') }] : []),
   ];
   return {
-    ...about, path: 'home-cards-view', missing: home.rooms.filter(({ light, climate }) => !light && !climate).map(({ name }) => name),
+    ...about, path: 'home-cards-view',
+    missing: home.rooms.filter(({ light, moreLights, climate }) => !light && !moreLights.length && !climate).map(({ name }) => name),
     views: [
       {
         title: about.title, path: 'home', icon: 'mdi:home', type: 'sections', max_columns: 3,
         sections: [{ type: 'grid', column_span: 3, cards: small.map((one) => one.card) }],
       },
-      ...(home.lit.length ? [page(say('Lights'), 'lights', 'mdi:lightbulb-outline', 'lights-panel-card')] : []),
+      ...(lightRooms(home).length ? [page(say('Lights'), 'lights', 'mdi:lightbulb-outline', 'lights-panel-card')] : []),
       ...(heated ? [page(say('Heating by room'), 'heating', 'mdi:radiator', 'heating-history-card')] : []),
     ],
     cards: [...new Set([
-      ...small.map(({ name }) => name), ...(home.lit.length ? ['Lights panel' as const] : []), ...(heated ? ['Heating by room' as const] : []),
+      ...small.map(({ name }) => name), ...(lightRooms(home).length ? ['Lights panel' as const] : []), ...(heated ? ['Heating by room' as const] : []),
     ])],
   };
 }

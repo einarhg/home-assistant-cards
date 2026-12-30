@@ -1,8 +1,8 @@
 // Metered heaters can require a physical reset. Only a reported off state establishes an interruption.
-import { numberOf, stateObj, stateOf } from '../../core/ha.ts';
+import { stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import type { Sample } from '../../core/history.ts';
-import { powerText } from '../../core/power.ts';
+import { powerSample, powerText } from '../../core/power.ts';
 import { say } from '../../core/say.ts';
 import { MINUTE } from '../../core/time.ts';
 import type { Device } from '../../home/home.ts';
@@ -102,7 +102,7 @@ export function highSince(h: Heater, watts: readonly Sample[]) {
 export function readHeater(hass: HassStates | undefined, h: Heater, now = Date.now()) {
   const state = stateOf(hass, h.entity);
   const on = !['off', 'unavailable', 'unknown'].includes(state);
-  const w = numberOf(hass, h.power);
+  const w = powerSample(hass, h.power, stateOf(hass, h.power));
   const phase = on ? phaseNow(h, now) : undefined;
   // Between two bursts of heat a tub that is kept warm is still warm.
   const says = phase && { heating: phase.is === 'heating', phase, word: phaseText(h, phase), short: phaseText(h, phase, true),

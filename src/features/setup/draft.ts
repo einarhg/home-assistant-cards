@@ -116,10 +116,13 @@ function devicesFrom(hass: SetupHass, { of }: Lookup, roomOf: ReadonlyMap<string
     const names = unclear.join(', ');
     ask(say('Is one of these a washer, dryer or dishwasher: {names}? They say what they are doing, but not what they are.', { names }));
   }
-  const library = found.some(({ kind, module }) => kind === 'player' && module);
+  const library = found.filter(({ kind, module }) => kind === 'player' && module);
+  /** The same speaker, as the library has it: called the same, or in the same area. */
+  const inLibrary = ({ name, area }: FoundDevice) =>
+    library.some((one) => one.name.toLowerCase() === name.toLowerCase() || (!!area && one.area === area));
   for (const device of found) {
-    // With a music library, its players are the speakers: the others would show the same ones twice.
-    if (device.kind === 'player' && library && !device.module) continue;
+    // A speaker that the music library plays on too would be there twice. Any other one stays.
+    if (device.kind === 'player' && !device.module && inLibrary(device)) continue;
     add(device.name, settingsFor(device, device.area && roomOf.get(device.area)));
     if (device.kind === 'appliance') {
       const { name } = device;

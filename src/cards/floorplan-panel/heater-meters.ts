@@ -1,5 +1,6 @@
 // The room's read-only heater details. Load longer history only on demand.
 import { numberOf, stateObj, stateOf } from '../../core/ha.ts';
+import { powerSample } from '../../core/power.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { Sample } from '../../core/history.ts';
 import { numberText, say } from '../../core/say.ts';
@@ -52,13 +53,14 @@ export class HeaterMeters {
       const s = stateObj(hass, h.power);
       if (!record || !s) continue;
       const at = Date.parse(s.last_reported || s.last_updated || s.last_changed || '');
-      if (at > (record.rows[record.rows.length - 1]?.at ?? 0)) record.rows.push({ at, state: s.state });
+      if (at > (record.rows[record.rows.length - 1]?.at ?? 0)) record.rows.push({ at, state: String(powerSample(hass, h.power, s.state) ?? '') });
       while (record.rows.length && record.rows[0]!.at < Date.now() - 25 * HOUR) record.rows.shift();
     }
     if (this.connected) return;
     this.connected = true;
     void this.recent.load(hass, heaters.flatMap(h => [h.entity, h.power!]), 20 * MINUTE, ({ r }) => {
-      for (const h of heaters) restoreHeater(h, r[h.entity] ?? [], r[h.power!] ?? []);
+      for (const h of heaters) restoreHeater(h, r[h.entity] ?? [],
+        (r[h.power!] ?? []).map(s => ({ ...s, state: String(powerSample(hass, h.power, s.state) ?? '') })));
       this.card().redraw();
     });
   }
@@ -97,7 +99,8 @@ export class HeaterMeters {
     this.records.set(id, record);
     card.sheet.draw();
     void record.request.load(card.hass, [power], hours * HOUR, ({ r, end }) => {
-      record.rows = [...(r[power] ?? []), ...record.rows.filter(s => s.at > end)];
+      const samples = (r[power] ?? []).map(s => ({ ...s, state: String(powerSample(card.hass, power, s.state) ?? '') }));
+      record.rows = [...samples, ...record.rows.filter(s => s.at > end)];
       card.sheet.draw();
     });
   }

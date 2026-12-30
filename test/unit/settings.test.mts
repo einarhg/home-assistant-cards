@@ -260,7 +260,8 @@ test('a home that still has the settings of Overview and of pages that are gone 
   const { home, problems } = readHome(old);
   assert.deepEqual(problems, []);
   assert.deepEqual([actionsOn(home!, 'map'), actionsOn(home!, 'room-panel')].map((all) => all.map(({ name }) => name)), [['Reading'], []]);
-  assert.doesNotMatch(schema(), /"(?:sections|chart|overview|health)"/, 'an editor offers none of them');
+  assert.equal(JSON.parse(schema()).properties.home.properties.sections, undefined, 'removed home.sections stays absent');
+  assert.doesNotMatch(schema(), /"(?:chart|overview|health)"/, 'an editor offers none of them');
   assert.match(readHome({ ...old, charts: [] }).problems[0]?.message ?? '', /^is not a setting/);
 });
 
@@ -423,7 +424,8 @@ test('a home with private modules has the copy to fall back to, but Home Assista
   t.after(() => useModules(new Map()));
   t.mock.timers.enable({ apis: ['setTimeout'] }); // a page that got no answer asks again, not here
   const settle = async () => { for (const from = Date.now(); Date.now() - from < 30;) await new Promise((resolve) => setImmediate(resolve)); };
-  const home = (name: string) => ({ version: 2, rooms: { loft: { name } }, modules: { own: 'export default () => ({});' } });
+  const home = (name: string) => ({ version: 2, rooms: { loft: { name } },
+    devices: [{ id: 'one', kind: 'other', entity: 'sensor.one', module: 'own' }], modules: { own: 'export default () => ({});' } });
   /** A page opened new, and what Home Assistant says: settings, or nothing at all. */
   const open = async (settings: unknown) => {
     useModules(new Map());
