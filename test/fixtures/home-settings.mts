@@ -108,6 +108,20 @@ export default {
     { name: 'form-device-ask', about: 'What an LLM is told about the washer, to read before it is copied.', viewport: 'phone', ...unusual,
       prep: [{ click: '[data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }, { click: '[data-do=ask]' }] },
     { name: 'form-home', about: 'The language, the weather, the tabs and the other settings of the home as a whole.', states, hass: HASS, prep: [{ click: '[data-a=home]' }] },
+    { name: 'form-collections', about: 'A collection by hand, with the devices and the buttons of its section to pick from.', viewport: 'phone', states, hass: HASS,
+      home: (set) => {
+        set.actions![0]!.id = 'goodnight';
+        set.home!.collections = [{ id: 'evening', name: 'Evening', icon: 'mdi:weather-night', map: true,
+          sections: [{ name: 'Before bed', devices: ['front-lock', 'washer'], actions: ['goodnight'], links: [{ name: 'Cameras', page: '/cameras/outside' }] }] }];
+      },
+      prep: [{ click: '[data-a=collections]' }, { click: '[data-do=open]' }, { click: '[data-do=f-item]' }] },
+    { name: 'form-home-modules', about: 'What a private module takes, in a home that has one.', viewport: 'phone', states, hass: HASS,
+      home: (set) => {
+        set.modules = { 'my-washer': 'export default () => ({})' };
+        set.home!.adapters = [{ id: 'my-washer', kind: 'appliance', base: 'general', roles: [{ id: 'drum', domain: 'sensor', required: true }],
+          parameters: [{ id: 'cool', min: 60, max: 150 }] }];
+      },
+      prep: [{ click: '[data-a=home]' }, { click: '[data-topic=modules]' }, { click: '[data-do=f-item]' }] },
     { name: 'form-films', about: 'Movie night by hand, with one group of lamps open.', viewport: 'phone', states, hass: HASS,
       home: withFilms, prep: [{ click: '[data-a=films]' }, { click: '[data-do=f-item]' }] },
     { name: 'plan-furniture', about: 'Furniture to choose from, and a bed that is picked.', states, hass: HASS,

@@ -211,9 +211,11 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Keep changes from one page of the settings to the next until they are saved | `pending` and `stage` in `features/setup/page/editing.ts` |
 | Group settings fields and match their names in directory search | `features/setup/topics.ts`. Review and error links use `page/reveal.ts` |
 | Make a form for a part of the settings | `DraftForm` in `features/setup/form.ts`, or `ListForm` in `list-form.ts` for a list, and a line in `page/tasks.ts`. Its `fields.html('rooms/kitchen')` draws a field for each setting there, from the rules in `home/settings.ts` and the labels in `features/setup/fields/` |
+| Let somebody pick devices, buttons or modules of the home | A rule with `idOf('device')` in `home/settings.ts`. `optionsOf` in `features/setup/fields/choices.ts` has what there is, and `lists.ts` there draws a list of them in its order |
+| Give something an ID from its name, which it keeps | `idFrom`, `withIds` in `features/setup/draft.ts` |
 | Let somebody pick an entity or an icon | `Fields.entity` in `features/setup/fields/fields.ts`, `picker.ts` there |
 | Read or change one place in the settings by its path, or say in words what it is | `valueAt`, `withValue`, `withoutItem`, `knownAt` in `features/setup/fields/paths.ts`, `placeName`, `changedPlaces` in `words.ts` |
-| Take a room out of the settings, with all that names it | `withoutRoom` in `features/setup/take-out.ts` |
+| Take a room out of the settings, with all that names it, or a device or button out of the collections | `withoutRoom`, `withoutInCollections` in `features/setup/take-out.ts` |
 | Say where in the settings an entity is, or put another in its place | `placeOf`, `pathsOf`, `replaceEntity`, `ignoredOf`, and `withReplaced` for what goes with it, in `features/setup/places.ts`, `candidates` in `replace-form.ts` |
 | Put another machine in the place of a device, or see whether a device has parts of two | `candidatesFor`, `replacedBy`, `mixedIn` in `features/setup/replace-device.ts`. `DeviceSwap` in `device-swap.ts` shows it |
 | Say why the cards have no kind for a device, what it can be added as, and whether the map has no place for one | `whyNot`, `asOther`, `moreOf`, `isNowhere` in `features/setup/left-out.ts`. The report, the first draft and the search share them |
@@ -300,7 +302,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 4. Say what it is called on the page of the settings, in the tables of `src/features/setup/fields/`. The rules make its field, and TypeScript
    refuses a setting that isn't there. `elsewhere` is for what is dragged on the plan or has a form of its own.
    For grouped forms, include the field in the relevant section of [topics.ts](../src/features/setup/topics.ts).
-   A label alone does not make a field visible.
+   A label alone does not make a field visible, and a test refuses one that no section has.
 5. Run `npm run reference`. [The generator](../tools/reference.mts) writes [settings.md](settings.md) and the [schema](../config/settings.schema.json).
 6. Set it in one of the example homes, not in `config/studio/`, which proves that it is optional.
 7. Test a right and a wrong value in `test/unit/settings.test.mts`, if it has a rule of its own.

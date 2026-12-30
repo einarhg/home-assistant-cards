@@ -5,13 +5,14 @@ import type { SetupForm } from '../form.ts';
 import { topics } from '../topics.ts';
 
 export function destination(form: SetupForm, path: string) {
-  const [part, item, field] = stepsOf(path);
-  if (part === 'home' && form.sections) return path;
+  const [part, item, field] = stepsOf(path), { listKey } = form;
+  if (part === 'home' && form.sections) return topics.home.some(({ keys }) => keys.some(key => key === item)) ? path : '';
   if (part === 'rooms' && form.savedId === item && field) return path;
-  if ((part === 'devices' || part === 'actions') && form.listKey === part && item && field) {
-    const settings = form.settings(), value = valueAt(settings, part + '/' + item);
-    const n = settings[part]?.findIndex(one => one === value) ?? -1;
-    if (n >= 0) return [part, n, field].join('/');
+  if (listKey && path.startsWith(listKey + '/')) {
+    const [own, ...inside] = stepsOf(path.slice(listKey.length)), settings = form.settings();
+    const list = valueAt(settings, listKey), value = valueAt(settings, `${listKey}/${own}`);
+    const n = Array.isArray(list) ? list.indexOf(value) : -1;
+    if (n >= 0 && inside.length) return [listKey, n, ...inside].join('/');
   }
   if (part === 'films' && form.lighting && item) return path;
   return '';
@@ -26,7 +27,8 @@ export function reveal(root: ShadowRoot, path: string, press: (action: DOMString
   const section = part === 'home' ? topics.home : part === 'rooms' ? topics.rooms : [];
   const topic = section.find(({ keys }) => keys.some(key => key === (part === 'home' ? item : field)));
   if (topic) press({ do: 'topic', topic: topic.id });
-  if (part === 'actions' || part === 'devices') press({ do: 'reveal', n: item! });
+  const n = /^(?:actions|devices|home\/collections)\/(\d+)\//.exec(path)?.[1];
+  if (n) press({ do: 'reveal', n });
   const scope = root.querySelector('.part:not([hidden]),.scroll:not(:has(.part))');
   if (!scope) return;
   const steps = stepsOf(path);

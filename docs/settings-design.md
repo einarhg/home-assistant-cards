@@ -89,6 +89,8 @@ Keep every edit when the section folds. The header and actions stay in reach.
     Floors, furniture and lighting        3 groups of lamps
     Buttons                       4 ›     Texts                       ›
     Scripts and scenes                    Words on the cards
+    Collections                   1 ›
+    Tabs and lists of your own
 
   Maintenance                           Advanced                      ⌄
     Replace an entity               ›     JSON editor · Copy all settings
@@ -201,6 +203,10 @@ name, icon and colour under **Appearance**. Follow with **Action** for script, s
 and the completion message, **Confirmation** for a second tap, then **Where it shows** for the map,
 room panels and room restrictions. Keep Add, Earlier, Later and Delete. A preview never runs the action.
 
+**Collections** uses the same list. Group name and icon under **Appearance**, then **Where it shows** with the tab of
+the Home Map and what a card elsewhere needs, then its sections. In each, devices and buttons are picked from what the home has
+and keep the order in which they are put. IDs come from the names and are never asked for. Keep Add, Earlier, Later and Delete.
+
 For example, a change to confirmation matters even after opening a different button. The change
 list opens by itself when confirmation changes. The person can fold it to keep working.
 
@@ -253,7 +259,7 @@ One drag is one step. Step Undo changes the draft. Save covers the entire plan.
 
 | Page | Layout and choices |
 |---|---|
-| General | **Language & time** has language, clock, profile defaults and time zone. **Home Map** has main room, tabs with visibility and order, and guest switch. **Weather** has outside room, weather and official warnings. **Lights & climate** has separate light names and thermostat modes. **Room panels** has both page destinations. **Settings lock** has the coordinating script. Keep rare controls under the relevant More |
+| General | **Language & time** has language, clock, profile defaults and time zone. **Home Map** has main room, tabs with visibility and order, and guest switch. **Weather** has outside room, weather and official warnings. **Lights & climate** has separate light names and thermostat modes. **Room panels** has both page destinations. **Settings lock** has the coordinating script. **Module settings** has what private modules take, only in a home that has one. Keep rare controls under the relevant More |
 | Background style | Show all four labelled sky samples in the same light. Mark the choice with a radio and edge. Explain the motion of each and name the four surfaces affected. Preserve implicit Classic when reselected |
 | Movie night | Keep blueprint and Set up. **Playback** has name, room, TV, player and module. **Lighting** has script, saved scene and groups with stable identities, icons, lights and both brightness levels side by side. Keep the script list reminder. **More** has level and mode helpers and artwork. Separate removal at the end |
 | Texts | Keep language and search together above Your own words. Load groups as they open. Retain searches with substituted values, result limit, device wording, plural examples, placeholders and blank to restore. Show the original beside each edit and keep the cursor steady |

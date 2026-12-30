@@ -28,6 +28,17 @@ export function idFrom(text: string, taken: ReadonlySet<string> = new Set(), oth
   return n > 1 ? `${id}-${n}` : id;
 }
 
+/** Each with an ID from its name. One that has an ID keeps it, whatever it is called later: something may go by it. */
+export function withIds<T extends { id?: string; name?: string }>(items: readonly T[], reserved: readonly string[] = []): T[] {
+  const taken = new Set([...reserved, ...items.flatMap(({ id }) => id ?? [])]);
+  return items.map((item) => {
+    if (item.id || !item.name) return item;
+    const id = idFrom(item.name, taken);
+    taken.add(id);
+    return { ...item, id };
+  });
+}
+
 /** What Home Assistant knows, asked by entity ID. */
 function lookup(hass: SetupHass) {
   const ids = Object.keys(hass.states ?? {}).sort();

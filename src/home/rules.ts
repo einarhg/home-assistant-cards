@@ -14,10 +14,12 @@ export interface Problem {
 }
 type Schema = Record<string, unknown>;
 
+/** `private`: the code of a private module, which has no contract yet. `base`: a module of the project's own. */
+type Named = 'room' | 'device' | 'tv' | 'action' | 'opening' | 'module' | 'private' | 'base';
 /** What a value is, for whoever makes a field for it on the screen (features/setup/fields/). `of`: what an ID is the name of. */
 export type Sort =
   | { is: 'text' | 'number' | 'flag' | 'icon' | 'colour' | 'area' | 'page' | 'folder' | 'long' | 'place' | 'numbers' | 'words' }
-  | { is: 'id'; of?: 'room' | 'tv' | 'opening' | 'module' }
+  | { is: 'id'; of?: Named }
   | { is: 'entity'; domains: readonly string[] }
   | { is: 'choice'; values: readonly (string | number)[] }
   | { is: 'list'; item: Rule<unknown> }
@@ -80,7 +82,7 @@ export const written = (says: Word, form: RegExp, sort?: Sort) =>
 export const icon = written('an icon like mdi:sofa', /^[a-z]+:[a-z0-9-]+$/, { is: 'icon' });
 export const colour = written('a colour like #fb923c', /^#[0-9a-fA-F]{6}$/, { is: 'colour' });
 /** The ID of something else in the settings, or without `of` one that a thing has itself. */
-export const idOf = (of?: 'room' | 'tv' | 'opening' | 'module') =>
+export const idOf = (of?: Named) =>
   written('an ID of small letters, digits and dashes, starting with a letter', /^[a-z][a-z0-9_-]*$/, { is: 'id', ...(of && { of }) });
 export const id = idOf();
 const SHAPES = new Set(('svg g path rect circle ellipse line polyline polygon text tspan textpath defs lineargradient radialgradient stop pattern clippath mask'

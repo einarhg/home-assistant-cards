@@ -1,6 +1,6 @@
 // What an administrator can change by hand without the whole of the settings on the screen: a form for each thing.
 
-import { topics } from '../topics.ts';
+import { homeTopics, topics } from '../topics.ts';
 import type { Topic } from '../topics.ts';
 import { EDGE, FAINT, px, SKY, SOFT, TEXT, TYPE, WELL } from '../../../ui/styles.ts';
 import { plain } from '../texts.ts';
@@ -8,6 +8,7 @@ import { say, sayCount } from '../../../core/say.ts';
 import type { Word } from '../../../core/languages.ts';
 import { BackgroundForm, NAMES } from '../background-form.ts';
 import { ButtonsForm } from '../buttons-form.ts';
+import { CollectionsForm } from '../collections-form.ts';
 import { DevicesForm } from '../devices-form.ts';
 import type { SetupForm } from '../form.ts';
 import { FilmsForm, HomeForm, OrderForm } from '../home-form.ts';
@@ -30,6 +31,7 @@ export function formFor(task: string | undefined, settings: Settings, hass: Setu
     case 'order': return new OrderForm(settings, hass);
     case 'devices': return new DevicesForm(settings, hass, entity);
     case 'buttons': return new ButtonsForm(settings, hass);
+    case 'collections': return new CollectionsForm(settings, hass);
     case 'home': { const form = new HomeForm(settings, hass); form.sections.selected = topic ?? ''; return form; }
     case 'films': return new FilmsForm(settings, hass);
     case 'background': return new BackgroundForm(settings, hass);
@@ -40,8 +42,8 @@ export function formFor(task: string | undefined, settings: Settings, hass: Setu
   }
 }
 
-/** The ways to change something by hand. `forms`: the settings can be read, so there is something to change with one. */
-export function tasksHtml(home: Home | undefined, forms: boolean, query = '', advanced = false, extra = 0, active = '') {
+/** The ways to change something by hand. `settings`: as far as they can be read, so there is something to change with a form. */
+export function tasksHtml(home: Home | undefined, settings: Settings | undefined, query = '', advanced = false, extra = 0, active = '') {
   const words = plain(query.trim()).split(/\s+/).filter(Boolean);
   let total = extra;
   const button = (task: string, icon: string, name: Word, about: Word) => ({ task, icon, name: say(name), about: say(about) });
@@ -54,10 +56,11 @@ export function tasksHtml(home: Home | undefined, forms: boolean, query = '', ad
         const text = plain(base + ' ' + about);
         return words.every(word => text.includes(word));
       };
-      const sections: Topic[] = topics[item.task as keyof typeof topics] ?? [];
+      const sections: Topic[] = item.task === 'home' && settings ? homeTopics(settings) : topics[item.task as keyof typeof topics] ?? [];
       const found = matches('') ? [] : sections.filter(section => matches([section.title, ...section.names].map(name => say(name)).join(' ')));
       if (!found.length && !matches(item.about)) return '';
       const count = home && ({ rooms: home.rooms.length, devices: home.devices.length, buttons: home.actions.length,
+        collections: home.collections?.length,
         plan: home.floors.length || undefined, films: home.films?.lamps.length || undefined, ignored: home.ignoredFindings.length } as
           Record<string, number | undefined>)[item.task];
       let hint = item.about;
@@ -74,16 +77,17 @@ export function tasksHtml(home: Home | undefined, forms: boolean, query = '', ad
     }).filter(Boolean);
     if (!rows.length) return '';
     const list = html`<div class="tasks">${rows}</div>`;
-    if (name !== 'Advanced' || words.length || !forms || !home) return html`<section><h3>${label}</h3>${list}</section>`;
+    if (name !== 'Advanced' || words.length || !settings || !home) return html`<section><h3>${label}</h3>${list}</section>`;
     return html`<details class="advanced" ?open=${advanced}><summary><span>${label}<small>${
       buttons.map((item) => item?.name).join(' · ')}</small></span></summary>${list}</details>`;
   };
   const all = [button('edit', 'mdi:code-json', 'JSON editor', 'As text, for whoever knows JSON'), button('copy', 'mdi:content-copy', 'Copy all settings',
     'To keep, or for an LLM')];
-  if (!forms || !home) return group('Advanced', ...all);
+  if (!settings || !home) return group('Advanced', ...all);
   const groups = html`${group('Home [tab]', button('rooms', 'mdi:sofa', 'Rooms', 'Lights, heating, sensors, an alarm'),
       button('devices', 'mdi:devices', 'Devices', 'Add, change and take out'), button('plan', 'mdi:floor-plan', 'Floor plan', 'Drag things where they are'),
-      button('buttons', 'mdi:gesture-tap-button', 'Buttons', 'Scripts and scenes for a tap'))}
+      button('buttons', 'mdi:gesture-tap-button', 'Buttons', 'Scripts and scenes for a tap'),
+      button('collections', 'mdi:view-grid', 'Collections', 'Tabs and lists of your own'))}
     ${group('Appearance & behaviour', button('home', 'mdi:home-outline', 'General', 'Language, clock, weather, tabs'),
       button('background', 'mdi:palette-outline', 'Background style', 'The sky behind the cards'), button('films', 'mdi:movie-open-outline', 'Movie night',
         'Lights for films'),

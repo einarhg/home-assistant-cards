@@ -293,7 +293,7 @@ export const setupForms: Behavior[] = [
       await rooms.waitFor();
       // Each of the others is one step from the page.
       await button.click();
-      for (const task of ['devices', 'buttons', 'plan', 'home', 'films', 'replace', 'dashboard', 'texts', 'edit']) {
+      for (const task of ['devices', 'buttons', 'collections', 'plan', 'home', 'films', 'replace', 'dashboard', 'texts', 'edit']) {
         if (task === 'edit') await page.locator('.advanced summary').click();
         await page.locator(`.tasks [data-a=${task}]`).click();
         await back();

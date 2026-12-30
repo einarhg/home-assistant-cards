@@ -13,7 +13,7 @@ import type { SetupHass } from '../inventory.ts';
 import { addFree, entitiesHtml, robotRoomsHtml, rolesFound } from './device-parts.ts';
 import { defaultsOf, optionsOf, sameChoice } from './choices.ts';
 import type { Label } from './label.ts';
-import { listHtml } from './lists.ts';
+import { listHtml, pickOne } from './lists.ts';
 import { fieldsAt, knownAt, stepsOf, valueAt, withoutItem, withValue } from './paths.ts';
 import { entityGroups, entityPickerHtml, iconPickerHtml } from './picker.ts';
 import { colourHtml, fieldHtml, longInput, numbersText, selectHtml, textInput, tickHtml } from './widgets.ts';
@@ -36,6 +36,9 @@ interface Which {
 }
 /** Nothing in it is needed, so it is there as soon as something is. */
 const isFree = ({ sort }: Rule<unknown>) => sort.is === 'fields' && Object.values(sort.fields).every((field) => field.optional);
+
+/** The item of a list that this one is inside of, which stays open when this one closes. */
+const around = (item: string) => (item.split('/').length > 3 ? item.split('/').slice(0, -2).join('/') : '');
 
 /** One place in the settings, for whoever draws it. */
 export interface Place { at: string; rule: Rule<unknown>; label: Label; value: unknown }
@@ -176,6 +179,7 @@ export class Fields {
     const { name, value } = field;
     if (name === 'f-find') this.query = value;
     else if (name === 'f-fresh') this.fresh = value;
+    else if (field.dataset.add) pickOne(this, name, value);
     else {
       const known = knownAt(this.settings, name);
       if (!known?.label) return false;
@@ -232,11 +236,11 @@ export class Fields {
         this.choose(at, value || undefined);
         break;
       case 'f-item':
-        this.item = this.item === at ? (at.split('/').length > 3 ? at.split('/').slice(0, -2).join('/') : '') : at;
+        this.item = this.item === at ? around(at) : at;
         break;
       case 'f-clear': this.set(at, undefined); break;
       case 'f-drop':
-        this.item = '';
+        this.item = around(at);
         this.host.change(withoutItem(settings, at));
         break;
       case 'f-group': this.set(at, {}); break;
@@ -253,7 +257,7 @@ export class Fields {
   }
 
   /** An entity was picked. In a list it is a new one, or none when nothing was picked. */
-  private choose(at: string, value: string | undefined) {
+  choose(at: string, value: string | undefined) {
     const place = knownAt(this.settings, at);
     if (place?.rule.sort.is !== 'list') return this.set(at, value);
     const now = (place.value as string[] | undefined) ?? [];

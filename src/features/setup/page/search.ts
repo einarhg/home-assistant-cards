@@ -48,6 +48,10 @@ export function searchHome(home: Home, settings: Settings, hass: SetupHass, quer
     if (match(item.name, item.run, item.short ?? '')) add({ 'data-a': 'buttons', 'data-n': String(i) },
       item.icon ?? 'mdi:gesture-tap-button', item.name, say('Buttons'));
   });
+  settings.home?.collections?.forEach((item, i) => {
+    if (match(item.name, item.id, ...item.sections.map(({ name }) => name))) add({ 'data-a': 'collections', 'data-n': String(i) },
+      item.icon ?? 'mdi:view-grid', item.name, say('Collections'));
+  });
   const key = (['clock', 'language', 'main_room', 'outside'] as const).find(k => match(say(HOME[k].name)));
   const field = key ? html`<div class="room instant">${quick.fields.html('home', { only: [key] })}</div>` : '';
   return { entries, field };
