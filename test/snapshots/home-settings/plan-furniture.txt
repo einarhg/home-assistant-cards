@@ -90,6 +90,9 @@
 <circle class="reach" cx="174" cy="420" r="42.66666666666667"></circle>
 <circle cx="174" cy="420" r="16"></circle></g></svg></div>
 <div>
+<button class="btn quiet fold" aria-expanded="true" data-do="roomy">
+<ha-icon icon="mdi:chevron-up"></ha-icon>Larger drawing</button>
+<div class="inspector">
 <nav class="pick modes" aria-label="What to change">
 <button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
 <button aria-pressed="true" data-do="mode" data-mode="furniture">Furniture</button>
@@ -474,7 +477,7 @@
 <rect class="f pad" height="11" rx="3.4" width="66.6" x="-33.3" y="16.6"></rect>
 <circle class="f knob" cx="-18.7" cy="22.1" r="3.4"></circle>
 <circle class="f knob" cx="0" cy="22.1" r="3.4"></circle>
-<circle class="f knob" cx="18.7" cy="22.1" r="3.4"></circle></svg><span>Grill</span></button></div></div></div></div></div>
+<circle class="f knob" cx="18.7" cy="22.1" r="3.4"></circle></svg><span>Grill</span></button></div></div></div></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">

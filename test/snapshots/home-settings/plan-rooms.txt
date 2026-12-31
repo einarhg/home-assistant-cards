@@ -110,6 +110,9 @@
 <circle class="reach" cx="450" cy="771" r="42.66666666666667"></circle>
 <circle cx="450" cy="771" r="16"></circle></g></svg></div>
 <div>
+<button class="btn quiet fold" aria-expanded="true" data-do="roomy">
+<ha-icon icon="mdi:chevron-up"></ha-icon>Larger drawing</button>
+<div class="inspector">
 <nav class="pick modes" aria-label="What to change">
 <button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
 <button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
@@ -167,7 +170,7 @@
 <option value="laundry">Laundry</option>
 <option value="balcony">Balcony</option></select></label></div>
 <div class="room">
-<p class="hint">Every room is on the plan. A new one is made under “Rooms” in the settings, and then drawn here.</p></div></div></div></div>
+<p class="hint">Every room is on the plan. A new one is made under “Rooms” in the settings, and then drawn here.</p></div></div></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">

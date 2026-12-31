@@ -53,10 +53,14 @@ export const planCss = `
   .plan-tools{display:flex;justify-content:flex-end;gap:6px;margin-left:auto;flex-wrap:wrap}
   .plan-tools [data-do=redo]{margin-right:8px}
   .workbench .modes{margin:0 0 16px}
+  .workbench .fold,.only-list{display:none}
   .workbench .modes+p{margin-top:0}
   @container(width < 640px){
     .plan-top nav{flex:1 0 100%}
     .plan-tools{width:100%;justify-content:center}
+    .workbench .fold{display:inline-flex;margin:-12px 0 4px -14px}
+    .workbench.roomy .inspector{display:none}
+    .workbench.roomy .only-list{display:block}
   }
   @container(width < 380px){
     .plan-tools{gap:2px;justify-content:space-between;width:100%}

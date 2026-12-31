@@ -526,9 +526,10 @@
 <circle cx="32" cy="32" fill="none" r="26" stroke="#fbbf24" stroke-dasharray="50.6 163.4" stroke-linecap="round" stroke-width="6" transform="rotate(-90 32 32)"></circle>
 <text fill="#fff" font-size="15" font-weight="600" text-anchor="middle" x="32" y="37">31</text>
 <text fill="#fff" font-size="7" opacity=".7" text-anchor="middle" x="32" y="47">%</text></svg></div>
+<div class="cl-job">
 <div class="cl-go">
 <button class="btn large" disabled="">
-<ha-icon icon="mdi:home-import-outline"></ha-icon>On its way home</button></div>
+<ha-icon icon="mdi:home-import-outline"></ha-icon>On its way home</button></div></div>
 <div class="cl-more">
 <button class="btn" data-cl="settings">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>

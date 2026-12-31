@@ -82,6 +82,8 @@ export abstract class Mode {
       optionHtml('', say('Choose one'), !options.some(([key]) => key === picked))}${
       options.map(([key, name], i) => optionHtml(key, nameOf(name, i), key === picked))}</select></label></div>` : '';
   }
+  /** What can be picked here, as a list, for a drawing that has all the room. */
+  list(): Html | '' { return ''; }
   /** What is asked below the plan. */
   abstract html(size: number): Html;
   act(_data: DOMStringMap): boolean { return false; }

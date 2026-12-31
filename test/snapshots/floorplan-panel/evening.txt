@@ -536,7 +536,7 @@
     + <span>Warnings · 2</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [2] data-room=7 "Laundry Empty washer"
-  tap 1: html -16 +60 463ed813
+  tap 1: html -16 +61 63e7b459
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -548,7 +548,7 @@
     - <div id="rc8" class="rchip" data-room="8" role="button" style="left:60.156%;top:91.875%" tabindex="0">
     + <div id="rc8" class="rchip sel" data-room="8" role="button" style="left:60.156%;top:91.875%" tabindex="0">
 [4] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html -16 +60 463ed813
+  tap 1: html -16 +61 63e7b459
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

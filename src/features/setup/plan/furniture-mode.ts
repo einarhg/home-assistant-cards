@@ -196,10 +196,12 @@ export class FurnitureMode extends Mode {
     });
   }
 
+  override list() { return this.listHtml(this.listed); }
+
   html() {
     const piece = this.pieces[this.n];
     return html`<section aria-live="polite">${piece ? html`<p><b>${this.nameOf(piece.symbol)}</b></p>${this.pickedHtml(piece)}`
-      : html`<p>${say(this.about)}</p>`}</section>${this.listHtml(this.listed)}
+      : html`<p>${say(this.about)}</p>`}</section>${this.list()}
       ${this.plan.pictures ? html`<div class="room"><button class="btn" data-do="new-piece" aria-expanded=${this.adding}>${haIcon('mdi:plus')}${
         say('Add furniture')}</button>
         ${this.adding ? this.choiceHtml() : ''}</div>` : ''}`;

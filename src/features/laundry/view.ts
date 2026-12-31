@@ -74,12 +74,17 @@ function programs({ id, name }: Appliance, st: ApplianceState, x: LaundryView, p
   const locked = busy;
   const updating = !!x.program || x.loading;
   const prompt = locked ? '–' : say(updating ? 'Updating…' : !picked ? 'Pick a program first' : 'Choose');
+  const now = others.map((choice) => {
+    const value = x.shown(choice.id), says = choice.fixed ?? choice.options.find((one) => one.value === value)?.label;
+    return says && picked ? `${choice.name} ${says}` : choice.name;
+  }).join(' · ');
   const note = busy ? say('Settings are locked while it is running') : updating ? say('Waiting for the machine to load the program…') : '';
   const list = (choice: ProgramChoice, placeholder: string, disabled: boolean) =>
     html`<label class="lbl" for=${`pick-${choice.id}`}>${choice.name}</label>${select(id, name, choice, x.shown(choice.id), placeholder, disabled)}`;
   return html`${list(program, say('Choose program'), locked)}
-    ${others.length ? html`<div class="grid2">${others.map((choice) => html`<div>${list(choice, prompt, locked || updating)}</div>`)}</div>` : ''}
-    <span class="note">${note || '\u00a0'}</span>`;
+    ${others.length ? html`<details class="finer"><summary>${now}</summary><div class="grid2">${
+      others.map((choice) => html`<div>${list(choice, prompt, locked || updating)}</div>`)}</div></details>` : ''}
+    ${note ? html`<span class="note">${note}</span>` : ''}`;
 }
 
 /** Its switch: on, or a word that turns it on. */

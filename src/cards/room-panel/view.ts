@@ -72,7 +72,7 @@ function lightTile(h: HomeModel, short: boolean) {
   const lamps = h.lamps.map(({ on, na, rgb, icon }) =>
     html`<span class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}">${haIcon(icon)}</span>`);
   return html`<div class="card light">${dimmer}
-    ${lamps.length ? html`<button class="btn lamps" data-act="nav" data-path="lights" aria-label=${say('Each lamp')}>${lamps}
+    ${lamps.length ? html`<button class="btn lamps" data-act="nav" data-path="lights" aria-label=${say('Each lamp')}><span class="each">${lamps}</span>
       <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>` : ''}
     ${short ? '' : scenesHtml(h)}</div>`;
 }

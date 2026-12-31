@@ -506,16 +506,19 @@
 <circle cx="32" cy="32" fill="none" r="26" stroke="#4ade80" stroke-dasharray="163.4 163.4" stroke-linecap="round" stroke-width="6" transform="rotate(-90 32 32)"></circle>
 <text fill="#fff" font-size="15" font-weight="600" text-anchor="middle" x="32" y="37">100</text>
 <text fill="#fff" font-size="7" opacity=".7" text-anchor="middle" x="32" y="47">%</text></svg></div>
+<div class="cl-job">
 <div class="cl-what"><span>Kitchen and bathroom</span>
-<button class="btn quiet" data-cl="clear">Clear</button></div><small>Mode changes immediately</small>
+<button class="btn quiet" data-cl="clear">Clear</button></div>
+<div class="cl-go">
+<button class="btn large go" data-cl="go">
+<ha-icon icon="mdi:play"></ha-icon>Clean 2 rooms</button></div></div>
+<div class="cl-how">
+<div><b>How to clean</b><small>Mode changes immediately</small></div>
 <div class="pick" aria-label="How to clean" role="group">
 <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
 <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
 <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
-<button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-<div class="cl-go">
-<button class="btn large go" data-cl="go">
-<ha-icon icon="mdi:play"></ha-icon>Clean 2 rooms</button></div>
+<button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div></div>
 <div class="cl-more">
 <button class="btn" data-cl="settings">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>
@@ -554,35 +557,35 @@
 
 ## Buttons
 [0] data-cl=clear "Clear"
-  tap 1: button text "Vacuum"; button class "null"; html -8 +7 95996639
+  tap 1: button text "Clean everywhere"; button class "btn large go"; html -8 +7 86696b51
     - <polygon id="fl-0" class="floor chosen" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     + <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     - <polygon id="fl-4" class="floor chosen" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     + <polygon id="fl-4" class="floor" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
-[1] data-e=select.demo_robot_sweep_mop_type data-v=Sweep data-cl=mode "Vacuum"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; html -2 +2
-    - <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
-    + <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
-    - <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-    + <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-[2] data-e=select.demo_robot_sweep_mop_type data-v=Mop data-cl=mode "Mop"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; html -2 +2
-    - <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
-    + <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
-    - <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-    + <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-[3] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Mop data-cl=mode "Both"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; html -2 +2
-    - <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
-    - <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-    + <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
-    + <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-[4] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Before Mopping data-cl=mode "Vac → mop"
-  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}
-[5] data-cl=go "Clean 2 rooms"
+[1] data-cl=go "Clean 2 rooms"
   tap 1: call xiaomi_miot.call_action {"entity_id":"vacuum.demo_robot_robot_cleaner","siid":2,"aiid":16,"params":["11,15"]}; html -1 +1
     - <div class="cl-st" style="color:#4ade80">Charged</div>
     + <div class="cl-st" style="color:#4ade80">Starting…</div>
+[2] data-e=select.demo_robot_sweep_mop_type data-v=Sweep data-cl=mode "Vacuum"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep"}; html -2 +2
+    - <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
+    + <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
+    - <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div></div>
+    + <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div></div>
+[3] data-e=select.demo_robot_sweep_mop_type data-v=Mop data-cl=mode "Mop"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Mop"}; html -2 +2
+    - <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
+    + <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
+    - <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div></div>
+    + <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div></div>
+[4] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Mop data-cl=mode "Both"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Mop"}; html -2 +2
+    - <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
+    - <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div></div>
+    + <button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
+    + <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div></div>
+[5] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Before Mopping data-cl=mode "Vac → mop"
+  tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}
 [6] data-cl=settings "Settings"
   tap 1: html -4 +5 6cb4ed5e
     - <div id="root" class="root">

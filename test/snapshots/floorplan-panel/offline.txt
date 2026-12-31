@@ -503,7 +503,7 @@
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
     + <div id="rc6" class="rchip sel" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 [7] data-room=7 "Laundry Washer offline"
-  tap 1: html -15 +57 5b8e275e
+  tap 1: html -15 +58 a9f4c9d4
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

@@ -360,8 +360,10 @@ and so does Escape. A room on another floor brings that floor along.
 
 ### Chores
 
-Both the moving robot and the dock on Home lead to the robot. Mode changes take effect immediately. Rooms are picked for the next start.
+Both the moving robot and the dock on Home lead to the robot. The rooms that you pick wait for the button that starts, right below them. **How to clean** is
+apart from that: the robot has another mode as soon as you tap it.
 Use **Clear** to remove a selection. The start button keeps its scope during confirmation.
+The program of an idle appliance is at hand. What is set less often, such as the temperature, is in one line below it, which opens with a tap.
 An appliance has only the buttons that are right for what it does, on every card. While it runs or waits to start these are **Pause** and **Stop**, and
 **Resume** and **Stop** while it is paused. **Power** is there while it is off, ready or finished. When it needs you or has an error, **Start** and **Power** take a
 second tap, as **Stop** always does. While it is offline it has none, unless its switch says that it is off. The plan says the same as Chores: "Paused" or
@@ -494,7 +496,8 @@ page: home
 hide: [films, photos]
 ```
 
-It is laid out for 667 × 375 and scales with the space it gets. A long list of lamps scrolls within the Lights page so the readings stay legible. Where its buttons would be too small for a finger, as on a lower
+It is laid out for 667 × 375 and scales with the space it gets, also down to 480 × 272. A button takes a tap on at least 44 × 44 pixels there too, except for five
+in a row under a song, which share what there is. The light tile shows as many lamps as fit, and the Lights page has them all. A long list of lamps scrolls within the Lights page so the readings stay legible. Where its buttons would be too small for a finger, as on a lower
 screen or below Home Assistant's own header, it keeps the climate, the light, the curtains and the first buttons at a good size. The scenes, the other
 buttons and the player or the humidity are behind **More** then. Hide the header on the panel to have all of it on one page. The two views link to each other by their paths `home` and `music` on
 the same dashboard, or by `home.pages.panel_home` and `panel_music`.
@@ -756,6 +759,7 @@ The plan looks as on the Home Map, and what is on it can be dragged with a finge
 is picked by 6 cm. **Look closer** enlarges the plan around the selection up to 3.2 times. Drag empty floor or scroll with two fingers on a trackpad to pan.
 Turn on **Pan floor plan** to drag anywhere, even over furniture or lamps. Turn it off to move items again. The zoom number shows all of
 the plan again. **Undo** takes back a step at a time, and **Redo** brings it back.
+On a phone **Larger drawing** folds away what can be set, and the enlarged drawing gets that room. The list to pick from, the handles, Undo and Redo stay.
 What is too small for a finger, or lies below something else, is in the list below the plan, with its room: lamps and devices, furniture, rooms, doors and windows. What is
 picked stays picked while you look closer, or change another part of the plan and come back. The light stays on as it is while something is dragged, and follows when it is let go. Nothing counts until it is saved.
 

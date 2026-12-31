@@ -23,6 +23,8 @@
 <label class="lbl" for="pick-select.demo_washing_machine_selected_program">Program</label>
 <select id="pick-select.demo_washing_machine_selected_program" aria-label="Washer: Program" data-sel="select.demo_washing_machine_selected_program" data-w="washer" disabled="">
 <option disabled="" selected="" value="">Choose program</option></select>
+<details class="finer">
+<summary>Temperature · Spin</summary>
 <div class="grid2">
 <div>
 <label class="lbl" for="pick-select.demo_washing_machine_washing_temperature">Temperature</label>
@@ -31,7 +33,7 @@
 <div>
 <label class="lbl" for="pick-select.demo_washing_machine_spin_speed">Spin</label>
 <select id="pick-select.demo_washing_machine_spin_speed" aria-label="Washer: Spin" data-sel="select.demo_washing_machine_spin_speed" data-w="washer" disabled="">
-<option disabled="" selected="" value="">Not used</option></select></div></div><span class="note">&nbsp;</span></section>
+<option disabled="" selected="" value="">Not used</option></select></div></div></details></section>
 <div class="toast" role="status"></div>
 
 ## Buttons

@@ -18,6 +18,22 @@ const reaches = (page: Page) => page.evaluate(() => {
   });
 });
 
+/** Whatever a finger can't hit well on the wall panel's page: too small, below something else, or two of the lamps' symbols on each other. */
+const hardToHit = (page: Page, least = 43) => page.evaluate((least) => {
+    const { root } = window.testCard(), problems: string[] = [], name = (el: Element) => el.getAttribute('aria-label') ?? el.textContent!.trim();
+    const all = [...root.querySelectorAll<HTMLElement>('button,input,select')].filter((el) => el.offsetWidth && getComputedStyle(el).visibility !== 'hidden');
+    for (const el of all) {
+      el.scrollIntoView({ block: 'center' }); // on a low screen the list of lamps scrolls
+      const { x, y, width, height } = el.getBoundingClientRect(), [cx, cy] = [x + width / 2, y + height / 2];
+      const isHit = (dx: number, dy: number) => { const hit = root.elementFromPoint(cx + dx, cy + dy); return !!hit && (el.contains(hit) || hit.contains(el)); };
+      const far = (dx: number, dy: number) => { let n = 0; while (n < 30 && isHit(dx * n, dy * n)) n++; return n; };
+      if (Math.min(far(-1, 0) + far(1, 0), far(0, -1) + far(0, 1)) < least) problems.push(`${name(el)} is ${Math.round(width)} × ${Math.round(height)}`);
+    }
+    const lamps = [...root.querySelectorAll('.each .lamp')].map((el) => el.getBoundingClientRect()), row = lamps[0];
+    lamps.filter(({ top }) => top === row!.top).forEach(({ right }, i, line) => { if (line[i + 1] && right > line[i + 1]!.left + 0.5) problems.push('two lamps lie over each other'); });
+    return problems;
+  }, least);
+
 export const dailyOnMap: Behavior[] = [
   {
     name: 'a small button on the plan takes a finger beside it, and never what is nearer to another one or to a room’s name', scenario: 'townhouse',
@@ -80,6 +96,19 @@ export const dailyOnMap: Behavior[] = [
     },
   },
   {
+    name: 'the job of the robot waits for its button, apart from the mode, which it gets at once', scenario: 'chores',
+    async check(page) {
+      const job = page.locator('.cl-job'), how = page.locator('.cl-how'), calls = () => page.evaluate(() => window.calls.splice(0));
+      assert.match(await job.innerText(), /Kitchen and bathroom[\s\S]*Clean 2 rooms/);
+      assert.match(await how.innerText(), /How to clean\s+Mode changes immediately/);
+      assert.equal(await job.locator('[data-cl=mode]').count() + await how.locator('[data-cl=go]').count(), 0);
+      await job.locator('[data-cl=clear]').click();
+      assert.deepEqual(await calls(), [], 'a room is only picked here');
+      await how.locator('[data-cl=mode][aria-pressed=false]').first().click();
+      assert.equal((await calls()).length, 1, 'a mode is sent, once');
+    },
+  },
+  {
     name: 'Movie night says how bright each group is now, apart from the presets that are edited', scenario: 'movie-night',
     async check(page) {
       const menu = page.locator('#media-film');
@@ -116,9 +145,80 @@ export const dailyOnPanel: Behavior[] = [
       }
     },
   },
+  {
+    name: 'at the smallest panels every control is large enough for a finger and clear of the next one', scenario: 'home-busy',
+    async check(page) {
+      for (const [width, height] of [[480, 272], [667, 375]] as const) {
+        await resize(page, width, height);
+        for (const path of ['', 'lights', 'rest']) {
+          const way = page.locator(`[data-act=nav][data-path=${path || 'none'}]`).first();
+          if (path && !await way.count()) continue;
+          if (path) await way.click();
+          assert.deepEqual(await hardToHit(page), [], `${width} × ${height}, ${path || 'home'}`);
+          assert.deepEqual(await page.evaluate(() => window.calls), [], 'a look at a page sends nothing');
+          if (path) await page.locator('.back').first().click();
+        }
+      }
+    },
+  },
+  {
+    name: 'at the smallest panels the buttons for music are large enough too, and two beside each other send each its own', scenario: 'music-playing',
+    async check(page) {
+      for (const [width, height] of [[667, 375], [480, 272]] as const) {
+        await resize(page, width, height);
+        // Five in a row on half of 480 pixels: more than 39 for each there isn't.
+        assert.deepEqual(await hardToHit(page, width === 480 ? 38 : 43), [], `${width} × ${height}`);
+      }
+      const sent = () => page.evaluate(() => window.calls.splice(0).map((call) => call.split(' ')[0]!));
+      const [back, on] = [(await page.locator('[data-pl=prev]').boundingBox())!, (await page.locator('[data-pl=next]').boundingBox())!];
+      await page.mouse.click(back.x + back.width - 2, back.y + back.height / 2);
+      await page.mouse.click(on.x + 2, on.y + on.height / 2);
+      assert.deepEqual(await sent(), ['media_player.media_previous_track', 'media_player.media_next_track']);
+    },
+  },
 ];
 
 export const planByList: Behavior[] = [
+  {
+    name: 'on a phone the drawing takes the place of what can be set, and two small pieces beside each other are moved each on its own', scenario: 'plan-furniture',
+    async check(page) {
+      await keepSaved(page);
+      await resize(page, 390, 844);
+      const box = page.locator('.plan-box').first(), fold = page.locator('[data-do=roomy]'), before = (await box.boundingBox())!.height;
+      assert.equal(await fold.getAttribute('aria-expanded'), 'true');
+      await fold.click();
+      assert.ok((await box.boundingBox())!.height > before * 1.4, 'much higher');
+      assert.equal(await page.locator('.inspector').isVisible(), false);
+      const list = page.locator('.only-list select[name=pick]');
+      assert.ok(await list.isVisible());
+      type Piece = { at: [number, number] };
+      const at = () => page.evaluate(() => window.testCard().card as unknown as { opened: { draft: { plan: { floors: { furniture: unknown[] }[] } } } })
+        .then(() => page.evaluate(() => (window.testCard().card as unknown as { opened: { draft: { plan: { floors: { furniture: { at: number[] }[] }[] } } } }).opened.draft.plan.floors[0]!.furniture.map((one) => one.at.join())));
+      const start = await at();
+      for (const key of ['piece 0', 'piece 3']) {
+        await list.selectOption(key);
+        assert.equal(await page.locator('.piece.on').getAttribute('data-key'), key);
+        assert.ok(await page.locator('.grip').count(), 'with its handles');
+        const now = await at(), piece = (await page.locator('.piece.on').boundingBox())!, x = piece.x + piece.width / 2, y = piece.y + piece.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + 14, y + 10, { steps: 4 });
+        await page.mouse.up();
+        const after = await at(), n = Number(key.split(' ')[1]);
+        assert.notEqual(after[n], now[n], `${key} has moved`);
+        assert.deepEqual(after.filter((_, i) => i !== n), now.filter((_, i) => i !== n), 'and nothing else');
+      }
+      for (const back of ['undo', 'undo']) await page.locator(`[data-do=${back}]`).click();
+      assert.deepEqual(await at(), start);
+      await page.locator('[data-do=redo]').click();
+      const kept = await at();
+      await fold.click();
+      assert.ok(await page.locator('.inspector').isVisible());
+      await page.locator('.save [data-a=save]').click();
+      await page.waitForFunction((was) => (window.settings as { plan: { floors: { furniture: { at: number[] }[] }[] } }).plan.floors[0]!.furniture.map(({ at }) => at.join()).join('|') === was, kept.join('|'));
+      void ({} as Piece);
+    },
+  },
   {
     name: 'a small piece beside another is picked from a list, stays picked while somebody looks closer or elsewhere, and is where it was put after a save', scenario: 'plan-furniture',
     async check(page) {

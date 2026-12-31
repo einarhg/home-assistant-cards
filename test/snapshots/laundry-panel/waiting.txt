@@ -54,6 +54,8 @@
 <option value="laundrycare_washer_program_super153045_super1530_super1530">Super 15-45 min</option>
 <option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
 <option selected="" value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
+<details class="finer">
+<summary>Temperature 40°C · Spin</summary>
 <div class="grid2">
 <div>
 <label class="lbl" for="pick-select.demo_washing_machine_washing_temperature">Temperature</label>
@@ -69,7 +71,7 @@
 <option value="rpm400">400 rpm</option>
 <option value="rpm600">600 rpm</option>
 <option value="rpm700">700 rpm</option>
-<option value="rpm800">800 rpm</option></select></div></div><span class="note">&nbsp;</span>
+<option value="rpm800">800 rpm</option></select></div></div></details>
 <div class="wctl">
 <button class="btn" data-a="wstart" data-w="washer">
 <ha-icon icon="mdi:play"></ha-icon>Start</button>
@@ -88,5 +90,5 @@
   tap 1: picked gc30; call select.select_option {"entity_id":"select.demo_washing_machine_washing_temperature","option":"gc30"}
   tap 2: picked gc40; call select.select_option {"entity_id":"select.demo_washing_machine_washing_temperature","option":"gc40"}
 [3] data-sel=select.demo_washing_machine_spin_speed data-w=washer "Choose400 rpm600 rpm700 rpm800 rpm"
-  tap 1: picked rpm800; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm800"}
+  tap 1: picked rpm800; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm800"}; button text "400 rpm600 rpm700 rpm800 rpm"
   tap 2: picked rpm700; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm700"}

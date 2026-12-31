@@ -464,8 +464,15 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await page.setViewportSize({ width: 667, height: 319 });
     await more.waitFor();
     assert.deepEqual(await small(), []);
-    const cut = () => page.locator('.root button').evaluateAll((all) => all.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
-      .map((el) => el.textContent!.trim()));
+    // The place around a small button that takes a tap too is nothing that somebody sees.
+    const cut = () => page.locator('.root button').evaluateAll((all) => {
+      const only = document.createElement('style');
+      only.textContent = 'button::before{content:none!important}';
+      (all[0]!.getRootNode() as ShadowRoot).append(only);
+      const found = all.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent!.trim());
+      only.remove();
+      return found;
+    });
     assert.deepEqual(await cut(), [], 'what is in a button fits in it');
     assert.equal(await page.locator('.root').evaluate((el) => el.scrollHeight > el.clientHeight + 1), false, 'nothing is cut off');
     const kept = await page.locator('.root .act button').evaluateAll((all) => all.map((el) => el.querySelector('span')!.textContent));

@@ -518,7 +518,7 @@
     - <button data-tab="climate">
     + <button aria-current="page" data-tab="climate">
 [3] data-tab=chores "Chores"
-  tap 1: html -15 +62 75d3642c
+  tap 1: html -15 +63 4fd8d198
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -572,7 +572,7 @@
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
     + <div id="rc6" class="rchip sel" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 [12] data-room=7 ""
-  tap 1: html -15 +62 75d3642c
+  tap 1: html -15 +63 4fd8d198
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -634,7 +634,7 @@
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
     + <div id="rc6" class="rchip sel" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 [23] data-room=7 "Laundry Washer ready"
-  tap 1: html -15 +62 75d3642c
+  tap 1: html -15 +63 4fd8d198
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -648,19 +648,19 @@
 [25] data-kind=lock data-more=lock.demo_front ""
   tap 1: more-info lock.demo_front
 [26] data-kind=appliance data-wash=washer ""
-  tap 1: html -15 +62 75d3642c
+  tap 1: html -15 +63 4fd8d198
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [27] data-dock=robot data-kind=vacuum ""
-  tap 1: html -15 +62 75d3642c
+  tap 1: html -15 +63 4fd8d198
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [28] data-dock=robot ""
-  tap 1: html -15 +62 75d3642c
+  tap 1: html -15 +63 4fd8d198
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

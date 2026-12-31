@@ -217,12 +217,14 @@ export class WallsMode extends Mode {
     });
   }
 
+  override list() { return this.listHtml(this.listed); }
+
   html() {
     const { at } = this, opening = at?.opening === undefined ? undefined : this.floor.openings?.[at.opening];
     const add = (what: string, all: Readonly<Record<string, Word>>) => html`<nav class="btns">${Object.entries(all).map(([kind, name]) =>
       html`<button class="btn" data-do=${what} data-kind=${kind}>${say(name)}</button>`)}</nav>`;
     return html`<section aria-live="polite">${opening ? this.openingHtml(at!.opening!, opening) : at?.kind && this.linesOf(at.kind)[at.line] ? this.wallHtml(at)
-      : html`<p>${say(this.about)}</p>`}</section>${this.listHtml(this.listed)}
+      : html`<p>${say(this.about)}</p>`}</section>${this.list()}
       <h3>${say('Add a door or a window')}</h3>${add('new-opening', OPENINGS)}<h3>${say('Add a wall')}</h3>${add('new-wall', WALLS)}`;
   }
 }

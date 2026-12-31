@@ -48,6 +48,8 @@
 <option value="laundrycare_washer_program_super153045_super1530_super1530">Super 15-45 min</option>
 <option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
 <option value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
+<details class="finer">
+<summary>Temperature 40°C · Spin 1600 rpm</summary>
 <div class="grid2">
 <div>
 <label class="lbl" for="pick-select.demo_washing_machine_washing_temperature">Temperature</label>
@@ -73,7 +75,7 @@
 <option value="rpm1200">1200 rpm</option>
 <option value="rpm1400">1400 rpm</option>
 <option value="rpm1500">1500 rpm</option>
-<option selected="" value="rpm1600">1600 rpm</option></select></div></div><span class="note">Settings are locked while it is running</span>
+<option selected="" value="rpm1600">1600 rpm</option></select></div></div></details><span class="note">Settings are locked while it is running</span>
 <div class="wctl">
 <button class="btn" data-a="wpause" data-w="washer">
 <ha-icon icon="mdi:pause"></ha-icon>Pause</button>

@@ -1109,6 +1109,11 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 .cl-what .btn{margin-right:calc(var(--s,1px)*-14)}
 .cl-go,.cl-more{display:flex;flex-wrap:wrap;gap:calc(var(--s,1px)*8)}
 .cl-go .btn{flex:1 1 0;min-width:0}
+.cl-job{display:grid;gap:calc(var(--s,1px)*8)}
+.cl-how{display:grid;gap:calc(var(--s,1px)*8);padding-top:calc(var(--s,1px)*12);border-top:1px solid #f0f7ff1c}
+.cl-how>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:calc(var(--s,1px)*2) calc(var(--s,1px)*10)}
+.cl-how b{font-size:calc(var(--s,1px)*13);font-weight:600}
+.cl-how small{font-size:calc(var(--s,1px)*13);color:#c1cfe0}
 .cl-more .btn{flex:1 1 0;min-width:min-content;padding-inline:calc(var(--s,1px)*6)}
 .bot .b{transform-box:view-box;transform-origin:32px 32px}
 .bot.on .b{animation:steer 11.0667s infinite}

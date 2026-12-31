@@ -25,6 +25,8 @@ import { WallsMode } from './walls-mode.ts';
 
 /** How closely the plan can be looked at, and how many steps back there are. */
 const ZOOMS = [1, 1.5, 2.2, 3.2], STEPS = 60;
+/** How high an enlarged drawing is for its width, where it has the place of what can be set. */
+const HIGH = 1.1;
 
 export class PlanForm extends DraftForm implements PlanWork, Dragged {
   readonly title = say('Floor plan');
@@ -39,6 +41,8 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   private begun: Settings | undefined;
   private zoom = 0;
   private hand = false;
+  /** On a phone: the drawing is higher, and of what is below it only the list to pick from is left. */
+  private roomy = false;
   private centre: Point | undefined;
   private readonly modes: readonly Mode[];
   private mode: Mode;
@@ -151,6 +155,11 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
       case 'redo': return this.undo(true);
       case 'fit': return this.fit();
       case 'pan': this.hand = !this.hand; return;
+      case 'roomy':
+        this.roomy = !this.roomy;
+        // All of the plan is as wide as the screen already: more height only helps whoever looks closer.
+        if (this.roomy && !this.zoom) this.act({ do: 'closer' });
+        return;
       case 'nudge': {
         const handle = this.handles().find((one) => one.key === key), [x = 0, y = 0] = way.split(',').map(Number);
         return handle && this.nudge(handle, [x, y]);
@@ -199,13 +208,18 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     this.refresh?.();
   };
 
-  private middleOf({ view: { x, y, w, h } }: Floor): Point {
-    const wide = w / ZOOMS[this.zoom]! / 2, high = h / ZOOMS[this.zoom]! / 2, [cx, cy] = this.centre ?? [x + w / 2, y + h / 2];
+  private middleOf({ view }: Floor): Point {
+    const { x, y, w, h } = view, { w: across, h: down } = this.sizeOf(view), wide = across / 2, high = Math.min(h, down) / 2;
+    const [cx, cy] = this.centre ?? [x + w / 2, y + h / 2];
     return [Math.max(x + wide, Math.min(x + w - wide, cx)), Math.max(y + high, Math.min(y + h - high, cy))];
+  }
+  private sizeOf({ w, h }: Floor['view']) {
+    const across = w / ZOOMS[this.zoom]!;
+    return { w: across, h: across * (this.roomy && this.enlarged ? Math.max(HIGH, h / w) : h / w) };
   }
   /** The part of the plan that shows now. */
   private viewOf(floor: Floor) {
-    const w = floor.view.w / ZOOMS[this.zoom]!, h = floor.view.h / ZOOMS[this.zoom]!, [cx, cy] = this.middleOf(floor);
+    const { w, h } = this.sizeOf(floor.view), [cx, cy] = this.middleOf(floor);
     return { x: cx - w / 2, y: cy - h / 2, w, h };
   }
 
@@ -254,9 +268,12 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     const floors = this.draft.plan!.floors.map((one, n) => html`<button data-do="floor" data-floor=${n} aria-pressed=${n === this.floor}>${
       floorName(one)}</button>`);
     return html`<div class="plan-top">${floors.length > 1 ? html`<nav class="pick">${floors}</nav>` : ''}${this.barHtml()}</div>
-      <div class="workbench">${this.drawing(floor, size)}<div>
-        <nav class="pick modes" aria-label=${say('What to change')}>${modes.map(({ id, name }) =>
-          html`<button data-do="mode" data-mode=${id} aria-pressed=${id === mode.id}>${say(name)}</button>`)}</nav>
-        ${mode.html(size)}</div></div>`;
+      <div class=${`workbench${this.roomy ? ' roomy' : ''}`}>${this.drawing(floor, size)}<div>
+        <button class="btn quiet fold" data-do="roomy" aria-expanded=${!this.roomy}>${haIcon(`mdi:chevron-${this.roomy ? 'down' : 'up'}`)}${
+          say(this.roomy ? 'Show what can be set' : 'Larger drawing')}</button>
+        ${this.roomy ? html`<div class="only-list">${mode.list()}</div>` : ''}<div class="inspector"><nav class="pick modes"
+          aria-label=${say('What to change')}>${
+          modes.map(({ id, name }) => html`<button data-do="mode" data-mode=${id} aria-pressed=${id === mode.id}>${say(name)}</button>`)}</nav>
+        ${mode.html(size)}</div></div></div>`;
   }
 }

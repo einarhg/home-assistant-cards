@@ -514,7 +514,7 @@
     + <span>Warnings · 9</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [2] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html -22 +71 c8b84104
+  tap 1: html -22 +72 fb696768
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

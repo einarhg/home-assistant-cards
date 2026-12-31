@@ -193,12 +193,17 @@ export class RoomsMode extends Mode {
             : ''}</div>`;
   }
 
+  override list() {
+    const { draft, hass } = this.plan;
+    return this.listHtml(Object.keys(this.floor.rooms).map((id) => [id, roomName(draft, hass.areas, id)]), this.room);
+  }
+
   html() {
     const { shape, plan: { draft: settings, hass } } = this;
     const drawn = new Set(settings.plan!.floors.flatMap(({ rooms }) => Object.keys(rooms)));
     const others = roomNames(settings, hass.areas).filter(({ id }) => !drawn.has(id));
     return html`<section aria-live="polite">${shape ? this.pickedHtml(shape) : html`<p>${say(this.about)}</p>`}</section>
-      ${this.listHtml(Object.keys(this.floor.rooms).map((id) => [id, roomName(settings, hass.areas, id)]), this.room)}
+      ${this.list()}
       <div class="room">${others.length ? html`<label>${say('Draw a room')}<select name="draw">${optionHtml('', say('Choose one'), true)}${
         others.map(({ id, name }) => optionHtml(id, name, false))}</select></label>
         <p class="hint">${say('It starts as 3 by 3 metres. Drag its walls to where they are.')}</p>`

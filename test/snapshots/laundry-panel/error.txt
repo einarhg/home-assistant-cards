@@ -47,6 +47,8 @@
 <option value="laundrycare_washer_program_super153045_super1530_super1530">Super 15-45 min</option>
 <option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
 <option value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
+<details class="finer">
+<summary>Temperature · Spin</summary>
 <div class="grid2">
 <div>
 <label class="lbl" for="pick-select.demo_washing_machine_washing_temperature">Temperature</label>
@@ -55,7 +57,7 @@
 <div>
 <label class="lbl" for="pick-select.demo_washing_machine_spin_speed">Spin</label>
 <select id="pick-select.demo_washing_machine_spin_speed" aria-label="Washer: Spin" data-sel="select.demo_washing_machine_spin_speed" data-w="washer" disabled="">
-<option disabled="" selected="" value="">Not used</option></select></div></div><span class="note">&nbsp;</span>
+<option disabled="" selected="" value="">Not used</option></select></div></div></details>
 <div class="wctl">
 <button class="btn" data-a="wstop" data-w="washer">
 <ha-icon icon="mdi:stop"></ha-icon>Stop</button></div></section>

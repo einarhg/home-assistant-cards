@@ -1884,7 +1884,9 @@
       "Add a wall": "Ajouter un mur",
       "Drag the green circle to where the robot stands now, and press the button.": "Glissez le cercle vert à la position actuelle du robot, puis appuyez sur le bouton.",
       "Then send it somewhere else, and do it again.": "Envoyez ensuite le robot ailleurs et recommencez.",
-      "Sensor that says whether it is open": "Capteur d’ouverture"
+      "Sensor that says whether it is open": "Capteur d’ouverture",
+      "Larger drawing": "Agrandir le dessin",
+      "Show what can be set": "Afficher ce qui se règle"
     },
     "Furniture on the plan": {
       "Drag a piece to its place, or tap it to turn it and to give it its real size.": "Glissez un meuble à sa place ou touchez-le pour le faire pivoter et lui donner sa taille réelle.",

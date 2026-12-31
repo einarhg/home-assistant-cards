@@ -172,6 +172,9 @@
 <circle class="reach" cx="900" cy="360" r="42.66666666666667"></circle>
 <circle cx="900" cy="360" r="16"></circle></g></svg></div>
 <div>
+<button class="btn quiet fold" aria-expanded="true" data-do="roomy">
+<ha-icon icon="mdi:chevron-up"></ha-icon>Larger drawing</button>
+<div class="inspector">
 <nav class="pick modes" aria-label="What to change">
 <button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
 <button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
@@ -244,7 +247,7 @@
 <nav class="btns">
 <button class="btn" data-do="new-wall" data-kind="outer">Outer wall</button>
 <button class="btn" data-do="new-wall" data-kind="inner">Wall between rooms</button>
-<button class="btn" data-do="new-wall" data-kind="railing">Railing</button></nav></div></div></div>
+<button class="btn" data-do="new-wall" data-kind="railing">Railing</button></nav></div></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
