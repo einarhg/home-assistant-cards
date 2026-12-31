@@ -1,6 +1,6 @@
 // How the page fits phones, unfolded phones and tall screens.
 
-import { BOTTOM_EDGE, CORNER, EDGE, FAINT, frost, LOOSE, px, SHADE, TOP_EDGE, TRAY, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, CORNER, EDGE, FAINT, frost, LOOSE, px, SHADE, TOP_EDGE, TRAY, TYPE, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
 import { LOWEST_PLAN, PANEL_PEEK } from './layout.ts';
 
 export const layoutCss = [
@@ -31,7 +31,7 @@ export const layoutCss = [
     font-size:min(12px,calc(5.8vw/var(--text,1)));white-space:nowrap}
   .panels.snug>button{gap:${px(5)};padding:0 ${px(8)}}
   :host(.narrow) .low.snug>button{flex:1 1 auto;min-width:44px;padding:0 1px}
-  .low.snug>[aria-current] span{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:calc(1em*var(--fit,1))}
+  .low.snug>[aria-current] span{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:max(min(1em,calc(.85*${TYPE.small})),calc(1em*var(--fit,1)))}
   :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
   :host(.narrow) .toast{bottom:calc(var(--low) + 16px + ${BOTTOM_EDGE})}
   :host(.compact:not(.isport)) .main{flex-direction:column}

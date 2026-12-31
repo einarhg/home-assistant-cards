@@ -36,10 +36,13 @@ export const pageCss = [
   .panels{flex:none;flex-wrap:nowrap}
   .panels>button{flex:1 1 auto;gap:${px(8)};min-width:${px(44)};padding:0 clamp(12px,1.2vw,20px)}
   .panels>button[hidden]{display:none}
-  .more-tabs{position:fixed;inset:auto;margin:0;padding:${px(6)};color:inherit;${CARD};background:${PANEL}}
+  .more-tabs{position:fixed;inset:auto;box-sizing:border-box;margin:0;padding:${px(6)};overflow:hidden auto;overscroll-behavior:contain;
+    color:inherit;${CARD};background:${PANEL}}
   .more-tabs::backdrop{background:#04081466}
   .more-tabs .pick{background:none;box-shadow:none}
-  .more-tabs .pick>button{justify-content:flex-start;min-width:${px(180)};min-height:max(48px,${px(48)});padding:0 ${px(16)}}
+  .more-tabs .pick>button{justify-content:flex-start;min-width:min(100%,${px(180)});min-height:max(48px,${px(48)});padding:${px(6)} ${px(16)};
+    text-align:left;white-space:normal}
+  .more-tabs span{min-width:0;overflow-wrap:anywhere}
   .low,.menu{display:none}
   :host(.stuck) .menu{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 -6px 0 -5px;border-radius:50%;--mdc-icon-size:24px}
   .menu:active{background:#ffffff18}

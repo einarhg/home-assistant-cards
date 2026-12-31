@@ -13,6 +13,7 @@ import { TABS } from '../../home/settings.ts';
 import type { Tab } from '../../home/settings.ts';
 import { draw, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
+import { BOTTOM_EDGE, TOP_EDGE } from '../../ui/styles.ts';
 
 const LOOK: Record<Tab, { name: Word; icon: string }> = {
   home: { name: 'Home [tab]', icon: 'floor-plan' },
@@ -42,6 +43,8 @@ const OPEN = '#open', SPARE = '#home';
 /** The summary in the top bar has at least so many pixels, and enough for a sentence where names and symbols are side by side. The usual four tabs leave
  *  it more on every screen. */
 const LEAST_SUMMARY = 110, SENTENCE = 230, WIDE = 1060;
+/** How far the menu behind More is from the edges of the screen, and from its button, and how much width it has at least. */
+const MARGIN = 8, APART = 10, ROOM = 300;
 
 export class TabsPart {
   card: HomeMap;
@@ -148,7 +151,7 @@ export class TabsPart {
   /**
    * With many tabs or large text there isn't room for every name, on a phone beside each other and in the top bar beside the summary. First each
    * tab is as narrow as its own name. Then the last ones go behind More, as few as it takes, and never the open one. Each that shows keeps its
-   * name. On the smallest phones the open one's is as large as there is room for.
+   * name. On the smallest phones the open one's is as large as there is room for, and cut short before it can't be read. Then More has it whole.
    */
   fit() {
     const { shadowRoot: root } = this.card, sum = root.getElementById('sum');
@@ -176,24 +179,55 @@ export class TabsPart {
       const { scrollWidth: needs = 0, clientWidth: has = 0 } = nav.querySelector('[aria-current] span') ?? {};
       if (has && needs > has) nav.style.setProperty('--fit', String(Math.floor(98 * has / needs) / 100));
     }
+    this.followMore();
   }
 
   private get menu() { return this.card.shadowRoot.querySelector<HTMLDialogElement>('dialog.more-tabs'); }
 
-  /** The tabs that have no room, in their own order, beside the button that `from` is. */
+  /** What the menu behind More has, in the order of the home: the tabs without room, and the open one where the bar can't show its whole name. */
+  private behind(nav: Element | null | undefined) {
+    return [...nav?.querySelectorAll<HTMLElement>('[data-tab]') ?? []].filter((tab) => {
+      const name = tab.querySelector('span');
+      return tab.hidden || (tab.hasAttribute('aria-current') && !!name && name.scrollWidth > name.clientWidth + 1);
+    }).map((tab) => tab.dataset.tab!);
+  }
+
+  /** Opens it beside the button that `from` is. */
   openMore(from: Element) {
-    const { card: { home, shadowRoot: root } } = this, nav = from.closest('.panels');
-    const hidden = [...nav?.querySelectorAll<HTMLElement>('[data-tab][hidden]') ?? []].map((tab) => tab.dataset.tab!);
-    const dialog = this.menu;
-    if (!dialog || !hidden.length) return;
-    draw(html`<div class="pick column">${hidden.map((tab) =>
-      html`<button data-tab=${tab}>${haIcon(iconOf(home, tab))}<span>${nameOf(home, tab)}</span></button>`)}</div>`, dialog);
+    const dialog = this.menu, tabs = this.behind(from.closest('.panels'));
+    if (!dialog || !tabs.length) return;
+    this.drawMore(dialog, from, tabs);
     dialog.onclick = ({ target }) => { if (target === dialog) dialog.close(); }; // beside the menu
     dialog.showModal();
-    const at = from.getBoundingClientRect(), { offsetWidth: width, offsetHeight: height } = dialog, isLow = at.top > innerHeight / 2;
-    dialog.style.left = `${Math.max(8, Math.min(innerWidth - width - 8, at.right - width))}px`;
-    dialog.style.top = `${isLow ? Math.max(8, at.top - height - 10) : at.bottom + 10}px`;
-    root.querySelector<HTMLElement>('dialog.more-tabs button')?.focus();
+    dialog.scrollTop = 0;
+    dialog.querySelector('button')?.focus();
+  }
+
+  private drawMore(dialog: HTMLDialogElement, from: Element, tabs: readonly string[]) {
+    const { home } = this.card;
+    draw(html`<div class="pick column">${tabs.map((tab) => html`<button data-tab=${tab} aria-current=${tab === this.tab ? 'page' : nothing}>
+      ${haIcon(iconOf(home, tab))}<span>${nameOf(home, tab)}</span></button>`)}</div>`, dialog);
+    // On the side of the button that has more room, and never larger than that: then its list scrolls.
+    const { top, bottom, right } = from.getBoundingClientRect(), isAbove = top > innerHeight - bottom, { style } = dialog;
+    const [side, other, room, edge] = isAbove ? ['bottom', 'top', top, TOP_EDGE] as const : ['top', 'bottom', innerHeight - bottom, BOTTOM_EDGE] as const;
+    style[side] = `${(isAbove ? innerHeight - top : bottom) + APART}px`;
+    style[other] = 'auto';
+    style.maxHeight = `calc(${room - APART - MARGIN}px - ${edge})`;
+    // It ends where its button does, as long as that leaves it room for a name.
+    const end = Math.max(MARGIN, Math.min(innerWidth - right, innerWidth - MARGIN - ROOM));
+    style.right = `${end}px`;
+    style.maxWidth = `${innerWidth - end - MARGIN}px`;
+  }
+
+  /** The screen or the tabs have changed while it is open. Without anything to show it goes, and the keyboard is on the open tab. */
+  private followMore() {
+    const { menu } = this;
+    if (!menu?.open) return;
+    const from = [...this.card.shadowRoot.querySelectorAll<HTMLElement>('.panels [data-moretabs]')].find((button) => button.offsetWidth);
+    const tabs = this.behind(from?.closest('.panels'));
+    if (from && tabs.length) return this.drawMore(menu, from, tabs);
+    menu.close();
+    this.focusOpen();
   }
 
   /** This home has the tab. */

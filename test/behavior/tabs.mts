@@ -16,7 +16,7 @@ const look = (page: Page) => page.evaluate(() => {
     shown: [...nav.querySelectorAll<HTMLElement>('button')].filter((el) => el.offsetWidth).map((el) => {
       const all = box(el), name = el.querySelector('span')!, text = box(name);
       const cut = text.left < all.left - 1 || text.right > all.right + 1 || name.scrollWidth > name.clientWidth + 1;
-      return { tab: el.dataset.tab ?? 'more', open: el.hasAttribute('aria-current'), cut, text: name.textContent, ...all };
+      return { tab: el.dataset.tab ?? 'more', open: el.hasAttribute('aria-current'), cut, text: name.textContent, ...all, top: el.offsetTop }; // where it lies, also while it springs back from a tap
     }),
     hidden: [...nav.querySelectorAll<HTMLElement>('[data-tab][hidden]')].map((el) => el.dataset.tab!),
   };
@@ -47,7 +47,7 @@ export const mapTabs: Behavior[] = [
           assert.equal(shown.filter(({ tab }) => tab !== 'more').length + hidden.length, 6, where);
           assert.equal(shown.some(({ tab }) => tab === 'more'), hidden.length > 0, where);
           assert.equal(shown.find((one) => one.open)?.tab, name, where);
-          assert.equal(new Set(shown.map(({ top }) => top)).size, 1, `${where}: they are on more than one line`);
+          assert.equal(new Set(shown.map(({ top }) => top)).size, 1, `${where}: they are on more than one line: ${JSON.stringify(shown.map(({ tab, top, height }) => [tab, top, height]))}`);
           for (const one of shown) {
             assert.ok(one.text && !one.cut && one.left >= 0 && one.right <= width + 1 && one.width >= 43.9 && one.height >= 43.9, `${where}: ${JSON.stringify(one)}`);
           }
@@ -84,6 +84,74 @@ export const mapTabs: Behavior[] = [
           assert.equal(await menu(page).count(), 0);
         }
       }
+    },
+  },
+  {
+    name: 'the menu behind More stays on the screen, however low that is, and its last entry can be tapped', scenario: 'townhouse',
+    async check(page) {
+      const own = Array.from({ length: 10 }, (_, n) => collection(`own-${n}`, n === 4 ? 'Downstairs lighting and media controls' : `Collection ${n + 1}`));
+      await page.evaluate((own) => window.changeHome({ 'home.tabs': ['home', 'lights', 'climate', 'chores', 'security', 'energy'], 'home.collections': own }), own);
+      const inside = async (where: string) => {
+        const box = await menu(page).evaluate((el) => {
+          const { left, right, top, bottom } = el.getBoundingClientRect();
+          return { left, right, top, bottom, wide: el.scrollWidth - el.clientWidth };
+        });
+        const { width, height } = page.viewportSize()!;
+        assert.ok(box.left >= 7.9 && box.top >= 7.9 && box.right <= width - 7.9 && box.bottom <= height - 7.9 && box.wide <= 0, `${where}: ${JSON.stringify(box)}`);
+        const anchor = (await more(page).boundingBox())!;
+        assert.ok(box.bottom <= anchor.y || box.top >= anchor.y + anchor.height, `${where}: it lies over its own button`);
+      };
+      for (const [width, height, scale] of [[844, 390, 1], [320, 640, 1], [390, 844, 1], [1024, 768, 1], [667, 375, 1], [390, 844, 1.5]] as const) {
+        const where = `${width} × ${height}, text × ${scale}`;
+        await resize(page, width, height);
+        if (scale > 1) await largerText(page, scale);
+        await open(page, 'home');
+        await more(page).click();
+        await inside(where);
+        const last = menu(page).locator('button').last();
+        await last.scrollIntoViewIfNeeded();
+        const hit = await last.evaluate((el) => {
+          const { x, y, width, height, top, bottom } = el.getBoundingClientRect(), dialog = el.closest('dialog')!.getBoundingClientRect();
+          const at = (el.getRootNode() as ShadowRoot).elementFromPoint(x + width / 2, y + height / 2);
+          return el.contains(at) && top >= dialog.top && bottom <= dialog.bottom && height >= 47.9;
+        });
+        assert.ok(hit, `${where}: all of the last one shows`);
+        await last.click();
+        assert.equal(await page.locator('.panels:visible [aria-current]').getAttribute('data-tab'), 'own-9', where);
+        // A long name is cut short in the bar, in letters that can be read, and whole behind More.
+        await open(page, 'own-4');
+        const tab = page.locator('.panels:visible [aria-current] span');
+        const size = await tab.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+        assert.ok(size >= 11, `${where}: its letters have ${size} pixels`);
+        assert.equal(await page.locator('.panels:visible').getByRole('button', { name: 'Downstairs lighting and media controls' }).count(), 1);
+        if (await tab.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) {
+          await more(page).click();
+          await inside(where);
+          const whole = menu(page).locator('[data-tab=own-4]');
+          assert.equal(await whole.getAttribute('aria-current'), 'page', where);
+          assert.ok(await whole.locator('span').evaluate((el) => el.scrollWidth <= el.clientWidth + 1), `${where}: its whole name`);
+          await page.keyboard.press('Escape');
+        }
+      }
+    },
+  },
+  {
+    name: 'a phone that turns takes the open menu along, and one that isn’t needed any more goes and leaves the keyboard on the open tab', scenario: 'townhouse',
+    async check(page) {
+      await page.evaluate((own) => window.changeHome({ 'home.collections': own }), LONG);
+      await resize(page, 390, 844);
+      await more(page).click();
+      await resize(page, 844, 390);
+      const box = (await menu(page).boundingBox())!, anchor = (await more(page).boundingBox())!;
+      assert.ok(box.y >= anchor.y + anchor.height && box.y + box.height <= 390 && box.x + box.width <= 844, JSON.stringify([box, anchor]));
+      assert.deepEqual(await menu(page).locator('button').evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.tab)), (await look(page)).hidden);
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => window.changeHome({ 'home.collections': [] }));
+      await resize(page, 320, 640);
+      await more(page).click();
+      await resize(page, 1400, 900);
+      assert.equal(await menu(page).count(), 0);
+      assert.equal(await page.evaluate(() => (window.testCard().root.activeElement as HTMLElement | null)?.dataset.tab), 'home');
     },
   },
   {

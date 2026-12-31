@@ -420,7 +420,9 @@ The tabs are in the order of [`home.tabs`](settings.md#home), and after them the
 2. Then each gets only as much room as its name needs.
 3. Then the last ones go behind **More**, as few as it takes. The names of the others stay.
 
-The open tab always shows, also when it is one from **More**. Put the tabs that you use most first. Links, Back and reloading a page lead to any tab, wherever it is.
+The menu behind **More** stays on the screen: it opens on the side with more room, scrolls where it is longer than that, and goes along when a phone is turned.
+
+The open tab always shows, also when it is one from **More**. A name that is too long for the bar is cut short there, in letters that can still be read, and **More** has it whole. Put the tabs that you use most first. Links, Back and reloading a page lead to any tab, wherever it is.
 
 ### Tapping small things on the plan
 
