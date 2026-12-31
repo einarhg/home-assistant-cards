@@ -48,7 +48,7 @@ import { behaviors } from './behavior/index.mts';
 import type { Fixture, Scenario } from './fixture-types.mts';
 import type { ClickOptions } from './harness.ts';
 import { load, openPage, prepare, readCards } from './page.mts';
-import { longestWaitFirst } from './scheduling.mts';
+import { longestWaitFirst, shardOf, splitCards } from './scheduling.mts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -306,7 +306,11 @@ if (!named.length && !behaviorOnly) {
     if (dir.isDirectory() && !available.includes(dir.name) && readdirSync(join(HERE, 'snapshots', dir.name)).some((file) => file.endsWith('.txt'))) throw new Error('Orphan snapshot directory: ' + dir.name);
   }
 }
-const tested = named.length ? named : behaviorOnly ? Object.keys(behaviors) : available;
+const shard = shardOf(args);
+if (shard && (named.length || update)) throw new Error('Shards need the full card inventory and cannot update snapshots');
+const selected = named.length ? named : behaviorOnly ? Object.keys(behaviors) : available;
+const tested = shard ? splitCards(selected, (card) => behaviors[card]?.length ?? 0)[shard] : selected;
+if (shard) console.log(`Shard ${shard}/2: ${tested.join(', ')}`);
 for (const name of Object.keys(behaviors)) {
   if (!available.includes(name)) throw new Error(`No fixture for ${name}`);
 }

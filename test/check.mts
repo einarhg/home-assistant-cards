@@ -8,7 +8,7 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { availableParallelism } from 'node:os';
-import { textWorkers } from './scheduling.mts';
+import { shardOf, textWorkers } from './scheduling.mts';
 import { hasHome } from '../config/load.mts';
 import { makeModules } from '../tools/modules.mts';
 
@@ -63,7 +63,9 @@ async function oneByOne(...scripts: string[]) {
 }
 
 if (/check\.mts$/.test(process.argv[1] ?? '')) {
-  const full = !flags.length, local = process.env.CARDS_TEST_LOCAL === '1' && hasHome('local');
+  const shard = shardOf(flags);
+  const full = flags.length === (shard ? 1 : 0);
+  const local = process.env.CARDS_TEST_LOCAL === '1' && hasHome('local');
   if (local) await makeModules('local');
   // First what only needs the processor. The browser tests press and hold, so nothing else runs beside them.
   const quick = [
@@ -71,12 +73,15 @@ if (/check\.mts$/.test(process.argv[1] ?? '')) {
     run(tsc, '-p', 'tsconfig.node.json'),
     run('tools/build.mts'),
   ];
-  if (full) quick.push(run('--test', 'test/unit/*.test.mts'));
+  if (full && shard !== 2) quick.push(run('--test', 'test/unit/*.test.mts'));
   if (await all(quick)) process.exit(1);
   let failed = await all([run('test/run.mts', ...flags)]);
-  if (full) {
+  // The first shard also checks the homes and unusual names. The other runs the longer language sweep.
+  if (full && shard === 2) {
+    failed += await all([run('test/languages.mts')]);
+  } else if (full) {
     const homes = ['example', 'studio', 'townhouse', ...(local ? ['local'] : [])];
-    const sweeps = ['test/languages.mts', 'test/names.mts'];
+    const sweeps = shard ? ['test/names.mts'] : ['test/languages.mts', 'test/names.mts'];
     failed += await all([
       run('test/collections.mts'),
       ...(textWorkers(availableParallelism()).parallel ? sweeps.map((script) => run(script)) : [oneByOne(...sweeps)]),

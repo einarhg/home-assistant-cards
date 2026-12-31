@@ -131,10 +131,13 @@ card that listens on its shadow root.
 a style that depends on something else on the page (`:has`), or glass: Firefox gets no blur, so what lies over text has to be solid
 there. Checks that drag with a finger or ask for less movement are skipped in Firefox.
 
-[GitHub Actions](../.github/workflows/test.yml) runs the two engines independently on pushes to main and on pull
-requests. For the same Firefox build locally use `npx playwright install firefox` and
-`npm run test:behavior -- --firefox --bundled`. Chromium owns the snapshots and runs the full `npm test` suite,
-then the [accessibility](#accessibility-on-a-device) and [performance](#performance) checks. The isolated
+[GitHub Actions](../.github/workflows/test.yml) splits each browser's work between two machines on pushes to main
+and on pull requests. Each card stays on one machine, balanced by the number of behaviour checks. For the same
+Firefox build locally use `npx playwright install firefox` and `npm run test:behavior -- --firefox --bundled`.
+Chromium owns the snapshots. Its first half also runs unit, home, collection, unusual-name,
+[accessibility](#accessibility-on-a-device) and [performance](#performance) checks. The second checks every
+language. Use `npm test -- --shard=1/2` or `npm test -- --shard=2/2` to reproduce either half of the main suite.
+Plain `npm test` runs both halves together as before. The isolated
 [Core test](#home-assistant-core) runs separately on Linux.
 
 All of this runs in the newest browsers. Before you use CSS that is newer than what [the guide promises](setup.md), change the promise

@@ -27,6 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [firefox, webkit]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,12 +36,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install ${{ matrix.engine }}
-      - run: npm run test:behavior -- --${{ matrix.engine }} --bundled
+      - run: npm run test:behavior -- --${{ matrix.engine }} --bundled --shard=${{ matrix.shard }}/2
 
   cards:
     runs-on: windows-latest
-    # The same work takes 9 minutes on one of GitHub's machines and more than 15 on another.
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,13 +53,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install chromium
-      - run: npm test
+      - run: npm test -- --shard=${{ matrix.shard }}/2
       - run: node test/accessibility.mts
+        if: matrix.shard == 1
       - run: node test/performance.mts
+        if: matrix.shard == 1
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: changed-snapshots
+          name: changed-snapshots-${{ matrix.shard }}
           path: test/snapshots/**/*.new
           if-no-files-found: ignore
           retention-days: 7
