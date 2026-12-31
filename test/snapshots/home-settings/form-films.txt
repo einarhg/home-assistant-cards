@@ -164,6 +164,7 @@
 <ha-icon icon="mdi:chevron-up"></ha-icon></button>
 <button class="sort" aria-label="Move Backlight, 1 of 5" data-n="0" data-sort="films/lamps" title="Drag it to its place, or use the arrow keys">
 <ha-icon icon="mdi:drag"></ha-icon></button></div>
+<div class="inside" data-folds="films/lamps">
 <div class="field">
 <label><span>Name</span>
 <input autocomplete="off" name="films/lamps/0/name"></label></div>
@@ -195,7 +196,7 @@
 <label><span>Brightness in the break</span><span class="unit">
 <input autocomplete="off" inputmode="decimal" name="films/lamps/0/intermission"><span>%</span></span></label></div>
 <nav class="btns">
-<button class="btn" data-at="films/lamps/0" data-do="f-drop">Delete</button></nav></div>
+<button class="btn" data-at="films/lamps/0" data-do="f-drop">Delete</button></nav></div></div>
 <div class="item" data-sorts="films/lamps">
 <div class="lead">
 <button class="btn" aria-expanded="false" data-at="films/lamps/1" data-do="f-item"><span>Floor</span>

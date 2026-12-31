@@ -212,7 +212,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .sorting,.sorting *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .sorting [data-sorts]{transition:transform .16s}
 .sorting [data-sorts].held{transition:none;position:relative;z-index:3;border-radius:14px;box-shadow:0 8px 22px #04081499;background:#1c3049}
-.sorting :is(.item>:not(.lead),.picker-list .part){display:none}
+/* It keeps its width and its layout: Safari would make the fields higher than before, once they are back from display:none. */ .folded{height:0!important;min-height:0!important;margin-block:0!important;padding-block:0!important;overflow:hidden!important;visibility:hidden}
 @media(prefers-reduced-motion:reduce){.sorting [data-sorts]{transition:none}
 }
 .adding .listed{margin:0}
@@ -260,6 +260,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .room details{padding:0}
 .room details[open]{display:grid;gap:14px;padding-bottom:8px}
 .item{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.inside{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .lead{display:flex;align-items:center;gap:6px}
 .lead>.btn{flex:1;min-width:0}
 .item:has(>.lead>.btn[aria-expanded=true]){padding-bottom:10px}
@@ -369,6 +370,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .fd-group>ul>li[data-status=done] .fd-what b{color:#c1cfe0}
 .fd-now{margin:0}
 .fd-now .btn{flex:0 1 auto}
+.fd-unsaved b{font-weight:600;color:#f5f8fc}
 .fd-what .which{overflow-wrap:anywhere}
 .fd-what>*{display:block}
 .fd-what b{font-weight:600;font-size:calc(var(--s,1px)*15)}

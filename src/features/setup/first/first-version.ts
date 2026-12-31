@@ -1,7 +1,7 @@
 // What of a first version isn't in the settings: what is asked, and what somebody has said about a question without changing anything. Everything
 // that counts or names the state of a question asks here, so that no two places of the page say something else.
 
-import { say, sayCount } from '../../../core/say.ts';
+import { say } from '../../../core/say.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
@@ -66,10 +66,18 @@ export class FirstVersion {
   }
 }
 
-/** The state of some questions in words: "3 things to look at · 2 left for later". */
+/** The state of some questions in words: "3 to review · 2 left for later". */
 export const countsText = ({ open, later }: Counts) => [
-  open && sayCount(open, '{n} thing to look at|{n} things to look at'), later && say('{n} left for later', { n: later }),
+  open && say('{n} to review', { n: open }), later && say('{n} left for later', { n: later }),
 ].filter(Boolean).join(' · ') || say('Everything is decided');
+
+/** What the buttons that save have above them, while something isn't decided. `isOpen`: the list itself is on the page. */
+export function unsavedHtml(first: FirstVersion | undefined, hass: SetupHass, settings: Settings, isOpen: boolean) {
+  const counts = first?.countsOf(first.items(hass, settings));
+  if (!counts?.open && !counts?.later) return html`<small>${say('Not saved yet')}</small>`;
+  return html`<small class="fd-unsaved"><b>${countsText(counts)}</b>${
+    isOpen ? html` ${say('This review closes when you save. You can set the rest later.')}` : ''}</small>`;
+}
 
 /** The way back to it, on the pages beside it. */
 export const resumeHtml = (first: FirstVersion, hass: SetupHass, settings: Settings) =>

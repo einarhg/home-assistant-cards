@@ -273,6 +273,7 @@
 <div class="lead">
 <button class="btn" aria-expanded="true" data-at="home/adapters/0" data-do="f-item"><span>my-washer</span>
 <ha-icon icon="mdi:chevron-up"></ha-icon></button></div>
+<div class="inside" data-folds="home/adapters">
 <div class="field">
 <label><span>Private module</span>
 <select name="home/adapters/0/id">
@@ -312,7 +313,7 @@
 <ha-icon icon="mdi:plus"></ha-icon>Add a parameter</button></div>
 <p id="hint-home/adapters/0/parameters" class="hint">Numbers that each device can set for the module.</p></div>
 <nav class="btns">
-<button class="btn" data-at="home/adapters/0" data-do="f-drop">Delete</button></nav></div>
+<button class="btn" data-at="home/adapters/0" data-do="f-drop">Delete</button></nav></div></div>
 <button class="btn" data-at="home/adapters" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add a module</button></div>
 <p id="hint-home/adapters" class="hint">What a private module takes. Its code is in the JSON editor.</p></div></div></section></div></div>

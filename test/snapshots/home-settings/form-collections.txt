@@ -87,7 +87,7 @@
 <button class="row" aria-expanded="true" data-do="open" data-n="0">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Evening <small>On the map · Before bed</small></span>
 <ha-icon icon="mdi:chevron-up"></ha-icon></button></div>
-<div class="room part">
+<div class="room part" data-folds="home/collections">
 <section class="room" data-group-id="look">
 <h3>Appearance</h3>
 <div class="field">
@@ -116,6 +116,7 @@
 <div class="lead">
 <button class="btn" aria-expanded="true" data-at="home/collections/0/sections/0" data-do="f-item"><span>Before bed</span>
 <ha-icon icon="mdi:chevron-up"></ha-icon></button></div>
+<div class="inside" data-folds="home/collections/0/sections">
 <div class="field">
 <label><span>Name</span>
 <input autocomplete="off" name="home/collections/0/sections/0/name"></label></div>
@@ -163,7 +164,7 @@
 <button class="btn" data-at="home/collections/0/sections/0/links" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add a link</button></div></div>
 <nav class="btns">
-<button class="btn" data-at="home/collections/0/sections/0" data-do="f-drop">Delete</button></nav></div>
+<button class="btn" data-at="home/collections/0/sections/0" data-do="f-drop">Delete</button></nav></div></div>
 <button class="btn" data-at="home/collections/0/sections" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add a section</button></div></div></section>
 <nav class="btns">

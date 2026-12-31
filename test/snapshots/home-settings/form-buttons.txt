@@ -88,7 +88,7 @@
 <ha-icon icon="mdi:chevron-up"></ha-icon></button>
 <button class="sort" aria-label="Move Goodnight, 1 of 2" data-n="0" data-sort="actions" title="Drag it to its place, or use the arrow keys">
 <ha-icon icon="mdi:drag"></ha-icon></button></div>
-<div class="room part">
+<div class="room part" data-folds="actions">
 <div class="simulation"><small>Preview</small>
 <div class="try"><span class="btn">
 <ha-icon icon="mdi:weather-night"></ha-icon>Goodnight</span></div></div>

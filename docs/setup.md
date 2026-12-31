@@ -73,7 +73,7 @@ to the next.
 - **Right as it is** and **None of these** say that the draft is fine without a change. That counts as decided until something else, such as a form or
   the JSON editor, changes the answer. Then it is asked again.
 - **Decide later** is no decision: the page says how many things are left, and what saving leaves out. **Review what is left** goes back to them.
-  None of this is saved, and the list ends with it. What you left out can be added later in [Home settings](cards.md#home-settings).
+  The same numbers stand beside **Save** as long as something isn't decided. None of this is saved, and the list ends with it. What you left out can be added later in [Home settings](cards.md#home-settings).
 - **Without areas** the first thing to do is **Add room**. Then lights and thermostats can go there. A room has one thermostat, and the draft never
   takes one out to make place for another.
 - **Open a room or a device** from the list for everything else about it. **Back** returns to the draft with what you changed.

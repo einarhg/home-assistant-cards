@@ -5,7 +5,7 @@ import { say, sayCount } from '../../../core/say.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { attributes, html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
-import { EDGE, GOOD, SKY, SOFT, TYPE, px } from '../../../ui/styles.ts';
+import { EDGE, GOOD, SKY, SOFT, TEXT, TYPE, px } from '../../../ui/styles.ts';
 import { DraftForm } from '../form.ts';
 import type { FormField } from '../form.ts';
 import { DEVICE_ICONS, KINDS } from '../fields/device-labels.ts';
@@ -137,8 +137,7 @@ export class FirstDraftForm extends DraftForm {
     const says = open ? '' : later ? html`<p class="fd-left"><b>${sayCount(later, '{n} thing is left for later|{n} things are left for later')}.</b>
         ${lost ? sayCount(lost,
           '{n} light or thermostat is in no room, so it is on no screen.|{n} lights and thermostats are in no room, so they are on no screen.') : ''}
-        ${later > lost ? say('The rest stays as the draft has it.') : ''}
-        ${say('You can save now. This list is gone then, and all of it can still be set in the settings.')}</p>`
+        ${later > lost ? say('Other settings will keep their suggested values.') : ''}</p>`
       : html`<p class="fd-says done">${haIcon('mdi:check')}${say('Everything is decided. Save it when you like.')}</p>`;
     return html`${says}<nav class="btns fd-now">${isFirst ? room : ''}${open ? next(say('Review next item')) : later ? next(say('Review what is left')) : ''}${
       isFirst ? '' : room}</nav>`;
@@ -168,7 +167,7 @@ export class FirstDraftForm extends DraftForm {
     return html`<div class="first-draft">
       <p>${say('Made from what Home Assistant knows. Nothing is saved yet, and nothing changes in Home Assistant.')}
         ${say('What you leave open can be decided any time later.')}</p>
-      <ul class="tally">${tally('open', say('To look at'))}${tally('later', say('For later'))}${tally('done', say('Decided'))}</ul>
+      <ul class="tally">${tally('open', say('To review'))}${tally('later', say('For later'))}${tally('done', say('Decided'))}</ul>
       ${this.nextHtml(items, counts)}
       ${groups.map(([group, some]) => this.groupHtml(group, some, group === firstOpen))}
       ${this.foundHtml()}
@@ -194,6 +193,7 @@ export const firstDraftCss = `
   .fd-group>ul>li[data-status=done] .fd-what b{color:${SOFT}}
   .fd-now{margin:0}
   .fd-now .btn{flex:0 1 auto}
+  .fd-unsaved b{font-weight:600;color:${TEXT}}
   .fd-what .which{overflow-wrap:anywhere}
   .fd-what>*{display:block}
   .fd-what b{font-weight:600;font-size:${TYPE.words}}

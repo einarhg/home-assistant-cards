@@ -151,11 +151,11 @@ function itemsFor(subject: Subject, issue: Issue): Made[] {
       const known = { title: entityName(hass, id), about: entitySays(hass, id), places: [partOf(hass, id)] };
       const item = { group: 'place' as const, ...known, isAnswered: !!at, mayStay: false };
       // A list without a room to pick would only look like a choice.
-      if (!rooms.length) return one({ ...item, effect: say('Add a room first. Until then it is on no screen.') }, id);
+      if (!rooms.length) return one({ ...item, effect: say('Add a room first. Then you can assign it.') }, id);
       if (pick.every(({ off }) => off)) return one({ ...item,
         effect: say('Every room already has a thermostat. Add a room for this one, or it is on no screen.'),
         opens: { label: say('Add room'), data: { 'data-a': 'room' } } }, id);
-      return one({ ...item, pick, effect: say(isHeat ? 'In no room, its temperature is on no screen.' : 'In no room, it is on no screen.') }, id);
+      return one({ ...item, pick, effect: say(isHeat ? 'Assign a room to display its temperature.' : 'Assign a room to have it on a screen.') }, id);
     });
     case 'no-areas': return [one({ group: 'rooms', title: say(rooms.length ? 'Rooms' : 'No rooms yet'), isAnswered: rooms.length > 0, mayStay: false,
       effect: say('Home Assistant has no areas. Add a room here, or make the areas there first and begin again.'),

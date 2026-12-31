@@ -99,7 +99,7 @@
 <ha-icon icon="mdi:chevron-up"></ha-icon></button>
 <button class="sort" aria-label="Move Washer, 2 of 13" data-n="1" data-sort="devices" title="Drag it to its place, or use the arrow keys">
 <ha-icon icon="mdi:drag"></ha-icon></button></div>
-<div class="room part">
+<div class="room part" data-folds="devices">
 <section class="room" data-group-id="identity">
 <h3>Name &amp; room</h3>
 <div class="field">

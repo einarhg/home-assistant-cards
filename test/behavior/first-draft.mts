@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import type { Behavior } from './common.mts';
-import { putText } from './common.mts';
+import { largerText, putText, resize } from './common.mts';
 import { keepSaved } from './home-settings.mts';
 
 const CLIMATE = 'unplaced/climate.demo_office_thermostat', LAMP = 'unplaced/light.demo_dimmable_light_1';
@@ -180,6 +180,39 @@ export const firstDraft: Behavior[] = [
       await page.locator('.suggestion [data-a=draft]').click();
       await anew(page, {});
       assert.deepEqual(await all(page), [items, 0, 0]);
+    },
+  },
+  {
+    name: 'beside Save stands what is open and what is left for later, wherever somebody has scrolled, and Save is in sight', scenario: 'phone-draft',
+    async check(page) {
+      await keepSaved(page);
+      const foot = page.locator('.save .fd-unsaved'), save = page.locator('.save [data-a=save]'), total = await open(page);
+      const inSight = async (where: string) => {
+        const { width, height } = page.viewportSize()!, box = (await save.boundingBox())!, area = await page.locator('.save').evaluate((el) => {
+          el.scrollTop = 0;
+          return { from: el.getBoundingClientRect().top, to: el.getBoundingClientRect().bottom };
+        });
+        assert.ok(box.y >= area.from && box.y + box.height <= Math.min(area.to, height) + 1 && box.x + box.width <= width, `${where}: ${JSON.stringify([box, area])}`);
+      };
+      await page.locator('[data-group-id=place] [data-do=fd-rest]').click();
+      const [left, later] = await all(page);
+      assert.ok(left > 0 && later > 30);
+      await page.locator('.scroll').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+      assert.equal((await foot.locator('b').innerText()).trim(), `${left} to review · ${later} left for later`);
+      assert.match(await foot.innerText(), /This review closes when you save/);
+      assert.ok(await save.isEnabled());
+      for (const scale of [1, 1.5]) {
+        if (scale > 1) await largerText(page, scale);
+        for (const [width, height] of [[320, 640], [667, 375], [390, 844]] as const) {
+          await resize(page, width, height);
+          await inSight(`${width} × ${height}, text × ${scale}`);
+        }
+      }
+      // In a form beside it the numbers are there, and follow what is done there.
+      await page.locator('.dock [data-task=rooms]').or(page.locator('header .back')).first().waitFor();
+      assert.equal(total, left + later);
+      const json = await page.evaluate(() => window.calls.length);
+      assert.equal(json, 0);
     },
   },
   {

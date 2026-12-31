@@ -13,7 +13,7 @@ import { readHome } from '../../../home/home.ts';
 import { RoomEditor } from '../room-editor.ts';
 import { compareHtml } from './compare.ts';
 import { FirstDraftForm } from '../first/first-draft.ts';
-import { FirstVersion, resumeHtml } from '../first/first-version.ts';
+import { FirstVersion, resumeHtml, unsavedHtml } from '../first/first-version.ts';
 import { changesInWords } from '../fields/words.ts';
 import type { FormField, SetupForm } from '../form.ts';
 import { differences, revert, same } from '../merge.ts';
@@ -349,8 +349,8 @@ export class HomeSettings extends Editing {
 
   private pendingChanges() {
     const from = this.from as Settings | undefined, to = this.read().settings as Settings;
-    // Of a first version everything is new.
-    if (!from) return html`<small>${say('Not saved yet')}</small>`;
+    // Of a first version everything is new. What is still to be decided is the news.
+    if (!from) return unsavedHtml(this.firstVersion, this.hass ?? {}, to, this.form instanceof FirstDraftForm);
     return html`${changesHtml(differences(from, to), changesInWords(from, to, this.hass ?? {}), this.opened ?? undefined)}${impliedHtml(from, to, this.hass)}`;
   }
 
