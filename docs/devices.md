@@ -27,7 +27,7 @@ Check `/home-cards` or `npm run report`, then confirm what the device actually e
 | Curtain, blind, shade, shutter, awning | Open, stop, close, and how far | – |
 | Hot tub, water heater | On, off, heating by power, [what it is doing](#what-a-hot-tub-is-doing) and [read-only monitoring](cards.md#home) for manual reset | – |
 | Weather, people, TV | State. The forecast of any weather entity, by the hour, by the day or both, and [official warnings](cards.md#home) | – |
-| [Camera](tabs.md#cameras) | Live view on request, with optional motion and person sensors | Uses Home Assistant’s camera player. Tested with simulated entities only |
+| [Camera](tabs.md#cameras) | Live view on request, with optional motion and person sensors | Uses Home Assistant’s camera player, tried with UniFi Protect. [A cone on the plan](tabs.md#cameras) shows where it looks |
 | [Any other device](#any-other-device): mower, charger, car, garage door, fan, humidifier, alarm system, cat feeder | What it is doing, on the plan and in its room, with facts and buttons of its own. Home Assistant's own details are a tap away | Its own words, warnings and buttons. The project has no such module yet |
 
 Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. A window or another opening with a sensor is [any

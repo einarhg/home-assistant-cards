@@ -131,9 +131,9 @@ Above the list the tab counts what its devices say. There is nothing to set, and
 | **Detectors** | `smoke`, `carbon-monoxide`, `gas`, `leak` | in alarm, unavailable, clear |
 | **Other devices** | Any other device that doesn't answer | unavailable |
 
-- **The row with the worst in it is first:** an alarm that waits or goes off, a jammed lock or a detector in alarm, then what is unlocked, open or unavailable.
+- **The row with the worst in it is first:** an alarm that waits or goes off, a jammed lock or a detector in alarm, then what is unlocked, open, sees motion or is unavailable.
 - **A device with a module isn't counted,** unless it doesn't answer: only the module knows what its readings mean. Its row says it.
-- **The list below** has what there is a warning about first, then what is unlocked or open, and the rest in the order of the settings.
+- **The list below** has what there is a warning about first, then what is unlocked or open or sees motion, and the rest in the order of the settings.
 - **No countdown is made up.** An alarm system shows the state that it gives, and its own dialog under **More** has the rest.
 
 ### Cameras
