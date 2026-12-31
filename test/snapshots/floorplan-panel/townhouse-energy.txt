@@ -462,7 +462,7 @@
 <div id="device-tab" class="card rc dt">
 <div class="sec">
 <div class="h">Now</div>
-<div class="en-use"><span>The home uses</span><b>4.50 kW</b><small>Worked out from the readings below</small></div>
+<div class="en-use"><span>The home uses</span><b>4.50 kW</b><small>Calculated consumption</small></div>
 <ul class="en-list">
 <li>
 <ha-icon icon="mdi:transmission-tower"></ha-icon><b>Grid</b><span>Taking 1.10 kW</span></li>
@@ -486,7 +486,7 @@
 <div class="sec">
 <div class="kv">
 <div class="k">
-<ha-icon icon="mdi:water-boiler"></ha-icon>Boiler · Drawing power · 2.10 kW</div>
+<ha-icon icon="mdi:water-boiler"></ha-icon>Boiler · Drawing power</div>
 <div class="btns">
 <button class="btn" aria-label="Details about Boiler" data-heater="boiler">Details</button></div></div>
 <div class="kv">
@@ -501,7 +501,6 @@
 <div class="btns">
 <button class="btn quiet" aria-label="More about Car charger" data-act="more" data-e="sensor.car_charger_status">More</button></div></div>
 <div class="facts">
-<div>Power 3.6 kW</div>
 <div>Full at 12:40 PM</div></div>
 <div class="kv">
 <div class="k">

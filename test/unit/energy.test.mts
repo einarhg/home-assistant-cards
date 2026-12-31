@@ -3,6 +3,7 @@ import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { HassStates } from '../../src/core/ha.ts';
 import { energyNow } from '../../src/features/energy/now.ts';
+import type { EnergyNow } from '../../src/features/energy/now.ts';
 import { flowsOf } from '../../src/devices/other/index.ts';
 import { devicesOf, readHome } from '../../src/home/home.ts';
 import { loadModules, useModules } from '../../src/home/modules.ts';
@@ -27,8 +28,7 @@ test('1.1 kW from the grid, 4.2 of sun and 0.8 into the battery are 4.5, with th
   const now = energyNow(states(example), home({ house: [GRID, SOLAR, BATTERY], charger: [CAR] }))!;
   assert.deepEqual([Math.round(now.uses!.watts), now.uses!.measured], [4500, false]);
   assert.deepEqual(now.loads.map(({ name, watts, inHome }) => [name, watts, inHome]), [['Charger', 3600, true]]);
-  const sum = (some: { watts: number }[]) => Math.round(some.reduce((all, { watts }) => all + watts, 0));
-  assert.deepEqual([sum(now.balance!.from), sum(now.balance!.to)], [5300, 5300]);
+  assert.deepEqual([now.balance!.from, now.balance!.to].map((some) => Math.round(sum(some))), [5300, 5300]);
 });
 
 test('plus and minus mean what the home says, and two sensors make one reading', () => {
@@ -61,15 +61,76 @@ test('a home that hasn’t said that all of it is there gets its readings, and n
 });
 
 test('a meter for all that the home uses comes before a sum, and one that contradicts the others is said', () => {
-  const house = { is: 'home', entity: 'sensor.house' }, it = home([GRID, SOLAR, BATTERY, house]);
+  const it = home([GRID, SOLAR, BATTERY, HOUSE]);
   assert.deepEqual(energyNow(states({ ...example, 'sensor.house': ['4480'] }), it)!.uses, { watts: 4480, measured: true });
   assert.equal(energyNow(states({ ...example, 'sensor.house': ['4480'] }), it)!.unsure, undefined, 'two meters never tell at the same moment');
   const wrong = energyNow(states({ ...example, 'sensor.house': ['2000'] }), it)!;
   assert.deepEqual([wrong.unsure, wrong.balance], ['wrong', undefined]);
-  assert.deepEqual(energyNow(states({ 'sensor.house': ['900'] }), home([house], {}))!.uses, { watts: 900, measured: true });
+  assert.deepEqual(energyNow(states({ 'sensor.house': ['900'] }), home([HOUSE], {}))!.uses, { watts: 900, measured: true });
   assert.equal(usesOf({ ...example, 'sensor.grid': ['-9000'] }, home([GRID, SOLAR, BATTERY])), 'wrong', 'less than nothing');
   assert.equal(usesOf({ ...example, 'sensor.car': ['7.2', 'kW'] }, home([GRID, SOLAR, BATTERY, CAR])), 'wrong', 'less than a load in it');
   assert.equal(usesOf({ ...example, 'sensor.car': ['7.2', 'kW'] }, home([GRID, SOLAR, BATTERY, { ...CAR, apart: true }])), 4500, 'a car on a meter of its own is another matter');
+});
+
+const HOUSE = { is: 'home', entity: 'sensor.house' };
+const sum = (some: readonly { watts: number }[]) => some.reduce((all, { watts }) => all + watts, 0);
+/** What comes in and what goes out is the same, wherever the two are drawn. */
+const isBalanced = (balance: EnergyNow['balance']) => assert.ok(balance && Math.abs(sum(balance.from) - sum(balance.to)) <= 1, JSON.stringify(balance));
+
+test('a charger behind the garage’s own meter is measured twice, and that contradicts nothing', () => {
+  const garage = { is: 'load', entity: 'sensor.garage' }, it = home({ house: [GRID, SOLAR, BATTERY], garage: [garage], charger: [CAR] });
+  const now = energyNow(states({ ...example, 'sensor.garage': ['4000'] }), it)!;
+  assert.deepEqual([Math.round(now.uses!.watts), now.unsure, now.loads.map(({ watts }) => watts)], [4500, undefined, [4000, 3600]]);
+  isBalanced(now.balance);
+  // Two loads that are more than the home uses, each on its own less. Nobody has said that they are apart from each other.
+  assert.equal(usesOf({ ...example, 'sensor.garage': ['4400'] }, it), 4500);
+  assert.equal(usesOf({ ...example, 'sensor.garage': ['unavailable'], 'sensor.car': ['-20'] }, it), 4500, 'neither a silent one nor less than nothing says anything');
+  assert.equal(usesOf({ ...example, 'sensor.garage': ['7200'] }, it), 'wrong', 'one load alone is more');
+});
+
+test('the drawing says the same as the home’s own meter, or it isn’t there', () => {
+  const it = home([GRID, SOLAR, BATTERY, HOUSE]), look = (watts: string) => {
+    const { uses, unsure, balance } = energyNow(states({ ...example, 'sensor.house': [watts] }), it)!;
+    return [uses, unsure, balance?.to.find(({ is }) => is === 'home')?.watts];
+  };
+  assert.deepEqual(look('4500'), [{ watts: 4500, measured: true }, undefined, 4500]);
+  assert.deepEqual(look('4502'), [{ watts: 4502, measured: true }, undefined, 4500], 'both are 4.50 kW on the screen');
+  assert.deepEqual(look('4400'), [{ watts: 4400, measured: true }, undefined, undefined], 'two meters that tell at another moment are no fault');
+  assert.deepEqual(look('2000'), [{ watts: 2000, measured: true }, 'wrong', undefined]);
+});
+
+test('as much goes out as comes in: also at night, with what the inverters use', () => {
+  const two = home({ house: [GRID, BATTERY], south: [SOLAR], north: [{ is: 'solar', entity: 'sensor.north' }] });
+  const flow = (grid: number, battery: number, south: number, north = 0) => {
+    const { balance, uses } = energyNow(states({ 'sensor.grid': [String(grid)], 'sensor.battery': [String(battery)], 'sensor.solar': [String(south)], 'sensor.north': [String(north)] }), two)!;
+    if (balance) isBalanced(balance);
+    const list = (some: readonly { is: string; watts: number }[] = []) => some.map(({ is, watts }) => `${is} ${Math.round(watts)}`).join(', ');
+    return [uses?.watts, list(balance?.from), list(balance?.to)];
+  };
+  assert.deepEqual(flow(1150, 0, -150), [1000, 'grid 1150', 'home 1000, inverter 150']);
+  assert.deepEqual(flow(-650, 800, 4200), [2750, 'solar 4200', 'home 2750, battery 800, grid 650']);
+  assert.deepEqual(flow(0, -900, -20), [880, 'battery 900', 'home 880, inverter 20']);
+  assert.deepEqual(flow(500, 0, 1000, -100), [1400, 'solar 1000, grid 500', 'home 1400, inverter 100'], 'one roof makes power while the other’s inverter uses some');
+  assert.deepEqual(flow(0, 0, 0), [0, '', ''], 'nothing to draw');
+  assert.deepEqual(flow(-1030, 0, 1000), [0, '', ''], 'a little less than nothing is two meters at two moments, and no drawing can show it');
+});
+
+test('a silent meter of the home says why, and is no missing meter', () => {
+  const look = (state: State, more: object = {}, flows: Set[] = [HOUSE]) => {
+    const { uses, unsure, meters } = energyNow(states({ ...example, 'sensor.house': state }), home(flows, more, { report_minutes: 60 }))!;
+    return [uses && Math.round(uses.watts), uses?.measured, unsure, meters.map(({ why, watts }) => why ?? watts)];
+  };
+  const old = new Date(Date.now() - 2 * 3600e3).toISOString();
+  assert.deepEqual(look(['unavailable']), [undefined, undefined, 'missing', ['missing']]);
+  assert.deepEqual(look(['900', 'W', old]), [undefined, undefined, 'missing', ['stale']]);
+  assert.deepEqual(look(['18.4', 'kWh']), [undefined, undefined, 'missing', ['no power']]);
+  assert.deepEqual(look(['0']), [0, true, undefined, []], 'zero is a reading');
+  const all = [GRID, SOLAR, BATTERY, HOUSE];
+  assert.deepEqual(look(['unavailable'], { flows_complete: true }, all), [4500, false, undefined, ['missing']], 'then it is worked out');
+  assert.deepEqual(look(['unavailable'], {}, all), [undefined, undefined, 'missing', ['missing']]);
+  assert.deepEqual(look(['900'], {}, [HOUSE, { is: 'home', entity: 'sensor.none' }]), [undefined, undefined, 'missing', [900, 'missing']], 'half of the home is not the home');
+  const loads = energyNow(states(example), home([CAR], { flows_complete: true }))!;
+  assert.deepEqual([loads.unsure, loads.sources, loads.meters], [undefined, [], []], 'only loads: nothing is missing');
 });
 
 test('several meters are added and named, and the panels of two roofs too', () => {

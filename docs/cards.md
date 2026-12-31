@@ -395,8 +395,8 @@ Two tabs that a home picks and fills with its own devices. They are only there w
 - **An empty tab** says what belongs there, and gives an administrator a request to copy for an LLM.
 
 - **Energy begins with Now** in a home that has said [what its power readings are](tabs.md#say-what-each-reading-is): what the home uses, whether the grid takes or gives, the
-  solar panels and the battery, and what single things use. Two bars show what comes in and what goes out while all of it is known. A reading that is missing is said, and there is
-  no sum then.
+  solar panels and the battery, and what single things use. Two bars show what comes in and what goes out while all of it is known. A reading that is missing is said, and nothing
+  is worked out from it then. The list below doesn't repeat what is said there.
 
 The cards show what each device says. Whether a home is safe they don't know: [a home's own module](tabs.md#a-module-that-puts-things-together) may.
 [tabs.md](tabs.md) is the guide for whoever builds on these tabs. Warnings show on every tab, also in a home without Security.

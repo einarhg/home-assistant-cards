@@ -287,7 +287,7 @@
       "Grid": "Rafveitan",
       "Solar panels": "Sólarsellur",
       "One consumer": "Eitt tæki",
-      "No news for too long": "Of langt síðan það lét vita",
+      "Reading out of date": "Úrelt mæling",
       "Measures no power": "Mælir ekki afl",
       "Nothing to or from it": "Ekkert til eða frá",
       "Taking {power}": "Tekur {power}",
@@ -299,14 +299,16 @@
       "Comes from": "Kemur frá",
       "Goes to": "Fer í",
       "Measured": "Mælt",
-      "Worked out from the readings below": "Reiknað út frá mælingunum hér að neðan",
+      "Calculated consumption": "Reiknuð notkun",
       "The home uses": "Heimilið notar",
       "The readings don’t add up, so one of them is wrong.": "Mælingarnar ganga ekki upp, svo ein þeirra er röng.",
       "A reading is missing, so nobody can say what the home uses.": "Það vantar mælingu, svo ekki er hægt að segja hvað heimilið notar.",
       "What uses power": "Það sem notar rafmagn",
       "Not on the home’s meter": "Ekki á mæli heimilisins",
       "Part of what the home uses": "Hluti af því sem heimilið notar",
-      "More screens": "Fleiri skjáir"
+      "More screens": "Fleiri skjáir",
+      "Using {power}": "Notar {power}",
+      "Solar inverter": "Áriðill sólarsellna"
     },
     "Lights": {
       "Brightness": "Birta",

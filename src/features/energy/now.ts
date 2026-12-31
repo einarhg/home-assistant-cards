@@ -2,7 +2,7 @@
 // said what they are (devices/other/flows.ts). What isn't known is said, a sum needs every one of its readings, and no load is ever added to it.
 
 import type { HassStates } from '../../core/ha.ts';
-import { wattsOf } from '../../core/power.ts';
+import { powerText, wattsOf } from '../../core/power.ts';
 import { flowsOf } from '../../devices/other/index.ts';
 import type { Flow, FlowKind } from '../../devices/other/index.ts';
 import { devicesOf, devicesOn } from '../../home/home.ts';
@@ -13,20 +13,24 @@ type Hass = HassStates | undefined;
  *  `inHome`: a load that the home says is behind its meter, so a part of what the home uses. */
 export interface Reading extends Flow { name: string; own: boolean; inHome?: boolean }
 type Known = Reading & { watts: number };
-/** A part of what comes in or goes out. `is`: 'home' is what the home uses. */
-export interface Share { is: Exclude<FlowKind, 'load'>; watts: number }
+/** A part of what comes in or goes out. `is`: 'home' is what the home uses, and 'inverter' what solar panels take while they make nothing. */
+export interface Share { is: Exclude<FlowKind, 'load'> | 'inverter'; watts: number }
 
 export interface EnergyNow {
   /** What the home uses. `measured`: a meter says so. Otherwise it is worked out, from the grid, the sun and the battery. */
   uses?: { watts: number; measured: boolean };
-  /** Why nobody can say it, where the home has all of the readings: one is silent, or they contradict each other. */
+  /** One of the readings that would say it is silent, or they contradict each other. */
   unsure?: 'missing' | 'wrong';
+  /** The home's own meters, where they don't say it: at least one is silent, and says why. */
+  meters: Reading[];
   /** The grid, the solar panels and the battery, each with what it says. */
   sources: Reading[];
   /** What single things use, the most first, and at the end what doesn't answer. */
   loads: Reading[];
-  /** All that comes in and all that goes out. The two are the same, and only there when every part of them is known. */
+  /** All that comes in and all that goes out. The two are the same, and only there when every part of them is known and the home's is what `uses` says. */
   balance?: { from: Share[]; to: Share[] };
+  /** The entities whose reading is in here by itself, so nobody has to read it a second time. */
+  told: ReadonlySet<string>;
 }
 
 const isKnown = (one: Reading): one is Known => one.watts !== null;
@@ -47,28 +51,41 @@ const heaters = (hass: Hass, home: Home): Reading[] => devicesOn(home, 'energy')
   const watts = wattsOf(hass, device.power);
   return [{ is: 'load' as const, name: device.name, own: true, watts, ...(watts === null && { why: 'missing' as const }) }];
 });
+/** Which entities say no more than a reading here. A module makes its own readings, and what it says elsewhere is its own too. */
+function toldBy(hass: Hass, home: Home, hasUses: boolean) {
+  const flows = devicesOf(home, 'other').filter(({ module }) => !module).flatMap(({ flows = [] }) => flows)
+    .filter(({ is, other_way: other }) => !other && (is !== 'home' || hasUses)).map(({ entity }) => entity);
+  const heated = devicesOn(home, 'energy').flatMap((device) => (device.kind === 'heater' && device.power ? [device.power] : []));
+  return new Set([...flows, ...heated].filter((id) => wattsOf(hass, id) !== null));
+}
 
 /** What the readings say together. Nothing in a home that has said of none what it is. */
 export function energyNow(hass: Hass, home: Home): EnergyNow | undefined {
   const all = readingsOf(hass, home), of = (...kinds: FlowKind[]) => all.filter(({ is }) => kinds.includes(is));
   if (!all.length) return undefined;
   const grid = of('grid'), solar = of('solar'), battery = of('battery'), sources = [...grid, ...solar, ...battery];
-  const measured = sumOf(of('home')), known = home.flowsComplete && sources.every(isKnown) && sources.length > 0;
+  const own = of('home'), measured = sumOf(own), known = home.flowsComplete && sources.every(isKnown) && sources.length > 0;
   const total = (some: readonly Reading[]) => sumOf(some) ?? 0;
   const worked = known ? total(grid) + total(solar) - total(battery) : null;
-  // A home uses no less than nothing, and no less than a load behind its own meter.
-  const inside = of('load').filter((one) => !one.apart).filter(isKnown).reduce((sum, { watts }) => sum + watts, 0);
-  const isWrong = worked !== null && (isLess(worked, Math.max(0, inside)) || (measured !== null && (isLess(worked, measured) || isLess(measured, worked))));
+  // A home uses no less than nothing, and no less than the largest load behind its own meter. Not than all of them: a charger may be behind the
+  // garage's meter, and then it is measured twice.
+  const inside = Math.max(0, ...of('load').filter((one) => !one.apart).filter(isKnown).map(({ watts }) => watts));
+  const isWrong = worked !== null && (isLess(worked, inside) || (measured !== null && (isLess(worked, measured) || isLess(measured, worked))));
   const uses = measured !== null ? { watts: measured, measured: true }
     : worked !== null && !isWrong ? { watts: Math.max(0, worked), measured: false } : undefined;
   const loads = [...of('load').map((one) => ({ ...one, inHome: !one.apart })), ...heaters(hass, home)].sort((a, b) => (b.watts ?? -1) - (a.watts ?? -1));
   const share = (is: Share['is'], watts: number): Share[] => (Math.round(watts) > 0 ? [{ is, watts }] : []);
-  const balance = worked === null || isWrong ? undefined : {
-    from: [...share('solar', total(solar)), ...share('battery', -total(battery)), ...share('grid', total(grid))],
-    to: [...share('home', worked), ...share('battery', total(battery)), ...share('grid', -total(grid))],
+  // A drawing with another number than the one above it helps nobody, nor one where less goes out than comes in.
+  const isSame = worked !== null && uses && Math.round(worked) >= 0 && powerText(uses.watts) === powerText(worked);
+  const made = solar.filter(isKnown).map(({ watts }) => watts), above = (all: number[]) => all.reduce((sum, watts) => sum + Math.max(0, watts), 0);
+  const inverters = above(made.map((watts) => -watts));
+  const balance = !isSame || isWrong ? undefined : {
+    from: [...share('solar', above(made)), ...share('battery', -total(battery)), ...share('grid', total(grid))],
+    to: [...share('home', worked), ...share('inverter', inverters), ...share('battery', total(battery)), ...share('grid', -total(grid))],
   };
+  const unsure = isWrong ? 'wrong' : !uses && (own.length || (home.flowsComplete && sources.length)) ? 'missing' : undefined;
   return {
-    ...(uses && { uses }), ...(home.flowsComplete && (isWrong || !uses) && { unsure: isWrong ? 'wrong' as const : 'missing' as const }), sources, loads,
-    ...(balance?.from.length && balance.to.length && { balance }),
+    ...(uses && { uses }), ...(unsure && { unsure }), meters: measured === null ? own : [], sources, loads,
+    ...(balance?.from.length && balance.to.length && { balance }), told: toldBy(hass, home, own.length === 1),
   };
 }

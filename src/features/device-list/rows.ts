@@ -33,9 +33,9 @@ type Part = Html | string;
 /**
  * What the rows are drawn with besides the states: how the home writes a time, the button that waits for a second tap, and what was just set.
  * `byRoom`: they are listed under the name of their room. `alone`: not on the map, which has details of its own for appliances and heaters. Then
- * Home Assistant's are what there is.
+ * Home Assistant's are what there is. `told`: entities whose reading is above the list already.
  */
-export interface Look { when: When; armed: string | null; state(id: string): string; alone?: boolean; byRoom?: boolean }
+export interface Look { when: When; armed: string | null; state(id: string): string; alone?: boolean; byRoom?: boolean; told?: ReadonlySet<string> }
 /** A row: an icon, `label` and what is on the right. */
 export const kv = (icon: string, label: Part, right: Part = '') => html`<div class="kv"><div class="k">${haIcon(icon)}${label}</div>${right}</div>`;
 
@@ -165,14 +165,23 @@ export function detectorRow(hass: HassStates | undefined, detector: Detector, pl
 }
 
 /** With its power, if that is measured. One that needs a reset by hand is never switched from here, nor from the details of its switch. */
-function heaterLine(hass: HassStates | undefined, heater: Device<'heater'>, { alone }: Look, who: string) {
+function heaterLine(hass: HassStates | undefined, heater: Device<'heater'>, { alone, told }: Look, who: string) {
+  const isTold = !!heater.power && !!told?.has(heater.power);
   if (!heater.manual_reset) {
     const watts = wattsOf(hass, heater.power);
-    return heaterRow(hass, watts === null ? heater : { ...heater, name: `${heater.name} · ${powerText(watts)}` }, who);
+    return heaterRow(hass, watts === null || isTold ? heater : { ...heater, name: `${heater.name} · ${powerText(watts)}` }, who);
   }
   const { word, power } = readHeater(hass, heater);
-  return kv(heaterIcon(heater), [heater.name, word, power].filter(Boolean).join(' · '),
+  return kv(heaterIcon(heater), [heater.name, word, !isTold && power].filter(Boolean).join(' · '),
     buttons(alone ? !!heater.power && more(heater.power, who) : details({ 'data-heater': heater.id }, who)));
+}
+
+/** What a device says, without what is above the list already: a reading that is there by itself. What its module says stays, and so does all that is wrong. */
+function sayingOf(hass: HassStates | undefined, device: Other, { when, told }: Look): OtherState {
+  if (!told?.size || device.module) return readOther(hass, device, when);
+  const entities = Object.fromEntries(Object.entries(device.entities ?? {}).filter(([, id]) => !told.has(id)));
+  const state = readOther(hass, { ...device, entities }, when);
+  return told.has(device.entity) && !state.offline && !state.tone ? { ...state, says: '' } : state;
 }
 
 /** Any device by itself, with its name: for a list that isn't about one room. */
@@ -219,7 +228,7 @@ export function deviceSections(hass: PlayerHass | undefined, devices: readonly D
   const heard = heardNames(devices, (device) => (device.kind === 'cover' ? coverName(hass, device) : device.kind === 'person' ? personName(hass, device)
     : device.name));
   for (const [i, device] of devices.entries()) {
-    const who = heard[i]!, said = device.kind === 'other' ? readOther(hass, device, look.when) : undefined, facts = said?.facts ?? [];
+    const who = heard[i]!, said = device.kind === 'other' ? sayingOf(hass, device, look) : undefined, facts = said?.facts ?? [];
     const row = deviceRow(hass, device, look, who, said);
     const pressed = device.kind === 'other' ? pressable(hass, device, look.armed, who) : '';
     const set = device.kind === 'other' ? controlRows(hass, device, look, who) : [];

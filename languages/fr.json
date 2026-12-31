@@ -287,7 +287,7 @@
       "Grid": "Réseau",
       "Solar panels": "Panneaux solaires",
       "One consumer": "Un consommateur",
-      "No news for too long": "Sans nouvelles depuis trop longtemps",
+      "Reading out of date": "Mesure périmée",
       "Measures no power": "Ne mesure pas de puissance",
       "Nothing to or from it": "Aucun échange",
       "Taking {power}": "Prend {power}",
@@ -299,14 +299,16 @@
       "Comes from": "Provient de",
       "Goes to": "Va vers",
       "Measured": "Mesuré",
-      "Worked out from the readings below": "Calculé d’après les mesures ci-dessous",
+      "Calculated consumption": "Consommation calculée",
       "The home uses": "La maison consomme",
       "The readings don’t add up, so one of them is wrong.": "Les mesures ne concordent pas : l’une d’elles est fausse.",
       "A reading is missing, so nobody can say what the home uses.": "Il manque une mesure : la consommation de la maison est inconnue.",
       "What uses power": "Ce qui consomme",
       "Not on the home’s meter": "Hors du compteur de la maison",
       "Part of what the home uses": "Compris dans la consommation",
-      "More screens": "Autres écrans"
+      "More screens": "Autres écrans",
+      "Using {power}": "Consomme {power}",
+      "Solar inverter": "Onduleur solaire"
     },
     "Lights": {
       "Brightness": "Luminosité",

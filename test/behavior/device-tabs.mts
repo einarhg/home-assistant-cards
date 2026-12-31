@@ -105,7 +105,10 @@ export const deviceTabs: Behavior[] = [
       assert.doesNotMatch(await page.locator('#device-tab').innerText(), /8\.1/);
       assert.equal(await page.locator('.en-flow').getAttribute('aria-label'),
         'Comes from: Solar panels 4.20 kW, Grid 1.10 kW. Goes to: The home 4.50 kW, Battery 800 W.');
-      assert.ok(await row(page, 'House · Taking 1.10 kW').isVisible(), 'the devices are listed as before');
+      assert.ok(await row(page, 'House · Taking 1.10 kW').isVisible(), 'what a module says stays');
+      const list = page.locator('#device-tab .kv,#device-tab .facts');
+      assert.ok((await list.allInnerTexts()).every((text) => !/3\.6|2\.10/.test(text)), 'the list below doesn’t repeat what the charger and the boiler use');
+      assert.equal(await row(page, 'Car charger · Charging').getByRole('button', { name: 'More about Car charger' }).count(), 1);
       await setState(page, 'sensor.solar_power', 'unavailable');
       assert.deepEqual([await uses(), (await rows())[1], await page.locator('.en-flow').count()], ['', 'Solar panels Not answering', 0]);
       assert.match(await note(), /A reading is missing/);
@@ -122,15 +125,62 @@ export const deviceTabs: Behavior[] = [
         const { card } = window.testCard(), old = card.hass!.states!['sensor.solar_power']!;
         card.hass = { ...card.hass, states: { ...card.hass!.states, 'sensor.solar_power': { ...old, last_updated: '2026-11-01T12:00:00Z' } } } as typeof card.hass;
       });
-      assert.deepEqual([await uses(), (await rows())[1]], ['', 'Solar panels No news for too long'], 'the home’s own module knows that power never stands still');
+      assert.deepEqual([await uses(), (await rows())[1]], ['', 'Solar panels Reading out of date'], 'the home’s own module knows that power never stands still');
       assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'Energy at night, beside the home’s own meter, and with a charger that is measured twice: the drawing says the same as the words', scenario: 'townhouse-energy',
+    async check(page) {
+      const flow = page.locator('.en-flow'), uses = () => page.locator('.en-use b').innerText();
+      await setStates(page, { 'sensor.grid_power': { state: '1150' }, 'sensor.solar_power': { state: '-0.15' }, 'sensor.battery_power': { state: '0' }, 'sensor.car_charger_power': { state: '0' } });
+      assert.deepEqual([await uses(), await flow.getAttribute('aria-label')], ['1.00 kW', 'Comes from: Grid 1.15 kW. Goes to: The home 1.00 kW, Solar inverter 150 W.']);
+      assert.match(await page.locator('.en-list').first().innerText(), /Solar panels\s+Using 150 W/);
+      const meter = (entity: string) => ({ id: entity.split('.')[1], kind: 'other', name: 'Meter', tab: 'energy', entity, flows: [{ is: entity.endsWith('house') ? 'home' : 'load', entity }] });
+      await setStates(page, {
+        'sensor.grid_power': { state: '1100' }, 'sensor.solar_power': { state: '4.2' }, 'sensor.battery_power': { state: '800' }, 'sensor.car_charger_power': { state: '3.6' },
+        'sensor.house': { state: '4400', attributes: { unit_of_measurement: 'W' } }, 'sensor.garage': { state: '4000', attributes: { unit_of_measurement: 'W' } },
+      });
+      const devices = await page.evaluate(() => (window.settings as { devices: unknown[] }).devices);
+      await page.evaluate((devices) => window.changeHome({ devices }), [...devices, meter('sensor.house'), meter('sensor.garage')]);
+      assert.deepEqual([await uses(), await flow.count(), await page.locator('.en-note').count()], ['4.40 kW', 0, 0], 'a little apart: no drawing, and no fault');
+      await setState(page, 'sensor.house', '4500');
+      assert.match(await flow.getAttribute('aria-label') ?? '', /The home 4\.50 kW/);
+    },
+  },
+  {
+    name: 'a home meter that doesn’t answer is said, and a tab with only loads has no empty “Now”', scenario: 'energy-empty',
+    async check(page) {
+      const titles = () => page.locator('#device-tab .sec>.h').allInnerTexts(), box = page.locator('#device-tab');
+      const charger = (n: number) => ({ id: `charger-${n}`, kind: 'other', name: `Charger ${n}`, tab: 'energy', entity: `sensor.status_${n}`, entities: { power: `sensor.power_${n}`, start: `button.start_${n}` },
+        flows: [{ is: 'load', entity: `sensor.power_${n}` }] });
+      const meter = { id: 'meter', kind: 'other', name: 'Meter', tab: 'energy', entity: 'sensor.house', flows: [{ is: 'home', entity: 'sensor.house' }] };
+      const watts = (state: string, unit_of_measurement = 'W') => ({ state, attributes: { unit_of_measurement } });
+      await setStates(page, { 'sensor.house': watts('unavailable'), 'sensor.power_1': watts('3600'), 'sensor.power_2': watts('0'), 'sensor.status_1': { state: 'charging' }, 'sensor.status_2': { state: 'idle' },
+        'button.start_1': { state: 'unknown' }, 'button.start_2': { state: 'unknown' } });
+      await page.evaluate((devices) => window.changeHome({ devices }), [meter, charger(1), charger(2)]);
+      assert.deepEqual(await titles(), ['Now', 'What uses power']);
+      assert.match(await box.innerText(), /A reading is missing[\s\S]*The home\s+Not answering/);
+      await setStates(page, { 'sensor.house': watts('18.4', 'kWh') });
+      assert.match(await box.innerText(), /The home\s+Measures no power/);
+      assert.equal(await page.locator('.en-use').count(), 0, 'an energy is no power');
+      await setStates(page, { 'sensor.house': watts('0') });
+      assert.equal(await page.locator('.en-use b').innerText(), '0 W');
+      await page.evaluate((devices) => window.changeHome({ devices }), [charger(1), charger(2)]);
+      assert.deepEqual(await titles(), ['What uses power']);
+      assert.match(await box.innerText(), /Charger 1\s+3\.60 kW[\s\S]*Charger 2\s+0 W/);
+      const start = box.getByRole('button', { name: 'Charger 2: Start' });
+      await start.click();
+      await start.click();
+      assert.deepEqual(await page.evaluate(() => window.calls), ['button.press {"entity_id":"button.start_2"}'], 'the right one, once');
     },
   },
   {
     name: 'a heater that needs a reset by hand is never switched from Energy: its button leads to its readings', scenario: 'townhouse-energy',
     async check(page) {
       const boiler = row(page, 'Boiler');
-      assert.match(await boiler.innerText(), /2\.10 kW/);
+      assert.match(await boiler.innerText(), /Drawing power/);
+      assert.match(await page.locator('.en-list').last().innerText(), /Boiler\s+2\.10 kW/);
       assert.equal(await boiler.getByRole('button').count(), 1);
       await boiler.getByRole('button').click();
       await page.locator('#sheet.open .meter[open]').waitFor();

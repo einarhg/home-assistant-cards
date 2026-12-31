@@ -4,7 +4,6 @@
 import { say } from '../../core/say.ts';
 import type { Word } from '../../core/languages.ts';
 import { powerText } from '../../core/power.ts';
-import type { FlowKind } from '../../devices/other/index.ts';
 import type { NoReading } from '../../devices/other/flows.ts';
 import { html, nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
@@ -13,12 +12,13 @@ import { sectionHtml } from '../../ui/section.ts';
 import { EDGE, GOOD, px, SKY, SOFT, TEXT, TRAY, TYPE, WARN } from '../../ui/styles.ts';
 import type { EnergyNow, Reading, Share } from './now.ts';
 
-const LOOK: Readonly<Record<FlowKind, { name: Word; icon: string; colour: string }>> = {
+const LOOK: Readonly<Record<Reading['is'] | Share['is'], { name: Word; icon: string; colour: string }>> = {
   grid: { name: 'Grid', icon: 'mdi:transmission-tower', colour: SKY }, solar: { name: 'Solar panels', icon: 'mdi:solar-power', colour: '#ffc861' },
   battery: { name: 'Battery', icon: 'mdi:home-battery-outline', colour: GOOD }, home: { name: 'The home', icon: 'mdi:home-lightning-bolt', colour: '#c4b5fd' },
+  inverter: { name: 'Solar inverter', icon: 'mdi:solar-power', colour: '#b98a4a' },
   load: { name: 'One consumer', icon: 'mdi:power-plug-outline', colour: SOFT },
 };
-const SILENT: Readonly<Record<NoReading, Word>> = { missing: 'Not answering', stale: 'No news for too long', 'no power': 'Measures no power' };
+const SILENT: Readonly<Record<NoReading, Word>> = { missing: 'Not answering', stale: 'Reading out of date', 'no power': 'Measures no power' };
 
 /** What a reading says, with its direction in words: a plus or a minus means something else to everybody. */
 function wordsOf({ is, watts, why = 'missing' }: Reading) {
@@ -26,7 +26,8 @@ function wordsOf({ is, watts, why = 'missing' }: Reading) {
   const power = powerText(Math.abs(watts)), way = Math.round(watts);
   if (is === 'grid') return !way ? say('Nothing to or from it') : way > 0 ? say('Taking {power}', { power }) : say('Giving back {power}', { power });
   if (is === 'battery') return !way ? say('Resting') : way > 0 ? say('Charging with {power}', { power }) : say('Giving {power}', { power });
-  return powerText(watts);
+  // Solar panels at night: their inverter takes some.
+  return is === 'solar' && way < 0 ? say('Using {power}', { power }) : powerText(watts);
 }
 const rowHtml = (one: Reading, about = '') => html`<li>${haIcon(LOOK[one.is].icon)}<b>${one.own ? one.name : say(LOOK[one.is].name)}${
   about ? html`<small>${about}</small>` : ''}</b><span class=${one.watts === null ? 'warn' : nothing}>${wordsOf(one)}</span></li>`;
@@ -43,16 +44,19 @@ function balanceHtml({ from, to }: NonNullable<EnergyNow['balance']>) {
     <div class="en-key">${key.map((is) => html`<span><i style="background:${LOOK[is].colour}"></i>${say(LOOK[is].name)}</span>`)}</div></div>`;
 }
 
-export function energyHtml({ uses, unsure, sources, loads, balance }: EnergyNow): Html[] {
-  const how = !uses ? '' : uses.measured ? say('Measured') : say('Worked out from the readings below');
+export function energyHtml({ uses, unsure, meters, sources, loads, balance }: EnergyNow): Html[] {
+  const how = !uses ? '' : uses.measured ? say('Measured') : say('Calculated consumption');
   const main = uses ? html`<div class="en-use"><span>${say('The home uses')}</span><b>${powerText(uses.watts)}</b><small>${how}</small></div>` : '';
   const why = unsure === 'wrong' ? say('The readings don’t add up, so one of them is wrong.')
     : unsure ? say('A reading is missing, so nobody can say what the home uses.') : '';
-  const now = sectionHtml(say('Now'), main, why ? html`<p class="en-note">${why}</p>` : '',
-    sources.length ? html`<ul class="en-list">${sources.map((one) => rowHtml(one))}</ul>` : '', balance ? balanceHtml(balance) : '');
+  const parts = [...meters, ...sources];
+  // A home that only measures single things has no “Now”: there is nothing to say in it.
+  const now = main || parts.length ? [sectionHtml(say('Now'), main, why ? html`<p class="en-note">${why}</p>` : '',
+    parts.length ? html`<ul class="en-list">${parts.map((one) => rowHtml(one))}</ul>` : '', balance ? balanceHtml(balance) : '')] : [];
   // What is behind the home's own meter is in what the home uses already. Nobody may think that the two are to be added.
   const place = ({ apart, inHome }: Reading) => (apart ? say('Not on the home’s meter') : inHome && uses ? say('Part of what the home uses') : '');
-  return [now, ...(loads.length ? [sectionHtml(say('What uses power'), html`<ul class="en-list">${loads.map((one) => rowHtml(one, place(one)))}</ul>`)] : [])];
+  const using = html`<ul class="en-list">${loads.map((one) => rowHtml(one, place(one)))}</ul>`;
+  return [...now, ...(loads.length ? [sectionHtml(say('What uses power'), using)] : [])];
 }
 
 export const energyCss = `

@@ -57,7 +57,8 @@ export class DeviceTabPart {
     const devices = devicesOn(home, open).sort((a, b) => placeOf(a) - placeOf(b) || isQuiet(a) - isQuiet(b));
     const now = open === 'energy' ? energyNow(hass, home) : undefined;
     const first = open === 'security' ? guardsHtml(hass, devices) : now ? energyHtml(now) : '';
-    card.fill('device-tab', devices.length || now ? html`${first}${deviceSections(hass, devices, card.sheet.devices.look)}` : this.emptyHtml(open));
+    card.fill('device-tab', devices.length || now ? html`${first}${
+      deviceSections(hass, devices, { ...card.sheet.devices.look, ...(now && { told: now.told }) })}` : this.emptyHtml(open));
   }
 
   /** What belongs here. Whoever may change the settings gets the words for an LLM, which can fill it. */

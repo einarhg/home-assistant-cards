@@ -190,11 +190,18 @@ single things use. Without any the tab is only the list of devices. This is new 
 1. What a home uses is what the grid gives, and the sun, less what the battery takes. With 1.1 kW from the grid, 4.2 kW of sun and 0.8 kW into the battery that is 4.5 kW.
 2. A load is never added. A car that draws 3.6 kW is in the 4.5 already: adding it would say 8.1. The row says that it is a part.
 3. There is no sum while one of its readings is missing, too old or no power. Nothing is counted as 0 instead.
-4. There is none either when the readings contradict each other: less than nothing, less than a load in it, or something else than the home's own meter. Meters don't tell at the
-   same moment, so 50 W or 5% may be between them.
+4. There is none either when the readings contradict each other: less than nothing, less than the largest load in it, or something else than the home's own meter. Meters don't
+   tell at the same moment, so 50 W or 5% may be between them. Loads are never added up for this: a charger behind the garage's meter is measured twice. A load with `apart`, and
+   a heater without `flows`, don't count here.
 5. What is left over isn't shown as "other": loads may be measured twice, one behind another.
-6. The two bars, what comes in and what goes out, show only while all of it is known. They don't say which of it goes where: nobody measures that.
-7. A [heater](settings.md#kind-heater) on this tab that measures its `power` is among what uses it, without `flows`. Whether it is behind the home's meter isn't claimed.
+6. The home's own meter comes before the sum. While it is silent, **Now** says why, and has the sum if `flows_complete` allows one. The tab says which of the two it is:
+   "Measured" or "Calculated consumption".
+7. The two bars, what comes in and what goes out, show only while all of it is known, as much goes out as comes in, and the home uses in them what the number above says. They
+   don't say which of it goes where: nobody measures that. What an inverter uses at night goes out, as "Solar inverter".
+8. A [heater](settings.md#kind-heater) on this tab that measures its `power` is among what uses it, without `flows`. Whether it is behind the home's meter isn't claimed.
+
+**Each reading shows once.** What **Now** and "What uses power" say isn't repeated in the list of devices below. A device keeps its name there, its buttons, **More**, all that is
+wrong, and everything that its module says. A home that only measures single loads has no **Now**.
 
 **A car and its charger are two devices.** The charger knows what it draws, the car how full it is. Don't put them together by what they do at the same time: a guest
 may be charging. Show how old the reading of a car is that sleeps, and never wake it for a screen.
