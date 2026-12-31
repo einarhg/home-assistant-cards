@@ -55,6 +55,8 @@ export interface HassRegistry {
 export interface HassConnection {
   subscribeMessage?(listener: (message: unknown) => void, query: { type: string } & Record<string, unknown>):
     PromiseLike<(() => void) | undefined> | (() => void) | undefined;
+  addEventListener?(event: 'ready', listener: () => void): void;
+  removeEventListener?(event: 'ready', listener: () => void): void;
   subscribeEvents?(listener: (event: unknown) => void, type: string): PromiseLike<unknown>;
 }
 

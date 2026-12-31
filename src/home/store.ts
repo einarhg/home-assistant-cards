@@ -14,6 +14,7 @@ import { ownWordsIn } from './own-words.ts';
 import { entity, isRecord } from './rules.ts';
 import type { Problem } from './rules.ts';
 import type { Settings } from './settings.ts';
+import { FIRST_WAIT, watchSettings } from './watch.ts';
 
 export const SETTINGS_PAGE = 'home-cards';
 export const SETTINGS_KEY = 'home_cards';
@@ -113,8 +114,6 @@ export interface SettingsHass {
 /** Why there is no home to show. `wrong`: there may be one, from the settings before the mistake. */
 export type Trouble = { kind: 'none' | 'loading' | 'missing' | 'unreachable' } | { kind: 'wrong'; problems: Problem[] };
 
-const FIRST_WAIT = 2000;
-
 /** From now on the page speaks the language that the home wants, else that of whoever is signed in, with the home's own words. */
 function speakFor(settings: unknown, profile: UnitSource | undefined) {
   const { home, texts } = isRecord(settings) ? settings : {};
@@ -134,6 +133,7 @@ export class HomeStore {
   settings: unknown;
   private listeners = new Set<() => void>();
   private connection: unknown;
+  private stopWatching: (() => void) | undefined;
   private shown = '';
   /** Counts what there was to show. Only the newest may show, also when an older one still loads its modules. */
   private turn = 0;
@@ -174,15 +174,13 @@ export class HomeStore {
       if (changed && this.settings !== undefined) void this.show(this.settings);
       return;
     }
+    this.stopWatching?.();
     this.connection = connection;
     this.profile = profileOf(hass);
     if (!this.home) speakFor(undefined, hass);
     void this.restore();
     void this.load();
-    void Promise.resolve(hass.connection?.subscribeEvents?.((event) => {
-      const changed = isRecord(event) && isRecord(event.data) ? event.data.url_path : undefined;
-      if (changed === SETTINGS_PAGE && connection === this.connection) void this.load();
-    }, 'lovelace_updated')).catch(() => { /* The page then shows new settings after a reload. */ });
+    this.stopWatching = watchSettings(hass.connection, SETTINGS_PAGE, () => this.load());
   }
 
   /** Reads the settings from Home Assistant. */

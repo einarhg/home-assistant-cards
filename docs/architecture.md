@@ -44,10 +44,15 @@ every test run, along with brand names and written-out commands to devices outsi
 A device kind with little to know is one file, such as `devices/cover.ts`. The same boundary applies to these files.
 Cards pass choices such as brightness in percent, white in kelvin or a player action to typed command builders.
 Only devices translate these into service names and payloads. `devices/action.ts` resolves the command and confirmation key for a home’s buttons.
+The structure test reads TypeScript syntax to enforce layer boundaries, including type and lazy imports.
+It checks eager runtime imports and re-exports for cycles.
+
 The shared device contracts are in `devices/facts.ts`, what no machine may be sent is in `devices/strays.ts`, and the module loader in `devices/registry.ts`.
 
 The settings store assigns sequence numbers to reads, queues writes and isolates listeners. One faulty
 card must leave its siblings able to start. The browser keeps a copy per viewer when Home Assistant supplies a user ID.
+`home/watch.ts` owns the settings event subscription. It retries failed subscriptions with backoff,
+refreshes after reconnect or visibility restoration and disposes the previous listener on connection replacement.
 A viewer change invalidates private caches and drafts, even between configuring a card and mounting it.
 A settings refresh by the same viewer preserves compatible drafts and checks edited values against their original version.
 A newer device request supersedes pending commands from its predecessor. Check the operation again after awaiting a response.
@@ -346,7 +351,8 @@ For a household-defined tab use [collections](tabs.md#collections). `home/extens
 `home/tabs.ts` selects visible tabs and `features/device-list/list.ts` draws shared sections. The host supplies its action buttons.
 Module choices and entity roles for forms and inspection live in `features/setup/descriptors.ts`.
 `config/generated.mts` identifies untouched modules built from a home's source.
-`features/setup/inspect.ts` checks candidates without activating modules. A new kind of mistake gets a code in `home/diagnostics.ts`. Only add a specialized built-in tab when composition cannot express it.
+`features/setup/inspect.ts` checks candidates without activating modules.
+Film blueprint inspection uses built-in descriptors only. It marks private capabilities unverified and omits inputs that depend on them. A new kind of mistake gets a code in `home/diagnostics.ts`. Only add a specialized built-in tab when composition cannot express it.
 
 - **A script, scene, switch or button on the screen:** `actions` in the settings. No code needed.
 - **A tab on the Home Map:** its name in `TABS` in `src/home/settings.ts`, its look and when it shows in `tabs-part.ts`, a place in the side
