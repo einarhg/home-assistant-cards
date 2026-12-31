@@ -173,6 +173,7 @@ export function listenForSorting(root: ShadowRoot, moved: (data: DOMStringMap) =
   }, true);
   root.addEventListener('keydown', (ev) => {
     if (!(ev instanceof KeyboardEvent)) return;
+    after = false; // a finger that dragged sends no click, and what comes now is from the keyboard
     if (ev.key === 'Escape' && picked) {
       ev.preventDefault(); // and not the way back from the form
       return drop();

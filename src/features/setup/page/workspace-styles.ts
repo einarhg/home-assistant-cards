@@ -102,7 +102,7 @@ export const workspaceCss = `
   .dock{display:none;margin:0}
   .create{width:min(620px,92vw);max-height:min(88dvh,calc(100dvh - 32px));padding:12px;box-sizing:border-box}
   .create[open]{grid-template-rows:minmax(0,1fr) auto}
-  .adds{columns:2 250px;column-gap:12px;overflow:auto;overscroll-behavior:contain}
+  .adds{columns:2 250px;column-gap:12px;margin:-4px;padding:4px;overflow:auto;overscroll-behavior:contain}
   .adds>section{break-inside:avoid}
   .create h3{margin:0;padding:12px 11px 4px}
   .create .row{width:100%;text-align:left;min-height:max(48px,${px(48)})}

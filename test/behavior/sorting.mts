@@ -208,6 +208,11 @@ export const sorting: Behavior[] = [
       await page.locator('.held').waitFor({ state: 'detached' });
       await client.send('Emulation.setTouchEmulationEnabled', { enabled: false });
       await client.detach();
+      const save = page.locator('.save [data-a=cancel]');
+      await save.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('dialog.discard[open]').count(), 1, 'the next key on a button counts');
+      await page.locator('[data-a=keep]').click();
       assert.deepEqual((await names(page, 'rooms')).slice(0, 4), [before[0], before[2], before[3], before[1]]);
     },
   },
