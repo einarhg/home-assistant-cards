@@ -2,6 +2,7 @@
 
 import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
+import { REACHES } from '../../features/floorplan/reach.ts';
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
 import { breath, breathing, endless, LARGE } from '../../ui/beat.ts';
 import { splitCss } from '../../ui/room-name.ts';
@@ -128,6 +129,9 @@ export const fixturesCss = [
   `.bd{width:${k(40)};height:${k(40)};border-radius:${k(13)};display:flex;align-items:center;justify-content:center;
     cursor:pointer;${LABEL};color:${TEXT};
     transition:background .5s,border-color .5s}`,
+  // A small button takes a tap beside it, as far as label-fit.ts has found room.
+  '.over>[data-reach]::before{content:"";position:absolute}',
+  ...REACHES.map((far) => `[data-reach="${far}"]::before{inset:-${far}px}`),
   `.bd ha-icon{--mdc-icon-size:${k(21)}}`,
   `.bd.good{color:${GOOD}}`,
   '.bd.warn{color:#ffb347;border-color:rgba(255,179,71,.6)}',

@@ -300,7 +300,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Know how much larger than usual a phone draws text | `textScale` in `ui/text-size.ts` |
 | Let a small button on the plan take a finger beside it | `reachOf` in `features/floorplan/reach.ts` |
 | Pick a small thing on the plan in the settings | `listHtml` of a `Mode` in `features/setup/plan/mode.ts` |
-| Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for |
+| Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for. It remembers each state of the plan, and changes as few rules as it can: every change of a rule costs the browser a look at the style of the whole page |
 | Find a place in a room for something of a certain size, whatever the room's shape | `placeIn`, `largestIn` in `features/floorplan/in-room.ts` |
 | Write a room's name where a long word may have to go on in a second line | `nameHtml` in `ui/room-name.ts` |
 | Fill the screen, or fix something to it, clear of Home Assistant's top bar and a phone's camera and home bar | `pageHeight`, `TOP_EDGE` and `BOTTOM_EDGE` in `ui/styles.ts` |

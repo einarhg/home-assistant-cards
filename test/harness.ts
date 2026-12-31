@@ -213,6 +213,8 @@ function htmlOf(root: ShadowRoot) {
     const attributes = [...el.attributes].sort((a, b) => placeOf(a.name) - placeOf(b.name) || (a.name < b.name ? -1 : 1));
     for (const attribute of attributes) el.setAttributeNode(el.removeAttributeNode(attribute));
   }
+  // How far a button takes a tap beside it goes by the size of the letters around it, which isn't the same on every computer.
+  for (const el of copy.querySelectorAll('[data-reach]')) el.removeAttribute('data-reach');
   // What a browser makes of a picture isn't the same everywhere.
   return copy.innerHTML.replace(/"data:image\/jpeg;base64,[^"]+"/g, '"data:image/jpeg"');
 }
@@ -273,7 +275,7 @@ window.mount = mount;
 const describe = (el: Element) => {
   const dataset = el instanceof HTMLElement || el instanceof SVGElement ? el.dataset : {};
   const keys = ['a', 'e', 'v', 'n'].filter((k) => dataset[k] != null);
-  Object.keys(dataset).sort().forEach((k) => keys.includes(k) || keys.push(k));
+  Object.keys(dataset).sort().forEach((k) => keys.includes(k) || k === 'reach' || keys.push(k));
   const name = (k: string) => k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
   let attrs = keys.map((k) => `data-${name(k)}=${dataset[k]}`).join(' ');
   const cls = el.getAttribute('class');

@@ -87,6 +87,26 @@ export const mapTabs: Behavior[] = [
     },
   },
   {
+    name: 'going back to a tab changes no rule of the style, which would cost the browser a look at the whole page', scenario: 'evening',
+    async check(page) {
+      const changes = await page.evaluate(async () => {
+        const { root } = window.testCard(), { insertRule, deleteRule } = CSSStyleSheet.prototype;
+        let n = 0;
+        CSSStyleSheet.prototype.insertRule = function (...all) { n++; return insertRule.apply(this, all); };
+        CSSStyleSheet.prototype.deleteRule = function (...all) { n++; return deleteRule.apply(this, all); };
+        const go = (tab: string) => { [...root.querySelectorAll<HTMLElement>(`.panels [data-tab=${tab}]`)].find((el) => el.offsetWidth)!.click(); };
+        const round = () => ['climate', 'lights'].forEach(go); // on the two others the robot steps aside, each as far as it has to
+        round();
+        n = 0;
+        round();
+        Object.assign(CSSStyleSheet.prototype, { insertRule, deleteRule });
+        return n;
+      });
+      assert.equal(changes, 0);
+      assert.ok(await page.locator('#over [data-reach]').count(), 'and small buttons still take a tap beside them');
+    },
+  },
+  {
     name: 'More works with keys alone, gives the keyboard back, and Back and a link lead to what is behind it', scenario: 'townhouse',
     async check(page) {
       await resize(page, 320, 640);

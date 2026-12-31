@@ -68,6 +68,8 @@ export interface Room {
   aside: Map<string, readonly [x: number, y: number]>;
   /** Buttons that aren't drawn. */
   hidden: Set<string>;
+  /** Where everything that is drawn ends up, by its middle. */
+  places: Map<string, Placed>;
 }
 
 /** Whether many names are too wide for their rooms. */
@@ -89,7 +91,7 @@ function intoRoom({ outline, outdoor, split, letters, x, y, w, h }: Label) {
 }
 
 export function makeRoom(labels: readonly Label[], buttons: readonly Button[], { left = -Infinity, right = Infinity, area = Infinity }: Space = {}): Room {
-  const room: Room = { short: new Set(), split: new Set(), upright: new Set(), smaller: new Map(), aside: new Map(), hidden: new Set() };
+  const room: Room = { short: new Set(), split: new Set(), upright: new Set(), smaller: new Map(), aside: new Map(), hidden: new Set(), places: new Map() };
   /** Where something this wide is whole on the screen. */
   const onScreen = (x: number, w: number) => Math.max(left + GAP + w / 2, Math.min(right - GAP - w / 2, x));
   const fits = ({ x, w }: Spot) => Math.abs(onScreen(x, w) - x) < 0.01;
@@ -195,8 +197,9 @@ export function makeRoom(labels: readonly Label[], buttons: readonly Button[], {
     }
   }
 
-  for (const { id, x, y } of [...boxes, ...placed]) {
+  for (const { id, x, y, w, h } of [...boxes, ...placed]) {
     const start = from.get(id)!;
+    room.places.set(id, { x, y, w, h });
     if (x !== start.x || y !== start.y) room.aside.set(id, [x - start.x, y - start.y]);
   }
   return room;
