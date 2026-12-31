@@ -49,12 +49,16 @@ const has = (page: Page, ...layouts: string[]) => page.waitForFunction((names) =
 export const largerTextOnMap: Behavior[] = [{
   name: 'the buttons under the plan share a row, and their icons keep their shape', scenario: 'phone',
   async check(page) {
+    await page.evaluate(() => window.changeHome({ actions: ['Goodnight', 'Downstairs', 'Guests'].map((name, n) =>
+      ({ id: `a${n}`, name, icon: 'mdi:door-open', run: 'script.demo_goodnight', confirm: true })) }));
     for (const width of [360, 390, UNFOLDED.width]) {
       await page.setViewportSize({ width, height: 844 });
       const boxes = (selector: string) => page.locator(selector).evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
       const rows = new Set((await boxes('#rc-act button')).map(({ y }) => y));
       assert.ok(rows.size <= (width < 400 ? 2 : 1), `${rows.size} rows at ${width}`);
       for (const icon of await boxes('#rc-act ha-icon')) assert.equal(icon.width, icon.height);
+      const lines = await page.locator('#rc-act .taps>span').evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight / parseFloat(getComputedStyle(el).fontSize)));
+      assert.ok(lines.length && lines.every((high) => high < 2), `no word is broken at ${width}: ${lines.join()}`);
     }
   },
 }, {
