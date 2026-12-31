@@ -302,13 +302,13 @@
       "Calculated consumption": "Reiknuð notkun",
       "The home uses": "Heimilið notar",
       "The readings don’t add up, so one of them is wrong.": "Mælingarnar ganga ekki upp, svo ein þeirra er röng.",
-      "A reading is missing, so nobody can say what the home uses.": "Það vantar mælingu, svo ekki er hægt að segja hvað heimilið notar.",
       "What uses power": "Það sem notar rafmagn",
       "Not on the home’s meter": "Ekki á mæli heimilisins",
       "Part of what the home uses": "Hluti af því sem heimilið notar",
       "More screens": "Fleiri skjáir",
       "Using {power}": "Notar {power}",
-      "Solar inverter": "Áriðill sólarsellna"
+      "Solar inverter": "Áriðill sólarsellna",
+      "Consumption unavailable. A required reading is missing.": "Notkun óþekkt. Mælingu vantar."
     },
     "Lights": {
       "Brightness": "Birta",

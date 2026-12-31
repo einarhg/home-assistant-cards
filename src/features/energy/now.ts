@@ -21,7 +21,7 @@ export interface EnergyNow {
   uses?: { watts: number; measured: boolean };
   /** One of the readings that would say it is silent, or they contradict each other. */
   unsure?: 'missing' | 'wrong';
-  /** The home's own meters, where they don't say it: at least one is silent, and says why. */
+  /** The home's own meters, where they don't say it: at least one is silent and says why, or is below zero. */
   meters: Reading[];
   /** The grid, the solar panels and the battery, each with what it says. */
   sources: Reading[];
@@ -70,8 +70,11 @@ export function energyNow(hass: Hass, home: Home): EnergyNow | undefined {
   // A home uses no less than nothing, and no less than the largest load behind its own meter. Not than all of them: a charger may be behind the
   // garage's meter, and then it is measured twice.
   const inside = Math.max(0, ...of('load').filter((one) => !one.apart).filter(isKnown).map(({ watts }) => watts));
-  const isWrong = worked !== null && (isLess(worked, inside) || (measured !== null && (isLess(worked, measured) || isLess(measured, worked))));
-  const uses = measured !== null ? { watts: measured, measured: true }
+  // No home gives power by using it: such a meter counts the other way round, or is another one.
+  const isBelow = own.some(({ watts }) => watts !== null && Math.round(watts) < 0);
+  const isWrong = isBelow || [worked, measured].some((watts) => watts !== null && isLess(watts, inside))
+    || (worked !== null && measured !== null && (isLess(worked, measured) || isLess(measured, worked)));
+  const uses = isBelow ? undefined : measured !== null ? { watts: measured, measured: true }
     : worked !== null && !isWrong ? { watts: Math.max(0, worked), measured: false } : undefined;
   const loads = [...of('load').map((one) => ({ ...one, inHome: !one.apart })), ...heaters(hass, home)].sort((a, b) => (b.watts ?? -1) - (a.watts ?? -1));
   const share = (is: Share['is'], watts: number): Share[] => (Math.round(watts) > 0 ? [{ is, watts }] : []);
@@ -85,7 +88,7 @@ export function energyNow(hass: Hass, home: Home): EnergyNow | undefined {
   };
   const unsure = isWrong ? 'wrong' : !uses && (own.length || (home.flowsComplete && sources.length)) ? 'missing' : undefined;
   return {
-    ...(uses && { uses }), ...(unsure && { unsure }), meters: measured === null ? own : [], sources, loads,
+    ...(uses && { uses }), ...(unsure && { unsure }), meters: measured === null || isBelow ? own : [], sources, loads,
     ...(balance?.from.length && balance.to.length && { balance }), told: toldBy(hass, home, own.length === 1),
   };
 }

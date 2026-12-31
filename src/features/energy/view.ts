@@ -29,8 +29,9 @@ function wordsOf({ is, watts, why = 'missing' }: Reading) {
   // Solar panels at night: their inverter takes some.
   return is === 'solar' && way < 0 ? say('Using {power}', { power }) : powerText(watts);
 }
+const isDoubtful = ({ is, watts }: Reading) => watts === null || (is === 'home' && watts < 0);
 const rowHtml = (one: Reading, about = '') => html`<li>${haIcon(LOOK[one.is].icon)}<b>${one.own ? one.name : say(LOOK[one.is].name)}${
-  about ? html`<small>${about}</small>` : ''}</b><span class=${one.watts === null ? 'warn' : nothing}>${wordsOf(one)}</span></li>`;
+  about ? html`<small>${about}</small>` : ''}</b><span class=${isDoubtful(one) ? 'warn' : nothing}>${wordsOf(one)}</span></li>`;
 
 /** One bar for what comes in and one for what goes out, both as long as all of it. */
 function balanceHtml({ from, to }: NonNullable<EnergyNow['balance']>) {
@@ -48,13 +49,15 @@ export function energyHtml({ uses, unsure, meters, sources, loads, balance }: En
   const how = !uses ? '' : uses.measured ? say('Measured') : say('Calculated consumption');
   const main = uses ? html`<div class="en-use"><span>${say('The home uses')}</span><b>${powerText(uses.watts)}</b><small>${how}</small></div>` : '';
   const why = unsure === 'wrong' ? say('The readings don’t add up, so one of them is wrong.')
-    : unsure ? say('A reading is missing, so nobody can say what the home uses.') : '';
+    : unsure ? say('Consumption unavailable. A required reading is missing.') : '';
   const parts = [...meters, ...sources];
   // A home that only measures single things has no “Now”: there is nothing to say in it.
   const now = main || parts.length ? [sectionHtml(say('Now'), main, why ? html`<p class="en-note">${why}</p>` : '',
     parts.length ? html`<ul class="en-list">${parts.map((one) => rowHtml(one))}</ul>` : '', balance ? balanceHtml(balance) : '')] : [];
-  // What is behind the home's own meter is in what the home uses already. Nobody may think that the two are to be added.
-  const place = ({ apart, inHome }: Reading) => (apart ? say('Not on the home’s meter') : inHome && uses ? say('Part of what the home uses') : '');
+  // What is behind the home's own meter is in what the home uses already. Nobody may think that the two are to be added. Where the two
+  // contradict each other, nobody knows what is a part of what.
+  const isPart = uses && unsure !== 'wrong';
+  const place = ({ apart, inHome }: Reading) => (apart ? say('Not on the home’s meter') : inHome && isPart ? say('Part of what the home uses') : '');
   const using = html`<ul class="en-list">${loads.map((one) => rowHtml(one, place(one)))}</ul>`;
   return [...now, ...(loads.length ? [sectionHtml(say('What uses power'), using)] : [])];
 }

@@ -192,7 +192,8 @@ single things use. Without any the tab is only the list of devices. This is new 
 3. There is no sum while one of its readings is missing, too old or no power. Nothing is counted as 0 instead.
 4. There is none either when the readings contradict each other: less than nothing, less than the largest load in it, or something else than the home's own meter. Meters don't
    tell at the same moment, so 50 W or 5% may be between them. Loads are never added up for this: a charger behind the garage's meter is measured twice. A load with `apart`, and
-   a heater without `flows`, don't count here.
+   a heater without `flows`, don't count here. The home's own meter is held against the largest load too, also where there is no sum. It stays there to be seen, and the tab says
+   that something is wrong. Only one below zero is no consumption at all: it is listed with what it says, and probably counts the other way round.
 5. What is left over isn't shown as "other": loads may be measured twice, one behind another.
 6. The home's own meter comes before the sum. While it is silent, **Now** says why, and has the sum if `flows_complete` allows one. The tab says which of the two it is:
    "Measured" or "Calculated consumption".

@@ -302,13 +302,13 @@
       "Calculated consumption": "Consommation calculée",
       "The home uses": "La maison consomme",
       "The readings don’t add up, so one of them is wrong.": "Les mesures ne concordent pas : l’une d’elles est fausse.",
-      "A reading is missing, so nobody can say what the home uses.": "Il manque une mesure : la consommation de la maison est inconnue.",
       "What uses power": "Ce qui consomme",
       "Not on the home’s meter": "Hors du compteur de la maison",
       "Part of what the home uses": "Compris dans la consommation",
       "More screens": "Autres écrans",
       "Using {power}": "Consomme {power}",
-      "Solar inverter": "Onduleur solaire"
+      "Solar inverter": "Onduleur solaire",
+      "Consumption unavailable. A required reading is missing.": "Consommation inconnue. Une mesure nécessaire manque."
     },
     "Lights": {
       "Brightness": "Luminosité",

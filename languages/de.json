@@ -303,13 +303,13 @@
       "Calculated consumption": "Berechneter Verbrauch",
       "The home uses": "Das Zuhause verbraucht",
       "The readings don’t add up, so one of them is wrong.": "Die Messwerte passen nicht zusammen, also ist einer falsch.",
-      "A reading is missing, so nobody can say what the home uses.": "Ein Messwert fehlt, daher ist der Verbrauch unbekannt.",
       "What uses power": "Was Strom verbraucht",
       "Not on the home’s meter": "Nicht am Zähler des Hauses",
       "Part of what the home uses": "Teil des Verbrauchs",
       "More screens": "Weitere Ansichten",
       "Using {power}": "Verbraucht {power}",
-      "Solar inverter": "Wechselrichter"
+      "Solar inverter": "Wechselrichter",
+      "Consumption unavailable. A required reading is missing.": "Verbrauch unbekannt. Ein nötiger Messwert fehlt."
     },
     "Lights": {
       "Brightness": "Helligkeit",

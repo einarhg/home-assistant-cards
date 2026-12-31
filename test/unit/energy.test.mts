@@ -115,6 +115,27 @@ test('as much goes out as comes in: also at night, with what the inverters use',
   assert.deepEqual(flow(-1030, 0, 1000), [0, '', ''], 'a little less than nothing is two meters at two moments, and no drawing can show it');
 });
 
+test('the home’s own meter is held against what is behind it, also where nothing else would say what the home uses', () => {
+  const garage = { is: 'load', entity: 'sensor.garage' };
+  const look = (house: string, loads: Set[] = [], all: Record<string, State> = {}) => {
+    const { uses, unsure, balance, meters } = energyNow(states({ 'sensor.house': [house], 'sensor.car': ['3600'], 'sensor.garage': ['4000'], ...all }), home([HOUSE, ...loads], {}))!;
+    return [uses?.watts, unsure, balance, meters.map(({ watts }) => watts)];
+  };
+  assert.deepEqual(look('1000', [CAR]), [1000, 'wrong', undefined, []], 'the reading stays, and is said to be doubtful');
+  assert.deepEqual(look('1000', [{ ...CAR, apart: true }]), [1000, undefined, undefined, []]);
+  assert.deepEqual(look('4500', [garage, CAR]), [4500, undefined, undefined, []], 'one behind the other');
+  assert.deepEqual(look('-200'), [undefined, 'wrong', undefined, [-200]], 'it is there to look at, and is no consumption');
+  assert.deepEqual(look('0'), [0, undefined, undefined, []]);
+  assert.deepEqual(look('0', [CAR], { 'sensor.car': ['0'] }), [0, undefined, undefined, []]);
+  assert.deepEqual(look('1000', [CAR], { 'sensor.car': ['unavailable'] }), [1000, undefined, undefined, []], 'a silent load says nothing');
+  // Two meters at two moments: 5% of the larger one, or 50 W.
+  assert.deepEqual([look('3420', [CAR])[1], look('3419', [CAR])[1]], [undefined, 'wrong']);
+  assert.deepEqual([look('50', [CAR], { 'sensor.car': ['100'] })[1], look('49', [CAR], { 'sensor.car': ['100'] })[1]], [undefined, 'wrong']);
+  // The other sources say something, and the meter less than nothing: there is no headline, and no sum in its place.
+  const both = energyNow(states({ ...example, 'sensor.house': ['-200'] }), home([GRID, SOLAR, BATTERY, HOUSE]))!;
+  assert.deepEqual([both.uses, both.unsure, both.balance, both.meters.length], [undefined, 'wrong', undefined, 1]);
+});
+
 test('a silent meter of the home says why, and is no missing meter', () => {
   const look = (state: State, more: object = {}, flows: Set[] = [HOUSE]) => {
     const { uses, unsure, meters } = energyNow(states({ ...example, 'sensor.house': state }), home(flows, more, { report_minutes: 60 }))!;

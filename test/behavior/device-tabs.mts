@@ -111,7 +111,7 @@ export const deviceTabs: Behavior[] = [
       assert.equal(await row(page, 'Car charger · Charging').getByRole('button', { name: 'More about Car charger' }).count(), 1);
       await setState(page, 'sensor.solar_power', 'unavailable');
       assert.deepEqual([await uses(), (await rows())[1], await page.locator('.en-flow').count()], ['', 'Solar panels Not answering', 0]);
-      assert.match(await note(), /A reading is missing/);
+      assert.match(await note(), /A required reading is missing/);
       await setState(page, 'sensor.solar_power', '4.2');
       await setStates(page, { 'sensor.grid_power': { state: '-650' }, 'sensor.battery_power': { state: '-900' } });
       assert.deepEqual([await uses(), await rows()], ['4.45 kW', ['Grid Giving back 650 W', 'Solar panels 4.20 kW', 'Battery Giving 900 W']]);
@@ -160,12 +160,23 @@ export const deviceTabs: Behavior[] = [
         'button.start_1': { state: 'unknown' }, 'button.start_2': { state: 'unknown' } });
       await page.evaluate((devices) => window.changeHome({ devices }), [meter, charger(1), charger(2)]);
       assert.deepEqual(await titles(), ['Now', 'What uses power']);
-      assert.match(await box.innerText(), /A reading is missing[\s\S]*The home\s+Not answering/);
+      assert.match(await box.innerText(), /A required reading is missing[\s\S]*The home\s+Not answering/);
       await setStates(page, { 'sensor.house': watts('18.4', 'kWh') });
       assert.match(await box.innerText(), /The home\s+Measures no power/);
       assert.equal(await page.locator('.en-use').count(), 0, 'an energy is no power');
+      await setStates(page, { 'sensor.house': watts('0'), 'sensor.power_1': watts('0') });
+      assert.deepEqual([await page.locator('.en-use b').innerText(), await page.locator('.en-note').count()], ['0 W', 0]);
+      // A charger that takes more than the whole home, and a home that uses less than nothing.
+      await setStates(page, { 'sensor.house': watts('1000'), 'sensor.power_1': watts('3600') });
+      assert.equal(await page.locator('.en-use b').innerText(), '1.00 kW');
+      assert.match(await box.innerText(), /don’t add up/);
+      assert.doesNotMatch(await box.innerText(), /Part of what the home uses/);
+      await setStates(page, { 'sensor.house': watts('-200') });
+      assert.equal(await page.locator('.en-use').count(), 0);
+      assert.match(await box.innerText(), /don’t add up[\s\S]*The home\s+[-−]200 W/);
+      assert.equal(await page.locator('.en-flow').count(), 0);
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
       await setStates(page, { 'sensor.house': watts('0') });
-      assert.equal(await page.locator('.en-use b').innerText(), '0 W');
       await page.evaluate((devices) => window.changeHome({ devices }), [charger(1), charger(2)]);
       assert.deepEqual(await titles(), ['What uses power']);
       assert.match(await box.innerText(), /Charger 1\s+3\.60 kW[\s\S]*Charger 2\s+0 W/);
