@@ -492,6 +492,25 @@ export const homeSettings: Behavior[] = [
       assert.ok(await copy.evaluate((el) => window.testCard().root.activeElement === el));
     },
   },
+  ...([{ id: 'one', is_admin: false }, { id: 'two', is_admin: true }, { id: 'two', is_admin: false }].map((user): Behavior => ({
+    name: 'mounted editor discards private state for ' + JSON.stringify(user), scenario: 'fine',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = window.makeHass(card.hass.states, { user: { id: 'one', is_admin: true } });
+      });
+      await advanced(page);
+      await page.locator('[data-a=edit]').click();
+      await putText(page.locator('textarea'), '{"draft":"Private draft"}');
+      await page.evaluate((user) => {
+        const { card } = window.testCard();
+        card.hass = window.makeHass(card.hass.states, { user });
+      }, user);
+      await page.locator('[data-a=save]').waitFor({ state: 'detached' });
+      assert.equal(await page.locator('textarea').count(), 0);
+      assert.equal(await page.evaluate(() => (window.testCard().card as unknown as { unsaved: boolean }).unsaved), false);
+    },
+  }))),
   ...(['mine', 'theirs'] as const).map((keep): Behavior => ({
     name: 'concurrent text changes preserve other labels and resolve shared keys ' + keep, scenario: 'fine',
     async check(page) {

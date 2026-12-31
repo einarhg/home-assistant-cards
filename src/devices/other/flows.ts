@@ -25,6 +25,28 @@ export interface Flow {
   apart?: boolean | undefined;
 }
 
+/** Two independent sums, each using an entity at most once. Loads never enter either sum. */
+export function repeatedMeters(devices: readonly { kind: string; module?: string | undefined; flows?: Other['flows'] }[]) {
+  const seen = new Map<string, string>(), repeated = new Map<string, { entity: string; measured: boolean }>();
+  devices.forEach((device, i) => {
+    if (device.kind !== 'other' || device.module) return;
+    device.flows?.forEach(({ entity, other_way, is }, j) => {
+      if (is === 'load') return;
+      const measured = is === 'home';
+      const add = (id: string, field: string) => {
+        const key = measured + '/' + id, path = `devices[${i}].flows[${j}].${field}`, first = seen.get(key);
+        if (first) {
+          repeated.set(first, { entity: id, measured });
+          repeated.set(path, { entity: id, measured });
+        } else seen.set(key, path);
+      };
+      add(entity, 'entity');
+      if (other_way && (is === 'grid' || is === 'battery')) add(other_way, 'other_way');
+    });
+  });
+  return repeated;
+}
+
 /** One sensor now. */
 function read(hass: Hass, id: string, minutes: number | undefined, now: number): Pick<Flow, 'watts' | 'why'> {
   if (isMissing(stateOf(hass, id))) return { watts: null, why: 'missing' };

@@ -1,5 +1,5 @@
 import { BaseCard } from '../../ui/base-card.ts';
-import { attrOf, fields, isMissing, stateOf } from '../../core/ha.ts';
+import { attrOf, fields, isMissing, stateOf, viewerId } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { clamp } from '../../core/num.ts';
@@ -70,6 +70,12 @@ export class Movie extends BaseCard<object, MovieHass> {
   pending = false;
   draft: Levels | null = null;
   original = '';
+  private viewer: string | undefined;
+  private editing: Films | undefined;
+  private get incompatible() {
+    const key = (films: Films) => JSON.stringify([films.levels, films.lamps.map(({ id, lights }) => [id, [...lights].sort()]).sort()]);
+    return !!this.editing && (!this.films || key(this.editing) !== key(this.films));
+  }
   tab: Preset = 'film';
   message = '';
   private shelf = new FilmShelf(() => { if (this.isConnected) this.redraw(); });
@@ -106,8 +112,15 @@ export class Movie extends BaseCard<object, MovieHass> {
   private get setup() { return filmSetup(this.home); }
   override get unsaved() { return !!this.draft; }
   override reset() {
-    this.draft = null;
-    this.pending = false;
+    const viewer = viewerId(this.hass);
+    if (this.viewer !== viewer || !this.films) {
+      this.draft = null;
+      this.editing = undefined;
+      this.pending = false;
+      this.message = '';
+    }
+    this.viewer = viewer;
+    if (this.draft && this.incompatible) this.message = say('Settings changed elsewhere. Cancel and reopen to load them.');
     this.shelf.reset();
   }
   override signature(h: HassStates | undefined) {
@@ -161,13 +174,19 @@ export class Movie extends BaseCard<object, MovieHass> {
     if (a === 'edit' && settings) {
       this.original = stateOf(this.hass, settings);
       if (isMissing(this.original)) return this.toast(say('Preset levels are unavailable'));
+      this.editing = this.films;
       this.draft = this.levelsFrom(this.original);
       this.message = '';
       this.redraw();
       return;
     }
-    if (this.draft && settings) {
-      if (a === 'cancel') this.draft = null;
+    if (this.draft) {
+      if (a === 'cancel') {
+        this.draft = null;
+        this.editing = undefined;
+        return this.redraw();
+      }
+      if (!settings || this.incompatible) return;
       if (a === 'film' || a === 'intermission') this.tab = a;
       if (a === 'save') {
         if (this.original !== stateOf(this.hass, settings)) {
@@ -183,7 +202,9 @@ export class Movie extends BaseCard<object, MovieHass> {
         }
         this.pending = true;
         this.redraw();
+        const draft = this.draft;
         const ok = await this.call('input_text', 'set_value', { entity_id: settings, value });
+        if (draft !== this.draft) return;
         this.pending = false;
         if (ok) this.draft = null;
         else this.message = say('Could not save. Try again.');
@@ -250,7 +271,7 @@ export class Movie extends BaseCard<object, MovieHass> {
   override render() {
     const { films } = this;
     if (!films) return html`<main><article>${say('This home has no settings for films')}</article></main>`;
-    return html`<main><article>${this.draft ? this.editor(films.lamps, this.draft[this.tab]) : this.menu(films)}</article></main>`;
+    return html`<main><article>${this.draft ? this.editor(this.editing!.lamps, this.draft[this.tab]) : this.menu(films)}</article></main>`;
   }
 
   /** The two presets, a bar for each group of lamps. */
@@ -264,7 +285,7 @@ export class Movie extends BaseCard<object, MovieHass> {
     return html`<header><h2>${say('Preset brightness')}</h2><span>${say('0% turns a light off')}</span></header>
       <nav class="pick pair">${tabs}</nav>
       <fieldset ?inert=${this.pending}>${bars}</fieldset>
-      <nav class="btns pair"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="save" ?disabled=${this.pending}>${
+      <nav class="btns pair"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="save" ?disabled=${this.pending || this.incompatible}>${
         say(this.pending ? 'Saving…' : 'Save both')}</button></nav>
       <footer role="status">${this.message || say('Saving updates both presets without changing the lights.')}</footer>`;
   }

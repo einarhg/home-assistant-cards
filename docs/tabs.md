@@ -200,6 +200,8 @@ single things use. Without any the tab is only the list of devices. This is new 
   the other way than in the table, set `"above_zero": "gives"`. Only `grid` and `battery` have it.
 - **A sensor for each direction:** `entity` has one and `other_way` the other.
 - **Power, not energy:** a sensor in W, kW or MW, in any mix. One in kWh is a sum over time, and shows as "Measures no power".
+- A repeated sensor, including one used for the reverse direction, makes that total unreliable. Settings warns on both fields.
+  The tab still shows individual readings and any independent total. Loads do not count toward either sum.
 - **`flows_complete`** says that the grid, all solar panels and all batteries are there. Only you can know that, and only then do the cards work out what the home uses.
   With a meter for all of it (`home`) they show that one, and no sum.
 - **`apart`** is for a load that the home's meter doesn't see, such as a charger with a contract of its own.

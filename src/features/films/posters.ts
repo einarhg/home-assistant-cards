@@ -46,8 +46,15 @@ export class Posters {
     return () => { this.listeners.delete(changed); };
   }
 
+  /** Forget pictures and pending conversions when the viewer or shelf changes. */
+  clear() {
+    this.making++;
+    this.kept = undefined;
+  }
+
   /** The list from last time, of the same shelf. */
   recall(of: string): Pick<Kept, 'items' | 'at'> | undefined {
+    if (!of) return undefined;
     if (!this.kept) {
       try {
         const { of: whose, at, items, pictures } = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Kept;
@@ -81,11 +88,13 @@ export class Posters {
   }
 
   /** What to show for it now, if there is a picture. */
-  of(item: ShelfItem) {
-    return isOwn(item) ? this.kept?.pictures[item.media_content_id] : item.thumbnail;
+  of(item: ShelfItem, of = this.kept?.of) {
+    if (!isOwn(item)) return item.thumbnail;
+    return this.kept?.of === of ? this.kept?.pictures[item.media_content_id] : undefined;
   }
 
   private save() {
+    if (!this.kept?.of) return;
     try { localStorage.setItem(KEPT, JSON.stringify(this.kept)); } catch { /* full or forbidden */ }
   }
 }

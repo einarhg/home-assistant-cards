@@ -82,11 +82,15 @@ class Starter {
   async start(hass: StartHass, setup: FilmSetup, item: ShelfItem, lights?: string): Promise<boolean | undefined> {
     const run = ++this.run, ids = [...filmPlayers(setup), setup.script].filter((id) => !!id) as string[];
     const live = new LiveStates(hass, ids);
-    this.before = { ...live.states };
-    this.begins(item.media_content_id, hass.connection);
-    const calls = scriptStart(hass, setup, item, lights);
-    const started = calls ? await this.byScript(hass, setup, calls, live, run) : await this.byPage(hass, setup, item, live, run);
-    live.close();
+    let started: boolean;
+    try {
+      this.before = { ...live.states };
+      this.begins(item.media_content_id, hass.connection);
+      const calls = scriptStart(hass, setup, item, lights);
+      started = calls ? await this.byScript(hass, setup, calls, live, run) : await this.byPage(hass, setup, item, live, run);
+    } finally {
+      live.close();
+    }
     if (run !== this.run) return undefined;
     if (started) this.timer = setTimeout(() => this.begins(undefined), SHOWS);
     else this.begins(undefined);
@@ -94,7 +98,7 @@ class Starter {
   }
 
   private async byScript(hass: StartHass, { script, player }: FilmSetup, calls: readonly Call[], live: LiveStates, run: number) {
-    for (const call of calls) if (!await tryService(hass, ...call)) return false;
+    for (const call of calls) if (run !== this.run || !await tryService(hass, ...call)) return false;
     const until = Date.now() + SCRIPT_ENDS;
     // It says that it runs before Home Assistant answers the call, so one that is off is through.
     for (let n = 0; n * LOOK < SCRIPT_ENDS && Date.now() < until && run === this.run && (!n || stateOf(live, script) === 'on'); n++) {

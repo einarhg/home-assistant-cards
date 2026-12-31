@@ -8,6 +8,21 @@ const script = (preset: string) => `script.demo_movie {"preset":"${preset}"}`;
 
 export const films: Behavior[] = [
   {
+    name: 'a room rename keeps the draft and a helper change prevents writing to the new helper', scenario: 'films-off',
+    async check(page) {
+      await page.locator('[data-a=edit]').click();
+      const slider = page.getByRole('slider', { name: 'Hallway' });
+      await slider.press('End');
+      await page.evaluate(() => window.changeHome({ 'rooms.kitchen.name': 'Galley' }));
+      assert.equal(await slider.getAttribute('aria-valuenow'), '100');
+      await page.evaluate(() => window.changeHome({ 'films.levels': 'input_text.other' }));
+      await page.getByText('Settings changed elsewhere. Cancel and reopen to load them.').waitFor();
+      assert.ok(await page.locator('[data-a=save]').isDisabled());
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await page.locator('[data-a=cancel]').click();
+    },
+  },
+  {
     name: 'a helper too short for both presets leaves the draft on screen', scenario: 'films-off',
     async check(page) {
       await page.evaluate(() => {
@@ -312,6 +327,12 @@ export const filmShelf: Behavior[] = [
         return other.shadowRoot!.querySelectorAll('.poster img').length;
       });
       assert.equal(again, 7);
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = window.makeHass(card.hass.states, { user: { id: 'second' } });
+      });
+      await page.locator('article').waitFor();
+      assert.equal(await page.locator('.poster').count(), 0, 'the next viewer has no shelf');
     },
   },
   {

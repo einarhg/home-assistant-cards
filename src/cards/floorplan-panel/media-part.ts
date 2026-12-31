@@ -40,7 +40,9 @@ export class MediaPart {
 
   reset() {
     this.recent.reset();
-    this.library = this.movie = null;
+    this.library = null;
+    if (this.movie?.unsaved && this.card.home.films) return;
+    this.movie = null;
     this.show(null);
   }
 

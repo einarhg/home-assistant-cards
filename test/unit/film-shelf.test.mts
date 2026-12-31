@@ -6,7 +6,7 @@ import { KeptList } from '../../src/core/kept-list.ts';
 import { episodeText, filmModule, filmSetup, readFilm } from '../../src/devices/player/film.ts';
 import type { FilmSetup, LibraryHass } from '../../src/devices/player/types.ts';
 import { Posters } from '../../src/features/films/posters.ts';
-import { readyShelf } from '../../src/features/films/shelf.ts';
+import { FilmShelf, readyShelf } from '../../src/features/films/shelf.ts';
 import { canStart } from '../../src/features/films/starter.ts';
 import { readHome } from '../../src/home/home.ts';
 import { loadModules, useModules } from '../../src/home/modules.ts';
@@ -79,6 +79,25 @@ test('every picture comes from Home Assistant itself, and never with Plex’s ow
   }).hass))[0]!.thumbnail;
   for (const address of ['https://plex.test:32400/library/metadata/1/thumb/2?X-Plex-Token=test', '/api/plex_image_proxy/demo/1']) assert.equal(await picture(address), '/api/plex_image_proxy/demo/1');
   assert.deepEqual([await picture(null), await picture('https://plex.test/1', 'other://demo/1')], [null, null]);
+});
+
+test('a shelf cannot restore a different viewer’s titles, even on a shared connection', async (t) => {
+  const store = new Map<string, string>(), page = globalThis as Record<string, unknown>;
+  page.localStorage = { getItem: (key: string) => store.get(key), setItem: (key: string, value: string) => store.set(key, value) };
+  t.after(() => { delete page.localStorage; });
+  const film = item(1, 'movie', 'First viewer'), connection = {};
+  const saved = new Posters();
+  await saved.take({} as never, JSON.stringify(['one', setup.module, setup.player, setup.tv]), [film]);
+  const shelf = new FilmShelf(() => {});
+  const connect = (id?: string) => shelf.connect({ user: { id }, connection, callWS: async () => { throw Error('offline'); } } as never, setup);
+  connect('one');
+  assert.deepEqual(shelf.items.map(({ title }) => title), ['First viewer']);
+  connect('two');
+  assert.deepEqual(shelf.items, []);
+  connect();
+  await new Promise((done) => setImmediate(done));
+  assert.deepEqual(shelf.items, []);
+  assert.equal(store.size, 1);
 });
 
 test('posters are made small one after the other, kept without an address, and only new ones the next time', async (t) => {

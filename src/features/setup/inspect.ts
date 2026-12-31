@@ -5,6 +5,7 @@ import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { wattsOf } from '../../core/power.ts';
 import { say } from '../../core/say.ts';
+import { repeatedMeters } from '../../devices/other/flows.ts';
 import { readHome } from '../../home/home.ts';
 import type { Home, Surroundings } from '../../home/home.ts';
 import { CODES } from '../../home/diagnostics.ts';
@@ -37,6 +38,9 @@ function lookInside(set: Settings) {
     if (base && !isKnown(kind, base)) errors.push({ path: `home.adapters[${i}].base`, code: 'unknown_base', message: `${base} ${say('is missing')}` });
   });
   moduleIsThere('film', set.films?.module, 'films.module');
+  for (const [path, { entity: id }] of repeatedMeters(set.devices ?? [])) {
+    warnings.push({ path, code: 'duplicate_meter', message: say('{id} is used twice', { id }) });
+  }
   set.devices?.forEach((device, i) => {
     const path = `devices[${i}]`;
     if ('module' in device) moduleIsThere(device.kind, device.module, path + '.module');

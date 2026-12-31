@@ -2,6 +2,7 @@
 // dashboard that isn't in the sidebar (SETTINGS_PAGE), under the key SETTINGS_KEY. People can edit them there and an
 // LLM through ha-mcp. Cards draw at once from the copy this browser kept, and again when the settings change.
 
+import { viewerId } from '../core/ha.ts';
 import type { HassConnection } from '../core/ha.ts';
 import { LANGUAGES } from '../core/languages.ts';
 import { say, speak } from '../core/say.ts';
@@ -156,8 +157,8 @@ export class HomeStore {
     if (!hass?.callWS) return;
     this.hass = hass;
     const connection = hass.connection ?? hass.callWS;
-    const user = 'user' in hass && isRecord(hass.user) ? hass.user.id : undefined;
-    const cache = typeof user === 'string' ? KEPT + '-' + user : KEPT;
+    const user = viewerId(hass);
+    const cache = user ? KEPT + '-' + user : KEPT;
     if (cache !== this.cache) {
       this.evict();
       this.turn++;

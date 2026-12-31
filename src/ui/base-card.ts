@@ -194,7 +194,9 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
     this.latest = hass;
     homeStore.connect(hass);
     selfUpdate.connect(hass?.connection);
-    if (this.resolved) this.update(hass);
+    // Before attachment there is no store listener yet. A viewer change can invalidate setConfig's home.
+    if (this.resolved && this.begunFor !== homeStore.home) this.begin();
+    else if (this.resolved) this.update(hass);
   }
 
   get hass() {

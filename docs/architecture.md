@@ -48,6 +48,9 @@ The shared device contracts are in `devices/facts.ts`, what no machine may be se
 
 The settings store assigns sequence numbers to reads, queues writes and isolates listeners. One faulty
 card must leave its siblings able to start. The browser keeps a copy per viewer when Home Assistant supplies a user ID.
+A viewer change invalidates private caches and drafts, even between configuring a card and mounting it.
+A settings refresh by the same viewer preserves compatible drafts and checks edited values against their original version.
+A newer device request supersedes pending commands from its predecessor. Check the operation again after awaiting a response.
 The map keeps at most a week of local weather observations and the starting condition, even without recorder history.
 
 ## Inside a card

@@ -2,6 +2,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { HassStates } from '../../src/core/ha.ts';
+import { inspectCandidate } from '../../src/features/setup/inspect.ts';
 import { energyNow } from '../../src/features/energy/now.ts';
 import type { EnergyNow } from '../../src/features/energy/now.ts';
 import { flowsOf } from '../../src/devices/other/index.ts';
@@ -23,6 +24,21 @@ const GRID = { is: 'grid', entity: 'sensor.grid' }, SOLAR = { is: 'solar', entit
 const CAR = { is: 'load', entity: 'sensor.car' };
 const example = { 'sensor.grid': ['1.1', 'kW'], 'sensor.solar': ['4200'], 'sensor.battery': ['0.8', 'kW'], 'sensor.car': ['3.6', 'kW'] } as Record<string, State>;
 const usesOf = (all: Record<string, State>, it: ReturnType<typeof home>) => { const now = energyNow(states(all), it); return now?.uses ? Math.round(now.uses.watts) : now?.unsure; };
+
+test('a repeated source warns on both fields and hides only the affected power total', () => {
+  const second = { ...GRID, entity: 'sensor.second' }, meter = { is: 'home', entity: 'sensor.house' };
+  const all: Record<string, State> = { 'sensor.grid': ['1250'], 'sensor.second': ['1250'], 'sensor.house': ['1800'] };
+  const devices = ['one', 'two'].map(id => ({ id, kind: 'other', name: id, entity: GRID.entity, tab: 'energy', flows: [GRID] }));
+  const result = inspectCandidate({ version: 2, rooms: {}, devices, home: { flows_complete: true } });
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.warnings.map(({ path }) => path), ['devices[0].flows[0].entity', 'devices[1].flows[0].entity']);
+  assert.equal(usesOf(all, result.home!), 'wrong');
+  assert.equal(usesOf(all, home([{ ...GRID, other_way: second.entity }, second])), 'wrong');
+  assert.equal(usesOf(all, home([GRID, GRID, meter])), 1800);
+  assert.equal(usesOf(all, home([GRID, meter, meter])), 1250);
+  assert.equal(usesOf(all, home([GRID, second])), 2500);
+  assert.equal(usesOf(all, home([GRID, { ...GRID, is: 'load' }])), 1250);
+});
 
 test('1.1 kW from the grid, 4.2 of sun and 0.8 into the battery are 4.5, with the charger in it and in whatever unit', () => {
   const now = energyNow(states(example), home({ house: [GRID, SOLAR, BATTERY], charger: [CAR] }))!;

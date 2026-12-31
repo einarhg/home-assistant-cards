@@ -172,8 +172,10 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     this.room = home.rooms.find(({ id }) => id === config.room) ?? home.main;
     this.humidity.reset();
     this.atOnce.forget();
-    this.opened = null;
-    this.movieCard = null;
+    if (!this.movieCard?.unsaved || !home.films) {
+      this.opened = null;
+      this.movieCard = null;
+    }
   }
 
   override start() {

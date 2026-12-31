@@ -602,6 +602,7 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 With the module `plex`, the menu says what there is to watch while no film is on:
 
 - **Continue watching:** up to six that somebody is in the middle of, or whose next episode is waiting. An episode has its series and number below its picture. Without any, the row isn't there. New in 3.2.0.
+- Each viewer has a separate shelf. Without a viewer ID the browser keeps no posters or titles across reloads.
 - **New to watch:** six posters, the newest films and series in turn. A series is there once, however many of its episodes are new, and not when it is
   in the row above. Plex doesn't tell Home Assistant when something was added.
 
@@ -621,6 +622,9 @@ controls take the place of the posters. New in 3.1.0. Up to 3.3.0 it took two ta
   The browser keeps the last list with small copies of the pictures, without any address or key. The menu shows them at once and asks for news when they are older than five minutes.
 - **The pictures** come through Home Assistant, which has them only in full size: up to 2 MB each. Each browser loads one once and makes a small copy of about 15 KB. One that doesn't load leaves its title.
 - **On a wall panel** both have the place of the drawing until the lights are set, with the first three to continue.
+
+A newer poster tap supersedes an earlier start still waiting for a response.
+An unrelated room change keeps preset edits open. If the levels helper or lamp groups change, cancel and reopen before saving.
 
 Another app can have a shelf too, with [a module](devices.md#writing-a-private-module).
 
@@ -791,6 +795,7 @@ Home Assistant writes the entire dashboard at once. For simultaneous editors on 
 
 A confirmed deletion clears the browser copy. During an outage, the cards show the last working copy with a notice if available.
 
+- Changing viewers or losing administrator access closes the editor and clears its drafts and undo history.
 - **Back** returns to the previous selection or page. When leaving an unsaved draft, choose **Keep editing** or **Discard**.
   The same prompt applies to Cancel, Escape and Close.
 - **Cancel, Review and Save** stay in sight on every screen. What they are about scrolls above them, a mistake first.

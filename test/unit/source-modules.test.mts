@@ -49,6 +49,23 @@ test('a module and what it shares become one text that the cards take and run', 
   assert.deepEqual([says('60'), says('90')], ['Tóm – núna', '90']);
 });
 
+test('the outgoing document omits obsolete generated code and keeps contracts and manual modules', async (t) => {
+  const { name, write, read } = folder(t);
+  const settings = JSON.parse(read('settings.json')) as Settings;
+  await makeModules(name);
+  const payload = () => Object.keys((readSettings(name) as Settings).modules!);
+  write('settings.json', JSON.stringify({ ...settings, devices: [] }));
+  assert.deepEqual((await makeModules(name)).made, ['bowl']);
+  assert.deepEqual(payload(), ['bowl', 'robot']);
+  write('settings.json', JSON.stringify({ ...settings, home: {}, devices: [] }));
+  assert.deepEqual((await makeModules(name)).left, ['bowl']);
+  assert.deepEqual(payload(), ['robot']);
+  assert.ok(isUntouched(read('modules/bowl.js')));
+  write('settings.json', JSON.stringify(settings));
+  await makeModules(name);
+  assert.deepEqual(payload(), ['bowl', 'robot']);
+});
+
 test('made again it is the same, and only a change in source/ changes it', async (t) => {
   const { name, read, write } = folder(t);
   await makeModules(name);

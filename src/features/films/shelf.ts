@@ -1,5 +1,6 @@
 // What there is to watch while no film is on: what somebody is in the middle of, and below it what is new. A tap on one starts it on the TV.
 
+import { viewerId } from '../../core/ha.ts';
 import { KeptList } from '../../core/kept-list.ts';
 import type { Memory } from '../../core/kept-list.ts';
 import { say } from '../../core/say.ts';
@@ -16,6 +17,7 @@ import { canStart } from './starter.ts';
 const memory: Memory<ShelfItem> = { from: [], items: [], at: -Infinity };
 /** How many empty places wait for the posters, so that little moves when they come. */
 const PLACES = 6;
+let owner: { viewer: string | undefined; connection: unknown } | undefined;
 /** How long a list is good for in the menu, and how long before it is open. An old one shows until the new one is there. */
 const KEEP = 5 * MINUTE, READY = HOUR;
 /** A finger that is on its way when the posters change would start another film. */
@@ -29,6 +31,8 @@ export class FilmShelf {
   settles = false;
   private list: KeptList<ShelfItem>;
   private shown = '';
+  private key = '';
+  private generation = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(changed: () => void, keep = KEEP) {
@@ -45,26 +49,35 @@ export class FilmShelf {
   }
 
   /** With the pictures that are ready. */
-  get items() { return this.list.items.map((item) => ({ ...item, thumbnail: posters.of(item) ?? null })); }
+  get items() { return this.list.items.map((item) => ({ ...item, thumbnail: posters.of(item, this.key) ?? null })); }
   get waiting() { return this.list.waiting; }
 
   /** Goes with every drawing of the menu. */
   connect(hass: ShelfHass | undefined, setup: FilmSetup) {
-    const module = filmModule(setup), of = [module.id, setup.player, setup.tv].join('|');
-    const { shelf } = module, from = [hass?.connection ?? hass?.callWS, module.id, setup.player, setup.tv];
+    const module = filmModule(setup), viewer = viewerId(hass), connection = hass?.connection ?? hass?.callWS;
+    if (!owner || owner.viewer !== viewer || owner.connection !== connection) {
+      owner = { viewer, connection };
+      posters.clear();
+      Object.assign(memory, { from: [], items: [], at: -Infinity });
+    }
+    const scope = owner, ids = [module.id, setup.player, setup.tv];
+    const of = this.key = viewer ? JSON.stringify([viewer, ...ids]) : '';
+    const { shelf } = module, from = [scope, ...ids];
     const { callWS } = hass ?? {};
     if (!shelf || !hass || !callWS) return this.list.connect(from, undefined);
     const kept = memory.from.length ? undefined : posters.recall(of);
     if (kept) Object.assign(memory, { from, items: kept.items, at: kept.at });
     this.list.connect(from, async () => {
+      const generation = ++this.generation;
       const items = await shelf(hass, setup);
+      if (owner !== scope || generation !== this.generation) throw new Error('Shelf changed');
       void posters.take({ ...hass, callWS }, of, items);
       return items;
     });
     this.shown ||= this.list.items.map(({ media_content_id: id }) => id).join();
   }
 
-  reset() { this.list.reset(); }
+  reset() { this.generation++; this.list.reset(); }
 }
 
 const early = new FilmShelf(() => {}, READY);

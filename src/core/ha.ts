@@ -2,6 +2,12 @@
 
 import type { Word } from './languages.ts';
 
+/** A stable account on a shared browser, when the host provides one. */
+export function viewerId(hass: object | undefined) {
+  const user = hass && 'user' in hass ? hass.user : undefined;
+  return user && typeof user === 'object' && 'id' in user && typeof user.id === 'string' && user.id ? user.id : undefined;
+}
+
 export interface HassState {
   entity_id?: string;
   state: string;

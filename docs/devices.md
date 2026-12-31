@@ -320,7 +320,8 @@ the modules are files that you write, and Home Assistant still gets each as one 
    npm run settings -- push
    ```
 
-   Both first make `modules/<id>.js` of every source that a device or the film menu asks for, with all it imports inside it. The others are named and not sent,
+   Both first make `modules/<id>.js` of every source that a device, the film menu or an adapter contract asks for, with all it imports inside it.
+   Unused generated files stay on disk and are omitted from outgoing settings. Handwritten modules stay in the document. Unused sources are named and skipped,
    so a draft does no harm. `npm test` with `CARDS_TEST_LOCAL=1` does the same, and checks the types in `source/`.
 5. **Commit,** `source/` and `modules/` both. Then the history says what the home ran, and when.
 

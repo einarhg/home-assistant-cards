@@ -1,4 +1,5 @@
 // The lifetime of an edit, from opening a form to checking, merging, saving and undoing it.
+import { viewerId } from '../../../core/ha.ts';
 import type { HassRegistry, HassStates, HassServices } from '../../../core/ha.ts';
 import { say } from '../../../core/say.ts';
 import { syntaxIssue } from '../../../home/modules.ts';
@@ -63,6 +64,29 @@ export abstract class Editing extends BaseCard<object, Hass> {
     if (this.pending) return true;
     return opened?.changed ?? texts?.changed ?? (text !== null && !same(this.read(text).settings, this.from));
   }
+  private viewer: string | undefined;
+  private admin = false;
+  private session = 0;
+
+  /** An element may be reused for another viewer, or the current viewer may lose access. */
+  override shouldUpdate(hass: Hass | undefined) {
+    const viewer = viewerId(hass), admin = !!hass?.user?.is_admin;
+    if (this.viewer !== viewer || this.admin !== admin) {
+      this.session++;
+      this.viewer = viewer;
+      this.admin = admin;
+      this.close();
+      this.first.leave(this.shadowRoot);
+      this.first.context = undefined;
+      this.beside = new Beside();
+      this.from = undefined;
+      this.saved = null;
+      this.saving = false;
+      this.drawnAs = null;
+    }
+    return true;
+  }
+
   /** Only administrators may change dashboards, and the settings are in one. */
   protected get mayEdit() { return !!this.hass?.user?.is_admin; }
 
@@ -123,26 +147,29 @@ export abstract class Editing extends BaseCard<object, Hass> {
     const { texts, opened } = this;
     if (opened?.lacks && (!this.pending || opened.changed)) return { canSave: false, box: html`<div class="check" role="status">
       ${jump(opened.missingPath ?? '', opened.lacks)}</div>` };
-    const { problems } = texts ?? this.read();
+    const result = texts ? { problems: texts.problems, warnings: undefined } : this.read();
+    const { problems, warnings } = result;
+    const messages = problems.length ? problems : warnings ?? [];
     // Only whoever sees the settings themselves wants to hear about their format.
     const fine = () => (texts || opened || this.pending ? '' : say('The format has no mistakes'));
     const nameOf = opened ? (path: string) => jump(destination(opened, pathOf(path)), placeName(opened.settings(), this.hass?.areas, pathOf(path))) : undefined;
     return {
       canSave: !this.saving && !this.stale && !problems.length
         && (this.pending ? differences(this.from, this.read().settings).length > 0 : texts?.changed !== false && opened?.changed !== false),
-      box: html`<div class="check" role="status">${problems.length ? problemsHtml(problems.slice(0, 12), nameOf) : fine()}</div>`,
+      box: html`<div class="check" role="status">${messages.length ? problemsHtml(messages.slice(0, 12), nameOf) : fine()}</div>`,
     };
   }
 
   /** Saves what is open, and closes it. */
   protected async save() {
-    const { opened } = this;
+    const { opened, session } = this;
     const [before, room] = [structuredClone(homeStore.settings), opened?.savedId || this.savedRoom];
     let warning: string | undefined, after: unknown;
     this.refusal.clear();
     const done = await this.during(async () => {
       ({ after, warning } = await this.saveEditor());
     }, (why) => { this.refusal.why = why; });
+    if (session !== this.session) return;
     if (!done) return homeStore.load(); // somebody else may have been first
     this.close();
     this.first.reset();
@@ -166,23 +193,38 @@ export abstract class Editing extends BaseCard<object, Hass> {
 
   /** Changes something in Home Assistant, while nothing on the page can be pressed. False when that was refused, and `refused` hears why. */
   protected async during(change: () => Promise<unknown>, refused?: (why: string) => void) {
+    const { session } = this;
     this.saving = true;
     this.redraw();
     try {
       await change();
-      return true;
+      return session === this.session;
     } catch (error) {
+      if (session !== this.session) return false;
       const why = error instanceof Error ? error.message : say('Home Assistant refused');
       refused?.(why);
       this.toast(say('Not saved: {why}', { why }));
       return false;
     } finally {
-      this.saving = false;
-      this.redraw();
+      if (session === this.session) {
+        this.saving = false;
+        this.redraw();
+      }
     }
   }
 
-  protected ask = (message: Parameters<Ask>[0]) => this.hass!.callWS!(message);
+  protected get ask(): Ask {
+    const { session } = this;
+    return async (message) => {
+      const check = () => {
+        if (session !== this.session || !this.mayEdit) throw new Error(say('Home Assistant refused'));
+      };
+      check();
+      const result = await this.hass!.callWS!(message);
+      check();
+      return result;
+    };
+  }
 
   /** Takes in what somebody else saved meanwhile. Where both changed the same, `keep` decides, and without it the page asks. */
   protected takeIn(keep?: string) {
@@ -209,12 +251,13 @@ export abstract class Editing extends BaseCard<object, Hass> {
   }
 
   protected async saveEditor() {
+    const { ask, from } = this;
     const { settings } = this.read();
     const broken = (!this.opened || this.pending) &&
       await syntaxIssue(settings);
     if (broken) throw new Error(say('the module {id} doesn’t run: {why}', { id: broken.id, why: broken.trouble! }));
     const after = structuredClone(settings);
-    const warning = await saveSettings(this.ask, after, { settings: this.from });
+    const warning = await saveSettings(ask, after, { settings: from });
     await homeStore.load();
     return { warning, after };
   }

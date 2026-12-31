@@ -6,6 +6,7 @@ export const CODES = {
   missing: 'Add the field. docs/settings.md says what it takes.',
   not_json: 'Correct the JSON in the place that the message names. Nothing else could be looked at.',
   unknown_setting: 'Correct the spelling, or take the field out. The message lists the names known in this place. An older version doesn’t know a newer field.',
+  duplicate_meter: 'Use each sensor once per power total, including the reverse sensor of a two-way meter.',
   duplicate_id: 'Give one of the two another ID, and change whatever refers to it.',
   unknown_room: 'Use an ID from `rooms`, or add the room there.',
   unknown_area: 'Give the room a `name` of its own, or the ID of an area that Home Assistant has.',

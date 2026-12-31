@@ -34,6 +34,28 @@ function made(t: TestContext, states: States, refuses = 0) {
   };
 }
 
+test('a newer script request supersedes every delayed start and releases all listeners', async (t) => {
+  const { hass, settled, hear } = made(t, { ...tvApp(), 'script.film': { state: 'off' } });
+  const sent: string[] = [], stop = Promise.withResolvers<void>();
+  const play = (n: number) => starter.start({ ...hass,
+    callService: async (_domain: string, service: string, data: Record<string, unknown>) => {
+      const variables = data.variables as { media_content_id: string } | undefined;
+      sent.push(variables?.media_content_id ?? service);
+      if (sent.length < 3) await stop.promise;
+    },
+  } as never, { ...setup, script: 'script.film' }, film(n));
+  const a = play(1), b = play(2), c = play(3);
+  await settled();
+  stop.resolve();
+  t.mock.timers.tick(500);
+  const results = await Promise.all([a, b, c]);
+  await settled();
+  assert.deepEqual(results.slice(0, 2), [undefined, undefined]);
+  assert.deepEqual(sent, ['turn_off', 'turn_off', 'turn_off', film(3).media_content_id]);
+  assert.equal(hear.size, 0);
+  starter.done();
+});
+
 test('a TV that is off is turned on, opens the app, and gets the film once its player is there', async (t) => {
   const { hass, calls, hear, settled, now, wait } = made(t, tvApp());
   assert.equal(canStart(hass, setup, film(1)), true);

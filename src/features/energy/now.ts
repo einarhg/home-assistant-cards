@@ -3,6 +3,7 @@
 
 import type { HassStates } from '../../core/ha.ts';
 import { powerText, wattsOf } from '../../core/power.ts';
+import { repeatedMeters } from '../../devices/other/flows.ts';
 import { flowsOf } from '../../devices/other/index.ts';
 import type { Flow, FlowKind } from '../../devices/other/index.ts';
 import { devicesOf, devicesOn } from '../../home/home.ts';
@@ -64,7 +65,9 @@ export function energyNow(hass: Hass, home: Home): EnergyNow | undefined {
   const all = readingsOf(hass, home), of = (...kinds: FlowKind[]) => all.filter(({ is }) => kinds.includes(is));
   if (!all.length) return undefined;
   const grid = of('grid'), solar = of('solar'), battery = of('battery'), sources = [...grid, ...solar, ...battery];
-  const own = of('home'), measured = sumOf(own), known = home.flowsComplete && sources.every(isKnown) && sources.length > 0;
+  const repeated = [...repeatedMeters(devicesOf(home, 'other')).values()];
+  const own = of('home'), measured = repeated.some((one) => one.measured) ? null : sumOf(own);
+  const known = home.flowsComplete && !repeated.some((one) => !one.measured) && sources.every(isKnown) && sources.length > 0;
   const total = (some: readonly Reading[]) => sumOf(some) ?? 0;
   const worked = known ? total(grid) + total(solar) - total(battery) : null;
   // A home uses no less than nothing, and no less than the largest load behind its own meter. Not than all of them: a charger may be behind the
@@ -86,7 +89,7 @@ export function energyNow(hass: Hass, home: Home): EnergyNow | undefined {
     from: [...share('solar', above(made)), ...share('battery', -total(battery)), ...share('grid', total(grid))],
     to: [...share('home', worked), ...share('inverter', inverters), ...share('battery', total(battery)), ...share('grid', -total(grid))],
   };
-  const unsure = isWrong ? 'wrong' : !uses && (own.length || (home.flowsComplete && sources.length)) ? 'missing' : undefined;
+  const unsure = isWrong || repeated.length ? 'wrong' : !uses && (own.length || (home.flowsComplete && sources.length)) ? 'missing' : undefined;
   return {
     ...(uses && { uses }), ...(unsure && { unsure }), meters: measured === null || isBelow ? own : [], sources, loads,
     ...(balance?.from.length && balance.to.length && { balance }), told: toldBy(hass, home, own.length === 1),
