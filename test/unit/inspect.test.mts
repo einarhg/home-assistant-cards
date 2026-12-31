@@ -7,6 +7,7 @@ import { blueprintPath, filmBlueprints } from '../../src/features/setup/film-blu
 import { impliedChanges } from '../../src/features/setup/implied.ts';
 import { inspectCandidate } from '../../src/features/setup/inspect.ts';
 import { impliedHtml } from '../../src/features/setup/page/review.ts';
+import { loadModules, useModules } from '../../src/home/modules.ts';
 import { CODES } from '../../src/home/diagnostics.ts';
 import { readHome } from '../../src/home/home.ts';
 import { textOf } from './text-of.mts';
@@ -72,6 +73,20 @@ test('what the settings leave open is said when it becomes another one, and not 
 const LAMPS = [{ id: 'floor', name: 'Floor lamp', lights: ['light.a'], film: 0, intermission: 30 }];
 const cinema = (films: object = {}) => readHome(home({ devices: [{ id: 'tv', kind: 'tv', entity: 'media_player.tv' }],
   films: { lamps: LAMPS, script: 'script.film', saved: 'scene.before', mode: 'input_select.film', levels: 'input_text.levels', player: 'media_player.film', module: 'plex', ...films } })).home!;
+
+test('candidate blueprints use only known descriptors, independent of the active private module', async (t) => {
+  const input = home({ devices: [{ id: 'tv', kind: 'tv', entity: 'media_player.tv' }],
+    films: { lamps: LAMPS, script: 'script.film', saved: 'scene.before', mode: 'input_select.film', player: 'media_player.film', module: 'plex' } });
+  const before = inspectCandidate(input);
+  assert.equal(before.blueprints?.[1]?.input.source, 'Plex');
+  useModules(await loadModules({ plex: 'export default () => ({ name: "Another", shows: () => true })' }));
+  t.after(() => useModules(new Map()));
+  assert.deepEqual(inspectCandidate(input).blueprints, before.blueprints);
+  const privateDraft = inspectCandidate({ ...input, modules: { plex: 'export default () => { throw Error() }' } });
+  assert.equal(privateDraft.checks.filmBlueprints, 'unverified');
+  assert.equal(privateDraft.blueprints?.[1]?.input.source, undefined);
+  assert.equal(privateDraft.blueprints?.[0]?.input.follow, undefined);
+});
 
 test('the blueprints for films are filled in from the settings, with inputs that they have', () => {
   const [lights, follow] = filmBlueprints(cinema());

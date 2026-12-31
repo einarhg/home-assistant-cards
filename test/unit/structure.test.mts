@@ -18,6 +18,15 @@ test('the source keeps to its structure, apart from the listed exceptions', () =
   assert.deepEqual(known.filter((problem) => !found.includes(problem)), [], 'solved: take these out of structure-exceptions.json');
 });
 
+test('runtime cycles include re-exports but exclude types, comments and lazy imports', () => {
+  const edges = (text: string) => problems([{ path: 'core/a.ts', text }, { path: 'core/b.ts', text: "export * from './a.ts';" }]);
+  assert.match(edges("import './b.ts';")[0]!, /runtime import cycle/);
+  assert.match(edges("import { type A, b } from './b.ts';")[0]!, /runtime import cycle/);
+  assert.deepEqual(edges("// import '../ui/x.ts';\nimport { type B } from './b.ts';\nexport type * from './b.ts';\nvoid import('./b.ts');"), []);
+  assert.match(edges("type A = import('../ui/x.ts').X;")[0]!, /must not import/);
+  assert.match(edges("void import('../ui/x.ts');")[0]!, /must not import/);
+});
+
 test('each rule is noticed when it is broken', () => {
   const found = (path: string, text = '') => problems([{ path, text }]);
   assert.deepEqual(found('features/music/deck.ts', "import { u } from '../../ui/styles.ts';\nimport { x } from './model.ts';"), []);

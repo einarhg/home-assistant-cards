@@ -6,6 +6,7 @@ import type { HassStates } from '../../core/ha.ts';
 import { wattsOf } from '../../core/power.ts';
 import { say } from '../../core/say.ts';
 import { repeatedMeters } from '../../devices/other/flows.ts';
+import { builtInFilm } from '../../devices/player/film.ts';
 import { readHome } from '../../home/home.ts';
 import type { Home, Surroundings } from '../../home/home.ts';
 import { CODES } from '../../home/diagnostics.ts';
@@ -81,6 +82,7 @@ const targetsOf = (home: Home | undefined) => ({
 export function inspectCandidate(value: unknown, around?: Surroundings, hass?: HassStates, previous?: unknown) {
   const { home, problems, missing, further } = readHome(value, around);
   const set = value as Settings, inside = home && lookInside(set), nearby = home && hass ? lookAround(set, hass) : [];
+  const resolve = (id: string | undefined) => id && set.modules?.[id] ? undefined : builtInFilm(id);
   const errors = diagnosed('error', [...problems, ...missing, ...inside?.errors ?? []]);
   const warnings = diagnosed('warning', [...inside?.warnings ?? [], ...nearby]);
   const has = (...codes: Code[]) => [...errors, ...warnings].some(({ code }) => codes.includes(code));
@@ -97,6 +99,7 @@ export function inspectCandidate(value: unknown, around?: Surroundings, hass?: H
       availability: outcome(home && hass, has('unavailable_entity')),
       units: outcome(home && hass, has('power_unit')),
       // Private code only runs where the cards do.
+      ...(home?.films?.script && { filmBlueprints: outcome(resolve(home.films.module), false) }),
       execution: outcome(false, false),
     },
     inventory: hass ? 'checked' : 'unverified', execution: 'unverified',
@@ -106,6 +109,6 @@ export function inspectCandidate(value: unknown, around?: Surroundings, hass?: H
     defaultChanges: previous === undefined ? undefined : impliedChanges(previous, value, around),
     ...targetsOf(home),
     /** What to fill into the blueprints for films. */
-    blueprints: home && filmBlueprints(home, hass),
+    blueprints: home && filmBlueprints(home, hass, resolve),
   };
 }

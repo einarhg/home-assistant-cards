@@ -26,6 +26,11 @@ const general: FilmModule = {
 /** The project's modules. A new app is a line here. */
 export const filmModules: readonly FilmModule[] = [plex];
 const find = moduleFinder('film', filmModules, general);
+/** The capabilities available during inspection without resolving or running private modules. */
+export function builtInFilm(id: string | undefined) {
+  return !id || id === general.id ? general : filmModules.find((module) => module.id === id);
+}
+
 export function filmModule(setup: FilmSetup): FilmModule {
   const module = find(setup.module);
   return { ...module, name: sayWord(module.name) };
