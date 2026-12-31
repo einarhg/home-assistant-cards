@@ -155,6 +155,55 @@ export const mapTabs: Behavior[] = [
     },
   },
   {
+    name: 'when a phone turns while the menu behind More is open, the keyboard comes back to what shows, whatever closes it', scenario: 'townhouse',
+    async check(page) {
+      const own = Array.from({ length: 13 }, (_, n) => collection(`own-${n}`, `Collection ${n + 1}`));
+      await page.evaluate((own) => window.changeHome({ 'home.collections': own }), own);
+      const sizes = [[320, 640], [844, 390]] as const;
+      /** The tab, or More, that has the keyboard and shows. */
+      const active = () => page.evaluate(() => {
+        const el = window.testCard().root.activeElement as HTMLElement | null;
+        return !el?.offsetWidth ? '' : el.hasAttribute('data-moretabs') ? 'more' : el.dataset.tab ?? el.localName;
+      });
+      const has = (what: string) => page.waitForFunction((what) => {
+        const el = window.testCard().root.activeElement as HTMLElement | null;
+        return !!el?.offsetWidth && (el.hasAttribute('data-moretabs') ? 'more' : el.dataset.tab) === what;
+      }, what);
+      const turn = (n: number) => resize(page, sizes[n % 2]![0], sizes[n % 2]![1]);
+      await turn(0);
+      await open(page, 'energy');
+      for (const n of [0, 1, 2, 3]) {
+        await turn(n);
+        await more(page).focus();
+        await page.keyboard.press('Enter');
+        // It stays with the same one, though the list has others above it now.
+        await menu(page).locator('[data-tab=own-9]').focus();
+        await turn(n + 1);
+        assert.equal(await active(), 'own-9', `${n}: the one that had it`);
+        if (n % 2) await page.mouse.click(4, sizes[(n + 1) % 2]![1] / 2);
+        else await page.keyboard.press('Escape');
+        await has('more');
+        await page.keyboard.press('Enter');
+        assert.equal(await menu(page).count(), 1, `${n}: and the next key works`);
+        await page.keyboard.press('Escape');
+        await has('more');
+      }
+      // One is picked after the turn, and Back closes it.
+      await more(page).click();
+      await turn(1);
+      await menu(page).locator('[data-tab=own-12]').click();
+      await has('own-12');
+      await page.waitForTimeout(50);
+      assert.equal(await active(), 'own-12', 'nothing takes it away again');
+      await more(page).click();
+      await turn(0);
+      await page.evaluate(() => history.back());
+      await page.locator('.low [data-tab=home][aria-current]').waitFor();
+      assert.equal(await menu(page).count(), 0);
+      await page.waitForFunction(() => !!(window.testCard().root.activeElement as HTMLElement | null)?.offsetWidth);
+    },
+  },
+  {
     name: 'going back to a tab changes no rule of the style, which would cost the browser a look at the whole page', scenario: 'evening',
     async check(page) {
       const changes = await page.evaluate(async () => {

@@ -198,6 +198,7 @@ export class TabsPart {
     if (!dialog || !tabs.length) return;
     this.drawMore(dialog, from, tabs);
     dialog.onclick = ({ target }) => { if (target === dialog) dialog.close(); }; // beside the menu
+    dialog.onclose = this.giveBack;
     dialog.showModal();
     dialog.scrollTop = 0;
     dialog.querySelector('button')?.focus();
@@ -225,10 +226,28 @@ export class TabsPart {
     if (!menu?.open) return;
     const from = [...this.card.shadowRoot.querySelectorAll<HTMLElement>('.panels [data-moretabs]')].find((button) => button.offsetWidth);
     const tabs = this.behind(from?.closest('.panels'));
-    if (from && tabs.length) return this.drawMore(menu, from, tabs);
-    menu.close();
-    this.focusOpen();
+    if (!from || !tabs.length) return menu.close();
+    // The keyboard stays with its tab, which may be in another place of the list now.
+    const { activeElement: active } = this.card.shadowRoot;
+    const at = active instanceof HTMLElement && menu.contains(active) ? active.dataset.tab : undefined;
+    this.drawMore(menu, from, tabs);
+    if (at) (menu.querySelector<HTMLElement>(`[data-tab="${CSS.escape(at)}"]`) ?? menu.querySelector('button'))?.focus();
   }
+
+  /**
+   * The menu has closed. The browser gives the keyboard back to the button that opened it, which may be in the bar that no longer shows. Then it goes to
+   * the one that does, or to the open tab. Never away from something that shows.
+   */
+  private giveBack = () => {
+    const { card, card: { shadowRoot: root } } = this;
+    let at = document.activeElement;
+    while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+    const isNowhere = !at || at === document.body || at === card || at.shadowRoot?.contains(card) || (root.contains(at) && !(at as HTMLElement).offsetWidth);
+    if (!card.isConnected || !isNowhere) return;
+    const button = [...root.querySelectorAll<HTMLElement>('.panels [data-moretabs]')].find((one) => one.offsetWidth);
+    if (button) button.focus({ preventScroll: true });
+    else this.focusOpen();
+  };
 
   /** This home has the tab. */
   has(tab: string) {
