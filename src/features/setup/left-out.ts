@@ -4,7 +4,9 @@
 import type { Word } from '../../core/languages.ts';
 import { ownNames } from '../../devices/facts.ts';
 import type { EntityFacts } from '../../devices/facts.ts';
+import { defaultTab } from '../../home/home.ts';
 import type { DeviceTab } from '../../home/settings.ts';
+import { cameraOrOther } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
 
 /** Why a device has no kind. */
@@ -89,14 +91,14 @@ export function restOf(device: FoundDevice, used: ReadonlyMap<string, string>, o
 /** What a device has besides what stands for it, and that could be on the screens by itself: the other cameras of a recorder, its siren, or a window. */
 export function moreOf(hass: SetupHass, device: FoundDevice): FoundDevice[] {
   const { kind, entity = '', entities } = device, [domain = ''] = entity.split('.');
-  if (kind !== 'other') return [];
+  if (kind !== 'other' && kind !== 'camera') return [];
   // Each camera, fan or valve is one. The readings of a device are its facts.
   const domains = ['camera', 'siren', ...(/sensor$|^device_tracker$/.test(domain) ? [] : [domain])];
   const nameOf = (id: string) => String(hass.states?.[id]?.attributes?.friendly_name ?? id);
   /** A window or a gate that an alarm system watches. */
   const isOpening = (one: EntityFacts) => isIn('binary_sensor')(one) && ['window', 'garage_door', 'opening'].includes(one.deviceClass ?? '');
   return entities.filter((one) => one.id !== entity && (isIn(...domains)(one) || isOpening(one))).map(({ id }) => ({
-    ...device, name: nameOf(id), entity: id, roles: {}, tab: /^(?:camera|siren|binary_sensor)\./.test(id) ? 'security' : device.tab,
+    ...device, name: nameOf(id), roles: {}, ...cameraOrOther(id, /^(?:siren|binary_sensor)\./.test(id) ? 'security' : device.tab),
   }));
 }
 /** The bell of a doorbell that is known by its camera, as a device of its own. */
@@ -109,4 +111,4 @@ export const momentsOf = (device: FoundDevice) => device.entities.filter(whyNot(
 interface Placed { kind: string; room?: unknown; at?: unknown; tab?: string | undefined }
 /** Whether only the list of all devices has a device of the home: it is in no room, not on the plan and on no tab. */
 export const isNowhere = (tabs: readonly string[] | undefined, { kind, room, at, tab }: Placed) =>
-  ['other', 'cover', 'heater'].includes(kind) && !room && !at && !(tab && tabs?.includes(tab));
+  ['other', 'cover', 'heater', 'camera'].includes(kind) && !room && !at && !tabs?.includes(tab ?? defaultTab(kind) ?? '');

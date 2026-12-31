@@ -64,7 +64,7 @@ const device = {
   room: maybe(about('Where it is. Its controls are in that room\'s sheet', roomId)),
   at: maybe(about('Where it is on the plan. For a robot: its dock', point)),
   at_portrait: maybe(about('Another place when the plan is turned a quarter', point)),
-  tab: maybe(about('The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security`'
+  tab: maybe(about('The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security`'
     + ' unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0', oneOf(...DEVICE_TABS))),
 };
 const moduleName = maybe(about('The device module that knows this brand or integration. Without it the basics work', idOf('module')));
@@ -110,6 +110,11 @@ const devices = {
       + ' the plan, 90 to the left', number)),
     width: maybe(about('How wide that screen is, in plan units. 1.3 metres unless set', positive)),
   }),
+  camera: object({
+    ...device, kind: oneOf('camera'), entity: about('Tap its badge for live video. New in 3.6.0', entity('camera')),
+    motion: maybe(about('On while motion is detected', entity('binary_sensor'))),
+    person: maybe(about('On while a person is detected. Takes priority over motion', entity('binary_sensor'))),
+  }),
   lock: object({ ...device, kind: oneOf('lock'), entity: entity('lock') }),
   door: object({
     ...device, kind: oneOf('door'), entity: about('On while the door is open', entity('binary_sensor')),
@@ -152,7 +157,7 @@ const devices = {
   person: object({ ...device, kind: oneOf('person'), entity: entity('person') }),
   other: object({
     ...device, kind: oneOf('other'), module: moduleName, parameters,
-    entity: about('Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing.'
+    entity: about('Any device that is none of these kinds, such as a mower or a charger: the entity that says what it is doing.'
       + ' A tap opens its details', entity()),
     entities: maybe(about('More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes'
       + ' a button with that name', byName(entity()))),

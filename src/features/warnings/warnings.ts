@@ -4,6 +4,7 @@ import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
 import { dateText, HOUR, timeText } from '../../core/time.ts';
+import { readCamera } from '../../devices/camera.ts';
 import { isWaiting, wordsOf } from '../../devices/appliance/index.ts';
 import { climateProblem } from '../../devices/climate/problems.ts';
 import { detectorsOf } from '../../devices/detector.ts';
@@ -85,6 +86,7 @@ function rests(hass: HassStates | undefined, device: Other) {
  * nobody may be told that all is quiet.
  */
 export const isCalm = (hass: HassStates | undefined, home: Home) => devicesOf(home, 'lock').every(({ entity }) => stateOf(hass, entity) === 'locked')
+  && devicesOf(home, 'camera').every(device => readCamera(hass, device).quiet)
   && devicesOf(home, 'other').every((device) => rests(hass, device));
 
 /** Something is wrong, or may be soon: more than a reminder. */

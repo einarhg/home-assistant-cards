@@ -116,7 +116,7 @@ test('a device can be several things, and one without a device counts too', () =
   });
   hass.states = { ...hass.states, 'cover.template': { state: 'open', attributes: being('blind', 'Made of a template') }, 'cover.all': { state: 'open', attributes: { entity_id: ['cover.left', 'cover.right'] } } };
   assert.deepEqual(seen(hass), [
-    'Alarm: smoke: binary_sensor.a_smoke', 'Alarm: carbon-monoxide: binary_sensor.a_co', 'Bell: other: camera.bell', 'Left shutter: cover: cover.left',
+    'Alarm: smoke: binary_sensor.a_smoke', 'Alarm: carbon-monoxide: binary_sensor.a_co', 'Bell: camera: camera.bell', 'Left shutter: cover: cover.left',
     'Made of a template: cover: cover.template', 'Right shutter: cover: cover.right', 'Washer: appliance: sensor.washer_machine_state',
   ]);
   const { settings } = draft(hass);

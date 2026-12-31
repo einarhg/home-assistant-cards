@@ -119,7 +119,9 @@ const found = (all: Record<string, { platform: string; device: string; state?: s
 test('each camera of a recorder is offered once', () => {
   const camera = { platform: 'recorder', device: 'nvr' };
   const hass = found({ 'camera.a': camera, 'camera.b': camera, 'camera.c': camera }, { nvr: 'Recorder' });
-  assert.deepEqual(offersOf(hass, { version: 2, rooms: {} }).map(({ as }) => as?.entity), ['camera.a', 'camera.b', 'camera.c']);
+  const offers = offersOf(hass, { version: 2, rooms: {} });
+  assert.deepEqual(offers.map(({ as }) => as?.entity), ['camera.a', 'camera.b', 'camera.c']);
+  assert.ok(offers.every(({ as }) => as?.kind === 'camera'));
 });
 
 test('a speaker that the music library has too is there once, and any other one stays', () => {

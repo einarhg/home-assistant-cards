@@ -269,7 +269,7 @@
 <option selected="" value="">The usual one</option>
 <option value="security">Security</option>
 <option value="energy">Energy</option></select></label>
-<p id="hint-devices/1/tab" class="hint">It shows there besides its room, once the home has that tab. Locks, doors and detectors are on Security without a choice.</p></div>
+<p id="hint-devices/1/tab" class="hint">It shows there besides its room, once the home has that tab. Locks, doors, cameras and detectors are on Security without a choice.</p></div>
 <details open="">
 <summary>More</summary>
 <div class="field">

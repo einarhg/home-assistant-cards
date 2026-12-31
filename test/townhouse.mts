@@ -40,6 +40,7 @@ export const townhouseStates = (): TestStates => ({
   'sensor.dryer_plug_power': s('3.1', { unit_of_measurement: 'W' }), 'sensor.dryer_drum_temperature': s('118.4', fahrenheit),
   'media_player.living_room_tv': s('off'), 'media_player.study_tv': s('playing', { source: 'HDMI 1' }),
   'media_player.kitchen': s('playing', { media_title: 'Morning Song', media_artist: 'The Examples', volume_level: 0.3, supported_features: 152463 }), 'media_player.bedroom': s('idle'),
+  'camera.driveway': s('recording'), 'binary_sensor.driveway_motion': s('off'), 'binary_sensor.driveway_person': s('off'),
   'lock.front': s('locked'), 'lock.garage_side': s('unlocked'), 'binary_sensor.front_door': s('off'),
   'binary_sensor.smoke_downstairs': s('off'), 'binary_sensor.smoke_upstairs': s('unavailable'),
   'binary_sensor.garage_co': s('off'), 'binary_sensor.kitchen_gas': s('off'), 'binary_sensor.bathroom_leak': s('off'), 'binary_sensor.closet_door': s('on'),

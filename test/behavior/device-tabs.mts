@@ -13,6 +13,40 @@ const badges = (page: Page) => page.locator('#plan .bd').evaluateAll((all) => al
 
 export const deviceTabs: Behavior[] = [
   {
+    name: 'a camera lights only for detections and keeps one live player until closed', scenario: 'townhouse-security',
+    async check(page) {
+      const badge = page.locator('#bd-drive-camera'), player = page.locator('.camera-feed article');
+      await page.evaluate(() => {
+        let count = 0;
+        Object.assign(window, { loadCardHelpers: async () => ({
+          createCardElement(config: Record<string, string>) {
+            const el = document.createElement('article');
+            el.textContent = [++count, config.type, config.entity, config.camera_view].join(' ');
+            return el;
+          },
+        }) });
+      });
+      assert.match(await badge.getAttribute('aria-label') ?? '', /Person detected/);
+      await setState(page, 'binary_sensor.driveway_motion', 'on');
+      await setState(page, 'binary_sensor.driveway_person', 'off');
+      await page.locator('#bd-drive-camera.act[aria-label*="Motion"]').waitFor();
+      assert.equal(await player.count(), 0);
+      await badge.click();
+      assert.equal(await player.textContent(), '1 picture-entity camera.driveway live');
+      await setState(page, 'binary_sensor.driveway_motion', 'off');
+      await page.locator('#bd-drive-camera:not(.act)').waitFor({ state: 'attached' });
+      assert.equal(await player.textContent(), '1 picture-entity camera.driveway live');
+      await page.keyboard.press('Escape');
+      await player.waitFor({ state: 'detached' });
+      await page.locator('#device-tab [data-camera]').click();
+      assert.equal(await player.textContent(), '2 picture-entity camera.driveway live');
+      await setState(page, 'camera.driveway', 'unavailable');
+      await player.waitFor({ state: 'detached' });
+      assert.match(await page.locator('.camera-feed').innerText(), /Offline/);
+      await page.locator('#overlay [data-overlay=close]').click();
+    },
+  },
+  {
     name: 'every tab can be left out, Home too, and with none the plan has no bar', scenario: 'townhouse',
     async check(page) {
       const shown = () => page.locator('.head .panels button').evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.tab));
@@ -35,11 +69,12 @@ export const deviceTabs: Behavior[] = [
     async check(page) {
       const rows = await page.locator('#device-tab .kv .k').allInnerTexts();
       assert.deepEqual(rows.map((text) => text.trim()), [
-        'House alarm · Pending', 'Smoke detector offline · Landing', 'Front door · Locked', 'Side door · Unlocked', 'Front door is closed', 'No smoke detected · Hall',
+        'House alarm · Pending', 'Smoke detector offline · Landing', 'Driveway · Person detected',
+        'Front door · Locked', 'Side door · Unlocked', 'Front door is closed', 'No smoke detected · Hall',
         'No carbon monoxide detected · Garage', 'No gas detected · Kitchen', 'No water leak · Bathroom', 'Garage door · Closed', 'Living room window · Open',
       ]);
       const seen = await badges(page);
-      assert.ok(['alarm', 'garage-door', 'front-lock', 'living-window', 'smoke-down'].every((id) => seen.includes(id)), seen.join());
+      assert.ok(['alarm', 'drive-camera', 'garage-door', 'front-lock', 'living-window', 'smoke-down'].every((id) => seen.includes(id)), seen.join());
       assert.ok(!seen.some((id) => ['mower', 'feeder', 'dishwasher', 'boiler'].includes(id)), seen.join());
       // Unlocking and disarming are up to Home Assistant's own dialogs.
       await row(page, 'House alarm').getByRole('button').click();

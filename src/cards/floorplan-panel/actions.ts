@@ -6,6 +6,7 @@ import { say } from '../../core/say.ts';
 import { isWaiting, markEmptied } from '../../devices/appliance/index.ts';
 import { coverCall, coverName, coverPosition } from '../../devices/cover.ts';
 import { runAction } from '../../features/actions/actions.ts';
+import { cameraView } from '../../features/camera/view.ts';
 import { controlFilm } from '../../features/films/player.ts';
 import { toggleLamp } from '../../features/lights/controls.ts';
 import { actionsOn, devicesOf } from '../../home/home.ts';
@@ -13,6 +14,7 @@ import type { Tab } from '../../home/settings.ts';
 import { bindHold } from '../../ui/hold.ts';
 import { openMenu } from '../../ui/menu.ts';
 import type { HomeMap } from './card.ts';
+import { backToMap } from './overlay-part.ts';
 import { nameEdge, slidePanel } from './page.ts';
 
 type Control = HTMLElement | SVGElement;
@@ -89,6 +91,15 @@ export function wireActions(card: HomeMap) {
       card.showRoom(id);
       const heater = devicesOf(card.home, 'heater').find((h) => h.room?.id === id && h.manual_reset);
       if (heater) card.sheet.meters.open(heater);
+    },
+    camera: (_el, id) => {
+      const camera = devicesOf(card.home, 'camera').find(device => device.id === id);
+      if (!camera) return;
+      root.getElementById('root')?.scrollTo({ top: 0 });
+      const view = cameraView(camera, () => card.hass, () => card.overlay.draw());
+      card.overlay.open({
+        name: 'over-camera', title: () => camera.name, html: () => view.html(backToMap()), closed: view.close,
+      });
     },
     heater: (_el, id) => {
       const heater = devicesOf(card.home, 'heater').find((h) => h.id === id && h.manual_reset);

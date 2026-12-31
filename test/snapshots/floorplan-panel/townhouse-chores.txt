@@ -350,6 +350,8 @@
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
+<div id="bd-drive-camera" class="bd " aria-label="Driveway · Ready" data-camera="drive-camera" data-kind="camera" data-on="security" role="button" style="left:71.915%;top:75.800%" tabindex="0">
+<ha-icon icon="mdi:cctv"></ha-icon></div>
 <div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" data-on="security" role="button" style="left:19.149%;top:9.000%" tabindex="0">
 <ha-icon icon="mdi:lock"></ha-icon></div>
 <div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" data-on="security" role="button" style="left:89.362%;top:62.000%" tabindex="0">
@@ -535,7 +537,7 @@
     - <div id="rc1" class="rchip chosen" aria-pressed="true" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
     + <div id="rc1" class="rchip" aria-pressed="false" data-room="1" role="button" style="left:45.745%;top:34.000%" tabindex="0">
 [1] data-e=robot-up data-cl=robot "Sweeps"
-  tap 1: status ""; html -312 +220 4bc07021
+  tap 1: status ""; html -314 +220 b6541c43
     - <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(…
     - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">

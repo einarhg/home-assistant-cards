@@ -996,9 +996,9 @@ export default {
     },
     {
       name: 'townhouse-security',
-      about: 'Security: an alarm system that waits for its code and a smoke detector that is offline come first, a window is open.',
+      about: 'Security: an alarm system that waits for its code and a smoke detector that is offline come first, a window is open and a camera sees a person.',
       base: 'townhouse', hass: townhouse, time: '2026-12-20T15:20:00Z',
-      states: { ...townhouseStates(), 'alarm_control_panel.house': s('pending'), 'binary_sensor.living_room_window': s('on', { device_class: 'window' }) },
+      states: { ...townhouseStates(), 'binary_sensor.driveway_person': s('on'), 'alarm_control_panel.house': s('pending'), 'binary_sensor.living_room_window': s('on', { device_class: 'window' }) },
       prep: [{ click: '.head [data-tab="security"]' }],
       controls: '#device-tab button', actions: [],
     },

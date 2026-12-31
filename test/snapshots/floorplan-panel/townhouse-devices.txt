@@ -350,6 +350,8 @@
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
+<div id="bd-drive-camera" class="bd " aria-label="Driveway · Ready" data-camera="drive-camera" data-kind="camera" data-on="security" role="button" style="left:71.915%;top:75.800%" tabindex="0">
+<ha-icon icon="mdi:cctv"></ha-icon></div>
 <div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" data-on="security" role="button" style="left:19.149%;top:9.000%" tabindex="0">
 <ha-icon icon="mdi:lock"></ha-icon></div>
 <div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" data-on="security" role="button" style="left:89.362%;top:62.000%" tabindex="0">
@@ -493,6 +495,11 @@
 <ha-icon icon="mdi:tumble-dryer"></ha-icon>Dryer · Cooling down</div>
 <div class="btns">
 <button class="btn" data-wash="dryer">Details</button></div></div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:cctv"></ha-icon>Driveway · Ready</div>
+<div class="btns">
+<button class="btn" data-camera="drive-camera">Live view</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Side door · Unlocked</div>
@@ -709,7 +716,7 @@
 [1] data-e=vacuum.downstairs data-act=more "More"
   tap 1: more-info vacuum.downstairs
 [2] data-wash=dishwasher "Details"
-  tap 1: html -249 +58 8541d51a
+  tap 1: html -254 +58 837d43da
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -717,7 +724,7 @@
 [3] data-e=media_player.living_room_tv data-act=more "More"
   tap 1: more-info media_player.living_room_tv
 [4] data-wash=dryer "Details"
-  tap 1: html -249 +58 8541d51a
+  tap 1: html -254 +58 837d43da
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

@@ -6,6 +6,9 @@ import { CARD, onlyFor, PANEL, px, SOFT, TYPE, withoutBlur } from '../../ui/styl
 export const overlayCss = `
   .overlay{position:absolute;inset:0;z-index:2;display:none;flex-direction:column;gap:12px;outline:none}
   .overlay.open{display:flex}
+  .over-camera .over-head>b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .camera-feed{flex:1;min-height:0;display:grid;grid-template:100% / 100%;place-items:center;overflow:hidden;background:#000;border-radius:16px}
+  .camera-feed>*{width:100%;height:100%;min-height:0;--ha-card-background:#000;--ha-card-border-width:0}
   .overlay.leaving{pointer-events:none}
   .overlay.moving{overflow:visible clip}
   .moving .tiles{overflow:visible}

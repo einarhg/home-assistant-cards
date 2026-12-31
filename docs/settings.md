@@ -177,7 +177,7 @@ Use the shared fields below and the fields for the chosen `kind`. Each kind spec
 | `room` | ID | Where it is. Its controls are in that room's sheet |
 | `at` | 2 numbers | Where it is on the plan. For a robot: its dock |
 | `at_portrait` | 2 numbers | Another place when the plan is turned a quarter |
-| `tab` | `security`, `energy` | The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0 |
+| `tab` | `security`, `energy` | The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0 |
 
 ### Kind `vacuum`
 
@@ -242,6 +242,14 @@ Use the shared fields below and the fields for the chosen `kind`. Each kind spec
 | `also` | list of `media_player.…` | Other players that are the same TV. It is on when any of them is |
 | `turn` | number | Draws it at `at`, with its light on the floor while it is on. Which way the screen faces, in degrees clockwise: 0 is down the plan, 90 to the left |
 | `width` | number above 0 | How wide that screen is, in plan units. 1.3 metres unless set |
+
+### Kind `camera`
+
+| Field | Value | Description |
+|---|---|---|
+| `entity` * | `camera.…` | Tap its badge for live video. New in 3.6.0 |
+| `motion` | `binary_sensor.…` | On while motion is detected |
+| `person` | `binary_sensor.…` | On while a person is detected. Takes priority over motion |
 
 ### Kind `lock`
 
@@ -329,7 +337,7 @@ Use the shared fields below and the fields for the chosen `kind`. Each kind spec
 |---|---|---|
 | `module` | ID | The device module that knows this brand or integration. Without it the basics work |
 | `parameters` | list of fields below | Numeric settings for this instance of a private module |
-| `entity` * | any entity | Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details |
+| `entity` * | any entity | Any device that is none of these kinds, such as a mower or a charger: the entity that says what it is doing. A tap opens its details |
 | `entities` | by name: any entity | More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes a button with that name |
 | `controls` | by name: `switch.…`, `input_boolean.…`, `number.…`, `input_number.…`, `select.…`, `input_select.…` | What can be set where the device is listed, by names you choose: a switch, a number within its bounds, or one of its choices. A switch waits for a second tap. New in 2.29.0 |
 | `report_minutes` | number above 0 | For how many minutes a reading of `entity` counts. Without news for longer it is no reading, and the cards say since when. Home Assistant tells the cards only about changes, so allow for how long the value may stand still. It counts for good unless set. New in 3.1.0 |

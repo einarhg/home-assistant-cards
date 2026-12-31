@@ -6,6 +6,7 @@ import { say } from '../../core/say.ts';
 import { powerText, wattsOf } from '../../core/power.ts';
 import { cap, humanize } from '../../core/text.ts';
 import type { When } from '../../core/time.ts';
+import { readCamera } from '../../devices/camera.ts';
 import { applianceText, wordsOf } from '../../devices/appliance/index.ts';
 import { coverCommands, coverLook, coverName, coverPosition } from '../../devices/cover.ts';
 import { readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
@@ -46,6 +47,12 @@ export const rows = (title: string, list: Html[]) => (list.length ? sectionHtml(
 export const buttons = (...list: (readonly [look: string, attrs: Attributes, content: Part] | false)[]) =>
   html`<div class="btns">${list.map((b) => (b ? html`<button class="btn${b[0]}" ${attributes(b[1])}>${b[2]}</button>` : ''))}</div>`;
 export const more = (entity: string, text: string, look = ' quiet') => [look, { 'data-act': 'more', 'data-e': entity }, text] as const;
+
+export function cameraRow(hass: HassStates | undefined, camera: Device<'camera'>, { alone }: Look) {
+  const { icon, says, available } = readCamera(hass, camera);
+  return kv(icon, [camera.name, says].join(' · '), buttons(alone || !available ? more(camera.entity, say('More'))
+    : ['', { 'data-camera': camera.id }, say('Live view')]));
+}
 
 export function lockRow(hass: HassStates | undefined, lock: Device<'lock'>) {
   const { entity } = lock;
@@ -173,6 +180,7 @@ function deviceRow(hass: PlayerHass | undefined, device: Device, look: Look, sai
   const { entity, name } = device;
   const plain = (icon: string, says: string) => kv(device.icon ?? icon, [name, says].filter(Boolean).join(' · '), buttons(more(entity, say('More'))));
   switch (device.kind) {
+    case 'camera': return cameraRow(hass, device, look);
     case 'lock': return lockRow(hass, device);
     case 'door': return doorRow(hass, device, true);
     case 'cover': return html`${coverRows(hass, [device])}`;

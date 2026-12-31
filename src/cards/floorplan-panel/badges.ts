@@ -3,6 +3,7 @@
 
 import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
+import { readCamera } from '../../devices/camera.ts';
 import { isUnderWay, isWaiting, readAppliance, runningBadge, wordsOf } from '../../devices/appliance/index.ts';
 import { coverLook, coverPosition } from '../../devices/cover.ts';
 import { DETECTORS, isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
@@ -50,6 +51,7 @@ export function badgesHtml(model: PlanModel) {
       haIcon('mdi:speaker')}<i class="ring"></i><i class="ring r2"></i><span class="st"></span></div>`;
   };
   return [
+    model.placed('camera').map(device => badge(device, readCamera(model.hass, device).icon, { 'data-camera': device.id })),
     model.placed('lock').map((device) => badge(device, 'mdi:lock')),
     model.placed('appliance').map((machine) => badge(machine, machine.icon ?? wordsOf(machine).icon, { 'data-wash': machine.id })),
     model.placed('vacuum').map(robot),
@@ -74,6 +76,10 @@ const TONES: Readonly<Record<Tone, string>> = { '': '', active: 'act', good: 'go
 const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefined, device: Device<K>, model: PlanModel) => void } = {
   door(root, hass, { entity, opening }) {
     if (opening) root.getElementById('dr-' + opening)?.classList.toggle('door-open', stateOf(hass, entity) === 'on');
+  },
+  camera(root, hass, device) {
+    const { active, quiet, says } = readCamera(hass, device);
+    toned(root, device, active ? 'act' : quiet ? '' : 'warn', says);
   },
   lock(root, hass, device) {
     const { tone, icon, word } = readLock(hass, device);
