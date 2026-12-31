@@ -1,7 +1,7 @@
 // The page of the settings on every size of screen: what saves can always be reached, and the keyboard goes where the eye does.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { largerText } from './common.mts';
+import { largerText, resize } from './common.mts';
 import type { Behavior } from './common.mts';
 import { keepSaved } from './home-settings.mts';
 
@@ -25,8 +25,7 @@ const SIZES = [[1280, 800], [1024, 600], [844, 390], [667, 375], [390, 844], [32
 
 async function reachable(page: Page, state: string, buttons: readonly string[]) {
   for (const [width, height] of SIZES) {
-    await page.setViewportSize({ width, height });
-    await page.waitForTimeout(60);
+    await resize(page, width, height);
     const found = await saveButtons(page), where = `${state} at ${width} × ${height}`;
     assert.deepEqual(found.map(({ name }) => name), buttons, where);
     assert.ok(found.every(({ seen, hit }) => seen >= 99 && hit), `${where}: ${JSON.stringify(found)}`);
@@ -78,7 +77,7 @@ export const settingsLayout: Behavior[] = [
       await page.locator('.save>nav [data-a=save]').click();
       await page.locator('.refused').waitFor();
       await reachable(page, 'with a conflict', ['cancel', 'save']);
-      await page.setViewportSize({ width: 667, height: 375 });
+      await resize(page, 667, 375);
       await page.locator('.save>nav [data-a=cancel]').click();
       assert.ok(await page.locator('dialog.discard').isVisible(), 'a real tap on Cancel asks first');
       await page.locator('[data-a=keep]').click();
@@ -92,8 +91,7 @@ export const settingsLayout: Behavior[] = [
       await nameField(page).fill('Washer X');
       await largerText(page, 1.5);
       for (const [width, height] of [[320, 640], [390, 844]] as const) {
-        await page.setViewportSize({ width, height });
-        await page.waitForTimeout(60);
+        await resize(page, width, height);
         const found = await saveButtons(page);
         assert.equal(found.length, 3);
         assert.ok(found.every(({ seen, hit }) => seen >= 99 && hit), `${width}: ${JSON.stringify(found)}`);
@@ -103,8 +101,7 @@ export const settingsLayout: Behavior[] = [
   {
     name: 'the keyboard goes through the settings in the order in which a phone shows them, and back', scenario: 'fine',
     async check(page) {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.waitForTimeout(100);
+      await resize(page, 390, 844);
       await page.locator('[data-a=create]').focus();
       await page.keyboard.press('Tab');
       assert.equal((await focused(page)).does, 'task-search', 'the search is below the button that adds');
@@ -112,8 +109,7 @@ export const settingsLayout: Behavior[] = [
       assert.deepEqual(await walk(page, 'Shift+Tab', 'header'), ['directory', 'page', 'overview', 'header']);
       assert.equal(await page.locator('[tabindex]:not([tabindex="0"],[tabindex="-1"])').count(), 0, 'no order of its own');
       // Beside each other the directory comes first, as it is seen.
-      await page.setViewportSize({ width: 1280, height: 800 });
-      await page.waitForTimeout(100);
+      await resize(page, 1280, 800);
       await page.locator('[name=task-search]').focus();
       assert.deepEqual((await walk(page, 'Tab', 'overview')), ['header', 'directory', 'overview']);
     },
@@ -123,11 +119,11 @@ export const settingsLayout: Behavior[] = [
     async check(page) {
       const places = () => Promise.all(['[name="devices/1/name"]', '[name="devices/1/icon"]', '[data-at="devices/1/entity"]']
         .map(async (one) => (await page.locator(`.field:has(${one})`).first().boundingBox())!));
-      await page.setViewportSize({ width: 1280, height: 800 });
+      await resize(page, 1280, 800);
       const [name, icon, entity] = await places();
       assert.ok(Math.abs(name!.y - icon!.y) < 2 && icon!.x > name!.x + name!.width, 'the name and the icon are a pair');
       assert.ok(entity!.width > name!.width * 1.9, 'the entity has the whole width');
-      await page.setViewportSize({ width: 390, height: 844 });
+      await resize(page, 390, 844);
       const [above, below] = await places();
       assert.ok(below!.y > above!.y + above!.height - 1 && Math.abs(above!.width - below!.width) < 1);
     },

@@ -1,19 +1,10 @@
 // The tabs of the Home Map, as many as a home has: each that shows keeps its name, and the ones without room are behind More.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { largerText } from './common.mts';
+import { largerText, resize } from './common.mts';
 import type { Behavior } from './common.mts';
 
 const SIZES = [[320, 640], [390, 844], [600, 900], [768, 1024], [1024, 768], [1400, 900]] as const;
-/** The browser takes in the size a moment later, and the card once it has heard of it. */
-async function resize(page: Page, width: number, height: number) {
-  await page.setViewportSize({ width, height });
-  await page.waitForFunction((width) => innerWidth === width, width);
-  await page.evaluate(() => new Promise<void>((done) => {
-    const heard = new ResizeObserver(() => { heard.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => done())); });
-    heard.observe(window.testCard().card);
-  }));
-}
 const more = (page: Page) => page.locator('.panels:visible [data-moretabs]'), menu = (page: Page) => page.locator('dialog.more-tabs[open]');
 /** What the bar shows, and what is left for the rest of the top bar. */
 const look = (page: Page) => page.evaluate(() => {

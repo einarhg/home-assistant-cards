@@ -17,6 +17,16 @@ export interface Behavior {
   check(page: Page): Promise<void>;
 }
 
+/** Another size of the window. The browser takes it in a moment later, on a busy computer much later, and the card once it has heard of it. */
+export async function resize(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction(([width, height]) => innerWidth === width && innerHeight === height, [width, height]);
+  await page.evaluate(() => new Promise<void>((done) => {
+    const heard = new ResizeObserver(() => { heard.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => done())); });
+    heard.observe(window.testCard().card);
+  }));
+}
+
 /** Measure CSS pixels directly. Subtracting two rounded screen coordinates in Firefox can turn 44 into 43.999999. */
 export function layoutBox(control: Locator) {
   return control.evaluate((el) => {

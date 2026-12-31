@@ -2,7 +2,7 @@
 // its sizes, and small things on the floor plan in the settings.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { setStates } from './common.mts';
+import { resize, setStates } from './common.mts';
 import type { Behavior } from './common.mts';
 import { keepSaved } from './home-settings.mts';
 
@@ -22,8 +22,7 @@ export const dailyOnMap: Behavior[] = [
   {
     name: 'a small button on the plan takes a finger beside it, and never what is nearer to another one or to a room’s name', scenario: 'townhouse',
     async check(page) {
-      await page.setViewportSize({ width: 1024, height: 768 });
-      await page.waitForTimeout(200);
+      await resize(page, 1024, 768);
       const found = await reaches(page);
       assert.ok(found.length > 8);
       assert.ok(found.every(({ id, middle }) => middle === id), JSON.stringify(found));
@@ -37,8 +36,7 @@ export const dailyOnMap: Behavior[] = [
   {
     name: 'the first control of a picked room is whole on the smallest phone, in a crowded home too', scenario: 'crowded',
     async check(page) {
-      await page.setViewportSize({ width: 320, height: 640 });
-      await page.waitForTimeout(200);
+      await resize(page, 320, 640);
       const rooms = await page.locator('.rchip').evaluateAll((all) => all.filter((el) => (el as HTMLElement).offsetWidth).map(({ id }) => id));
       assert.ok(rooms.length > 10);
       let seen = 0;
@@ -101,8 +99,7 @@ export const dailyOnPanel: Behavior[] = [
     name: 'on every size of wall panel the date is whole or not there, and nothing is below the edge of the screen', scenario: 'home-busy',
     async check(page) {
       for (const [width, height] of [[667, 375], [667, 319], [480, 272]] as const) {
-        await page.setViewportSize({ width, height });
-        await page.waitForTimeout(150);
+        await resize(page, width, height);
         const { date, low, notice } = await page.evaluate(() => {
           const { root } = window.testCard(), when = root.querySelector('.when')!.getBoundingClientRect(), dt = root.querySelector<HTMLElement>('.dt')!;
           const words = document.createRange();
@@ -126,7 +123,7 @@ export const planByList: Behavior[] = [
     name: 'a small piece beside another is picked from a list, stays picked while somebody looks closer or elsewhere, and is where it was put after a save', scenario: 'plan-furniture',
     async check(page) {
       await keepSaved(page);
-      await page.setViewportSize({ width: 390, height: 844 });
+      await resize(page, 390, 844);
       const list = page.locator('select[name=pick]'), options = await list.locator('option').evaluateAll((all) => all.map((el) => [(el as HTMLOptionElement).value, el.textContent!.trim()] as const));
       assert.equal(new Set(options.map(([, name]) => name)).size, options.length, 'no two are called the same');
       const [key, name] = options.find(([value]) => value === 'piece 3')!;
