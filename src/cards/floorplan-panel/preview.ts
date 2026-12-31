@@ -40,7 +40,9 @@ export class PlanPreview extends HTMLElement {
   readonly glow: GlowPart;
   private fit: LabelFit;
   private current?: Picture;
-  private observer = new ResizeObserver(() => this.size());
+  /** In the next frame: what is in it can give it another size at once, which a browser reports as an error. */
+  private observer = new ResizeObserver(() => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => this.size()); });
+  private frame = 0;
   get hass() { return this.model.hass; }
   get floor() { return this.model.floor; }
   get home() { return this.model.home; }
@@ -61,7 +63,7 @@ export class PlanPreview extends HTMLElement {
   }
 
   connectedCallback() { this.observer.observe(this); }
-  disconnectedCallback() { this.observer.disconnect(); this.map.reset(); }
+  disconnectedCallback() { this.observer.disconnect(); cancelAnimationFrame(this.frame); this.map.reset(); }
 
   private pick(event: Event) {
     if (!(event.target instanceof Element)) return;
