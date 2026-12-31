@@ -174,7 +174,6 @@ to{transform:var(--to)}
 .plan>svg:not(.map){pointer-events:none}
 .camera-cone{opacity:.4;transition:opacity .6s}
 .camera-cone.act{opacity:1}
-:host(:is(.lights,.climate,.chores,.collection)) .camera-cones{display:none}
 .over{position:absolute;inset:0;pointer-events:none;isolation:isolate}
 .over>:is(.bd:not(.bad,.warn),.spk){z-index:-1}
 .over>*{pointer-events:auto;position:absolute;transform:translate(-50%,-50%)}
@@ -950,7 +949,8 @@ to{transform:var(--to)}
 :host(.stacked) .stage{flex:none;aspect-ratio:var(--plan);max-height:calc(var(--stH) - var(--tools) - 100px)}
 :host(.stacked.narrow) .stage{max-height:calc(var(--stH) - var(--tools) - 34px)}
 #rc-act{display:flex;flex-flow:row wrap;gap:calc(var(--s,1px)*10)}
-#rc-act .btn{flex:1 1 calc(var(--s,1px)*80);min-width:min-content}
+#rc-act .btn{flex:1 1 calc(var(--s,1px)*80)}
+#rc-act .btn,#rc-act .btn span{min-width:min-content;overflow-wrap:break-word}
 :host(.v2:is(.medium,.compact,.isport)){height:calc(100dvh - var(--kiosk-header-height,var(--header-height,0px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px))}
 :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
 :host(:is(.medium,.compact,.isport)) .head{position:sticky;top:0;z-index:4;margin-inline:calc(-1*var(--edge));padding:var(--edge);-webkit-backdrop-filter:var(--blur,blur(14px));backdrop-filter:var(--blur,blur(14px))}
@@ -1188,6 +1188,7 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 :host(:is(.collection,.security,.energy)) :is(.bulbs,.bulbh,.tvl,.radglow,.steam){opacity:0;pointer-events:none}
 :host(.security) :is(.bd,.camera-cone):not([data-on=security]){opacity:0;visibility:hidden;pointer-events:none}
 :host(.energy) :is(.bd,.camera-cone):not([data-on=energy]){opacity:0;visibility:hidden;pointer-events:none}
+:host(:not(.security,.energy)) .camera-cones{display:none}
 :host(.collection) .bd{visibility:hidden;pointer-events:none}
 .dt .kv{flex-wrap:nowrap}
 .dt .kv .btns{flex:none}

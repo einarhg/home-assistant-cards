@@ -1,4 +1,5 @@
-// What a camera looks at, drawn on the plan: a sector that fades with the distance, and lights up with the camera's badge (badges.ts).
+// What a camera looks at, drawn on the plan: it fades with the distance, and lights up with the camera's badge (badges.ts).
+import { viewCone } from '../../features/floorplan/view-cone.ts';
 import { tabOf } from '../../home/home.ts';
 import { nothing, svg } from '../../ui/html.ts';
 import { SKY } from '../../ui/styles.ts';
@@ -13,15 +14,11 @@ export function cameraCones(model: PlanModel) {
     const { id, direction, angle = ANGLE, range = RANGE } = camera, at = (model.portrait && camera.atPortrait) || camera.at;
     if (!at || direction === undefined) return [];
     const [x, y] = at, radius = range * model.floor.unitsPerMetre;
-    const edge = (degrees: number) => {
-      const turn = degrees * Math.PI / 180;
-      return `${+(x + radius * Math.sin(turn)).toFixed(1)} ${+(y - radius * Math.cos(turn)).toFixed(1)}`;
-    };
-    const sector = `M${x} ${y}L${edge(direction - angle / 2)}A${radius} ${radius} 0 ${angle > 180 ? 1 : 0} 1 ${edge(direction + angle / 2)}Z`;
+    const seen = `M${viewCone(model.floor, { at, direction, angle, radius }).map((corner) => corner.map((n) => +n.toFixed(1)).join(' ')).join('L')}Z`;
     return [svg`<radialGradient id="look-${id}" gradientUnits="userSpaceOnUse" cx=${x} cy=${y} r=${radius}>
         <stop stop-color=${SKY} stop-opacity=".6"></stop><stop offset=".55" stop-color=${SKY} stop-opacity=".3"></stop>
         <stop offset="1" stop-color=${SKY} stop-opacity="0"></stop></radialGradient>
-      <path class="camera-cone" id="cone-${id}" data-on=${tabOf(camera) ?? nothing} d=${sector} fill="url(#look-${id})"></path>`];
+      <path class="camera-cone" id="cone-${id}" data-on=${tabOf(camera) ?? nothing} d=${seen} fill="url(#look-${id})"></path>`];
   });
   return cones.length ? svg`${cones}` : '';
 }

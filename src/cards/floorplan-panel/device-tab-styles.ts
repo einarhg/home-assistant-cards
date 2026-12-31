@@ -7,7 +7,7 @@ import { energyCss } from '../../features/energy/view.ts';
 import { guardsCss } from '../../features/warnings/guards.ts';
 import { onlyFor, px } from '../../ui/styles.ts';
 
-const OPEN = `:is(.collection,${DEVICE_TABS.map((tab) => `.${tab}`).join()})`;
+const ITS = DEVICE_TABS.map((tab) => `.${tab}`).join(), OPEN = `:is(.collection,${ITS})`;
 
 export const deviceTabCss = `
   :host(:not(${OPEN})) .dt{display:none!important}
@@ -17,6 +17,7 @@ export const deviceTabCss = `
     :is(.fx,.spk,.cinema,.vdot,.vtrail){opacity:0;visibility:hidden;pointer-events:none}
     :is(.bulbs,.bulbh,.tvl,.radglow,.steam){opacity:0;pointer-events:none}`)}
   ${DEVICE_TABS.map((tab) => `:host(.${tab}) :is(.bd,.camera-cone):not([data-on=${tab}]){opacity:0;visibility:hidden;pointer-events:none}`).join('')}
+  :host(:not(${ITS})) .camera-cones{display:none}
   :host(.collection) .bd{visibility:hidden;pointer-events:none}
   .dt .kv{flex-wrap:nowrap}
   .dt .kv .btns{flex:none}

@@ -114,7 +114,7 @@ const devices = {
     ...device, kind: oneOf('camera'), entity: about('Tap its badge for live video. New in 3.6.0', entity('camera')),
     motion: maybe(about('On while motion is detected', entity('binary_sensor'))),
     person: maybe(about('On while a person is detected. Takes priority over motion', entity('binary_sensor'))),
-    direction: maybe(about('Which way it looks, which draws a cone on the plan: 0 is up the plan, 90 to the right. New in 3.6.0', number)),
+    direction: maybe(about('Which way it looks, which draws a cone on Security: 0 is up the plan, 90 to the right. New in 3.6.0', number)),
     angle: maybe(about('How wide it sees, in degrees. 90 unless set. Only with `direction`', viewAngle)),
     range: maybe(about('How far the cone reaches on the plan, in metres. 4 unless set. Only with `direction`', positive)),
   }),

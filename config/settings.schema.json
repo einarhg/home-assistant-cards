@@ -1005,7 +1005,7 @@
               },
               "direction": {
                 "type": "number",
-                "description": "Which way it looks, which draws a cone on the plan: 0 is up the plan, 90 to the right. New in 3.6.0"
+                "description": "Which way it looks, which draws a cone on Security: 0 is up the plan, 90 to the right. New in 3.6.0"
               },
               "angle": {
                 "type": "number",

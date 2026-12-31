@@ -321,7 +321,7 @@
 <stop stop-color="#7dd3fc" stop-opacity=".6"></stop>
 <stop offset=".55" stop-color="#7dd3fc" stop-opacity=".3"></stop>
 <stop offset="1" stop-color="#7dd3fc" stop-opacity="0"></stop></radialGradient>
-<path id="cone-drive-camera" class="camera-cone" d="M676 758L919.8 1106.1A425 425 0 0 1 432.2 1106.1Z" data-on="security" fill="url(#look-drive-camera)"></path></g></svg>
+<path id="cone-drive-camera" class="camera-cone" d="M676 758L919.8 1106.1L901.2 1118.4L882 1129.7L862.3 1140L842.1 1149.2L821.4 1157.4L800.3 1164.4L778.8 1170.4L757.1 1175.2L735.1 1178.9L713 1181.4L690.8 1182.7L668.6 1182.9L646.4 1182L624.2 1179.8L622.5 1179.6L670 805L667.7 805L665.1 805L662.5 805L659.8 805L657 805L654.1 805L651 805L647.8 805L644.3 805L643.1 805Z" data-on="security" fill="url(#look-drive-camera)"></path></g></svg>
 <div id="over" class="over">
 <div id="rc0" class="rchip sm" data-room="0" role="button" style="left:13.298%;top:34.000%" tabindex="0">
 <div class="n">
@@ -565,7 +565,7 @@
 
 ## Buttons
 [0] data-heater=boiler "Details"
-  tap 1: status ""; html -310 +265 b4fb9c9e
+  tap 1: status ""; html -310 +265 5964ee14
     - <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(…
     - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">

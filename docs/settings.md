@@ -251,7 +251,7 @@ Use the shared fields below and the fields for the chosen `kind`. Each kind spec
 | `entity` * | `camera.…` | Tap its badge for live video. New in 3.6.0 |
 | `motion` | `binary_sensor.…` | On while motion is detected |
 | `person` | `binary_sensor.…` | On while a person is detected. Takes priority over motion |
-| `direction` | number | Which way it looks, which draws a cone on the plan: 0 is up the plan, 90 to the right. New in 3.6.0 |
+| `direction` | number | Which way it looks, which draws a cone on Security: 0 is up the plan, 90 to the right. New in 3.6.0 |
 | `angle` | number above 0 | How wide it sees, in degrees. 90 unless set. Only with `direction` |
 | `range` | number above 0 | How far the cone reaches on the plan, in metres. 4 unless set. Only with `direction` |
 

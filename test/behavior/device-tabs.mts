@@ -19,7 +19,7 @@ export const deviceTabs: Behavior[] = [
       assert.match(await cone.getAttribute('d') ?? '', /^M676 758L/);
       assert.equal(await cone.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
       assert.ok(await cone.evaluate(el => el.classList.contains('act')), 'person detection lights the cone');
-      for (const [name, shown] of [['lights', false], ['energy', false], ['home', true], ['security', true]] as const) {
+      for (const [name, shown] of [['lights', false], ['energy', false], ['home', false], ['security', true]] as const) {
         await tab(page, name).click();
         assert.equal(await cone.evaluate((el) => el.checkVisibility({ visibilityProperty: true })), shown, `the cone on ${name}`);
       }

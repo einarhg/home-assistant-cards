@@ -390,7 +390,7 @@ Two tabs that a home picks and fills with its own devices. They are only there w
 - **On Security** are the locks, cameras, doors to the outside and detectors, without any setting. Everything else says so with
   [`tab`](settings.md#devices): an alarm system, a garage door, a window.
 - Tap a [camera](tabs.md#cameras) badge or **Live view** to watch over the plan. **More** opens Home Assistant’s details. Close the overlay to stop viewing.
-  A configured field-of-view cone brightens when the camera detects motion or a person.
+  The Security tab also draws [what a camera sees](tabs.md#cameras), brighter while it detects motion or a person.
 - **On Energy** is what says so: a meter, solar panels, a battery, a charger, a boiler.
 - **Security begins with a few counts** of what is on the tab: "1 unlocked, 1 locked", "4 clear, 1 unavailable". The group with the worst in it is first. A
   device that doesn't answer is counted as unavailable, never as locked, closed or clear. [What counts as what](tabs.md#the-counts-on-security).

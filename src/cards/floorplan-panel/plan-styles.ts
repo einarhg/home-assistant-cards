@@ -31,7 +31,6 @@ export const planCss = [
   '.plan>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
   '.plan>svg:not(.map){pointer-events:none}',
   '.camera-cone{opacity:.4;transition:opacity .6s}.camera-cone.act{opacity:1}',
-  ':host(:is(.lights,.climate,.chores,.collection)) .camera-cones{display:none}',
   '.over{position:absolute;inset:0;pointer-events:none;isolation:isolate}',
   // Below the rooms' names, unless it needs somebody
   '.over>:is(.bd:not(.bad,.warn),.spk){z-index:-1}',
