@@ -38,7 +38,8 @@ const nameField = (page: Page) => page.locator('[name="devices/1/name"]');
 /** What has the keyboard, by what it does, and how far down it begins. */
 const focused = (page: Page) => page.evaluate(() => {
   const el = window.testCard().root.activeElement as HTMLElement | null;
-  const part = !el ? '' : el.closest('header') ? 'header' : el.closest('.overview') ? 'overview' : el.closest('.task-list') ? 'directory' : el.closest('.dock') ? 'dock' : 'page';
+  // Firefox stops at a box that scrolls, before what is in it.
+  const part = !el ? '' : el.matches('.body,.scroll,.content,.task-list') ? 'scroller' : el.closest('header') ? 'header' : el.closest('.overview') ? 'overview' : el.closest('.task-list') ? 'directory' : el.closest('.dock') ? 'dock' : 'page';
   return { part, does: el?.getAttribute('name') ?? el?.dataset.a ?? el?.localName ?? '' };
 });
 async function walk(page: Page, key: 'Tab' | 'Shift+Tab', until: string) {
@@ -46,7 +47,7 @@ async function walk(page: Page, key: 'Tab' | 'Shift+Tab', until: string) {
   for (let n = 0; n < 60; n++) {
     await page.keyboard.press(key);
     const { part } = await focused(page);
-    if (part && parts.at(-1) !== part) parts.push(part);
+    if (part && part !== 'scroller' && parts.at(-1) !== part) parts.push(part);
     if (part === until || !part) break;
   }
   return parts;

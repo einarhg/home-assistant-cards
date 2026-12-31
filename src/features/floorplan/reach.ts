@@ -15,6 +15,6 @@ export function reachOf(buttons: readonly Box[], others: readonly Box[] = []): n
     // Two that both grow meet in the middle. A name doesn't grow.
     const toButtons = Math.min(Infinity, ...buttons.map((other, i) => (i === n ? Infinity : between(one, other) / 2)));
     const toOthers = Math.min(Infinity, ...others.map((other) => between(one, other)));
-    return Math.max(0, Math.floor(Math.min(wants, toButtons, toOthers)));
+    return Math.max(0, Math.floor(10 * Math.min(wants, toButtons, toOthers)) / 10);
   });
 }
