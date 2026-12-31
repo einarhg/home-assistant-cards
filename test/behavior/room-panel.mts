@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import type { Settings } from '../../config/load.mts';
 import { CAST } from '../states.mts';
-import { fitsPanel, fitsPhone, rollingTap, setState, SMOKE } from './common.mts';
+import { fitsPanel, fitsPhone, inNoTime, rollingTap, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'movie-shelf', 'movie-shelf-lights', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm', 'alarm-simple'].map(fitsPanel),
@@ -107,10 +107,14 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'a finger that rolls on a button with a second tap doesn’t give both', scenario: 'home-day', finger: true,
   async check(page) {
-    for (const [pixels, calls] of [[4, 0], [20, 1]] as const) {
-      await rollingTap(page, '.chips [data-act=emptied]', pixels);
-      assert.equal(await page.evaluate(() => window.calls.length), calls);
-    }
+    // It scrolls under a finger until it has seen that it fills the screen, and a second tap has only three seconds: on a busy computer that isn't much.
+    await page.waitForFunction(() => window.testCard().card.classList.contains('whole'));
+    await inNoTime(page, async () => {
+      for (const [pixels, calls] of [[4, 0], [20, 1]] as const) {
+        await rollingTap(page, '.chips [data-act=emptied]', pixels);
+        assert.equal(await page.evaluate(() => window.calls.length), calls);
+      }
+    });
   },
 }, {
   name: 'what was tapped shows before Home Assistant says so, and a second tap undoes it', scenario: 'home-busy',
