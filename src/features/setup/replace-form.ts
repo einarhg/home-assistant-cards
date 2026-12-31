@@ -13,7 +13,7 @@ import { DraftForm } from './form.ts';
 import type { FormField } from './form.ts';
 import type { SetupHass } from './inventory.ts';
 import { hides } from './ignored-form.ts';
-import { rolesOf } from './fields/device-parts.ts';
+import { rolesOf } from './descriptors.ts';
 import { pathOf } from './fields/paths.ts';
 import { deviceName, placeName } from './fields/words.ts';
 import { ignoredOf, pathsOf, placeOf, withReplaced } from './places.ts';

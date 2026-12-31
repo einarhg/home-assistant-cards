@@ -2,21 +2,13 @@
 // one text without imports, so modules/<id>.js is made from source/<id>.js, with all that it imports inside it.
 
 import { build } from 'esbuild';
-import { createHash } from 'node:crypto';
+import { isUntouched, plain, sumOf } from '../config/generated.mts';
+export { isUntouched } from '../config/generated.mts';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { folderOf } from '../config/load.mts';
 import { isRecord } from '../src/home/rules.ts';
 
 const SOURCE = /^([a-z][a-z0-9_-]*)\.js$/;
-const MADE = /^\/\/ @ts-nocheck\n\/\/ Made from source\/[^,\n]+, ([0-9a-f]{12})\. .*\n/;
-const plain = (text: string) => text.replace(/\r\n/g, '\n').trim();
-const sumOf = (code: string) => createHash('sha256').update(plain(code)).digest('hex').slice(0, 12);
-
-/** Whether a file is as it was made. Git may have changed how its lines end. */
-export function isUntouched(file: string) {
-  const text = plain(file), [head, sum] = MADE.exec(text) ?? [];
-  return !!head && sumOf(text.slice(head.length)) === sum;
-}
 
 /** One module as one text. */
 async function bundle(folder: string, id: string) {

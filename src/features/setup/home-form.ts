@@ -10,7 +10,7 @@ import { GUIDE } from '../../ui/trouble.ts';
 import { withIds } from './draft.ts';
 import { DraftForm } from './form.ts';
 import { sorted, sortHandle } from './sorting.ts';
-import { builtIns } from './fields/choices.ts';
+import { builtIns } from './descriptors.ts';
 import { valueAt } from './fields/paths.ts';
 import { roomNames } from './fields/words.ts';
 

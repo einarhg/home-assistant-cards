@@ -10,7 +10,7 @@ import { haIcon } from '../../ui/icon.ts';
 import { optionHtml } from '../../ui/option.ts';
 import { BAD, EDGE, px, SOFT, TYPE } from '../../ui/styles.ts';
 import { entityName, entitySays, searchHtml } from './entities.ts';
-import { rolesOf } from './fields/device-parts.ts';
+import { rolesOf } from './descriptors.ts';
 import { pathOf } from './fields/paths.ts';
 import { deviceName, placeName } from './fields/words.ts';
 import type { FormField } from './form.ts';

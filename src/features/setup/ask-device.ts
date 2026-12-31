@@ -7,7 +7,7 @@ import type { EntityFacts, Role } from '../../devices/facts.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions } from '../../home/used.ts';
 import { html } from '../../ui/html.ts';
-import { rolesOf } from './fields/device-parts.ts';
+import { rolesOf } from './descriptors.ts';
 import { deviceName } from './fields/words.ts';
 import { inventory } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
