@@ -12,7 +12,10 @@ const SLIPS = 4;
 /** This near to the edge of what scrolls, in pixels, a dragged thing makes it scroll, so many of them at a time. */
 const EDGE = 56, SPEED = 9;
 
-/** The handle of thing `n` of `count` in the list `at`. Nothing where there is only one. What moves with it has `data-sorts=${at}`. */
+/**
+ * The handle of thing `n` of `count` in the list `at`. Nothing where there is only one. What moves with it has `data-sorts=${at}`, and what is open in
+ * such a thing `data-folds=${at}`: that is folded while something in this list is dragged, and in no other.
+ */
 export const sortHandle = (at: string, n: number, count: number, name: string): Html | '' => (count < 2 ? '' : html`<button class="sort"
   data-sort=${at} data-n=${n} aria-label=${say('Move {name}, {n} of {count}', { name, n: n + 1, count })}
   title=${say('Drag it to its place, or use the arrow keys')}>${haIcon('mdi:drag')}</button>`);
@@ -36,7 +39,12 @@ export function placeFor(boxes: readonly Box[], n: number, by: number) {
 }
 
 interface Held { handle: HTMLElement; pointer: number; x: number; y: number; last: number; going?: Going }
-interface Going { items: HTMLElement[]; boxes: Box[]; n: number; to: number; start: number; from: number; scroller: HTMLElement | undefined; frame: number }
+interface Going {
+  items: HTMLElement[]; boxes: Box[]; n: number; to: number; start: number; from: number; scroller: HTMLElement | undefined; frame: number;
+  folded: HTMLElement[];
+  /** Where the handle was on the screen before anything was folded. */
+  was: number;
+}
 
 /** Takes care of every handle below `root`. `moved`: something has another place, and the form is to know. */
 export function listenForSorting(root: ShadowRoot, moved: (data: DOMStringMap) => void) {
@@ -66,20 +74,25 @@ export function listenForSorting(root: ShadowRoot, moved: (data: DOMStringMap) =
     ev.stopImmediatePropagation();
     end(false);
   };
-  const begin = ({ handle }: Held): Going => {
+  const begin = ({ handle, y }: Held): Going | undefined => {
     drop();
+    const at = handle.dataset.sort!, items = itemsOf(at), n = items.findIndex((item) => item.contains(handle));
+    if (n < 0) return undefined;
     window.addEventListener('keydown', escape, true);
-    // What is open in a list is folded meanwhile (.sorting): it would be longer than all else in it.
-    main()?.classList.add('sorting');
-    const items = itemsOf(handle.dataset.sort!), n = items.findIndex((item) => item.contains(handle));
-    const boxes = items.map((item) => { const { top, bottom } = item.getBoundingClientRect(); return { top, bottom }; });
     let scroller = handle.parentElement ?? undefined;
     while (scroller && !(scroller.scrollHeight > scroller.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(scroller).overflowY))) {
       scroller = scroller.parentElement ?? undefined;
     }
+    const was = handle.getBoundingClientRect().top;
+    // What is open in this list would be longer than all else in it.
+    const folded = [...root.querySelectorAll<HTMLElement>(`[data-folds="${CSS.escape(at)}"]`)];
+    for (const open of folded) open.classList.add('folded');
+    main()?.classList.add('sorting');
+    // The page is shorter now. It scrolls along, so that the thing stays below the finger as far as it can: only what the finger does moves it.
+    if (scroller) scroller.scrollTop += handle.getBoundingClientRect().top - was;
+    const boxes = items.map((item) => { const { top, bottom } = item.getBoundingClientRect(); return { top, bottom }; });
     items[n]!.classList.add('held');
-    const { top, bottom } = handle.getBoundingClientRect();
-    return { items, boxes, n, to: n, start: (top + bottom) / 2, from: scroller?.scrollTop ?? 0, scroller, frame: 0 };
+    return { items, boxes, n, to: n, start: y, from: scroller?.scrollTop ?? 0, scroller, frame: 0, folded, was };
   };
   const draw = ({ last, going }: Held) => {
     if (!going) return;
@@ -115,7 +128,10 @@ export function listenForSorting(root: ShadowRoot, moved: (data: DOMStringMap) =
       item.classList.remove('held');
       item.style.transform = '';
     }
-    if (counts) put(handle.dataset.sort!, going.n, going.to);
+    for (const open of going.folded) open.classList.remove('folded');
+    if (counts && going.to !== going.n) return put(handle.dataset.sort!, going.n, going.to);
+    // It came to nothing: the page is where it was, however far it has scrolled meanwhile.
+    if (going.scroller) going.scroller.scrollTop += handle.getBoundingClientRect().top - going.was;
   };
 
   root.addEventListener('pointerdown', (ev) => {
@@ -129,9 +145,11 @@ export function listenForSorting(root: ShadowRoot, moved: (data: DOMStringMap) =
     held.last = ev.clientY;
     if (!held.going) {
       if (Math.hypot(ev.clientX - held.x, ev.clientY - held.y) < SLIPS) return;
+      const going = begin(held);
+      if (!going) return void (held = undefined);
       held.handle.setPointerCapture(ev.pointerId);
-      held.going = begin(held);
-      held.going.frame = requestAnimationFrame(scroll);
+      held.going = going;
+      going.frame = requestAnimationFrame(scroll);
     }
     draw(held);
   });
@@ -173,6 +191,7 @@ export const sortingCss = `
   .sorting,.sorting *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
   .sorting [data-sorts]{transition:transform .16s}
   .sorting [data-sorts].held{transition:none;position:relative;z-index:3;border-radius:14px;box-shadow:0 8px 22px #04081499;background:#1c3049}
-  .sorting :is(.item>:not(.lead),.picker-list .part){display:none}
+  /* It keeps its width and its layout: Safari would make the fields higher than before, once they are back from display:none. */
+  .folded{height:0!important;min-height:0!important;margin-block:0!important;padding-block:0!important;overflow:hidden!important;visibility:hidden}
   @media(prefers-reduced-motion:reduce){.sorting [data-sorts]{transition:none}}
 `;

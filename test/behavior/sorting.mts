@@ -17,11 +17,15 @@ const middle = async (page: Page, list: string, n: number) => {
 };
 /** Drags the handle of thing `n` to where the one of thing `to` is, and past it. */
 async function drag(page: Page, list: string, n: number, to: number, held?: () => Promise<unknown>) {
-  const [x, y] = await middle(page, list, n), [, end] = await middle(page, list, to);
+  await handles(page, list).nth(n).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const [x, y] = await middle(page, list, n), way = Math.sign(to - n);
   await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(x + 3, y + Math.sign(end - y) * 8, { steps: 2 });
-  await page.mouse.move(x + 3, end + Math.sign(end - y) * 4, { steps: 5 });
+  await page.mouse.move(x + 3, y + way * 8, { steps: 2 });
+  await page.locator('.held').waitFor();
+  // What was open is folded now, so the other one may be somewhere else.
+  const [, end] = await middle(page, list, to);
+  await page.mouse.move(x + 3, end + way * 4, { steps: 5 });
   await held?.();
   await page.mouse.up();
 }
@@ -68,6 +72,94 @@ export const sorting: Behavior[] = [
       await page.locator('.save [data-a=save]').click();
       await page.locator('.saved').waitFor();
       assert.deepEqual(ids(await page.evaluate(() => window.settings as never)), [was[1], was[2], was[0], ...was.slice(3)]);
+    },
+  },
+  {
+    name: 'a list within a list is dragged too: the devices of a section, and the sections of a collection, both ways, and saved', scenario: 'form-collections',
+    async check(page) {
+      await resize(page, 1280, 900);
+      await keepSaved(page);
+      const list = 'home/collections/0/sections/0/devices', sections = 'home/collections/0/sections';
+      const section = page.locator(`[data-do=f-item][data-at="${sections}/0"]`);
+      if (await section.getAttribute('aria-expanded') !== 'true') await section.click();
+      const before = await names(page, list);
+      assert.ok(before.length > 1);
+      const isThere = async () => {
+        const boxes = await handles(page, list).evaluateAll((all) => all.map((el) => { const { width, height } = el.getBoundingClientRect(); return Math.min(width, height); }));
+        assert.ok(boxes.every((side) => side >= 43.9), `the handles are there while one is held: ${boxes.join()}`);
+        assert.ok(await page.locator(`[name="${sections}/0/name"]`).isVisible(), 'and what is beside the list');
+        assert.ok(await page.locator('.save [data-a=save]').isDisabled(), 'nothing has changed yet');
+      };
+      await drag(page, list, 0, 1, isThere);
+      const [a, b, ...rest] = before;
+      assert.deepEqual(await names(page, list), [b, a, ...rest]);
+      assert.equal(await page.evaluate(() => window.testCard().root.activeElement?.getAttribute('aria-label')), `Move ${a!}, 2 of ${before.length}`);
+      await drag(page, list, 1, 0);
+      assert.deepEqual(await names(page, list), before);
+      await drag(page, list, 0, 1);
+      // Another section, and then the two change places while one of them is open.
+      await page.locator(`[data-do=f-add][data-at="${sections}"]`).click();
+      await page.locator(`[name="${sections}/1/name"]`).fill('Second');
+      const [first] = await names(page, sections);
+      await drag(page, sections, 0, 1);
+      assert.deepEqual(await names(page, sections), ['Second', first]);
+      await drag(page, sections, 1, 0);
+      assert.deepEqual(await names(page, sections), [first, 'Second']);
+      assert.ok(await isStill(page));
+      type Home = { home: { collections: { sections: { name: string; devices?: string[] }[] }[] } };
+      const saved = () => page.evaluate(() => window.settings as never) as Promise<Home>, was = (await saved()).home.collections;
+      await page.locator('.save [data-a=save]').click();
+      await page.locator('.saved').waitFor();
+      const now = (await saved()).home.collections, [x, y, ...others] = was[0]!.sections[0]!.devices!;
+      assert.deepEqual(now[0]!.sections.map(({ name }) => name), [...was[0]!.sections.map(({ name }) => name), 'Second']);
+      assert.deepEqual(now[0]!.sections[0]!.devices, [y, x, ...others]);
+      assert.deepEqual(now.slice(1), was.slice(1));
+    },
+  },
+  {
+    name: 'a drag that comes to nothing leaves the page where it was: let go at once, Escape, a lost finger, and after the list has scrolled', scenario: 'fine',
+    async check(page) {
+      await resize(page, 1280, 800);
+      await page.locator('.tasks [data-a=devices]').click();
+      await page.locator('[data-do=open][data-n="1"]').click();
+      const before = await names(page, 'devices'), third = handles(page, 'devices').nth(2);
+      await third.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      const top = async () => (await third.boundingBox())!.y, was = await top();
+      const calm = async (how: string) => {
+        await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+        assert.ok(Math.abs(await top() - was) < 4, `${how}: from ${was} to ${await top()}`);
+        assert.ok(await isStill(page), how);
+        assert.deepEqual(await names(page, 'devices'), before, how);
+        assert.equal(await page.locator('[data-do=open][aria-expanded=true]').getAttribute('data-n'), '1', `${how}: what was open is open`);
+        assert.ok(await page.locator('.save [data-a=save]').isDisabled(), how);
+      };
+      const hold = async (by: number) => {
+        const [x, y] = await middle(page, 'devices', 2);
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y + by, { steps: 4 });
+        await page.locator('.held').waitFor();
+      };
+      for (const round of ['once', 'twice']) {
+        await hold(7);
+        await page.mouse.up();
+        await calm(`let go ${round}`);
+        await hold(60);
+        await page.keyboard.press('Escape');
+        await page.mouse.up();
+        await calm(`Escape ${round}`);
+        assert.match(await page.locator('header h2').innerText(), /Devices/);
+      }
+      await hold(30);
+      await third.evaluate((el) => el.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, composed: true, pointerId: 1, isPrimary: true })));
+      await page.mouse.up();
+      await calm('a lost finger');
+      await hold(700);
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Escape');
+      await page.mouse.up();
+      await calm('after the list has scrolled');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   },
   {
@@ -126,7 +218,6 @@ export const sorting: Behavior[] = [
       await page.locator('.tasks [data-a=devices]').click();
       const before = await names(page, 'devices');
       await page.locator('[data-do=open][data-n="1"]').click();
-      await handles(page, 'devices').first().scrollIntoViewIfNeeded();
       await drag(page, 'devices', 0, 1);
       const [a, b, ...rest] = before;
       assert.deepEqual(await names(page, 'devices'), [b, a, ...rest]);

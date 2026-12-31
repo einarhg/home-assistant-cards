@@ -57,7 +57,7 @@ function partsHtml(form: Fields, { at, label, value }: Place, about: About) {
     const called = name || id ? String(name || id) : say(what ?? 'New');
     return html`<div class="item" data-sorts=${at}><div class="lead"><button class="btn" data-do="f-item" data-at=${path} aria-expanded=${open}><span>${
       called}</span>${icon ? haIcon(String(icon)) : ''}${haIcon(`mdi:chevron-${open ? 'up' : 'down'}`)}</button>${
-      sortHandle(at, n, items.length, called)}</div>${open ? html`${form.html(path)}${dropHtml(path)}` : ''}</div>`;
+      sortHandle(at, n, items.length, called)}</div>${open ? html`<div class="inside" data-folds=${at}>${form.html(path)}${dropHtml(path)}</div>` : ''}</div>`;
   })}${addHtml(at, say(label.add ?? 'Add one'))}`, { label: false });
 }
 

@@ -116,6 +116,7 @@ export const widgetsCss = `
   .room details{padding:0}
   .room details[open]{display:grid;gap:14px;padding-bottom:8px}
   .item{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .inside{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
   .lead{display:flex;align-items:center;gap:6px}
   .lead>.btn{flex:1;min-width:0}
   .item:has(>.lead>.btn[aria-expanded=true]){padding-bottom:10px}

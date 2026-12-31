@@ -94,8 +94,8 @@ export abstract class ListForm<T extends object> extends DraftForm {
 
   private openHtml(item: T, n: number) {
     const instead = this.instead(item);
-    if (instead) return html`<div class="room part">${instead}</div>`;
-    return html`<div class="room part">${this.notes(item)}${this.topics.map(({ title, keys, id }) =>
+    if (instead) return html`<div class="room part" data-folds=${this.key}>${instead}</div>`;
+    return html`<div class="room part" data-folds=${this.key}>${this.notes(item)}${this.topics.map(({ title, keys, id }) =>
       html`<section class="room" data-group-id=${id}><h3>${say(title)}</h3>
         ${this.fields.html(`${this.key}/${n}`, { ...(keys.length ? { only: keys } : { without: identity }), notes: this.below(item) })}</section>`)}
       <nav class="btns">${this.more(item, n)}<button class="btn" data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
