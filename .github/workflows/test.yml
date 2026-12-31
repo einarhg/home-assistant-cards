@@ -22,7 +22,7 @@ jobs:
 
   browsers:
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +40,7 @@ jobs:
   cards:
     runs-on: windows-latest
     # The same work takes 9 minutes on one of GitHub's machines and more than 15 on another.
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

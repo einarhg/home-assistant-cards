@@ -12,7 +12,8 @@ permissions:
 jobs:
   release:
     runs-on: windows-latest
-    timeout-minutes: 15
+    # A test version from a branch runs every test here first. That alone takes up to a quarter of an hour.
+    timeout-minutes: 35
     defaults:
       run:
         shell: bash
