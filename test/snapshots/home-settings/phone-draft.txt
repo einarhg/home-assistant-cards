@@ -81,65 +81,66 @@
 <div class="first-draft">
 <p>Made from what Home Assistant knows. Nothing is saved yet, and nothing changes in Home Assistant. What you leave open can be decided any time later.</p>
 <ul class="tally">
-<li><b>1</b>Rooms</li>
-<li><b>10</b>Devices</li>
-<li><b>46</b>To look at</li></ul>
+<li data-status="open"><b>46</b>To look at</li>
+<li data-status="later"><b>0</b>For later</li>
+<li data-status="done"><b>0</b>Decided</li></ul>
+<nav class="btns fd-now">
 <button class="btn go" data-do="fd-next">
-<ha-icon icon="mdi:arrow-down"></ha-icon>Go to the next open one</button>
+<ha-icon icon="mdi:arrow-down"></ha-icon>Review next item</button></nav>
 <details class="fd-group" data-group-id="place" open="">
 <summary>
-<ha-icon icon="mdi:map-marker-question-outline"></ha-icon><span>In no room yet<small>39 things to look at</small></span><b>39</b></summary>
+<ha-icon icon="mdi:map-marker-question-outline"></ha-icon><span>Unassigned devices<small>39 things to look at</small></span><b>39</b></summary>
 <ul>
-<li data-item="unplaced/climate.demo_bathroom_thermostat">
+<li data-item="unplaced/climate.demo_bathroom_thermostat" data-status="open">
 <div class="fd-what"><b>Bathroom thermostat</b><span>24.9°</span><small>In no room, its temperature is on no screen.</small></div>
 <select aria-label="Bathroom thermostat · 24.9°" data-key="unplaced/climate.demo_bathroom_thermostat" name="fd">
 <option selected="" value="">Not decided</option>
 <option value="kitchen">Kitchen</option></select>
 <nav class="btns">
 <button class="btn quiet" aria-label="Decide later: Bathroom thermostat · 24.9°" data-do="fd-later" data-key="unplaced/climate.demo_bathroom_thermostat">Decide later</button></nav></li>
-<li data-item="unplaced/climate.demo_bedroom_thermostat">
+<li data-item="unplaced/climate.demo_bedroom_thermostat" data-status="open">
 <div class="fd-what"><b>Bedroom thermostat</b><span>19.7°</span><small>In no room, its temperature is on no screen.</small></div>
 <select aria-label="Bedroom thermostat · 19.7°" data-key="unplaced/climate.demo_bedroom_thermostat" name="fd">
 <option selected="" value="">Not decided</option>
 <option value="kitchen">Kitchen</option></select>
 <nav class="btns">
 <button class="btn quiet" aria-label="Decide later: Bedroom thermostat · 19.7°" data-do="fd-later" data-key="unplaced/climate.demo_bedroom_thermostat">Decide later</button></nav></li>
-<li data-item="unplaced/climate.demo_living_room_thermostat">
+<li data-item="unplaced/climate.demo_living_room_thermostat" data-status="open">
 <div class="fd-what"><b>Living room thermostat</b><span>22.4°</span><small>In no room, its temperature is on no screen.</small></div>
 <select aria-label="Living room thermostat · 22.4°" data-key="unplaced/climate.demo_living_room_thermostat" name="fd">
 <option selected="" value="">Not decided</option>
 <option value="kitchen">Kitchen</option></select>
 <nav class="btns">
 <button class="btn quiet" aria-label="Decide later: Living room thermostat · 22.4°" data-do="fd-later" data-key="unplaced/climate.demo_living_room_thermostat">Decide later</button></nav></li>
-<li data-item="unplaced/climate.demo_office_thermostat">
+<li data-item="unplaced/climate.demo_office_thermostat" data-status="open">
 <div class="fd-what"><b>Office thermostat</b><span>21.6°</span><small>In no room, its temperature is on no screen.</small></div>
 <select aria-label="Office thermostat · 21.6°" data-key="unplaced/climate.demo_office_thermostat" name="fd">
 <option selected="" value="">Not decided</option>
 <option value="kitchen">Kitchen</option></select>
 <nav class="btns">
 <button class="btn quiet" aria-label="Decide later: Office thermostat · 21.6°" data-do="fd-later" data-key="unplaced/climate.demo_office_thermostat">Decide later</button></nav></li>
-<li data-item="unplaced/light.demo_color_temperature_light_1_2">
+<li data-item="unplaced/light.demo_color_temperature_light_1_2" data-status="open">
 <div class="fd-what"><b>light.demo_color_temperature_light_1_2</b><span>Off</span><small>In no room, it is on no screen.</small></div>
 <select aria-label="light.demo_color_temperature_light_1_2 · Off" data-key="unplaced/light.demo_color_temperature_light_1_2" name="fd">
 <option selected="" value="">Not decided</option>
 <option value="kitchen">Kitchen</option></select>
 <nav class="btns">
 <button class="btn quiet" aria-label="Decide later: light.demo_color_temperature_light_1_2 · Off" data-do="fd-later" data-key="unplaced/light.demo_color_temperature_light_1_2">Decide later</button></nav></li>
-<li data-item="unplaced/light.demo_color_temperature_light_2_2">
+<li data-item="unplaced/light.demo_color_temperature_light_2_2" data-status="open">
 <div class="fd-what"><b>light.demo_color_temperature_light_2_2</b><span>Off</span><small>In no room, it is on no screen.</small></div>
 <select aria-label="light.demo_color_temperature_light_2_2 · Off" data-key="unplaced/light.demo_color_temperature_light_2_2" name="fd">
 <option selected="" value="">Not decided</option>
 <option value="kitchen">Kitchen</option></select>
 <nav class="btns">
 <button class="btn quiet" aria-label="Decide later: light.demo_color_temperature_light_2_2 · Off" data-do="fd-later" data-key="unplaced/light.demo_color_temperature_light_2_2">Decide later</button></nav></li>
-<li data-item="unplaced/light.demo_dimmable_light_1">
+<li data-item="unplaced/light.demo_dimmable_light_1" data-status="open">
 <div class="fd-what"><b>light.demo_dimmable_light_1</b><span>Off</span><small>In no room, it is on no screen.</small></div>
 <select aria-label="light.demo_dimmable_light_1 · Off" data-key="unplaced/light.demo_dimmable_light_1" name="fd">
 <option selected="" value="">Not decided</option>
 <option value="kitchen">Kitchen</option></select>
 <nav class="btns">
 <button class="btn quiet" aria-label="Decide later: light.demo_dimmable_light_1 · Off" data-do="fd-later" data-key="unplaced/light.demo_dimmable_light_1">Decide later</button></nav></li>
-<li data-item="unplaced/light.demo_extended_color_light_1_2">
+<li data-item="unplaced/light.demo_extended_color_light_1_2" data-status="open">
 <div class="fd-what"><b>light.demo_extended_color_light_1_2</b><span>On</span><small>In no room, it is on no screen.</small></div>
 <select aria-label="light.demo_extended_color_light_1_2 · On" data-key="unplaced/light.demo_extended_color_light_1_2" name="fd">
 <option selected="" value="">Not decided</option>
@@ -147,45 +148,47 @@
 <nav class="btns">
 <button class="btn quiet" aria-label="Decide later: light.demo_extended_color_light_1_2 · On" data-do="fd-later" data-key="unplaced/light.demo_extended_color_light_1_2">Decide later</button></nav></li></ul>
 <button class="btn wide" data-do="fd-more" data-group="place">Show 8 more<small>8 of 39</small></button>
-<button class="btn quiet" data-do="fd-rest" data-group="place">Decide the rest later</button></details>
+<button class="btn quiet" aria-label="Decide the rest later: Unassigned devices" data-do="fd-rest" data-group="place">Decide the rest later</button></details>
 <details class="fd-group" data-group-id="devices">
 <summary>
 <ha-icon icon="mdi:devices"></ha-icon><span>Devices<small>4 things to look at</small></span><b>4</b></summary>
 <ul>
-<li data-item="appliance-waiting/siemens-washer-operation-state">
+<li data-item="appliance-waiting/siemens-washer-operation-state" data-status="open">
 <div class="fd-what"><b>Siemens Washer Operation State</b><span>Is the finished load still inside?</span><small>Without a helper nothing says that a finished load waits.</small></div>
 <nav class="btns">
 <button class="btn" aria-label="Open the device: Siemens Washer Operation State · Is the finished load still inside?" data-a="devices" data-n="7">Open the device</button>
+<button class="btn quiet" aria-label="Right as it is: Siemens Washer Operation State · Is the finished load still inside?" data-do="fd-right" data-key="appliance-waiting/siemens-washer-operation-state">Right as it is</button>
 <button class="btn quiet" aria-label="Decide later: Siemens Washer Operation State · Is the finished load still inside?" data-do="fd-later" data-key="appliance-waiting/siemens-washer-operation-state">Decide later</button></nav></li>
-<li data-item="robot-rooms/xiaomi-robot-vacuum-5-pro-robot-cleaner">
+<li data-item="robot-rooms/xiaomi-robot-vacuum-5-pro-robot-cleaner" data-status="open">
 <div class="fd-what"><b>Xiaomi Robot Vacuum 5 Pro Robot Cleaner</b><span>Which rooms may it clean?</span><small>Without their numbers it cleans everywhere, and no single room.</small></div>
 <nav class="btns">
 <button class="btn" aria-label="Open the device: Xiaomi Robot Vacuum 5 Pro Robot Cleaner · Which rooms may it clean?" data-a="devices" data-n="8">Open the device</button>
+<button class="btn quiet" aria-label="Right as it is: Xiaomi Robot Vacuum 5 Pro Robot Cleaner · Which rooms may it clean?" data-do="fd-right" data-key="robot-rooms/xiaomi-robot-vacuum-5-pro-robot-cleaner">Right as it is</button>
 <button class="btn quiet" aria-label="Decide later: Xiaomi Robot Vacuum 5 Pro Robot Cleaner · Which rooms may it clean?" data-do="fd-later" data-key="robot-rooms/xiaomi-robot-vacuum-5-pro-robot-cleaner">Decide later</button></nav></li>
-<li data-item="doors-inside/">
+<li data-item="doors-inside/" data-status="open">
 <div class="fd-what"><b>Doors inside the home</b><small>An open door is a warning, unless it is ticked here.</small></div>
-<div class="ticks">
+<div class="ticks" aria-label="Doors inside the home" role="group">
 <label class="tick">
 <input data-key="doors-inside/" name="fd" type="checkbox" value="binary-sensor-demo-door-sensor-contact"><span>binary_sensor.demo_door_sensor_contact</span></label></div>
 <nav class="btns">
 <button class="btn quiet" aria-label="Right as it is: Doors inside the home" data-do="fd-right" data-key="doors-inside/">Right as it is</button>
 <button class="btn quiet" aria-label="Decide later: Doors inside the home" data-do="fd-later" data-key="doors-inside/">Decide later</button></nav></li>
-<li data-item="others/">
+<li data-item="others/" data-status="open">
 <div class="fd-what"><b>Devices to show</b><small>Each says what it is doing.</small></div>
-<div class="ticks">
+<div class="ticks" aria-label="Devices to show" role="group">
 <label class="tick">
 <input data-key="others/" name="fd" type="checkbox" value="mower"><span>Mower</span></label></div>
 <nav class="btns">
 <button class="btn quiet" aria-label="Right as it is: Devices to show" data-do="fd-right" data-key="others/">Right as it is</button>
 <button class="btn quiet" aria-label="Decide later: Devices to show" data-do="fd-later" data-key="others/">Decide later</button></nav></li></ul>
-<button class="btn quiet" data-do="fd-rest" data-group="devices">Decide the rest later</button></details>
+<button class="btn quiet" aria-label="Decide the rest later: Devices" data-do="fd-rest" data-group="devices">Decide the rest later</button></details>
 <details class="fd-group" data-group-id="home">
 <summary>
 <ha-icon icon="mdi:home-outline"></ha-icon><span>The home<small>3 things to look at</small></span><b>3</b></summary>
 <ul>
-<li data-item="scripts/">
+<li data-item="scripts/" data-status="open">
 <div class="fd-what"><b>Scripts as buttons</b><small>Left out. What you tick gets a button on the map.</small></div>
-<div class="ticks">
+<div class="ticks" aria-label="Scripts as buttons" role="group">
 <label class="tick">
 <input data-key="scripts/" name="fd" type="checkbox" value="script.demo_goodnight"><span>Goodnight</span></label>
 <label class="tick">
@@ -195,17 +198,19 @@
 <nav class="btns">
 <button class="btn quiet" aria-label="Right as it is: Scripts as buttons" data-do="fd-right" data-key="scripts/">Right as it is</button>
 <button class="btn quiet" aria-label="Decide later: Scripts as buttons" data-do="fd-later" data-key="scripts/">Decide later</button></nav></li>
-<li data-item="outdoor/">
+<li data-item="outdoor/" data-status="open">
 <div class="fd-what"><b>Balcony, terrace or garden</b><small>Its thermometer then says how warm it is outside.</small></div>
 <select aria-label="Balcony, terrace or garden" data-key="outdoor/" name="fd">
 <option selected="" value="">Not decided</option>
 <option value="kitchen">Kitchen</option></select>
 <nav class="btns">
+<button class="btn quiet" aria-label="None of these: Balcony, terrace or garden" data-do="fd-right" data-key="outdoor/">None of these</button>
 <button class="btn quiet" aria-label="Decide later: Balcony, terrace or garden" data-do="fd-later" data-key="outdoor/">Decide later</button></nav></li>
-<li data-item="picture/">
+<li data-item="picture/" data-status="open">
 <div class="fd-what"><b>Floor plan</b><small>The Home Map needs one. An LLM draws it best from a picture and one length that you know. The other cards work without.</small></div>
 <nav class="btns">
 <button class="btn" aria-label="Draw your first floor: Floor plan" data-a="plan">Draw your first floor</button>
+<button class="btn quiet" aria-label="Right as it is: Floor plan" data-do="fd-right" data-key="picture/">Right as it is</button>
 <button class="btn quiet" aria-label="Decide later: Floor plan" data-do="fd-later" data-key="picture/">Decide later</button></nav></li></ul></details>
 <details class="fd-group">
 <summary>

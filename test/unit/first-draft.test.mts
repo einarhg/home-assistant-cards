@@ -121,7 +121,56 @@ test('a home without areas is offered a room first, and the lights can go there'
   const withRoom = { ...first.made, rooms: { den: { name: 'Den' } } } as Settings;
   assert.ok(first.items(hass, withRoom).find(({ key }) => key === 'no-areas/')!.isAnswered);
   assert.equal(answered({ hass, settings: withRoom, made: first.made, issues: first.issues }, 'unplaced/light.lamp', 'den').rooms.den!.light, 'light.lamp');
-  const open = first.openCount(hass, first.made);
-  first.later.add('unplaced/light.lamp');
-  assert.equal(first.openCount(hass, first.made), open - 1);
+  const before = first.items(hass, first.made), lamp = before.find(({ key }) => key === 'unplaced/light.lamp')!;
+  assert.deepEqual([lamp.pick, first.countsOf(before)], [undefined, { open: 3, later: 0, done: 0 }], 'a list without a room would be no choice');
+  first.postpone(lamp);
+  assert.deepEqual(first.countsOf(before), { open: 2, later: 1, done: 0 });
+  assert.ok(first.items(hass, withRoom).find(({ key }) => key === 'unplaced/light.lamp')!.pick, 'and with a room it is one');
+});
+
+test('each thing is open, left for later or decided, and what is decided follows the settings', () => {
+  const hass = house(), first = new FirstVersion(hass), { made } = first, all = first.items(hass, made);
+  const at = (key: string, settings: Settings) => { const item = first.items(hass, settings).find((one) => one.key === key)!; return { item, is: first.statusOf(item) }; };
+  const sum = (settings: Settings) => { const items = first.items(hass, settings), { open, later, done } = first.countsOf(items); assert.equal(open + later + done, items.length); return [open, later, done]; };
+  const LAMP = 'unplaced/light.lamp_3', LIGHT = 'light-choice/den';
+  assert.deepEqual(sum(made), [all.length, 0, 0]);
+  for (const item of all) first.postpone(item);
+  assert.deepEqual(sum(made), [0, all.length, 0], 'left for later is not decided');
+  // An answer in the settings counts, and is over with them.
+  const placed = answered({ hass, settings: made, made, issues: first.issues }, LAMP, 'den');
+  assert.equal(at(LAMP, placed).is, 'done');
+  first.follow(first.items(hass, placed));
+  assert.equal(at(LAMP, made).is, 'open', 'it was decided, so it isn’t for later any more');
+  // Somebody said that this light is right. Of another one they have said nothing, also once the first is back.
+  first.accept(at(LIGHT, made).item);
+  assert.equal(at(LIGHT, made).is, 'done');
+  const other = answered({ hass, settings: made, made, issues: first.issues }, LIGHT, 'light.den_b');
+  assert.equal(at(LIGHT, other).is, 'open');
+  assert.deepEqual(at(LIGHT, { ...made, rooms: { ...made.rooms, den: { ...made.rooms.den, light: 'light.group' } } }).item.pick!.map(({ value, on }) => [value, on]),
+    [['light.den_a', false], ['light.den_b', false], ['light.group', true]], 'what a form has put there is in the list');
+  first.follow(first.items(hass, other));
+  assert.equal(at(LIGHT, made).is, 'open');
+  // All of them.
+  for (const item of all) first.accept(item);
+  const placedAll = all.filter(({ key }) => key.startsWith('unplaced/')).reduce((settings, { key }) =>
+    answered({ hass, settings, made, issues: first.issues }, key, 'garden'), made);
+  for (const item of first.items(hass, placedAll)) if (!item.isAnswered) first.accept(item);
+  assert.deepEqual(sum(placedAll), [0, 0, all.length]);
+});
+
+test('two of a name are told apart by what they are part of, or else by their ID, and a name that is there once stays short', () => {
+  const twins = (devices: Record<string, string>) => {
+    const hass = homeWith({ den: 'Den' }, { [devices.a!]: [null, 'zha', ['climate.a', 'heat', { friendly_name: 'Heat', current_temperature: 20 }]],
+      [devices.b!]: [null, 'zha', ['climate.b', 'heat', { friendly_name: 'Heat', current_temperature: 20 }]], Lamp: [null, 'zha', ['light.lamp', 'on', { friendly_name: 'Lamp' }]] });
+    return itemsOf(subjectOf(hass)).filter(({ group }) => group === 'place').map(({ which }) => which).sort();
+  };
+  assert.deepEqual(twins({ a: 'Cellar valve', b: 'Attic valve' }), ['Attic valve', 'Cellar valve', undefined]);
+  assert.deepEqual(twins({ a: 'Heat', b: 'Attic valve' }), ['climate.a', 'climate.b', undefined], 'one of them has nothing else to say');
+});
+
+test('a thermostat that no room has a place for says so, and takes nobody’s place', () => {
+  const hass = homeWith({ den: 'Den' }, { A: ['den', 'zha', ['climate.a', 'heat']], B: [null, 'zha', ['climate.b', 'heat']] }), subject = subjectOf(hass);
+  const lost = item(subject, 'unplaced/climate.b');
+  assert.deepEqual([lost.pick, lost.isAnswered, lost.opens?.data], [undefined, false, { 'data-a': 'room' }]);
+  assert.equal(subject.settings.rooms.den!.climate, 'climate.a');
 });

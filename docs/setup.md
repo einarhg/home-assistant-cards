@@ -58,23 +58,29 @@ back up and delete `/home-cards` under **Settings → Dashboards**, then remove 
 
 ### Draft from all areas
 
-The draft has a room for each area in Home Assistant and every device that the cards know. The page shows how much was found, how many things
-there are to look at, and a button that goes from one to the next.
+The draft has a room for each area in Home Assistant and every device that the cards know. At the top it counts what there is to look at, what is
+left for later and what is decided. The three together are all there is, also what a long list doesn't show yet. **Review next item** goes from one
+to the next.
 
 | Group | What is asked | While you leave it open |
 |---|---|---|
-| **In no room yet** | The room of each light and thermostat without an area | It is on no screen |
+| **Unassigned devices** | The room of each light and thermostat without an area | It is on no screen |
 | **Rooms** | Which light, thermostat or temperature sensor counts, where a room has several | The one that was taken counts |
 | **Devices** | What a machine is, which doors are inside, what to show, the main speaker | What can't be told is left out |
 | **The home** | People, scripts as buttons, the outdoor room, a floor plan | Nobody is taken out, and no script gets a button |
 
-- **An answer changes the draft at once,** and nothing in Home Assistant. **Right as it is** and **Decide later** only take something off the list.
-  Neither is saved: a room or a device that you left out can be added later in [Home settings](cards.md#home-settings).
+- **An answer changes the draft at once,** and nothing in Home Assistant. It can be changed in its list any time.
+- **Right as it is** and **None of these** say that the draft is fine without a change. That counts as decided until something else, such as a form or
+  the JSON editor, changes the answer. Then it is asked again.
+- **Decide later** is no decision: the page says how many things are left, and what saving leaves out. **Review what is left** goes back to them.
+  None of this is saved, and the list ends with it. What you left out can be added later in [Home settings](cards.md#home-settings).
+- **Without areas** the first thing to do is **Add room**. Then lights and thermostats can go there. A room has one thermostat, and the draft never
+  takes one out to make place for another.
 - **Open a room or a device** from the list for everything else about it. **Back** returns to the draft with what you changed.
 - **Advanced → JSON editor** has the same draft as text. What you change there shows in the list, and what isn't valid yet stays to be mended.
 - **Only Save writes anything,** all of it at once. Cancel, Close and Back from the draft itself ask before they drop it. If somebody else has set up
   the home meanwhile, nothing of theirs is replaced: the page offers to [take in their changes](cards.md#save-and-recover).
-- **Entity IDs** show only where two things have the same name.
+- **Two things of one name** say what they are part of, or else their entity ID. No other shows one.
 
 ## Set up the whole home
 

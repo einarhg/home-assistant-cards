@@ -104,7 +104,10 @@ export class HomeSettings extends Editing {
     this.redraw();
     if (data.do === 'topic' || data.do === 'open') focusEditor(this.shadowRoot, '', data.topic ?? this.first.target, data.lamp);
     const next = opened.takeFocus?.();
-    if (next) this.shadowRoot.querySelector<HTMLElement>(next)?.focus();
+    const at = next ? this.shadowRoot.querySelector<HTMLElement>(next) : null;
+    // What is folded away can't have the keyboard. Somebody may have closed it by hand.
+    if (at?.localName !== 'summary') for (let fold = at?.closest('details'); fold; fold = fold.parentElement?.closest('details')) fold.open = true;
+    at?.focus();
   }
 
   toggled(details: HTMLDetailsElement) {
