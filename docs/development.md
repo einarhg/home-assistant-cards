@@ -57,7 +57,8 @@ It blocks network connections and logs commands above the panel without changing
 
 ## Performance
 
-Run `npm run test:performance` separately with Chromium installed. It measures the climate model with twelve
+Run `npm run test:performance` separately with Chromium installed. It reports bundle size before and after gzip
+and the time from mounting to the first map frame. It checks requests for each cold and warm view and for leaving the month early. It measures the climate model with twelve
 thermostats and twelve temperature sensors, five-minute readings and 1 ms simulated transport. A cold month adds
 175 queries to the day's two (174 sample times and one statistics request). A return within the hour adds none.
 The test checks counts and concurrency. Times include generating the replies and vary by machine.
@@ -167,7 +168,8 @@ Run `npm run release` without arguments to preview changes and version numbers. 
 
 A general release must still be at the tip of GitHub's `main` after testing. The checks include uncommitted languages,
 blueprints, Marketplace metadata and workflows. Tests interrupted by a signal fail the run. The tool tags the exact
-commit tested, and GitHub checks the tip again before publishing. Prereleases can use another branch.
+commit tested. GitHub validates the version, checks the tag against the tested checkout and repeats those checks
+after fetching the tag just before publishing. Stable releases must still be at the tip of main. Prereleases can use another branch.
 
 For a stable release, push first. The tool runs the [local checks](#tests) and waits for the full
 [GitHub test workflow](../.github/workflows/test.yml) to pass on the same `main` commit.

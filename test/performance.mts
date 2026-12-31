@@ -1,5 +1,7 @@
 // Synthetic recorder and a real mounted wall panel. Gate counts and retained resources, report machine-dependent times.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { HOUR } from '../src/core/time.ts';
@@ -28,15 +30,27 @@ async function climate() {
     return reply;
   } };
   try {
-    for (const period of ['day', 'month', 'day', 'month'] as const) {
+    for (const [period, count] of [['day', 2], ['month', 175], ['day', 0], ['month', 0]] as const) {
       const start = performance.now(), before = requests, size = bytes;
       history.connect(hass, rooms);
       history.show(period);
       while (pending) await delay(2);
       assert.equal(Object.keys(history.history!.r).length, rooms.length);
+      assert.equal(requests - before, count);
       console.log(period, { ms: +(performance.now() - start).toFixed(2), requests: requests - before, bytes: bytes - size });
     }
-    assert.equal(requests, 2 + 1 + 174);
+    history.show('day');
+    history.forget();
+    history.connect(hass, rooms);
+    while (pending) await delay(2);
+    const beforeMonth = requests;
+    history.show('month');
+    assert.ok(requests > beforeMonth, 'the month must have started loading');
+    const dispatched = requests;
+    history.show('day');
+    while (pending) await delay(2);
+    console.log('Additional requests after leaving month', requests - dispatched);
+    assert.equal(requests, dispatched);
     assert.ok(peak <= 13); // twelve history samples and one statistics query
     console.log('Peak concurrent requests', peak);
   } finally {
@@ -50,7 +64,18 @@ async function wall() {
     const errors: string[] = [];
     const page = await openPage(browser, readCards(), map, (text) => errors.push(text));
     const scenario = map.scenarios.find(({ name }) => name === 'weather-snowing-wind')!;
-    await page.evaluate((args) => window.mount(...args), await prepare(page, map, scenario));
+    const args = await prepare(page, map, scenario);
+    const first = await page.evaluate(async (args) => {
+      const start = performance.now(), mounted = window.mount(...args);
+      while (!document.body.firstElementChild?.shadowRoot?.querySelector('#root')) {
+        if (performance.now() - start > 10_000) throw Error('Map did not render');
+        await new Promise(requestAnimationFrame);
+      }
+      const elapsed = performance.now() - start;
+      await mounted;
+      return elapsed;
+    }, args);
+    console.log('First map render ms', first);
     const session = await page.context().newCDPSession(page);
     const sample = async () => {
       await session.send('HeapProfiler.collectGarbage');
@@ -98,5 +123,7 @@ async function wall() {
   }
 }
 
+const bundle = readFileSync('dist/home-cards.js');
+console.log('Bundle bytes', { raw: bundle.length, gzip: gzipSync(bundle).length });
 await climate();
 await wall();
