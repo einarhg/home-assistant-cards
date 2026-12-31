@@ -1,5 +1,11 @@
 import type { Scenario } from './fixture-types.mts';
 
+/** A large card can otherwise keep three pages busy long after all the other pages have closed. */
+export function behaviorPages(pages: number, checks: number, total: number) {
+  const share = Math.round(pages * checks / Math.max(1, total));
+  return Math.min(pages, Math.max(3, share));
+}
+
 /** Start the long waits early, while other pages still have work. Never reorder the fixture itself. */
 export function longestWaitFirst<T>(jobs: T[], scenario: (job: T) => Scenario) {
   const wait = (job: T) => scenario(job).prep?.reduce((ms, step) => ms + (step.wait ?? 0), 0) ?? 0;

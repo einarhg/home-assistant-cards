@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { longestWaitFirst, shardOf, splitCards, textWorkers } from '../scheduling.mts';
+import { behaviorPages, longestWaitFirst, shardOf, splitCards, textWorkers } from '../scheduling.mts';
+
+test('busy cards can use their share of the pages without raising the global limit or breaking Firefox focus', () => {
+  assert.equal(behaviorPages(16, 45, 100), 7);
+  assert.equal(behaviorPages(16, 10, 100), 3);
+  assert.equal(behaviorPages(2, 45, 100), 2);
+  assert.equal(behaviorPages(1, 100, 100), 1);
+});
 
 test('schedule slow setups early without changing fixture order, dropping groups or reordering ties', () => {
   const quick = { name: 'quick', states: {} };

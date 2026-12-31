@@ -97,6 +97,7 @@ in module and browser tests. Review the private code first. These checks can exe
 
 Run `npm run build` before invoking individual browser scripts. Tests use fixtures and do not send commands to a live home.
 
+Cards with many behaviour checks can use a larger share of the same browser page limit.
 Timing-sensitive Chromium checks finish before the home and text checks start. With at least 12 logical processors
 available to Node, the language and unusual-name checks run side by side. Each uses up to eight pages. On smaller
 machines they run in turn. The log gives elapsed seconds for each command. Parallel times overlap.

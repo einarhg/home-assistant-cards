@@ -48,7 +48,7 @@ import { behaviors } from './behavior/index.mts';
 import type { Fixture, Scenario } from './fixture-types.mts';
 import type { ClickOptions } from './harness.ts';
 import { load, openPage, prepare, readCards } from './page.mts';
-import { longestWaitFirst, shardOf, splitCards } from './scheduling.mts';
+import { behaviorPages, longestWaitFirst, shardOf, splitCards } from './scheduling.mts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -65,6 +65,7 @@ const named = args.filter((a, i) => !a.startsWith('--') && args[i - 1] !== '--fi
 /** Pages working at the same time: enough to keep the processor busy, not so many that timers run late. */
 // Firefox can lose the end of a drag as well as a keyboard click when another tab takes focus.
 const PAGES = other === 'firefox' ? 1 : Math.max(2, Math.min(16, Math.floor(availableParallelism() / 2)));
+const totalChecks = Object.values(behaviors).reduce((n, checks) => n + (checks?.length ?? 0), 0);
 let free = PAGES;
 const queue: (() => void)[] = [];
 /** Runs `work` once one of the PAGES places is free. */
@@ -156,7 +157,8 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   async function runChecks() {
     const results = new Map<string, string>();
     const skipped = checks.filter(({ finger, still }) => (finger && other) || (still && other === 'firefox'));
-    await share(checks.filter((item) => !skipped.includes(item)), Math.min(PAGES, 3), async (first, next) => {
+    const pages = behaviorPages(PAGES, checks.length, totalChecks);
+    await share(checks.filter((item) => !skipped.includes(item)), pages, async (first, next) => {
       const open = async () => {
         const page = await newPage();
         page.setDefaultTimeout(10_000); // something that never comes fails soon
