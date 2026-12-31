@@ -101,6 +101,11 @@
 <button class="btn quiet" aria-label="More about Dryer" data-act="more" data-e="sensor.dryer_plug_power">More</button></div></div>
 <div class="kv">
 <div class="k">
+<ha-icon icon="mdi:cctv"></ha-icon>Driveway · Ready</div>
+<div class="btns">
+<button class="btn quiet" aria-label="More about Driveway" data-act="more" data-e="camera.driveway">More</button></div></div>
+<div class="kv">
+<div class="k">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Side door · Unlocked</div>
 <div class="btns">
 <button class="btn" aria-label="Side door: Lock" data-act="lock" data-e="lock.garage_side">Lock</button>

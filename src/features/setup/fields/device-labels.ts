@@ -78,6 +78,7 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     turn: { name: 'Which way its screen faces', hint: '0 is down the plan, 90 is left.', unit: '°' },
     width: { name: 'Width of its screen', metres: true },
   }),
+  camera: device<'camera'>({ entity: { name: 'Camera' }, motion: { name: 'Motion' }, person: { name: 'Person detection' } }),
   lock: device<'lock'>({ entity: { name: 'Lock' } }),
   door: device<'door'>({
     entity: { name: 'Sensor', hint: 'It is on while the door is open.', classes: ['door', 'opening', 'garage_door', 'window'] },
@@ -141,12 +142,13 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
 
 /** What each kind is called where somebody adds a device. */
 export const KINDS: Readonly<Record<Kind, Word>> = {
-  vacuum: 'Robot vacuum', appliance: 'Washer, dryer or dishwasher', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Sensor of a door',
+  vacuum: 'Robot vacuum', appliance: 'Washer, dryer or dishwasher', player: 'Speaker', tv: 'TV', camera: 'Camera', lock: 'Lock', door: 'Sensor of a door',
   cover: 'Curtain or blind', heater: 'Hot tub or water heater', smoke: 'Smoke detector', 'carbon-monoxide': 'Carbon monoxide detector',
   gas: 'Gas detector', leak: 'Leak detector', person: 'Person', other: 'Anything else',
 };
 export const DEVICE_ICONS: Readonly<Record<Kind, string>> = {
-  vacuum: 'mdi:robot-vacuum', appliance: 'mdi:washing-machine', player: 'mdi:speaker', tv: 'mdi:television', lock: 'mdi:lock', door: 'mdi:door',
+  vacuum: 'mdi:robot-vacuum', appliance: 'mdi:washing-machine', player: 'mdi:speaker', tv: 'mdi:television', camera: 'mdi:cctv',
+  lock: 'mdi:lock', door: 'mdi:door',
   cover: 'mdi:curtains', heater: 'mdi:hot-tub', smoke: 'mdi:smoke-detector', 'carbon-monoxide': 'mdi:molecule-co', gas: 'mdi:gas-cylinder',
   leak: 'mdi:water-alert', person: 'mdi:account', other: 'mdi:devices',
 };

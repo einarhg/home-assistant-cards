@@ -6,6 +6,7 @@ import { say } from '../../core/say.ts';
 import { powerText, wattsOf } from '../../core/power.ts';
 import { cap, humanize } from '../../core/text.ts';
 import type { When } from '../../core/time.ts';
+import { readCamera } from '../../devices/camera.ts';
 import { applianceText, wordsOf } from '../../devices/appliance/index.ts';
 import { coverCommands, coverLook, coverName, coverPosition } from '../../devices/cover.ts';
 import { readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
@@ -50,6 +51,12 @@ const more = (entity: string, who: string) =>
   [' quiet', { 'data-act': 'more', 'data-e': entity, 'aria-label': say('More about {name}', { name: who }) }, say('More')] as const;
 /** The details that the map has itself. `tap`: what opens them. */
 export const details = (tap: Attributes, who: string) => ['', { ...tap, 'aria-label': say('Details about {name}', { name: who }) }, say('Details')] as const;
+
+export function cameraRow(hass: HassStates | undefined, camera: Device<'camera'>, { alone }: Look, who = camera.name) {
+  const { icon, says, available } = readCamera(hass, camera), text = say('Live view');
+  return kv(icon, [camera.name, says].join(' · '), buttons(alone || !available ? more(camera.entity, who)
+    : ['', { 'data-camera': camera.id, 'aria-label': `${who}: ${text}` }, text]));
+}
 
 export function lockRow(hass: HassStates | undefined, lock: Device<'lock'>, who = lock.name) {
   const { entity } = lock;
@@ -189,6 +196,7 @@ function deviceRow(hass: PlayerHass | undefined, device: Device, look: Look, who
   const { entity, name } = device;
   const plain = (icon: string, says: string) => kv(device.icon ?? icon, [name, says].filter(Boolean).join(' · '), buttons(more(entity, who)));
   switch (device.kind) {
+    case 'camera': return cameraRow(hass, device, look, who);
     case 'lock': return lockRow(hass, device, who);
     case 'door': return doorRow(hass, device, true);
     case 'cover': return html`${coverRows(hass, [device], who)}`;

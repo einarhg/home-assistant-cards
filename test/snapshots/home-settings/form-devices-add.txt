@@ -104,6 +104,8 @@
 <ha-icon icon="mdi:speaker"></ha-icon>Speaker</button>
 <button class="btn" data-do="kind" data-kind="tv">
 <ha-icon icon="mdi:television"></ha-icon>TV</button>
+<button class="btn" data-do="kind" data-kind="camera">
+<ha-icon icon="mdi:cctv"></ha-icon>Camera</button>
 <button class="btn" data-do="kind" data-kind="lock">
 <ha-icon icon="mdi:lock"></ha-icon>Lock</button>
 <button class="btn" data-do="kind" data-kind="door">

@@ -12,6 +12,40 @@ const badges = (page: Page) => page.locator('#plan .bd').evaluateAll((all) => al
 
 export const deviceTabs: Behavior[] = [
   {
+    name: 'a camera lights only for detections and keeps one live player until closed', scenario: 'townhouse-security',
+    async check(page) {
+      const badge = page.locator('#bd-drive-camera'), player = page.locator('.camera-feed article');
+      await page.evaluate(() => {
+        let count = 0;
+        Object.assign(window, { loadCardHelpers: async () => ({
+          createCardElement(config: Record<string, string>) {
+            const el = document.createElement('article');
+            el.textContent = [++count, config.type, config.entity, config.camera_view].join(' ');
+            return el;
+          },
+        }) });
+      });
+      assert.match(await badge.getAttribute('aria-label') ?? '', /Person detected/);
+      await setState(page, 'binary_sensor.driveway_motion', 'on');
+      await setState(page, 'binary_sensor.driveway_person', 'off');
+      await page.locator('#bd-drive-camera.act[aria-label*="Motion"]').waitFor();
+      assert.equal(await player.count(), 0);
+      await badge.click();
+      assert.equal(await player.textContent(), '1 picture-entity camera.driveway live');
+      await setState(page, 'binary_sensor.driveway_motion', 'off');
+      await page.locator('#bd-drive-camera:not(.act)').waitFor({ state: 'attached' });
+      assert.equal(await player.textContent(), '1 picture-entity camera.driveway live');
+      await page.keyboard.press('Escape');
+      await player.waitFor({ state: 'detached' });
+      await page.locator('#device-tab [data-camera]').click();
+      assert.equal(await player.textContent(), '2 picture-entity camera.driveway live');
+      await setState(page, 'camera.driveway', 'unavailable');
+      await player.waitFor({ state: 'detached' });
+      assert.match(await page.locator('.camera-feed').innerText(), /Offline/);
+      await page.locator('#overlay [data-overlay=close]').click();
+    },
+  },
+  {
     name: 'every tab can be left out, Home too, and with none the plan has no bar', scenario: 'townhouse',
     async check(page) {
       const shown = () => page.locator('.head .panels [data-tab]').evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.tab));
@@ -34,11 +68,11 @@ export const deviceTabs: Behavior[] = [
     async check(page) {
       const rows = await page.locator('#device-tab .kv .k').allInnerTexts();
       assert.deepEqual(rows.map((text) => text.trim()), [
-        'House alarm · Pending', 'Smoke detector offline · Landing', 'Side door · Unlocked', 'Living room window · Open', 'Front door · Locked', 'Front door is closed',
-        'No smoke detected · Hall', 'No carbon monoxide detected · Garage', 'No gas detected · Kitchen', 'No water leak · Bathroom', 'Garage door · Closed',
+        'House alarm · Pending', 'Smoke detector offline · Landing', 'Driveway · Person detected', 'Side door · Unlocked', 'Living room window · Open',
+        'Front door · Locked', 'Front door is closed', 'No smoke detected · Hall', 'No carbon monoxide detected · Garage', 'No gas detected · Kitchen', 'No water leak · Bathroom', 'Garage door · Closed',
       ]);
       const seen = await badges(page);
-      assert.ok(['alarm', 'garage-door', 'front-lock', 'living-window', 'smoke-down'].every((id) => seen.includes(id)), seen.join());
+      assert.ok(['alarm', 'drive-camera', 'garage-door', 'front-lock', 'living-window', 'smoke-down'].every((id) => seen.includes(id)), seen.join());
       assert.ok(!seen.some((id) => ['mower', 'feeder', 'dishwasher', 'boiler'].includes(id)), seen.join());
       // Unlocking and disarming are up to Home Assistant's own dialogs.
       await row(page, 'House alarm').getByRole('button').click();
@@ -52,16 +86,20 @@ export const deviceTabs: Behavior[] = [
     name: 'Security says in a few counts how what guards the home is, follows it live, and never calls a silent one closed or clear', scenario: 'townhouse-security',
     async check(page) {
       const counts = async () => (await page.locator('.guards li').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
-      assert.deepEqual(await counts(), ['House alarm Pending', 'Locks 1 unlocked, 1 locked', 'Doors and windows 1 open, 2 closed', 'Detectors 1 unavailable, 4 clear']);
+      assert.deepEqual(await counts(), ['House alarm Pending', 'Locks 1 unlocked, 1 locked', 'Doors and windows 1 open, 2 closed', 'Cameras 1 sees motion', 'Detectors 1 unavailable, 4 clear']);
       assert.deepEqual(await page.evaluate(() => window.calls), [], 'drawing it sends nothing');
       await setState(page, 'alarm_control_panel.house', 'triggered');
       assert.equal((await counts())[0], 'House alarm Triggered');
       assert.equal(await page.locator('#danger').innerText(), 'House alarm · Triggered');
       // It is over, one lock is silent, and gas is in the kitchen.
       await setStates(page, { 'alarm_control_panel.house': { state: 'armed_night' }, 'lock.front': { state: 'unavailable' }, 'binary_sensor.kitchen_gas': { state: 'on' } });
-      assert.deepEqual(await counts(), ['Detectors 1 in alarm, 1 unavailable, 3 clear', 'Locks 1 unlocked, 1 unavailable', 'Doors and windows 1 open, 2 closed', 'House alarm Armed night']);
+      assert.deepEqual(await counts(), ['Detectors 1 in alarm, 1 unavailable, 3 clear', 'Locks 1 unlocked, 1 unavailable', 'Doors and windows 1 open, 2 closed', 'Cameras 1 sees motion', 'House alarm Armed night']);
       assert.equal(await page.locator('#danger').innerText(), 'Gas detected · Kitchen', 'the only gas detector says where it is');
       assert.equal((await page.locator('#device-tab .kv .k').first().innerText()).trim(), 'Gas detected · Kitchen');
+      await setStates(page, { 'binary_sensor.driveway_person': { state: 'off' } });
+      assert.ok((await counts()).includes('Cameras 1 clear'));
+      await setStates(page, { 'camera.driveway': { state: 'unavailable' } });
+      assert.ok((await counts()).includes('Cameras 1 unavailable'), 'a camera without a picture is not clear');
       assert.doesNotMatch(await page.locator('#device-tab').innerText(), /secure|safe|all quiet/i);
     },
   },

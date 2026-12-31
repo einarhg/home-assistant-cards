@@ -387,8 +387,9 @@ robot doesn't clean shows the appliance in it. Hold an appliance's marker to mar
 Two tabs that a home picks and fills with its own devices. They are only there when [`home.tabs`](settings.md#home) lists them: in
 [Settings](#home-settings) under **General → Home Map → Tabs of the Home Map** they have a tick, as every tab has.
 
-- **On Security** are the locks, the doors to the outside and the detectors, without any setting. Everything else says so with
-  [`tab`](settings.md#devices): an alarm system, a garage door, a window, a camera.
+- **On Security** are the locks, cameras, doors to the outside and detectors, without any setting. Everything else says so with
+  [`tab`](settings.md#devices): an alarm system, a garage door, a window.
+- Tap a [camera](tabs.md#cameras) badge or **Live view** to watch over the plan. **More** opens Home Assistant’s details. Close the overlay to stop viewing.
 - **On Energy** is what says so: a meter, solar panels, a battery, a charger, a boiler.
 - **Security begins with a few counts** of what is on the tab: "1 unlocked, 1 locked", "4 clear, 1 unavailable". The group with the worst in it is first. A
   device that doesn't answer is counted as unavailable, never as locked, closed or clear. [What counts as what](tabs.md#the-counts-on-security).

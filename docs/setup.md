@@ -166,7 +166,8 @@ If several people will change the settings from different devices, see [coordina
 | Which doors lead outside? | Confirm before excluding any door from warnings | Door `inside` |
 | Which TV and player? How bright during films and breaks? | TV alone, lighting optional | [`films`](settings.md#films) and [blueprints](../home-assistant/README.md#films) |
 | Wake-up alarm? Weekend schedule, lights, curtains and controls? | Only on request | Room `alarm` and [blueprint](../home-assistant/README.md#a-wake-up-alarm) |
-| Any other devices, such as cameras or a charger? Where? | Show existing readings, offer private support if needed | [`other`](devices.md#any-other-device) |
+| Cameras? Which sensors signal motion or people? | Select a stream and place the badge | [Cameras](tabs.md#cameras) |
+| Any other devices, such as a charger? Where? | Show existing readings, offer private support if needed | [`other`](devices.md#any-other-device) |
 
 Leave unlocking and disarming to Home Assistant's own dialog. Confirm the exact list of changes before installation.
 

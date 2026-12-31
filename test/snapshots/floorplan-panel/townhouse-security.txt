@@ -1,5 +1,5 @@
 # floorplan-panel / townhouse-security
-# Security: an alarm system that waits for its code and a smoke detector that is offline come first, a window is open.
+# Security: an alarm system that waits for its code and a smoke detector that is offline come first, a window is open and a camera sees a person.
 
 ## HTML
 <style></style>
@@ -352,6 +352,8 @@
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
+<div id="bd-drive-camera" class="bd act" aria-label="Driveway · Person detected" data-camera="drive-camera" data-kind="camera" data-on="security" role="button" style="left:71.915%;top:75.800%" tabindex="0">
+<ha-icon icon="mdi:cctv"></ha-icon></div>
 <div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" data-on="security" role="button" style="left:19.149%;top:9.000%" tabindex="0">
 <ha-icon icon="mdi:lock"></ha-icon></div>
 <div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" data-on="security" role="button" style="left:89.362%;top:62.000%" tabindex="0">
@@ -470,6 +472,8 @@
 <li>
 <ha-icon icon="mdi:door"></ha-icon><b>Doors and windows</b><span><span class="warn">1 open</span>, <span class="">2 closed</span></span></li>
 <li>
+<ha-icon icon="mdi:cctv"></ha-icon><b>Cameras</b><span><span class="warn">1 sees motion</span></span></li>
+<li>
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon><b>Detectors</b><span><span class="warn">1 unavailable</span>, <span class="">4 clear</span></span></li></ul></div>
 <div class="sec">
 <div class="kv">
@@ -482,6 +486,11 @@
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline · Landing</div>
 <div class="btns">
 <button class="btn quiet" aria-label="More about Smoke detector, Landing" data-act="more" data-e="binary_sensor.smoke_upstairs">More</button></div></div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:cctv"></ha-icon>Driveway · Person detected</div>
+<div class="btns">
+<button class="btn" aria-label="Driveway: Live view" data-camera="drive-camera">Live view</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Side door · Unlocked</div>
@@ -562,21 +571,27 @@
   tap 1: more-info alarm_control_panel.house
 [1] data-e=binary_sensor.smoke_upstairs data-act=more "More"
   tap 1: more-info binary_sensor.smoke_upstairs
-[2] data-e=lock.garage_side data-act=lock "Lock"
+[2] data-camera=drive-camera "Live view"
+  tap 1: html -3 +10 0eb64365
+    - <div id="stage" class="stage">
+    + <div id="stage" class="stage covered">
+    - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">
+    + <div id="plan" class="plan" inert="" style="width: 724.74px; height: 771px;">
+[3] data-e=lock.garage_side data-act=lock "Lock"
   tap 1: call lock.lock {"entity_id":"lock.garage_side"}; toast "Locking…"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Locking…</div>
-[3] data-e=lock.garage_side data-act=more "More"
+[4] data-e=lock.garage_side data-act=more "More"
   tap 1: more-info lock.garage_side
-[4] data-e=binary_sensor.living_room_window data-act=more "More"
+[5] data-e=binary_sensor.living_room_window data-act=more "More"
   tap 1: more-info binary_sensor.living_room_window
-[5] data-e=lock.front data-act=more "More"
+[6] data-e=lock.front data-act=more "More"
   tap 1: more-info lock.front
-[6] data-e=binary_sensor.smoke_downstairs data-act=more "More"
+[7] data-e=binary_sensor.smoke_downstairs data-act=more "More"
   tap 1: more-info binary_sensor.smoke_downstairs
-[7] data-e=binary_sensor.garage_co data-act=more "More"
+[8] data-e=binary_sensor.garage_co data-act=more "More"
   tap 1: more-info binary_sensor.garage_co
-[8] data-e=binary_sensor.bathroom_leak data-act=more "More"
+[9] data-e=binary_sensor.bathroom_leak data-act=more "More"
   tap 1: more-info binary_sensor.bathroom_leak
-[9] data-e=cover.garage_door data-act=more "More"
+[10] data-e=cover.garage_door data-act=more "More"
   tap 1: more-info cover.garage_door

@@ -352,6 +352,8 @@
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
+<div id="bd-drive-camera" class="bd " aria-label="Driveway · Ready" data-camera="drive-camera" data-kind="camera" data-on="security" role="button" style="left:71.915%;top:75.800%" tabindex="0">
+<ha-icon icon="mdi:cctv"></ha-icon></div>
 <div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" data-on="security" role="button" style="left:19.149%;top:9.000%" tabindex="0">
 <ha-icon icon="mdi:lock"></ha-icon></div>
 <div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" data-on="security" role="button" style="left:89.362%;top:62.000%" tabindex="0">

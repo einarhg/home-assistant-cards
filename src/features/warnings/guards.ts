@@ -1,10 +1,11 @@
-// What guards the home, in a few counts: the alarm systems, locks, doors and windows, and the detectors of a list of devices. It counts only what
+// What guards the home, in a few counts: the alarm systems, locks, doors and windows, cameras, and the detectors of a list of devices. It counts only what
 // it is given, and what each says of itself. One that doesn't answer is counted as such: it is neither closed nor clear, and nothing here
 // says that a home is secure.
 
 import { stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
+import { readCamera } from '../../devices/camera.ts';
 import { isDetector, readDetector } from '../../devices/detector.ts';
 import { readLock } from '../../devices/lock.ts';
 import { isAlarmPanel, isContactKind, readOther } from '../../devices/other/index.ts';
@@ -26,6 +27,7 @@ const COUNTS = {
   danger: { text: '{n} in alarm|{n} in alarm', tone: 'bad' },
   unlocked: { text: '{n} unlocked|{n} unlocked', tone: 'warn' },
   open: { text: '{n} open|{n} open', tone: 'warn' },
+  seeing: { text: '{n} sees motion|{n} see motion', tone: 'warn' },
   offline: { text: '{n} unavailable|{n} unavailable', tone: 'warn' },
   moving: { text: '{n} moving|{n} moving', tone: '' },
   locked: { text: '{n} locked|{n} locked', tone: '' },
@@ -35,7 +37,8 @@ const COUNTS = {
 type State = keyof typeof COUNTS;
 const GROUPS = {
   locks: { icon: 'mdi:lock', name: 'Locks' }, openings: { icon: 'mdi:door', name: 'Doors and windows' },
-  detectors: { icon: 'mdi:smoke-detector-variant', name: 'Detectors' }, others: { icon: 'mdi:shape-outline', name: 'Other devices' },
+  cameras: { icon: 'mdi:cctv', name: 'Cameras' }, detectors: { icon: 'mdi:smoke-detector-variant', name: 'Detectors' },
+  others: { icon: 'mdi:shape-outline', name: 'Other devices' },
 } as const;
 type Group = keyof typeof GROUPS;
 
@@ -43,16 +46,22 @@ const lockState = (hass: Hass, device: Device<'lock'>): State => {
   const { state, about } = readLock(hass, device);
   return state === 'jammed' || state === 'unlocked' || state === 'open' || state === 'locked' ? state : about === 'moving' ? 'moving' : 'offline';
 };
+/** What it sees comes first: a camera without a picture may still say that somebody is there. */
+const cameraState = (hass: Hass, device: Device<'camera'>): State => {
+  const { active, quiet } = readCamera(hass, device);
+  return active ? 'seeing' : quiet ? 'clear' : 'offline';
+};
 /** A door, a window or a gate. */
 const openingState = (state: string): State => (['on', 'open'].includes(state) ? 'open' : ['off', 'closed'].includes(state) ? 'closed'
   : ['opening', 'closing'].includes(state) ? 'moving' : 'offline');
 
-/** Where a device is counted. Nothing for one that only speaks for itself, such as a camera: its row says how it is. */
+/** Where a device is counted. Nothing for one that only speaks for itself: its row says how it is. */
 function placeOf(hass: Hass, device: Device): readonly [Group, State] | undefined {
   const { entity } = device, state = stateOf(hass, entity);
   if (device.kind === 'lock') return ['locks', lockState(hass, device)];
   if (device.kind === 'door' || device.kind === 'cover') return ['openings', openingState(state)];
   if (isDetector(device)) return ['detectors', readDetector(hass, device)];
+  if (device.kind === 'camera') return ['cameras', cameraState(hass, device)];
   if (device.kind !== 'other') return undefined;
   // What a module makes of several readings is its own to say.
   if (!device.module && (entity.startsWith('cover.') || isContactKind(hass, entity))) return ['openings', openingState(state)];

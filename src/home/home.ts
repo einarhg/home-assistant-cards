@@ -154,7 +154,7 @@ export interface Surroundings {
 
 /** What a device without a name is called. People have their own (devices/person.ts), and Home Assistant knows what a cover is (devices/cover.ts). */
 const NAMES: Record<Exclude<Kind, 'person' | 'cover' | 'appliance'>, Word> = {
-  vacuum: 'Robot vacuum', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Door',
+  vacuum: 'Robot vacuum', player: 'Speaker', tv: 'TV', camera: 'Camera', lock: 'Lock', door: 'Door',
   smoke: 'Smoke detector', 'carbon-monoxide': 'Carbon monoxide detector', gas: 'Gas detector', leak: 'Leak detector', heater: 'Hot tub',
   other: 'Device',
 };
@@ -351,10 +351,11 @@ export const floorOf = (home: Home, device: Pick<Device, 'room'>) =>
   home.floors.find((floor) => floor.rooms.some(({ id }) => id === device.room?.id)) ?? home.floors[0];
 /** The devices of a kind in a room. */
 export const devicesIn = <K extends Kind>(home: Home, roomId: string, kind: K) => devicesOf(home, kind).filter((d) => d.room?.id === roomId);
-const GUARDS: readonly Kind[] = ['lock', 'door', 'smoke', 'carbon-monoxide', 'gas', 'leak'];
+const GUARDS: readonly Kind[] = ['camera', 'lock', 'door', 'smoke', 'carbon-monoxide', 'gas', 'leak'];
+export const defaultTab = (kind: string): DeviceTab | undefined => GUARDS.some(guard => guard === kind) ? 'security' : undefined;
 /** The tab that a device is on besides its room, if any. A door between rooms guards nothing. */
 export const tabOf = (device: Device): DeviceTab | undefined =>
-  device.tab ?? (GUARDS.includes(device.kind) && !('inside' in device && device.inside) ? 'security' : undefined);
+  device.tab ?? ('inside' in device && device.inside ? undefined : defaultTab(device.kind));
 export const devicesOn = (home: Home, tab: DeviceTab) => home.devices.filter((device) => tabOf(device) === tab);
 /** The player shown where there is place for one. */
 export const mainPlayer = (home: Home) => devicesOf(home, 'player').find((p) => p.main) ?? devicesOf(home, 'player')[0];

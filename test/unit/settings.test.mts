@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
 import { actionsOn, devicesIn, devicesOf, devicesOn, mainPlayer, readHome, unknownOption } from '../../src/home/home.ts';
+import { readCamera } from '../../src/devices/camera.ts';
 import { highSince, readHeater, restoreHeater } from '../../src/devices/heater/heater.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
@@ -15,6 +16,21 @@ import { reference, schema } from '../../tools/reference.mts';
 import { differences } from '../../tools/settings.mts';
 import { ALBUM, withFilms } from '../states.mts';
 import { exampleHome } from '../example.mts';
+
+test('a camera belongs to Security and only binary sensors can light it', () => {
+  const camera = devicesOf(loadHome('townhouse'), 'camera')[0]!;
+  const read = (state: string, motion: string, person: string) => readCamera({ states: {
+    [camera.entity]: { state }, [camera.motion!]: { state: motion }, [camera.person!]: { state: person },
+  } }, camera);
+  assert.equal(read('recording', 'off', 'off').quiet, true);
+  assert.equal(read('streaming', 'off', 'unknown').quiet, false);
+  assert.equal(read('streaming', 'off', 'unknown').active, false);
+  assert.equal(read('unavailable', 'off', 'off').available, false);
+  const settings = (entity: string, motion?: string) => readHome({ version: 2, rooms: {}, devices: [{ id: 'cam', kind: 'camera', entity, motion }] });
+  assert.equal(devicesOn(settings('camera.front').home!, 'security')[0]?.entity, 'camera.front');
+  assert.ok(settings('sensor.front').problems.length);
+  assert.ok(settings('camera.front', 'event.motion').problems.length);
+});
 
 test('a manual-reset heater requires sustained readings and distinguishes interruptions from missing data', () => {
   const h = devicesOf(loadHome('townhouse'), 'heater')[0]!;

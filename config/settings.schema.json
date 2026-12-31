@@ -558,7 +558,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -697,7 +697,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -829,7 +829,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -901,7 +901,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -981,7 +981,81 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
+              "kind": {
+                "enum": [
+                  "camera"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:camera)\\.[a-z0-9_]+$",
+                "description": "Tap its badge for live video. New in 3.6.0"
+              },
+              "motion": {
+                "type": "string",
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
+                "description": "On while motion is detected"
+              },
+              "person": {
+                "type": "string",
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
+                "description": "On while a person is detected. Takes priority over motion"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan. For a robot: its dock"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned a quarter"
+              },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1044,7 +1118,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1117,7 +1191,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1181,7 +1255,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1245,7 +1319,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1309,7 +1383,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1373,7 +1447,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1455,7 +1529,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1602,7 +1676,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1665,7 +1739,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1701,7 +1775,7 @@
               "entity": {
                 "type": "string",
                 "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$",
-                "description": "Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details"
+                "description": "Any device that is none of these kinds, such as a mower or a charger: the entity that says what it is doing. A tap opens its details"
               },
               "entities": {
                 "type": "object",

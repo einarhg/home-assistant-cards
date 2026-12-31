@@ -17,10 +17,10 @@ For more ideas, see the [townhouse](../config/townhouse/settings.json).
 
 Every tab can be left out, and these two are only there once [`home.tabs`](settings.md#home) lists them. Then:
 
-- The side panel has a list of the devices of the tab. Each has its name, what it says, **More** for Home Assistant's own details, and below that its facts and buttons.
+- The side panel has a list of the devices of the tab. Each has its name, status and available controls. Cameras offer **Live view**. **More** opens Home Assistant’s own details.
 - What there is a [warning](cards.md#home) about comes first.
 - A device needs neither a room nor a place on the plan. With a place, its badge shows on this tab, and those of all other devices don't.
-- Locks, doors to the outside and detectors are on Security by themselves. Any other device says where it belongs with `tab`.
+- Locks, cameras, doors to the outside and detectors are on Security by themselves. Any other device says where it belongs with `tab`.
 
 ## Three ways to fill a tab
 
@@ -92,7 +92,7 @@ export default ({ base, stateOf, isMissing }) => ({
 
 ### A pull request
 
-A camera's picture, a drawing of where the energy goes or a doorbell that rings needs a part of its own in the cards. [How](architecture.md#security-and-energy).
+A drawing of where the energy goes or a doorbell that rings needs a part of its own in the cards. [How](architecture.md#security-and-energy).
 Start with a module: it shows what is worth drawing, and it works today.
 
 ## Step by step
@@ -127,6 +127,7 @@ Above the list the tab counts what its devices say. There is nothing to set, and
 | An alarm system by its name | Each `alarm_control_panel` | What it says, such as "Pending" or "Armed night" |
 | **Locks** | Devices of the kind `lock` | jammed, unlocked, open, unavailable, moving, locked |
 | **Doors and windows** | `door` and `cover`, and an `other` whose `entity` is a cover or has the class `door`, `garage_door`, `window` or `opening` | open, unavailable, moving, closed |
+| **Cameras** | `camera` | sees motion or a person, unavailable (the picture or a sensor), clear |
 | **Detectors** | `smoke`, `carbon-monoxide`, `gas`, `leak` | in alarm, unavailable, clear |
 | **Other devices** | Any other device that doesn't answer | unavailable |
 
@@ -134,6 +135,22 @@ Above the list the tab counts what its devices say. There is nothing to set, and
 - **A device with a module isn't counted,** unless it doesn't answer: only the module knows what its readings mean. Its row says it.
 - **The list below** has what there is a warning about first, then what is unlocked or open, and the rest in the order of the settings.
 - **No countdown is made up.** An alarm system shows the state that it gives, and its own dialog under **More** has the rest.
+
+### Cameras
+
+Choose **Camera** in the device settings. Pick a `camera` entity that plays live video in Home Assistant and place the badge on the plan.
+For [UniFi Protect](https://www.home-assistant.io/integrations/unifiprotect/), choose the stream you want from the camera’s entities. Link the optional motion and person **binary sensors**
+if the model offers them. Choose sensors that stay on during detection, not events that report a time.
+
+```json
+{ "id": "drive-camera", "kind": "camera", "name": "Driveway", "at": [676, 758], "entity": "camera.driveway",
+  "motion": "binary_sensor.driveway_motion", "person": "binary_sensor.driveway_person" }
+```
+
+Use your own IDs and coordinates. Either sensor lights the badge. Person detection takes priority when both are on.
+Recording and watching leave the badge quiet. A missing sensor or unavailable camera prevents “All quiet”.
+Existing `other` devices keep their behavior. To switch, use `kind: "camera"` and put the sensor IDs directly on the device
+instead of in `entities`. Remove settings specific to `other`.
 
 ## Energy: what to look for
 
@@ -213,13 +230,13 @@ may be charging. Show how old the reading of a car is that sleeps, and never wak
 - **No button disarms or unlocks.** The cards leave that to Home Assistant's own dialog, and leave out a button of a module that would do it. Don't get
   around that with a script.
 - **A button that starts or opens something** gets `confirm: true`.
-- **No camera picture until somebody asks for it.** Some cameras wake for one, and the screen may hang where visitors see it. **More** opens it.
+- **No camera picture until somebody asks for it.** Some cameras wake for one, and the screen may hang where visitors see it. Tap the badge or **Live view** to open it.
 - **What must happen while no screen is open** is an automation in Home Assistant: a window that is open too long, a siren, a message to a phone.
 - **What a screen hides isn't protected.** Everybody who can log in can see it. Rights are up to Home Assistant.
 
 ## What the cards leave to you
 
-On purpose, because no two homes agree on them: prices, sums of other readings than [`flows`](#say-what-each-reading-is), long histories (**More** has them), which car is at which charger, who rang and when, pictures of cameras,
+On purpose, because no two homes agree on them: prices, sums of other readings than [`flows`](#say-what-each-reading-is), long histories (**More** has them), which car is at which charger, who rang and when, camera recordings,
 and which windows count before leaving. If you build something that would make sense in any home with that device, [offer it](devices.md#private-or-a-pull-request).
 
 ## Collections

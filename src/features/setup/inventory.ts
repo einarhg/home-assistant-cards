@@ -43,6 +43,11 @@ export interface FoundDevice extends DeviceFacts {
 }
 type Thing = Partial<FoundDevice>;
 
+/** A recorder can expose several cameras and a siren. Classify each by its own entity. */
+export const cameraOrOther = (entity: string, tab?: DeviceTab) => entity.startsWith('camera.')
+  ? { kind: 'camera', entity, support: 'full', tab: undefined } as const
+  : { kind: 'other', entity, support: 'basics', tab } as const;
+
 /** Kinds that need nothing but one entity: any brand works fully. */
 const SIMPLE: readonly { kind: Kind; domain: string; classes?: readonly string[] }[] = [
   { kind: 'lock', domain: 'lock' },
@@ -62,7 +67,7 @@ const MODULES: readonly { kind: Kind; modules: readonly Described[]; main(entiti
 /** What has no kind of its own, the entity that says most first. Of one device, the first of these stands for it. `tab`: where it belongs. */
 const OTHERS: readonly { domain: string; classes?: readonly string[]; tab?: DeviceTab }[] = [
   { domain: 'lawn_mower' }, { domain: 'alarm_control_panel', tab: 'security' }, { domain: 'humidifier' }, { domain: 'fan' },
-  { domain: 'camera', tab: 'security' }, { domain: 'valve' }, { domain: 'cover', classes: ['garage', 'gate', 'door'], tab: 'security' },
+  { domain: 'camera' }, { domain: 'valve' }, { domain: 'cover', classes: ['garage', 'gate', 'door'], tab: 'security' },
   { domain: 'cover', classes: ['damper', 'window'] }, { domain: 'siren', tab: 'security' },
   { domain: 'binary_sensor', classes: ['window', 'garage_door', 'opening'], tab: 'security' },
 ];
@@ -124,7 +129,7 @@ function thingsOf(hass: SetupHass, device: DeviceFacts, { light, thermostat, mor
   const telling = device.entities.filter((entity) => !thermostat || !suits(entity, { domain: 'binary_sensor', classes: ['window'] }));
   // Its other cameras, windows and sirens are offered by left-out.ts.
   const [other] = OTHERS.flatMap((one) => telling.filter((entity) => suits(entity, one)).map(({ id }) => ({ id, tab: one.tab })));
-  if (other) things.push({ kind: 'other', entity: other.id, support: 'basics', ...(other.tab && { tab: other.tab }) });
+  if (other) things.push(cameraOrOther(other.id, other.tab));
   // Something that says what it is doing is only maybe an appliance: what else it surely is comes first.
   if (own && !things.length) return [own];
   // Two of a kind need a name of their own.

@@ -27,7 +27,8 @@ Check `/home-cards` or `npm run report`, then confirm what the device actually e
 | Curtain, blind, shade, shutter, awning | Open, stop, close, and how far | – |
 | Hot tub, water heater | On, off, heating by power, [what it is doing](#what-a-hot-tub-is-doing) and [read-only monitoring](cards.md#home) for manual reset | – |
 | Weather, people, TV | State. The forecast of any weather entity, by the hour, by the day or both, and [official warnings](cards.md#home) | – |
-| [Any other device](#any-other-device): mower, charger, car, camera, garage door, fan, humidifier, alarm system, cat feeder | What it is doing, on the plan and in its room, with facts and buttons of its own. Home Assistant's own details are a tap away | Its own words, warnings and buttons. The project has no such module yet |
+| [Camera](tabs.md#cameras) | Live view on request, with optional motion and person sensors | Uses Home Assistant’s camera player. Tested with simulated entities only |
+| [Any other device](#any-other-device): mower, charger, car, garage door, fan, humidifier, alarm system, cat feeder | What it is doing, on the plan and in its room, with facts and buttons of its own. Home Assistant's own details are a tap away | Its own words, warnings and buttons. The project has no such module yet |
 
 Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. A window or another opening with a sensor is [any
 other device](#any-other-device), and says that it is open or closed. A script can stand in for a single action, as a button.
@@ -68,7 +69,7 @@ doing:
 ```
 
 - **On the plan** it is a badge at `at`. It lights up while the device is at work. A tap opens Home Assistant's own details, with
-  all that they offer: the picture of a camera, the target of a humidifier, the buttons of a mower.
+  all that they offer: the target of a humidifier, the buttons of a mower.
 - **In its room** on the Home Map it says what it is doing. What `entities` names are its facts, such as "Battery 62%" or "Finished at 05:40", except
   a button, a script or a scene: that becomes a button, "Cut edges", which waits for a second tap.
 - **In the list of all devices** behind [the heart](cards.md#the-heart), and on the small card `custom:fancy-devices-card`, it is in any case.
@@ -99,7 +100,7 @@ can't do here yet.
    read. Don't press or start anything to see what happens.
 2. **Compare it with the table above.** What works now, and what would the owner miss? A device without a kind can be shown
    as [any other device](#any-other-device). The report finds the ones Home Assistant has a type for, such as mowers and
-   cameras, and names what only has readings, such as a charger or a meter. What those readings mean it doesn't know: look at them yourself. On the settings
+   fans, and names what only has readings, such as a charger or a meter. What those readings mean it doesn't know: look at them yourself. On the settings
    page **Ask an LLM** on a device copies what Home Assistant says of it, and what the cards lack.
 3. **Tell the owner, and offer to write a module.** Say what works, what is missing, what you would build, and how a
    [private module](#private-or-a-pull-request) would help. For example,
