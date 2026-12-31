@@ -50,7 +50,10 @@ export abstract class Editing extends BaseCard<object, Hass> {
   protected savedRoom: string | undefined;
   /** What there is to decide in a first version, from when it was made until it is saved or discarded. */
   protected firstVersion: FirstVersion | undefined;
-  protected get source() { return this.pending ?? (homeStore.settings ?? { version: 2, rooms: {} }) as Settings; }
+  protected get source() {
+    const current = this.texts ? this.from : homeStore.settings;
+    return this.pending ?? (current ?? { version: 2, rooms: {} }) as Settings;
+  }
   override get unsaved() { return !!this.pending || this.editor.text !== null || !!this.texts || !!this.form || this.beside.planning; }
   /** The open form. */
   protected get opened() { return this.form === 'rooms' ? null : this.form; }
@@ -71,7 +74,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
 
   /** Somebody else has saved since the editor was opened. */
   protected get stale() {
-    return (this.pending || this.editor.text !== null || !!this.opened) && !same(homeStore.settings, this.from);
+    return (this.pending || this.editor.text !== null || !!this.opened || !!this.texts?.changed) && !same(homeStore.settings, this.from);
   }
 
   /** Check the active page before changing sections. An incomplete field must never disappear on navigation. */
@@ -133,16 +136,12 @@ export abstract class Editing extends BaseCard<object, Hass> {
 
   /** Saves what is open, and closes it. */
   protected async save() {
-    const { texts, opened } = this;
+    const { opened } = this;
     const [before, room] = [structuredClone(homeStore.settings), opened?.savedId || this.savedRoom];
     let warning: string | undefined, after: unknown;
     this.refusal.clear();
     const done = await this.during(async () => {
-      if (texts && !this.pending) warning = await homeStore.change((settings) => {
-        texts.putIn(settings);
-        after = structuredClone(settings);
-      });
-      else ({ after, warning } = await this.saveEditor());
+      ({ after, warning } = await this.saveEditor());
     }, (why) => { this.refusal.why = why; });
     if (!done) return homeStore.load(); // somebody else may have been first
     this.close();
@@ -200,7 +199,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
     if (mine === undefined) return this.toast(say('First mend what isn’t JSON'));
     const { settings, conflicts } = merge(this.from, mine, theirs, side);
     if (conflicts.length && !side) refusal.ask(conflicts, theirs);
-    else if (this.pending) {
+    else if (this.pending || this.texts) {
       const { firstVersion } = this;
       this.close();
       this.firstVersion = firstVersion;

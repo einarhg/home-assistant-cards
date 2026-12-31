@@ -195,7 +195,7 @@ async function changeHome(changes: Record<string, unknown>) {
     else place[last] = value;
   }
   window.settings = settings;
-  card.hass = window.makeHass(card.hass.states);
+  card.hass = window.makeHass(card.hass.states, card.hass.user ? { user: card.hass.user } : {});
   await tick(30);
 }
 window.changeHome = changeHome;

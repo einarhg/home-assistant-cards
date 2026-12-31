@@ -492,6 +492,26 @@ export const homeSettings: Behavior[] = [
       assert.ok(await copy.evaluate((el) => window.testCard().root.activeElement === el));
     },
   },
+  ...(['mine', 'theirs'] as const).map((keep): Behavior => ({
+    name: 'concurrent text changes preserve other labels and resolve shared keys ' + keep, scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=texts]').click();
+      await page.locator('[type=search]').fill('configured');
+      await page.locator('.text textarea').first().fill('Mine');
+      await page.locator('[type=search]').fill('Bedroom');
+      await page.evaluate(() => window.changeHome({ texts: { en: { Configured: 'Theirs', Lights: 'Lamps' } } }));
+      assert.ok(await page.locator('[data-a=save]').isDisabled());
+      await page.locator('[data-a=merge]').click();
+      await page.locator('[data-keep=' + keep + ']').click();
+      if (keep === 'mine') {
+        await keepSaved(page);
+        await page.locator('[data-a=save]').click();
+        await page.locator('.saved').waitFor();
+      }
+      assert.deepEqual(await ownTexts(page), { en: { Configured: keep === 'mine' ? 'Mine' : 'Theirs', Lights: 'Lamps' } });
+    },
+  })),
   {
     name: 'a text is found by what the screen says, and its correction shows as soon as it is saved', scenario: 'fine',
     async check(page) {

@@ -2,7 +2,56 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RoomEditor } from '../../src/features/setup/room-editor.ts';
 import type { Settings } from '../../src/home/settings.ts';
+import { readHome } from '../../src/home/home.ts';
+import { lightRow } from '../../src/devices/light/room-lights.ts';
+import { roomLights } from '../../src/devices/light/lamps.ts';
 import { textOf } from './text-of.mts';
+
+test('a removal conflicts with edits to the room or new references, but not unrelated changes', () => {
+  const source: Settings = { version: 2, rooms: { den: { name: 'Den' } } };
+  const remove = () => {
+    const edit = new RoomEditor(source, 'den', {});
+    edit.act({ do: 'leave' });
+    return edit;
+  };
+  for (const theirs of [{ ...source, rooms: { den: { name: 'Study', climate: 'climate.study' } } },
+    { ...source, home: { main_room: 'den' } }]) {
+    const edit = remove();
+    assert.ok(edit.startFrom(theirs).length);
+    edit.startFrom(theirs, 'theirs');
+    assert.deepEqual(edit.settings(), theirs);
+    assert.ok(!edit.changed);
+    const mine = remove();
+    mine.startFrom(theirs, 'mine');
+    assert.deepEqual(mine.settings().rooms, {});
+  }
+  const both = remove();
+  assert.deepEqual(both.startFrom({ version: 2, rooms: {} }), []);
+  assert.ok(!both.changed);
+  const independent = remove();
+  assert.deepEqual(independent.startFrom({ ...source, rooms: { ...source.rooms, hall: { name: 'Hall' } } }), []);
+  assert.deepEqual(independent.settings().rooms, { hall: { name: 'Hall' } });
+});
+
+test('restoring one member of an excluded group keeps its siblings out of room commands', () => {
+  const group = (...entity_id: string[]) => ({ state: 'on', attributes: { entity_id } });
+  const hass = { states: { 'light.outer': group('light.pair'), 'light.pair': group('light.desk', 'light.shelf'),
+    'light.desk': { state: 'on', attributes: { friendly_name: 'Desk' } }, 'light.shelf': { state: 'on', attributes: { friendly_name: 'Shelf' } } } };
+  const room = { name: 'Den', light: 'light.outer', lights_apart: ['light.outer', 'light.shelf', 'light.unknown'] };
+  const base: Settings = { version: 2, rooms: { den: room } };
+  const edit = new RoomEditor(base, 'den', hass);
+  edit.goes(['light.desk'], true);
+  for (const next of [base, { ...base, rooms: { den: { ...room, name: 'Study' } } }]) {
+    edit.startFrom(next);
+    assert.deepEqual(edit.settings().rooms.den!.lights_apart, ['light.shelf', 'light.unknown']);
+    const { home } = readHome(edit.settings());
+    const targets = roomLights(hass, lightRow(hass, home!, home!.rooms[0]!));
+    assert.deepEqual(targets.off, ['light.desk']);
+    hass.states['light.desk'].state = 'off';
+    assert.deepEqual(roomLights(hass, lightRow(hass, home!, home!.rooms[0]!)).ids, ['light.desk']);
+    hass.states['light.desk'].state = 'on';
+  }
+});
 
 test('a new room cannot replace one with the same name and needs a nonblank name', () => {
   const source: Settings = { version: 2, rooms: { den: { name: 'Den', light: 'light.reading' } } };

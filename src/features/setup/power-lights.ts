@@ -20,9 +20,12 @@ export function lampsOfRoom(hass: HassStates & Pick<Surroundings, 'areas'>, sett
 
 /** The lights that the button leaves alone, after a lamp was taken out or put back (`goes`). */
 export function apartWith(hass: HassStates, apart: readonly string[], lights: readonly string[], goes: boolean) {
-  const bulbs = lightMembers(hass, lights);
-  const others = apart.filter((id) => !lightMembers(hass, [id]).some((bulb) => bulbs.includes(bulb)));
-  return goes ? others : [...others, ...lights];
+  const bulbs = new Set(lightMembers(hass, lights));
+  const others = apart.flatMap((id) => {
+    const members = lightMembers(hass, [id]);
+    return members.some((member) => bulbs.has(member)) ? members.filter((member) => !bulbs.has(member)) : [id];
+  });
+  return [...new Set(goes ? others : [...others, ...lights])];
 }
 
 /** A tick for each lamp. A room with one lamp has nothing to choose, unless it is taken out and may come back. */

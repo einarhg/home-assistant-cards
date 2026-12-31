@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import type { Settings } from '../../config/load.mts';
+import { roomlessDetectors } from '../fixtures/room-panel.mts';
 import { CAST } from '../states.mts';
 import { fitsPanel, fitsPhone, inNoTime, rollingTap, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
@@ -198,6 +199,16 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     const player = { kind: 'player', id: 'speaker', name: 'Speaker', entity: 'media_player.demo_lounge_audio' };
     await show({ version: 2, rooms: {}, devices: [player] });
     await page.getByText('This home has no rooms in its settings').click();
+    for (const detector of roomlessDetectors) {
+      await show({ version: 2, rooms: {}, devices: [player, detector] });
+      await setState(page, SMOKE, 'on');
+      await page.locator('.danger[role=alert]').waitFor();
+      await show({ version: 2, rooms: { den: { name: 'Den' } }, devices: [player, detector] });
+      await show({ version: 2, rooms: {}, devices: [player, detector] });
+      await page.locator('.danger').waitFor();
+      await setState(page, SMOKE, 'off');
+      assert.equal(await page.locator('.danger').count(), 0);
+    }
     await show(await page.evaluate(() => window.settings), { page: 'music' });
     await page.locator('.pl.page .pl-t').click();
     await show(undefined);

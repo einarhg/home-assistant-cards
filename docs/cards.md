@@ -293,7 +293,7 @@ there, unless `home.separate_lights` has their name.
 `more_lights` and its lamps on the plan. They also move with the room's bar and count in "3 of 5 on". To take one out, such as an aquarium or a
 Christmas tree, tell your LLM, or open the room on the page `/home-cards` and switch it off under
 [Lights that go with its power button](#home-settings). It stays in the room's list with a button of its own, marked
-**On its own**. In the settings it is [`lights_apart`](settings.md#roomsroom). A room with none left has no power button, and says that each light is on its own.
+**On its own**. Restoring one lamp from an excluded group keeps the others independent. In the settings it is [`lights_apart`](settings.md#roomsroom). A room with none left has no power button, and says that each light is on its own.
 
 A lamp that is drawn in another room and is in this room's group goes with both. Where rooms share one `light`, each lamp goes with the
 room that it is drawn in.
@@ -478,6 +478,8 @@ The headline and the greeting count the same lamps, each of them once. Numbered 
 are one lamp.
 
 ## Room panel
+
+Smoke, carbon monoxide and gas alerts remain visible even when the home has no rooms.
 
 `custom:room-panel-card` is designed for a small landscape screen. The legacy `custom:living-room-panel-card` name still works.
 
@@ -794,7 +796,7 @@ A confirmed deletion clears the browser copy. During an outage, the cards show t
 - **Cancel, Review and Save** stay in sight on every screen. What they are about scrolls above them, a mistake first.
 - **Review** expands automatically for removals and changes to confirmation requirements. Expand long values for details.
 - **If a save fails**, the draft stays open. If somebody saved first, choose **Take in their changes** to merge edits.
-  Resolve overlapping changes. The merge identifies buttons by their targets and treats the whole list as one change if targets repeat.
+  Resolve overlapping changes. This includes changes to a room being removed and edits to the same translation or plural form. The merge identifies buttons by their targets and treats the whole list as one change if targets repeat.
 - **After saving a room**, check the suggested card and dashboards. **Undo** restores the previous version until you leave,
   save again or someone else saves. There is no undo for the first save.
 

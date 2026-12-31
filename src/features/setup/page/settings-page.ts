@@ -284,7 +284,7 @@ export class HomeSettings extends Editing {
       }
       case 'edit': this.edit(this.pending ?? homeStore.settings); break;
       case 'texts':
-        this.texts = new HomeTexts(() => this.pending ?? homeStore.settings);
+        this.texts = new HomeTexts(() => this.source);
         break;
       case 'add':
         this.texts?.add();

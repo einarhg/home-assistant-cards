@@ -55,7 +55,7 @@ import { homePage, settleHome, readAlarmPage, readCoverPage, readLights, readMov
 import { Sliders } from './sliders.ts';
 import { Space } from './space.ts';
 import { CSS } from './styles.ts';
-import { alarmHtml, coversHtml, homeHtml, lightsHtml, movieHtml, musicHtml, restHtml } from './view.ts';
+import { alarmHtml, coversHtml, dangerHtml, homeHtml, lightsHtml, movieHtml, musicHtml, restHtml } from './view.ts';
 
 interface PanelHass extends PlayerHass, HassServices, HassWebSocket {
   locale?: { language?: string };
@@ -207,11 +207,11 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     const { page } = this;
     this.photos.update();
     if (page !== this.page) this.drawnAs = null; // a photo comes or goes by what others read
+    const danger = dangerOf(hass, this.home);
     if (!this.room && ['home', 'lights', 'rest'].includes(this.page)) {
-      draw(html`<p>${say('This home has no rooms in its settings')}</p>`, this.shadowRoot);
+      draw(html`<p>${say('This home has no rooms in its settings')}</p>${dangerHtml(danger)}`, this.shadowRoot);
       return false;
     }
-    const danger = dangerOf(hass, this.home);
     if (this.library.isOpen) {
       if (this.page === 'music' && !danger) {
         this.library.update();
