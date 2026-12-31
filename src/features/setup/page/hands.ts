@@ -67,10 +67,11 @@ export function listen(page: Page, first: FirstPage) {
     if (after) ev.stopPropagation();
     after = false;
   }, true);
-  // Firefox doesn't scroll to a part of a drawing that the keyboard goes to.
+  // Not every browser brings all of what the keyboard goes to into sight, and Firefox nothing of a part of a drawing.
   root.addEventListener('focusin', ({ target }) => {
     if (target instanceof HTMLElement && target.matches('[data-do=f-choose]:focus-visible'))
       target.scrollIntoView({ block: 'center', inline: 'nearest' });
+    else if (target instanceof HTMLElement && target.matches('.scroll :focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const box = target instanceof SVGElement && target.matches(':focus-visible') && target.closest('.scroll');
     if (!box) return;
     const at = target.getBoundingClientRect(), { top, bottom } = box.getBoundingClientRect();
