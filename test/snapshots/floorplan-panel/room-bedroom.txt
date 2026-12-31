@@ -32,7 +32,9 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
@@ -418,8 +420,8 @@
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.8333s"></i><i style="animation-delay:-1.2333s"></i><i style="animation-delay:-0.0667s"></i></span><span>Now playing · Lounge</span></div>
-<div class="pl-t">Play That Funky Music</div>
-<div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
+<div class="pl-t" title="Play That Funky Music">Play That Funky Music</div>
+<div class="pl-s" title="Wild Cherry · Wild Cherry">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="300" aria-valuemin="0" aria-valuenow="130" aria-valuetext="2:10 of 5:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 43.33%;"></i></div>
 <div class="pl-times"><span class="pl-pos">2:10</span><span class="pl-dur">-2:50</span></div></div>
@@ -513,7 +515,10 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet open">
 <div id="sh-head" class="sh-head">

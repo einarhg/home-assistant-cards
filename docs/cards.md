@@ -331,6 +331,8 @@ dim its room, and everything else steps aside so you see the light change. Its i
 one lamp, and holding one opens its menu. **Dim**, **Warm** and **Bright** are for every light that is on. The same button, ✕,
 Escape or a tap beside the list goes back to the plan. **All off** is always in the panel, and is for the whole home.
 
+A room with lights that don't answer says how many beside its level: "4 lights · off · 1 unavailable". **Offline** means that none of them answers.
+
 ### Climate
 
 The rooms take the colour of their temperature, or of their humidity, and it shows through furniture and TVs. A room without a
@@ -409,6 +411,21 @@ new reading arrives. Any other robot says at its dock that it cleans, goes home 
 A robot that says which rooms its map has is compared with the settings. When they no longer fit, a warning leads to the
 page `/home-cards`, which says what to match again. A room that its map doesn't have can't be picked. With
 [`map_id`](floor-plan.md#a-robot-that-says-where-it-is) in the settings, another map is noticed too.
+
+### Tabs that don't fit
+
+The tabs are in the order of [`home.tabs`](settings.md#home), and after them the [collections](tabs.md#collections) with `map: true`.
+
+1. While all of them fit with their names, all of them show.
+2. Then each gets only as much room as its name needs.
+3. Then the last ones go behind **More**, as few as it takes. The names of the others stay.
+
+The open tab always shows, also when it is one from **More**. Put the tabs that you use most first. Links, Back and reloading a page lead to any tab, wherever it is.
+
+### Tapping small things on the plan
+
+A button on the plan takes a tap up to 44 pixels across, although it looks smaller. Where two are close, each has its half of the space between them, and a room's
+name keeps all of its own place.
 
 ### Phones, folding screens, tablets and large screens
 
@@ -503,6 +520,8 @@ there are two of them, one for Monday to Friday and one for Saturday and Sunday,
 What happens then is up to [its automation](../home-assistant/README.md#a-wake-up-alarm). What has a helper in the settings can be changed beside
 the time: whether the alarm opens the curtains, whether it raises the lights, how bright they get and how long that takes. New in 2.7.0.
 
+When the header is full the date goes first, and only as a whole. On the lowest screens, from 260 pixels, nothing is below the edge.
+
 The home's buttons with `room-panel` in `show` are here, and the menu for films if the home has one. A button with `rooms` is only on
 the panels of those rooms. The rest is the same on every panel that doesn't `hide` it: the films, the player, the weather and the warnings.
 
@@ -562,6 +581,7 @@ With several TVs it is the one in `films.tv`, or the only one in the room for fi
   them back. Restarting Home Assistant or reloading scenes clears what was saved.
 - **Follow** switches whether the lights follow the player. It shows once the lights are set. Film turns it on. Choosing
   Intermission by hand turns it off. Turning the TV off restores the lights either way.
+- **The lights now** says how bright each group is at the moment. That is not what a preset would make of them.
 - **Edit presets** changes the levels, if there is a helper that keeps them. Each group needs its own ID.
   If the two presets together exceed the helper’s limit, the draft stays open and shows the size it needs.
 
@@ -733,7 +753,9 @@ is known by its state and its buttons. A plug, a helper or something that presse
 The plan looks as on the Home Map, and what is on it can be dragged with a finger or a mouse. The arrow keys, and the buttons with an arrow, move what
 is picked by 6 cm. **Look closer** enlarges the plan around the selection up to 3.2 times. Drag empty floor or scroll with two fingers on a trackpad to pan.
 Turn on **Pan floor plan** to drag anywhere, even over furniture or lamps. Turn it off to move items again. The zoom number shows all of
-the plan again. **Undo** takes back a step at a time, and **Redo** brings it back. The light stays on as it is while something is dragged, and follows when it is let go. Nothing counts until it is saved.
+the plan again. **Undo** takes back a step at a time, and **Redo** brings it back.
+What is too small for a finger, or lies below something else, is in the list below the plan, with its room: lamps and devices, furniture, rooms, doors and windows. What is
+picked stays picked while you look closer, or change another part of the plan and come back. The light stays on as it is while something is dragged, and follows when it is let go. Nothing counts until it is saved.
 
 | Part | What can be done there |
 |---|---|

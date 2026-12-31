@@ -222,6 +222,19 @@
 <option selected="" value="front-door">Front door</option></select></label>
 <nav class="btns">
 <button class="btn" data-do="drop-opening">Take it away</button></nav></div></section>
+<div class="room">
+<label>Or pick it from the list
+<select name="pick">
+<option value="">Choose one</option>
+<option selected="" value="opening 0">Door · Entry</option>
+<option value="opening 1">Window · Kitchen</option>
+<option value="opening 2">Window · Living room / Balcony</option>
+<option value="opening 3">Window · Office / Balcony</option>
+<option value="opening 4">Window · Bedroom / Balcony</option>
+<option value="opening 5">Doorway without a door · Laundry / Kitchen</option>
+<option value="opening 6">Doorway without a door · Bathroom / Hallway</option>
+<option value="opening 7">Doorway without a door · Hallway / Office</option>
+<option value="opening 8">Doorway without a door · Bedroom / Hallway</option></select></label></div>
 <h3>Add a door or a window</h3>
 <nav class="btns">
 <button class="btn" data-do="new-opening" data-kind="door">Door</button>

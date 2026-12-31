@@ -154,6 +154,19 @@
 <button class="btn" data-do="off-plan">Take it off the plan</button></nav>
 <p class="note">Its lamps go off the plan with it: Ceiling, Tri, Globe, Floor lamp, TV backlight, Lava lamp.</p></div></section>
 <div class="room">
+<label>Or pick it from the list
+<select name="pick">
+<option value="">Choose one</option>
+<option value="kitchen">Kitchen</option>
+<option selected="" value="living">Living room</option>
+<option value="hallway">Hallway</option>
+<option value="entry">Entry</option>
+<option value="bathroom">Bathroom</option>
+<option value="office">Office</option>
+<option value="bedroom">Bedroom</option>
+<option value="laundry">Laundry</option>
+<option value="balcony">Balcony</option></select></label></div>
+<div class="room">
 <p class="hint">Every room is on the plan. A new one is made under “Rooms” in the settings, and then drawn here.</p></div></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>

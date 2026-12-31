@@ -100,6 +100,11 @@ export class RoomsMode extends Mode {
     const { name, value } = field;
     if (name === 'together') this.together = 'checked' in field && field.checked;
     else if (name === 'draw' && value) this.draw(value);
+    else if (name === 'pick') {
+      this.chosen = value;
+      this.picked = '';
+      this.plan.fields.clear();
+    }
     else return false;
     return true;
   }
@@ -193,6 +198,7 @@ export class RoomsMode extends Mode {
     const drawn = new Set(settings.plan!.floors.flatMap(({ rooms }) => Object.keys(rooms)));
     const others = roomNames(settings, hass.areas).filter(({ id }) => !drawn.has(id));
     return html`<section aria-live="polite">${shape ? this.pickedHtml(shape) : html`<p>${say(this.about)}</p>`}</section>
+      ${this.listHtml(Object.keys(this.floor.rooms).map((id) => [id, roomName(settings, hass.areas, id)]), this.room)}
       <div class="room">${others.length ? html`<label>${say('Draw a room')}<select name="draw">${optionHtml('', say('Choose one'), true)}${
         others.map(({ id, name }) => optionHtml(id, name, false))}</select></label>
         <p class="hint">${say('It starts as 3 by 3 metres. Drag its walls to where they are.')}</p>`

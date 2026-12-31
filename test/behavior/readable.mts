@@ -110,7 +110,7 @@ export const pickedOnMap: Behavior[] = [
       for (const [n, tab] of ['home', 'lights', 'climate', 'chores'].entries()) {
         await page.locator(`.head [data-tab=${tab}]`).click();
         await page.locator(`.head [data-tab=${tab}][aria-current]`).waitFor();
-        assert.deepEqual(await edges('.head .panels button'), [0, 1, 2, 3].map((at) => at === n), tab);
+        assert.deepEqual(await edges('.head .panels [data-tab]'), [0, 1, 2, 3].map((at) => at === n), tab);
       }
     },
   },

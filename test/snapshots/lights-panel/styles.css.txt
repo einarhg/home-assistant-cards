@@ -146,7 +146,8 @@ select:disabled{opacity:.45;cursor:default}
 .rooms .lvb-i{grid-area:i;width:calc(var(--s,1px)*44);height:calc(var(--s,1px)*44)}
 .rooms .lvb-n{grid-area:n;font-weight:600}
 .rooms .lvb-v{grid-area:v}
-.rooms .lvb-b{grid-area:b;display:flex;flex-wrap:wrap;gap:calc(var(--s,1px)*6)}
+.rooms .lvb-b{grid-area:b;display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--s,1px)*6)}
+.rooms .lvb-b small{color:#c1cfe0;font-size:calc(var(--s,1px)*13)}
 .rooms .lamp{flex:none;width:calc(var(--s,1px)*42);height:calc(var(--s,1px)*42)}
 .rooms .lamp ha-icon{--mdc-icon-size:calc(var(--s,1px)*21)}
 .adjust{width:min(94vw,440px);max-height:calc(100dvh - 16px - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));overflow:auto;scrollbar-width:none;outline:none;padding:calc(var(--s,1px)*16);color:#f5f8fc;--tile:transparent;--frost:none;background:var(--glass,#15243a99);-webkit-backdrop-filter:var(--blur,blur(12px));backdrop-filter:var(--blur,blur(12px));border:1px solid #d1e6ff24;box-shadow:0 5px 18px #05112617,inset 0 1px 0 #e4f4ff09;border-radius:calc(var(--s,1px)*20);background:#15243a}

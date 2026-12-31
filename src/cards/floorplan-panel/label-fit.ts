@@ -5,6 +5,7 @@
 import type { PlanModel } from './model.ts';
 import { GAP, isCramped, makeRoom } from '../../features/floorplan/label-room.ts';
 import type { Label, Space } from '../../features/floorplan/label-room.ts';
+import { reachOf } from '../../features/floorplan/reach.ts';
 
 /** A badge that says nothing but what its device is, and that all is well. Its room has it too, unless it is marked as alone. */
 const QUIET = ':is(.bd:not(.warn,.bad,.act,.hot,.wait),.spk:not(.on,.paused)):not([data-alone])';
@@ -128,6 +129,16 @@ export class LabelFit {
     }
     room.aside.forEach(([x, y], id) => rule(of(id), `translate:${x.toFixed(1)}px ${y.toFixed(1)}px`));
     for (const id of room.hidden) rule(of(id), 'display:none!important');
+    // Each button takes a tap beside it, as far as that is nearer to it than to anything else.
+    const canTap = (el: HTMLElement) => {
+      const { visibility, pointerEvents } = getComputedStyle(el);
+      return el.offsetWidth > 0 && visibility !== 'hidden' && pointerEvents !== 'none';
+    };
+    const boxOf = (el: HTMLElement) => { const { x, y, width: w, height: h } = el.getBoundingClientRect(); return { x, y, w, h }; };
+    const taps = buttons.filter(canTap);
+    reachOf(taps.map(boxOf), shown.filter(canTap).map(boxOf)).forEach((reach, i) => {
+      if (reach) rule(`${of(taps[i]!.id)}::before`, `content:"";position:absolute;inset:-${reach}px`);
+    });
     this.last = { sizes, over, sheet, rules: sheet.cssRules.length - before };
   }
 

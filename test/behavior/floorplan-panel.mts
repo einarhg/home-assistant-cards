@@ -5,7 +5,7 @@ import { fitsPhone, largerText, layoutBox, overPhone, setState, swipe } from './
 import type { Behavior } from './common.mts';
 
 export const floorplanPanel: Behavior[] = [
-  fitsPhone('phone', '.low button'),
+  fitsPhone('phone', '.low [data-tab]'),
   {
     name: 'on a large screen the side panel has room for its text, and the names of the rooms grow with the plan', scenario: 'now',
     async check(page) {

@@ -34,7 +34,9 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn bad" aria-haspopup="dialog" aria-label="Warnings and Home health · 9 warnings · 1 of them danger" data-alert="" title="Warnings and Home health · 9 warnings · 1 of them danger">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">9</b></button></div></div>
@@ -481,7 +483,10 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert">
 <ha-icon icon="mdi:smoke-detector-alert"></ha-icon><span>Smoke detected · Hallway</span></div>
 <div id="sheet" class="sheet" inert="">
@@ -515,7 +520,7 @@
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [3] data-pl=lib "Music · Lounge Offline"
-  tap 1: html -5 +56 6d9264eb
+  tap 1: html -5 +56 d44274c9
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">

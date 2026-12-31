@@ -167,6 +167,23 @@
 <button class="btn" data-do="copy-piece">One more like it</button>
 <button class="btn" data-do="drop-piece">Take it away</button></nav></div></section>
 <div class="room">
+<label>Or pick it from the list
+<select name="pick">
+<option value="">Choose one</option>
+<option selected="" value="piece 0">Worktop · Kitchen</option>
+<option value="piece 1">Sink · Kitchen</option>
+<option value="piece 2">Stove · Kitchen</option>
+<option value="piece 3">Round table · Kitchen</option>
+<option value="piece 4">Sofa · Living room</option>
+<option value="piece 5">Rug · Living room</option>
+<option value="piece 6">Double bed · Bedroom</option>
+<option value="piece 7">Wardrobe · Bedroom</option>
+<option value="piece 8">Desk · Office</option>
+<option value="piece 9">Chair · Office</option>
+<option value="piece 10">Washing machine · Laundry</option>
+<option value="piece 11">Toilet · Bathroom</option>
+<option value="piece 12">Shower · Bathroom</option></select></label></div>
+<div class="room">
 <button class="btn" aria-expanded="true" data-do="new-piece">
 <ha-icon icon="mdi:plus"></ha-icon>Add furniture</button>
 <div class="symbols">

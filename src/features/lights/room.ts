@@ -5,7 +5,7 @@ import type { HassStates } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
 import { lampState } from '../../devices/light/lamps.ts';
 import { brightnessTargets, effectsOf, hasColor, hasColorTemp } from '../../devices/light/lights.ts';
-import { lampsIn, unavailableLights } from '../../devices/light/room-lights.ts';
+import { lampsIn } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import type { RoomScene } from '../../devices/light/scenes.ts';
 import type { HomeLamp } from '../../home/home.ts';
@@ -85,10 +85,13 @@ export function roomHeadHtml(hass: HassStates | undefined, row: LightRow) {
   const { name, icon, lamps: all } = row;
   const lamps = lampsShown(hass, all);
   const { lit, level, rgb } = together(hass, lamps);
-  const missing = unavailableLights(hass, lamps), away = lamps.length > 0 && lamps.every(lamp => lampState(hass, lamp).na);
-  const count = missing && !lit ? sayCount(missing, '{n} light unavailable|{n} lights unavailable')
+  // Off is what those say that answer. The others are counted beside them. A lamp with one bulb that is out answers.
+  const missing = lamps.filter((lamp) => lampState(hass, lamp).na).length, away = missing > 0 && missing === lamps.length;
+  const some = missing ? ` · ${sayCount(missing, '{n} unavailable|{n} unavailable')}` : '';
+  const count = away ? sayCount(missing, '{n} light unavailable|{n} lights unavailable')
     : !all.length && row.apart.length ? say('Each light on its own')
-    : lit ? `${say('{n} of {all} on', { n: lit, all: lamps.length })} · ${level}%` : sayCount(lamps.length, '{n} light · off|{n} lights · off');
+    : lit ? `${say('{n} of {all} on', { n: lit, all: lamps.length })} · ${level}%${some}`
+    : `${sayCount(lamps.length, '{n} light · off|{n} lights · off')}${some}`;
   const power = () => html`<button class="btn round${lit ? ' on' : ''}" style="--c:var(--g)" ?disabled=${away}
     ${attrs('switch', 'all', say('Toggle {name} lights', { name }))}>
     ${haIcon('mdi:power')}</button>`;

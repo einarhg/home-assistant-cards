@@ -8,13 +8,13 @@ import type { FloorSettings } from '../../../home/settings.ts';
 import { html, live, rawSvg, svg } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { optionHtml } from '../../../ui/option.ts';
-import { metresText } from '../fields/words.ts';
+import { metresText, roomName } from '../fields/words.ts';
 import type { FormField } from '../form.ts';
 import type { Handle } from './handle.ts';
 import { gripSvg, Mode, onFloor } from './mode.ts';
 import { cornerOf, CORNERS, placeOn, resized, turnedBy, turnedTo } from './piece.ts';
 import type { Stands } from './piece.ts';
-import { freeSpot } from './shapes.ts';
+import { freeSpot, roomAt } from './shapes.ts';
 import { SYMBOL_NAMES } from './symbols.ts';
 
 type Piece = NonNullable<FloorSettings['furniture']>[number];
@@ -118,7 +118,8 @@ export class FurnitureMode extends Mode {
   private nameOf(symbol: string) { return SYMBOL_NAMES[symbol] ? say(SYMBOL_NAMES[symbol]) : symbol; }
 
   override input({ name, value }: FormField) {
-    if (name === 'symbol') this.edit(({ size: _, ...piece }) => ({ ...piece, symbol: value }));
+    if (name === 'pick') this.picked = value;
+    else if (name === 'symbol') this.edit(({ size: _, ...piece }) => ({ ...piece, symbol: value }));
     else if (name === 'wide' || name === 'deep') {
       const side = name === 'wide' ? 0 : 1, metres = decimalNumber(value);
       this.typed = { side, text: value };
@@ -186,10 +187,19 @@ export class FurnitureMode extends Mode {
     })}</div>`;
   }
 
+  /** Each piece with its room. */
+  private get listed() {
+    const { floor, plan: { draft, hass } } = this;
+    return this.pieces.map(({ symbol, at }, n) => {
+      const room = roomAt(floor, at);
+      return [`piece ${n}`, [this.nameOf(symbol), room && roomName(draft, hass.areas, room)].filter(Boolean).join(' · ')] as const;
+    });
+  }
+
   html() {
     const piece = this.pieces[this.n];
     return html`<section aria-live="polite">${piece ? html`<p><b>${this.nameOf(piece.symbol)}</b></p>${this.pickedHtml(piece)}`
-      : html`<p>${say(this.about)}</p>`}</section>
+      : html`<p>${say(this.about)}</p>`}</section>${this.listHtml(this.listed)}
       ${this.plan.pictures ? html`<div class="room"><button class="btn" data-do="new-piece" aria-expanded=${this.adding}>${haIcon('mdi:plus')}${
         say('Add furniture')}</button>
         ${this.adding ? this.choiceHtml() : ''}</div>` : ''}`;

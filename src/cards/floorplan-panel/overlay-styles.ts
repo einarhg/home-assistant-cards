@@ -28,7 +28,7 @@ export const overlayCss = `
   .side .btn.wide[aria-expanded]{flex:1;min-width:0}
   .btn.wide>span:not([aria-hidden]){flex:1;min-width:0}
   .btn.wide b{display:block;font-size:${TYPE.words};font-weight:600;line-height:1.25}
-  .btn.wide small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn.wide small{overflow-wrap:anywhere}
   ${onlyFor(':host(.isport)', `
     .side .btn.wide>ha-icon{display:none}
     .side .btn.wide:not([aria-expanded]){max-width:36%}

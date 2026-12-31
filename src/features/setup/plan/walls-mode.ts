@@ -8,12 +8,12 @@ import type { FloorSettings } from '../../../home/settings.ts';
 import { html, live, svg } from '../../../ui/html.ts';
 import { optionHtml } from '../../../ui/option.ts';
 import { idFrom } from '../draft.ts';
-import { deviceName, metresText } from '../fields/words.ts';
+import { deviceName, metresText, roomName } from '../fields/words.ts';
 import type { FormField } from '../form.ts';
 import { withoutLostDoors } from '../take-out.ts';
 import type { Handle } from './handle.ts';
 import { gripSvg, Mode, onFloor, withFloor } from './mode.ts';
-import { cornersOf, growView, lengthOf, middle, moveCorner, postsOf, slide, snap, widen } from './shapes.ts';
+import { cornersOf, growView, lengthOf, middle, moveCorner, postsOf, roomAt, slide, snap, widen } from './shapes.ts';
 import type { Opening } from './shapes.ts';
 
 type Kind = 'outer' | 'inner' | 'railing';
@@ -23,6 +23,8 @@ const OPENINGS: Readonly<Record<Opening['type'], Word>> = { door: 'Door', window
 const WIDE: Readonly<Record<Opening['type'], number>> = { door: 0.85, window: 1.2, gap: 0.9 };
 /** A new wall, in metres, and the most panes that a window has. */
 const LONG = 2, PANES = 8;
+/** So far from a wall is a place in the room beside it, in plan units. */
+const ASIDE = 24;
 const rounded = ([x, y]: Point): Point => [Math.round(x), Math.round(y)];
 
 export class WallsMode extends Mode {
@@ -87,6 +89,11 @@ export class WallsMode extends Mode {
   }
 
   override input({ name, value }: FormField) {
+    if (name === 'pick') {
+      this.picked = value;
+      this.typed = undefined;
+      return true;
+    }
     const { at } = this;
     if (at?.opening === undefined) return false;
     if (name === 'wide') {
@@ -199,12 +206,23 @@ export class WallsMode extends Mode {
         <button class="btn" data-do="drop-wall">${say('Take the wall away')}</button></nav>`;
   }
 
+  /** Each door and window, with the rooms on its two sides. */
+  private get listed() {
+    const { floor, plan: { draft, hass } } = this, room = (at: Point) => roomAt(floor, at);
+    return (floor.openings ?? []).map(({ type, from, to }, n) => {
+      const [x, y] = middle([from, to]), long = lengthOf([from, to]) || 1;
+      const [across, down] = [(to[1] - from[1]) / long * ASIDE, (from[0] - to[0]) / long * ASIDE];
+      const sides = [room([x + across, y + down]), room([x - across, y - down])].flatMap((id) => (id ? [roomName(draft, hass.areas, id)] : []));
+      return [`opening ${n}`, [say(OPENINGS[type]), [...new Set(sides)].join(' / ')].filter(Boolean).join(' · ')] as const;
+    });
+  }
+
   html() {
     const { at } = this, opening = at?.opening === undefined ? undefined : this.floor.openings?.[at.opening];
     const add = (what: string, all: Readonly<Record<string, Word>>) => html`<nav class="btns">${Object.entries(all).map(([kind, name]) =>
       html`<button class="btn" data-do=${what} data-kind=${kind}>${say(name)}</button>`)}</nav>`;
     return html`<section aria-live="polite">${opening ? this.openingHtml(at!.opening!, opening) : at?.kind && this.linesOf(at.kind)[at.line] ? this.wallHtml(at)
-      : html`<p>${say(this.about)}</p>`}</section>
+      : html`<p>${say(this.about)}</p>`}</section>${this.listHtml(this.listed)}
       <h3>${say('Add a door or a window')}</h3>${add('new-opening', OPENINGS)}<h3>${say('Add a wall')}</h3>${add('new-wall', WALLS)}`;
   }
 }

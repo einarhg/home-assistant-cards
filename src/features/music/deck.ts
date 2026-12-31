@@ -27,7 +27,8 @@ export function deckHtml(hass: PlayerHass | undefined, id: string | undefined, m
   return html`<div class="pl deck${p.playing ? ' playing' : ''}${p.art ? ' pic' : ''}" data-ent=${id ?? ''}>
     <div class="dk-art" style=${p.art ? `--art:${cssUrl(p.art)}` : nothing}>
       <i class="dk-back"></i><i class="dk-disc"><i></i></i><i class="dk-sleeve">${haIcon('mdi:music')}</i></div>
-    <div class="dk-title" data-pl="info" role="button" tabindex="0"><div class="pl-t">${p.title}</div><div class="pl-s">${p.subtitle || '\u00a0'}</div></div>
+    <div class="dk-title" data-pl="info" role="button" tabindex="0"><div class="pl-t" title=${p.title}>${p.title}</div>
+      <div class="pl-s" title=${p.subtitle || nothing}>${p.subtitle || '\u00a0'}</div></div>
     <div class="dk-prog"><div class="pl-prog off">
       <span class="pl-pos"></span>${seekBar()}<span class="pl-dur"></span></div></div>
     <div class="dk-ctl">

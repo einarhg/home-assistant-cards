@@ -68,17 +68,17 @@ export function playerHtml(hass: PlayerHass | undefined, home: Home, id?: string
   const cover = (label: string, tap: Attributes) => html`<button class="pl-art${p.art ? ' pic' : ''}" ${attributes(tap)} aria-label=${label}
     style=${p.art ? `background-image:${cssUrl(p.art)}` : nothing}>${haIcon('mdi:music')}</button>`;
   // An empty line keeps its height.
-  const subtitle = html`<div class="pl-s">${p.subtitle || '\u00a0'}</div>`;
+  const subtitle = html`<div class="pl-s" title=${p.subtitle || nothing}>${p.subtitle || '\u00a0'}</div>`;
   const playPause = button('pp', p.playing ? 'pause' : 'play', say(p.playing ? 'Pause' : 'Play'), 'go large');
   if (opts.strip) {
     return html`<div class="pl strip" data-ent=${id ?? ''}>${cover(say('Open the player'), opts.strip)}
-      <div class="pl-tt" ${attributes(opts.strip)}><div class="pl-t">${p.title}</div>${subtitle}</div>
+      <div class="pl-tt" ${attributes(opts.strip)}><div class="pl-t" title=${p.title}>${p.title}</div>${subtitle}</div>
       ${playPause}</div>`;
   }
   return html`<div class="pl${opts.page ? ' page' : ''}" data-ent=${id ?? ''}><div class="pl-in">
     <div class="pl-top">${cover(say('Music library'), { 'data-pl': 'lib' })}<div class="pl-tt" data-pl="info" role="button" tabindex="0">
       <div class="pl-k">${p.playing ? html`<span class="eq">${eqBars()}</span>` : ''}<span>${p.status}${name ? ` · ${name}` : ''}</span></div>
-      <div class="pl-t">${p.title}</div>${subtitle}</div></div>
+      <div class="pl-t" title=${p.title}>${p.title}</div>${subtitle}</div></div>
     ${p.offline ? '' : p.idle ? chooseMusic() : progress()}
     <div class="pl-ctl">
       ${button('shuf', 'shuffle', say('Shuffle'), p.shuffle ? 'quiet on' : 'quiet')}

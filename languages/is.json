@@ -305,7 +305,8 @@
       "A reading is missing, so nobody can say what the home uses.": "Það vantar mælingu, svo ekki er hægt að segja hvað heimilið notar.",
       "What uses power": "Það sem notar rafmagn",
       "Not on the home’s meter": "Ekki á mæli heimilisins",
-      "Part of what the home uses": "Hluti af því sem heimilið notar"
+      "Part of what the home uses": "Hluti af því sem heimilið notar",
+      "More screens": "Fleiri skjáir"
     },
     "Lights": {
       "Brightness": "Birta",
@@ -713,7 +714,8 @@
       "{title} starts on {tv}": "{title} fer í gang · {tv}",
       "Could not start {title}": "Ekki tókst að ræsa {title}",
       "Turn the TV on to start one from here": "Kveiktu á sjónvarpinu til að hefja spilun héðan.",
-      "This home has no settings for films": "Engar stillingar fyrir bíómyndir eru á þessu heimili"
+      "This home has no settings for films": "Engar stillingar fyrir bíómyndir eru á þessu heimili",
+      "The lights now": "Ljósin núna"
     },
     "Locks, doors, curtains and detectors": {
       "locked": "læst",

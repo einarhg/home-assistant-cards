@@ -58,6 +58,7 @@ export function wireActions(card: HomeMap) {
   const actions: Record<string, (el: Control, value: string) => unknown> = {
     overlay: (_el, name) => overlays[name]?.(),
     tab: (_el, tab) => card.tabs.open(tab as Tab),
+    moretabs: (el) => card.tabs.openMore(el),
     cl: (el, value) => card.clean.action(el, value),
     media: (_el, what) => (what === 'film' ? card.media.toggleFilm() : card.media.close()),
     recent: (el, index) => { if (el instanceof HTMLElement) card.media.play(Number(index), el); },

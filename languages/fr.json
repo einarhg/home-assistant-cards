@@ -305,7 +305,8 @@
       "A reading is missing, so nobody can say what the home uses.": "Il manque une mesure : la consommation de la maison est inconnue.",
       "What uses power": "Ce qui consomme",
       "Not on the home’s meter": "Hors du compteur de la maison",
-      "Part of what the home uses": "Compris dans la consommation"
+      "Part of what the home uses": "Compris dans la consommation",
+      "More screens": "Autres écrans"
     },
     "Lights": {
       "Brightness": "Luminosité",
@@ -713,7 +714,8 @@
       "{title} starts on {tv}": "Lancement de {title} sur {tv}",
       "Could not start {title}": "Impossible de lancer {title}",
       "Turn the TV on to start one from here": "Allumez la TV pour lancer la lecture ici",
-      "This home has no settings for films": "Les films ne sont pas configurés pour ce foyer"
+      "This home has no settings for films": "Les films ne sont pas configurés pour ce foyer",
+      "The lights now": "Les lumières maintenant"
     },
     "Locks, doors, curtains and detectors": {
       "locked": "verrouillé",

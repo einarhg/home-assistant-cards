@@ -29,7 +29,8 @@ export const CSS = [
   screenCss(),
   pageWeatherCss,
   // Its buttons stand on the page.
-  `:host{container-type:size;${LOOSE}}`,
+  // On the lowest screens it is as high as they are: below its edge nobody would look for a button.
+  `:host{container-type:size;min-height:260px;${LOOSE}}`,
   // Nothing behind it scrolls, so a finger that rolls is a tap (ui/sure-tap.ts). Its lists scroll all the same.
   ':host(.whole){touch-action:none}',
   animationsCss, cardCss, headerCss, chipsCss, buttonCss, selectorCss, dangerCss,
@@ -45,11 +46,12 @@ export const CSS = [
   '.glow{position:absolute;top:0;left:0;right:0;bottom:0;transition:background 1.2s}',
   '.root .card{min-height:0}',
   `.head{grid-area:head;flex-wrap:nowrap;gap:${u(2.6)}}`,
-  // The clock keeps its width. With many chips the date gives way first, then the chips' words.
-  `.when{flex:1 1 0;min-width:min-content;display:flex;align-items:center;gap:${u(2.6)}}`,
+  // The clock keeps its width. With many chips the date gives way first, then the chips' words. Without room for its longest word the date goes
+  // to a second row, which doesn't show: a part of a word says nothing.
+  `.when{flex:1 1 0;min-width:min-content;display:flex;flex-wrap:wrap;align-items:center;gap:0 ${u(2.6)};height:${u(12.8)};overflow:hidden}`,
   `.head .h1{font-size:${u(12.6)};line-height:.9}`,
   '.clk small{font-size:.4em;letter-spacing:0;font-weight:400}',
-  `.head .h2{flex:1 1 0;contain:inline-size;min-width:0;margin:0;font-size:${u(3.9)}}`,
+  `.head .h2{flex:1 1 0;min-width:min-content;max-height:100%;margin:0;font-size:${u(3.9)}}.head :is(.h1,.h2){min-height:${u(12.8)};align-content:center}`,
   '.head .chips{flex:0 1 auto;flex-wrap:nowrap}',
   '.head :is(.chip,.btn){flex:0 1 auto;min-width:0;overflow:hidden;white-space:normal;text-align:left}',
   `.head .btn:not(.round){padding:0 ${px(12)};gap:${px(6)}}`,
@@ -212,7 +214,7 @@ export const CSS = [
     .cov{flex-direction:row;align-items:center}.cv-h{flex:1}.cov .cv-do{flex:1}
     .al-t{font-size:${u(26)}}.alarm.more{grid-template-rows:${TAP} auto minmax(0,1fr)}.al-tiles{flex:0 1 ${u(34)}}
     .both .al-c{grid-template-rows:auto auto}
-    .head{flex-wrap:wrap}.when{flex:1 1 100%}.head .chips{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;margin-left:0}
+    .head{flex-wrap:wrap}.when{flex:1 1 100%;height:auto}.head .chips{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;margin-left:0}
     .act{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
     .lights{grid-template:${TAP} minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}
     .mroot{padding:${u(17)} ${u(6)} ${u(4)}}

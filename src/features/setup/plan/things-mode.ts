@@ -51,6 +51,7 @@ export class ThingsMode extends Mode {
       : `plan/floors/${floor}/rooms/${picked.room}/lamps/${picked.lamp}`;
   }
 
+  override get isPicked() { return !!this.mark; }
   override clear() {
     super.clear();
     this.stands.clear();

@@ -2,7 +2,7 @@
 
 import { buttonCss } from '../../ui/button.ts';
 import { selectorCss } from '../../ui/selector.ts';
-import { BLINK, cardCss, dangerCss, headerCss, listCss, LOOSE, px, screenCss, sheetCss, toastCss, u } from '../../ui/styles.ts';
+import { BLINK, CARD, cardCss, dangerCss, headerCss, listCss, LOOSE, PANEL, px, screenCss, sheetCss, toastCss, u } from '../../ui/styles.ts';
 
 export const pageCss = [
   // Page
@@ -34,7 +34,12 @@ export const pageCss = [
   .head .chips{flex:1 1 0;display:flex;justify-content:flex-end}
   .head .chips .btn{font-size:calc(${px(15)}*var(--calm))}
   .panels{flex:none;flex-wrap:nowrap}
-  .panels>button{gap:${px(8)};min-width:${px(44)};padding:0 clamp(12px,1.2vw,20px)}
+  .panels>button{flex:1 1 auto;gap:${px(8)};min-width:${px(44)};padding:0 clamp(12px,1.2vw,20px)}
+  .panels>button[hidden]{display:none}
+  .more-tabs{position:fixed;inset:auto;margin:0;padding:${px(6)};color:inherit;${CARD};background:${PANEL}}
+  .more-tabs::backdrop{background:#04081466}
+  .more-tabs .pick{background:none;box-shadow:none}
+  .more-tabs .pick>button{justify-content:flex-start;min-width:${px(180)};min-height:max(48px,${px(48)});padding:0 ${px(16)}}
   .low,.menu{display:none}
   :host(.stuck) .menu{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 -6px 0 -5px;border-radius:50%;--mdc-icon-size:24px}
   .menu:active{background:#ffffff18}

@@ -34,7 +34,9 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
@@ -484,7 +486,10 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
@@ -675,13 +680,13 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Opening the downstairs door</div>
 [34] data-pl=lib ""
-  tap 1: html -6 +59 ae5597f6
+  tap 1: html -6 +59 e6b055ea
     - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
 [35] data-pl=lib "Last played · Lounge Play That Funky MusicWild Cherry · Wild Cherry"
-  tap 1: html -6 +59 ae5597f6
+  tap 1: html -6 +59 e6b055ea
     - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
     - <div id="stage" class="stage">
@@ -689,7 +694,7 @@
 [36] data-pl=pp ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.demo_lounge_audio"}
 [37] data-pl=lib "All music"
-  tap 1: html -6 +59 ae5597f6
+  tap 1: html -6 +59 e6b055ea
     - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
     - <div id="stage" class="stage">
@@ -703,7 +708,7 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Nothing waiting inside</div>
 [41] hold data-e=media_player.demo_lounge_audio data-act=spk ""
-  tap 1: held; html -6 +59 ae5597f6
+  tap 1: held; html -6 +59 e6b055ea
     - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     + <div id="sum2" class="s2">Cover to play · Title for songs</div></div>
     - <div id="stage" class="stage">

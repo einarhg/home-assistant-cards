@@ -106,18 +106,19 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
       ? say('A lamp needs a name.') : '';
   }
 
+  /** Another part of the plan. What was picked there before is still picked, if it is still there. */
   private open(id: string) {
-    this.mode.clear();
     this.fields.clear();
     this.mode = this.modes.find((mode) => mode.id === id) ?? this.mode;
+    if (this.mode.picked && !this.mode.isPicked) this.mode.clear();
   }
 
   override input(field: FormField) {
     this.begun = undefined;
     if (!this.homeNow?.floors.length) this.first.input(field);
     else if (!this.mode.input(field)) super.input(field);
-    else if (field.name === 'pick' && this.mode instanceof ThingsMode && this.mode.picked) {
-      const item = this.handles().find(handle => handle.key === this.mode.picked);
+    else if (field.name === 'pick' && (this.mode.picked || this.mode.room)) {
+      const { mode } = this, item = this.handles().find(({ key }) => key === mode.picked || key === `label ${mode.room}`);
       if (item) {
         this.centre = item.at;
         if (typeof window !== 'undefined' && window.innerWidth < 480) this.zoom ||= 1;

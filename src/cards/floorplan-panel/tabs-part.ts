@@ -23,12 +23,15 @@ const LOOK: Record<Tab, { name: Word; icon: string }> = {
   energy: { name: 'Energy', icon: 'home-lightning-bolt-outline' },
 };
 
-function tabsHtml(home: Home, open: string) {
-  const icon = (tab: Tab) => (tab === 'chores' && !devicesOf(home, 'vacuum').length ? 'washing-machine' : LOOK[tab].icon);
-  return html`${tabsOf(home).map((tab) => html`<button data-tab=${tab} aria-current=${tab === open ? 'page' : nothing}>${
-    haIcon(home.collections?.find(c => c.id === tab)?.icon ?? (TABS.some(t => t === tab) ? `mdi:${icon(tab as Tab)}` : 'mdi:view-grid'))}<span>${
-    home.collections?.find(c => c.id === tab)?.name ?? say(LOOK[tab as Tab].name)}</span></button>`)}`;
-}
+const iconOf = (home: Home, tab: string) => home.collections?.find(({ id }) => id === tab)?.icon
+  ?? (!TABS.some((one) => one === tab) ? 'mdi:view-grid'
+    : `mdi:${tab === 'chores' && !devicesOf(home, 'vacuum').length ? 'washing-machine' : LOOK[tab as Tab].icon}`);
+const nameOf = (home: Home, tab: string) => home.collections?.find(({ id }) => id === tab)?.name ?? say(LOOK[tab as Tab].name);
+
+/** The tabs, and behind them the way to those that don't fit. `fit` says which that are. */
+const tabsHtml = (home: Home, open: string) => html`${tabsOf(home).map((tab) =>
+  html`<button data-tab=${tab} aria-current=${tab === open ? 'page' : nothing}>${haIcon(iconOf(home, tab))}<span>${nameOf(home, tab)}</span></button>`)}
+  <button data-moretabs="" aria-haspopup="dialog" hidden>${haIcon('mdi:dots-horizontal')}<span>${say('More')}</span></button>`;
 
 /**
  * The address of the first tab while something is open on it, and once that was closed without Back. The entry in the browser's history stays
@@ -144,23 +147,53 @@ export class TabsPart {
 
   /**
    * With many tabs or large text there isn't room for every name, on a phone beside each other and in the top bar beside the summary. First each
-   * tab is as narrow as its own name, and then only the open one keeps its name, and the others are symbols. On the smallest phones that name is
-   * as large as there is room for.
+   * tab is as narrow as its own name. Then the last ones go behind More, as few as it takes, and never the open one. Each that shows keeps its
+   * name. On the smallest phones the open one's is as large as there is room for.
    */
   fit() {
     const { shadowRoot: root } = this.card, sum = root.getElementById('sum');
     for (const nav of root.querySelectorAll<HTMLElement>('.panels')) {
-      nav.classList.remove('snug', 'signs');
+      const tabs = [...nav.querySelectorAll<HTMLElement>('[data-tab]')], more = nav.querySelector<HTMLElement>('[data-moretabs]');
+      if (!more) continue;
+      nav.classList.remove('snug');
       nav.style.removeProperty('--fit');
+      more.hidden = true;
+      for (const tab of tabs) tab.hidden = false;
       if (!nav.clientWidth) continue;
-      const names = [...nav.children].map((button) => ({ button, name: button.querySelector('span')! }));
-      const isFull = (least: number) => names.some(({ button, name }) => name.getBoundingClientRect().width > button.clientWidth)
-        || !nav.matches('.low') && (sum?.clientWidth ?? 0) < least;
+      /** A symbol and its name, beside each other or one above the other, are wider than their place. */
+      const isCut = (button: HTMLElement) => {
+        const parts = Array.from(button.children, (part) => part.getBoundingClientRect());
+        return Math.max(...parts.map(({ right }) => right)) - Math.min(...parts.map(({ left }) => left)) > button.clientWidth + 0.5;
+      };
+      const isFull = (least: number) => [...tabs, more].some((button) => !button.hidden && isCut(button))
+        || nav.scrollWidth > nav.clientWidth + 1 || !nav.matches('.low') && (sum?.clientWidth ?? 0) < least;
       if (isFull(this.card.clientWidth > WIDE ? SENTENCE : LEAST_SUMMARY)) nav.classList.add('snug');
-      if (isFull(LEAST_SUMMARY)) nav.classList.add('signs');
+      const open = tabs.findIndex((tab) => tab.hasAttribute('aria-current'));
+      for (let n = tabs.length - 1; n > 0 && isFull(LEAST_SUMMARY); n--) {
+        more.hidden = false;
+        tabs.forEach((tab, i) => { tab.hidden = i !== open && i >= (open < n ? n : n - 1); });
+      }
       const { scrollWidth: needs = 0, clientWidth: has = 0 } = nav.querySelector('[aria-current] span') ?? {};
       if (has && needs > has) nav.style.setProperty('--fit', String(Math.floor(98 * has / needs) / 100));
     }
+  }
+
+  private get menu() { return this.card.shadowRoot.querySelector<HTMLDialogElement>('dialog.more-tabs'); }
+
+  /** The tabs that have no room, in their own order, beside the button that `from` is. */
+  openMore(from: Element) {
+    const { card: { home, shadowRoot: root } } = this, nav = from.closest('.panels');
+    const hidden = [...nav?.querySelectorAll<HTMLElement>('[data-tab][hidden]') ?? []].map((tab) => tab.dataset.tab!);
+    const dialog = this.menu;
+    if (!dialog || !hidden.length) return;
+    draw(html`<div class="pick column">${hidden.map((tab) =>
+      html`<button data-tab=${tab}>${haIcon(iconOf(home, tab))}<span>${nameOf(home, tab)}</span></button>`)}</div>`, dialog);
+    dialog.onclick = ({ target }) => { if (target === dialog) dialog.close(); }; // beside the menu
+    dialog.showModal();
+    const at = from.getBoundingClientRect(), { offsetWidth: width, offsetHeight: height } = dialog, isLow = at.top > innerHeight / 2;
+    dialog.style.left = `${Math.max(8, Math.min(innerWidth - width - 8, at.right - width))}px`;
+    dialog.style.top = `${isLow ? Math.max(8, at.top - height - 10) : at.bottom + 10}px`;
+    root.querySelector<HTMLElement>('dialog.more-tabs button')?.focus();
   }
 
   /** This home has the tab. */
@@ -170,6 +203,8 @@ export class TabsPart {
 
   open(tab: string) {
     if (!this.has(tab)) return;
+    const wasInMenu = !!this.menu?.open;
+    this.menu?.close();
     if (tab === this.tab) {
       if (tab === 'home') this.card.clear();
       return;
@@ -178,10 +213,18 @@ export class TabsPart {
     this.goTo(tab === this.first ? SPARE : `#${tab}`, { instead: !!location.hash });
     this.show(tab);
     if (tab === 'lights') this.card.lights.hint();
+    // The keyboard goes on from the tab, which shows now.
+    if (wasInMenu) this.focusOpen();
+  }
+
+  private focusOpen() {
+    const open = [...this.card.shadowRoot.querySelectorAll<HTMLElement>('.panels [aria-current]')].find((tab) => tab.offsetWidth);
+    open?.focus({ preventScroll: true });
   }
 
   private show(tab: string) {
     if (tab === this.tab) return;
+    this.menu?.close(); // Back leads to another tab
     this.tab = tab;
     this.card.showTab(tab);
   }

@@ -1,7 +1,7 @@
 // Security and Energy: tabs that a home picks and fills with its own devices, and the tabs as a whole, of which each can be left out.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { largerText, setState, setStates } from './common.mts';
+import { setState, setStates } from './common.mts';
 import type { Behavior } from './common.mts';
 
 const ALL = ['home', 'lights', 'climate', 'chores', 'security', 'energy'];
@@ -14,7 +14,7 @@ export const deviceTabs: Behavior[] = [
   {
     name: 'every tab can be left out, Home too, and with none the plan has no bar', scenario: 'townhouse',
     async check(page) {
-      const shown = () => page.locator('.head .panels button').evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.tab));
+      const shown = () => page.locator('.head .panels [data-tab]').evaluateAll((all) => all.map((el) => (el as HTMLElement).dataset.tab));
       assert.deepEqual(await shown(), ALL);
       for (const left of ALL) {
         const tabs = ALL.filter((one) => one !== left);
@@ -234,45 +234,4 @@ export const deviceTabs: Behavior[] = [
       assert.match(await page.locator('#sum1').innerText(), /^House alarm/);
     },
   },
-  ...([['en', 1], ['en', 1.5], ['is', 1], ['is', 1.5]] as const).map(([language, scale]): Behavior => ({
-    name: `six tabs fit every screen beside the summary: names that don’t fit give way to symbols, and stay for a screen reader (${language}, text × ${scale})`,
-    scenario: 'townhouse',
-    async check(page) {
-      const size = page.viewportSize()!;
-      await page.evaluate((language) => window.changeHome({ 'home.language': language }), language);
-      if (scale > 1) await largerText(page, scale);
-      for (const [width, height] of [[320, 640], [390, 844], [600, 900], [768, 1024], [1024, 768], [1400, 900]] as const) {
-        await page.setViewportSize({ width, height });
-        // The browser takes in the size a moment later, and the card once it has heard of it.
-        await page.waitForFunction((width) => innerWidth === width, width);
-        await page.evaluate(() => new Promise<void>((done) => {
-          const heard = new ResizeObserver(() => { heard.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => done())); });
-          heard.observe(window.testCard().card);
-        }));
-        for (const name of ['security', 'chores', 'home']) {
-          await tab(page, name).click();
-          const where = `${width} pixels, ${name}`;
-          const { found, chip, sum } = await page.evaluate(() => {
-            const { root } = window.testCard();
-            const nav = [...root.querySelectorAll('.panels')].find((one) => one.clientWidth)!;
-            const box = (el: Element) => { const { left, right, top, width } = el.getBoundingClientRect(); return { left, right, top: Math.round(top), width: Math.round(width) }; };
-            return {
-              chip: box(root.querySelector('#alc')!), sum: box(root.querySelector('#sum')!).width,
-              found: Array.from(nav.children, (el) => {
-                const all = box(el), name = el.querySelector('span')!, text = box(name), sign = text.width <= 1;
-                return { name: el.textContent, ...all, open: el.hasAttribute('aria-current'), sign, cut: text.width > all.width + 1 || (!sign && name.scrollWidth > name.clientWidth) };
-              }),
-            };
-          });
-          assert.equal(found.length, 6, where);
-          assert.equal(new Set(found.map(({ top }) => top)).size, 1, `${where}: they are on more than one line`);
-          for (const one of found) {
-            assert.ok(one.name && !one.cut && one.left >= 0 && one.right <= width + 1 && one.width >= 43 && !(one.open && one.sign), `${where}: ${JSON.stringify(one)}`);
-          }
-          assert.ok(chip.right <= width && sum >= 90, `${where}: the button for warnings ends at ${chip.right}, the summary has ${sum}`);
-        }
-      }
-      await page.setViewportSize(size);
-    },
-  })),
 ];

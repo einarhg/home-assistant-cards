@@ -37,7 +37,9 @@
 <button data-tab="security">
 <ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
 <button data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 2 warnings" data-alert="" title="Warnings and Home health · 2 warnings">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
@@ -409,8 +411,8 @@
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.8333s"></i><i style="animation-delay:-1.2333s"></i><i style="animation-delay:-0.0667s"></i></span><span>Now playing · Kitchen</span></div>
-<div class="pl-t">Morning Song</div>
-<div class="pl-s">The Examples</div></div></div>
+<div class="pl-t" title="Morning Song">Morning Song</div>
+<div class="pl-s" title="The Examples">The Examples</div></div></div>
 <div class="pl-prog off">
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="0" aria-valuemin="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
@@ -513,7 +515,10 @@
 <button data-tab="security">
 <ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
 <button data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>

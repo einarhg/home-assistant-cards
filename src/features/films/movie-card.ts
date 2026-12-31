@@ -282,8 +282,10 @@ export class Movie extends BaseCard<object, MovieHass> {
   /** The home's drawing of the room, its lamps glowing as they do, or a bar for each group. */
   private picture({ artwork, lamps }: Films, levels: (number | null)[]) {
     if (!artwork) {
-      return html`<div class="bars">${lamps.map(({ name, icon = 'mdi:lightbulb' }, i) =>
-        html`<span>${haIcon(icon)}${name}<i style="--p:${levels[i] ?? 0}%"></i></span>`)}</div>`;
+      return html`<div class="bars"><small>${say('The lights now')}</small>${lamps.map(({ name, icon = 'mdi:lightbulb' }, i) => {
+        const level = levels[i];
+        return html`<span>${haIcon(icon)}${name}<i style="--p:${level ?? 0}%"></i><b>${level == null ? '–' : level ? percent(level) : say('Off')}</b></span>`;
+      })}</div>`;
     }
     const vars = lamps.map(({ id }, i) => {
       const part = (levels[i] ?? 0) / 100;
@@ -325,9 +327,11 @@ export class Movie extends BaseCard<object, MovieHass> {
     ${filmCss}
     ${shelfCss}
     .bars{display:grid;gap:${px(10)};margin-top:${px(16)}}
-    .bars span{display:grid;grid-template-columns:${px(24)} minmax(${px(80)},auto) 1fr;align-items:center;gap:${px(12)};font-size:${TYPE.words};
+    .bars span{display:grid;grid-template-columns:${px(24)} minmax(${px(80)},auto) 1fr minmax(${px(38)},auto);align-items:center;
+        gap:${px(12)};font-size:${TYPE.words};
         --mdc-icon-size:${px(20)}}
     .bars ha-icon{color:${SOFT}}
+    .bars b{font-size:${TYPE.small};font-weight:600;text-align:right}
     .bars i{height:${px(8)};border-radius:${px(4)};background:linear-gradient(90deg,#ffb95e var(--p),#ffffff24 var(--p))}
     .row[role=switch]{display:flex;align-items:center;justify-content:space-between;min-height:${px(44)};font-size:${TYPE.words};--mdc-icon-size:${px(34)}}
     .row[aria-checked=true] ha-icon{color:${SKY}}

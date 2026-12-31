@@ -169,7 +169,7 @@ export const largerTextOnMap: Behavior[] = [{
         // With their boxes all badges are there as well, and two that stand on each other may have nowhere to go.
         else assert.deepEqual((await collisions(page)).filter((pair) => /^rc\d+ rc/.test(pair)), [], `${layout}, ${tab}`);
       }
-      assert.deepEqual(await tooWide(page, '.low button'), [], 'the tabs along the bottom edge are whole');
+      assert.deepEqual(await tooWide(page, '.low button:not([hidden])'), [], 'the tabs along the bottom edge are whole');
       // A room picked for the robot is marked, and its name stays where it was. With a box it gets a check mark.
       const room = page.locator('.rchip', { hasText: 'Wohnzimmer' });
       const before = await room.boundingBox();

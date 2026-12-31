@@ -298,6 +298,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Close a panel over a page | `ui/close.ts` |
 | Let the browser's Back go through the pages within a card | `Steps` in `ui/steps.ts` |
 | Know how much larger than usual a phone draws text | `textScale` in `ui/text-size.ts` |
+| Let a small button on the plan take a finger beside it | `reachOf` in `features/floorplan/reach.ts` |
+| Pick a small thing on the plan in the settings | `listHtml` of a `Mode` in `features/setup/plan/mode.ts` |
 | Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for |
 | Find a place in a room for something of a certain size, whatever the room's shape | `placeIn`, `largestIn` in `features/floorplan/in-room.ts` |
 | Write a room's name where a long word may have to go on in a second line | `nameHtml` in `ui/room-name.ts` |

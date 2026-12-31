@@ -110,7 +110,7 @@ export const pageHtml = (home: Home, floor: Floor) => html`<div class="bg" id="b
       <div class="around" id="around"><canvas class="ground" id="ground0"></canvas><canvas class="ground" id="ground1"></canvas></div>
       <div class="plan" id="plan"></div>${floorsHtml(home, floor)}
       <div class="overlay" id="overlay" role="group" tabindex="-1"></div></div>${sideHtml()}</div></div>
-  ${tabsHtml(home, ' low')}
+  ${tabsHtml(home, ' low')}<dialog class="more-tabs" aria-label=${say('More screens')}></dialog>
   <div class="danger banner" id="danger" role="alert"></div>
   <div class="sheet" id="sheet"><div class="sh-head" id="sh-head"></div><div class="sh-body" id="sh-body"></div></div>
   <div class="ov wpop" id="wpop"><div class="wcol">${closeButton({ 'data-act': 'wclose' })}<div class="wbox" id="wbox"></div></div></div>
