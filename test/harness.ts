@@ -214,7 +214,9 @@ function htmlOf(root: ShadowRoot) {
     for (const attribute of attributes) el.setAttributeNode(el.removeAttributeNode(attribute));
   }
   // How far a button takes a tap beside it goes by the size of the letters around it, which isn't the same on every computer.
+  // The same goes for how the names of the rooms make room for each other.
   for (const el of copy.querySelectorAll('[data-reach]')) el.removeAttribute('data-reach');
+  copy.querySelector('style.measured')?.remove();
   // What a browser makes of a picture isn't the same everywhere.
   return copy.innerHTML.replace(/"data:image\/jpeg;base64,[^"]+"/g, '"data:image/jpeg"');
 }

@@ -56,26 +56,26 @@ export type RoomSpace = Pick<Label, 'outline' | 'outdoor'>;
 
 export class LabelFit {
   private readonly root: ShadowRoot;
-  /** What was measured last and on which plan, the style that has the result, and the result. */
-  private last: { sizes?: string; over?: HTMLElement; sheet?: CSSStyleSheet; fitted?: Fitted } = {};
+  /** The plan that was measured. Another one has other sizes. */
+  private over: HTMLElement | undefined;
   /** What was found for each state of this plan. Measuring takes the browser longer than all else in a change of tabs. */
   private readonly known = new Map<string, Fitted>();
 
-  /** Its own style, or the card's in a browser that can't add one. */
-  private own: CSSStyleSheet | undefined;
+  /** Its own style. The rules are written as its text: Safari doesn't notice each one that is inserted, and shows a label where it was before. */
+  private readonly own = Object.assign(document.createElement('style'), { className: 'measured' });
 
   constructor(root: ShadowRoot) {
     this.root = root;
   }
 
-  private get sheet() {
-    const { root } = this;
-    if (!this.own && 'adoptedStyleSheets' in root && 'replaceSync' in CSSStyleSheet.prototype) {
-      this.own = new CSSStyleSheet();
-      root.adoptedStyleSheets = [...root.adoptedStyleSheets, this.own];
-    }
-    return this.own ?? root.querySelector('style')?.sheet;
+  private write(rules: readonly string[]) {
+    const { own, root } = this, text = rules.join('');
+    if (own.parentNode !== root) root.append(own);
+    if (own.textContent !== text) own.textContent = text;
   }
+
+  /** The screen has another size, or the plan lies another way: what was measured before, or halfway to it, counts no more. */
+  forget() { this.known.clear(); }
 
   onPlan(model: PlanModel, scale: string, reading: boolean) {
     const rooms = model.floor.rooms.map(({ outline, outdoor }) => ({
@@ -90,32 +90,25 @@ export class LabelFit {
    * line keeps that and not the name.
    */
   fit(scale: string, rooms: readonly RoomSpace[], reading: boolean) {
-    const { root, sheet } = this;
+    const { root } = this;
     const over = root.getElementById('over');
-    if (!sheet || !over) return;
+    if (!over) return;
     const labels = [...root.querySelectorAll<HTMLElement>('.rchip')];
     const buttons = [...root.querySelectorAll<HTMLElement>('.over>:is(.bd,.spk,.fx)')];
     // Digits are all as wide, so a reading that changes keeps its size. Nothing here asks the browser for a size: that would lay out the whole page
     // before anything is known. The card's own style has all that follows from the size of the screen and of its text (screen-part.ts).
     const sizes = [scale, (root.host as HTMLElement).style.cssText, root.host.className, reading, document.fonts.status,
       ...[...labels, ...buttons].map((el) => `${el.id} ${el.className} ${el.style.left} ${el.style.top} ${el.textContent?.replace(/\d/g, '0')}`)].join();
-    const { last } = this;
-    const isHere = sheet === last.sheet && over === last.over, now = isHere ? last.fitted?.rules ?? [] : [];
-    if (!isHere) this.known.clear();
+    if (over !== this.over) this.known.clear();
+    this.over = over;
     const seen = this.known.get(sizes);
-    if (!seen || seen.rules.join() !== now.join()) {
-      const old = sheet === last.sheet ? last.fitted?.rules.length ?? 0 : 0;
-      for (let n = 0; n < old; n++) sheet.deleteRule(sheet.cssRules.length - 1);
-      for (const text of seen?.rules ?? []) sheet.insertRule(text, sheet.cssRules.length);
-    }
     if (seen) {
+      this.write(seen.rules);
       for (const mark of MARKS) over.classList.toggle(mark, seen.marks.includes(mark));
-      reachTo(buttons, seen.reach);
-      this.last = { sizes, over, sheet, fitted: seen };
-      return;
+      return reachTo(buttons, seen.reach);
     }
-    const before = sheet.cssRules.length;
-    const rule = (selector: string, css: string) => sheet.insertRule(`${selector}{${css}}`, sheet.cssRules.length);
+    const rules: string[] = [], rule = (selector: string, css: string) => rules.push(`${selector}{${css}}`);
+    this.write(rules);
     const of = (id: string) => `#${CSS.escape(id)}`;
 
     over.classList.remove(...MARKS);
@@ -133,6 +126,7 @@ export class LabelFit {
       const { x } = spot(el), half = (captionOf(el)?.offsetWidth ?? 0) / 2;
       if (half && (x - half < left + GAP || x + half > right - GAP)) rule(`${of(el.id)} .lbl`, SPLIT);
     }
+    this.write(rules);
     const taps = buttons.filter(canTap).map(spot), named = new Set(shown.filter(canTap).map(({ id }) => id));
     const spots = buttons.filter((el) => el.offsetWidth).map((el) => {
       const badge = spot(el), caption = captionOf(el);
@@ -160,13 +154,13 @@ export class LabelFit {
       const values = new Set(shown.filter(reads));
       over.classList.add('cramped');
       for (const el of shown) rule(`${of(el.id)} ${values.has(el) ? '.n' : '.v'}`, 'display:none');
+      this.write(rules);
       const whole = shown.map(spot);
-      const split = rule('.rchip .n', SPLIT);
+      this.write([...rules, `.rchip .n{${SPLIT}}`]);
       room = makeRoom(shown.map((el, i): Label => {
         const [name, value] = linesOf(el);
         return { ...whole[i]!, split: { w: el.offsetWidth, h: el.offsetHeight }, letters: lettersOf(values.has(el) ? value : name), ...roomOf(el) };
       }), spots, space);
-      sheet.deleteRule(split);
     }
 
     for (const id of room.short) rule(`${of(id)} ${reading ? '.n' : '.v'}`, 'display:none');
@@ -185,11 +179,10 @@ export class LabelFit {
     const reach = new Map(reachOf(drawn.map(({ id, w, h }) => boxAt({ ...room.places.get(id)!, w, h })), others)
       .flatMap((far, i) => (far ? [[drawn[i]!.id, String(far)] as const] : [])));
     reachTo(buttons, reach);
-    const rules = [...sheet.cssRules].slice(before).map(({ cssText }) => cssText);
+    this.write(rules);
     if (this.known.size >= KEPT) this.known.delete(this.known.keys().next().value!);
     const fitted = { rules, marks: MARKS.filter((name) => over.classList.contains(name)), reach };
     this.known.set(sizes, fitted);
-    this.last = { sizes, over, sheet, fitted };
   }
 
   /**

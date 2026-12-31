@@ -59,8 +59,16 @@ export function listenForSorting(root: ShadowRoot, moved: (data: DOMStringMap) =
     handle?.scrollIntoView({ block: 'nearest' });
   };
 
+  /** Before anything else on the page hears of it: the form would go back. Safari gives a button that is clicked no focus, so the key may be for the page. */
+  const escape = (ev: KeyboardEvent) => {
+    if (ev.key !== 'Escape') return;
+    ev.preventDefault();
+    ev.stopImmediatePropagation();
+    end(false);
+  };
   const begin = ({ handle }: Held): Going => {
     drop();
+    window.addEventListener('keydown', escape, true);
     // What is open in a list is folded meanwhile (.sorting): it would be longer than all else in it.
     main()?.classList.add('sorting');
     const items = itemsOf(handle.dataset.sort!), n = items.findIndex((item) => item.contains(handle));
@@ -100,6 +108,7 @@ export function listenForSorting(root: ShadowRoot, moved: (data: DOMStringMap) =
     held = undefined;
     if (!handle || !going) return;
     cancelAnimationFrame(going.frame);
+    window.removeEventListener('keydown', escape, true);
     after = true;
     main()?.classList.remove('sorting');
     for (const item of going.items) {
@@ -146,10 +155,9 @@ export function listenForSorting(root: ShadowRoot, moved: (data: DOMStringMap) =
   }, true);
   root.addEventListener('keydown', (ev) => {
     if (!(ev instanceof KeyboardEvent)) return;
-    if (ev.key === 'Escape' && (held?.going || picked)) {
+    if (ev.key === 'Escape' && picked) {
       ev.preventDefault(); // and not the way back from the form
-      drop();
-      return end(false);
+      return drop();
     }
     const way = { ArrowUp: -1, ArrowDown: 1 }[ev.key], handle = way && handleOf(ev.target);
     if (!handle || ev.altKey || ev.ctrlKey || ev.metaKey) return;
