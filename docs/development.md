@@ -97,6 +97,10 @@ in module and browser tests. Review the private code first. These checks can exe
 
 Run `npm run build` before invoking individual browser scripts. Tests use fixtures and do not send commands to a live home.
 
+Timing-sensitive Chromium checks finish before the home and text checks start. With at least 12 logical processors
+available to Node, the language and unusual-name checks run side by side. Each uses up to eight pages. On smaller
+machines they run in turn. The log gives elapsed seconds for each command. Parallel times overlap.
+
 ### Review snapshots
 
 [Fixtures](../test/fixtures/) define scenarios: a home, its states, and what to tap first. Most start from
@@ -106,6 +110,9 @@ comments, and with the attributes of each element in one order. And for every ta
 [the elements that it changed](../test/changes.ts): how many went and came, and the first of them. Its pages ask for less
 movement, so that nothing is recorded halfway: what moves has behaviour checks. In those, the weather behind the plan is painted but hidden, unless a
 check has `moves`: a browser without a graphics card would be busy with nothing else.
+
+The runner chooses controls in fixture order. It sends a scenario to the browser once for up to six controls, each
+with its own copy of the inputs and a fresh card. Groups with long waits start early and results keep their original order.
 
 1. List the changed snapshots from the test log. The runner writes `.new` files beside the baselines in `test/snapshots/`.
 2. Before accepting anything, review every candidate against its baseline with `git diff --no-index -- <baseline> <baseline>.new`.

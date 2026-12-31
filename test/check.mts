@@ -7,6 +7,8 @@
 //   node test/check.mts --update        types, then accept the current output as the new snapshots
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
+import { textWorkers } from './scheduling.mts';
 import { hasHome } from '../config/load.mts';
 import { makeModules } from '../tools/modules.mts';
 
@@ -53,7 +55,7 @@ async function all(jobs: Promise<void>[]) {
   return failed.length;
 }
 
-/** The two text sweeps share the available browsers with the home checks. */
+/** On smaller machines the two text sweeps share the same page budget. */
 async function oneByOne(...scripts: string[]) {
   const failed: string[] = [];
   for (const script of scripts) await run(script).catch((error: Error) => failed.push(error.message));
@@ -74,9 +76,10 @@ if (/check\.mts$/.test(process.argv[1] ?? '')) {
   let failed = await all([run('test/run.mts', ...flags)]);
   if (full) {
     const homes = ['example', 'studio', 'townhouse', ...(local ? ['local'] : [])];
+    const sweeps = ['test/languages.mts', 'test/names.mts'];
     failed += await all([
       run('test/collections.mts'),
-      oneByOne('test/languages.mts', 'test/names.mts'),
+      ...(textWorkers(availableParallelism()).parallel ? sweeps.map((script) => run(script)) : [oneByOne(...sweeps)]),
       ...homes.map((home) => run('test/homes.mts', home)),
     ]);
   }

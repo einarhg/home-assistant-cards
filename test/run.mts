@@ -48,6 +48,7 @@ import { behaviors } from './behavior/index.mts';
 import type { Fixture, Scenario } from './fixture-types.mts';
 import type { ClickOptions } from './harness.ts';
 import { load, openPage, prepare, readCards } from './page.mts';
+import { longestWaitFirst } from './scheduling.mts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -79,9 +80,13 @@ async function inTurn<T>(work: () => Promise<T>) {
   }
 }
 /** Shares `items` out over at most `pages` workers, each taking the next one when it is done. */
-async function share<T>(items: T[], pages: number, worker: (next: () => T | undefined) => Promise<void>) {
+async function share<T>(items: T[], pages: number, worker: (first: T, next: () => T | undefined) => Promise<void>) {
   const left = [...items];
-  await Promise.all(Array.from({ length: Math.min(pages, items.length) }, () => inTurn(() => worker(() => left.shift()))));
+  await Promise.all(Array.from({ length: Math.min(pages, items.length) }, () => inTurn(async () => {
+    // Another page may have finished this card while we were queued. Reserve work before opening a browser page.
+    const first = left.shift();
+    if (first !== undefined) await worker(first, () => left.shift());
+  })));
 }
 
 // --- making the output readable and stable ---------------------------------------------
@@ -151,14 +156,14 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   async function runChecks() {
     const results = new Map<string, string>();
     const skipped = checks.filter(({ finger, still }) => (finger && other) || (still && other === 'firefox'));
-    await share(checks.filter((item) => !skipped.includes(item)), Math.min(PAGES, 3), async (next) => {
+    await share(checks.filter((item) => !skipped.includes(item)), Math.min(PAGES, 3), async (first, next) => {
       const open = async () => {
         const page = await newPage();
         page.setDefaultTimeout(10_000); // something that never comes fails soon
         return page;
       };
       let page = await open(), used = false, reducing = false;
-      for (let item = next(); item; item = next()) {
+      for (let item: typeof first | undefined = first; item; item = next()) {
         const { scenario, name, check, moves, still = false } = item;
         // Safari's engine keeps what a style said about movement as long as the page lives: one that asks for less gets a page of its own.
         if (used && still || reducing) {
@@ -215,9 +220,12 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
   await inTurn(async () => {
     const page = await newPage();
     for (const sc of fixture.scenarios) {
-      const html = await mount(page, sc);
       const controls = sc.controls || fixture.controls || '[data-a]';
       const actions = sc.actions || fixture.actions || [];
+      const { html, labels, extra } = await page.evaluate(async ({ args, controls, actions }) => {
+        await window.mount(...args);
+        return { html: window.htmlOf(), labels: window.labels(controls), extra: actions.map((a) => window.labels(a.sel)) };
+      }, { args: await prepare(page, fixture, sc), controls, actions });
       const { css, text } = formatHtml(html);
       cssSeen ??= css;
 
@@ -226,10 +234,9 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
       const fresh = (label: string) => !tapped.has(label) && tapped.add(label);
       const uses: Use[] = [];
       const wait = sc.wait != null ? sc.wait : fixture.wait;
-      const labels = await page.evaluate((sel) => window.labels(sel), controls);
       labels.forEach((label, i) => fresh(label) && uses.push([controls, i, { wait }]));
-      for (const a of actions) {
-        const found = await page.evaluate((sel) => window.labels(sel), a.sel);
+      for (const [index, a] of actions.entries()) {
+        const found = extra[index]!;
         if (!found.length) throw new Error(`${card} / ${sc.name}: nothing matches action ${a.sel}`);
         found.forEach((label, i) => fresh(`${a.how} ${label}`) && uses.push([a.sel, i, { how: a.how === 'click' ? undefined : a.how, wait: a.wait }]));
       }
@@ -244,15 +251,24 @@ async function testCard(browser: Browser, card: string, log: (line: string) => v
     for (let from = 0; from < item.uses.length; from += 6) groups.push({ item, from, uses: item.uses.slice(from, from + 6) });
     return groups;
   });
-  await share(parts, PAGES, async (next) => {
+  await share(longestWaitFirst(parts, (part) => part.item.sc), PAGES, async (start, next) => {
     const page = await newPage();
-    for (let part = next(), first = true; part; part = next(), first = false) {
-      if (!first) await load(page);
+    for (let part: typeof start | undefined = start; part; part = next()) {
+      if (part !== start) {
+        await load(page);
+        await showWeather(page, 'hidden');
+      }
       const { sc, taps } = part.item;
-      const [tag, config, , extra, prep] = await prepare(page, fixture, sc);
-      for (const [i, [sel, n, opt]] of part.uses.entries()) {
-        const args: Parameters<Window['clickTest']> = [tag, config, sc.states, n, sel, extra, prep, { ...opt, dom: !!fixture.dom, once: !fixture.twice }];
-        const r = await page.evaluate((args) => window.clickTest(...args), args);
+      // Send the home once per group. Give each tap its own copy, just as separate evaluate calls would.
+      const results = await page.evaluate(async ({ args, uses, dom, once }) => {
+        const results = [];
+        for (const [sel, n, opt] of uses) {
+          const [tag, config, states, extra, prep] = structuredClone(args);
+          results.push(await window.clickTest(tag, config, states, n, sel, extra, prep, { ...opt, dom, once }));
+        }
+        return results;
+      }, { args: await prepare(page, fixture, sc), uses: part.uses, dom: !!fixture.dom, once: !fixture.twice });
+      for (const [i, r] of results.entries()) {
         taps[part.from + i] = `[${part.from + i}] ${r.label}\n  tap 1: ${r.taps[0]}${fixture.twice ? `\n  tap 2: ${r.taps[1] || '-'}` : ''}`;
       }
     }

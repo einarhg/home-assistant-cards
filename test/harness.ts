@@ -204,7 +204,7 @@ window.changeHome = changeHome;
 const elsewhere = document.implementation.createHTMLDocument('');
 const placeOf = (name: string) => (name === 'id' ? 0 : name === 'class' ? 1 : 2);
 /** A card's HTML, however its template is written: without the comments by which lit-html finds its way, and with each element's attributes in one order. */
-function htmlOf(root: ShadowRoot) {
+function htmlOf(root: ShadowRoot = mountedRoot()) {
   const copy = elsewhere.createElement('div');
   copy.append(...Array.from(root.childNodes, (node) => elsewhere.importNode(node, true)));
   const comments = elsewhere.createNodeIterator(copy, NodeFilter.SHOW_COMMENT);
@@ -265,7 +265,6 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
   }
   window.calls = [];
   window.events = [];
-  return htmlOf(root);
 }
 window.mount = mount;
 
