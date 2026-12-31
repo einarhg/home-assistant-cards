@@ -69,7 +69,7 @@ export const layoutCss = [
   // Let the browser pan the entire card, including the gutters and header.
   `#rc-act{display:flex;flex-flow:row wrap;gap:${px(10)}}
   #rc-act .btn{flex:1 1 ${px(80)}}
-  #rc-act .btn,#rc-act .btn span{min-width:min-content;overflow-wrap:break-word}
+  #rc-act .btn,#rc-act .btn span,#rc-act .taps::after{min-width:min-content;overflow-wrap:break-word}
   :host(.v2:is(.medium,.compact,.isport)){height:${pageHeight('100dvh')}}
   :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;
     touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}
