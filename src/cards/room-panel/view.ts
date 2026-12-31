@@ -47,7 +47,8 @@ function sparkSvg(values: number[]) {
       vector-effect="non-scaling-stroke"></polyline>`}</svg>`;
 }
 
-export const dangerHtml = (danger: HomeModel['danger']) => (danger ? html`<div class="danger" role="alert">${haIcon(danger.icon)}<b>${danger.text}</b></div>` : '');
+export const dangerHtml = (danger: HomeModel['danger']) =>
+  (danger ? html`<div class="danger" role="alert">${haIcon(danger.icon)}<b>${danger.text}</b></div>` : '');
 
 const backHtml = () => html`<button class="btn round back" data-act="nav" data-path="home" aria-label=${say('Back')}>${haIcon('mdi:arrow-left')}</button>`;
 /** A page that is opened from another one, with the way back. */

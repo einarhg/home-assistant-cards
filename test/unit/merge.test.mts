@@ -2,6 +2,19 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { brief, differences as found, merge, revert } from '../../src/features/setup/merge.ts';
 
+test('removing the last override merges changes in other languages, labels and plural forms', () => {
+  const base = { texts: { en: { count: { one: 'One' } } } };
+  const other = { texts: { en: { count: { one: 'One', other: 'Many' }, Lights: 'Lamps' }, fr: { Lights: 'Lampes' } } };
+  assert.deepEqual(merge(base, {}, other), {
+    settings: { texts: { en: { count: { other: 'Many' }, Lights: 'Lamps' }, fr: { Lights: 'Lampes' } } }, conflicts: [],
+  });
+  const changed = { texts: { en: { count: { one: 'Single' } } } };
+  const result = merge(base, {}, changed);
+  assert.deepEqual(result.settings, {});
+  assert.deepEqual(result.conflicts.map(({ path }) => path), ['texts.en.count.one']);
+  assert.deepEqual(merge(base, {}, changed, 'theirs').settings, changed);
+});
+
 test('revert one change in a draft by key, preserving unrelated edits, dots and list order', () => {
   const before = { actions: [{ run: 'script.first', name: 'One' }, { run: 'script.next', name: 'Two' }], lamps: ['a', 'b'] };
   const after = { actions: [{ run: 'script.first', name: 'New' }, { run: 'script.more', name: 'Three' }], lamps: ['a', 'c'] };

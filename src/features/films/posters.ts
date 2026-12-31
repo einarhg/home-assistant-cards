@@ -57,7 +57,11 @@ export class Posters {
     if (!of) return undefined;
     if (!this.kept) {
       try {
-        const { of: whose, at, items, pictures } = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Kept;
+        const { version, of: whose, at, items, pictures } = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Kept & { version?: number };
+        if (version !== 2) {
+          localStorage.removeItem(KEPT); // legacy shelf without a viewer
+          return undefined;
+        }
         this.kept = { of: whose, at: Number(at) || 0, items: mediaItems(items), pictures: { ...pictures } };
       } catch { return undefined; } // nothing kept, or storage is forbidden
     }
@@ -95,7 +99,7 @@ export class Posters {
 
   private save() {
     if (!this.kept?.of) return;
-    try { localStorage.setItem(KEPT, JSON.stringify(this.kept)); } catch { /* full or forbidden */ }
+    try { localStorage.setItem(KEPT, JSON.stringify({ version: 2, ...this.kept })); } catch { /* full or forbidden */ }
   }
 }
 export const posters = new Posters();

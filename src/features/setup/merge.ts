@@ -103,7 +103,10 @@ export function merge(base: unknown, mine: unknown, theirs: unknown, prefer: 'mi
   const both = (base: unknown, mine: unknown, theirs: unknown, path: string): unknown => {
     if (same(mine, theirs) || same(theirs, base)) return mine;
     if (same(mine, base)) return theirs;
-    const all = mine === undefined || theirs === undefined ? undefined : inside([base, mine, theirs]);
+    // Removing the last override also removes its empty language and plural maps.
+    // Merge those maps key by key so a different label added remotely survives.
+    const words = path === 'texts' || path.startsWith('texts.');
+    const all = !words && (mine === undefined || theirs === undefined) ? undefined : inside([base, mine, theirs]);
     if (!all) {
       conflicts.push({ path, mine, theirs });
       return prefer === 'mine' ? mine : theirs;
@@ -115,6 +118,7 @@ export function merge(base: unknown, mine: unknown, theirs: unknown, prefer: 'mi
     if (clash) conflicts.push({ path, mine: Object.keys(own), theirs: Object.keys(other) });
     const merged = Object.fromEntries(keys.map((key) => [key, both(from[key], own[key], other[key], join(path, key))])
       .filter(([, value]) => value !== undefined));
+    if (words && !Object.keys(merged).length) return undefined;
     return all.list ? Object.values(merged) : merged;
   };
   return { settings: both(base, mine, theirs, at), conflicts };

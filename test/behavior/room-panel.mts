@@ -400,6 +400,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     }, { id, state, attributes });
     await page.locator('[data-a=edit]').click();
     await page.locator('[data-group=floor]').press('End');
+    await page.evaluate(() => window.changeHome({ 'rooms.kitchen.name': 'Galley' }));
     await set('sun.sun', 'above_horizon', { elevation: 30 }); // another sky, so the page is drawn again
     assert.equal(await page.locator('[data-group=floor] .lvb-v').textContent(), '100%');
     await set(SMOKE, 'on');

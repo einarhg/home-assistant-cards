@@ -285,7 +285,8 @@ export class Movie extends BaseCard<object, MovieHass> {
     return html`<header><h2>${say('Preset brightness')}</h2><span>${say('0% turns a light off')}</span></header>
       <nav class="pick pair">${tabs}</nav>
       <fieldset ?inert=${this.pending}>${bars}</fieldset>
-      <nav class="btns pair"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="save" ?disabled=${this.pending || this.incompatible}>${
+      <nav class="btns pair"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="save" ?disabled=${
+        this.pending || this.incompatible}>${
         say(this.pending ? 'Saving…' : 'Save both')}</button></nav>
       <footer role="status">${this.message || say('Saving updates both presets without changing the lights.')}</footer>`;
   }

@@ -83,10 +83,14 @@ test('every picture comes from Home Assistant itself, and never with Plex’s ow
 
 test('a shelf cannot restore a different viewer’s titles, even on a shared connection', async (t) => {
   const store = new Map<string, string>(), page = globalThis as Record<string, unknown>;
-  page.localStorage = { getItem: (key: string) => store.get(key), setItem: (key: string, value: string) => store.set(key, value) };
+  page.localStorage = { getItem: (key: string) => store.get(key), setItem: (key: string, value: string) => store.set(key, value),
+    removeItem: (key: string) => store.delete(key) };
   t.after(() => { delete page.localStorage; });
   const film = item(1, 'movie', 'First viewer'), connection = {};
   const saved = new Posters();
+  store.set('home-cards-shelf', JSON.stringify({ of: 'plex', at: Date.now(), items: [film], pictures: {} }));
+  assert.equal(saved.recall('plex'), undefined);
+  assert.equal(store.size, 0);
   await saved.take({} as never, JSON.stringify(['one', setup.module, setup.player, setup.tv]), [film]);
   const shelf = new FilmShelf(() => {});
   const connect = (id?: string) => shelf.connect({ user: { id }, connection, callWS: async () => { throw Error('offline'); } } as never, setup);
@@ -107,18 +111,19 @@ test('posters are made small one after the other, kept without an address, and o
   const own = (n: number, thumbnail: string | null = `/api/plex_image_proxy/demo/${n}`) => ({ ...item(n, 'movie', `Film ${n}`), thumbnail }), made: string[] = [];
   const hass = { callWS: async ({ path }: Record<string, unknown>) => ({ path: `${String(path)}?authSig=test` }) } as never;
   const posters = () => new Posters(async (url) => { if (url.includes('/3?')) throw new Error('No'); made.push(url); return `small ${made.length}`; });
+  const key = JSON.stringify(['viewer', 'plex']);
   const first = posters(), other = own(5, 'https://jelly.test/5?key=secret');
-  await first.take(hass, 'plex', [own(1), own(2), own(3), other], 1000);
+  await first.take(hass, key, [own(1), own(2), own(3), other], 1000);
   assert.deepEqual(made, [1, 2].map((n) => `/api/plex_image_proxy/demo/${n}?authSig=test`));
   assert.deepEqual([own(1), own(2), own(3), other].map((one) => first.of(one)), ['small 1', 'small 2', undefined, 'https://jelly.test/5?key=secret']);
   assert.doesNotMatch(Object.values(store).join(), /secret|authSig/);
   const second = posters();
   assert.equal(second.recall('another'), undefined);
-  assert.deepEqual([second.recall('plex')!.items.length, second.recall('plex')!.at, second.of(own(2))], [4, 1000, 'small 2']);
-  await second.take(hass, 'plex', [own(4), own(2)]);
+  assert.deepEqual([second.recall(key)!.items.length, second.recall(key)!.at, second.of(own(2))], [4, 1000, 'small 2']);
+  await second.take(hass, key, [own(4), own(2)]);
   assert.deepEqual([made.length, second.of(own(2)), second.of(own(4)), second.of(own(1))], [3, 'small 2', 'small 3', undefined]);
   store['home-cards-shelf'] = 'not JSON';
-  assert.equal(posters().recall('plex'), undefined);
+  assert.equal(posters().recall(key), undefined);
 });
 
 test('a film starts on the TV for films, and on no other one', () => {

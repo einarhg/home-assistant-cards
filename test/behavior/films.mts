@@ -360,6 +360,17 @@ export const filmShelf: Behavior[] = [
 
 export const filmsOnMap: Behavior[] = [
   {
+    name: 'editing preset levels on the map survives a room rename', scenario: 'movie-night',
+    async check(page) {
+      const menu = page.locator('#media-film movie-night-card');
+      await menu.locator('[data-a=edit]').click();
+      await menu.locator('[data-group=floor]').press('End');
+      await page.evaluate(() => window.changeHome({ 'rooms.kitchen.name': 'Galley' }));
+      assert.equal(await menu.locator('[data-group=floor] .lvb-v').textContent(), '100%');
+      await menu.locator('[data-a=cancel]').click();
+    },
+  },
+  {
     name: 'Movie night is still open when the map comes back, whatever was pressed on another page', scenario: 'films',
     async check(page) {
       const menu = page.locator('#media-film movie-night-card');
