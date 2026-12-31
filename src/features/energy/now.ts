@@ -71,7 +71,7 @@ export function energyNow(hass: Hass, home: Home): EnergyNow | undefined {
   // garage's meter, and then it is measured twice.
   const inside = Math.max(0, ...of('load').filter((one) => !one.apart).filter(isKnown).map(({ watts }) => watts));
   // No home gives power by using it: such a meter counts the other way round, or is another one.
-  const isBelow = own.some(({ watts }) => watts !== null && Math.round(watts) < 0);
+  const isBelow = own.some(({ watts }) => watts !== null && watts < 0);
   const isWrong = isBelow || [worked, measured].some((watts) => watts !== null && isLess(watts, inside))
     || (worked !== null && measured !== null && (isLess(worked, measured) || isLess(measured, worked)));
   const uses = isBelow ? undefined : measured !== null ? { watts: measured, measured: true }

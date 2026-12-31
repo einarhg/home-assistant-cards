@@ -131,6 +131,10 @@ test('the home’s own meter is held against what is behind it, also where nothi
   // Two meters at two moments: 5% of the larger one, or 50 W.
   assert.deepEqual([look('3420', [CAR])[1], look('3419', [CAR])[1]], [undefined, 'wrong']);
   assert.deepEqual([look('50', [CAR], { 'sensor.car': ['100'] })[1], look('49', [CAR], { 'sensor.car': ['100'] })[1]], [undefined, 'wrong']);
+  // Each of them rounds to nothing, and the three together don't.
+  const three = Array.from({ length: 3 }, (_, n) => ({ is: 'home', entity: `sensor.m${n}` })), little = Object.fromEntries(three.map(({ entity }) => [entity, ['-0.35'] as State]));
+  const few = energyNow(states(little), home(three, {}))!;
+  assert.deepEqual([few.uses, few.unsure, few.meters.length], [undefined, 'wrong', 3]);
   // The other sources say something, and the meter less than nothing: there is no headline, and no sum in its place.
   const both = energyNow(states({ ...example, 'sensor.house': ['-200'] }), home([GRID, SOLAR, BATTERY, HOUSE]))!;
   assert.deepEqual([both.uses, both.unsure, both.balance, both.meters.length], [undefined, 'wrong', undefined, 1]);

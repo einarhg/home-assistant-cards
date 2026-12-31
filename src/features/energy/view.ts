@@ -1,7 +1,7 @@
 // "Now" on the tab Energy: what the home uses, the grid, the sun and the battery in words, a drawing of the same where all of it is known, and what
 // single things use.
 
-import { say } from '../../core/say.ts';
+import { numberText, say } from '../../core/say.ts';
 import type { Word } from '../../core/languages.ts';
 import { powerText } from '../../core/power.ts';
 import type { NoReading } from '../../devices/other/flows.ts';
@@ -26,6 +26,8 @@ function wordsOf({ is, watts, why = 'missing' }: Reading) {
   const power = powerText(Math.abs(watts)), way = Math.round(watts);
   if (is === 'grid') return !way ? say('Nothing to or from it') : way > 0 ? say('Taking {power}', { power }) : say('Giving back {power}', { power });
   if (is === 'battery') return !way ? say('Resting') : way > 0 ? say('Charging with {power}', { power }) : say('Giving {power}', { power });
+  // So little below zero that it would round to nothing, and yet it is what is wrong.
+  if (is === 'home' && watts < 0 && !way) return `${numberText(watts.toFixed(2))} W`;
   // Solar panels at night: their inverter takes some.
   return is === 'solar' && way < 0 ? say('Using {power}', { power }) : powerText(watts);
 }
