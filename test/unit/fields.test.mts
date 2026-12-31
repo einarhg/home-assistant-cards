@@ -187,7 +187,7 @@ test('lists get more, less and another order, and are gone when they are empty',
     fields.act({ do: 'f-add', at: 'rooms/den/favourite_scenes' });
     type(`${fields.item}/name`, name);
   }
-  fields.act({ do: 'f-up', at: 'rooms/den/favourite_scenes/1' });
+  fields.act({ do: 'sort', at: 'rooms/den/favourite_scenes', n: '1', to: '0' });
   assert.deepEqual(den().favourite_scenes!.map(({ name }) => name), ['Rest', 'Read']);
   assert.equal(fields.item, 'rooms/den/favourite_scenes/0', 'the open one stays open');
 });
@@ -212,9 +212,9 @@ test('ticks say what a home leaves out, and all of them is the same as none chos
   const tick = (name: string, value: string, checked: boolean) => type(name, 'on', { checked, dataset: { value } });
   tick('home/tabs', 'chores', false);
   assert.deepEqual(now.settings.home!.tabs, ['home', 'lights', 'climate']);
-  fields.act({ do: 'f-down', at: 'home/tabs/0' });
+  fields.act({ do: 'sort', at: 'home/tabs', n: '0', to: '1' });
   assert.deepEqual(now.settings.home!.tabs, ['lights', 'home', 'climate']);
-  fields.act({ do: 'f-up', at: 'home/tabs/1' });
+  fields.act({ do: 'sort', at: 'home/tabs', n: '1', to: '0' });
   tick('home/tabs', 'chores', true);
   assert.ok(!('tabs' in now.settings.home!));
   tick('actions/0/rooms', 'kitchen', false);
@@ -260,7 +260,7 @@ test('a device is added from what Home Assistant has, with its room and its enti
   type(form, 'devices/2/type', 'dryer');
   form.act({ do: 'f-choose', at: 'devices/2/entity', value: 'sensor.dryer' });
   assert.equal(form.lacks, '');
-  form.act({ do: 'up', n: '2' });
+  form.act({ do: 'sort', at: 'devices', n: '2', to: '1' });
   form.act({ do: 'delete', n: '0' });
   assert.deepEqual(form.settings().devices!.map(({ kind }) => kind), ['appliance', 'vacuum']);
   // From the list of what could be added it is there at once.
@@ -322,7 +322,7 @@ test('the home has its language and its rooms their order', () => {
   type(home, 'home/outside', '');
   assert.deepEqual([home.settings().home!.language, home.settings().home!.clock, home.settings().home!.outside], ['is', '12', undefined]);
   const order = new OrderForm(example(), {}), [first, second] = Object.keys(example().rooms);
-  order.act({ do: 'down', n: '0' });
+  order.act({ do: 'sort', at: 'rooms', n: '0', to: '1' });
   assert.deepEqual(Object.keys(order.settings().rooms).slice(0, 2), [second, first]);
   assert.ok(order.changed);
 });

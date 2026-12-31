@@ -147,7 +147,7 @@ test('a button gets a name, a script and a place among the others, without touch
   assert.deepEqual(form.settings().actions![0], { name: 'Night', run: 'script.night', message: 'Sleep well', rooms: ['living'], confirm: true, show: ['room-panel'] });
   tick(form, 'actions/0/show', 'map', true);
   assert.ok(!('show' in form.settings().actions![0]!), 'on every screen is what it is without saying so');
-  form.act({ do: 'down', n: '0' });
+  form.act({ do: 'sort', at: 'actions', n: '0', to: '1' });
   assert.deepEqual(form.settings().actions!.map(({ name }) => name), ['Gate', 'Night']);
   form.act({ do: 'add' });
   assert.ok(form.lacks);

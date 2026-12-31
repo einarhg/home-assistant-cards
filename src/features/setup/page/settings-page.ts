@@ -32,6 +32,7 @@ import { changesHtml, impliedHtml, saveHtml } from './review.ts';
 import { roomsHtml } from './rooms-page.ts';
 import { CSS } from './styles.ts';
 import { focusEditor } from '../topics.ts';
+import { ADDS } from './add.ts';
 import { formFor } from './tasks.ts';
 
 export class HomeSettings extends Editing {
@@ -194,8 +195,8 @@ export class HomeSettings extends Editing {
     if (create?.open) create.close();
     if (input.a === 'hide-create') return;
     const task = input.a === 'visit' ? input.task : input.a;
-    const add = task === 'new-button' || task === 'new-device';
-    const a = task === 'new-button' ? 'buttons' : task === 'new-device' ? 'devices' : task === 'draw' ? 'plan' : task;
+    const added = input.a === 'visit' ? ADDS[task ?? ''] : undefined;
+    const a = added?.page ?? (task === 'draw' ? 'plan' : task);
     const data = { ...input, a } as DOMStringMap, { keep } = data;
     if (['overview', 'search', 'request', 'menu'].includes(a ?? '')) return this.visit(a!);
     if (a === 'review') {
@@ -237,7 +238,7 @@ export class HomeSettings extends Editing {
     if (form) {
       form.refresh = () => this.dragged();
       form.ask = this.hass?.callWS && this.ask;
-      if (add) form.act?.({ do: 'add' });
+      for (const press of added?.first ?? []) form.act?.(press);
       if (data.n && 'listKey' in form && form.listKey) form.act?.({ do: data.swap ? 'swap' : 'reveal', n: data.n });
       if (a === 'plan' && Number(data.level) > 0) form.act?.({ do: 'floor', floor: data.level! });
       this.first.target = target.topic;

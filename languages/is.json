@@ -1037,8 +1037,6 @@
       "Name": "Nafn",
       "Icon": "Tákn",
       "Delete": "Eyða",
-      "Earlier": "Framar",
-      "Later": "Aftar",
       "Choose one": "Veldu",
       "Replace": "Skipta út",
       "Replace {name}": "Skipta út {name}",
@@ -1259,8 +1257,6 @@
       "To keep, or for an LLM": "Til að geyma, eða fyrir gervigreind",
       "Order of the rooms": "Röð herbergja",
       "In this order the rooms are in every list.": "Í þessari röð eru herbergin í öllum listum.",
-      "{name}: earlier": "{name}: framar",
-      "{name}: later": "{name}: aftar",
       "light": "ljós",
       "thermostat": "hitastillir",
       "not on the plan": "ekki á grunnmynd",
@@ -1299,7 +1295,12 @@
       "Appearance & behaviour": "Útlit og hegðun",
       "Configured": "Uppsett",
       "JSON editor": "JSON-ritill",
-      "Ignored problems": "Hunsuð vandamál"
+      "Ignored problems": "Hunsuð vandamál",
+      "Put a lamp on the plan": "Setja lampa á grunnmyndina",
+      "Add a door, a window or a wall": "Bæta við hurð, glugga eða vegg",
+      "Set up Movie night": "Setja upp bíókvöld",
+      "Move {name}, {n} of {count}": "Færa {name}, {n} af {count}",
+      "Drag it to its place, or use the arrow keys": "Dragðu á sinn stað eða notaðu örvalyklana"
     },
     "What the page of the settings finds": {
       "Add to the settings": "Bættu í stillingarnar",
@@ -1806,8 +1807,6 @@
       "Upper floor": "Efri hæð",
       "What the floors are called and what they look like.": "Hvað hæðirnar heita og hvernig þær líta út.",
       "Show just as much as the walls need": "Laga útsnið að veggjum",
-      "One floor down": "Einni hæð neðar",
-      "One floor up": "Einni hæð ofar",
       "Delete this floor": "Eyða þessari hæð",
       "It can go once no room is on it.": "Hún má fara þegar ekkert herbergi er á henni.",
       "The whole plan": "Öll grunnmyndin",
@@ -1886,7 +1885,8 @@
       "Then send it somewhere else, and do it again.": "Sendu það svo annað og gerðu það sama aftur.",
       "Sensor that says whether it is open": "Skynjari sem segir hvort hún er opin",
       "Larger drawing": "Stærri teikning",
-      "Show what can be set": "Sýna það sem má stilla"
+      "Show what can be set": "Sýna það sem má stilla",
+      "The floors, the highest first:": "Hæðirnar, sú efsta fyrst:"
     },
     "Furniture on the plan": {
       "Drag a piece to its place, or tap it to turn it and to give it its real size.": "Dragðu húsgagn á sinn stað, eða ýttu á það til að snúa því og gefa því rétta stærð.",

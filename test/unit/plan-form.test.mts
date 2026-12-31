@@ -354,8 +354,8 @@ test('a home without a plan gets one by hand, with a second floor', () => {
   assert.equal(form.floor, 1);
   type(form, 'plan/floors/1/short', '1');
   type(form, 'plan/north', '20');
-  form.act({ do: 'lower' });
-  assert.deepEqual([form.settings().plan!.floors[0]!.short, form.settings().plan!.north], ['1', 20]);
+  form.act({ do: 'sort', at: 'plan/floors', n: '0', to: '1' });
+  assert.deepEqual([form.settings().plan!.floors[0]!.short, form.settings().plan!.north, form.floor], ['1', 20, 0], 'the floor that shows is still the same one');
   form.act({ do: 'drop-floor' });
   assert.equal(form.settings().plan!.floors.length, 1);
   fine(form);

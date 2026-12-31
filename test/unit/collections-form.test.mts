@@ -42,7 +42,7 @@ test('a collection is put together by hand, and a button gets its ID when it is 
   pick(form, `${SECTION}/devices`, 'pump');
   for (const button of ['#0', '#1', 'night']) pick(form, `${SECTION}/actions`, button);
   assert.doesNotMatch(textOf(form.html()), /<select/, 'nothing is left to pick');
-  form.act({ do: 'f-up', at: `${SECTION}/devices/1` });
+  form.act({ do: 'sort', at: `${SECTION}/devices`, n: '1', to: '0' });
   form.act({ do: 'f-drop', at: `${SECTION}/actions/2` });
   form.act({ do: 'f-add', at: `${SECTION}/links` });
   type(form, `${SECTION}/links/0/name`, 'History');
@@ -67,7 +67,7 @@ test('a collection keeps its ID, has none of the map’s own, and nothing is lef
   type(form, 'home/collections/1/sections/0/name', 'All');
   assert.deepEqual(collectionsOf(form)!.map(({ id, name }) => [id, name]), [['garden', 'Yard'], ['energy-2', 'Energy']]);
   assert.deepEqual(readHome(form.settings()).problems, []);
-  form.act({ do: 'up', n: '1' });
+  form.act({ do: 'sort', at: 'home/collections', n: '1', to: '0' });
   assert.deepEqual(collectionsOf(form)!.map(({ name }) => name), ['Energy', 'Yard']);
   form.act({ do: 'delete', n: '0' });
   form.act({ do: 'delete', n: '0' });

@@ -10,7 +10,8 @@ import { idFrom } from '../draft.ts';
 import { entityName } from '../entities.ts';
 import { defaultsOf, optionsOf } from './choices.ts';
 import type { Fields, Place } from './fields.ts';
-import { addHtml, colourHtml, fieldHtml, itemButtons, longInput, orderButtons, ticksHtml } from './widgets.ts';
+import { sortHandle } from '../sorting.ts';
+import { addHtml, colourHtml, dropHtml, fieldHtml, longInput, ticksHtml } from './widgets.ts';
 import type { About } from './widgets.ts';
 
 /** Entities in their order, each with a way out, and a picker for one more. */
@@ -33,7 +34,8 @@ function pickedHtml(form: Fields, place: Place, about: About) {
   const add = say(place.label.add ?? 'Add one');
   return fieldHtml(about, html`<div class="ticks">${ids.map((id, n) => {
     const at = `${about.at}/${n}`, name = options.find(([one]) => one === id)?.[1] ?? id;
-    return html`<div><span>${name}</span>${orderButtons(at, name, n, ids.length)}<button class="btn round" data-do="f-drop" data-at=${at} aria-label=${
+    return html`<div data-sorts=${about.at}><span>${name}</span>${sortHandle(about.at, n, ids.length, name)}
+      <button class="btn round" data-do="f-drop" data-at=${at} aria-label=${
       say('Take out {name}', { name })}>${haIcon('mdi:close')}</button></div>`;
   })}</div>${left.length ? html`<select name=${about.at} data-add="1" aria-label=${add}>${optionHtml('', add, true)}${
     left.map(([id, name]) => optionHtml(id, name, false))}</select>` : ''}`, { label: false });
@@ -52,10 +54,10 @@ function partsHtml(form: Fields, { at, label, value }: Place, about: About) {
   return fieldHtml(about, html`${items.map((item, n) => {
     const path = `${at}/${n}`, open = form.item === path || form.item.startsWith(path + '/');
     const { name, id, icon, is } = isRecord(item) ? item : {}, what = label.inside?.is?.choices?.[String(is)];
-    return html`<div class="item"><button class="btn" data-do="f-item" data-at=${path} aria-expanded=${open}><span>${
-      name || id ? String(name || id) : say(what ?? 'New')}</span>${
-      icon ? haIcon(String(icon)) : ''}${haIcon(`mdi:chevron-${open ? 'up' : 'down'}`)}</button>${
-      open ? html`${form.html(path)}${itemButtons(path, n, items.length)}` : ''}</div>`;
+    const called = name || id ? String(name || id) : say(what ?? 'New');
+    return html`<div class="item" data-sorts=${at}><div class="lead"><button class="btn" data-do="f-item" data-at=${path} aria-expanded=${open}><span>${
+      called}</span>${icon ? haIcon(String(icon)) : ''}${haIcon(`mdi:chevron-${open ? 'up' : 'down'}`)}</button>${
+      sortHandle(at, n, items.length, called)}</div>${open ? html`${form.html(path)}${dropHtml(path)}` : ''}</div>`;
   })}${addHtml(at, say(label.add ?? 'Add one'))}`, { label: false });
 }
 

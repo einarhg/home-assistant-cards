@@ -689,7 +689,12 @@ Expand the report below the plan for details. It also identifies items missing f
 
 **Your home** shows the live floor plan. Tap a room to edit it, switch floors or choose **List** for rooms off the plan.
 Select **Edit floor plan** to [move items](#the-floor-plan-by-hand). On a phone, use the bottom bar and **More**
-for the tools shown beside the plan on wider screens. **Add** creates a room, device or button.
+for the tools shown beside the plan on wider screens. **Add** begins a new room, device, button or collection, puts a lamp, furniture, a door, a
+window, a wall or a floor on the plan, sets up Movie night, and makes a dashboard.
+
+**To change an order,** drag the handle beside a room, device, button, collection, tab or floor to its place. Near the edge the list scrolls along, and
+Escape puts it back. With a keyboard use the up and down arrows on the handle. Or tap a handle, and then the one whose place it should have.
+While you search a list there are no handles.
 
 **Find a setting** searches names, hints, headings, fields and advanced tools. Press **/** to search and Escape to clear.
 Back keeps your query. Saving or leaving Settings clears it. Search by the name of a room, lamp, device, button or collection, or try these shortcuts.

@@ -6,6 +6,8 @@ import type { FloorSettings, Settings } from '../../../home/settings.ts';
 import { html } from '../../../ui/html.ts';
 import { idFrom } from '../draft.ts';
 import type { FormField } from '../form.ts';
+import { floorName } from '../fields/words.ts';
+import { sorted, sortHandle } from '../sorting.ts';
 import { withoutLostDoors } from '../take-out.ts';
 import { Mode } from './mode.ts';
 import { fitView } from './shapes.ts';
@@ -50,6 +52,9 @@ export class FirstFloor {
   }
 }
 
+/** The floors as a list to sort. */
+const FLOORS = 'plan/floors';
+
 export class FloorMode extends Mode {
   readonly id = 'floor';
   readonly name = 'Floors';
@@ -59,7 +64,7 @@ export class FloorMode extends Mode {
 
   override input(field: FormField) { return this.first.input(field); }
 
-  override act({ do: what }: DOMStringMap) {
+  override act({ do: what, at, n: from, to }: DOMStringMap) {
     const { plan, plan: { draft: settings, floor: n } } = this, { floors } = settings.plan!;
     const set = (next: FloorSettings[], floor: number) => {
       plan.change(withoutLostDoors({ ...settings, plan: { ...settings.plan!, floors: next } }));
@@ -74,11 +79,11 @@ export class FloorMode extends Mode {
         this.adding = false;
         break;
       }
-      case 'lower':
-      case 'higher': {
-        const to = n + (what === 'higher' ? 1 : -1), moved = floors.slice();
-        moved.splice(to, 0, ...moved.splice(n, 1));
-        set(moved, to);
+      case 'sort': {
+        if (at !== FLOORS) return false;
+        // The list has the highest first, as in the house.
+        const last = floors.length - 1, next = sorted(floors, last - Number(from), last - Number(to));
+        set(next, next.indexOf(floors[n]!));
         break;
       }
       case 'drop-floor': set(floors.filter((_, i) => i !== n), 0); break;
@@ -89,14 +94,16 @@ export class FloorMode extends Mode {
   }
 
   html() {
-    const { floor: n, draft: settings, fields } = this.plan, { floors } = settings.plan!, rooms = Object.keys(this.floor.rooms).length;
+    const { draft: settings, fields } = this.plan, { floors } = settings.plan!, rooms = Object.keys(this.floor.rooms).length;
     return html`<p>${say(this.about)}</p><div class="room">${fields.html(this.path)}
         <button class="btn" data-do="fit">${say('Show just as much as the walls need')}</button>
-        ${floors.length > 1 ? html`<nav class="btns"><button class="btn" data-do="lower" ?disabled=${!n}>${say('One floor down')}</button>
-          <button class="btn" data-do="higher" ?disabled=${n === floors.length - 1}>${say('One floor up')}</button></nav>
-          <button class="btn" data-do="drop-floor" ?disabled=${rooms > 0}>${say('Delete this floor')}</button>${
+        ${floors.length > 1 ? html`<button class="btn" data-do="drop-floor" ?disabled=${rooms > 0}>${say('Delete this floor')}</button>${
           rooms ? html`<p class="hint">${say('It can go once no room is on it.')}</p>` : ''}` : ''}</div>
       <h3>${say('The whole plan')}</h3><div class="room">${fields.html('plan')}
+        ${floors.length > 1 ? html`<p class="hint">${say('The floors, the highest first:')}</p><div class="rows order">${floors.map((_, i) => {
+          const at = floors.length - 1 - i, name = floorName(floors[at]!);
+          return html`<div data-sorts=${FLOORS}><span>${name}</span>${sortHandle(FLOORS, i, floors.length, name)}</div>`;
+        })}</div>` : ''}
         <button class="btn" data-do="add-floor" aria-expanded=${this.adding}>${say('Add a floor')}</button>${this.adding ? this.first.html(say('Draw it'))
           : ''}</div>`;
   }

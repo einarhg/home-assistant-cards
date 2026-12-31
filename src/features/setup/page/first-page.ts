@@ -2,6 +2,7 @@
 import { say } from '../../../core/say.ts';
 import type { Home } from '../../../home/home.ts';
 import { homeStore } from '../../../home/store.ts';
+import { addsHtml } from './add.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { draw, html, live, nothing } from '../../../ui/html.ts';
@@ -90,8 +91,7 @@ export class FirstPage {
         ${tab('menu', 'mdi:dots-horizontal', say('More'))}
       </nav>
       <dialog class="create" aria-label=${say('Add')}>
-        ${action('room', 'mdi:sofa-outline', say('Add room'))}${action('new-device', 'mdi:devices', say('Add a device'))}
-        ${action('new-button', 'mdi:gesture-tap-button', say('Add a button'))}
+        <div class="adds">${addsHtml(this.context.home)}</div>
         <button class="btn quiet" data-a="hide-create">${say('Cancel')}</button>
       </dialog>`;
   }

@@ -4,6 +4,7 @@ import { EDGE, px, SKY, TYPE, WARN, WELL } from '../../ui/styles.ts';
 import { backgroundFormCss } from './background-form.ts';
 import { finderCss } from './device-finder.ts';
 import { swapCss } from './device-swap.ts';
+import { sortingCss } from './sorting.ts';
 import { widgetsCss } from './fields/widgets.ts';
 import { planCss } from './plan/plan-css.ts';
 import { powerLightsCss } from './power-lights.ts';
@@ -54,7 +55,9 @@ export const formCss = `
   .picker-list .part>nav.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));
     border-top:1px solid ${EDGE};padding-top:16px}
   .picker-list .part>nav.btns>.btn{min-width:0;overflow-wrap:anywhere;padding-inline:10px}
-  .order>div{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+  .rows.order{gap:0}
+  .rows.order>div{align-items:center;padding-left:4px;border-top:1px solid ${EDGE}}
+  ${sortingCss}
   .adding .listed{margin:0}
   .save :is(.changes,.check){margin:0}
   ${widgetsCss}

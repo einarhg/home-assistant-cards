@@ -82,9 +82,12 @@
 <button class="btn" data-do="add">Add a button</button>
 <div class="picker-list" style="--rows:2">
 <section>
+<div class="entry" data-sorts="actions">
 <button class="row" aria-expanded="true" data-do="open" data-n="0">
 <ha-icon icon="mdi:weather-night"></ha-icon><span>Goodnight <small>Goodnight · script.demo_goodnight</small></span>
 <ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<button class="sort" aria-label="Move Goodnight, 1 of 2" data-n="0" data-sort="actions" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div>
 <div class="room part">
 <div class="simulation"><small>Preview</small>
 <div class="try"><span class="btn">
@@ -167,13 +170,14 @@
 <label class="tick">
 <input data-value="balcony" name="actions/0/rooms" type="checkbox"><span>Balcony</span></label></div></div></div></div></section>
 <nav class="btns">
-<button class="btn" data-do="up" data-n="0" disabled="">Earlier</button>
-<button class="btn" data-do="down" data-n="0">Later</button>
 <button class="btn" data-do="delete" data-n="0">Delete</button></nav></div></section>
 <section>
+<div class="entry" data-sorts="actions">
 <button class="row" aria-expanded="false" data-do="open" data-n="1">
 <ha-icon icon="mdi:door-open"></ha-icon><span>Open downstairs door <small>Open downstairs door · script.demo_open_downstairs_door</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section></div></div></div>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Open downstairs door, 2 of 2" data-n="1" data-sort="actions" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
@@ -191,12 +195,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>

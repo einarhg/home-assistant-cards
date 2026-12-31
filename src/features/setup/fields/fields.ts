@@ -16,6 +16,7 @@ import type { Label } from './label.ts';
 import { listHtml, pickOne } from './lists.ts';
 import { fieldsAt, knownAt, stepsOf, valueAt, withoutItem, withValue } from './paths.ts';
 import { entityGroups, entityPickerHtml, iconPickerHtml } from './picker.ts';
+import { sorted } from '../sorting.ts';
 import { colourHtml, fieldHtml, longInput, numbersText, selectHtml, textInput, tickHtml } from './widgets.ts';
 import type { About } from './widgets.ts';
 import { metresText } from './words.ts';
@@ -220,8 +221,8 @@ export class Fields {
   }
 
   /** One of its own buttons was pressed. False when it is none of them. */
-  act({ do: what = '', at = '', value }: DOMStringMap): boolean {
-    if (!what.startsWith('f-')) return false;
+  act({ do: what = '', at = '', value, n, to }: DOMStringMap): boolean {
+    if (!what.startsWith('f-') && what !== 'sort') return false;
     const { settings } = this;
     if (what !== 'f-open' && what !== 'f-item') this.typed = undefined;
     switch (what) {
@@ -245,8 +246,7 @@ export class Fields {
         break;
       case 'f-group': this.set(at, {}); break;
       case 'f-add': this.add(at); break;
-      case 'f-up': this.move(at, -1); break;
-      case 'f-down': this.move(at, 1); break;
+      case 'sort': this.sort(at, Number(n), Number(to)); break;
       case 'f-roles': this.host.change(rolesFound(this.hass, settings, at)); break;
       case 'f-free':
         if (addFree(this, at)) this.fresh = '';
@@ -272,13 +272,13 @@ export class Fields {
     this.item = `${at}/${now.length}`;
   }
 
-  private move(at: string, by: -1 | 1) {
-    const steps = stepsOf(at), n = Number(steps.pop()), list = steps.join('/'), place = knownAt(this.settings, list);
+  /** Something in the list has another place, and what was open in it stays open. */
+  private sort(list: string, n: number, to: number) {
+    const place = knownAt(this.settings, list), open = this.item.startsWith(`${list}/`) ? this.item.slice(list.length + 1).split('/') : undefined;
     if (!place?.label) return;
     const { rule, label, value } = place, here = { at: list, rule, label };
-    const now = [...(value as unknown[] | undefined) ?? defaultsOf(here, optionsOf(this, here).map(([id]) => id))];
-    now.splice(n + by, 0, ...now.splice(n, 1));
-    this.set(list, now);
-    if (this.item === at) this.item = `${list}/${n + by}`;
+    const now = (value as unknown[] | undefined) ?? defaultsOf(here, optionsOf(this, here).map(([id]) => id));
+    this.set(list, sorted(now, n, to));
+    if (open) this.item = [list, sorted(now.map((_, i) => i), n, to).indexOf(Number(open[0])), ...open.slice(1)].join('/');
   }
 }

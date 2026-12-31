@@ -2,6 +2,7 @@
 // decides what comes of it.
 
 import { reveal } from './reveal.ts';
+import { listenForSorting } from '../sorting.ts';
 import type { FirstPage } from './first-page.ts';
 import type { Drags, FormField } from '../form.ts';
 
@@ -23,6 +24,7 @@ const isField = (target: EventTarget | null): target is FormField =>
 
 export function listen(page: Page, first: FirstPage) {
   const { shadowRoot: root } = page;
+  listenForSorting(root, (data) => page.pressed(data));
   root.addEventListener('input', ({ target }) => {
     if (target instanceof HTMLInputElement && target.name === 'task-search') first.filter(root, target.value);
     else if (isField(target)) page.typed(target);

@@ -407,12 +407,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>
@@ -453,7 +474,7 @@
 [16] data-a=view data-list=true "List"
   tap 1: only the screen changed
 [17] data-a=draw data-level=0 "Edit floor plan"
-  tap 1: only the screen changed
+  tap 1: button text "Add a button"; button class "row"
 [18] data-a=visit data-entity=sensor.demo_weather_warnings data-task=replace "The homeMissing entity · sensor.demo_weather_warningsReplace"
   tap 1: button text "Ask an LLM"
 [19] data-a=visit data-entity=lock.demo_back data-task=devices "Back door lockOptional · lock.demo_backAdd"
@@ -475,25 +496,25 @@
 [27] data-a=replace data-entity=light.demo_bathroom_ceiling "Replace"
   tap 1: button text "Add a device"; button class "row"
 [28] data-a=replace data-entity=binary_sensor.demo_entry_presence_occupancy "Replace"
-  tap 1: button text "Add a button"; button class "row"
+  tap 1: button text "Put a lamp on the plan"; button class "row"
 [29] data-a=replace data-entity=binary_sensor.demo_ikea_motion_sensor_occupancy "Replace"
-  tap 1: button text "Cancel"; button class "btn quiet"
+  tap 1: button text "Add furniture"; button class "row"
 [30] data-a=replace data-entity=sensor.demo_robot_charging_state "Replace"
-  tap 1: button text "Cancel"; button class "btn quiet"
+  tap 1: button text "Add furniture"; button class "row"
 [31] data-a=replace data-entity=binary_sensor.demo_robot_mop_status "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Add a door, a window or a wall"; button class "row"
 [32] data-a=replace data-entity=button.demo_robot_identify "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Add a floor"; button class "row"
 [33] data-a=replace data-entity=sensor.demo_robot_vacuum_position "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Add a button"; button class "row"
 [34] data-a=replace data-entity=sensor.demo_robot_vacuum_room_name "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Add a collection"; button class "row"
 [35] data-a=replace data-entity=sensor.demo_robot_charger_position "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Set up Movie night"; button class "row"
 [36] data-a=replace data-entity=input_boolean.demo_vacuum_mop_phase "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Make a dashboard"; button class "row"
 [37] data-a=replace data-entity=select.demo_robot_mode "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Cancel"; button class "btn quiet"
 [38] data-a=replace data-entity=select.demo_robot_sweep_mop_type "Replace"
   tap 1: only the screen changed
 [39] data-a=replace data-entity=select.demo_robot_sweep_route "Replace"
@@ -594,7 +615,21 @@
   tap 1: only the screen changed
 [87] data-a=visit data-task=new-device "Add a device"
   tap 1: only the screen changed
-[88] data-a=visit data-task=new-button "Add a button"
+[88] data-a=visit data-task=new-lamp "Put a lamp on the plan"
   tap 1: only the screen changed
-[89] data-a=hide-create "Cancel"
+[89] data-a=visit data-task=new-furniture "Add furniture"
+  tap 1: only the screen changed
+[90] data-a=visit data-task=new-opening "Add a door, a window or a wall"
+  tap 1: only the screen changed
+[91] data-a=visit data-task=new-floor "Add a floor"
+  tap 1: only the screen changed
+[92] data-a=visit data-task=new-button "Add a button"
+  tap 1: only the screen changed
+[93] data-a=visit data-task=new-collection "Add a collection"
+  tap 1: only the screen changed
+[94] data-a=visit data-task=new-films "Set up Movie night"
+  tap 1: only the screen changed
+[95] data-a=visit data-task=new-dashboard "Make a dashboard"
+  tap 1: only the screen changed
+[96] data-a=hide-create "Cancel"
   tap 1: nothing

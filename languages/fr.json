@@ -1037,8 +1037,6 @@
       "Name": "Nom",
       "Icon": "Icône",
       "Delete": "Supprimer",
-      "Earlier": "Plus tôt",
-      "Later": "Plus tard",
       "Choose one": "Choisir une option",
       "Replace": "Remplacer",
       "Replace {name}": "Remplacer {name}",
@@ -1259,8 +1257,6 @@
       "To keep, or for an LLM": "À conserver ou à donner à une IA",
       "Order of the rooms": "Ordre des pièces",
       "In this order the rooms are in every list.": "Cet ordre s’applique à toutes les listes de pièces.",
-      "{name}: earlier": "{name} · remonter",
-      "{name}: later": "{name} · descendre",
       "light": "lampe",
       "thermostat": "thermostat",
       "not on the plan": "absent du plan",
@@ -1299,7 +1295,12 @@
       "Appearance & behaviour": "Apparence et comportement",
       "Configured": "Configuré",
       "JSON editor": "Éditeur JSON",
-      "Ignored problems": "Problèmes ignorés"
+      "Ignored problems": "Problèmes ignorés",
+      "Put a lamp on the plan": "Placer une lampe sur le plan",
+      "Add a door, a window or a wall": "Ajouter une porte, une fenêtre ou un mur",
+      "Set up Movie night": "Configurer la soirée cinéma",
+      "Move {name}, {n} of {count}": "Déplacer {name}, {n} sur {count}",
+      "Drag it to its place, or use the arrow keys": "Faites-le glisser, ou utilisez les touches fléchées"
     },
     "What the page of the settings finds": {
       "Add to the settings": "Ajouter aux paramètres",
@@ -1806,8 +1807,6 @@
       "Upper floor": "Étage supérieur",
       "What the floors are called and what they look like.": "Noms et aspect des étages.",
       "Show just as much as the walls need": "Recadrer au plus près des murs",
-      "One floor down": "Descendre d’un étage",
-      "One floor up": "Monter d’un étage",
       "Delete this floor": "Supprimer cet étage",
       "It can go once no room is on it.": "Suppression possible une fois toutes les pièces retirées.",
       "The whole plan": "Plan entier",
@@ -1886,7 +1885,8 @@
       "Then send it somewhere else, and do it again.": "Envoyez ensuite le robot ailleurs et recommencez.",
       "Sensor that says whether it is open": "Capteur d’ouverture",
       "Larger drawing": "Agrandir le dessin",
-      "Show what can be set": "Afficher ce qui se règle"
+      "Show what can be set": "Afficher ce qui se règle",
+      "The floors, the highest first:": "Les étages, du plus haut au plus bas :"
     },
     "Furniture on the plan": {
       "Drag a piece to its place, or tap it to turn it and to give it its real size.": "Glissez un meuble à sa place ou touchez-le pour le faire pivoter et lui donner sa taille réelle.",

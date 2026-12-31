@@ -6,10 +6,10 @@ import type { FormField } from './form.ts';
 import { homeTopics, Sections, topics } from './topics.ts';
 import { say } from '../../core/say.ts';
 import { html } from '../../ui/html.ts';
-import { haIcon } from '../../ui/icon.ts';
 import { GUIDE } from '../../ui/trouble.ts';
 import { withIds } from './draft.ts';
 import { DraftForm } from './form.ts';
+import { sorted, sortHandle } from './sorting.ts';
 import { builtIns } from './fields/choices.ts';
 import { valueAt } from './fields/paths.ts';
 import { roomNames } from './fields/words.ts';
@@ -33,20 +33,16 @@ export class HomeForm extends DraftForm {
 export class OrderForm extends DraftForm {
   readonly title = say('Order of the rooms');
 
-  override act({ do: what, n }: DOMStringMap) {
-    if (what !== 'up' && what !== 'down') return;
-    const rooms = Object.entries(this.draft.rooms), from = Number(n);
-    rooms.splice(from + (what === 'up' ? -1 : 1), 0, ...rooms.splice(from, 1));
+  override act({ do: what, n, to }: DOMStringMap) {
+    if (what !== 'sort') return;
+    const rooms = sorted(Object.entries(this.draft.rooms), Number(n), Number(to));
     this.draft = { ...this.draft, rooms: Object.fromEntries(rooms) };
   }
 
   html() {
     const rooms = roomNames(this.draft, this.hass.areas);
-    return html`<p>${say('In this order the rooms are in every list.')}</p><div class="room"><div class="rows order">${rooms.map(({ name }, n) => html`<div>
-      <span>${name}</span><button class="btn round" data-do="up" data-n=${n} ?disabled=${!n} aria-label=${say('{name}: earlier', { name })}>${
-        haIcon('mdi:arrow-up')}</button>
-      <button class="btn round" data-do="down" data-n=${n} ?disabled=${n === rooms.length - 1} aria-label=${say('{name}: later', { name })}>${
-        haIcon('mdi:arrow-down')}</button></div>`)}</div></div>`;
+    return html`<p>${say('In this order the rooms are in every list.')}</p><div class="room"><div class="rows order">${rooms.map(({ name }, n) =>
+      html`<div data-sorts="rooms"><span>${name}</span>${sortHandle('rooms', n, rooms.length, name)}</div>`)}</div></div>`;
   }
 }
 

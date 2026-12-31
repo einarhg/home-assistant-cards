@@ -84,6 +84,8 @@ export const topicCss = `
   .topics,.split{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
   .row:is([data-do=topic],[data-do=open],[data-a=room])>*{position:relative}
   .room.part[hidden]{display:none}
+  .entry{display:flex;align-items:center;gap:4px;border-top:1px solid ${EDGE}}
+  .listed .entry>.row[data-do=open]:not(.btn){flex:1;min-width:0;border-top:0}
   .topic>.row,.listed .row:is([data-a],[data-do=open]){display:flex;align-items:center;width:100%;text-align:left;gap:${px(10)};
     min-height:max(44px,${px(60)});padding:${px(10)};font-size:${TYPE.words};font-weight:550;border-top:1px solid ${EDGE}}
   .row:is([data-do=topic],[data-do=open],[data-a=room])>span{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -97,7 +99,7 @@ export const topicCss = `
     .topics,.picker-list:has(.part){grid-template-columns:clamp(200px,33%,264px) minmax(0,1fr);column-gap:${px(24)}}
     .topics,.picker-list:has(.part){grid-template-rows:repeat(var(--rows),min-content) 1fr}
     .topic,.picker-list>section{display:contents}
-    .topic>.row,.picker-list>section>.row{grid-column:1}
+    .topic>.row,.picker-list>section>.entry{grid-column:1}
     .topic>.row>ha-icon:last-child{display:none}
     .topics .part,.picker-list .part{grid-column:2;grid-row:1 / span calc(var(--rows) + 1);margin:0;min-width:0}
   }`;

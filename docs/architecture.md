@@ -223,6 +223,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Command any other device: `card.call(...lightCall(ids, look))` | `switchLights`, `lightCall`, `sceneCall`, `coverCall`, `coverButtonCall`, `modeCall`, `lockCall`, and `playerCall` with those beside it, each in the folder or file of its kind in `devices/` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
+| Let somebody put a list in the settings in order | `sortHandle`, `data-sorts`, and the command `sort` in `features/setup/sorting.ts`. No buttons for up and down |
+| Offer something new under **Add** in the settings | `ADDS` in `features/setup/page/add.ts` |
 | Put parts of the settings page in the order in which a narrow page shows them | `Order` in `features/setup/page/order.ts`. Never move them with `order` alone: the keyboard follows the page |
 | Compose the settings report and search the directory of tools | `FirstPage` in `features/setup/page/first-page.ts`, `tasksHtml` in `tasks.ts`, and `searchHome` in `search.ts` for the names in a home |
 | Show the plan of the Home Map in the settings, or what a change would look like | `pictureHtml`, `roomPicture`, `comparison` in `features/setup/preview.ts`. The Home Map draws it: `PlanPreview` in `cards/floorplan-panel/preview.ts`, which can't call Home Assistant |

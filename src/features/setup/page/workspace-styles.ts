@@ -100,8 +100,12 @@ export const workspaceCss = `
   .scroll .power legend{padding-inline:6px}
   .scroll .power label+label{border-top:1px solid ${EDGE}}
   .dock{display:none;margin:0}
-  .create{width:min(340px,92vw);padding:12px}
-  .create .row{min-height:max(50px,${px(50)})}
+  .create{width:min(620px,92vw);max-height:min(88dvh,calc(100dvh - 32px));padding:12px;box-sizing:border-box}
+  .create[open]{grid-template-rows:minmax(0,1fr) auto}
+  .adds{columns:2 250px;column-gap:12px;overflow:auto;overscroll-behavior:contain}
+  .adds>section{break-inside:avoid}
+  .create h3{margin:0;padding:12px 11px 4px}
+  .create .row{width:100%;text-align:left;min-height:max(48px,${px(48)})}
   .create .row ha-icon{color:${SKY}}
   .create>.btn{margin-top:6px}
   @container(min-width:540px){
@@ -122,8 +126,8 @@ export const workspaceCss = `
     .topics{grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:6px;
       grid-template-rows:auto;align-items:stretch;margin:0}
     .topics .topic{display:contents}
-    .topics .topic>.row{grid-column:auto;min-height:48px;justify-content:center;border:0;padding:6px;text-align:center;
-      font-size:${TYPE.small};border-radius:16px;gap:5px}
+    .topics .topic>.row{grid-column:auto;min-height:48px;justify-content:flex-start;border:0;padding:6px 10px;text-align:left;
+      font-size:${TYPE.small};line-height:1.3;border-radius:16px;gap:8px}
     .topics .topic>.row small,.topics .topic>.row ha-icon:last-child{display:none}
     .topics .topic .part{grid-column:1/-1;grid-row:auto;order:1;margin:14px 0 0}
     .power:has(.simulation){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:start}

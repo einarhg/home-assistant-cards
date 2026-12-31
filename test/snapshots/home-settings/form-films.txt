@@ -158,9 +158,12 @@
 <p id="hint-films/saved" class="hint">The script makes it when a film starts, so it may not be there now.</p></div>
 <div class="field">
 <div aria-label="Groups of lamps" role="group"><span>Groups of lamps</span>
-<div class="item">
+<div class="item" data-sorts="films/lamps">
+<div class="lead">
 <button class="btn" aria-expanded="true" data-at="films/lamps/0" data-do="f-item"><span>Backlight</span>
 <ha-icon icon="mdi:chevron-up"></ha-icon></button>
+<button class="sort" aria-label="Move Backlight, 1 of 5" data-n="0" data-sort="films/lamps" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div>
 <div class="field">
 <label><span>Name</span>
 <input autocomplete="off" name="films/lamps/0/name"></label></div>
@@ -192,21 +195,31 @@
 <label><span>Brightness in the break</span><span class="unit">
 <input autocomplete="off" inputmode="decimal" name="films/lamps/0/intermission"><span>%</span></span></label></div>
 <nav class="btns">
-<button class="btn" data-at="films/lamps/0" data-do="f-up" disabled="">Earlier</button>
-<button class="btn" data-at="films/lamps/0" data-do="f-down">Later</button>
 <button class="btn" data-at="films/lamps/0" data-do="f-drop">Delete</button></nav></div>
-<div class="item">
+<div class="item" data-sorts="films/lamps">
+<div class="lead">
 <button class="btn" aria-expanded="false" data-at="films/lamps/1" data-do="f-item"><span>Floor</span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
-<div class="item">
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Floor, 2 of 5" data-n="1" data-sort="films/lamps" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></div>
+<div class="item" data-sorts="films/lamps">
+<div class="lead">
 <button class="btn" aria-expanded="false" data-at="films/lamps/2" data-do="f-item"><span>Globes</span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
-<div class="item">
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Globes, 3 of 5" data-n="2" data-sort="films/lamps" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></div>
+<div class="item" data-sorts="films/lamps">
+<div class="lead">
 <button class="btn" aria-expanded="false" data-at="films/lamps/3" data-do="f-item"><span>Lava</span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
-<div class="item">
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Lava, 4 of 5" data-n="3" data-sort="films/lamps" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></div>
+<div class="item" data-sorts="films/lamps">
+<div class="lead">
 <button class="btn" aria-expanded="false" data-at="films/lamps/4" data-do="f-item"><span>Hallway</span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Hallway, 5 of 5" data-n="4" data-sort="films/lamps" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></div>
 <button class="btn" data-at="films/lamps" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add a group</button></div>
 <p id="hint-films/lamps" class="hint">The script has the same list. When you change it here, change it there too.</p></div>
@@ -255,12 +268,31 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>
