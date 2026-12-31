@@ -1002,6 +1002,21 @@
                 "type": "string",
                 "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
                 "description": "On while a person is detected. Takes priority over motion"
+              },
+              "direction": {
+                "type": "number",
+                "description": "Which way it looks, which draws a cone on the plan: 0 is up the plan, 90 to the right. New in 3.6.0"
+              },
+              "angle": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 360,
+                "description": "How wide it sees, in degrees. 90 unless set. Only with `direction`"
+              },
+              "range": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "How far the cone reaches on the plan, in metres. 4 unless set. Only with `direction`"
               }
             },
             "required": [

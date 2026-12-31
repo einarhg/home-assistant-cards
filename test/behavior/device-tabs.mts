@@ -15,6 +15,14 @@ export const deviceTabs: Behavior[] = [
     name: 'a camera lights only for detections and keeps one live player until closed', scenario: 'townhouse-security',
     async check(page) {
       const badge = page.locator('#bd-drive-camera'), player = page.locator('.camera-feed article');
+      const cone = page.locator('#cone-drive-camera');
+      assert.match(await cone.getAttribute('d') ?? '', /^M676 758L/);
+      assert.equal(await cone.evaluate(el => getComputedStyle(el).pointerEvents), 'none');
+      assert.ok(await cone.evaluate(el => el.classList.contains('act')), 'person detection lights the cone');
+      for (const [name, shown] of [['lights', false], ['energy', false], ['home', true], ['security', true]] as const) {
+        await tab(page, name).click();
+        assert.equal(await cone.evaluate((el) => el.checkVisibility({ visibilityProperty: true })), shown, `the cone on ${name}`);
+      }
       await page.evaluate(() => {
         let count = 0;
         Object.assign(window, { loadCardHelpers: async () => ({
@@ -29,11 +37,13 @@ export const deviceTabs: Behavior[] = [
       await setState(page, 'binary_sensor.driveway_motion', 'on');
       await setState(page, 'binary_sensor.driveway_person', 'off');
       await page.locator('#bd-drive-camera.act[aria-label*="Motion"]').waitFor();
+      assert.ok(await cone.evaluate(el => el.classList.contains('act')), 'motion lights the cone');
       assert.equal(await player.count(), 0);
       await badge.click();
       assert.equal(await player.textContent(), '1 picture-entity camera.driveway live');
       await setState(page, 'binary_sensor.driveway_motion', 'off');
       await page.locator('#bd-drive-camera:not(.act)').waitFor({ state: 'attached' });
+      assert.equal(await cone.evaluate(el => el.classList.contains('act')), false);
       assert.equal(await player.textContent(), '1 picture-entity camera.driveway live');
       await page.keyboard.press('Escape');
       await player.waitFor({ state: 'detached' });

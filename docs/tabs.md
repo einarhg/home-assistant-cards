@@ -144,10 +144,13 @@ if the model offers them. Choose sensors that stay on during detection, not even
 
 ```json
 { "id": "drive-camera", "kind": "camera", "name": "Driveway", "at": [676, 758], "entity": "camera.driveway",
-  "motion": "binary_sensor.driveway_motion", "person": "binary_sensor.driveway_person" }
+  "motion": "binary_sensor.driveway_motion", "person": "binary_sensor.driveway_person",
+  "direction": 180, "angle": 70, "range": 5 }
 ```
 
-Use your own IDs and coordinates. Either sensor lights the badge. Person detection takes priority when both are on.
+Use your own IDs and coordinates. Set **Which way it looks** to show a cone. On the unrotated plan, 0° points up and 90° points right.
+The angle gives the full width, and the range gives the distance in metres. They default to 90° and 4 metres. The cone brightens
+with the badge and shows approximate coverage. It does not account for walls. Either sensor lights the badge. Person detection takes priority when both are on.
 Recording and watching leave the badge quiet. A missing sensor or unavailable camera prevents “All quiet”.
 Existing `other` devices keep their behavior. To switch, use `kind: "camera"` and put the sensor IDs directly on the device
 instead of in `entities`. Remove settings specific to `other`.

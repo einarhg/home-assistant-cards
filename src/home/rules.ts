@@ -73,6 +73,8 @@ export const text = rule<string>('some text', { type: 'string', minLength: 1 }, 
 export const number = rule<number>('a number', { type: 'number' }, (v) => typeof v === 'number' && Number.isFinite(v), { is: 'number' });
 export const positive = rule<number>('a number above 0', { type: 'number', exclusiveMinimum: 0 }, (v) => typeof v === 'number' && v > 0 && Number.isFinite(v),
   { is: 'number' });
+export const viewAngle = rule<number>('an angle above 0 and below 360 degrees', { type: 'number', exclusiveMinimum: 0, exclusiveMaximum: 360 },
+  (v) => typeof v === 'number' && v > 0 && v < 360, { is: 'number' });
 export const percent = rule<number>('a whole number from 0 to 100', { type: 'integer', minimum: 0, maximum: 100 },
   (v) => Number.isInteger(v) && Number(v) >= 0 && Number(v) <= 100, { is: 'number' });
 export const flag = rule<boolean>('true or false', { type: 'boolean' }, (v) => typeof v === 'boolean', { is: 'flag' });

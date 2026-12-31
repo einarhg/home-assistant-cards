@@ -80,6 +80,7 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
   camera(root, hass, device) {
     const { active, quiet, says } = readCamera(hass, device);
     toned(root, device, active ? 'act' : quiet ? '' : 'warn', says);
+    root.getElementById('cone-' + device.id)?.classList.toggle('act', active);
   },
   lock(root, hass, device) {
     const { tone, icon, word } = readLock(hass, device);

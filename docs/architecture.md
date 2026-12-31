@@ -363,7 +363,7 @@ Hide it when the home has nothing for it, or make it one that a home has to pick
 
 ### Security and Energy
 
-The camera overlay uses `features/camera/view.ts` for the live Home Assistant card and `devices/camera.ts` for detection states.
+The camera overlay uses `features/camera/view.ts` for the live Home Assistant card and `devices/camera.ts` for detection states. The map draws fields of view in `camera-cones.ts` using the same rotation as the floor.
 
 The tabs are a skeleton on purpose: one part (`device-tab-part.ts`) lists the devices that belong there, and [a home fills it](tabs.md) with its settings and its modules.
 Before you add code for one of them, ask whether a module can do it. What needs code is a section of its own, with a picture or a drawing:

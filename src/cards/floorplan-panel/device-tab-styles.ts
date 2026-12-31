@@ -16,7 +16,7 @@ export const deviceTabCss = `
     .glow{opacity:.25}
     :is(.fx,.spk,.cinema,.vdot,.vtrail){opacity:0;visibility:hidden;pointer-events:none}
     :is(.bulbs,.bulbh,.tvl,.radglow,.steam){opacity:0;pointer-events:none}`)}
-  ${DEVICE_TABS.map((tab) => `:host(.${tab}) .bd:not([data-on=${tab}]){opacity:0;visibility:hidden;pointer-events:none}`).join('')}
+  ${DEVICE_TABS.map((tab) => `:host(.${tab}) :is(.bd,.camera-cone):not([data-on=${tab}]){opacity:0;visibility:hidden;pointer-events:none}`).join('')}
   :host(.collection) .bd{visibility:hidden;pointer-events:none}
   .dt .kv{flex-wrap:nowrap}
   .dt .kv .btns{flex:none}

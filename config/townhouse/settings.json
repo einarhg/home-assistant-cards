@@ -37,7 +37,7 @@
     { "id": "study-tv", "kind": "tv", "name": "Study TV", "room": "study", "at": [276, 180], "turn": 300, "width": 75, "entity": "media_player.study_tv" },
     { "id": "kitchen-speaker", "kind": "player", "name": "Kitchen", "room": "kitchen", "at": [590, 80], "entity": "media_player.kitchen", "main": true },
     { "id": "bedroom-speaker", "kind": "player", "name": "Bedroom", "room": "bedroom", "at": [80, 470], "entity": "media_player.bedroom" },
-    { "id": "drive-camera", "kind": "camera", "name": "Driveway", "room": "garage", "at": [676, 758], "entity": "camera.driveway",
+    { "id": "drive-camera", "kind": "camera", "name": "Driveway", "room": "garage", "at": [676, 758], "entity": "camera.driveway", "direction": 180, "angle": 70, "range": 5,
       "motion": "binary_sensor.driveway_motion", "person": "binary_sensor.driveway_person" },
     { "id": "front-lock", "kind": "lock", "name": "Front door", "room": "hall", "at": [180, 90], "entity": "lock.front" },
     { "id": "garage-lock", "kind": "lock", "name": "Side door", "room": "garage", "at": [840, 620], "entity": "lock.garage_side" },

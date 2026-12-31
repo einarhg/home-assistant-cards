@@ -30,6 +30,10 @@ test('a camera belongs to Security and only binary sensors can light it', () => 
   assert.equal(devicesOn(settings('camera.front').home!, 'security')[0]?.entity, 'camera.front');
   assert.ok(settings('sensor.front').problems.length);
   assert.ok(settings('camera.front', 'event.motion').problems.length);
+  for (const angle of [0, 360, 361]) {
+    const { problems } = readHome({ version: 2, rooms: {}, devices: [{ id: 'cam', kind: 'camera', entity: 'camera.front', direction: 0, angle }] });
+    assert.ok(problems.some(({ path }) => path === 'devices[0].angle'));
+  }
 });
 
 test('a manual-reset heater requires sustained readings and distinguishes interruptions from missing data', () => {

@@ -78,7 +78,11 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     turn: { name: 'Which way its screen faces', hint: '0 is down the plan, 90 is left.', unit: '°' },
     width: { name: 'Width of its screen', metres: true },
   }),
-  camera: device<'camera'>({ entity: { name: 'Camera' }, motion: { name: 'Motion' }, person: { name: 'Person detection' } }),
+  camera: device<'camera'>({
+    entity: { name: 'Camera' }, motion: { name: 'Motion' }, person: { name: 'Person detection' },
+    direction: { name: 'Which way it looks', hint: '0 is up the plan, 90 is right. Empty draws no cone.', unit: '°' },
+    angle: { name: 'How wide it sees', hint: 'Default: 90.', unit: '°' }, range: { name: 'How far it sees', hint: 'Default: 4.', unit: 'm' },
+  }),
   lock: device<'lock'>({ entity: { name: 'Lock' } }),
   door: device<'door'>({
     entity: { name: 'Sensor', hint: 'It is on while the door is open.', classes: ['door', 'opening', 'garage_door', 'window'] },
