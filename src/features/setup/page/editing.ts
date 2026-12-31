@@ -8,7 +8,7 @@ import { homeStore, saveSettings } from '../../../home/store.ts';
 import type { Ask, SettingsHass } from '../../../home/store.ts';
 import { BaseCard } from '../../../ui/base-card.ts';
 import { html } from '../../../ui/html.ts';
-import type { FirstVersion } from '../first/first-draft.ts';
+import type { FirstVersion } from '../first/first-version.ts';
 import { placeName } from '../fields/words.ts';
 import { pathOf } from '../fields/paths.ts';
 import type { SetupForm } from '../form.ts';

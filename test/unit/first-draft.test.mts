@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { answered, itemsOf, placed } from '../../src/features/setup/first/answers.ts';
 import type { Item, Subject } from '../../src/features/setup/first/answers.ts';
-import { FirstVersion } from '../../src/features/setup/first/first-draft.ts';
+import { FirstVersion } from '../../src/features/setup/first/first-version.ts';
 import { questionOf } from '../../src/features/setup/first/issues.ts';
 import { draft } from '../../src/features/setup/draft.ts';
 import type { SetupHass } from '../../src/features/setup/inventory.ts';
