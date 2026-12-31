@@ -351,7 +351,7 @@ A distinct private ID lets another machine keep using the original implementatio
 
 List private entity roles with `id`, `domain` and optional `required`. For appliances, robots and generic devices,
 declare numeric `parameters` by ID with optional `min` and `max`. Each device supplies its own list of ID and value pairs.
-By hand, both are under **Settings → General → Module settings** once the home has a private module.
+By hand, both are under **Settings → General → Modules** once the home has a private module.
 The module should supply defaults for omitted parameters. The editor checks required roles and numeric bounds.
 
 ### When it fails

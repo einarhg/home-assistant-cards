@@ -36,7 +36,7 @@ export function powerLightsHtml(hass: HassStates, { lamps, apart }: LightRow) {
         <span>${lamp.name}</span><small>${say(na ? 'Offline' : on ? 'On' : 'Off')}</small></label>`;
     })}
     ${lamps.length ? '' : html`<p class="note">${say('No light goes with it now, so the room has no power button. Each light has its own.')}</p>`}
-    <p>${say('One that you switch off here keeps a button of its own, such as an aquarium or a Christmas tree.')}</p></fieldset>`;
+    <p>${say('Lights you turn off here keep a button of their own.')}</p></fieldset>`;
 }
 
 export const powerLightsCss = `

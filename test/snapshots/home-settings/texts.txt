@@ -78,8 +78,8 @@
 <ha-icon icon="mdi:creation"></ha-icon>Ask an LLM</button></aside>
 <div class="content">
 <div class="scroll">
-<p>Change any text of the cards here. Every screen shows it once you save. An empty box brings back the cards’ own text.</p>
-<p>Leave what is in braces, like {name}: the cards fill it in. The names of rooms, devices and buttons are in the settings.</p>
+<p>Change any text. Leave a box empty to restore the original.</p>
+<p>Keep parts in braces, like {name}. Names of rooms and devices are in the settings.</p>
 <div class="find">
 <select aria-label="Language">
 <option selected="" value="en">English</option>

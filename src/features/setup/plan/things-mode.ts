@@ -30,7 +30,7 @@ const rounded = ([x, y]: Point): Point => [Math.round(x), Math.round(y)];
 export class ThingsMode extends Mode {
   readonly id = 'things';
   readonly name = 'Lamps and devices';
-  readonly about = 'Drag a lamp or a device to its place. Tap it to see what stands for it.';
+  readonly about = 'Drag lamps and devices into place. Tap one to edit it.';
   /** What is searched in the list of lamps and devices. */
   private find = '';
   private readonly stands = new StandsFor(this.plan);

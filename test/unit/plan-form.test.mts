@@ -340,7 +340,7 @@ test('a piece turns with its front towards the finger, rests at each eighth, and
 
 test('a home without a plan gets one by hand, with a second floor', () => {
   const form = open({ version: 2, rooms: { den: { name: 'Den' }, loft: { name: 'Loft' } } });
-  assert.match(textOf(form.html()), /An LLM can draw one.*how large is the home/s);
+  assert.match(textOf(form.html()), /An LLM can draw one.*How large is the home/s);
   type(form, 'wide', '9,5');
   type(form, 'deep', '7');
   form.act({ do: 'new-floor' });

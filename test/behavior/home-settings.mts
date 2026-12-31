@@ -280,7 +280,7 @@ export const homeSettings: Behavior[] = [
       assert.match(await saved.textContent() ?? '', says);
       assert.equal(await saved.locator('.preview').count(), tag ? 1 : 0);
       assert.equal(await saved.locator('[data-a=undo]').count(), 0, 'there was nothing before');
-      assert.match(await saved.textContent() ?? '', /nothing to undo/);
+      assert.match(await saved.textContent() ?? '', /your first settings/);
       if (!tag) return;
       assert.equal(await saved.locator('code').textContent(), `type: custom:${tag}`);
       const preview = page.locator(`.preview ${tag}`);

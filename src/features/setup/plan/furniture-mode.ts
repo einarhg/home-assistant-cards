@@ -30,7 +30,7 @@ const withTurn = ({ turn: _, ...piece }: Piece, turn: number): Piece => ({ ...pi
 export class FurnitureMode extends Mode {
   readonly id = 'furniture';
   readonly name = 'Furniture';
-  readonly about = 'Drag a piece to its place, or tap it to turn it and to give it its real size.';
+  readonly about = 'Drag furniture into place. Tap a piece to turn or resize it.';
   /** The pieces to choose from are open. */
   private adding = false;
   private typed: { side: 0 | 1; text: string } | undefined;
@@ -167,7 +167,7 @@ export class FurnitureMode extends Mode {
     const side = (n: 0 | 1, name: 'wide' | 'deep', label: string) => html`<label>${label}<span class="unit"><input name=${
       name} inputmode="decimal" autocomplete="off"
       .value=${live(typed?.side === n ? typed.text : metresText(size[n], plan.draft))}><span>m</span></span></label>`;
-    return html`<p>${say('Drag a corner to resize it, or the handle in front of it to turn it.')}</p>${this.nudgeHtml(this.picked)}<div class="room">
+    return html`<p>${say('Drag a corner to resize, or the front handle to turn.')}</p>${this.nudgeHtml(this.picked)}<div class="room">
         <label>${say('What it is')}<select name="symbol">${Object.keys(plan.pictures?.symbols ?? {}).map((id) => optionHtml(id, this.nameOf(id),
           id === symbol))}</select></label>
         <div class="two">${side(0, 'wide', say('Width'))}${side(1, 'deep', say('Depth'))}</div>

@@ -120,7 +120,7 @@
 <li><b>Stops it</b>
 <div><span>button.demo_washing_machine_abort<small>Offline</small></span>
 <ha-icon icon="mdi:arrow-right"></ha-icon><span>New washer Stop<small>button.demo_new_washer_stop</small></span></div></li>
-<li><b>Whether the finished load is still inside</b>
+<li><b>Finished load still inside</b>
 <div><span>Laundry waiting<small>Off · input_boolean.demo_laundry_waiting</small></span>
 <ha-icon icon="mdi:arrow-right"></ha-icon><span>Stays</span></div></li></ul>
 <p class="note">Device module · home-connect → The basics</p>
@@ -143,8 +143,8 @@
 <li>The spin that is set, when the choice has none <small>sensor.demo_washing_machine_spin_speed</small></li>
 <li>Pauses it <small>button.demo_washing_machine_pause</small></li>
 <li>How often it has run <small>sensor.demo_washing_machine_completed_count</small></li>
-<li>Sensors that are on when something is wrong <small>binary_sensor.demo_washing_machine_fatal_error, binary_sensor.demo_washing_machine_pump_error, binary_sensor.demo_washing_machine_water_level_high, binary_sensor.demo_washing_machine_door_open_alarm</small></li></ul></div>
-<p class="note">Only true of the old one, so it goes: Its entry in Home Assistant’s integrations (example_washer_entry). Set it again if the new one needs it.</p>
+<li>Problem sensors <small>binary_sensor.demo_washing_machine_fatal_error, binary_sensor.demo_washing_machine_pump_error, binary_sensor.demo_washing_machine_water_level_high, binary_sensor.demo_washing_machine_door_open_alarm</small></li></ul></div>
+<p class="note">Only true of the old one, so it goes: Integration entry (example_washer_entry). Set it again if the new one needs it.</p>
 <p class="note">The names don’t say which of these does what, so none is taken: New washer Quick pause. You can choose them in its fields.</p>
 <nav class="btns">
 <button class="btn" data-do="unswap">Keep the old one</button>

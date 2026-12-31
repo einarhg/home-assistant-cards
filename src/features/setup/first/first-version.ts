@@ -76,7 +76,7 @@ export function unsavedHtml(first: FirstVersion | undefined, hass: SetupHass, se
   const counts = first?.countsOf(first.items(hass, settings));
   if (!counts?.open && !counts?.later) return html`<small>${say('Not saved yet')}</small>`;
   return html`<small class="fd-unsaved"><b>${countsText(counts)}</b>${
-    isOpen ? html` ${say('This review closes when you save. You can set the rest later.')}` : ''}</small>`;
+    isOpen ? html`<span> ${say('This review closes when you save. You can set the rest later.')}</span>` : ''}</small>`;
 }
 
 /** The way back to it, on the pages beside it. */

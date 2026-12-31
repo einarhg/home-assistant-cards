@@ -261,8 +261,8 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     const { homeNow: home, mode, modes } = this;
     if (!home) return html`<p>${say('First mend the mistakes in the settings.')}</p>`;
     if (!home.floors.length) {
-      return html`<p>${say('This home has no floor plan. An LLM can draw one with you from a picture, and measures as it goes.')}</p>
-        <p>${say('Or draw it by hand: how large is the home, from outer wall to outer wall?')}</p>${this.first.html(say('Draw the outer walls'))}`;
+      return html`<p>${say('No floor plan yet. An LLM can draw one from a picture.')}</p>
+        <p>${say('Or draw it yourself. How large is the home, wall to wall?')}</p>${this.first.html(say('Draw the outer walls'))}`;
     }
     const floor = home.floors[this.floor] ?? home.floors[0]!, size = this.markSize;
     const floors = this.draft.plan!.floors.map((one, n) => html`<button data-do="floor" data-floor=${n} aria-pressed=${n === this.floor}>${

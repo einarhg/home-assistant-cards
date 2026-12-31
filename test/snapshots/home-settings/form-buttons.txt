@@ -121,7 +121,7 @@
 <button class="btn" aria-expanded="false" aria-label="What it runs: Goodnight" data-at="actions/0/run" data-do="f-open"><span>Goodnight<small>script.demo_goodnight</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
 <div class="field">
-<label><span>What it says once it has run</span>
+<label><span>Message after running</span>
 <input autocomplete="off" name="actions/0/message" placeholder="Its name"></label></div></section>
 <section class="room" data-group-id="confirm">
 <h3>Confirmation</h3>

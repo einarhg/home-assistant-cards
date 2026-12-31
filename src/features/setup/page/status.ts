@@ -100,7 +100,7 @@ export function totals({ rooms, devices, floors }: Home) {
 function foundHtml(hass: SetupHass, mayEdit: boolean, all: Found[], settings?: Settings) {
   const repair = partsHtml(hass, mayEdit, all, ['repair', 'away'], settings);
   return html`${mayEdit ? '' : html`<p>${totals(homeStore.home!).join(', ')}</p>`}${repair}
-    ${all.length ? '' : html`<p>${say('Everything in them is in Home Assistant. Nothing was found that is on no screen, apart from plain sensors.')}</p>`}`;
+    ${all.length ? '' : html`<p>${say('Nothing is missing. Only plain sensors are on no screen.')}</p>`}`;
 }
 /** Optional additions follow the settings tasks. */
 export const restHtml = (hass: SetupHass, mayEdit: boolean, all: Found[]) => partsHtml(hass, mayEdit, all, ['more']);

@@ -78,7 +78,7 @@
 <ha-icon icon="mdi:creation"></ha-icon>Ask an LLM</button></aside>
 <div class="content">
 <div class="scroll">
-<p>The Home Map, room panel, Lights page and greeting share this background.</p>
+<p>Used by the map, room panels, Lights page and greeting.</p>
 <section class="sky-preview"><span class="sample" style="background:radial-gradient(circle at 75% 59%,rgba(255,198,138,.62),transparent 50%),linear-gradient(180deg,rgba(28,45,95,1),rgba(81,75,125,1) 55%,rgba(169,105,98,1))"></span>
 <div class="pick">
 <button aria-pressed="false" data-do="hour" data-hour="0">Day</button>

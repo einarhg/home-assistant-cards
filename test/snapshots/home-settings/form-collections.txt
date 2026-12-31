@@ -79,7 +79,7 @@
 <div class="content">
 <div class="scroll">
 <div class="listed">
-<p>Devices and buttons of your choice together, on a tab of the Home Map or on another dashboard.</p>
+<p>Your own lists of devices and buttons, on a tab or a dashboard.</p>
 <button class="btn" data-do="add">Add a collection</button>
 <div class="picker-list" style="--rows:1">
 <section>

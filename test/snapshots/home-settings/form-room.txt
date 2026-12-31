@@ -102,7 +102,7 @@
 <button class="btn" aria-expanded="false" data-at="rooms/bedroom/icon" data-do="f-open">Choose</button></div></div></div></div>
 <div class="field">
 <label class="tick">
-<input name="rooms/bedroom/outdoor" type="checkbox"><span>It is a balcony, terrace or garden</span></label></div>
+<input name="rooms/bedroom/outdoor" type="checkbox"><span>Outdoor space</span></label></div>
 <button class="btn" data-do="leave">Take the room out</button></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-lights" aria-expanded="true" data-do="topic" data-topic="lights">
@@ -126,7 +126,7 @@
 <input name="goes" type="checkbox" value="light.demo_hue_color_spot_1"><span>Bed 1</span><small>Off</small></label>
 <label>
 <input name="goes" type="checkbox" value="light.demo_hue_color_spot_2"><span>Bed 2</span><small>Off</small></label>
-<p>One that you switch off here keeps a button of its own, such as an aquarium or a Christmas tree.</p></fieldset></div>
+<p>Lights you turn off here keep a button of their own.</p></fieldset></div>
 <div class="field">
 <div aria-label="Light or switch" role="group"><span>Light or switch</span>
 <div class="picker">
@@ -191,7 +191,7 @@
 <div class="picker">
 <button class="btn none" aria-expanded="false" aria-label="More lights: Add a light" data-at="rooms/bedroom/more_lights" data-do="f-open"><span>Add a light</span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/bedroom/more_lights" class="hint">Lights in the room that are not in that group.</p></div>
+<p id="hint-rooms/bedroom/more_lights" class="hint">Lights not in that group.</p></div>
 <div class="field">
 <div aria-label="Scenes to show first" role="group"><span>Scenes to show first</span>
 <button class="btn" data-at="rooms/bedroom/favourite_scenes" data-do="f-add">
@@ -201,7 +201,7 @@
 <div class="field">
 <label><span>How the IDs of its scenes start</span>
 <input aria-describedby="hint-rooms/bedroom/scenes" autocomplete="off" name="rooms/bedroom/scenes"></label>
-<p id="hint-rooms/bedroom/scenes" class="hint">Without “scene.”. Needed only when they don’t start like the light.</p></div></details></div></section>
+<p id="hint-rooms/bedroom/scenes" class="hint">Without “scene.”. Only if they differ from the light’s ID.</p></div></details></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-climate" aria-expanded="false" data-do="topic" data-topic="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate <small>Thermostat · Temperature</small></span>
@@ -244,7 +244,7 @@
 <div class="picker">
 <button class="btn none" aria-expanded="false" aria-label="Sensors that notice people: Add a sensor" data-at="rooms/bedroom/presence" data-do="f-open"><span>Add a sensor</span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/bedroom/presence" class="hint">Somebody is in the room while any of them is on.</p></div></div></section>
+<p id="hint-rooms/bedroom/presence" class="hint">Occupied while any of them is on.</p></div></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-alarm" aria-expanded="false" data-do="topic" data-topic="alarm">
 <ha-icon icon="mdi:alarm"></ha-icon><span>Wake-up alarm <small>Configured</small></span>
@@ -252,19 +252,19 @@
 <div id="part-alarm" class="room part" hidden="">
 <fieldset>
 <legend>Wake-up alarm</legend>
-<p class="hint">It shows on the room’s own panel. It needs helpers and an automation in Home Assistant, which a blueprint makes.</p>
+<p class="hint">Shown on the room’s panel. Needs helpers and an automation from a blueprint.</p>
 <div class="field">
 <div aria-label="Its time" role="group"><span>Its time</span>
 <div class="picker">
 <button class="btn" aria-expanded="false" aria-label="Its time: Wake-up time" data-at="rooms/bedroom/alarm/time" data-do="f-open"><span>Wake-up time<small>07:00:00 · input_datetime.demo_wake_up</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/bedroom/alarm/time" class="hint">A helper that keeps a time, without a date.</p></div>
+<p id="hint-rooms/bedroom/alarm/time" class="hint">A time helper.</p></div>
 <div class="field">
 <div aria-label="On and off" role="group"><span>On and off</span>
 <div class="picker">
 <button class="btn" aria-expanded="false" aria-label="On and off: Wake-up alarm" data-at="rooms/bedroom/alarm/active" data-do="f-open"><span>Wake-up alarm<small>Off · input_boolean.demo_wake_up</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/bedroom/alarm/active" class="hint">A helper that is on while the alarm is set.</p></div>
+<p id="hint-rooms/bedroom/alarm/active" class="hint">A toggle helper.</p></div>
 <fieldset>
 <legend>Another time at the weekend</legend>
 <div class="field">
@@ -272,13 +272,13 @@
 <div class="picker">
 <button class="btn" aria-expanded="false" aria-label="Its time: Wake-up time at the weekend" data-at="rooms/bedroom/alarm/weekend/time" data-do="f-open"><span>Wake-up time at the weekend<small>09:30:00 · input_datetime.demo_wake_up_weekend</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/bedroom/alarm/weekend/time" class="hint">A helper that keeps a time, without a date.</p></div>
+<p id="hint-rooms/bedroom/alarm/weekend/time" class="hint">A time helper.</p></div>
 <div class="field">
 <div aria-label="On and off" role="group"><span>On and off</span>
 <div class="picker">
 <button class="btn" aria-expanded="false" aria-label="On and off: Wake-up alarm at the weekend" data-at="rooms/bedroom/alarm/weekend/active" data-do="f-open"><span>Wake-up alarm at the weekend<small>Off · input_boolean.demo_wake_up_weekend</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/bedroom/alarm/weekend/active" class="hint">A helper that is on while the alarm is set.</p></div>
+<p id="hint-rooms/bedroom/alarm/weekend/active" class="hint">A toggle helper.</p></div>
 <nav class="btns">
 <button class="btn" data-at="rooms/bedroom/alarm/weekend" data-do="f-clear">Take it out</button></nav></fieldset>
 <div class="field">
@@ -286,7 +286,7 @@
 <div class="picker">
 <button class="btn" aria-expanded="false" aria-label="Whether it opens the curtains: Wake up with the curtains" data-at="rooms/bedroom/alarm/covers" data-do="f-open"><span>Wake up with the curtains<small>On · input_boolean.demo_wake_up_curtains</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/bedroom/alarm/covers" class="hint">Each of these is a helper, for what can be changed on the room’s panel.</p></div>
+<p id="hint-rooms/bedroom/alarm/covers" class="hint">Helpers for the options on the room’s panel.</p></div>
 <div class="field">
 <div aria-label="Whether it raises the lights" role="group"><span>Whether it raises the lights</span>
 <div class="picker">

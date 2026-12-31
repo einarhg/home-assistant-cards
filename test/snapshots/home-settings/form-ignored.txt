@@ -82,7 +82,7 @@
 <div class="content">
 <div class="scroll">
 <div class="room">
-<p class="note">“Every kind of problem” also hides what is new, such as a low battery. Choose only what you mean.</p>
+<p class="note">“Every kind of problem” also hides new ones, such as a low battery.</p>
 <label title="light.demo_christmas_light · Not in Home Assistant"><span>light.demo_christmas_light <small>light.demo_christmas_light</small></span>
 <select name="0">
 <option value="offline">While it is offline</option>

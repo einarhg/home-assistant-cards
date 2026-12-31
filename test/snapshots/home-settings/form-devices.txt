@@ -141,18 +141,18 @@
 <div class="picker">
 <button class="btn" aria-expanded="false" aria-label="Operating status: Siemens Washer Operation State" data-at="devices/1/entity" data-do="f-open"><span>Siemens Washer Operation State<small>Inactive · sensor.demo_washing_machine_operation_state</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-devices/1/entity" class="hint">What says what it is doing: its state, or its power in watts.</p></div>
+<p id="hint-devices/1/entity" class="hint">Its state, or its power in watts.</p></div>
 <div class="field">
 <label><span>It runs above</span><span class="unit">
 <input aria-describedby="hint-devices/1/running_watts" autocomplete="off" inputmode="decimal" name="devices/1/running_watts"><span>W</span></span></label>
-<p id="hint-devices/1/running_watts" class="hint">Only for a sensor in watts. 5 without a choice.</p></div>
+<p id="hint-devices/1/running_watts" class="hint">For power sensors. Default: 5.</p></div>
 <div class="field">
 <label><span>Device module</span>
 <select aria-describedby="hint-devices/1/module" name="devices/1/module">
 <option value="">The basics</option>
 <option selected="" value="home-connect">Siemens through Home Connect Direct</option>
 <option value="home-connect-cloud">Home Connect through Home Assistant’s own integration</option></select></label>
-<p id="hint-devices/1/module" class="hint">What knows this brand. Without one the basics work.</p></div>
+<p id="hint-devices/1/module" class="hint">Adds support for this brand.</p></div>
 <details>
 <summary>Its other entities <b>14</b></summary>
 <div class="field">
@@ -234,48 +234,48 @@
 <input aria-label="Name of another entity" autocapitalize="none" autocomplete="off" name="f-fresh" placeholder="battery" spellcheck="false">
 <button class="btn" data-at="devices/1/entities" data-do="f-free" disabled="">Add</button></div></details>
 <div class="field">
-<div aria-label="Sensors that are on when something is wrong" role="group"><span>Sensors that are on when something is wrong</span>
+<div aria-label="Problem sensors" role="group"><span>Problem sensors</span>
 <div class="rows">
 <div>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Siemens Washer Fatal Error" data-at="devices/1/problems/0" data-do="f-open"><span>Siemens Washer Fatal Error<small>Off · binary_sensor.demo_washing_machine_fatal_error</small></span>
+<button class="btn" aria-expanded="false" aria-label="Problem sensors: Siemens Washer Fatal Error" data-at="devices/1/problems/0" data-do="f-open"><span>Siemens Washer Fatal Error<small>Off · binary_sensor.demo_washing_machine_fatal_error</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn round" aria-label="Take out Siemens Washer Fatal Error" data-at="devices/1/problems/0" data-do="f-drop">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Siemens Washer Pump Error" data-at="devices/1/problems/1" data-do="f-open"><span>Siemens Washer Pump Error<small>Off · binary_sensor.demo_washing_machine_pump_error</small></span>
+<button class="btn" aria-expanded="false" aria-label="Problem sensors: Siemens Washer Pump Error" data-at="devices/1/problems/1" data-do="f-open"><span>Siemens Washer Pump Error<small>Off · binary_sensor.demo_washing_machine_pump_error</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn round" aria-label="Take out Siemens Washer Pump Error" data-at="devices/1/problems/1" data-do="f-drop">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Siemens Washer Water Level High" data-at="devices/1/problems/2" data-do="f-open"><span>Siemens Washer Water Level High<small>Off · binary_sensor.demo_washing_machine_water_level_high</small></span>
+<button class="btn" aria-expanded="false" aria-label="Problem sensors: Siemens Washer Water Level High" data-at="devices/1/problems/2" data-do="f-open"><span>Siemens Washer Water Level High<small>Off · binary_sensor.demo_washing_machine_water_level_high</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn round" aria-label="Take out Siemens Washer Water Level High" data-at="devices/1/problems/2" data-do="f-drop">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Siemens Washer Door Open Alarm" data-at="devices/1/problems/3" data-do="f-open"><span>Siemens Washer Door Open Alarm<small>Off · binary_sensor.demo_washing_machine_door_open_alarm</small></span>
+<button class="btn" aria-expanded="false" aria-label="Problem sensors: Siemens Washer Door Open Alarm" data-at="devices/1/problems/3" data-do="f-open"><span>Siemens Washer Door Open Alarm<small>Off · binary_sensor.demo_washing_machine_door_open_alarm</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn round" aria-label="Take out Siemens Washer Door Open Alarm" data-at="devices/1/problems/3" data-do="f-drop">
 <ha-icon icon="mdi:close"></ha-icon></button></div></div>
 <div class="picker">
-<button class="btn none" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Add a sensor" data-at="devices/1/problems" data-do="f-open"><span>Add a sensor</span>
+<button class="btn none" aria-expanded="false" aria-label="Problem sensors: Add a sensor" data-at="devices/1/problems" data-do="f-open"><span>Add a sensor</span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
 <div class="field">
-<div aria-label="Whether the finished load is still inside" role="group"><span>Whether the finished load is still inside</span>
+<div aria-label="Finished load still inside" role="group"><span>Finished load still inside</span>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Whether the finished load is still inside: Laundry waiting" data-at="devices/1/waiting" data-do="f-open"><span>Laundry waiting<small>Off · input_boolean.demo_laundry_waiting</small></span>
+<button class="btn" aria-expanded="false" aria-label="Finished load still inside: Laundry waiting" data-at="devices/1/waiting" data-do="f-open"><span>Laundry waiting<small>Off · input_boolean.demo_laundry_waiting</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-devices/1/waiting" class="hint">A helper that an automation turns on. A blueprint makes that automation.</p></div>
+<p id="hint-devices/1/waiting" class="hint">A helper turned on by an automation. Made by a blueprint.</p></div>
 <div class="field">
 <label><span>Tab of the Home Map</span>
 <select aria-describedby="hint-devices/1/tab" name="devices/1/tab">
 <option selected="" value="">The usual one</option>
 <option value="security">Security</option>
 <option value="energy">Energy</option></select></label>
-<p id="hint-devices/1/tab" class="hint">It shows there besides its room, once the home has that tab. Locks, doors and detectors are on Security without a choice.</p></div>
+<p id="hint-devices/1/tab" class="hint">Also shows it on this tab, if the home has it.</p></div>
 <details open="">
 <summary>More</summary>
 <div class="field">
@@ -283,9 +283,9 @@
 <button class="btn" data-at="devices/1/parameters" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add one</button></div></div>
 <div class="field">
-<label><span>Its entry in Home Assistant’s integrations</span>
+<label><span>Integration entry</span>
 <input aria-describedby="hint-devices/1/config_entry" autocomplete="off" name="devices/1/config_entry"></label>
-<p id="hint-devices/1/config_entry" class="hint">The cards load it anew when its lists of options are out of date.</p></div></details></section>
+<p id="hint-devices/1/config_entry" class="hint">Reloaded when its options are out of date.</p></div></details></section>
 <nav class="btns">
 <button class="btn" data-do="swap" data-n="1">Replaced by another one</button>
 <button class="btn" data-do="ask" data-n="1">Ask an LLM</button>

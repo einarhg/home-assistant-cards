@@ -255,7 +255,7 @@
 <nav class="btns">
 <button class="btn" data-a="edit">JSON editor</button></nav></details></div></div>
 <div class="save">
-<div class="check" role="status"></div><small class="fd-unsaved"><b>46 to review</b> This review closes when you save. You can set the rest later.</small>
+<div class="check" role="status"></div><small class="fd-unsaved"><b>46 to review</b><span> This review closes when you save. You can set the rest later.</span></small>
 <nav class="btns">
 <button class="btn" data-a="cancel">Cancel</button>
 <button class="btn go" data-a="save">Save</button></nav></div></div></div>

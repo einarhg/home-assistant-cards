@@ -128,4 +128,50 @@ export const settingsLayout: Behavior[] = [
       assert.ok(below!.y > above!.y + above!.height - 1 && Math.abs(above!.width - below!.width) < 1);
     },
   },
+  {
+    name: 'whatever has the keyboard is never behind the buttons that save, on low screens and with larger text', scenario: 'phone-draft',
+    async check(page) {
+      const sizes = [[667, 375], [844, 390], [480, 272], [320, 640]] as const;
+      for (const scale of [1, 1.5]) {
+        if (scale > 1) await largerText(page, scale);
+        for (const [width, height] of sizes) {
+          const where = `${width} × ${height}, text × ${scale}`;
+          await resize(page, width, height);
+          const room = await page.evaluate(() => {
+            const { root } = window.testCard(), save = root.querySelector('.save')!.getBoundingClientRect(), box = root.querySelector('.scroll')!.getBoundingClientRect();
+            return Math.min(save.top, box.bottom) - Math.max(0, box.top);
+          });
+          assert.ok(room >= (height < 300 ? 90 : 150), `${where}: ${Math.round(room)} pixels are left to work in`);
+          await page.locator('.first-draft .go').focus();
+          const seen: string[] = [], hidden: string[] = [];
+          for (let n = 0; n < 24; n++) {
+            await page.keyboard.press('Tab');
+            const at = await page.evaluate(() => {
+              const { root } = window.testCard(), el = root.activeElement as HTMLElement | null;
+              if (!el?.closest('.scroll')) return null;
+              const { top, bottom, left, width } = el.getBoundingClientRect(), hit = root.elementFromPoint(left + width / 2, (top + bottom) / 2);
+              return { name: el.getAttribute('aria-label') ?? el.textContent!.trim(), clear: !!hit && (el.contains(hit) || hit.contains(el)) && bottom <= root.querySelector('.save')!.getBoundingClientRect().top + 1 };
+            });
+            if (!at) break;
+            seen.push(at.name);
+            if (!at.clear) hidden.push(at.name);
+          }
+          assert.ok(seen.length > 8, `${where}: ${seen.length}`);
+          assert.deepEqual(hidden, [], where);
+          assert.ok(await page.locator('.save [data-a=save]').isVisible());
+        }
+      }
+    },
+  },
+  {
+    name: 'the parts of General and of a room are short names, each on one line beside its symbol', scenario: 'form-home',
+    async check(page) {
+      for (const [width, height] of [[1600, 900], [1100, 760], [900, 1000]] as const) {
+        await resize(page, width, height);
+        const rows = await page.locator('.topics .topic>.row').evaluateAll((all) => all.map((el) => ({ name: el.textContent!.trim(), height: Math.round(el.getBoundingClientRect().height) })));
+        assert.ok(rows.length > 6);
+        if (width > 1000) assert.equal(new Set(rows.map(({ height }) => height)).size, 1, JSON.stringify(rows));
+      }
+    },
+  },
 ];

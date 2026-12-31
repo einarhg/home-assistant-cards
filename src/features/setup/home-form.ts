@@ -80,9 +80,9 @@ export class FilmsForm extends DraftForm {
 
   html() {
     const guide = GUIDE.replace('docs/setup.md', 'home-assistant/README.md');
-    const about = html`<p>${say('A menu for films: what is on, with its controls. That takes only the player.')}</p>
-      <p>${say('With lights it also dims them, raises them in a break, and brings them back.')}
-      ${say('A script in Home Assistant does that. A blueprint makes it:')} <a href=${guide} target="_blank" rel="noreferrer">${
+    const about = html`<p>${say('Shows what is playing, with controls. Only a player is needed.')}</p>
+      <p>${say('It can also dim the lights, raise them in breaks and restore them.')}
+      ${say('That needs a script. Make it with')} <a href=${guide} target="_blank" rel="noreferrer">${
         say('the blueprints')}</a>.</p>`;
     if (!this.draft.films) return html`${about}<nav class="btns"><button class="btn" data-do="start">${say('Set it up')}</button></nav>`;
     return html`${filmPreview(this.settings(), this.hass, this.phase)}${about}<div class="room">

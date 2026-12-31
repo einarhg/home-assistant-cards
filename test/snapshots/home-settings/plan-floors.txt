@@ -65,7 +65,7 @@
 <button aria-pressed="false" data-do="mode" data-mode="rooms">Rooms</button>
 <button aria-pressed="false" data-do="mode" data-mode="walls">Walls and doors</button>
 <button aria-pressed="true" data-do="mode" data-mode="floor">Floors</button></nav>
-<p>What the floors are called and what they look like.</p>
+<p>Names and look of the floors.</p>
 <div class="room">
 <div class="field">
 <label><span>Name</span>
@@ -73,7 +73,7 @@
 <div class="field">
 <label><span>Symbol on its button</span>
 <input aria-describedby="hint-plan/floors/1/short" autocomplete="off" name="plan/floors/1/short"></label>
-<p id="hint-plan/floors/1/short" class="hint">Such as G or 1. A narrow button leaves the plan more room.</p></div>
+<p id="hint-plan/floors/1/short" class="hint">Such as G or 1.</p></div>
 <fieldset>
 <legend>What the floors are like</legend>
 <button class="btn" data-at="plan/floors/1/flooring" data-do="f-group">Give them a colour</button></fieldset>
@@ -91,7 +91,7 @@
 <div class="field">
 <label><span>Which way is north</span><span class="unit">
 <input aria-describedby="hint-plan/north" autocomplete="off" inputmode="decimal" name="plan/north"><span>°</span></span></label>
-<p id="hint-plan/north" class="hint">Degrees clockwise from the top of the plan. The sun comes in by this.</p></div>
+<p id="hint-plan/north" class="hint">Degrees clockwise from the top. Sets where the sun shines in.</p></div>
 <details>
 <summary>More</summary>
 <div class="field">
@@ -101,7 +101,7 @@
 <div class="field">
 <label><span>How fine the light is worked out</span>
 <input aria-describedby="hint-plan/cell" autocomplete="off" inputmode="decimal" name="plan/cell"></label>
-<p id="hint-plan/cell" class="hint">8 without a choice. Less is finer and slower.</p></div></details>
+<p id="hint-plan/cell" class="hint">Default: 8. Less is finer and slower.</p></div></details>
 <p class="hint">The floors, the highest first:</p>
 <div class="rows order">
 <div data-sorts="plan/floors"><span>Upstairs</span>

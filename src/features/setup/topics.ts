@@ -38,10 +38,10 @@ export const topics = {
     general('weather', 'Weather', 'weather-partly-cloudy', 'outside', 'weather', 'weather_warnings'),
     general('lights', 'Lights & climate', 'lightbulb-outline', 'separate_lights', 'climate_modes', 'thermostat_low_battery'),
     general('energy', 'Energy', 'home-lightning-bolt-outline', 'flows_complete'),
-    general('photos', 'Photos when nobody uses the screen', 'image-multiple-outline', 'photos'),
-    general('panels', 'Where the room panels lead', 'tablet', 'pages'),
+    general('photos', 'Idle photos', 'image-multiple-outline', 'photos'),
+    general('panels', 'Room panel links', 'tablet', 'pages'),
     general('lock', 'Settings lock', 'lock-outline', 'settings_lock'),
-    general('modules', 'Module settings', 'puzzle-outline', 'adapters'),
+    general('modules', 'Modules', 'puzzle-outline', 'adapters'),
   ],
   buttons: [
     button('look', 'Appearance', 'palette-outline', 'name', 'short', 'icon', 'colour'),

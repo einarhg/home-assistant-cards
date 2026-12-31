@@ -30,7 +30,7 @@ const rounded = ([x, y]: Point): Point => [Math.round(x), Math.round(y)];
 export class WallsMode extends Mode {
   readonly id = 'walls';
   readonly name = 'Walls and doors';
-  readonly about = 'Drag a corner of a wall, or a door or window along its wall. Tap one for more.';
+  readonly about = 'Drag corners, doors and windows. Tap one for more.';
   private typed: string | undefined;
 
   override clear() {

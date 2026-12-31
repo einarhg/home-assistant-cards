@@ -535,7 +535,7 @@ the panels of those rooms. The rest is the same on every panel that doesn't `hid
 **New in v3.3.0.** Show a slideshow with the clock, date and available weather when a screen is idle.
 Without [`home.photos`](settings.md#homephotos), screens keep their usual behaviour.
 
-1. Open **Settings → General → Photos when nobody uses the screen**. Enter the media browser folder ID
+1. Open **Settings → General → Idle photos**. Enter the media browser folder ID
    for an album or folder. Use the folder's `media_content_id`, for example `media-source://media_source/local/wall`
    in the [townhouse](../config/townhouse/settings.json). Choose a delay in minutes (default 5) and save.
 2. **Room panels** show the photos automatically. To exclude a panel, add `photos` to its [`hide` list](#room-panel).
@@ -703,7 +703,7 @@ Back keeps your query. Saving or leaving Settings clears it. Search by the name 
 |---|---|
 | clock | **General → Language & time** |
 | power button | **Rooms → Lights & scenes** |
-| photos | **General → Photos when nobody uses the screen** |
+| photos | **General → Idle photos** |
 | JSON | **Advanced → JSON editor** |
 
 Search results let you link lamps to room power and change the clock, language, main room and outside reading.

@@ -184,7 +184,7 @@ test('what is ignored of an entity can be made less, or nothing', () => {
   const set = example();
   set.home = { ...set.home, ignored_findings: ['light.tree', 'sensor.cell#battery'] };
   const form = new IgnoredForm(set, {});
-  assert.match(textOf(form.html()), /also hides what is new/);
+  assert.match(textOf(form.html()), /also hides new ones/);
   fill(form, '0', 'offline');
   assert.deepEqual(form.settings().home!.ignored_findings, ['light.tree#offline', 'sensor.cell#battery']);
   fill(form, '0', 'none');

@@ -191,7 +191,7 @@ function itemsFor(subject: Subject, issue: Issue): Made[] {
     })];
     case 'main-speaker': {
       const speakers = all.filter(({ id }) => issue.devices.includes(id)), main = speakers.find((device) => 'main' in device && device.main) ?? speakers[0];
-      return speakers.length < 2 ? [] : [one({ group: 'devices', title: say('Main speaker'), effect: say('That one is on the map and the room panels.'),
+      return speakers.length < 2 ? [] : [one({ group: 'devices', title: say('Main speaker'), effect: say('Shown on the map and room panels.'),
         pick: deviceTicks(speakers, (device) => device === main) })];
     }
     case 'leaks': case 'others': case 'people': {

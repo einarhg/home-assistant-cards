@@ -28,7 +28,7 @@ const collectionsOf = (form: SetupForm) => form.settings().home?.collections;
 
 test('a collection is put together by hand, and a button gets its ID when it is picked', () => {
   const form = new CollectionsForm(home(), {});
-  assert.match(textOf(form.html()), /Devices and buttons of your choice.*Add a collection/s);
+  assert.match(textOf(form.html()), /Your own lists of devices and buttons.*Add a collection/s);
   form.act({ do: 'add' });
   assert.ok(form.lacks);
   assert.equal(form.missingPath, 'home/collections/0/name');
@@ -101,8 +101,8 @@ test('a device or a button that goes leaves the collections too, and what change
 
 test('what a private module takes is asked of a home that has one, and the field offers what there is', () => {
   const code = 'export default () => ({})', path = 'home/adapters/0';
-  const find = (settings: Settings) => textOf(tasksHtml(readHome(settings).home, settings, 'module settings'));
-  assert.doesNotMatch(textOf(new HomeForm(home(), {}).html()), /Module settings/);
+  const find = (settings: Settings) => textOf(tasksHtml(readHome(settings).home, settings, 'modules'));
+  assert.doesNotMatch(textOf(new HomeForm(home(), {}).html()), /data-topic="?modules/);
   assert.doesNotMatch(find(home()), /data-topic=modules/);
   const start = { ...home(), modules: { 'my-pump': code, spare: code } };
   assert.match(find(start), /data-topic=modules/);

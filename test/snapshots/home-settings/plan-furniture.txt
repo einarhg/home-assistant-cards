@@ -101,7 +101,7 @@
 <button aria-pressed="false" data-do="mode" data-mode="floor">Floors</button></nav>
 <section aria-live="polite">
 <p><b>Worktop</b></p>
-<p>Drag a corner to resize it, or the handle in front of it to turn it.</p>
+<p>Drag a corner to resize, or the front handle to turn.</p>
 <div class="nudge" aria-label="Move it a little" role="group">
 <button class="btn round" aria-label="To the left" data-do="nudge" data-key="piece 0" data-way="-1,0" title="To the left">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>

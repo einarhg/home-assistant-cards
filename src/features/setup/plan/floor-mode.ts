@@ -58,7 +58,7 @@ const FLOORS = 'plan/floors';
 export class FloorMode extends Mode {
   readonly id = 'floor';
   readonly name = 'Floors';
-  readonly about = 'What the floors are called and what they look like.';
+  readonly about = 'Names and look of the floors.';
   private adding = false;
   private readonly first = new FirstFloor();
 

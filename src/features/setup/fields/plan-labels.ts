@@ -17,11 +17,11 @@ const LAMP: LabelsOf<Lamp> = {
   name: { name: 'Name' },
   icon: { name: 'Icon' },
   lights: { name: 'Lights', add: 'Add a light' },
-  glow: { name: 'How far it shines', hint: '3 m for a ceiling lamp, 1.3 m for a small one. 0 draws no light on the floor.', metres: true },
-  colours: { name: 'Colours of its bulbs', hint: 'For a lamp that can’t say them itself, such as one on a plug.', add: 'Add a colour' },
+  glow: { name: 'How far it shines', hint: 'About 3 m for a ceiling lamp, 1.3 m for a small one. 0 for none.', metres: true },
+  colours: { name: 'Colours of its bulbs', hint: 'For lamps that don’t report them, such as on a plug.', add: 'Add a colour' },
   hide_offline: { name: 'Hide it while it is offline', hint: 'Such as Christmas lights.' },
   hide_bulbs: {
-    name: 'Hide its bulbs on the map', hint: 'Only its light on the floor shows. For a light strip and a string of lights too.',
+    name: 'Hide its bulbs on the map', hint: 'Only its light shows.',
     when: ({ beams, spots, strip, string }) => !!(beams || spots || strip || string),
   },
   twinkle: { name: 'Its bulbs twinkle', hint: 'As on a Christmas tree.', when: ({ spots }) => !!spots },
@@ -39,7 +39,7 @@ export const PLAN_ROOM: LabelsOf<PlanRoom> = {
   tiles: { name: 'Tiles of this colour', empty: 'No tiles' },
   plain: { name: 'A plain floor', hint: 'Where the others have a colour.' },
   windowless: { name: 'No sunlight gets in' },
-  joined: { name: 'It is part of an open plan', hint: 'The warmth of a radiator crosses into the other rooms that are.' },
+  joined: { name: 'It is part of an open plan', hint: 'Shares warmth with the other open rooms.' },
   colours_from: { name: 'Takes its colours for heat from', empty: 'Itself' },
   outline: { name: 'Its walls', elsewhere: 'plan' },
   label: { name: 'Where its name goes', elsewhere: 'plan' },
@@ -67,7 +67,7 @@ const FURNITURE: LabelsOf<Furniture> = {
 };
 const FLOOR: LabelsOf<FloorSettings> = {
   name: { name: 'Name' },
-  short: { name: 'Symbol on its button', hint: 'Such as G or 1. A narrow button leaves the plan more room.' },
+  short: { name: 'Symbol on its button', hint: 'Such as G or 1.' },
   flooring: {
     name: 'What the floors are like', add: 'Give them a colour',
     inside: {
@@ -89,9 +89,9 @@ const FLOOR: LabelsOf<FloorSettings> = {
   furniture: { name: 'Furniture', elsewhere: 'plan', inside: FURNITURE },
 };
 const PLAN: LabelsOf<Plan> = {
-  north: { name: 'Which way is north', hint: 'Degrees clockwise from the top of the plan. The sun comes in by this.', unit: '°' },
+  north: { name: 'Which way is north', hint: 'Degrees clockwise from the top. Sets where the sun shines in.', unit: '°' },
   units_per_metre: { name: 'Plan units in a metre', hint: '85 without a choice.', rare: true },
-  cell: { name: 'How fine the light is worked out', hint: '8 without a choice. Less is finer and slower.', rare: true },
+  cell: { name: 'How fine the light is worked out', hint: 'Default: 8. Less is finer and slower.', rare: true },
   floors: { name: 'Floors', elsewhere: 'form', inside: FLOOR },
 };
 

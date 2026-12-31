@@ -48,7 +48,7 @@ export class Saved {
     const canUndo = mayEdit && this.before !== undefined && same(homeStore.settings, this.after);
     const first = mayEdit && this.before === undefined;
     const noUndo = () => html`<p>${
-      say('These are the first settings, so there is nothing to undo. What isn’t right can be changed again.')}</p>`;
+      say('These are your first settings. You can change them any time.')}</p>`;
     return html`<section class="saved"><p><b>${say('Saved.')}</b> ${text ?? say('Every open dashboard shows it now.')}</p>${card ? shown() : ''}${
       first ? noUndo() : ''}
       <nav class="btns">${card && !places.length ? html`<button class="btn" data-a="dashboard">${say('Make a dashboard')}</button>

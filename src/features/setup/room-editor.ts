@@ -218,7 +218,7 @@ export class RoomEditor implements SetupForm {
     const { room, id, hass } = this;
     return html`<div class="room"><div class="gone"><strong>${say('{name} goes from the settings',
       { name: room.name ?? hass.areas?.[room.area ?? '']?.name ?? id })}</strong>
-      <p>${say('Also from the plan, with its lamps there. Nothing changes in Home Assistant, and its devices stay in the settings.')}</p>
+      <p>${say('Also removes it from the plan. Its devices stay.')}</p>
       <button class="btn" data-do="leave">${say('Keep the room')}</button></div></div>`;
   }
 

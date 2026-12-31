@@ -41,7 +41,7 @@ export class IgnoredForm extends DraftForm {
     if (!rows.length) return html`<p>${say('It ignores nothing.')}</p>`;
     const every = rows.some(({ kind }) => kind === 'all');
     return html`<div class="room">${every ? html`<p class="note">${
-      say('“Every kind of problem” also hides what is new, such as a low battery. Choose only what you mean.')}</p>` : ''}
+      say('“Every kind of problem” also hides new ones, such as a low battery.')}</p>` : ''}
       ${rows.map(({ entity, kind }, n) => html`<label title=${describeEntity(hass, entity)}><span>${entityName(hass, entity)} <small>${entity}</small></span>
         <select name=${n}>${Object.entries(KINDS).map(([value, text]) =>
           html`<option value=${value} ?selected=${value === kind}>${say(text)}</option>`)}</select></label>`)}</div>`;

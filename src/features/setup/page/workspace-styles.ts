@@ -123,13 +123,15 @@ export const workspaceCss = `
     .workspace.editing>header>h2{flex:0 1 auto;max-width:50%}
   }
   @container editor (min-width:565px){
-    .topics{grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:6px;
-      grid-template-rows:auto;align-items:stretch;margin:0}
+    /* A row of short names, each as wide as itself, and the open part below a line. */
+    .topics{display:flex;flex-wrap:wrap;gap:4px;margin:0}
     .topics .topic{display:contents}
-    .topics .topic>.row{grid-column:auto;min-height:48px;justify-content:flex-start;border:0;padding:6px 10px;text-align:left;
-      font-size:${TYPE.small};line-height:1.3;border-radius:16px;gap:8px}
+    .topics .topic>.row{width:auto;flex:none;max-width:100%;min-height:44px;border:0;padding:4px 14px 4px 11px;
+      font-size:${TYPE.words};line-height:1.25;border-radius:22px;gap:8px}
+    .topics .topic>.row[aria-expanded=true]::before{border-radius:22px}
+    .topics .topic>.row:not([aria-expanded=true]) ha-icon{color:${SOFT}}
     .topics .topic>.row small,.topics .topic>.row ha-icon:last-child{display:none}
-    .topics .topic .part{grid-column:1/-1;grid-row:auto;order:1;margin:14px 0 0}
+    .topics .topic .part{flex:1 0 100%;order:1;margin:8px 0 0;padding-top:18px;border-top:1px solid ${EDGE}}
     .power:has(.simulation){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:start}
   }
   @container(width < 740px){
@@ -183,9 +185,20 @@ export const workspaceCss = `
   }
   @media(max-height:540px){
     .workspace:not(:has(.searching)) .dock{display:none}
-    article:not(.canvas) .content{overflow:auto}
-    article:not(.canvas) .content .scroll{flex:none;overflow:visible}
-    article:not(.canvas) .content .save{position:sticky;bottom:0;z-index:1;max-height:42dvh}
+    /* The form scrolls above the buttons that save, and never below them: the keyboard would go to what nobody sees. Everything else is as low as can be. */
+    main:has(.scroll){padding-block:0}
+    article>header,:host([embedded]) article>header{padding-block:4px;flex-wrap:nowrap}
+    :host([embedded]) header>:is(.back,.x){top:4px}
+    header h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:44px}
+    article>header>span:has(button){display:none}
+    .scroll{padding-block:10px}
+    .save{padding-block:4px 0;max-height:45%}
+    .save>nav{padding-bottom:4px}
+    .save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied)){flex-flow:row nowrap;align-items:center;gap:10px}
+    .save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied))>.btns{flex:none;margin-left:auto}
+    .save>small{min-width:0;padding-bottom:4px}
+    .save>.btns>.btn{flex:none;min-width:max-content;overflow-wrap:normal}
+    .fd-unsaved span{display:none}
     .canvas .save{max-height:32%;padding-block:4px}
     .canvas .save>small{display:none}
   }

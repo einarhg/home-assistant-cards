@@ -22,8 +22,8 @@
 <div class="body">
 <div class="content">
 <div class="scroll">
-<p>This home has no floor plan. An LLM can draw one with you from a picture, and measures as it goes.</p>
-<p>Or draw it by hand: how large is the home, from outer wall to outer wall?</p>
+<p>No floor plan yet. An LLM can draw one from a picture.</p>
+<p>Or draw it yourself. How large is the home, wall to wall?</p>
 <div class="room">
 <div class="two">
 <label>Width<span class="unit">

@@ -41,7 +41,7 @@
 <button class="btn" aria-expanded="false" data-at="rooms/item/icon" data-do="f-open">Choose</button></div></div></div></div>
 <div class="field">
 <label class="tick">
-<input name="rooms/item/outdoor" type="checkbox"><span>It is a balcony, terrace or garden</span></label></div></div></section>
+<input name="rooms/item/outdoor" type="checkbox"><span>Outdoor space</span></label></div></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-lights" aria-expanded="false" data-do="topic" data-topic="lights">
 <ha-icon icon="mdi:lightbulb-outline"></ha-icon><span>Lights &amp; scenes <small></small></span>
@@ -60,7 +60,7 @@
 <div class="picker">
 <button class="btn none" aria-expanded="false" aria-label="More lights: Add a light" data-at="rooms/item/more_lights" data-do="f-open"><span>Add a light</span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/item/more_lights" class="hint">Lights in the room that are not in that group.</p></div>
+<p id="hint-rooms/item/more_lights" class="hint">Lights not in that group.</p></div>
 <div class="field">
 <div aria-label="Scenes to show first" role="group"><span>Scenes to show first</span>
 <button class="btn" data-at="rooms/item/favourite_scenes" data-do="f-add">
@@ -70,7 +70,7 @@
 <div class="field">
 <label><span>How the IDs of its scenes start</span>
 <input aria-describedby="hint-rooms/item/scenes" autocomplete="off" name="rooms/item/scenes"></label>
-<p id="hint-rooms/item/scenes" class="hint">Without “scene.”. Needed only when they don’t start like the light.</p></div></details></div></section>
+<p id="hint-rooms/item/scenes" class="hint">Without “scene.”. Only if they differ from the light’s ID.</p></div></details></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-climate" aria-expanded="false" data-do="topic" data-topic="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate <small>Thermostat · Temperature</small></span>
@@ -113,7 +113,7 @@
 <div class="picker">
 <button class="btn none" aria-expanded="false" aria-label="Sensors that notice people: Add a sensor" data-at="rooms/item/presence" data-do="f-open"><span>Add a sensor</span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/item/presence" class="hint">Somebody is in the room while any of them is on.</p></div></div></section>
+<p id="hint-rooms/item/presence" class="hint">Occupied while any of them is on.</p></div></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-alarm" aria-expanded="false" data-do="topic" data-topic="alarm">
 <ha-icon icon="mdi:alarm"></ha-icon><span>Wake-up alarm <small>Set it up</small></span>
@@ -121,7 +121,7 @@
 <div id="part-alarm" class="room part" hidden="">
 <fieldset>
 <legend>Wake-up alarm</legend>
-<p class="hint">It shows on the room’s own panel. It needs helpers and an automation in Home Assistant, which a blueprint makes.</p>
+<p class="hint">Shown on the room’s panel. Needs helpers and an automation from a blueprint.</p>
 <button class="btn" data-at="rooms/item/alarm" data-do="f-group">Set it up</button></fieldset></div></section></div></div></div>
 <div class="save">
 <div class="check" role="status">

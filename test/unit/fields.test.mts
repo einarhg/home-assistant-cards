@@ -338,3 +338,11 @@ test('a room that goes takes along whatever names it, and nothing else', () => {
   assert.deepEqual(after.actions!.map(({ rooms, show }) => [rooms, show]), [[undefined, ['map']], [['bedroom'], undefined]], 'its own button doesn’t come to the other rooms');
   assert.ok('living' in set.rooms);
 });
+
+test('what stands below a field is short: at most two sentences, and no more than fit on two lines of a phone', () => {
+  type Any = { hint?: string; inside?: Record<string, Any> };
+  const hints = (all: Record<string, Any>): string[] => Object.values(all).flatMap(({ hint, inside }) => [...(hint ? [hint] : []), ...(inside ? hints(inside) : [])]);
+  const all = hints(SETTINGS as unknown as Record<string, Any>);
+  assert.ok(all.length > 40);
+  assert.deepEqual([...new Set(all.filter((hint) => hint.length > 105 || (hint.match(/[.:] [A-Z“]/g)?.length ?? 0) > 1))], []);
+});

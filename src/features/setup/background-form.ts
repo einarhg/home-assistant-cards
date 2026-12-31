@@ -46,7 +46,7 @@ export class BackgroundForm extends DraftForm {
 
   html() {
     const chosen = this.draft.home?.background_style ?? BACKGROUND_STYLES[0];
-    return html`<p>${say('The Home Map, room panel, Lights page and greeting share this background.')}</p>
+    return html`<p>${say('Used by the map, room panels, Lights page and greeting.')}</p>
       <section class="sky-preview">${skySample(chosen, this.hour)}
         <div class="pick">${([say('Day'), say('Dusk'), say('Night')]).map((text, i) =>
           html`<button data-do="hour" data-hour=${i} aria-pressed=${i === this.hour}>${text}</button>`)}</div></section>

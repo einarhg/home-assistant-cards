@@ -139,7 +139,7 @@
 <input name="plan/floors/0/rooms/living/windowless" type="checkbox"><span>No sunlight gets in</span></label></div>
 <div class="field">
 <label class="tick">
-<input name="plan/floors/0/rooms/living/joined" type="checkbox"><span>It is part of an open plan<small>The warmth of a radiator crosses into the other rooms that are.</small></span></label></div>
+<input name="plan/floors/0/rooms/living/joined" type="checkbox"><span>It is part of an open plan<small>Shares warmth with the other open rooms.</small></span></label></div>
 <div class="field">
 <label><span>Takes its colours for heat from</span>
 <select name="plan/floors/0/rooms/living/colours_from">
@@ -170,7 +170,7 @@
 <option value="laundry">Laundry</option>
 <option value="balcony">Balcony</option></select></label></div>
 <div class="room">
-<p class="hint">Every room is on the plan. A new one is made under “Rooms” in the settings, and then drawn here.</p></div></div></div></div></div>
+<p class="hint">Every room is drawn. Add new ones under “Rooms” first.</p></div></div></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">

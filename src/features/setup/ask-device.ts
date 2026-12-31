@@ -79,7 +79,7 @@ export const foundOf = (hass: SetupHass, { entity }: { entity: string }) => {
 };
 
 export const askingHtml = (name: string, text: string) => html`<div class="room"><h3>${say('Ask an LLM about {name}', { name })}</h3>
-  <p>${say('This is all that is copied, and nothing is sent. Add what you want at the end, where you paste it.')}</p>
+  <p>${say('This is all that is copied. Nothing is sent.')}</p>
   <pre class="ask all">${text}</pre>
   <nav class="btns"><button class="btn" data-do="asked">${say('Back')}</button>
     <button class="btn go" data-a="ask">${say('Copy this for an LLM')}</button></nav></div>`;
