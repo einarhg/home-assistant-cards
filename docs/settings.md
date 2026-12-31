@@ -37,6 +37,7 @@ Keep `version` at `2`. It identifies the settings format, independent of the car
 | `weather` | `weather.…` |  |
 | `weather_warnings` | `sensor.…`, `binary_sensor.…` | Official weather warnings for where the home is: an entity that has them the way docs/cards.md says. The Home Map shows them among its warnings |
 | `outside` | ID | The room whose sensors are the outside reading |
+| `flows_complete` | `true` or `false` | The `flows` of the devices have every way in which power gets into the home and out of it: the grid, all solar panels and all batteries. Only then do the cards work out what the home uses. New in 3.6.0 |
 | `main_room` | ID | The room that opens first, and the one of a room panel without its own. The first room with a light unless set |
 | `settings_lock` | `script.…` | Script from the [settings lock blueprint](../home-assistant/README.md#coordinating-settings-saves). Optional for homes where several browsers or the CLI save settings. New in 2.13.0 |
 | `guest_mode` | `input_boolean.…` | The switch for having guests. The Home Map says when it is on. For a button, put it in `actions` |
@@ -333,6 +334,7 @@ Use the shared fields below and the fields for the chosen `kind`. Each kind spec
 | `entities` | by name: any entity | More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes a button with that name |
 | `controls` | by name: `switch.…`, `input_boolean.…`, `number.…`, `input_number.…`, `select.…`, `input_select.…` | What can be set where the device is listed, by names you choose: a switch, a number within its bounds, or one of its choices. A switch waits for a second tap. New in 2.29.0 |
 | `report_minutes` | number above 0 | For how many minutes a reading of `entity` counts. Without news for longer it is no reading, and the cards say since when. Home Assistant tells the cards only about changes, so allow for how long the value may stand still. It counts for good unless set. New in 3.1.0 |
+| `flows` | list of fields below | The power that the device measures, and what each sensor stands for. The tab Energy shows how power flows from these, and never guesses one. docs/tabs.md says how to find out which way a sensor counts. New in 3.6.0 |
 
 #### `devices[].parameters[]`
 
@@ -340,6 +342,17 @@ Use the shared fields below and the fields for the chosen `kind`. Each kind spec
 |---|---|---|
 | `id` * | ID |  |
 | `value` * | number |  |
+
+#### `devices[].flows[]`
+
+| Field | Value | Description |
+|---|---|---|
+| `is` * | `grid`, `solar`, `battery`, `home`, `load` | `grid`: what the home takes from it. `solar`: what the panels make. `battery`: what a battery of the home takes. `home`: all that the home uses, from a meter of its own. `load`: what one thing uses, such as a charger |
+| `entity` * | `sensor.…` | A sensor of power, in W or kW. One in kWh counts energy and can't say what flows now |
+| `above_zero` | `takes`, `gives` | For the grid and a battery: what a reading above 0 means. `takes`: the home takes power from the grid, or the battery charges. `gives`: the home gives some back, or the battery feeds the home. `takes` unless set |
+| `other_way` | `sensor.…` | For the grid and a battery with a sensor for each direction: the one that measures the other way than `entity` |
+| `name` | text | What it is called beside others of its kind. The device's name unless set |
+| `apart` | `true` or `false` | A load that the home's own meter doesn't see, such as a charger with a meter of its own. Any other load is a part of what the home uses |
 
 ## `actions[]`
 

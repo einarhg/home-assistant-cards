@@ -51,9 +51,9 @@ function partsHtml(form: Fields, { at, label, value }: Place, about: About) {
   const items = (value as unknown[] | undefined) ?? [];
   return fieldHtml(about, html`${items.map((item, n) => {
     const path = `${at}/${n}`, open = form.item === path || form.item.startsWith(path + '/');
-    const { name, id, icon } = isRecord(item) ? item : {};
+    const { name, id, icon, is } = isRecord(item) ? item : {}, what = label.inside?.is?.choices?.[String(is)];
     return html`<div class="item"><button class="btn" data-do="f-item" data-at=${path} aria-expanded=${open}><span>${
-      name || id ? String(name || id) : say('New')}</span>${
+      name || id ? String(name || id) : say(what ?? 'New')}</span>${
       icon ? haIcon(String(icon)) : ''}${haIcon(`mdi:chevron-${open ? 'up' : 'down'}`)}</button>${
       open ? html`${form.html(path)}${itemButtons(path, n, items.length)}` : ''}</div>`;
   })}${addHtml(at, say(label.add ?? 'Add one'))}`, { label: false });

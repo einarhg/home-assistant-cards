@@ -161,6 +161,19 @@ const devices = {
     report_minutes: maybe(about('For how many minutes a reading of `entity` counts. Without news for longer it is no reading, and the cards say since when.'
       + ' Home Assistant tells the cards only about changes, so allow for how long the value may stand still. It counts for good unless set. New in 3.1.0',
       positive)),
+    flows: maybe(about('The power that the device measures, and what each sensor stands for. The tab Energy shows how power flows from these, and never'
+      + ' guesses one. docs/tabs.md says how to find out which way a sensor counts. New in 3.6.0', list(object({
+      is: about('`grid`: what the home takes from it. `solar`: what the panels make. `battery`: what a battery of the home takes. `home`: all that the home'
+        + ' uses, from a meter of its own. `load`: what one thing uses, such as a charger', oneOf('grid', 'solar', 'battery', 'home', 'load')),
+      entity: about('A sensor of power, in W or kW. One in kWh counts energy and can\'t say what flows now', entity('sensor')),
+      above_zero: maybe(about('For the grid and a battery: what a reading above 0 means. `takes`: the home takes power from the grid, or the battery charges.'
+        + ' `gives`: the home gives some back, or the battery feeds the home. `takes` unless set', oneOf('takes', 'gives'))),
+      other_way: maybe(about('For the grid and a battery with a sensor for each direction: the one that measures the other way than `entity`',
+        entity('sensor'))),
+      name: maybe(about('What it is called beside others of its kind. The device\'s name unless set', text)),
+      apart: maybe(about('A load that the home\'s own meter doesn\'t see, such as a charger with a meter of its own. Any other load is a part of what'
+        + ' the home uses', flag)),
+    }), 1))),
   }),
 };
 
@@ -325,6 +338,8 @@ export const settings = object({
     weather_warnings: maybe(about('Official weather warnings for where the home is: an entity that has them the way docs/cards.md says. The Home Map'
       + ' shows them among its warnings', entity('sensor', 'binary_sensor'))),
     outside: maybe(about('The room whose sensors are the outside reading', roomId)),
+    flows_complete: maybe(about('The `flows` of the devices have every way in which power gets into the home and out of it: the grid, all solar panels and'
+      + ' all batteries. Only then do the cards work out what the home uses. New in 3.6.0', flag)),
     main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),
     settings_lock: maybe(about('Script from the [settings lock blueprint](../home-assistant/README.md#coordinating-settings-saves).'
       + ' Optional for homes where several browsers or the CLI save settings. New in 2.13.0', entity('script'))),

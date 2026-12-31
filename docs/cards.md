@@ -392,7 +392,11 @@ Two tabs that a home picks and fills with its own devices. They are only there w
 - **On the plan** only the badges of these devices show, and the lamps step back. A tap on a room opens it, as on Home.
 - **An empty tab** says what belongs there, and gives an administrator a request to copy for an LLM.
 
-The cards show what each device says. They don't work out what uses the energy, or whether a home is safe: [a home's own module](tabs.md#a-module-that-puts-things-together) can.
+- **Energy begins with Now** in a home that has said [what its power readings are](tabs.md#say-what-each-reading-is): what the home uses, whether the grid takes or gives, the
+  solar panels and the battery, and what single things use. Two bars show what comes in and what goes out while all of it is known. A reading that is missing is said, and there is
+  no sum then.
+
+The cards show what each device says. Whether a home is safe they don't know: [a home's own module](tabs.md#a-module-that-puts-things-together) may.
 [tabs.md](tabs.md) is the guide for whoever builds on these tabs. Warnings show on every tab, also in a home without Security.
 
 ### The robot on the plan

@@ -3,6 +3,7 @@
 | Goal | Setting | Effect |
 |---|---|---|
 | Reorder or hide built-in tabs | [`home.tabs`](settings.md#home) | Replaces the default list. Include every built-in tab you want to keep |
+| Show what the home uses now | [`flows`](#say-what-each-reading-is) of the devices | Begins the tab Energy with the grid, the sun, the battery and what uses power |
 | Add Security or Energy | Include `security` or `energy` in that list, then [assign devices](#only-settings) | Uses the map, badges and a list ordered by warnings |
 | Add a custom tab | [`home.collections`](#collections) with `map: true` | Appends a named list of devices, buttons and local links |
 | Add a list on another dashboard | [`custom:fancy-devices-card`](cards.md#pages-and-small-cards) with `collection` | Reuses the collection by ID, even without a map |
@@ -57,8 +58,8 @@ door says "Open" or "Closed". A [heater](settings.md#kind-heater), an appliance 
 One meter says little. What it means takes the other readings, and how this home is wired. Make one device for all of it, name what it reads in `entities`, and
 write [a private module](devices.md#writing-a-private-module) that says it in words. No device in Home Assistant has to exist for that.
 
-[The townhouse](../config/townhouse/modules/house-energy.js) does it for energy: "Taking 1.10 kW", with the solar panels, the battery, what the house uses and
-how much of that is the car. Read it first. For Security it looks like this:
+For energy try [`flows`](#say-what-each-reading-is) first: they need no code. [The townhouse](../config/townhouse/modules/house-energy.js) has both, and its module
+only adds what that home knows: a power that stands still for a day is a stuck sensor. For Security it looks like this:
 
 ```json
 { "id": "windows", "kind": "other", "name": "Windows", "icon": "mdi:window-closed-variant", "tab": "security", "module": "windows",
@@ -85,7 +86,9 @@ export default ({ base, stateOf, isMissing }) => ({
   banner on the map. On Security everything but `''` and `good` also keeps the headline from saying "All quiet", and so does `offline`.
 - **`wattsOf(hass, id)`** gives a power in watts, whatever unit the sensor has, and nothing for a reading that is missing or that is an energy.
   **`powerText(watts)`** writes it. [All helpers](devices.md#writing-a-private-module).
-- Every entity it reads has to be in `entities`: the screen follows only those.
+- **`flows(hass, device)`** gives the [readings for **Now**](#say-what-each-reading-is), where a module knows better than `flows` in the settings. It answers a list of
+  `{ is, watts, name, apart, why }`, with `watts` in the direction of the table below or `null`, and then `why`: `missing`, `stale` or `no power`. New in 3.6.0.
+- Every entity it reads has to be in `entities` or `flows`: the screen follows only those.
 
 ### A pull request
 
@@ -144,8 +147,54 @@ Above the list the tab counts what its devices say. There is nothing to set, and
 - Which loads are behind another one that is measured too? A car on a charger behind the house meter is a part of what the house uses.
 - Which one reading should be there at a glance?
 
-**What a home uses** is what the grid gives, and the sun, less what the battery takes. With 1.1 kW from the grid, 4.2 kW of sun and 0.8 kW into the battery that is 4.5 kW.
-A car that draws 3.6 kW is in it already: adding it would say 8.1. Give the sum only while every reading of it is there.
+### Say what each reading is
+
+With `flows` a device says what its power sensors stand for. Then the tab begins with **Now**: what the home uses, the grid, the sun and the battery in words, and what
+single things use. Without any the tab is only the list of devices. This is new in 3.6.0.
+
+```json
+{
+  "home": { "tabs": ["home", "lights", "climate", "energy"], "flows_complete": true },
+  "devices": [
+    { "id": "house", "kind": "other", "name": "House", "tab": "energy", "entity": "sensor.grid_power", "flows": [
+      { "is": "grid", "entity": "sensor.grid_power" },
+      { "is": "solar", "entity": "sensor.solar_power" },
+      { "is": "battery", "entity": "sensor.battery_power", "above_zero": "gives" }
+    ] },
+    { "id": "charger", "kind": "other", "name": "Car charger", "tab": "energy", "entity": "sensor.charger_status", "flows": [
+      { "is": "load", "entity": "sensor.charger_power" }
+    ] }
+  ]
+}
+```
+
+| `is` | The reading | Above 0 | Below 0 |
+|---|---|---|---|
+| `grid` | The meter to the grid | The home takes power | It gives some back |
+| `solar` | Solar panels, or anything else that only makes power | They make it | What their inverter uses at night |
+| `battery` | A battery of the home | It charges | It gives power to the home |
+| `home` | A meter for all that the home uses | It uses power | – |
+| `load` | One thing that uses power | It uses power | – |
+
+- **Which way a sensor counts** nobody can tell from its name. Look at it while you know what happens, such as at night, when the home takes from the grid. If above 0 means
+  the other way than in the table, set `"above_zero": "gives"`. Only `grid` and `battery` have it.
+- **A sensor for each direction:** `entity` has one and `other_way` the other.
+- **Power, not energy:** a sensor in W, kW or MW, in any mix. One in kWh is a sum over time, and shows as "Measures no power".
+- **`flows_complete`** says that the grid, all solar panels and all batteries are there. Only you can know that, and only then do the cards work out what the home uses.
+  With a meter for all of it (`home`) they show that one, and no sum.
+- **`apart`** is for a load that the home's meter doesn't see, such as a charger with a contract of its own.
+- **`report_minutes`** of the device counts for its `flows` too: an older reading is none.
+
+**The rules of the sum**
+
+1. What a home uses is what the grid gives, and the sun, less what the battery takes. With 1.1 kW from the grid, 4.2 kW of sun and 0.8 kW into the battery that is 4.5 kW.
+2. A load is never added. A car that draws 3.6 kW is in the 4.5 already: adding it would say 8.1. The row says that it is a part.
+3. There is no sum while one of its readings is missing, too old or no power. Nothing is counted as 0 instead.
+4. There is none either when the readings contradict each other: less than nothing, less than a load in it, or something else than the home's own meter. Meters don't tell at the
+   same moment, so 50 W or 5% may be between them.
+5. What is left over isn't shown as "other": loads may be measured twice, one behind another.
+6. The two bars, what comes in and what goes out, show only while all of it is known. They don't say which of it goes where: nobody measures that.
+7. A [heater](settings.md#kind-heater) on this tab that measures its `power` is among what uses it, without `flows`. Whether it is behind the home's meter isn't claimed.
 
 **A car and its charger are two devices.** The charger knows what it draws, the car how full it is. Don't put them together by what they do at the same time: a guest
 may be charging. Show how old the reading of a car is that sleeps, and never wake it for a screen.
@@ -162,7 +211,7 @@ may be charging. Show how old the reading of a car is that sleeps, and never wak
 
 ## What the cards leave to you
 
-On purpose, because no two homes agree on them: sums and balances, prices, long histories (**More** has them), which car is at which charger, who rang and when, pictures of cameras,
+On purpose, because no two homes agree on them: prices, sums of other readings than [`flows`](#say-what-each-reading-is), long histories (**More** has them), which car is at which charger, who rang and when, pictures of cameras,
 and which windows count before leaving. If you build something that would make sense in any home with that device, [offer it](devices.md#private-or-a-pull-request).
 
 ## Collections

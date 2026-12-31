@@ -28,7 +28,7 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 | `src/home/` | The settings: what they may contain, where they live, and the home worked out from them |
 | `src/ui/` | The base card and what is drawn everywhere: level bar, buttons, colours, styles. Knows no device |
 | `src/devices/<kind>/` | How a kind of device behaves, with [a module for each integration](devices.md#writing-a-module) |
-| `src/features/<feature>/` | What people use in any home: lights, climate, covers, the alarm, cleaning, laundry, music, films, idle photos, warnings, health, the floor plan, setup |
+| `src/features/<feature>/` | What people use in any home: lights, climate, covers, the alarm, cleaning, laundry, music, films, idle photos, energy, warnings, health, the floor plan, setup |
 | `src/cards/<card>/` | The Lovelace cards: layout, taps, and which features are on the screen |
 | `languages/` | Every text in every language but English, [a file each](../languages/README.md) |
 | `config/` | Example homes, your own one, and the code that reads them |
@@ -211,6 +211,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Look into a player's library | `askLibrary` in `devices/player/library.ts` |
 | Read what Home Assistant's media browser answers | `mediaItems` in `core/media.ts` |
 | Know which devices belong on Security or Energy | `tabOf`, `devicesOn` in `home/home.ts` |
+| Know how power flows in the home | `flowsOf` in `devices/other/` for the readings of a device, in one direction for every home, and `energyNow` in `features/energy/now.ts` for what they say together |
 | Read a power in any unit, or write one | `wattsOf`, `powerText` in `core/power.ts` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |
 | Know what a hot tub is doing, or was | `readHeater` in `devices/heater/heater.ts`, `recordedSpells` and `spellsBetween` in `phase.ts`. [Its automation](../home-assistant/README.md#what-a-hot-tub-is-doing) works it out |

@@ -605,12 +605,7 @@
 <div class="k">
 <ha-icon icon="mdi:home-lightning-bolt"></ha-icon>House · Taking 1.10 kW</div>
 <div class="btns">
-<button class="btn quiet" aria-label="More about House" data-act="more" data-e="sensor.grid_power">More</button></div></div>
-<div class="facts">
-<div>Solar panels 4.20 kW</div>
-<div>Battery takes 800 W</div>
-<div>The house uses 4.50 kW</div>
-<div>Of that the car 3.60 kW</div></div></div></section></div></div></div>
+<button class="btn quiet" aria-label="More about House" data-act="more" data-e="sensor.grid_power">More</button></div></div></div></section></div></div></div>
 <div id="rail" class="side">
 <button class="grip" aria-expanded="false" aria-label="More below the map"><i></i></button>
 <div id="rc-act" class="rc">
@@ -709,7 +704,7 @@
 [1] data-e=vacuum.downstairs data-act=more "More"
   tap 1: more-info vacuum.downstairs
 [2] data-wash=dishwasher "Details"
-  tap 1: html -249 +58 94eaef5c
+  tap 1: html -244 +58 b9f48ca0
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -717,7 +712,7 @@
 [3] data-e=media_player.living_room_tv data-act=more "More"
   tap 1: more-info media_player.living_room_tv
 [4] data-wash=dryer "Details"
-  tap 1: html -249 +58 94eaef5c
+  tap 1: html -244 +58 b9f48ca0
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

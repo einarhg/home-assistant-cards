@@ -37,6 +37,7 @@ export const topics = {
     general('map', 'Home Map', 'home-outline', 'main_room', 'tabs', 'guest_mode'),
     general('weather', 'Weather', 'weather-partly-cloudy', 'outside', 'weather', 'weather_warnings'),
     general('lights', 'Lights & climate', 'lightbulb-outline', 'separate_lights', 'climate_modes', 'thermostat_low_battery'),
+    general('energy', 'Energy', 'home-lightning-bolt-outline', 'flows_complete'),
     general('photos', 'Photos when nobody uses the screen', 'image-multiple-outline', 'photos'),
     general('panels', 'Where the room panels lead', 'tablet', 'pages'),
     general('lock', 'Settings lock', 'lock-outline', 'settings_lock'),

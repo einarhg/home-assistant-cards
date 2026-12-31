@@ -78,7 +78,7 @@
 <ha-icon icon="mdi:creation"></ha-icon>Ask an LLM</button></aside>
 <div class="content">
 <div class="scroll">
-<div class="topics" style="--rows:7">
+<div class="topics" style="--rows:8">
 <section class="topic">
 <button class="row" aria-controls="part-time" aria-expanded="true" data-do="topic" data-topic="time">
 <ha-icon icon="mdi:clock-outline"></ha-icon><span>Language &amp; time <small>Language · Clock</small></span>
@@ -225,6 +225,14 @@
 <label><span>Low battery in thermostats and radiators</span><span class="unit">
 <input aria-describedby="hint-home/thermostat_low_battery" autocomplete="off" inputmode="decimal" name="home/thermostat_low_battery"><span>%</span></span></label>
 <p id="hint-home/thermostat_low_battery" class="hint">20 without a choice.</p></div></div></section>
+<section class="topic">
+<button class="row" aria-controls="part-energy" aria-expanded="false" data-do="topic" data-topic="energy">
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy <small>Every power reading is there</small></span>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<div id="part-energy" class="room part" hidden="">
+<div class="field">
+<label class="tick">
+<input name="home/flows_complete" type="checkbox"><span>Every power reading is there<small>The grid, all solar panels and all batteries. Only then do the cards work out what the home uses.</small></span></label></div></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-photos" aria-expanded="false" data-do="topic" data-topic="photos">
 <ha-icon icon="mdi:image-multiple-outline"></ha-icon><span>Photos when nobody uses the screen <small>Folder · Minutes without a touch</small></span>

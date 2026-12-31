@@ -64,6 +64,9 @@ export const HOME: LabelsOf<HomeSettings> = {
     hint: 'Each can be left out. Lights, Climate and Chores show when the home has something for them, Security and Energy once they are ticked.',
     choices: { home: 'Home [tab]', lights: 'Lights', climate: 'Climate', chores: 'Chores', security: 'Security', energy: 'Energy' },
   },
+  flows_complete: {
+    name: 'Every power reading is there', hint: 'The grid, all solar panels and all batteries. Only then do the cards work out what the home uses.',
+  },
   climate_modes: { name: 'Modes of the thermostats that have a button', all: true },
   separate_lights: {
     name: 'Lights that stay apart', hint: 'Lights named like “Bed 1” and “Bed 2” count as one, unless “Bed” is here. One on each line.',

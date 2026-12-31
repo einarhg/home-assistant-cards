@@ -459,22 +459,39 @@
 <div id="chore-wash" class="cl"></div>
 <div id="device-tab" class="card rc dt">
 <div class="sec">
+<div class="h">Now</div>
+<div class="en-use"><span>The home uses</span><b>4.50 kW</b><small>Worked out from the readings below</small></div>
+<ul class="en-list">
+<li>
+<ha-icon icon="mdi:transmission-tower"></ha-icon><b>Grid</b><span>Taking 1.10 kW</span></li>
+<li>
+<ha-icon icon="mdi:solar-power"></ha-icon><b>Solar panels</b><span>4.20 kW</span></li>
+<li>
+<ha-icon icon="mdi:home-battery-outline"></ha-icon><b>Battery</b><span>Charging with 800 W</span></li></ul>
+<div class="en-flow" aria-label="Comes from: Solar panels 4.20 kW, Grid 1.10 kW. Goes to: The home 4.50 kW, Battery 800 W." role="img">
+<div class="en-way"><small>Comes from</small>
+<div class="en-bar"><i style="flex-grow:0.7925;background:#ffc861"></i><i style="flex-grow:0.2075;background:#7dd3fc"></i></div></div>
+<div class="en-way"><small>Goes to</small>
+<div class="en-bar"><i style="flex-grow:0.8491;background:#c4b5fd"></i><i style="flex-grow:0.1509;background:#79d9a5"></i></div></div>
+<div class="en-key"><span><i style="background:#ffc861"></i>Solar panels</span><span><i style="background:#7dd3fc"></i>Grid</span><span><i style="background:#c4b5fd"></i>The home</span><span><i style="background:#79d9a5"></i>Battery</span></div></div></div>
+<div class="sec">
+<div class="h">What uses power</div>
+<ul class="en-list">
+<li>
+<ha-icon icon="mdi:power-plug-outline"></ha-icon><b>Car charger<small>Part of what the home uses</small></b><span>3.60 kW</span></li>
+<li>
+<ha-icon icon="mdi:power-plug-outline"></ha-icon><b>Boiler</b><span>2.10 kW</span></li></ul></div>
+<div class="sec">
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:water-boiler"></ha-icon>Boiler · Drawing power · 2.10 kW</div>
 <div class="btns">
-<button class="btn" aria-label="Details about Boiler" data-heater="boiler">Details</button></div></div></div>
-<div class="sec">
+<button class="btn" aria-label="Details about Boiler" data-heater="boiler">Details</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:home-lightning-bolt"></ha-icon>House · Taking 1.10 kW</div>
 <div class="btns">
-<button class="btn quiet" aria-label="More about House" data-act="more" data-e="sensor.grid_power">More</button></div></div>
-<div class="facts">
-<div>Solar panels 4.20 kW</div>
-<div>Battery takes 800 W</div>
-<div>The house uses 4.50 kW</div>
-<div>Of that the car 3.60 kW</div></div></div>
+<button class="btn quiet" aria-label="More about House" data-act="more" data-e="sensor.grid_power">More</button></div></div></div>
 <div class="sec">
 <div class="kv">
 <div class="k">

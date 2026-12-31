@@ -37,6 +37,8 @@ const module: Label = { name: 'Device module', hint: 'What knows this brand. Wit
 const parameters: Label = { name: 'Parameters', rare: true, when: d => !!d.module || !!d.parameters,
   inside: { id: { name: 'ID' }, value: { name: 'Parameter value' } } };
 const entities: Label = { name: 'Its other entities' };
+/** Power goes through it in both directions. */
+const isTwoWay: Label['when'] = ({ is }) => is === 'grid' || is === 'battery';
 const danger = (classes: string): Pick<Own<'smoke'>, 'entity'> => ({ entity: { name: 'Sensor', hint: 'It is on in danger.', classes: [classes] } });
 
 export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
@@ -118,6 +120,22 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     entities: { name: 'Its facts and buttons', hint: 'Give each a name: “battery” shows as “Battery 62%”. A button, script or scene becomes a button.' },
     controls: { name: 'What can be set on it', hint: 'A switch, a number or a choice, each with a name. A switch waits for a second tap.' },
     report_minutes: { name: 'Reading valid for (minutes)', hint: 'Without news for longer, the cards say so and no longer show the reading.', rare: true },
+    flows: {
+      name: 'The power it measures', add: 'Add a reading', rare: true,
+      hint: 'The tab Energy shows from these what the home uses, and where it comes from.',
+      inside: {
+        is: { name: 'What it is', choices: { grid: 'Grid', solar: 'Solar panels', battery: 'Battery', home: 'All that the home uses', load: 'One consumer' } },
+        entity: { name: 'Power sensor', hint: 'In W or kW. One in kWh counts energy, and can’t say what flows now.', classes: ['power'] },
+        above_zero: {
+          name: 'Above 0 means', when: isTwoWay, empty: 'Power is taken',
+          hint: 'The home takes power from the grid, or the battery charges. Or the other way round.',
+          choices: { takes: 'Power is taken', gives: 'Power is given' },
+        },
+        other_way: { name: 'Sensor for the other direction', when: isTwoWay, hint: 'Only where each direction has a sensor of its own.', classes: ['power'] },
+        name: { name: 'Name', hint: 'Only where there are several of a kind.' },
+        apart: { name: 'The home’s meter doesn’t see it', when: ({ is }) => is === 'load', hint: 'Then it is no part of what the home uses.' },
+      } satisfies LabelsOf<NonNullable<DeviceSettings['other']['flows']>[number]>,
+    },
   }),
 };
 

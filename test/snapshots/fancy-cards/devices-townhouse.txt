@@ -213,12 +213,7 @@
 <div class="k">
 <ha-icon icon="mdi:home-lightning-bolt"></ha-icon>House · Taking 1.10 kW</div>
 <div class="btns">
-<button class="btn quiet" aria-label="More about House" data-act="more" data-e="sensor.grid_power">More</button></div></div>
-<div class="facts">
-<div>Solar panels 4.20 kW</div>
-<div>Battery takes 800 W</div>
-<div>The house uses 4.50 kW</div>
-<div>Of that the car 3.60 kW</div></div></div></section></div></ha-card>
+<button class="btn quiet" aria-label="More about House" data-act="more" data-e="sensor.grid_power">More</button></div></div></div></section></div></ha-card>
 <div class="toast" role="status"></div>
 
 ## Buttons

@@ -6,6 +6,7 @@ import type { When } from '../../core/time.ts';
 import type { Device } from '../../home/home.ts';
 import type { Call, Described } from '../facts.ts';
 import type { MakeModule } from '../registry.ts';
+import type { Flow } from './flows.ts';
 
 export type Other = Device<'other'>;
 export type Hass = HassStates | undefined;
@@ -35,6 +36,8 @@ export interface OtherModule extends Described {
   kind: 'other';
   /** `when`: how the home writes a time. Without it there is no place for one. */
   read(hass: Hass, device: Other, when?: When): OtherState;
+  /** The power that it measures now. The general module goes by `flows` in the settings, and another one may know better. */
+  flows(hass: Hass, device: Other): Flow[];
   /** What can be pressed now, the most useful first. */
   buttons(hass: Hass, device: Other): OtherButton[];
   /** The call for one of its buttons, or nothing when this device can't. Then the button doesn't show. */

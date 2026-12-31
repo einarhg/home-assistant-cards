@@ -1,7 +1,7 @@
 {
   "version": 2,
   "home": {
-    "language": "en", "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"], "thermostat_low_battery": 10,
+    "language": "en", "weather": "weather.home", "outside": "garden", "main_room": "living", "climate_modes": ["off", "heat_cool", "heat", "cool"], "thermostat_low_battery": 10, "flows_complete": true,
     "background_style": "abstract",
     "adapters": [
       { "id": "old-dryer", "kind": "appliance", "base": "general", "roles": [{ "id": "drum", "domain": "sensor" }],
@@ -53,8 +53,10 @@
     { "id": "alarm", "kind": "other", "name": "House alarm", "room": "hall", "at": [75, 335], "tab": "security", "entity": "alarm_control_panel.house" },
     { "id": "garage-door", "kind": "other", "name": "Garage door", "room": "garage", "at": [760, 775], "tab": "security", "entity": "cover.garage_door" },
     { "id": "living-window", "kind": "other", "name": "Living room window", "room": "living", "at": [66, 520], "tab": "security", "entity": "binary_sensor.living_room_window" },
-    { "id": "house-energy", "kind": "other", "name": "House", "icon": "mdi:home-lightning-bolt", "tab": "energy", "entity": "sensor.grid_power", "module": "house-energy", "entities": { "solar": "sensor.solar_power", "battery": "sensor.battery_power", "car": "sensor.car_charger_power" } },
-    { "id": "car-charger", "kind": "other", "name": "Car charger", "icon": "mdi:ev-station", "room": "garage", "tab": "energy", "entity": "sensor.car_charger_status", "entities": { "power": "sensor.car_charger_power", "full": "sensor.car_charger_full_at" }, "controls": { "charging": "switch.car_charger", "limit": "number.car_charger_limit", "mode": "select.car_charger_mode" } },
+    { "id": "house-energy", "kind": "other", "name": "House", "icon": "mdi:home-lightning-bolt", "tab": "energy", "entity": "sensor.grid_power", "module": "house-energy", "flows": [
+      { "is": "grid", "entity": "sensor.grid_power" }, { "is": "solar", "entity": "sensor.solar_power" }, { "is": "battery", "entity": "sensor.battery_power" }
+    ] },
+    { "id": "car-charger", "kind": "other", "name": "Car charger", "icon": "mdi:ev-station", "room": "garage", "tab": "energy", "entity": "sensor.car_charger_status", "entities": { "power": "sensor.car_charger_power", "full": "sensor.car_charger_full_at" }, "flows": [{ "is": "load", "entity": "sensor.car_charger_power" }], "controls": { "charging": "switch.car_charger", "limit": "number.car_charger_limit", "mode": "select.car_charger_mode" } },
     { "id": "robin", "kind": "person", "entity": "person.robin" },
     { "id": "sam", "kind": "person", "entity": "person.sam" }
   ],

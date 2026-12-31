@@ -6,6 +6,7 @@ import { DAY, durationText, HOUR, MINUTE } from '../../core/time.ts';
 import type { When } from '../../core/time.ts';
 import type { Call } from '../facts.ts';
 import { moduleFinder } from '../registry.ts';
+import { flowEntities, soundFlows } from './flows.ts';
 import { general } from './general.ts';
 import type { Hass, Other, OtherModule, OtherState, Tone } from './types.ts';
 
@@ -13,6 +14,7 @@ export { alarmRests, isAlarmPanel, isSiren } from './alarm-panel.ts';
 export { isContact, isContactKind } from './contact.ts';
 export { controlsOf, setCall } from './controls.ts';
 export type { Control } from './controls.ts';
+export type { Flow, FlowKind } from './flows.ts';
 export type { Other, OtherButton, OtherState, Tone } from './types.ts';
 
 /** The project's modules. A new brand is a file and a line here. */
@@ -36,9 +38,11 @@ export function readOther(hass: Hass, device: Other, when?: When, now = Date.now
 }
 /** It may say something else later though none of its entities changes: its module looks at the clock, or its reading gets too old. */
 export const isTimed = ({ module, report_minutes: minutes }: Other) => !!module || !!minutes;
+/** The power that a device measures now. */
+export const flowsOf = (hass: Hass, device: Other) => soundFlows(moduleOf(device).flows(hass, device));
 /** What those say now, for the signature of a card: it draws them again when that is different, and not every minute. */
 export const timedReadings = (hass: Hass, devices: readonly Other[], when: When) =>
-  devices.filter(isTimed).map((device) => [readOther(hass, device, when), buttonsOf(hass, device)]);
+  devices.filter(isTimed).map((device) => [readOther(hass, device, when), buttonsOf(hass, device), flowsOf(hass, device)]);
 
 /** What takes a home's guard away. */
 const letsIn = ([domain, service]: Call) => (domain === 'lock' && service !== 'lock') || (domain === 'alarm_control_panel' && service === 'alarm_disarm');
@@ -58,4 +62,7 @@ export function troubleOf(hass: Hass, device: Other) {
 }
 
 /** Every entity the cards must watch. */
-export const watches = ({ entity, entities = {}, controls = {} }: Other) => [entity, ...Object.values(entities), ...Object.values(controls)];
+export const watches = (device: Other) => {
+  const { entity, entities = {}, controls = {} } = device;
+  return [entity, ...Object.values(entities), ...Object.values(controls), ...flowEntities(device)];
+};

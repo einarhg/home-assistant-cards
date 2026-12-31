@@ -6,7 +6,6 @@ import type { Behavior } from './common.mts';
 
 const ALL = ['home', 'lights', 'climate', 'chores', 'security', 'energy'];
 const tab = (page: Page, name: string) => page.locator(`.panels:visible [data-tab=${name}]`);
-const sections = (page: Page) => page.locator('#device-tab .sec');
 const row = (page: Page, text: string) => page.locator('#device-tab .kv').filter({ hasText: text });
 /** The badges on the plan that somebody sees and can tap. */
 const badges = (page: Page) => page.locator('#plan .bd').evaluateAll((all) => all.filter((el) => getComputedStyle(el).visibility === 'visible' && (el as HTMLElement).offsetWidth).map(({ id }) => id.slice(3)));
@@ -96,26 +95,35 @@ export const deviceTabs: Behavior[] = [
     },
   },
   {
-    name: 'a home’s own module adds up its energy, and without a reading it says so and gives no sum', scenario: 'townhouse-energy',
+    name: 'Energy says what the home uses and never adds a charger behind its meter, and without a reading it gives no sum', scenario: 'townhouse-energy',
     async check(page) {
-      const house = sections(page).filter({ hasText: 'House' });
-      const facts = () => house.locator('.facts>div').allTextContents();
-      assert.match(await house.innerText(), /House · Taking 1\.10 kW/);
-      assert.deepEqual(await facts(), ['Solar panels 4.20 kW', 'Battery takes 800 W', 'The house uses 4.50 kW', 'Of that the car 3.60 kW']);
+      const uses = async () => (await page.locator('.en-use').count() ? (await page.locator('.en-use b').innerText()) : '');
+      const rows = async (n = 0) => (await page.locator('.en-list').nth(n).locator('li').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
+      const note = async () => (await page.locator('.en-note').allInnerTexts()).join();
+      assert.deepEqual([await uses(), await rows()], ['4.50 kW', ['Grid Taking 1.10 kW', 'Solar panels 4.20 kW', 'Battery Charging with 800 W']]);
+      assert.deepEqual(await rows(1), ['Car charger Part of what the home uses 3.60 kW', 'Boiler 2.10 kW'], 'of the boiler nobody has said where its meter is');
+      assert.doesNotMatch(await page.locator('#device-tab').innerText(), /8\.1/);
+      assert.equal(await page.locator('.en-flow').getAttribute('aria-label'),
+        'Comes from: Solar panels 4.20 kW, Grid 1.10 kW. Goes to: The home 4.50 kW, Battery 800 W.');
+      assert.ok(await row(page, 'House · Taking 1.10 kW').isVisible(), 'the devices are listed as before');
       await setState(page, 'sensor.solar_power', 'unavailable');
-      assert.deepEqual(await facts(), ['Solar panels unknown', 'Battery takes 800 W', 'Of that the car 3.60 kW']);
-      await setState(page, 'sensor.grid_power', '-650');
-      assert.match(await house.innerText(), /House · Giving back 650 W/);
-      await setState(page, 'sensor.grid_power', '0');
-      assert.match(await house.innerText(), /House · Nothing to or from the grid/, 'nothing isn’t given back');
+      assert.deepEqual([await uses(), (await rows())[1], await page.locator('.en-flow').count()], ['', 'Solar panels Not answering', 0]);
+      assert.match(await note(), /A reading is missing/);
       await setState(page, 'sensor.solar_power', '4.2');
-      await setState(page, 'sensor.grid_power', '-4500');
-      assert.deepEqual(await facts(), ['Solar panels 4.20 kW', 'Battery takes 800 W', 'These don’t add up, so one of them is wrong', 'Of that the car 3.60 kW'], 'no house uses less than nothing');
+      await setStates(page, { 'sensor.grid_power': { state: '-650' }, 'sensor.battery_power': { state: '-900' } });
+      assert.deepEqual([await uses(), await rows()], ['4.45 kW', ['Grid Giving back 650 W', 'Solar panels 4.20 kW', 'Battery Giving 900 W']]);
+      await setStates(page, { 'sensor.grid_power': { state: '0' }, 'sensor.battery_power': { state: '0' } });
+      assert.deepEqual([await uses(), await rows()], ['4.20 kW', ['Grid Nothing to or from it', 'Solar panels 4.20 kW', 'Battery Resting']], 'zero is a reading');
+      await setStates(page, { 'sensor.grid_power': { state: '-4500' }, 'sensor.battery_power': { state: '800' } });
+      assert.equal(await uses(), '');
+      assert.match(await note(), /don’t add up/, 'no home uses less than nothing');
+      await setState(page, 'sensor.grid_power', '1100');
       await page.evaluate(() => {
         const { card } = window.testCard(), old = card.hass!.states!['sensor.solar_power']!;
         card.hass = { ...card.hass, states: { ...card.hass!.states, 'sensor.solar_power': { ...old, last_updated: '2026-11-01T12:00:00Z' } } } as typeof card.hass;
       });
-      assert.deepEqual(await facts(), ['Solar panels unknown', 'Battery takes 800 W', 'Of that the car 3.60 kW'], 'power that stands still for weeks is no reading');
+      assert.deepEqual([await uses(), (await rows())[1]], ['', 'Solar panels No news for too long'], 'the home’s own module knows that power never stands still');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   },
   {

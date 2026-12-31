@@ -133,6 +133,8 @@ export interface Home {
   collections?: NonNullable<Settings['home']>['collections'];
   climateModes: string[];
   separateLights: string[];
+  /** The devices' readings have all power that comes into the home and goes out of it. */
+  flowsComplete: boolean;
   /** From how many percent down the battery of a thermostat or a radiator's valve is low, when the home says so. */
   thermostatLowBattery?: number | undefined;
   ignoredFindings: string[];
@@ -332,7 +334,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }, i, all) => ({
       ...a, show, message: message ?? a.name, key: all.findIndex(({ run }) => a.run === run) === i ? a.run : a.run + '#' + i,
     })),
-    climateModes: set.home?.climate_modes ?? MODES, separateLights: set.home?.separate_lights ?? [],
+    climateModes: set.home?.climate_modes ?? MODES, separateLights: set.home?.separate_lights ?? [], flowsComplete: !!set.home?.flows_complete,
     thermostatLowBattery: set.home?.thermostat_low_battery, ignoredFindings: set.home?.ignored_findings ?? [],
     pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab, i, all) => TABS.includes(tab) && all.indexOf(tab) === i),
   };

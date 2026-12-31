@@ -8,6 +8,8 @@ import { tabRequest } from '../../features/setup/page/llm.ts';
 import { collectionButton } from '../../features/actions/actions.ts';
 import { collectionHtml, devicesHtml } from '../../features/device-list/list.ts';
 import { deviceSections } from '../../features/device-list/rows.ts';
+import { energyNow } from '../../features/energy/now.ts';
+import { energyHtml } from '../../features/energy/view.ts';
 import { guardsHtml, isAtRest } from '../../features/warnings/guards.ts';
 import { warnings } from '../../features/warnings/warnings.ts';
 import { devicesOn } from '../../home/home.ts';
@@ -53,8 +55,9 @@ export class DeviceTabPart {
     };
     const isQuiet = (device: Device) => Number(open !== 'security' || isAtRest(hass, device));
     const devices = devicesOn(home, open).sort((a, b) => placeOf(a) - placeOf(b) || isQuiet(a) - isQuiet(b));
-    const counts = open === 'security' ? guardsHtml(hass, devices) : '';
-    card.fill('device-tab', devices.length ? html`${counts}${deviceSections(hass, devices, card.sheet.devices.look)}` : this.emptyHtml(open));
+    const now = open === 'energy' ? energyNow(hass, home) : undefined;
+    const first = open === 'security' ? guardsHtml(hass, devices) : now ? energyHtml(now) : '';
+    card.fill('device-tab', devices.length || now ? html`${first}${deviceSections(hass, devices, card.sheet.devices.look)}` : this.emptyHtml(open));
   }
 
   /** What belongs here. Whoever may change the settings gets the words for an LLM, which can fill it. */
