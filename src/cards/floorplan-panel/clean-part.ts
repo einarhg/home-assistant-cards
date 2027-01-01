@@ -199,8 +199,7 @@ export class CleanPart {
     const here = vacuum && state?.cleaning ? card.roomOf(vacuum) : undefined;
     this.markRooms(this.open && here ? this.zoneOf[here.id] : undefined);
     if (!this.open) return;
-    const appliances = devicesOf(card.home, 'appliance');
-    if (appliances.length) this.washers ??= createLaundryPanel(appliances);
+    if (devicesOf(card.home, 'appliance').length) this.washers ??= createLaundryPanel();
     if (this.washers) this.washers.hass = card.hass;
     card.fill('chore-wash', html`${this.washers}`);
     card.fill('chore-vac', vacuum && state ? this.vacuumHtml(vacuum, state, busy, here) : nothing);

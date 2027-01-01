@@ -28,6 +28,8 @@ export class Laundry {
     host.shadowRoot.addEventListener('change', this.onChange);
   }
 
+  get id() { return this.appliance.id; }
+
   /** The host no longer shows this appliance. */
   stop() {
     this.host.shadowRoot.removeEventListener('change', this.onChange);
