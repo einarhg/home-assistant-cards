@@ -107,6 +107,18 @@ test('what is stopped while a photo loads stays stopped', async (t) => {
   assert.equal(show.on, false);
 });
 
+test('a touch in between doesn’t start the album over, and doesn’t ask for it again', async (t) => {
+  const { hass, show, settled, number, asked } = made(t, [1, 2, 3, 5, 6]), order: unknown[] = [];
+  for (let i = 0; i < 5; i++) {
+    show.run(hass, ALBUM);
+    await settled();
+    order.push(number());
+    show.stop();
+  }
+  assert.deepEqual(order.sort(), [1, 2, 3, 5, 6]);
+  assert.equal(asked.filter((type) => type === 'media_source/browse_media').length, 1);
+});
+
 test('a different viewer, privilege or folder immediately retires both photo slots', async t => {
   const { show, hass, settled, asked } = made(t, [1, 2]);
   const host = { ...hass, connection: {}, user: { id: 'one', is_admin: true } };

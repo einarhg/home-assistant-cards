@@ -61,6 +61,8 @@ export class Slideshow {
     const connection = hass.connection ?? hass.callWS, viewer = viewerScope(hass);
     if (connection !== this.connection || viewer !== this.viewer || folder !== this.folder) {
       this.stop();
+      this.list.reset();
+      this.seen.clear();
       this.connection = connection;
       this.viewer = viewer;
       this.folder = folder;
@@ -71,13 +73,10 @@ export class Slideshow {
     this.begin();
   }
 
+  /** Which photos there are, and which of them were there, stays for the next time with the same viewer and folder. */
   stop() {
     if (!this.running) return;
     this.revision++;
-    this.list.reset();
-    this.seen.clear();
-    this.connection = this.hass = undefined;
-    this.viewer = this.folder = '';
     this.running = this.turning = false;
     clearTimeout(this.timer);
     this.slides = [];
