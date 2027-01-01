@@ -27,6 +27,7 @@ Check `$LASTEXITCODE` before drawing the example. Keep [a separate log per run](
 | `npm test` | Type checks, build, unit tests, Chromium and home checks under [Tests](#tests) |
 | `npm run test:accessibility` | [Accessibility checks and offline test page](#accessibility-on-a-device) |
 | `npm run test:performance` | [Climate history and wall panel measurements](#performance) |
+| `node test/device.mts` | [Measures the cards on a real device](#on-a-real-device), after `npm run build` |
 | `npm run build` | Makes `dist/home-cards.js` |
 | `npm run settings -- check local` | Validate a local [settings folder](../config/README.md#folders) |
 | `npm run settings -- inspect local` | [Machine-readable diagnostics](../config/README.md#inspect-before-saving) without live access |
@@ -64,6 +65,23 @@ and the time from mounting to the first map frame. It checks requests for each c
 thermostats and twelve temperature sensors, five-minute readings and 1 ms simulated transport. A cold month adds
 175 queries to the day's two (174 sample times and one statistics request). A return within the hour adds none.
 The test checks counts and concurrency. Times include generating the replies and vary by machine.
+
+### On a real device
+
+`node test/device.mts --old <another home-cards.js>` serves a made-up home to a device in the same network, such as a panel on
+a wall, and says which address to open there. After a tap on Start the page goes on by itself. Nothing is installed. Keep the screen
+on: a case during which it went dark counts as failed and comes again. Stopped and started again, it goes on where it was.
+
+It measures the room panel and the Home Map in snow, both builds in turn:
+
+- `start`: 30 loads each, from opening the page until the card is drawn. Also with a round trip of 40 ms (`near`), and of 150 ms at
+  5 Mbps (`far`). Every load fetches the cards anew, without the browser's cache.
+- `use`: opening a page or sheet, a tap and a drag until the change is drawn, an update from Home Assistant, and the time between frames.
+  These taps come from the page. They leave out what the touch screen itself takes.
+- `touch`: somebody taps for a minute. How late a touch arrives, how far the finger slips, and which taps are lost.
+
+Results are in `test/out/device/summary.json`, in milliseconds. The same address with `/soak` runs until it is stopped and reports every ten minutes.
+`--check` tries a short round in Chromium on this computer.
 
 Run `node test/integration/climate-strategies.mts` to compare point samples with bounded one-day windows.
 The comparison uses the same thermostat sample times, includes unavailable readings and a retention boundary,
