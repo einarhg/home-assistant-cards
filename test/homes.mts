@@ -11,14 +11,14 @@ import { devicesOf } from '../src/home/home.ts';
 import type { Extra, States } from './harness.ts';
 import { openPage, readCards } from './page.mts';
 import { townhouse, townhouseStates } from './townhouse.mts';
+import { cardTags } from './card-tags.mts';
 
 const [name = 'example'] = process.argv.slice(2);
 /** The townhouse takes names and units from Home Assistant. */
 const hass: Extra = name === 'townhouse' ? townhouse : {};
 const home = loadHome(name, { areas: hass.areas as never, shows: hass as never });
 const settings = readSettings(name);
-const CARDS = ['floorplan-panel', 'room-panel', 'lights-panel', 'home-health', 'heating-history', 'movie-night',
-  'home-settings', 'fancy-hero', 'fancy-washer', 'fancy-climate', 'fancy-rooms', 'fancy-vacuum', 'fancy-music', 'fancy-devices'];
+const CARDS = cardTags.map(tag => tag.slice(0, -'-card'.length));
 
 /** Rooms that work, and devices that say nothing. */
 const states: States = name === 'townhouse' ? townhouseStates() : {};

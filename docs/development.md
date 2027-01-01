@@ -79,6 +79,16 @@ It needs no credentials or HTTP listener. It uses real service calls, helpers, t
 light and simulated sensor changes. Allow a little over two minutes for both power thresholds.
 This job runs separately from the Node checks.
 
+### Authenticated frontend
+
+The frontend job uses the minimum Home Assistant version from the setup guide and the Core version pinned in CI.
+It provisions a disposable container, registers the single-file resource, onboards a fictional administrator and signs in
+a second account with ordinary permissions. Chromium verifies the initial settings view, mounts every card, checks
+access to settings and tests a settings write, stale edit refusal, resident WebSocket reconnection and reload.
+The frontend job uploads its log for each version. To reproduce with Docker and Playwright Chromium installed,
+build first and run `node test/integration/frontend.mts 2026.12.3`. The test binds a random loopback port,
+generates temporary credentials and removes the container and its volumes on exit.
+
 What [a hot tub is doing](devices.md#what-a-hot-tub-is-doing) is worked out by its automation alone. `test/integration/hot-tub.json` has made-up draws and
 what it has to say to them. Change a rule in the blueprint, and add a case there.
 

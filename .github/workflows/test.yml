@@ -37,6 +37,34 @@ jobs:
       - run: npx playwright install ${{ matrix.engine }}
       - run: npm run test:behavior -- --${{ matrix.engine }} --bundled
 
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        home-assistant: ['2026.3.0', '2026.12.3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Check authenticated dashboards
+        run: |
+          mkdir -p test/out
+          node test/integration/frontend.mts "${{ matrix.home-assistant }}" 2>&1 | tee test/out/frontend.log
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-${{ matrix.home-assistant }}
+          path: test/out/frontend.log
+          if-no-files-found: ignore
+
   cards:
     runs-on: windows-latest
     # The same work takes 9 minutes on one of GitHub's machines and more than 15 on another.
