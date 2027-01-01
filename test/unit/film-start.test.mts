@@ -182,3 +182,36 @@ test('closing live states handles a rejected late unsubscribe exactly once', asy
   live.close();
   assert.equal(closes, 1);
 });
+
+test('a retired request cannot start playback or subscribe to player states', async t => {
+  const { hass, calls, hear } = made(t, tvApp('Plex', 'idle'));
+  const controller = new AbortController();
+  controller.abort();
+  assert.equal(await starter.start(hass, setup, film(4), undefined, controller.signal), undefined);
+  assert.equal(hear.size, 0);
+  assert.deepEqual(calls, []);
+});
+
+test('a viewer leaving as the menu announces playback prevents the first command', async t => {
+  const { hass, calls, hear, settled } = made(t, tvApp('Plex', 'idle'));
+  const controller = new AbortController();
+  const stop = starter.listen(() => {
+    if (starter.starting(hass)) controller.abort();
+  });
+  try {
+    assert.equal(await starter.start(hass, setup, film(4), undefined, controller.signal), undefined);
+    await settled();
+    assert.equal(hear.size, 0);
+    assert.deepEqual(calls, []);
+  } finally { stop(); starter.done(); }
+});
+
+test('only the player state from before a start is stale', async t => {
+  const { hass } = made(t, tvApp('Plex', 'idle'));
+  try {
+    assert.equal(await starter.start(hass, setup, film(2)), true);
+    assert.equal(starter.isOld(hass, PLEX), true);
+    assert.equal(starter.isOld({ ...hass, states: { [PLEX]: { state: 'playing' } } }, PLEX), false);
+    assert.equal(starter.isOld({ ...hass, connection: {} }, PLEX), false);
+  } finally { starter.done(); }
+});
