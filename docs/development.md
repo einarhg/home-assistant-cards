@@ -64,6 +64,15 @@ thermostats and twelve temperature sensors, five-minute readings and 1 ms simula
 175 queries to the day's two (174 sample times and one statistics request). A return within the hour adds none.
 The test checks counts and concurrency. Times include generating the replies and vary by machine.
 
+Run `node test/integration/climate-strategies.mts` to compare point samples with bounded one-day windows.
+The comparison uses the same thermostat sample times, includes unavailable readings and a retention boundary,
+and asserts that both strategies produce the same samples. It records request count, reply bytes, concurrency,
+local computation and modeled network time in `test/out/climate-strategies.json`. Network time models sequential
+batches with one round trip per batch and a shared throughput limit. It omits Home Assistant processing.
+Five-minute records cost 149,274 thermostat reply bytes with 174 point reads and 5,235,051 bytes with 29 windows.
+At 150 ms and 5 Mbps that models 2.49 s for points and 8.83 s for windows. Two-hour records cost 224,235 bytes
+with windows and favor them on the constrained profile. The cards retain point sampling for dense histories.
+
 A second check mounts the snowy Home Map, warms up for 48 hourly updates, then sends another 720. Every five
 simulated days it collects garbage and records retained heap, DOM nodes, listeners and canvas pixels. The final
 sample allows growth under 8 MiB, 1,000 nodes and 100 listeners, and at most double the canvas area. These are

@@ -81,6 +81,7 @@ jobs:
       - run: npm test
       - run: node test/accessibility.mts
       - run: node test/performance.mts
+      - run: node test/integration/climate-strategies.mts
       - run: node test/reproducible-build.mts
       - uses: actions/upload-artifact@v4
         if: always()
@@ -89,6 +90,7 @@ jobs:
           path: |
             test/out/architecture.json
             test/out/performance.json
+            test/out/climate-strategies.json
             test/out/bundle-composition.json
             test/out/compatibility-*.json
           if-no-files-found: ignore
