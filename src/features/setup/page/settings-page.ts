@@ -32,7 +32,7 @@ import { changesHtml, impliedHtml, saveHtml } from './review.ts';
 import { roomsHtml } from './rooms-page.ts';
 import { CSS } from './styles.ts';
 import { focusEditor } from '../topics.ts';
-import { ADDS } from './add.ts';
+import { pageAction } from './action.ts';
 import { formFor } from './tasks.ts';
 
 export class HomeSettings extends Editing {
@@ -190,15 +190,15 @@ export class HomeSettings extends Editing {
 
   override async onAction(input: DOMStringMap): Promise<void> {
     if (this.saving) return;
+    const action = pageAction(input);
+    if (!action) return;
+    const { a } = action;
     const root = this.shadowRoot, create = root.querySelector<HTMLDialogElement>('.create');
     if (input.a === 'create') return create?.showModal();
     if (create?.open) create.close();
     if (input.a === 'hide-create') return;
-    const task = input.a === 'visit' ? input.task : input.a;
-    const added = input.a === 'visit' ? ADDS[task ?? ''] : undefined;
-    const a = added?.page ?? (task === 'draw' ? 'plan' : task);
-    const data = { ...input, a } as DOMStringMap, { keep } = data;
-    if (['overview', 'search', 'request', 'menu'].includes(a ?? '')) return this.visit(a!);
+    const data: DOMStringMap = { ...input, a };
+    if (action.kind === 'visit') return this.visit(action.a);
     if (a === 'review') {
       if (!this.checked().canSave) return;
       this.comparing = true;
@@ -208,25 +208,23 @@ export class HomeSettings extends Editing {
     }
     if (a === 'resume' || a === 'apply') this.comparing = false;
     if (a === 'resume') return this.comparison?.close();
-    if (a === 'revert') return this.revertOne(Number(data.n));
+    if (a === 'revert') return this.revertOne(action.index);
     if (a === 'apply') {
       this.comparison?.close();
       return this.onAction({ a: 'save' });
     }
-    if (a === 'link' && data.id && data.lights && this.mayEdit) {
-      const edit = new RoomEditor(this.source, data.id, this.hass ?? {});
-      edit.goes(data.lights.split(','), input.linked !== 'true');
+    if (a === 'link' && this.mayEdit) {
+      const edit = new RoomEditor(this.source, action.room, this.hass ?? {});
+      edit.goes(action.lights, !action.linked);
       this.carry(edit.settings());
       return this.redraw();
     }
-    if (a === 'level') this.first.overview.floor = Number(data.level);
-    if (a === 'view') this.first.overview.list = data.list === 'true';
+    if (a === 'level') this.first.overview.floor = action.index;
+    if (a === 'view') this.first.overview.list = action.list;
     if (a === 'rooms') this.first.roomTopic = data.topic;
     const target = a === 'room' && this.form === 'rooms' && this.first.roomTopic ? { ...data, topic: this.first.roomTopic } : data;
-    const launching = a && ['rooms', 'room', 'order', 'devices', 'buttons', 'collections', 'home', 'films', 'background', 'replace', 'ignored', 'plan',
-      'draft', 'edit', 'texts', 'dashboard'].includes(a);
     const fromRooms = this.form === 'rooms';
-    if (launching) {
+    if (action.kind === 'launch') {
       if (!this.mayEdit) return;
       this.back.remember(input);
       if (!this.stage()) return;
@@ -234,11 +232,11 @@ export class HomeSettings extends Editing {
       this.first.active = a === 'room' || a === 'order' ? 'rooms' : a;
       this.saved = null;
     }
-    const form = formFor(a, this.source, this.hass ?? {}, target, this.pictures);
+    const form = action.kind === 'launch' && formFor(a, this.source, this.hass ?? {}, target, this.pictures);
     if (form) {
       form.refresh = () => this.dragged();
       form.ask = this.hass?.callWS && this.ask;
-      for (const press of added?.first ?? []) form.act?.(press);
+      for (const press of action.kind === 'launch' ? action.first : []) form.act?.(press);
       if (data.n && 'listKey' in form && form.listKey) form.act?.({ do: data.swap ? 'swap' : 'reveal', n: data.n });
       if (a === 'plan' && Number(data.level) > 0) form.act?.({ do: 'floor', floor: data.level! });
       this.first.target = target.topic;
@@ -256,7 +254,7 @@ export class HomeSettings extends Editing {
         }
         return;
       }
-      case 'merge': this.takeIn(keep); break;
+      case 'merge': this.takeIn(action.keep); break;
       case 'undo': return this.mayEdit ? this.undo() : undefined;
       case 'ask': return this.copy(homeStore.trouble.kind === 'missing' ? setupRequest() : this.shadowRoot.querySelector('pre.ask')?.textContent ?? '',
         'Copied. Give it to an LLM that can reach your Home Assistant');
@@ -271,7 +269,7 @@ export class HomeSettings extends Editing {
         await this.during(() => this.beside.act(a, this.ask, homeStore.home!));
         return this.shadowRoot.querySelector<HTMLElement>('[data-a=unmake-no]')?.focus();
       }
-      case 'copy-setup': return this.copy(this.beside.setupText(Number(data.n)));
+      case 'copy-setup': return this.copy(this.beside.setupText(action.index));
       case 'copy-card': return this.copy(`type: custom:${this.saved?.card?.tag ?? ''}`);
       case 'rooms': this.form = 'rooms'; break;
       case 'draft': {

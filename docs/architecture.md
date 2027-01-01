@@ -406,6 +406,9 @@ changed.
 
 ## Settings cache ownership
 
+The settings page decodes button datasets in `features/setup/page/action.ts` before changing editor state.
+Navigation may open a form or copy settings. Saving and discarding require their own explicit actions.
+
 The page store resolves and publishes the home. `home/settings-io.ts` owns dashboard reads and writes,
 including the save queue, conflict checks and optional Home Assistant writer lock.
 An administrator request captures the viewer and connection generation before validation or queueing.
