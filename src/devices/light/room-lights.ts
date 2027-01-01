@@ -6,7 +6,7 @@
 import { isMissing, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
-import { cap } from '../../core/text.ts';
+import { cap, compareNames } from '../../core/text.ts';
 import { lightGroups, lightRooms } from '../../home/home.ts';
 import type { Home, HomeLamp, Lamp, Room } from '../../home/home.ts';
 import type { CardHost } from '../../ui/host.ts';
@@ -52,7 +52,7 @@ function members(hass: HassStates, groups: readonly string[]) {
     return Array.isArray(inGroup) ? inGroup.filter((one: unknown): one is string => typeof one === 'string') : [id];
   });
   return [...new Set(ids)].filter((id) => stateObj(hass, id))
-    .sort((a, b) => nameOf(hass, a).localeCompare(nameOf(hass, b), undefined, { numeric: true }));
+    .sort((a, b) => compareNames(nameOf(hass, a), nameOf(hass, b)));
 }
 
 function rowOf(hass: HassStates, home: Rooms, room: AnyRoom): LightRow {
