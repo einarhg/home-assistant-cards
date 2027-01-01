@@ -257,21 +257,23 @@ class MusicLibrary extends HTMLElement {
     const { latest: hass, library } = this;
     if (!hass?.callService || !library || !item) return;
     const { mode, cache, entity } = this;
-    const current = () => this.cache === cache && this.entity === entity && this.library === library;
+    // What was tapped plays on when the window closes, but not for another viewer or on another player.
+    const wanted = () => cache.matches(this.latest, this.entity, this.library), open = () => this.cache === cache;
     const order = shuffle == null ? undefined : hass.callService(...shuffleCall(this.entity, shuffle));
     const accepted = Promise.resolve(order).catch(() => {})
-      .then(() => current() ? hass.callService?.(...library.play(entity, item, mode === 'add')) : undefined)
+      .then(() => wanted() ? hass.callService?.(...library.play(entity, item, mode === 'add')) : undefined)
       .then(() => {
-        if (!current()) return false;
+        if (!wanted()) return false;
+        if (!open()) return true;
         this.toast(say(mode === 'add' ? 'Added to queue: {title}' : 'Playing {title}', { title: item.title }));
         cache.delete(RECENT); // its order just changed
         if (mode !== 'add') setTimeout(() => {
-          if (current()) this.dispatchEvent(new CustomEvent('library-played'));
+          if (open()) this.dispatchEvent(new CustomEvent('library-played'));
         }, 700);
         return true;
       })
       .catch((e: unknown) => {
-        if (!current()) return false;
+        if (!open()) return false;
         this.toast(say('Could not play: {why}', { why: errorMessage(e, say('error')) }), true);
         return false;
       });
