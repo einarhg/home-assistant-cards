@@ -16,6 +16,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { folderOf, hasHome, readSettings, sayProblems, selected, writeSettings } from '../config/load.mts';
 import { diagnosed, inspectCandidate } from '../src/features/setup/inspect.ts';
 import type { Surroundings } from '../src/home/home.ts';
+import { isOrdered } from '../src/home/order.ts';
 import { isRecord } from '../src/home/rules.ts';
 import type { Problem } from '../src/home/rules.ts';
 import type { Connection } from './connection.mts';
@@ -24,16 +25,15 @@ import { makeModules, sayModules, startFolder } from './modules.mts';
 import { open } from './target.mts';
 
 /** Where two documents differ, as paths. */
-export function differences(a: unknown, b: unknown, path = ''): string[] {
+export function differences(a: unknown, b: unknown, path = '', steps: readonly string[] = []): string[] {
   if (a === b) return [];
   const parts = (v: unknown) => (Array.isArray(v) ? Object.entries(v) : isRecord(v) ? Object.entries(v) : null);
   const [left, right] = [parts(a), parts(b)];
   if (!left || !right || Array.isArray(a) !== Array.isArray(b)) return [path || 'everything'];
   const [l, r] = [Object.fromEntries(left), Object.fromEntries(right)];
   const keys = Object.keys(l);
-  const changes = [...new Set([...keys, ...Object.keys(r)])].flatMap((key) => differences(l[key], r[key], path ? `${path}.${key}` : key));
-  // The order of room IDs is the order in which the home displays them.
-  if (!changes.length && path === 'rooms' && Object.keys(r).some((key, i) => keys[i] !== key)) return [path];
+  const changes = [...new Set([...keys, ...Object.keys(r)])].flatMap((key) => differences(l[key], r[key], path ? `${path}.${key}` : key, [...steps, key]));
+  if (!changes.length && isOrdered(steps) && Object.keys(r).some((key, i) => keys[i] !== key)) return [path];
   return changes;
 }
 

@@ -1,6 +1,7 @@
 // Two people changed the settings at the same time. What each of them changed goes together, and only what both changed differently has to
 // be decided. The same comparison says what somebody is about to save.
 
+import { isOrdered } from '../../home/order.ts';
 import { isRecord } from '../../home/rules.ts';
 
 /** One place in the settings where two versions differ. `undefined`: it isn't there. `steps`: the parts of its path, which may have dots in them. */
@@ -43,7 +44,7 @@ export function differences(before: unknown, after: unknown, path = '', steps: r
   }
   const [old, now] = both.parts as [Fields, Fields];
   const found = keysOf(old, now).flatMap((key) => differences(old[key], now[key], join(path, key), [...steps, key]));
-  if (found.length && (both.list || path === 'rooms')) {
+  if (found.length && (both.list || isOrdered(steps))) {
     const shared = (a: Fields, b: Fields) => Object.keys(a).filter(key => Object.prototype.hasOwnProperty.call(b, key));
     const a = shared(old, now), b = shared(now, old);
     if (!same(a, b)) found.push({ path, steps, before: a, after: b, order: true });
@@ -100,7 +101,7 @@ function inOrder(base: string[], mine: string[], theirs: string[], prefer: 'mine
 /** What came out of `base` twice, in one. Where both changed the same, `prefer` decides, and it is among the conflicts. */
 export function merge(base: unknown, mine: unknown, theirs: unknown, prefer: 'mine' | 'theirs' = 'mine', at = '') {
   const conflicts: Conflict[] = [];
-  const both = (base: unknown, mine: unknown, theirs: unknown, path: string): unknown => {
+  const both = (base: unknown, mine: unknown, theirs: unknown, path: string, steps: readonly string[]): unknown => {
     if (same(mine, theirs) || same(theirs, base)) return mine;
     if (same(mine, base)) return theirs;
     // Removing the last override also removes its empty language and plural maps.
@@ -111,17 +112,17 @@ export function merge(base: unknown, mine: unknown, theirs: unknown, prefer: 'mi
       conflicts.push({ path, mine, theirs });
       return prefer === 'mine' ? mine : theirs;
     }
-    const [from, own, other] = all.parts as [Fields, Fields, Fields];
-    // The order of a list is on the screen, and so is that of the rooms. In any other part it says nothing.
-    const { keys, clash } = all.list || path === 'rooms' ? inOrder(Object.keys(from), Object.keys(own), Object.keys(other), prefer)
+    const [old, own, other] = all.parts as [Fields, Fields, Fields];
+    // The order of a list is on the screen, and so is that of some names (home/order.ts).
+    const { keys, clash } = all.list || isOrdered(steps) ? inOrder(Object.keys(old), Object.keys(own), Object.keys(other), prefer)
       : { keys: keysOf(own, other), clash: false };
     if (clash) conflicts.push({ path, mine: Object.keys(own), theirs: Object.keys(other) });
-    const merged = Object.fromEntries(keys.map((key) => [key, both(from[key], own[key], other[key], join(path, key))])
+    const merged = Object.fromEntries(keys.map((key) => [key, both(old[key], own[key], other[key], join(path, key), [...steps, key])])
       .filter(([, value]) => value !== undefined));
     if (words && !Object.keys(merged).length) return undefined;
     return all.list ? Object.values(merged) : merged;
   };
-  return { settings: both(base, mine, theirs, at), conflicts };
+  return { settings: both(base, mine, theirs, at, at ? at.split('.') : []), conflicts };
 }
 
 /** A value in a few words, for a list of changes. */

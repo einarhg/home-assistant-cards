@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { brief, differences as found, merge, revert } from '../../src/features/setup/merge.ts';
+import { checkBase, differences as inFiles } from '../../tools/settings.mts';
 
 test('removing the last override merges changes in other languages, labels and plural forms', () => {
   const base = { texts: { en: { count: { one: 'One' } } } };
@@ -140,4 +141,21 @@ test('a room inserted between two others retains its position alongside an indep
   assert.deepEqual(result.settings, { rooms: { den: mine.rooms.den, study, hall } });
   assert.ok(result.settings && typeof result.settings === 'object' && 'rooms' in result.settings);
   assert.deepEqual(Object.keys(result.settings.rooms ?? {}), ['den', 'study', 'hall']);
+});
+
+test('the order of a device’s controls is on the screen, and survives a change of something else by somebody else', () => {
+  const made = (controls: object, more: object = {}) => ({ devices: [{ id: 'fan', controls, ...more }] });
+  const base = made({ speed: 'number.a', light: 'switch.b' }), turned = made({ light: 'switch.b', speed: 'number.a' }), mine = made({ speed: 'number.c', light: 'switch.b' });
+  const orderOf = (settings: unknown) => Object.keys((settings as typeof base).devices[0]!.controls);
+  for (const result of [merge(base, mine, turned), merge(base, turned, mine)]) {
+    assert.deepEqual([orderOf(result.settings), result.conflicts], [['light', 'speed'], []]);
+    assert.equal((result.settings as { devices: { controls: { speed: string } }[] }).devices[0]!.controls.speed, 'number.c');
+  }
+  const both = made({ light: 'switch.b', speed: 'number.c' }), changes = found(base, both);
+  assert.deepEqual(changes.map(({ path, order }) => [path, !!order]), [['devices.fan.controls.speed', false], ['devices.fan.controls', true]]);
+  assert.deepEqual(orderOf(revert(base, both, changes[1]!)), ['speed', 'light']);
+  // What the tool on the command line compares, by the place in the list.
+  assert.deepEqual(inFiles(base, turned), ['devices.0.controls']);
+  assert.throws(() => checkBase(turned, base), /devices\.0\.controls/);
+  assert.deepEqual(inFiles({ home: { clock: '12', language: 'en' } }, { home: { language: 'en', clock: '12' } }), []);
 });
