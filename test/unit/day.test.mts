@@ -138,6 +138,33 @@ test('midnight is where the home is, also when the clocks change', () => {
   assert.deepEqual(said('2026-12-20T00:00:00Z', '2026-12-21T00:00:00Z', 'Asia/Kolkata'), ['12-20T18:30']);
 });
 
+test('two panels share the same month until the last consumer closes, isolated by viewer', async (t) => {
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: start });
+  const rooms = [{ temperature: 'sensor.den', climate: 'climate.den' }] as Room[];
+  let calls = 0;
+  const hass = { connection: {}, user: { id: 'one' }, callWS: async (msg: Record<string, unknown>) => {
+    const at = Date.parse(String(msg.start_time));
+    if (msg.statistic_ids || Date.parse(String(msg.end_time)) - at === 1) calls++;
+    return { 'climate.den': [{ s: 'heat', lu: at / 1000, a: { temperature: 20 } }] };
+  } };
+  const first = new ClimateHistory(() => {}), second = new ClimateHistory(() => {});
+  first.connect(hass, rooms);
+  second.connect({ ...hass }, rooms);
+  first.show('month');
+  second.show('month');
+  assert.equal(calls, 13);
+  first.close();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls, 175);
+  assert.ok(second.spells['climate.den']?.length);
+  second.connect({ ...hass, user: { id: 'two' } }, rooms);
+  assert.equal(second.history, undefined);
+  assert.equal(calls, 188);
+  second.close();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls, 188);
+});
+
 test('a week has the averages before the last day, and the last day as it was', async (t) => {
   const now = start + 7 * 24 * HOUR;
   t.mock.timers.enable({ apis: ['Date', 'setInterval'], now });

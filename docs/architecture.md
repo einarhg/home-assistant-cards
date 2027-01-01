@@ -96,8 +96,10 @@ What goes wrong most often:
 - **A button says by itself what it is for.** Whoever hears a list of buttons doesn't hear the row: "More about Front door", not "More". `heardNames` in
   `features/device-list/rows.ts` tells two of a name apart by their room. What is written on the button is a part of that name.
 - **Name a room by its ID,** never by its light or its name: two rooms may share either.
-- **Climate history.** Keep at most one completed week and month per set of entities for an hour. Switching
-  periods cancels further batches. Changing entities or forgetting a home discards both. The last day still
+- **Climate history.** Each view keeps at most one completed week and month per set of entities for an hour.
+  `features/climate/earlier.ts` shares pending queries for identical time bounds and entities on the same
+  connection, account and privilege level. Closing the last consumer stops further batches. Changing viewer,
+  connection, entities or home discards the cached results. The last day still
   refreshes independently. See the [performance check](development.md#performance).
 - **Late answers.** Use one `HistoryRequest` per history stream and a `ForecastFeed` for weather. Cancel requests and
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
