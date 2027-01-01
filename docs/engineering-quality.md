@@ -42,7 +42,7 @@ view dispatched zero further requests. The fixture timing measures neither Andro
 
 ## Where this stands
 
-State on 2027-01-01. The grade is provisional: nothing has been measured on a wall tablet or heard with a screen reader yet.
+State on 2027-01-01. The grade is provisional: the Home Map isn't measured on a tablet, and the independent review is still to come.
 
 | Part | Done | Open |
 |---|---|---|
@@ -52,7 +52,7 @@ State on 2027-01-01. The grade is provisional: nothing has been measured on a wa
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Checks of Home Assistant's answers and media metadata, a review of what diagnostics contain |
 | Performance | The size budget and the counts of requests are tested. Point samples and windows are compared. The [room panel on a wall panel](#room-panel-on-a-wall-panel) is measured | The budgets that it misses, the Home Map on a tablet, the physical soak |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, two accounts, a weekly coverage report | Account changes, two mounted cards and failing modules there, property and mutation tests, ten full runs in a row |
-| Accessibility | The automated check | TalkBack, NVDA, keyboard alone and 400% zoom by hand |
+| Accessibility | The automated check. Every made-up screen but the room panel's gone through for keyboard reach, visible focus, names, target sizes and 400% zoom, and what it found mended. Short trials by hand on 2027-01-01 with TalkBack on an Android phone and NVDA 2026.3 on Windows: no problems reported | The remaining criteria of WCAG 2.2 AA one by one |
 | Delivery | A pinned Node, GitHub's actions pinned by commit, builds that come out the same, checked links in the guides | Fixtures of older settings and modules |
 
 Branch coverage of the unit tests reaches 90% in `store.ts`, `settings-io.ts`, `watch.ts`, `merge.ts`, `shelf.ts` and `earlier.ts`.
