@@ -13,6 +13,7 @@ export class Sliders {
   private light = false;
   private dial = false;
   private release: ReturnType<typeof setTimeout> | undefined;
+  private disposeDrag: (() => void) | undefined;
 
   constructor(card: RoomPanel) {
     this.card = card;
@@ -25,6 +26,8 @@ export class Sliders {
   get active() { return this.light || this.dial; }
 
   cancel() {
+    this.disposeDrag?.();
+    this.disposeDrag = undefined;
     clearTimeout(this.release);
     this.light = this.dial = false;
   }
@@ -45,7 +48,7 @@ export class Sliders {
       if (lamp?.dimmable) this.hold((done) => dragBrightness(bar, ev, card, lamp.ids, { finish: (pct) => done(pct != null) }));
       else if (bar.id === 'warm' && warmth) this.hold((done) => {
         ev.preventDefault();
-        dragLevel(bar, ev, {
+        return dragLevel(bar, ev, {
           lo: warmth.lo, hi: warmth.hi, step: 50, ends: scaleEnds(bar),
           onEnd: (kelvin) => {
             if (kelvin != null) void card.call(...lightCall(warmth.ids, { kelvin }));
@@ -58,7 +61,7 @@ export class Sliders {
       const amount = model.alarm[what], text = bar.querySelector('.lvb-v');
       if (amount && !amount.offline) this.hold((done) => {
         ev.preventDefault();
-        dragLevel(bar, ev, {
+        return dragLevel(bar, ev, {
           lo: amount.lo, hi: amount.hi, step: amount.step,
           onMove: (value) => { if (text) text.textContent = amountText(what, value); },
           onEnd: (value) => {
@@ -71,10 +74,12 @@ export class Sliders {
   }
 
   /** A bar is held until it is `done`, which says whether that changed something. */
-  private hold(drag: (done: (changed: boolean) => void) => void) {
+  private hold(drag: (done: (changed: boolean) => void) => (() => void) | undefined) {
+    this.disposeDrag?.();
     clearTimeout(this.release);
     this.light = true;
-    drag((changed) => {
+    this.disposeDrag = drag((changed) => {
+      this.disposeDrag = undefined;
       this.release = setTimeout(() => {
         this.light = false;
         this.card.redraw();

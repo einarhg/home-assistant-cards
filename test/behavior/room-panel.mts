@@ -413,15 +413,19 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     const box = (await page.locator('#lsl').boundingBox())!;
     await page.mouse.move(box.x+30,box.y+10);
     await page.mouse.down();
+    assert.equal(await page.locator('#lsl.drag').count(), 1);
     await page.evaluate(() => {
       const {card} = window.testCard();
+      const bar = card.shadowRoot!.querySelector('#lsl')!;
       card.remove();
+      if (bar.classList.contains('drag')) throw new Error('Disconnected panel retained its slider drag');
       document.body.append(card);
       const h = card.hass;
       card.hass = {...h,states:{...h.states,'binary_sensor.demo_smoke_detector_smoke':{state:'on'}}};
     });
     await page.mouse.up();
     assert.equal(await page.locator('.danger').count(),1);
+    assert.deepEqual(await page.evaluate(() => window.calls), []);
   },
 }, {
   name: 'a mistake in the settings leaves the panel as it is, and the page says so until it is mended', scenario: 'home-now',

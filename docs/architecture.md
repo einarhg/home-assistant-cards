@@ -429,6 +429,10 @@ after release. Resetting the map cancels that delay. In `cards/room-panel/`, `pa
 page selection and equipment fallbacks. The card handles dashboard navigation and resets the selection
 when idle photos change.
 
+Room panel sliders own the pointer listeners returned by `dragLevel` or `dragBrightness`. A new
+drag, page transition, urgent warning or disconnect releases the previous listeners and cancels
+delayed feedback. Retiring a drag does not commit the value or run the normal release callback.
+
 Home Assistant assigns `preview` on dashboard elements. The browser harness sets it before card
 configuration. Home Map keeps its lighting controller in a JavaScript private field so the host
 cannot replace it.

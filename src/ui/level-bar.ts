@@ -224,15 +224,22 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer | KeyboardEvent, { lo 
     show(e);
     e.preventDefault();
   };
-  const end = (e: Event) => {
-    if (!isLevelPointer(e) || e.pointerId !== id) return;
-    // A finger belongs to the part of the bar that it touched, until the bar takes it over. That is no end.
-    if (e.type === 'lostpointercapture' && e.target !== e.currentTarget) return;
+  let active = true;
+  // A view can retire a drag without committing a value or scheduling release feedback.
+  const dispose = () => {
+    if (!active) return;
+    active = false;
     bar.removeEventListener('pointermove', move);
     bar.removeEventListener('pointerup', end);
     bar.removeEventListener('pointercancel', end);
     bar.removeEventListener('lostpointercapture', end);
     bar.classList.remove('drag');
+  };
+  const end = (e: Event) => {
+    if (!active || !isLevelPointer(e) || e.pointerId !== id) return;
+    // A finger belongs to the part of the bar that it touched, until the bar takes it over. That is no end.
+    if (e.type === 'lostpointercapture' && e.target !== e.currentTarget) return;
+    dispose();
     if (e.type === 'pointerup') show(e);
     if (onEnd) onEnd(e.type === 'pointerup' ? value : null);
   };
@@ -241,4 +248,5 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer | KeyboardEvent, { lo 
   bar.addEventListener('pointercancel', end);
   bar.addEventListener('lostpointercapture', end);
   show(ev);
+  return dispose;
 }
