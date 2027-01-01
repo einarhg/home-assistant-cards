@@ -140,18 +140,26 @@ test('posters are made small one after the other, kept without an address, and o
   t.after(() => { delete page.localStorage; });
   const own = (n: number, thumbnail: string | null = `/api/plex_image_proxy/demo/${n}`) => ({ ...item(n, 'movie', `Film ${n}`), thumbnail }), made: string[] = [];
   const hass = { callWS: async ({ path }: Record<string, unknown>) => ({ path: `${String(path)}?authSig=test` }) } as never;
-  const posters = () => new Posters(async (url) => { if (url.includes('/3?')) throw new Error('No'); made.push(url); return `small ${made.length}`; });
+  const copy = (n: number) => `data:image/jpeg;base64,${btoa(String(n))}`;
+  const posters = () => new Posters(async (url) => { if (url.includes('/3?')) throw new Error('No'); made.push(url); return copy(made.length); });
   const key = JSON.stringify(['viewer', 'plex']);
   const first = posters(), other = own(5, 'https://jelly.test/5?key=secret');
   await first.take(hass, key, [own(1), own(2), own(3), other], 1000);
   assert.deepEqual(made, [1, 2].map((n) => `/api/plex_image_proxy/demo/${n}?authSig=test`));
-  assert.deepEqual([own(1), own(2), own(3), other].map((one) => first.of(one)), ['small 1', 'small 2', undefined, 'https://jelly.test/5?key=secret']);
+  assert.deepEqual([own(1), own(2), own(3), other].map((one) => first.of(one)), [copy(1), copy(2), undefined, 'https://jelly.test/5?key=secret']);
   assert.doesNotMatch(Object.values(store).join(), /secret|authSig/);
   const second = posters();
   assert.equal(second.recall('another'), undefined);
-  assert.deepEqual([second.recall(key)!.items.length, second.recall(key)!.at, second.of(own(2))], [4, 1000, 'small 2']);
+  assert.deepEqual([second.recall(key)!.items.length, second.recall(key)!.at, second.of(own(2))], [4, 1000, copy(2)]);
   await second.take(hass, key, [own(4), own(2)]);
-  assert.deepEqual([made.length, second.of(own(2)), second.of(own(4)), second.of(own(1))], [3, 'small 2', 'small 3', undefined]);
+  assert.deepEqual([made.length, second.of(own(2)), second.of(own(4)), second.of(own(1))], [3, copy(2), copy(3), undefined]);
+  const tampered = { version: 2, of: key, at: 1000, items: [own(1)], pictures: { [own(1).media_content_id]: 'https://other.test/image' } };
+  store['home-cards-shelf'] = JSON.stringify(tampered);
+  const restored = posters();
+  assert.equal(restored.recall(key)?.items.length, 1);
+  assert.equal(restored.of(own(1)), undefined);
+  store['home-cards-shelf'] = JSON.stringify({ ...tampered, at: 'invalid' });
+  assert.equal(posters().recall(key), undefined);
   store['home-cards-shelf'] = 'not JSON';
   assert.equal(posters().recall(key), undefined);
 });
@@ -256,4 +264,15 @@ test('the posters are asked for before the menu opens, once an hour, and not on 
   assert.equal(await look(), once);
   t.mock.timers.tick(2 * 60_000);
   assert.equal(await look(), 2 * once);
+});
+
+test('retiring a shelf before signing finishes prevents poster downloads', async () => {
+  let downloads = 0;
+  const posters = new Posters(async () => { downloads++; return 'small'; });
+  const photo = { ...item(1, 'movie', 'One'), thumbnail: '/api/cover' };
+  const work = posters.take({ callWS: async () => ({ path: '/api/cover?authSig=test' }) }, 'one', [photo]);
+  posters.clear();
+  await work;
+  assert.equal(downloads, 0);
+  assert.equal(posters.of({ ...photo, thumbnail: '/\\other.test/x' }), undefined);
 });

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
+import { signedUrl } from '../../src/core/signed.ts';
 import { openFolder, photoUrl } from '../../src/devices/photos/index.ts';
 import type { PhotoHass } from '../../src/devices/photos/index.ts';
 import { Slideshow } from '../../src/features/photos/slideshow.ts';
@@ -104,4 +105,54 @@ test('what is stopped while a photo loads stays stopped', async (t) => {
   show.stop();
   await settled();
   assert.equal(show.on, false);
+});
+
+test('a different viewer, privilege or folder immediately retires both photo slots', async t => {
+  const { show, hass, settled, asked } = made(t, [1, 2]);
+  const host = { ...hass, connection: {}, user: { id: 'one', is_admin: true } };
+  show.run(host, ALBUM);
+  await settled();
+  assert.equal(show.on, true);
+  host.user.is_admin = false;
+  show.run(host, ALBUM);
+  assert.deepEqual(show.slides, []);
+  await settled();
+  host.user.id = 'two';
+  show.run(host, ALBUM);
+  assert.deepEqual(show.slides, []);
+  await settled();
+  show.run(host, 'empty');
+  assert.deepEqual(show.slides, []);
+  await settled();
+  assert.equal(asked.filter(type => type === 'media_source/browse_media').length, 4);
+});
+
+test('a signed address returned after stopping never starts a download', async t => {
+  const { show, hass, settled } = made(t, [1]);
+  let images = 0;
+  Object.assign(globalThis, { Image: class { constructor() { images++; } } });
+  const signed = Promise.withResolvers<unknown>();
+  let requested = false;
+  show.run({ ...hass, callWS: query => {
+    if (query.type !== 'auth/sign_path') return hass.callWS(query);
+    requested = true;
+    return signed.promise;
+  } }, ALBUM);
+  await settled();
+  assert.ok(requested);
+  show.stop();
+  signed.resolve({ path: '/media/photo.jpg?authSig=test' });
+  await settled();
+  assert.equal(images, 0);
+});
+
+test('only local picture paths can be signed and returned', async () => {
+  for (const path of ['//other.test/x', '/\\other.test/x', '/\n/other.test/x', 'https://other.test/x']) {
+    let requests = 0;
+    const hass = { callWS: async () => { requests++; return { path }; } };
+    await assert.rejects(signedUrl(hass, path, 300));
+    assert.equal(requests, 0);
+    await assert.rejects(signedUrl(hass, '/media/photo.jpg', 300));
+    assert.equal(requests, 1);
+  }
 });

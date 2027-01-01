@@ -74,7 +74,7 @@ export class RestingPhotos {
   /** Goes with every update, before it is drawn. */
   update() {
     const { hass } = this.card, photos = this.screen.photos();
-    if (!this.rests || !hass) return;
+    if (!this.rests || !hass) return this.slides.stop();
     if (photos && this.screen.may(hass)) this.slides.run(hass, photos.folder);
     else this.slides.stop();
   }

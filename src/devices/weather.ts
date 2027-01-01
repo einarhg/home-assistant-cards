@@ -162,26 +162,34 @@ export function subscribeForecast(
   type: ForecastType, onForecast: (entries: ForecastEntry[]) => void,
 ) {
   const conn = hass && hass.connection;
-  if (!entityId || !conn || !conn.subscribeMessage) return () => {};
+  const subscribe = conn?.subscribeMessage?.bind(conn);
+  if (!entityId || !subscribe) return () => {};
   let stop: (() => void) | undefined;
   let ended = false;
-  try {
-    Promise.resolve(conn.subscribeMessage((msg) => {
-      if (ended) return;
-      const forecast = typeof msg === 'object' && msg !== null && 'forecast' in msg ? msg.forecast : undefined;
-      onForecast(Array.isArray(forecast) ? forecast.filter(isForecastEntry) : []);
-    }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId }))
-      .then((unsub) => {
-        if (ended) stopSubscription(unsub);
-        else stop = unsub;
-      })
-      .catch(() => {});
-  } catch (e) {
-    /* no forecast then */
-  }
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let attempt = 0;
+  const delays = [1000, 4000, 16000];
+  const start = async () => {
+    if (ended) return;
+    const current = attempt;
+    try {
+      const unsub = await subscribe((msg) => {
+        if (ended || current !== attempt) return;
+        const forecast = typeof msg === 'object' && msg !== null && 'forecast' in msg ? msg.forecast : undefined;
+        onForecast(Array.isArray(forecast) ? forecast.filter(isForecastEntry) : []);
+      }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId });
+      if (ended) stopSubscription(unsub);
+      else stop = unsub;
+    } catch {
+      const delay = delays[attempt++];
+      if (!ended && delay !== undefined) retry = setTimeout(() => void start(), delay);
+    }
+  };
+  void start();
   return () => {
     if (ended) return;
     ended = true;
+    clearTimeout(retry);
     stopSubscription(stop);
     stop = undefined;
   };

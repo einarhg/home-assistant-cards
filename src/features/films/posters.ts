@@ -1,10 +1,11 @@
 // The posters of the shelf, made small once and kept in this browser: Home Assistant has each of them only in full size, up to some megabytes.
 // The last list is beside them, so the menu has all of it at once when it opens.
 
+import { fields } from '../../core/ha.ts';
 import type { HassPictures } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { mediaItems } from '../../core/media.ts';
-import { signedUrl } from '../../core/signed.ts';
+import { localPicture, signedUrl } from '../../core/signed.ts';
 import type { ShelfItem } from '../../devices/player/types.ts';
 
 /** Where the browser keeps them. */
@@ -18,7 +19,7 @@ const WIDE = 360, TALL = 240;
 interface Kept { of: string; at: number; items: ShelfItem[]; pictures: Record<string, string> }
 
 /** A picture that Home Assistant itself has. Any other shows as the module gives it. */
-const isOwn = ({ thumbnail }: ShelfItem) => !!thumbnail && /^\/(?!\/)/.test(thumbnail);
+const isOwn = ({ thumbnail }: ShelfItem) => localPicture(thumbnail);
 
 async function small(url: string) {
   const image = new Image();
@@ -57,12 +58,20 @@ export class Posters {
     if (!of) return undefined;
     if (!this.kept) {
       try {
-        const { version, of: whose, at, items, pictures } = JSON.parse(localStorage.getItem(KEPT) ?? 'null') as Kept & { version?: number };
+        const { version, of: whose, at, items, pictures } = fields(JSON.parse(localStorage.getItem(KEPT) ?? 'null'));
         if (version !== 2) {
           localStorage.removeItem(KEPT); // legacy shelf without a viewer
           return undefined;
         }
-        this.kept = { of: whose, at: Number(at) || 0, items: mediaItems(items), pictures: { ...pictures } };
+        if (whose !== of || typeof at !== 'number' || !Number.isFinite(at) || at < 0 || at > Date.now()) return;
+        const list = mediaItems(items);
+        if (!Array.isArray(items) || list.length !== items.length || list.some(item => item.thumbnail && !isOwn(item))) return;
+        const ids = new Set(list.map(item => item.media_content_id));
+        const copies: Record<string, string> = {};
+        for (const [id, picture] of Object.entries(fields(pictures))) {
+          if (ids.has(id) && typeof picture === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(picture)) copies[id] = picture;
+        }
+        this.kept = { of, at, items: list, pictures: copies };
       } catch { return undefined; } // nothing kept, or storage is forbidden
     }
     return this.kept.of === of ? this.kept : undefined;
@@ -76,10 +85,13 @@ export class Posters {
     this.kept = { of, at, items: items.map((item) => (isOwn(item) ? item : { ...item, thumbnail: null })), pictures };
     this.save();
     for (const item of items) {
+      if (run !== this.making) return;
       const { media_content_id: id, thumbnail } = item;
       if (!isOwn(item) || pictures[id]) continue;
       try {
-        const picture = await this.shrink(await signedUrl(hass, thumbnail!, EXPIRES));
+        const url = await signedUrl(hass, thumbnail!, EXPIRES);
+        if (run !== this.making) return;
+        const picture = await this.shrink(url);
         if (run !== this.making) return;
         pictures[id] = picture;
       } catch {
@@ -93,7 +105,7 @@ export class Posters {
 
   /** What to show for it now, if there is a picture. */
   of(item: ShelfItem, of = this.kept?.of) {
-    if (!isOwn(item)) return item.thumbnail;
+    if (!isOwn(item)) return item.thumbnail && /^https?:\/\//i.test(item.thumbnail) ? item.thumbnail : undefined;
     return this.kept?.of === of ? this.kept?.pictures[item.media_content_id] : undefined;
   }
 
