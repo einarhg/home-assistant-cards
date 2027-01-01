@@ -61,6 +61,10 @@ export class SelfUpdate {
     if (!connection?.subscribeMessage || connection === this.connection) return;
     if (!this.connection) this.page.watch();
     this.connection = connection;
+    // What the one before said, and what is asked because of it, no longer counts.
+    clearInterval(this.timer);
+    this.newer = undefined;
+    this.asking = false;
     stopSubscription(this.end);
     this.end = undefined;
     // With card files listed in YAML there is nothing to listen to: the page then keeps its cards until somebody loads it.
@@ -98,10 +102,11 @@ export class SelfUpdate {
   }
 
   private async look() {
-    const { newer, page } = this;
+    const { newer, page, connection } = this;
     if (!newer || this.asking || !this.ready()) return;
     this.asking = true;
     const there = await page.has(newer);
+    if (connection !== this.connection) return;
     this.asking = false;
     if (!there || newer !== this.newer || !this.ready() || !page.remember(newer)) return;
     clearInterval(this.timer);

@@ -103,7 +103,7 @@ export const mapSky: Behavior[] = [
         const { card } = window.testCard();
         const { connection } = card.hass;
         await window.changeHome({ 'home.background_style': 'abstract' });
-        card.hass = { ...card.hass, connection }; // the connection with the forecast
+        card.hass = { ...card.hass, connection: { ...connection } }; // one with the forecast, and newer than the last
       });
       await page.locator('.layer-ahead canvas').first().waitFor({ state: 'attached' });
       await change(page, { [WEATHER]: ['snowy-rainy', { wind_speed: 12, wind_speed_unit: 'm/s', wind_bearing: 270 }] });

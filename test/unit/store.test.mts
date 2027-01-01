@@ -94,6 +94,7 @@ test('an old card update cannot reopen a retired settings connection', async () 
   await tick();
   assert.equal(reads, 1);
   assert.equal(store.home?.rooms[0]?.name, 'After');
+  assert.deepEqual([first, second, undefined, {}].map((hass) => store.isRetired(hass)), [true, false, false, false]);
 });
 
 test('simultaneous writers keep the original base until their turn', async () => {

@@ -80,6 +80,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   /** The home there was when the card last started over. */
   private begunFor: Home | undefined;
   private leave: (() => void) | undefined;
+  private endMotion: (() => void) | undefined;
   private running = false;
   get config(): C & AnyOptions {
     return this.resolved ?? this.defaults;
@@ -126,6 +127,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
 
   connectedCallback() {
     selfUpdate.add(this);
+    this.endMotion = lessMotion.listen(() => this.motionChanged());
     const { worksWithoutHome } = this.constructor as typeof BaseCard;
     if (!worksWithoutHome) troubleNotice.add(this);
     // A mistake in the settings leaves the home as it was: the page says so, and the cards go on.
@@ -140,6 +142,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   disconnectedCallback() {
     selfUpdate.remove(this);
     troubleNotice.remove(this);
+    this.endMotion?.();
     this.leave?.();
     this.leave = undefined;
     this.setRunning(false, true);
@@ -194,6 +197,8 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   }
 
   set hass(hass: H | undefined) {
+    // A late update of a connection that is gone: the newer one's comes.
+    if (homeStore.isRetired(hass)) return;
     this.latest = hass;
     homeStore.connect(hass);
     selfUpdate.connect(hass?.connection);
@@ -231,7 +236,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
 
   /** Calls an HA service (see callService: HA shows a failure itself). */
   call(domain: string, service: string, data?: ServiceData) {
-    const request = callService(this.latest, domain, service, data);
+    const request = homeStore.isRetired(this.latest) ? Promise.resolve(false) : callService(this.latest, domain, service, data);
     const pending = setTimeout(() => {
       if (this.isConnected) this.toast(say('Waiting for Home Assistant…'));
     }, 600);
@@ -284,6 +289,14 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   private settleMotion() {
     const root = this.getRootNode(), around = root instanceof ShadowRoot && root.host instanceof BaseCard ? root.host : undefined;
     this.toggleAttribute('still', around ? around.hasAttribute('still') : lessMotion.here && !(this.constructor as typeof BaseCard).fixedScreen);
+  }
+
+  /** Somebody used the switch on this screen, maybe in another card. */
+  private motionChanged() {
+    const before = this.hasAttribute('still');
+    this.settleMotion();
+    // What is moved by code goes by it when it is drawn.
+    if (this.latest && before !== this.hasAttribute('still')) this.redraw();
   }
 
   update(hass: H | undefined) {

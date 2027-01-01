@@ -9,6 +9,7 @@ export const deviceAsks = () => matchMedia('(prefers-reduced-motion:reduce)').ma
 class LessMotion {
   /** Where nothing can be kept, it counts until the page is loaded again. */
   private chosen = false;
+  private listeners = new Set<() => void>();
 
   constructor() {
     try { this.chosen = localStorage.getItem(CHOSEN) === 'on'; } catch { /* Storage may be forbidden. */ }
@@ -16,12 +17,19 @@ class LessMotion {
 
   get here() { return this.chosen; }
 
+  /** `changed` runs when somebody uses the switch. Returns what ends that. */
+  listen(changed: () => void) {
+    this.listeners.add(changed);
+    return () => { this.listeners.delete(changed); };
+  }
+
   toggle() {
     this.chosen = !this.chosen;
     try {
       if (this.chosen) localStorage.setItem(CHOSEN, 'on');
       else localStorage.removeItem(CHOSEN);
     } catch { /* full or forbidden */ }
+    for (const changed of [...this.listeners]) changed();
   }
 }
 /** One for the whole page. A card that goes by it has the attribute `still` (base-card.ts), and `stillCss` does the rest. */

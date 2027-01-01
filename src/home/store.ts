@@ -92,11 +92,16 @@ export class HomeStore {
     return () => { this.listeners.delete(listener); };
   }
 
+  /** Whether another connection has taken the place of this one. Nothing may be drawn or asked with it any more. */
+  isRetired(hass: Pick<SettingsHass, 'connection' | 'callWS'> | undefined) {
+    const connection = hass?.callWS && (hass.connection ?? hass.callWS);
+    return !!connection && this.retiredConnections.has(connection);
+  }
+
   /** Called on every update by every card: reads the settings once per connection, and follows changes of them, the areas and the profile. */
   connect(hass: SettingsHass | undefined) {
-    if (!hass?.callWS) return;
+    if (!hass?.callWS || this.isRetired(hass)) return;
     const connection = hass.connection ?? hass.callWS;
-    if (this.retiredConnections.has(connection)) return;
     if (this.connection && this.connection !== connection) this.retiredConnections.add(this.connection);
     this.hass = hass;
     const user = viewerId(hass);
