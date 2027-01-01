@@ -103,8 +103,8 @@ What goes wrong most often:
   `features/device-list/rows.ts` tells two of a name apart by their room. What is written on the button is a part of that name.
 - **Name a room by its ID,** never by its light or its name: two rooms may share either.
 - **Climate history.** Each view keeps at most one completed week and month per set of entities for an hour.
-  `features/climate/earlier.ts` shares pending queries for identical time bounds and entities on the same
-  connection, account and privilege level. Closing the last consumer stops further batches. Changing viewer,
+  `features/climate/earlier.ts` shares pending queries for the same period and entities on the same
+  connection, account and privilege level, when they begin within a minute of each other. Closing the last consumer stops further batches. Changing viewer,
   connection, entities or home discards the cached results. The last day still
   refreshes independently. See the [performance check](development.md#performance).
 - **Late answers.** Use one `HistoryRequest` per history stream and a `ForecastFeed` for weather. Cancel requests and

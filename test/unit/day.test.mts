@@ -151,6 +151,7 @@ test('two panels share the same month until the last consumer closes, isolated b
   first.connect(hass, rooms);
   second.connect({ ...hass }, rooms);
   first.show('month');
+  t.mock.timers.setTime(start + 40); // the next panel draws a moment later
   second.show('month');
   assert.equal(calls, 13);
   first.close();
@@ -163,6 +164,25 @@ test('two panels share the same month until the last consumer closes, isolated b
   second.close();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(calls, 188);
+});
+
+test('a month that Home Assistant doesn’t answer holds up no panel that asks a minute later', (t) => {
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: start });
+  const rooms = [{ temperature: 'sensor.den', climate: 'climate.den' }] as Room[];
+  let calls = 0;
+  const hass = { connection: {}, user: { id: 'one' }, callWS: (msg: Record<string, unknown>) => {
+    if (msg.statistic_ids) calls++;
+    return new Promise<never>(() => {});
+  } };
+  const panels = [0, 59_000, 61_000].map((later) => {
+    t.mock.timers.setTime(start + later);
+    const panel = new ClimateHistory(() => {});
+    panel.connect(hass, rooms);
+    panel.show('month');
+    return panel;
+  });
+  assert.equal(calls, 2);
+  for (const panel of panels) panel.forget();
 });
 
 test('a week has the averages before the last day, and the last day as it was', async (t) => {
