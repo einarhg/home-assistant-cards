@@ -404,6 +404,12 @@ Move it to `src/core/`, `src/ui/`, `src/devices/` or `src/features/` in a commit
 delete the copies. If a card's snapshot changes because the shared version is slightly different, that is fine: say what
 changed.
 
+## Periodic updates
+
+Home Map owns its refresh clock. The header and side panel own their rotation and progress clocks.
+Room panel owns its one-second updates. Each uses `core/interval.ts` to keep repeated starts idempotent
+and releases its timer in `stop()`.
+
 ## Settings cache ownership
 
 The settings page decodes button datasets in `features/setup/page/action.ts` before changing editor state.

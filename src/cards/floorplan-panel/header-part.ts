@@ -1,6 +1,7 @@
 // The top bar: the clock and date, the summary line, a second line that rotates through a few facts,
 // and the button for the window with warnings, Home health and the settings (status-part.ts). The tabs are tabs-part.ts.
 
+import { Interval } from '../../core/interval.ts';
 import { areaName, stateOf } from '../../core/ha.ts';
 import { readHeater } from '../../devices/heater/heater.ts';
 import { HealthWatch } from '../../features/health/watch.ts';
@@ -18,11 +19,15 @@ import type { HomeMap } from './card.ts';
 
 export class HeaderPart {
   card: HomeMap;
-  timer: ReturnType<typeof setInterval> | null;
+  private readonly updates = new Interval(8000, () => {
+    if (this.card.isConnected) this.draw();
+    else this.stop();
+  });
+
+  stop() { this.updates.stop(); }
 
   constructor(card: HomeMap) {
     this.card = card;
-    this.timer = null; // turns the second line every 8 s
   }
 
   /** Counts what needs attention in Home health, for the number on the heart. */
@@ -85,15 +90,7 @@ export class HeaderPart {
       ? html`<span>${line.text}</span>` : html`<span class="whole">${line.text}</span><span class="short">${line.short}</span>`}</button>`
       : html`<div class="s1" id="sum1">${line.text}</div>`;
     card.fill('sum', html`${headline}${keyed(fact, html`<div class="s2" id="sum2">${fact}</div>`)}`);
-    if (!this.timer)
-      this.timer = setInterval(() => {
-        if (!card.isConnected) {
-          clearInterval(this.timer ?? undefined);
-          this.timer = null;
-          return;
-        }
-        this.draw();
-      }, 8000);
+    this.updates.start();
     card.fill('chips', this.chipHtml(al, maintenance));
   }
 

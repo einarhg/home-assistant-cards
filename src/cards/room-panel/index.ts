@@ -21,6 +21,7 @@
 //   config.ts    the panel's options, thermostat modes
 //   index.ts     this file: the element, its pages and timers
 
+import { Interval } from '../../core/interval.ts';
 import { navigate } from '../../core/ha.ts';
 import type { HassServices, ServiceData } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
@@ -76,7 +77,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   private humidity = new HumidityLine(() => this.redraw());
   private atOnce = new AtOnce(this);
   private minute: number | undefined;
-  private timer: ReturnType<typeof setInterval> | undefined;
+  private readonly updates = new Interval(1000, () => this.tick());
   private library = new LibraryHost(this, { inline: true, onClose: () => { if (this.isConnected) this.redraw(); } });
   confirm = new ConfirmTap(() => this.redraw(), { root: this.shadowRoot });
   private space = new Space(this, () => this.redraw());
@@ -180,7 +181,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
 
   override start() {
     this.weather.draw();
-    this.timer = setInterval(() => this.tick(), 1e3);
+    this.updates.start();
     this.space.connect(this);
     this.photos.start();
     this.tick();
@@ -197,7 +198,7 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     this.alarm.cancel();
     this.resetGestures();
     this.confirm.clear();
-    clearInterval(this.timer);
+    this.updates.stop();
     this.space.disconnect();
     this.weather.stop();
     this.photos.stop();

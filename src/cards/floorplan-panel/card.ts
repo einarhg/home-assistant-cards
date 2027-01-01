@@ -1,6 +1,7 @@
 // The Home Map itself: its life (options, hass, timers), which floor and room show, and when to redraw. Its parts share one PlanModel
 // per update. index.ts lists them.
 
+import { Interval } from '../../core/interval.ts';
 import { say } from '../../core/say.ts';
 import { readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
@@ -83,7 +84,11 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   rest = new RestPart(this);
   screen: ScreenPart;
   sky: SkyPart;
-  private clockTimer: ReturnType<typeof setInterval> | undefined;
+  private readonly refresh = new Interval(10000, () => {
+    this.screen.findMenu(); // kiosk mode may hide the menu without a resize
+    this.media.ready();
+    if (this.hass) this.update(this.hass);
+  });
   private previewing: ReturnType<typeof setTimeout> | undefined;
   /** Lights that are being dimmed, and the level the plan shows them at, whatever Home Assistant says meanwhile. */
   private preview: { ids: readonly string[]; level: number } | undefined;
@@ -191,27 +196,22 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.tabs.connect();
     this.rest.photos.start();
     if (this.hass) this.redraw();
-    this.clockTimer = setInterval(() => {
-      this.screen.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
-      this.media.ready();
-      if (this.hass) this.update(this.hass);
-    }, 1e4);
+    this.refresh.start();
   }
 
   override stop(leaving: boolean) {
     this.screen.disconnect();
     this.tabs.disconnect();
     this.rest.photos.stop();
-    clearInterval(this.clockTimer);
+    this.refresh.stop();
     if (leaving) this.targets.flush();
     else this.targets.cancel();
     // When only the settings change, the window stays: they may have been changed in it.
     if (leaving || !homeStore.home) this.status.stop();
     this.confirm.clear();
     this.resetData();
-    clearInterval(this.header.timer ?? undefined);
-    clearInterval(this.side.progressTimer ?? undefined);
-    this.header.timer = this.side.progressTimer = null;
+    this.header.stop();
+    this.side.stop();
   }
   resetData() {
     this.sheet.meters.stop();
