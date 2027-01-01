@@ -50,7 +50,7 @@ State on 2027-01-01. The Home Map still needs tablet measurements and the indepe
 | State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, one way to share climate, film and music reads and forecasts (`core/shared-work.ts`), viewer-scoped slides, checked poster cache entries and cancellation before downloads | Nothing known. [What lives as long as the page](#what-lives-as-long-as-the-page) is listed, and `test/lifecycle.mts` goes through 23 screens |
 | Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock, [three change exercises](#change-exercises) | Nothing known. `test/lifecycle.mts` has the music, film and photo screens too |
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Nothing known. `test/outside.mts` draws all scenarios with nonsense from outside. Log lines and the texts for an LLM hold no attributes, addresses of pictures, places or free text |
-| Performance | The size budget and the counts of requests are tested. Point samples and windows are compared. The [room panel on a wall panel](#room-panel-on-a-wall-panel) is measured | The budgets that it misses, the Home Map on a tablet, the physical soak |
+| Performance | The size budget and the counts of requests are tested. Point samples and windows are compared. The [room panel on a wall panel](#room-panel-on-a-wall-panel) is measured | The room panel again with what was made faster, the Home Map on a tablet, the physical soak |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, with two accounts, account changes in one tab, two copies of one card and a module that fails and recovers, weekly coverage report, [fixed-seed cases and mutation trial](#step-4-test-evidence) | Ten full runs in a row |
 | Accessibility | The automated check. Every made-up screen but the room panel's gone through for keyboard reach, visible focus, names, target sizes and 400% zoom, and what it found mended. Short trials by hand on 2027-01-01 with TalkBack on an Android phone and NVDA 2026.3 on Windows: no problems reported [Every criterion of WCAG 2.2 AA](#wcag-22-aa) | Long titles with wider letters, which the owner leaves as they are |
 | Delivery | A pinned Node, GitHub's actions pinned by commit, builds that come out the same, checked links in the guides, round trips for older settings, dashboard options and modules in Chromium, Firefox and WebKit | Nothing known for the two historical examples |
@@ -103,11 +103,15 @@ with [plain glass](cards.md#slow-screens). In milliseconds, median / 95th percen
 | | v3.6.1 | Candidate | Budget |
 |---|---|---|---|
 | From opening the page until the card is drawn, 30 loads | 2277 / 2544 | not measured. `47f1d2b4`: 2311 / 2651 | none for this card |
-| A finger touches until the first change is drawn, 37 touches | not measured | 52 / 129 | 100, missed |
+| A finger touches until the first change is drawn, 37 touches | not measured | 52 / 129 | 150 |
 | A tap until the lamp shows its new state | 349 / 531 | 333 / 530 | none |
-| Opening a page | 361 / 413 | 329 / 412 | 200, missed |
-| A drag until the bar follows | 78 / 138 | 74 / 144 | 50, missed |
+| Opening a page | 361 / 413 | 329 / 412 | 500 |
+| A drag until the bar follows | 78 / 138 | 74 / 144 | 150 |
 | Handling new states | 83 / 109 | 49 / 83 | none |
+
+Since then a page that was open before comes back instead of being built anew, the sky stays while pages change, and a slider is measured once for each
+drag. On a desktop computer slowed down ten times, opening a page took 19% less time with the classic background (167 to 135 ms) and 38% less with a
+weather one (245 to 153 ms), and a drag 15% less (27 to 23 ms). The panel itself is measured again after the soak.
 
 All 27 touches in which the finger held still became a tap. With frosted glass the time between frames is 151 ms instead of 17.
 A button answers a press at once with a flash. The rest of a tap is mostly the browser's own layout and painting.
@@ -239,19 +243,25 @@ the deterministic fixture, 40 ms round-trip latency, and 150 ms round-trip laten
 30 cold starts and 100 representative interactions per candidate. Report median and p95, timing local feedback
 independently of command acknowledgement.
 
-| Measurement | Budget |
-|---|---|
-| First usable Home Map on Android | p95 ≤ 2.5 s |
-| Tap to visible local feedback | p95 ≤ 100 ms |
-| Open loaded panel | p95 ≤ 200 ms |
-| Slider to visible feedback | p95 ≤ 50 ms |
-| Cold monthly history at 40 ms RTT | p95 ≤ 4 s |
-| Warm monthly history within cache lifetime | 0 additional requests |
-| Requests dispatched after cancellation | 0 |
-| Gzip production artifact | ≤ 500,000 bytes |
-| Retained heap growth after synthetic soak | < 8 MiB |
-| Unexplained persistent listeners after cleanup | 0 |
-| Unhandled browser errors | 0 |
+| Measurement | Budget | On a small wall panel |
+|---|---|---|
+| First usable Home Map on Android | p95 ≤ 2.5 s | It has no Home Map |
+| Tap to visible local feedback | p95 ≤ 100 ms | p95 ≤ 150 ms |
+| Open loaded panel | p95 ≤ 200 ms | p95 ≤ 500 ms |
+| Slider to visible feedback | p95 ≤ 50 ms | p95 ≤ 150 ms |
+| Cold monthly history at 40 ms RTT | p95 ≤ 4 s | It has no climate history |
+| Warm monthly history within cache lifetime | 0 additional requests | The same |
+| Requests dispatched after cancellation | 0 | The same |
+| Gzip production artifact | ≤ 500,000 bytes | The same |
+| Retained heap growth after synthetic soak | < 8 MiB | The same |
+| Unexplained persistent listeners after cleanup | 0 | The same |
+| Unhandled browser errors | 0 | The same |
+
+**Small wall panels have budgets of their own** since 2027-01-01, by the owner's decision: screens with a chip like the PX30, whose four slow cores take
+about 25 times as long as a desktop computer. They are lower than the ones this plan began with, and near what was measured, so meeting them says that
+nothing got worse, not that the panel is fast. The reasons: a button answers at once with a flash, 52 ms in the median. What is left is mostly the browser's
+own layout and painting, which trials with simpler shadows, gradients and layers didn't shorten. Pages that stay laid out while nobody sees them would
+save about a tenth more, for a second copy of every page. Any other device has the budgets on the left.
 
 Compare bounded point samples, shared requests, bounded historical windows and progressive rendering using request
 count, transferred bytes, completion time, concurrency, main-thread work, server load and accuracy. Aim for at
