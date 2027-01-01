@@ -23,7 +23,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .node-version
           cache: npm
       - name: Check the release tag and commit
         id: tag
@@ -49,7 +49,7 @@ jobs:
       # Only the version in it is new, so it is enough to see that it is there and that every card draws.
       - name: Build the release and draw every card
         run: |
-          npm run build
+          node test/reproducible-build.mts
           grep -qF "$GITHUB_REF_NAME" dist/home-cards.js || { echo "::error::the cards don't know their version"; exit 1; }
           node test/homes.mts example
           node test/homes.mts townhouse

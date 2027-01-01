@@ -6,7 +6,8 @@ criteria and baseline measurements.
 
 ## Try it
 
-Use Node.js 24 from the repository root. This example uses a POSIX shell.
+Use Node.js 24 from the repository root. CI and release verification use the exact version in
+`.node-version`. This example uses a POSIX shell.
 
 ```sh
 npm ci
