@@ -400,6 +400,9 @@ changed.
 
 ## Settings cache ownership
 
+The page store resolves and publishes the home. `home/settings-io.ts` owns dashboard reads and writes,
+including the save queue, conflict checks and optional Home Assistant writer lock.
+
 The page store keeps its resolved home in memory and caches a successful configuration in the browser for
 an identified viewer. The cache key includes the viewer's account and administrator status. A change in
 either retires the previous settings read and clears the previous home and cache entry. A connection failure
