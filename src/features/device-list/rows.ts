@@ -129,7 +129,7 @@ function controlRow(device: Other, control: Control, { armed }: Look, who: strin
   if (control.is === 'switch') {
     const { on } = control, to = on ? 'off' : 'on', waits = armed === armedKey(pressKey(device.id, id), switchTo(control, to));
     const does = `${heard} · ${say(on ? 'Off' : 'On')}`;
-    const named = waits ? armedAttributes(true, does) : { 'data-armed': undefined, 'aria-label': heard };
+    const named = waits ? armedAttributes(true, does) : { 'data-armed': undefined, 'aria-label': `${heard} · ${says}` };
     return kv(CONTROL_ICONS.switch, name, buttons([waits ? ' warn' : on ? ' on' : '',
       { ...about, 'data-act': 'set', 'data-to': to, role: 'switch', 'aria-checked': on, ...named }, twoTapName(waits, says)]));
   }

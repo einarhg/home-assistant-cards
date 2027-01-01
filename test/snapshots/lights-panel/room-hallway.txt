@@ -9,7 +9,7 @@
 <div class="split open">
 <div id="s-list" class="card list">
 <div class="ttl"><span>Lights<small>10 on</small></span>
-<button class="btn" aria-label="Turn off every light in the home" data-rooms="alloff">All home lights off</button></div>
+<button class="btn" data-rooms="alloff">All home lights off</button></div>
 <div class="rooms">
 <div class="lvb on" data-i="0" data-rooms="bar" style="--lc:255,236,186;--lp:100%"><b></b>
 <button class="btn round lvb-i on" aria-label="Kitchen lights off" data-i="0" data-rooms="switch" style="--c:rgb(var(--lc))">

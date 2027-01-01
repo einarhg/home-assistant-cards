@@ -527,7 +527,7 @@
 <button class="btn" data-cl="parts">
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div></div>
 <div id="chore-wash" class="cl">
-<dashboard-laundry-panel></dashboard-laundry-panel></div>
+<dashboard-laundry-panel lang="en"></dashboard-laundry-panel></div>
 <div id="device-tab" class="card rc dt"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
@@ -587,19 +587,19 @@
 [5] data-e=select.demo_robot_sweep_mop_type data-v=Sweep Before Mopping data-cl=mode "Vac → mop"
   tap 1: call select.select_option {"entity_id":"select.demo_robot_sweep_mop_type","option":"Sweep Before Mopping"}
 [6] data-cl=settings "Settings"
-  tap 1: html -4 +5 6cb4ed5e
+  tap 1: html -4 +5 d07975b0
     - <div id="root" class="root">
     + <div id="root" class="root" inert="">
     - <nav class="pick panels low" aria-label="Screens">
     + <nav class="pick panels low" aria-label="Screens" inert="">
 [7] data-cl=dock "Dock"
-  tap 1: html -4 +5 6cb4ed5e
+  tap 1: html -4 +5 d07975b0
     - <div id="root" class="root">
     + <div id="root" class="root" inert="">
     - <nav class="pick panels low" aria-label="Screens">
     + <nav class="pick panels low" aria-label="Screens" inert="">
 [8] data-cl=parts "Upkeep"
-  tap 1: html -4 +5 6cb4ed5e
+  tap 1: html -4 +5 d07975b0
     - <div id="root" class="root">
     + <div id="root" class="root" inert="">
     - <nav class="pick panels low" aria-label="Screens">

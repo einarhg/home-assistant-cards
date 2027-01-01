@@ -55,4 +55,4 @@
   tap 1: more-info media_player.demo_lounge_audio
 [1] data-pl=lib "Choose music"
   tap 1: html -0 +1
-    + <home-music-library></home-music-library>
+    + <home-music-library lang="en"></home-music-library>

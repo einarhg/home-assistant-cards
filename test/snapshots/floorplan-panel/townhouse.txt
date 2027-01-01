@@ -506,19 +506,19 @@
 [1] data-kind=lock data-more=lock.garage_side data-on=security ""
   tap 1: more-info lock.garage_side
 [2] data-kind=appliance data-wash=dishwasher ""
-  tap 1: html -12 +56 bcdabae7
+  tap 1: html -12 +56 2a604fcd
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [3] data-kind=appliance data-wash=dryer ""
-  tap 1: html -12 +56 bcdabae7
+  tap 1: html -12 +56 2a604fcd
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [4] data-dock=robot-down data-kind=vacuum ""
-  tap 1: html -12 +56 bcdabae7
+  tap 1: html -12 +56 2a604fcd
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

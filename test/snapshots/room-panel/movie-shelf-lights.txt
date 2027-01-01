@@ -8,7 +8,7 @@
 <button class="btn round back" aria-label="Back" data-act="nav" data-path="home">
 <ha-icon icon="mdi:arrow-left"></ha-icon></button>
 <div class="movie">
-<movie-night-card embedded="" wide=""></movie-night-card></div>
+<movie-night-card embedded="" lang="en" wide=""></movie-night-card></div>
 <div class="toast" role="status"></div>
 
 ## Buttons

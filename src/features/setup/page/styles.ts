@@ -41,7 +41,7 @@ export const CSS = `${panelCss}
   .lookup:has(input:focus-visible){outline:2px solid ${SKY};outline-offset:2px}
   summary b{margin-left:auto;background:${TRAY};border-radius:12px;padding:2px 10px;font-weight:550}
   textarea{width:100%;height:min(56vh,640px);margin-top:14px;padding:12px;border-radius:14px;
-    border:1px solid #ffffff26;background:${TRAY};color:${TEXT};font:13px/1.5 ui-monospace,Consolas,monospace;
+    border:1px solid #ffffff73;background:${TRAY};color:${TEXT};font:13px/1.5 ui-monospace,Consolas,monospace;
     white-space:pre;resize:vertical}
   details textarea{height:min(40vh,420px);margin:0 0 10px}
   .scroll>p:first-child,.scroll>textarea:first-child{margin-top:0}

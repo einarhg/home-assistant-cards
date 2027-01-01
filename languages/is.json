@@ -388,8 +388,7 @@
       "The lights of {name} each have a button of their own": "{name}: hvert ljós er með sinn eigin hnapp",
       "On its own": "Eitt og sér",
       "Each light on its own": "Hvert ljós fyrir sig",
-      "Whole home": "Allt heimilið",
-      "Turn off every light in the home": "Slökkva öll ljós á heimilinu"
+      "Whole home": "Allt heimilið"
     },
     "Climate": {
       "Temperature": "Hitastig",

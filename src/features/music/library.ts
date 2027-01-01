@@ -1,3 +1,4 @@
+import { spoken } from '../../core/say.ts';
 import { defineMusicLibrary } from './browser.ts';
 import type { LibraryHass, PlayerModule } from '../../devices/player/types.ts';
 import { BOTTOM_EDGE, TOP_EDGE } from '../../ui/styles.ts';
@@ -29,6 +30,7 @@ export function openLibrary(
   browser.addEventListener('library-close', close);
   browser.addEventListener('library-played', close);
   document.addEventListener('keydown', onKey);
+  browser.lang = spoken();
   browser.entity = playerId;
   browser.library = library;
   if (!inline) backdrop.addEventListener('click', (ev) => {

@@ -26,7 +26,7 @@
 <button class="li warn" data-warningroom="bathroom">
 <ha-icon icon="mdi:alert-outline"></ha-icon><span>Bathroom temperature sensor not responding for 9 h</span>
 <ha-icon icon="mdi:chevron-right"></ha-icon></button></div>
-<home-health-card embedded=""></home-health-card></div>
+<home-health-card embedded="" lang="en"></home-health-card></div>
 <button class="li to-devices" data-status="devices">
 <ha-icon icon="mdi:devices"></ha-icon><span>All devices</span>
 <ha-icon icon="mdi:chevron-right"></ha-icon></button>
@@ -536,19 +536,19 @@
 
 ## Buttons
 [0] data-status=close ""
-  tap 1: html -40 +0 a6f86375
+  tap 1: html -40 +0 59ef8353
     - <dialog class="status" aria-label="Warnings · 5" closedby="none" open="">
     - <header>
     - <span>Warnings · 5</span>
     - <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-status=devices "All devices"
-  tap 1: html -43 +115 8388284a
+  tap 1: html -43 +115 df2a6054
     - <dialog class="status" aria-label="Warnings · 5" closedby="none" open="">
     - <header>
     - <span>Warnings · 5</span>
     - <button class="btn round x" aria-label="Close" data-status="close">
 [2] data-status=settings "Settings"
-  tap 1: html -40 +3 c5bfff31
+  tap 1: html -40 +3 99a62421
     - <dialog class="status" aria-label="Warnings · 5" closedby="none" open="">
     - <header>
     - <span>Warnings · 5</span>

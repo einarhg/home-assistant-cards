@@ -135,6 +135,8 @@ export class MediaPart {
     const rail = root.getElementById('rail')!;
     if (opened) rail.dataset.opened = opened;
     else delete rail.dataset.opened;
+    // They are dimmed for the film, and a tap on them does nothing. Nor does a key.
+    for (const el of root.querySelectorAll<HTMLElement>('.over>:is(.bd,.spk)')) el.inert = opened === 'film';
     if (library) {
       library.entity = music.player() ?? '';
       library.hass = hass;

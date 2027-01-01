@@ -98,7 +98,7 @@
 [0] data-act=more data-ent=sensor.demo_washing_machine_operation_state "Washing · 45 min left"
   tap 1: more-info sensor.demo_washing_machine_operation_state
 [1] data-act=nav data-path=movie "Movie night"
-  tap 1: html -103 +4 ef3a4cad
+  tap 1: html -103 +4 02db78ef
     - <div class="glow" style="background:radial-gradient(circle at 72% 62%,rgba(255,177,110,.26),rgba(0,0,0,0) 62%)"></div>
     - <div class="root">
     - <div class="head">

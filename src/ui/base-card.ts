@@ -41,7 +41,7 @@ import { unknownOption } from '../home/home.ts';
 import type { Home, Kind } from '../home/home.ts';
 import { optionHtml, troubleHtml, troubleNotice } from './trouble.ts';
 import type { Word } from '../core/languages.ts';
-import { say } from '../core/say.ts';
+import { say, spoken } from '../core/say.ts';
 import { plainGlass, stillCss, toastCss } from './styles.ts';
 
 type CardHass = HassStates & HassServices & SettingsHass;
@@ -341,6 +341,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   }
 
   private drawAll() {
+    this.lang = spoken(); // Home Assistant may be in another language
     const toast = this.shadowRoot.querySelector('.toast.on');
     // Full pages can return a body, self-contained views render into the root directly.
     const body = this.render();

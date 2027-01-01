@@ -29,6 +29,7 @@ Check `$LASTEXITCODE` before drawing the example. Keep [a separate log per run](
 | `npm run test:performance` | [Climate history and wall panel measurements](#performance) |
 | `node test/lifecycle.mts` | Gives cards forty other accounts and connections, and looks for subscriptions, listeners and timers that stay, after `npm run build` |
 | `node test/outside.mts` | Draws every scenario with nonsense in the states and answers of Home Assistant. `SEED=7` before it gives other nonsense |
+| `node test/spoken.mts` | Checks that the name of every control has the words in it that stand on it, after `npm run build` |
 | `node test/device.mts` | [Measures the cards on a real device](#on-a-real-device), after `npm run build` |
 | `npm run build` | Makes `dist/home-cards.js` |
 | `npm run settings -- check local` | Validate a local [settings folder](../config/README.md#folders) |

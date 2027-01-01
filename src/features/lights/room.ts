@@ -39,10 +39,10 @@ function lampRow(hass: HassStates | undefined, lamp: HomeLamp, n: number, apart 
   if (na) return levelBarHtml({ ...bar, note: own, level: 0, value: say('Offline'), attrs: { inert: '' } });
   // One that can't be dimmed is a switch that looks like the others.
   if (!brightnessTargets(hass, lamp.lights).length) {
-    const look = on ? ' on' : '';
+    const look = on ? ' on' : '', state = say(on ? 'On' : 'Off');
     return html`<div class="lvb plain${look}" style="--lc:${rgb.join(',')};--lp:${on ? 100 : 0}%"><b></b>${iconHtml}
       <span class="lvb-n">${name}${own && html`<small>${own}</small>`}</span>
-      <button class="btn quiet" ${attrs('switch', n, say('Toggle {name}', { name }))}>${say(on ? 'On' : 'Off')}</button></div>`;
+      <button class="btn quiet" ${attrs('switch', n, `${say('Toggle {name}', { name })} · ${state}`)}>${state}</button></div>`;
   }
   return levelBarHtml({
     ...bar, level: pct, note: some, value: on ? `${pct}%` : say('Off'), attrs: { 'data-light': 'bar', 'data-n': n },
@@ -55,7 +55,7 @@ function wholeRow(hass: HassStates | undefined, { name, lamps: all }: LightRow) 
   const lamps = lampsShown(hass, all);
   if (lamps.length < 2) return '';
   const bar = {
-    name: say('All lights'), label: say('{name} brightness', { name }), cls: 'all',
+    name: say('All lights'), label: `${say('All lights')} · ${say('{name} brightness', { name })}`, cls: 'all',
     iconHtml: well('all', say('{name} lights', { name }), 'mdi:lightbulb-group'),
   };
   if (lamps.every((lamp) => lampState(hass, lamp).na)) return levelBarHtml({ ...bar, level: 0, on: false, value: say('Offline'), attrs: { inert: '' } });

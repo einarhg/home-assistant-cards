@@ -388,8 +388,7 @@
       "The lights of {name} each have a button of their own": "Chaque lampe de {name} a son propre bouton",
       "On its own": "Indépendant",
       "Each light on its own": "Chaque lampe séparément",
-      "Whole home": "Toute la maison",
-      "Turn off every light in the home": "Éteindre toutes les lampes de la maison"
+      "Whole home": "Toute la maison"
     },
     "Climate": {
       "Temperature": "Température",

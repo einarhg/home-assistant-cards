@@ -135,7 +135,7 @@
 <div class="k">
 <ha-icon icon="mdi:power"></ha-icon>Charging</div>
 <div class="btns">
-<button class="btn on" aria-checked="true" aria-label="Car charger · Charging" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
+<button class="btn on" aria-checked="true" aria-label="Car charger · Charging · On" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Limit</div>

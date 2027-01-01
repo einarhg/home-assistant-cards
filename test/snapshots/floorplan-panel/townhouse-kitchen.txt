@@ -503,7 +503,7 @@
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,200,97;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Toggle Kitchen lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Kitchen brightness" aria-valuenow="100" role="slider" tabindex="0">All lights</span><span class="lvb-v">100%</span>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="All lights · Kitchen brightness" aria-valuenow="100" role="slider" tabindex="0">All lights</span><span class="lvb-v">100%</span>
 <button class="btn round quiet lvb-t" aria-label="Colour of Kitchen lights" data-light="adjust" data-n="all">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div>
 <div class="sec">

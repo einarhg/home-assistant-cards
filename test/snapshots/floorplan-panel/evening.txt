@@ -524,31 +524,31 @@
 
 ## Buttons
 [0] data-alert= "Front door open, -2° outside (+1 more).Front door open, -2° outside."
-  tap 1: button text "Front door open"; button class "li warn"; html -0 +24 42aaa6a6
+  tap 1: button text "Front door open"; button class "li warn"; html -0 +24 feea0780
     + <dialog class="status" aria-label="Warnings · 2" closedby="none" open="">
     + <header>
     + <span>Warnings · 2</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "2"
-  tap 1: button text "Climate"; button class "null"; html -0 +24 42aaa6a6
+  tap 1: button text "Climate"; button class "null"; html -0 +24 feea0780
     + <dialog class="status" aria-label="Warnings · 2" closedby="none" open="">
     + <header>
     + <span>Warnings · 2</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [2] data-room=7 "Laundry Empty washer"
-  tap 1: html -16 +61 63e7b459
+  tap 1: html -16 +61 2794842b
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [3] data-room=8 "Balcony -2.3° · 43%"
-  tap 1: button class "rchip sel"; html -6 +29 1259ca54
+  tap 1: button class "rchip sel"; html -6 +29 6d10d2a3
     - <polygon id="fl-8" class="floor" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     + <polygon id="fl-8" class="floor sel" data-room="8" points="300,780 1240,780 1240,920 300,920"></polygon>
     - <div id="rc8" class="rchip" data-room="8" role="button" style="left:60.156%;top:91.875%" tabindex="0">
     + <div id="rc8" class="rchip sel" data-room="8" role="button" style="left:60.156%;top:91.875%" tabindex="0">
 [4] data-dock=robot data-kind=vacuum "Going home"
-  tap 1: html -16 +61 63e7b459
+  tap 1: html -16 +61 2794842b
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

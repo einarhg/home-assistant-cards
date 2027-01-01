@@ -42,7 +42,7 @@ function listHtml(hass: HassStates, home: Home, rows: LightRow[], shown: string)
   const offline = states.filter((lamp) => lamp.na).length;
   const sum = on ? say('{n} on', { n: on }) : offline ? say('{n} offline', { n: offline }) : say('All off');
   return html`<div class="ttl"><span>${say('Lights')}<small>${sum}</small></span>
-      <button class="btn" data-rooms="alloff" aria-label=${say('Turn off every light in the home')}>${say('All home lights off')}</button></div>
+      <button class="btn" data-rooms="alloff">${say('All home lights off')}</button></div>
     <div class="rooms">${rows.map((row, i) => roomBarHtml(hass, row, i, row.id === shown))}</div>`;
 }
 

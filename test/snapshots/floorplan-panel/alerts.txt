@@ -387,7 +387,7 @@
 <ha-icon icon="mdi:lock-alert"></ha-icon></div>
 <div id="bd-washer" class="bd wait" aria-label="Empty washer" data-kind="appliance" data-wash="washer" role="button" style="left:8.203%;top:15.833%" tabindex="0" title="Empty washer">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
-<div id="bd-robot" class="bd bad" aria-label="Robot vacuum · Error" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
+<div id="bd-robot" class="bd bad" aria-label="Robot vacuum · Needs help · Error" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Needs help</span></div>
 <div id="vdot-robot" class="vdot" data-dock="robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
@@ -502,19 +502,19 @@
 
 ## Buttons
 [0] data-alert= "Smoke detected · Hallway (+8 more).Smoke detected · Hallway."
-  tap 1: button text "Smoke detected · Hallway"; button class "li bad"; html -0 +56 f82d656e
+  tap 1: button text "Smoke detected · Hallway"; button class "li bad"; html -0 +56 371fe708
     + <dialog class="status" aria-label="Warnings · 9" closedby="none" open="">
     + <header>
     + <span>Warnings · 9</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "9"
-  tap 1: button text "Home"; button class "null"; html -0 +56 f82d656e
+  tap 1: button text "Home"; button class "null"; html -0 +56 371fe708
     + <dialog class="status" aria-label="Warnings · 9" closedby="none" open="">
     + <header>
     + <span>Warnings · 9</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [2] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html -22 +72 fb696768
+  tap 1: html -22 +72 7d00a0b6
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

@@ -399,7 +399,7 @@
 <div class="lamps">
 <div class="lvb all" data-light="bar" data-n="all" style="--lc:255,200,140;--lp:0%"><b></b>
 <button class="lvb-i" aria-label="Toggle Bedroom lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Bedroom brightness" aria-valuenow="0" role="slider" tabindex="0">All lights</span><span class="lvb-v">Off</span>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="All lights · Bedroom brightness" aria-valuenow="0" role="slider" tabindex="0">All lights</span><span class="lvb-v">Off</span>
 <button class="btn round quiet lvb-t" aria-label="Colour of Bedroom lights" data-light="adjust" data-n="all">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div>
 <div class="sec" data-shortcut="climate">

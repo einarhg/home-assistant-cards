@@ -97,7 +97,7 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
   heater(root, hass, heater) {
     const { on, hot, word, short, power, attention } = readHeater(hass, heater);
     if (word) {
-      const label = toned(root, heater, attention ? 'warn' : hot ? 'hot' : '', [word, power].filter(Boolean).join(' · '))?.querySelector('.lbl');
+      const label = toned(root, heater, attention ? 'warn' : hot ? 'hot' : '', [short ?? word, power].filter(Boolean).join(' · '))?.querySelector('.lbl');
       // How much it draws is in its room.
       if (label) write(label, attention ? '!' : short ?? word);
       return;
@@ -116,8 +116,11 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
   vacuum(root, hass, vacuum) {
     // At rest it is only a badge. What exactly it does, and its battery, are in the side panel and in Chores.
     const { cleaning, returning, error, text } = readVacuum(hass, vacuum);
-    const label = toned(root, vacuum, cleaning || returning ? 'act' : error ? 'bad' : '', text)?.querySelector('.lbl');
-    if (label) write(label, error ? say('Needs help') : cleaning ? say('Cleaning') : returning ? say('Going home') : '');
+    const shown = error ? say('Needs help') : cleaning ? say('Cleaning') : returning ? say('Going home') : '';
+    // What stands below it is in its name as it stands there, for whoever says it aloud.
+    const says = text.includes(shown) ? text : `${shown} · ${text}`;
+    const label = toned(root, vacuum, cleaning || returning ? 'act' : error ? 'bad' : '', says)?.querySelector('.lbl');
+    if (label) write(label, shown);
   },
   other(root, hass, device) {
     const { offline, tone, icon, says } = readOther(hass, device);

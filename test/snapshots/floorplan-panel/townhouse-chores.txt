@@ -509,7 +509,7 @@
 <button class="btn" data-cl="dock">
 <ha-icon icon="mdi:home-roof"></ha-icon>Dock</button></div></div>
 <div id="chore-wash" class="cl">
-<dashboard-laundry-panel></dashboard-laundry-panel></div>
+<dashboard-laundry-panel lang="en"></dashboard-laundry-panel></div>
 <div id="device-tab" class="card rc dt"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>

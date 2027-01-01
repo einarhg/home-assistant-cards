@@ -29,6 +29,40 @@ const focused = (page: Page) => page.evaluate(() => {
 const calls = (page: Page) => page.evaluate(() => window.calls.splice(0));
 
 export const accessOnMap: Behavior[] = [
+  {
+    name: 'a button that asks for a second press waits longer for a key than for a finger', scenario: 'townhouse-energy',
+    async check(page) {
+      const charger = page.getByRole('switch', { name: /Charging/ }), armed = page.locator('[data-armed]');
+      await charger.click();
+      await armed.waitFor();
+      await armed.waitFor({ state: 'detached', timeout: 5000 });
+      await charger.focus();
+      await page.keyboard.press('Enter');
+      await armed.waitFor();
+      await page.waitForTimeout(4000);
+      assert.equal(await armed.count(), 1);
+      assert.deepEqual(await calls(page), []);
+      await page.keyboard.press('Enter');
+      assert.equal((await calls(page)).length, 1);
+    },
+  },
+  {
+    name: 'a symbol that is dimmed for a film can’t be reached with a key either, and can again after it', scenario: 'movie-night',
+    async check(page) {
+      const reach = () => page.locator('.over > :is(.bd,.spk)').evaluateAll((all) => all.map((el) => !(el as HTMLElement).inert));
+      assert.ok((await reach()).length && !(await reach()).includes(true));
+      await page.locator('[data-media=close]').click();
+      await page.waitForFunction(() => !window.testCard().root.querySelector('.over > :is(.bd,.spk)[inert]'));
+    },
+  },
+  {
+    name: 'the map says which language it is in', scenario: 'now',
+    async check(page) {
+      assert.equal(await page.evaluate(() => window.testCard().card.lang), 'en');
+      await page.evaluate(() => window.changeHome({ 'home.language': 'is' }));
+      await page.waitForFunction(() => window.testCard().card.lang === 'is');
+    },
+  },
   wholeAt400('lights-rooms', '.tiles .lvb-n'), wholeAt400('climate-rooms', '.tiles .rd-n'), wholeAt400('room-living-cleaning', '#sum1'),
   ...([['lights', '[data-overlay=lights]'], ['climate', '[data-overlay=climate]'], ['home', '#rc-mu [data-pl=lib]']] as const).map(([tab, opener]): Behavior => ({
     name: `no key reaches the plan while something lies over it, and closing goes back to what opened it: ${tab}`, scenario: 'now',

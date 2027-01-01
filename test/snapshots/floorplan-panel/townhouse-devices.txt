@@ -538,7 +538,7 @@
 <div class="k">
 <ha-icon icon="mdi:power"></ha-icon>Charging</div>
 <div class="btns">
-<button class="btn on" aria-checked="true" aria-label="Car charger · Charging" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
+<button class="btn on" aria-checked="true" aria-label="Car charger · Charging · On" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Limit</div>
@@ -723,7 +723,7 @@
 [1] data-e=vacuum.downstairs data-act=more "More"
   tap 1: more-info vacuum.downstairs
 [2] data-wash=dishwasher "Details"
-  tap 1: html -249 +59 7f1c8bd7
+  tap 1: html -249 +59 90f3e7db
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -731,7 +731,7 @@
 [3] data-e=media_player.living_room_tv data-act=more "More"
   tap 1: more-info media_player.living_room_tv
 [4] data-wash=dryer "Details"
-  tap 1: html -249 +59 7f1c8bd7
+  tap 1: html -249 +59 90f3e7db
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

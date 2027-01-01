@@ -506,7 +506,7 @@
 [0] data-tab=home "Home"
   tap 1: nothing
 [1] data-tab=lights "Lights"
-  tap 1: html -25 +111 a1fa3902
+  tap 1: html -25 +111 f3f68a50
     - <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     + <div id="sum2" class="s2">Drag a room to dim its lights</div></div>
     - <button aria-current="page" data-tab="home">
@@ -518,25 +518,25 @@
     - <button data-tab="climate">
     + <button aria-current="page" data-tab="climate">
 [3] data-tab=chores "Chores"
-  tap 1: html -15 +63 4fd8d198
+  tap 1: html -15 +63 c602bb06
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [4] data-alert= ""
-  tap 1: html -0 +13 90634f1d
+  tap 1: html -0 +13 16527303
     + <dialog class="status" aria-label="Home health" closedby="none" open="">
     + <header>
     + <ha-icon icon="mdi:heart-pulse"></ha-icon>
     + <span>Home health</span>
 [5] data-room=0 ""
-  tap 1: button class "floor sel"; html -6 +28 4c690153
+  tap 1: button class "floor sel"; html -6 +28 e235f536
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     + <polygon id="fl-0" class="floor sel" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     - <div id="rc0" class="rchip" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
     + <div id="rc0" class="rchip sel" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
 [6] data-room=1 ""
-  tap 1: button class "floor occ sel"; html -6 +67 0cb06ce6
+  tap 1: button class "floor occ sel"; html -6 +67 b16feed1
     - <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor occ sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip occ" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
@@ -554,25 +554,25 @@
     - <div id="rc3" class="rchip sm" data-room="3" role="button" style="left:32.813%;top:23.125%" tabindex="0">
     + <div id="rc3" class="rchip sm sel" data-room="3" role="button" style="left:32.813%;top:23.125%" tabindex="0">
 [9] data-room=4 ""
-  tap 1: button class "floor sel"; html -6 +49 b8c5f81b
+  tap 1: button class "floor sel"; html -6 +49 4f546fa6
     - <polygon id="fl-4" class="floor" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     + <polygon id="fl-4" class="floor sel" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     - <div id="rc4" class="rchip" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
     + <div id="rc4" class="rchip sel" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
 [10] data-room=5 ""
-  tap 1: button class "floor sel"; html -6 +50 88e6f7f9
+  tap 1: button class "floor sel"; html -6 +50 74b27426
     - <polygon id="fl-5" class="floor" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     + <polygon id="fl-5" class="floor sel" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     - <div id="rc5" class="rchip" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
     + <div id="rc5" class="rchip sel" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
 [11] data-room=6 ""
-  tap 1: button class "floor sel"; html -6 +99 f28ffce2
+  tap 1: button class "floor sel"; html -6 +99 a1cf2b4d
     - <polygon id="fl-6" class="floor" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon id="fl-6" class="floor sel" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
     + <div id="rc6" class="rchip sel" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 [12] data-room=7 ""
-  tap 1: html -15 +63 4fd8d198
+  tap 1: html -15 +63 c602bb06
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -592,13 +592,13 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Right curtain closes</div>
 [16] data-room=0 "Kitchen 23.5° · 33%"
-  tap 1: button class "rchip sel"; html -6 +28 4c690153
+  tap 1: button class "rchip sel"; html -6 +28 e235f536
     - <polygon id="fl-0" class="floor" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     + <polygon id="fl-0" class="floor sel" data-room="0" points="40,260 330,260 330,780 40,780"></polygon>
     - <div id="rc0" class="rchip" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
     + <div id="rc0" class="rchip sel" data-room="0" role="button" style="left:14.453%;top:77.292%" tabindex="0">
 [17] data-room=1 "Living room 22.4° · 39%"
-  tap 1: button class "rchip occ sel"; html -6 +67 0cb06ce6
+  tap 1: button class "rchip occ sel"; html -6 +67 b16feed1
     - <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor occ sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip occ" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
@@ -616,25 +616,25 @@
     - <div id="rc3" class="rchip sm" data-room="3" role="button" style="left:32.813%;top:23.125%" tabindex="0">
     + <div id="rc3" class="rchip sm sel" data-room="3" role="button" style="left:32.813%;top:23.125%" tabindex="0">
 [20] data-room=4 "Bathroom 23.9° · 56%"
-  tap 1: button class "rchip sel"; html -6 +49 b8c5f81b
+  tap 1: button class "rchip sel"; html -6 +49 4f546fa6
     - <polygon id="fl-4" class="floor" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     + <polygon id="fl-4" class="floor sel" data-room="4" points="550,40 810,40 810,260 550,260"></polygon>
     - <div id="rc4" class="rchip" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
     + <div id="rc4" class="rchip sel" data-room="4" role="button" style="left:53.125%;top:23.125%" tabindex="0">
 [21] data-room=5 "Office 21.4° · 35%"
-  tap 1: button class "rchip sel"; html -6 +50 88e6f7f9
+  tap 1: button class "rchip sel"; html -6 +50 74b27426
     - <polygon id="fl-5" class="floor" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     + <polygon id="fl-5" class="floor sel" data-room="5" points="620,390 900,390 900,780 620,780"></polygon>
     - <div id="rc5" class="rchip" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
     + <div id="rc5" class="rchip sel" data-room="5" role="button" style="left:59.375%;top:77.292%" tabindex="0">
 [22] data-room=6 "Bedroom 19.5° · 42%"
-  tap 1: button class "rchip sel"; html -6 +99 f28ffce2
+  tap 1: button class "rchip sel"; html -6 +99 a1cf2b4d
     - <polygon id="fl-6" class="floor" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     + <polygon id="fl-6" class="floor sel" data-room="6" points="900,260 1240,260 1240,780 900,780"></polygon>
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
     + <div id="rc6" class="rchip sel" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 [23] data-room=7 "Laundry Washer ready"
-  tap 1: html -15 +63 4fd8d198
+  tap 1: html -15 +63 c602bb06
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
@@ -648,19 +648,19 @@
 [25] data-kind=lock data-more=lock.demo_front ""
   tap 1: more-info lock.demo_front
 [26] data-kind=appliance data-wash=washer ""
-  tap 1: html -15 +63 4fd8d198
+  tap 1: html -15 +63 c602bb06
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [27] data-dock=robot data-kind=vacuum ""
-  tap 1: html -15 +63 4fd8d198
+  tap 1: html -15 +63 c602bb06
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [28] data-dock=robot ""
-  tap 1: html -15 +63 4fd8d198
+  tap 1: html -15 +63 c602bb06
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

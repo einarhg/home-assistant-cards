@@ -160,7 +160,7 @@ export class LightsPart {
         <span><b>${say(on ? 'Back to the map' : 'All rooms')}</b>
           <small>${this.summary(lit, missing)}</small></span>
         ${haIcon(`mdi:${on ? 'floor-plan' : 'view-grid-outline'}`)}</button>
-      <button class="btn wide" data-rooms="alloff" aria-label=${say('Turn off every light in the home')}>${haIcon('mdi:power')}
+      <button class="btn wide" data-rooms="alloff">${haIcon('mdi:power')}
         <span><b>${say('All off [button]')}</b><small>${say('Whole home')}</small></span></button>`);
   }
 

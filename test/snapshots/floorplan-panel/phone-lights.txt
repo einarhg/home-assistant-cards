@@ -474,7 +474,7 @@
 <div id="lights-all" class="lt">
 <button class="btn wide" aria-expanded="false" data-overlay="lights"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:51%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>All rooms</b><small>10 lamps on · 1 light unavailable</small></span>
 <ha-icon icon="mdi:view-grid-outline"></ha-icon></button>
-<button class="btn wide" aria-label="Turn off every light in the home" data-rooms="alloff">
+<button class="btn wide" data-rooms="alloff">
 <ha-icon icon="mdi:power"></ha-icon><span><b>All off</b><small>Whole home</small></span></button></div>
 <div id="lights-room" class="card lt">
 <div class="rh" style="--g:rgb(255,189,86)">
@@ -487,7 +487,7 @@
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
 <button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div></div>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="All lights · Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div></div>
 <div class="scn" aria-label="Scenes" role="group">
 <button class="btn" data-e="scene.demo_living_room_chill_2" data-light="scene">Chill</button>
 <button class="btn" data-e="scene.demo_living_room_energize" data-light="scene">Energize</button>

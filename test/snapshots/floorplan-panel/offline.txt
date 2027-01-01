@@ -461,13 +461,13 @@
 
 ## Buttons
 [0] data-alert= "Smoke detector offline · Hallway (+7 more).Smoke detector offline · Hallway."
-  tap 1: button text "Smoke detector offline · Hallway"; button class "li warn"; html -0 +46 7ae82d2c
+  tap 1: button text "Smoke detector offline · Hallway"; button class "li warn"; html -0 +46 c7ffe65a
     + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
     + <span>Warnings · 8</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "8"
-  tap 1: button text "Home"; button class "null"; html -0 +46 7ae82d2c
+  tap 1: button text "Home"; button class "null"; html -0 +46 c7ffe65a
     + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
     + <span>Warnings · 8</span>
@@ -503,7 +503,7 @@
     - <div id="rc6" class="rchip" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
     + <div id="rc6" class="rchip sel" data-room="6" role="button" style="left:83.594%;top:77.292%" tabindex="0">
 [7] data-room=7 "Laundry Washer offline"
-  tap 1: html -15 +58 a9f4c9d4
+  tap 1: html -15 +58 3fb66b72
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">

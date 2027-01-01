@@ -515,7 +515,7 @@
 <div class="k">
 <ha-icon icon="mdi:power"></ha-icon>Charging</div>
 <div class="btns">
-<button class="btn on" aria-checked="true" aria-label="Car charger · Charging" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
+<button class="btn on" aria-checked="true" aria-label="Car charger · Charging · On" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Limit</div>
@@ -575,8 +575,8 @@
 [2] data-e=sensor.car_charger_status data-act=more "More"
   tap 1: more-info sensor.car_charger_status
 [3] data-act=set data-id=car-charger data-set=charging data-to=off "On"
-  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 d8614c18
-    - <button class="btn on" aria-checked="true" aria-label="Car charger · Charging" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="sw…
+  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 5b3d7454
+    - <button class="btn on" aria-checked="true" aria-label="Car charger · Charging · On" data-act="set" data-id="car-charger" data-set="charging" data-to="off" rol…
     - <span class="taps" data-other="Tap again">
     - <span>On</span></span></button></div></div>
     + <button class="btn warn" aria-checked="true" aria-label="Tap again: Car charger · Charging · Off" data-act="set" data-armed="" data-id="car-charger" data-set=…

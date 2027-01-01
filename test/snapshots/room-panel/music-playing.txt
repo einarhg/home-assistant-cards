@@ -55,7 +55,7 @@
 ## Buttons
 [0] data-pl=lib ""
   tap 1: html -0 +1
-    + <home-music-library></home-music-library>
+    + <home-music-library lang="en"></home-music-library>
 [1] data-pl=info "Now playing · Lounge Play That Funky MusicWild Cherry · Wild Cherry"
   tap 1: more-info media_player.demo_lounge_audio
 [2] data-pl=seek ""

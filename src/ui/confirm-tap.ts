@@ -4,6 +4,9 @@ import { say } from '../core/say.ts';
 import { html } from './html.ts';
 import type { Attributes } from './html.ts';
 
+/** So long a button waits for a second press that isn't a finger's or a mouse's. */
+const SLOWLY = 20_000;
+
 /** What `armed` is while a button waits. `meaning`: what its second tap would do, for a button that may do something else by then. */
 export const armedKey = (button: string, meaning = '') => (meaning ? `${button} › ${meaning}` : button);
 
@@ -16,6 +19,8 @@ export class ConfirmTap {
   armed: string | null;
   ms: number;
   onExpire: () => void;
+  /** The last press came from a keyboard or a screen reader, where finding the button again takes longer. */
+  private slowly = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** What was armed last, until its time is over: also when it was drawn anew as something else, and no longer waits. */
   private meant: { button: string; meaning: string | undefined } | undefined;
@@ -32,7 +37,9 @@ export class ConfirmTap {
       }
     });
     // Before the tap does what it does: that may arm another button.
-    root?.addEventListener('click', ({ target }) => {
+    root?.addEventListener('click', (event) => {
+      const { target } = event;
+      this.slowly = event.isTrusted && event instanceof MouseEvent && event.detail === 0;
       if (!this.armed || (target instanceof Element && target.closest('[data-armed]'))) return;
       this.armed = null;
       this.onExpire();
@@ -49,7 +56,7 @@ export class ConfirmTap {
     this.timer = setTimeout(() => {
       this.clear();
       this.onExpire();
-    }, this.ms);
+    }, this.slowly ? Math.max(this.ms, SLOWLY) : this.ms);
     return false;
   }
 

@@ -9,7 +9,7 @@
 <div class="split">
 <div id="s-list" class="card list">
 <div class="ttl"><span>Lights<small>10 on</small></span>
-<button class="btn" aria-label="Turn off every light in the home" data-rooms="alloff">All home lights off</button></div>
+<button class="btn" data-rooms="alloff">All home lights off</button></div>
 <div class="rooms">
 <div class="lvb on" data-i="0" data-rooms="bar" style="--lc:255,236,186;--lp:100%"><b></b>
 <button class="btn round lvb-i on" aria-label="Kitchen lights off" data-i="0" data-rooms="switch" style="--c:rgb(var(--lc))">
@@ -93,7 +93,7 @@
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
 <button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="All lights · Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span>
 <button class="btn round quiet lvb-t" aria-label="Colour of Living room lights" data-light="adjust" data-n="all">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div>
 <div class="scn" aria-label="Scenes" role="group">
@@ -355,10 +355,10 @@
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">Bright</div>
 [59] slide data-n=all data-light=bar "All lights 51%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_living_room"],"brightness_pct":67}; button text "All lights 67%"; html -3 +3 77e37273
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_living_room"],"brightness_pct":67}; button text "All lights 67%"; html -3 +3 d2a77311
     - <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%">
     + <div class="lvb on all" data-light="bar" data-n="all" style="--lc: 255,189,86; --lp: 67%;">
-    - <span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span>
+    - <span class="lvb-n" aria-label="All lights · Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span>
     - <span class="lvb-v">51%</span>
 [60] slide data-n=0 data-light=bar "Ceiling 54%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; html -3 +3 4f62df06
