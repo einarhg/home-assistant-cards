@@ -27,6 +27,8 @@ Check `$LASTEXITCODE` before drawing the example. Keep [a separate log per run](
 | `npm test` | Type checks, build, unit tests, Chromium and home checks under [Tests](#tests) |
 | `npm run test:accessibility` | [Accessibility checks and offline test page](#accessibility-on-a-device) |
 | `npm run test:performance` | [Climate history and wall panel measurements](#performance) |
+| `node test/lifecycle.mts` | Gives cards forty other accounts and connections, and looks for subscriptions, listeners and timers that stay, after `npm run build` |
+| `node test/outside.mts` | Draws every scenario with nonsense in the states and answers of Home Assistant. `SEED=7` before it gives other nonsense |
 | `node test/device.mts` | [Measures the cards on a real device](#on-a-real-device), after `npm run build` |
 | `npm run build` | Makes `dist/home-cards.js` |
 | `npm run settings -- check local` | Validate a local [settings folder](../config/README.md#folders) |

@@ -47,9 +47,9 @@ State on 2027-01-01. The grade is provisional: the Home Map isn't measured on a 
 | Part | Done | Open |
 |---|---|---|
 | Baseline | Reports for architecture, performance, bundle and compatibility, with a synthetic baseline | The physical baseline on the reference tablet |
-| State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, one way to share climate, film and music reads and forecasts (`core/shared-work.ts`), viewer-scoped slides, checked poster cache entries and cancellation before downloads | Remaining ownership audit and lifecycle stress checks |
-| Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock, [three change exercises](#change-exercises) | Embedded media lifetimes |
-| Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Checks of Home Assistant's answers and media metadata, a review of what diagnostics contain |
+| State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, one way to share climate, film and music reads and forecasts (`core/shared-work.ts`), viewer-scoped slides, checked poster cache entries and cancellation before downloads | Nothing known. [What lives as long as the page](#what-lives-as-long-as-the-page) is listed, and `test/lifecycle.mts` goes through 23 screens |
+| Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock, [three change exercises](#change-exercises) | Nothing known. `test/lifecycle.mts` has the music, film and photo screens too |
+| Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Nothing known. `test/outside.mts` draws all scenarios with nonsense from outside. Log lines and the texts for an LLM hold no attributes, addresses of pictures, places or free text |
 | Performance | The size budget and the counts of requests are tested. Point samples and windows are compared. The [room panel on a wall panel](#room-panel-on-a-wall-panel) is measured | The budgets that it misses, the Home Map on a tablet, the physical soak |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, two accounts, a weekly coverage report | Account changes, two mounted cards and failing modules there, property and mutation tests, ten full runs in a row |
 | Accessibility | The automated check. Every made-up screen but the room panel's gone through for keyboard reach, visible focus, names, target sizes and 400% zoom, and what it found mended. Short trials by hand on 2027-01-01 with TalkBack on an Android phone and NVDA 2026.3 on Windows: no problems reported | The remaining criteria of WCAG 2.2 AA one by one |
@@ -78,6 +78,19 @@ with [plain glass](cards.md#slow-screens). In milliseconds, median / 95th percen
 All 27 touches in which the finger held still became a tap. With frosted glass the time between frames is 151 ms instead of 17.
 A button answers a press at once with a flash. The rest of a tap is mostly the browser's own layout and painting.
 
+### What lives as long as the page
+
+Reviewed on 2027-01-01. Everything else belongs to a card and goes with it.
+
+| What | Whose it is |
+|---|---|
+| `homeStore` in `home/store.ts`, and the queue of saves in `home/settings-io.ts` | The viewer, the privilege and the connection of now |
+| `selfUpdate` and `troubleNotice` in `ui/` | The page. One subscription, for the connection of now |
+| Forecasts, climate history and recent music (`sharedBy`) | A connection or a module, with the viewer in the key. Gone with the last card that wants it |
+| The film shelf, `posters` and `starter` in `features/films/` | The viewer and the connection of now |
+| The position just sought in a song (`devices/player/player.ts`) | A player, for three seconds |
+| Date formats, languages and what the plan draws once for a floor | Nobody: the same for everybody |
+
 ### Change exercises
 
 Done on 2027-01-01 on `501faba6` in a separate copy that was thrown away. Each had a test of its own, and nothing unrelated failed.
@@ -99,7 +112,10 @@ The order, agreed on 2027-01-01. What is measured on a device comes early, becau
 3. Give climate history, film shelves, recent music and forecasts one shared way to share a request. Check that a dial and a volume slider let go when their card
    leaves the page. Done: they did already, in all three browsers.
 4. Fill the gaps in the tests: account changes, older settings and modules, modules that fail.
-5. Check accessibility by hand, then the independent review.
+5. Check accessibility by hand.
+6. Find what outlives its owner, and what nonsense from outside does. Done: a subscription that stayed with every new connection, failed automations
+   shown to the next account, a room dimmed after the map was gone, and a chart that froze the page over a broken sensor. All are mended.
+7. The independent review.
 
 Rules for this work:
 

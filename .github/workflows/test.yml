@@ -82,6 +82,8 @@ jobs:
       - run: node test/accessibility.mts
       - run: node test/performance.mts
       - run: node test/device.mts --check
+      - run: node test/lifecycle.mts
+      - run: node test/outside.mts
       - run: node test/integration/climate-strategies.mts
       - run: node test/reproducible-build.mts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
