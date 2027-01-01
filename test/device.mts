@@ -5,10 +5,14 @@
 //   node test/device.mts --old test/out/v3.6.1/dist/home-cards.js    compare with another build. Says which address to open
 //   node test/device.mts --new <file>                                measure this one instead of dist/home-cards.js
 //   node test/device.mts --next <file>                               everyday use of one more build, with plain glass
+//   node test/device.mts --cards plain,weather                       only these of its cards
+//   node test/device.mts --then-soak                                 after the measurements, go on until it is stopped. Nobody has to tap for it
+//   node test/device.mts --out <folder>                              results of other builds go somewhere else
 //   node test/device.mts --again                                     start over instead of going on with what there is
 //   node test/device.mts --check                                     only see that the page works, in Chromium on this computer
 //
-// The address with /soak runs until it is stopped and reports every ten minutes. Results are in test/out/device/.
+// The address with /soak runs until it is stopped. It reports every ten minutes, and says every minute that it is there, so that the log tells
+// when a page went away, and whether it was closed, hidden or just gone. Results are in test/out/device/.
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -27,9 +31,10 @@ import { buildHarness } from './harness-bundle.mts';
 import { pictureAt, readCards, settingsOf } from './page.mts';
 
 const args = process.argv.slice(2), check = args.includes('--check');
-const PORT = 8765, OUT = check ? 'test/out/device-check' : 'test/out/device', LOG = `${OUT}/results.jsonl`;
+const PORT = Number(process.env.PORT ?? 8765);
 const option = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
-const old = option('--old'), next = option('--next');
+const OUT = check ? 'test/out/device-check' : option('--out') ?? 'test/out/device', LOG = `${OUT}/results.jsonl`;
+const old = option('--old'), next = option('--next'), thenSoak = args.includes('--then-soak');
 const builds: Record<string, Buffer> = { new: readCards(option('--new')), ...(old && { old: readCards(old) }), ...(next && { next: readCards(next) }) };
 const packed = Object.fromEntries(Object.entries(builds).map(([name, code]) => [name, gzipSync(code)]));
 
@@ -37,11 +42,17 @@ const packed = Object.fromEntries(Object.entries(builds).map(([name, code]) => [
 const PROFILES: Record<string, { trip: number; rate: number }> = {
   home: { trip: 0, rate: Infinity }, near: { trip: 40, rate: Infinity }, far: { trip: 150, rate: 5_000_000 / 8 / 1000 },
 };
-const CARDS: Record<string, { fixture: Fixture; scenario: string; ready: string; config?: Record<string, unknown> }> = {
+interface Card { fixture: Fixture; scenario: string; ready: string; config?: Record<string, unknown>; sky?: 'subtle' }
+const ALL: Record<string, Card> = {
   room: { fixture: room, scenario: 'home-busy', ready: '#lsl' },
   plain: { fixture: room, scenario: 'home-busy', ready: '#lsl', config: { glass: 'plain' } },
+  weather: { fixture: room, scenario: 'home-busy', ready: '#lsl', config: { glass: 'plain' }, sky: 'subtle' },
   map: { fixture: map, scenario: 'weather-snowing-wind', ready: '.rchip' },
 };
+
+const chosen = option('--cards')?.split(',') ?? Object.keys(ALL);
+for (const name of chosen) assert.ok(ALL[name], `there is no ${name}. Known: ${Object.keys(ALL).join(', ')}`);
+const CARDS = Object.fromEntries(chosen.map((name) => [name, ALL[name]!]));
 
 /** Every build in turn, so that a device that gets warm is as warm for each. */
 function cases(): Case[] {
@@ -49,12 +60,12 @@ function cases(): Case[] {
   const add = (kind: Case['kind'], build: string, card: string, profile: string, n: number) => all.push({ id: [kind, build, card, profile, n].join('-'), kind, build, card, profile });
   for (let n = 0; n < starts; n++) for (const card of Object.keys(CARDS)) for (const build of names) add('start', build, card, 'home', n);
   for (let n = 0; n < (check ? 1 : 3); n++) for (const card of Object.keys(CARDS)) for (const build of names) add('use', build, card, 'home', n);
-  for (let n = 0; n < starts; n++) for (const profile of ['near', 'far']) add('start', 'new', 'room', profile, n);
+  if (CARDS.room) for (let n = 0; n < starts; n++) for (const profile of ['near', 'far']) add('start', 'new', 'room', profile, n);
   if (next) for (let n = 0; n < 3; n++) add('use', 'next', 'plain', 'home', n);
-  if (!check) add('touch', next ? 'next' : 'new', 'plain', 'home', 0);
+  if (!check && !thenSoak) add('touch', next ? 'next' : 'new', 'plain', 'home', 0);
   return all;
 }
-const SOAK: Case = { id: 'soak', kind: 'soak', build: next ? 'next' : 'new', card: 'plain', profile: 'home' };
+const SOAK: Case = { id: 'soak', kind: 'soak', build: next ? 'next' : 'new', card: 'weather', profile: 'home' };
 
 type Result = { id: string; times?: Record<string, number[]>; error?: string };
 if (args.includes('--again') || check) rmSync(OUT, { recursive: true, force: true });
@@ -99,8 +110,10 @@ body{display:grid;place-content:center;text-align:center}button{font:inherit;pad
 </head><body><p id="words">A made-up home. Keep the screen on.</p><button>Start</button><script>${script}</script></body></html>`;
 
 function casePage(one: Case) {
-  const { fixture, scenario, ready, config } = CARDS[one.card]!, sc = fixture.scenarios.find(({ name }) => name === scenario)!, tag = sc.tag ?? fixture.tag;
-  const setup = { case: one, ready, rounds: check ? 1 : 10, time: sc.time ?? fixture.time, mount: [tag, { type: `custom:${tag}`, ...sc.config, ...config }, sc.states, { ...sc.hass, settings: settingsOf(sc) }, sc.prep ?? []] };
+  const { fixture, scenario, ready, config, sky } = ALL[one.card]!, sc = fixture.scenarios.find(({ name }) => name === scenario)!, tag = sc.tag ?? fixture.tag;
+  const settings = settingsOf(sc);
+  if (sky && settings) settings.home = { ...settings.home, background_style: sky };
+  const setup = { case: one, ready, rounds: check ? 1 : 10, time: sc.time ?? fixture.time, mount: [tag, { type: `custom:${tag}`, ...sc.config, ...config }, sc.states, { ...sc.hass, settings }, sc.prep ?? []] };
   return `${HEAD}<style>html,body{margin:0;background:#000}body{line-height:1.6}</style><script>window.setup=${inline(setup)}</script><script>${harness}</script>
 <script type="module" src="/card.js?build=${one.build}&profile=${one.profile}"></script><script type="module">${script}</script></head><body></body></html>`;
 }
@@ -112,7 +125,7 @@ const server = createServer((req, res) => {
   if (path === '/' || path === '/soak') return void send('text/html', RUNNER);
   if (path === '/next') {
     const open = left(), soak = searchParams.get('kind') === 'soak';
-    return void send('application/json', JSON.stringify(soak ? { next: SOAK, left: 1 } : { next: open[0], left: open.length }));
+    return void send('application/json', JSON.stringify(soak || thenSoak && !open.length ? { next: SOAK, left: 1 } : { next: open[0], left: open.length }));
   }
   if (path === '/case') {
     const one = [...plan, SOAK].find(({ id }) => id === searchParams.get('id'));
@@ -126,6 +139,19 @@ const server = createServer((req, res) => {
   const { status = 200, contentType = 'text/plain', body } = pictureAt(url);
   res.writeHead(status, { 'Content-Type': contentType }).end(body);
 });
+
+/** When the page of the long run last said that it is there. Three minutes without that are worth a line: a page that is gone can't say so. */
+let beat: number | undefined, silent = false;
+function note(what: object) {
+  const line = JSON.stringify({ at: new Date().toISOString(), ...what });
+  appendFileSync(`${OUT}/soak.jsonl`, line + '\n');
+  console.log('soak', line);
+}
+setInterval(() => {
+  if (beat === undefined || silent || Date.now() - beat < 180_000) return;
+  silent = true;
+  note({ page: 'has gone silent', last: new Date(beat).toISOString() });
+}, 15_000).unref();
 
 async function receive(req: AsyncIterable<Buffer>, res: ServerResponse, path: string) {
   let body = '';
@@ -142,9 +168,15 @@ async function receive(req: AsyncIterable<Buffer>, res: ServerResponse, path: st
     appendFileSync(LOG, JSON.stringify(result) + '\n');
     writeFileSync(`${OUT}/summary.json`, JSON.stringify(summary(), null, 2));
     console.log(`${result.id}: ${result.error ?? 'done'}, ${left().length} left`);
-  } else if (path === '/soak' || path === '/device') {
-    appendFileSync(`${OUT}${path}.jsonl`, JSON.stringify(data) + '\n');
-    console.log(path.slice(1), JSON.stringify(data));
+  } else if (path === '/beat') {
+    if (silent) note({ page: 'is there again' });
+    beat = Date.now();
+    silent = false;
+    writeFileSync(`${OUT}/beat.json`, JSON.stringify({ at: new Date().toISOString(), ...data as object }));
+  } else if (path === '/soak' || path === '/page') note(data as object);
+  else if (path === '/device') {
+    appendFileSync(`${OUT}/device.jsonl`, JSON.stringify(data) + '\n');
+    console.log('device', JSON.stringify(data));
   }
   res.writeHead(204).end();
 }

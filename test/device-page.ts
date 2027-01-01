@@ -163,12 +163,20 @@ async function touch(): Promise<Times> {
   return times;
 }
 
-/** A day on the wall. Every ten minutes it says how much it holds and how even its frames are. It never ends by itself. */
+/**
+ * A day on the wall. Every minute it says that it is there, and how late its timer was at most: what is slow everywhere shows there first. Every ten
+ * it says how much it holds and how even its frames are. It never ends by itself.
+ */
 async function soak(card: string) {
   const errors: string[] = [], { root, card: el } = window.testCard(), from = performance.now();
   window.addEventListener('error', (ev) => errors.push(ev.message));
   window.addEventListener('unhandledrejection', (ev) => errors.push(String(ev.reason)));
+  let late = 0;
   for (let n = 0; ; n++) {
+    if (n % 30 === 0) {
+      void post('/beat', { minutes: Math.round((performance.now() - from) / 60_000), late: Math.round(late), hidden: document.hidden }).catch(() => {});
+      late = 0;
+    }
     touchStates(el, n);
     if (card !== 'map' && n % 30 === 0) {
       const button = root.querySelector('.back') ?? root.querySelector('.lamps');
@@ -188,7 +196,9 @@ async function soak(card: string) {
         slowest: Math.max(...gaps), errors: errors.splice(0),
       }).catch(() => {}); // the computer may be away for a moment
     }
+    const asleep = performance.now();
     await wait(2000);
+    late = Math.max(late, performance.now() - asleep - 2000);
   }
 }
 
@@ -216,6 +226,12 @@ const visible = async () => { while (document.hidden) await wait(500); };
 async function run() {
   const only = own.pathname === '/soak' ? 'soak' : '';
   const words = document.getElementById('words')!;
+  // A page that is closed or hidden can still say so. One that crashes, or whose app is stopped, can't.
+  const say = (page: string) => navigator.sendBeacon('/page', JSON.stringify({ page }));
+  say('opened');
+  window.addEventListener('pagehide', () => say('closed'));
+  document.addEventListener('visibilitychange', () => say(document.hidden ? 'hidden' : 'shown'));
+  for (const kind of ['freeze', 'resume']) document.addEventListener(kind, () => say(kind));
   const { hardwareConcurrency: cores } = navigator, { deviceMemory } = navigator as Navigator & { deviceMemory?: number };
   await post('/device', { agent: navigator.userAgent, width: innerWidth, height: innerHeight, sharp: devicePixelRatio, cores, deviceMemory });
   for (;;) {

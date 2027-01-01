@@ -85,7 +85,9 @@ It measures the room panel, the same with [plain glass](cards.md#room-panel) and
   These taps come from the page. They leave out what the touch screen itself takes.
 - `touch`: somebody taps for a minute, which starts with the first tap. The page waits for that. How late a touch arrives, how far the finger slips, and which taps are lost.
 
-Results are in `test/out/device/summary.json`, in milliseconds. The same address with `/soak` runs until it is stopped and reports every ten minutes.
+Results are in `test/out/device/summary.json`, in milliseconds. The same address with `/soak` runs until it is stopped and reports every ten
+minutes. `soak.jsonl` also says when the page was opened, hidden or closed, and when it went silent without a word, as one that crashes does.
+`--then-soak` goes on with that by itself after the measurements.
 `--check` tries a short round in Chromium on this computer.
 
 Run `node test/integration/climate-strategies.mts` to compare point samples with bounded one-day windows.
