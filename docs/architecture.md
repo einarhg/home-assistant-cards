@@ -443,6 +443,11 @@ a form control invalidates the review. If another client saves again, the next d
 conflicts against the latest settings before accepting a preference. The page uses the outcome to
 update its draft or show the next question.
 
+The editor's `features/setup/page/persistence.ts` snapshots the original base and proposed document
+before asynchronous validation. Undo uses the last successful write as its expected base. The editor
+passes in its session-checked request function and a reload callback. Only a current session can start
+the reload or receive a result. The page owns busy state, error messages and success feedback.
+
 The page store resolves and publishes the home. `home/settings-io.ts` owns dashboard reads and writes,
 including the save queue, conflict checks and optional Home Assistant writer lock.
 An administrator request captures the viewer and connection generation before validation or queueing.

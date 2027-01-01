@@ -2,11 +2,12 @@
 import { viewerId } from '../../../core/ha.ts';
 import type { HassRegistry, HassStates, HassServices } from '../../../core/ha.ts';
 import { say } from '../../../core/say.ts';
-import { syntaxIssue } from '../../../home/modules.ts';
+import { persist } from './persistence.ts';
+import type { EditorChange } from './persistence.ts';
 import { PendingEdits } from './pending.ts';
 import { FirstPage } from './first-page.ts';
 import type { Settings } from '../../../home/settings.ts';
-import { homeStore, saveSettings } from '../../../home/store.ts';
+import { homeStore } from '../../../home/store.ts';
 import type { Ask, SettingsHass } from '../../../home/store.ts';
 import { BaseCard } from '../../../ui/base-card.ts';
 import { html } from '../../../ui/html.ts';
@@ -159,51 +160,58 @@ export abstract class Editing extends BaseCard<object, Hass> {
     };
   }
 
-  /** Saves what is open, and closes it. */
+  /** Only a current editor can publish a result, including after an asynchronous reload. */
+  private async write(change: EditorChange) {
+    const { session } = this;
+    const current = () => session === this.session && this.mayEdit;
+    const result = await this.during(() => persist(change, {
+      ask: this.ask, current, reload: () => homeStore.load(),
+    }), why => { if (change.kind === 'save') this.refusal.why = why; });
+    if (!current()) return;
+    if (!result) {
+      await homeStore.load(); // somebody else may have been first
+      return;
+    }
+    return result.value;
+  }
+
   protected async save() {
     const { opened, session } = this;
-    const [before, room] = [structuredClone(homeStore.settings), opened?.savedId || this.edits.savedRoom];
-    let warning: string | undefined, after: unknown;
+    const room = opened?.savedId || this.edits.savedRoom;
     this.refusal.clear();
-    const done = await this.during(async () => {
-      ({ after, warning } = await this.saveEditor());
-    }, (why) => { this.refusal.why = why; });
-    if (session !== this.session) return;
-    if (!done) return homeStore.load(); // somebody else may have been first
+    const result = await this.write({ kind: 'save', base: this.from, draft: this.read().settings, checkModules: !opened || !!this.pending });
+    if (!result || session !== this.session) return;
     this.close();
     this.first.reset();
-    this.saved = new Saved(before, after, room);
+    this.saved = new Saved(result.before, result.after, room);
     this.redraw();
-    this.toast(warning ?? say('Saved. Every dashboard shows it now'));
+    this.toast(result.warning ?? say('Saved. Every dashboard shows it now'));
   }
 
-  /** Puts the settings back as they were before the last save here. Not over what somebody else has saved since. */
   protected async undo() {
-    const { saved } = this;
+    const { saved, session } = this;
     if (!saved || !this.hass?.callWS) return;
-    await this.during(async () => {
-      const warning = await saveSettings(this.ask, saved.before, { settings: saved.after });
-      this.saved = null;
-      this.toast(warning ?? say('The settings are as they were before'));
-    });
-    await homeStore.load();
+    const result = await this.write({ kind: 'undo', before: saved.before, after: saved.after });
+    if (!result || session !== this.session) return;
+    this.saved = null;
     this.redraw();
+    this.toast(result.warning ?? say('The settings are as they were before'));
   }
 
-  /** Changes something in Home Assistant, while nothing on the page can be pressed. False when that was refused, and `refused` hears why. */
-  protected async during(change: () => Promise<unknown>, refused?: (why: string) => void) {
+  /** Changes something in Home Assistant, while nothing on the page can be pressed. Only a current success returns a value. */
+  protected async during<T>(change: () => Promise<T>, refused?: (why: string) => void) {
     const { session } = this;
     this.saving = true;
     this.redraw();
     try {
-      await change();
-      return session === this.session;
+      const value = await change();
+      return session === this.session ? { value } : undefined;
     } catch (error) {
-      if (session !== this.session) return false;
+      if (session !== this.session) return;
       const why = error instanceof Error ? error.message : say('Home Assistant refused');
       refused?.(why);
       this.toast(say('Not saved: {why}', { why }));
-      return false;
+      return;
     } finally {
       if (session === this.session) {
         this.saving = false;
@@ -243,17 +251,5 @@ export abstract class Editing extends BaseCard<object, Hass> {
       this.firstVersion = firstVersion;
       this.edits.rebase(theirs, settings as Settings);
     } else this.edit(settings);
-  }
-
-  protected async saveEditor() {
-    const { ask, from } = this;
-    const { settings } = this.read();
-    const broken = (!this.opened || this.pending) &&
-      await syntaxIssue(settings);
-    if (broken) throw new Error(say('the module {id} doesn’t run: {why}', { id: broken.id, why: broken.trouble! }));
-    const after = structuredClone(settings);
-    const warning = await saveSettings(ask, after, { settings: from });
-    await homeStore.load();
-    return { warning, after };
   }
 }
