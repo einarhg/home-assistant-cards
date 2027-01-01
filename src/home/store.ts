@@ -106,6 +106,7 @@ async function writeSettings(ask: Ask, settings: unknown, original: unknown) {
 export interface SettingsHass {
   callWS?: Ask;
   connection?: HassConnection | undefined;
+  user?: { id?: string; is_admin?: boolean };
   areas?: Surroundings['areas'];
   config?: ({ time_zone?: string } & UnitSource['config']) | undefined;
   locale?: UnitSource['locale'];
@@ -138,7 +139,7 @@ export class HomeStore {
   /** Counts what there was to show. Only the newest may show, also when an older one still loads its modules. */
   private turn = 0;
   private reading = 0;
-  private cache = KEPT;
+  private cache: string | undefined;
   private hass: SettingsHass | undefined;
   private areas: Surroundings['areas'];
   private profile = '';
@@ -158,7 +159,8 @@ export class HomeStore {
     this.hass = hass;
     const connection = hass.connection ?? hass.callWS;
     const user = viewerId(hass);
-    const cache = user ? KEPT + '-' + user : KEPT;
+    const privilege = hass.user?.is_admin;
+    const cache = user ? KEPT + '-' + JSON.stringify([user, privilege]) : undefined;
     if (cache !== this.cache) {
       this.evict();
       this.turn++;
@@ -285,10 +287,12 @@ export class HomeStore {
 
   /** The browser may refuse storage. The cards then wait for Home Assistant, that is all. */
   private evict() {
+    if (!this.cache) return;
     try { localStorage.removeItem(this.cache); } catch { /* Storage may be forbidden. */ }
   }
 
   private keep(text: string) {
+    if (!this.cache) return;
     try { localStorage.setItem(this.cache, text); } catch { /* full or forbidden */ }
   }
 
@@ -297,7 +301,7 @@ export class HomeStore {
    * answer or its settings have a mistake: a module that hangs would else come back from here on every page, also after it was mended.
    */
   private async restore(last = false, reading = this.reading) {
-    if (this.home) return;
+    if (this.home || !this.cache) return;
     const { turn } = this;
     try {
       const text = localStorage.getItem(this.cache);

@@ -398,6 +398,14 @@ Move it to `src/core/`, `src/ui/`, `src/devices/` or `src/features/` in a commit
 delete the copies. If a card's snapshot changes because the shared version is slightly different, that is fine: say what
 changed.
 
+## Settings cache ownership
+
+The page store keeps its resolved home in memory and caches a successful configuration in the browser for
+an identified viewer. The cache key includes the viewer's account and administrator status. A change in
+either retires the previous settings read and clears the previous home and cache entry. A connection failure
+can still use the working copy for the same viewer. An unidentified viewer reads settings from Home Assistant
+and can use the current page's in-memory copy.
+
 ## Known exceptions
 
 There are none, and none should come. `test/structure-exceptions.json` would list the files that break a rule the tests can check.

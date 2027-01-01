@@ -530,10 +530,13 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'a page opened while Home Assistant is silent, or its settings have a mistake, has the home from before, private modules too', scenario: 'home-now',
   async check(page) {
-    const states = await page.evaluate(async () => {
+    const user = { id: 'resident', is_admin: false };
+    const states = await page.evaluate(async (user) => {
+      const { card } = window.testCard();
+      card.hass = { ...card.hass, user };
       await window.changeHome({ modules: { own: 'export default () => ({});' } });
       return window.testCard().card.hass.states;
-    });
+    }, user);
     const settings = await page.evaluate(() => window.settings) as Settings;
     const buttons = await page.locator('button').count();
     assert.ok(buttons > 5);
@@ -541,14 +544,14 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     slip.rooms.living!.light = 'kitchen';
     for (const answer of [null, slip]) {
       await page.goto(page.url());
-      await page.evaluate(({ states, answer }) => {
+      await page.evaluate(({ states, answer, user }) => {
         window.settings = answer;
-        const hass = window.makeHass(states);
+        const hass = window.makeHass(states, { user });
         const card = document.createElement('room-panel-card') as ReturnType<typeof window.testCard>['card'];
         card.hass = answer ? hass : { ...hass, callWS: () => Promise.reject(new Error('timeout')) };
         card.setConfig({ page: 'home' });
         document.body.append(card);
-      }, { states, answer });
+      }, { states, answer, user });
       await page.waitForFunction((count) => document.body.firstElementChild?.shadowRoot?.querySelectorAll('button').length === count, buttons, { timeout: 5000 });
       const notice = page.locator('.home-cards-notice span');
       assert.match(await notice.textContent() ?? '', answer ? /mistake/ : /last working settings/);

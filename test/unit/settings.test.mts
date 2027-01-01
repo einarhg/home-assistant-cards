@@ -427,7 +427,7 @@ function browserStorage(t: TestContext) {
 test('the page draws from the copy the browser kept, with its settings, and the same ones from Home Assistant change nothing', async (t) => {
   browserStorage(t);
   const settings = readSettings('studio');
-  const hass = { callWS: async () => ({ [SETTINGS_KEY]: settings }) };
+  const hass = { user: { id: 'resident' }, callWS: async () => ({ [SETTINGS_KEY]: settings }) };
   const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
   new HomeStore().connect(hass);
   await settle();
@@ -453,7 +453,7 @@ test('a home with private modules has the copy to fall back to, but Home Assista
     const store = new HomeStore();
     const seen: (string | undefined)[] = [];
     store.subscribe(() => seen.push(store.home?.rooms[0]?.name));
-    store.connect({ callWS: async () => {
+    store.connect({ user: { id: 'resident' }, callWS: async () => {
       if (!settings) throw new Error('timeout');
       return { [SETTINGS_KEY]: settings };
     } });

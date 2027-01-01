@@ -6,6 +6,7 @@ import type { Ask } from '../../src/home/store.ts';
 const named = (name: string) => ({ version: 2, rooms: { loft: { name } } });
 const page = (name: string) => ({ [SETTINGS_KEY]: named(name) });
 const tick = () => new Promise((done) => setImmediate(done));
+const currentHome = (store: HomeStore) => store.home;
 
 test('the latest settings read wins over old data, errors and removal', async () => {
   for (const answer of [page('Older'), {}, new Error('Late')]) {
@@ -62,7 +63,7 @@ function storage(t: TestContext) {
 test('a confirmed deletion evicts the old home, and units and time zone update in place', async (t) => {
   const kept = storage(t);
   let data: unknown = page('Studio');
-  const store = new HomeStore(), hass = { callWS: async () => data };
+  const store = new HomeStore(), hass = { user: { id: 'resident' }, callWS: async () => data };
   store.connect(hass);
   await tick();
   assert.equal(store.home?.units.temperature, '°C');
@@ -117,6 +118,44 @@ test('a new viewer never starts with the previous viewer’s cached home', async
   assert.equal(second.home, undefined);
   await tick();
   assert.deepEqual(second.settings, named('two'));
+});
+
+test('an unidentified viewer neither restores nor writes the old shared cache', async (t) => {
+  const kept = storage(t);
+  kept.set('home-cards-settings', JSON.stringify([named('Previous viewer'), {}]));
+  const pending = Promise.withResolvers<unknown>();
+  const store = new HomeStore();
+  store.connect({ callWS: () => pending.promise });
+  assert.equal(currentHome(store), undefined);
+  pending.resolve(page('Current home'));
+  await tick();
+  assert.equal(store.home?.rooms[0]?.name, 'Current home');
+  assert.deepEqual([...kept.keys()], ['home-cards-settings']);
+});
+
+test('a privilege change clears the previous home and supersedes its pending reads', async (t) => {
+  const kept = storage(t);
+  const store = new HomeStore();
+  const old = Promise.withResolvers<unknown>(), next = Promise.withResolvers<unknown>();
+  let reply = Promise.resolve<unknown>(page('Administrator'));
+  const callWS = () => reply;
+  store.connect({ user: { id: 'same', is_admin: true }, callWS });
+  await tick();
+  assert.equal(store.home?.rooms[0]?.name, 'Administrator');
+  assert.equal(kept.size, 1);
+  reply = old.promise;
+  const pending = store.load();
+  reply = next.promise;
+  store.connect({ user: { id: 'same', is_admin: false }, callWS });
+  assert.equal(currentHome(store), undefined);
+  assert.equal(store.settings, undefined);
+  assert.equal(kept.size, 0);
+  old.resolve(page('Obsolete'));
+  await pending;
+  assert.equal(currentHome(store), undefined);
+  next.resolve(page('Resident'));
+  await tick();
+  assert.equal(store.home?.rooms[0]?.name, 'Resident');
 });
 
 test('independent clients share the configured script even if the edit removes it', async () => {
