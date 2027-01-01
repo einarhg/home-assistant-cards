@@ -5,14 +5,14 @@
 
 import { draw, html } from '../../ui/html.ts';
 import { bindPressFeedback } from '../../ui/press.ts';
-import { barHtml, itemsHtml, openedHtml, searchHtml, topHtml } from './browser-view.ts';
-import { fields, pictureUrl } from '../../core/ha.ts';
+import { barHtml, errorMessage, itemsHtml, message, openedHtml, searchHtml, topHtml } from './browser-view.ts';
+import { pictureUrl } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import type { MediaItem } from '../../core/media.ts';
 import { say } from '../../core/say.ts';
-import { shuffleCall } from '../../devices/player/player.ts';
 import type { Folder, LibraryHass, PlayerModule } from '../../devices/player/types.ts';
 import { MusicFolders } from './folders.ts';
+import { send } from './turns.ts';
 import { CSS, EMBEDDED_CSS } from './browser-styles.ts';
 
 /** The tabs beside the library's folders. Recent comes first when embedded. */
@@ -29,15 +29,6 @@ interface Node extends Folder {
   item?: MediaItem;
   root?: true;
 }
-
-const errorMessage = (error: unknown, fallback: string) => {
-  if (error instanceof Error) return error.message || fallback;
-  const message = fields(error).message;
-  return typeof message === 'string' && message ? message : fallback;
-};
-
-/** What the list says when it has no items. */
-const message = (text: string) => html`<div class="msg">${text}</div>`;
 
 class MusicLibrary extends HTMLElement {
   declare readonly shadowRoot: ShadowRoot;
@@ -94,7 +85,8 @@ class MusicLibrary extends HTMLElement {
       if (!(target instanceof HTMLInputElement)) return;
       this.query = target.value;
       clearTimeout(this.typingTimer);
-      this.typingTimer = setTimeout(() => this.search(), 500);
+      if (this.query.trim().length < 2) this.search();
+      else this.typingTimer = setTimeout(() => this.search(), 500);
     });
   }
 
@@ -228,8 +220,10 @@ class MusicLibrary extends HTMLElement {
     const q = this.query.trim();
     const seq = ++this.newest;
     this.limit = PAGE;
+    clearTimeout(this.typingTimer);
     if (q.length < 2) {
       this.found = null;
+      this.failure = '';
       this.loading = false;
       this.draw();
       return;
@@ -257,11 +251,11 @@ class MusicLibrary extends HTMLElement {
     const { latest: hass, library } = this;
     if (!hass?.callService || !library || !item) return;
     const { mode, cache, entity } = this;
+    const open = () => this.cache === cache;
     // What was tapped plays on when the window closes, but not for another viewer or on another player.
-    const wanted = () => cache.matches(this.latest, this.entity, this.library), open = () => this.cache === cache;
-    const order = shuffle == null ? undefined : hass.callService(...shuffleCall(this.entity, shuffle));
-    const accepted = Promise.resolve(order).catch(() => {})
-      .then(() => wanted() ? hass.callService?.(...library.play(entity, item, mode === 'add')) : undefined)
+    const { sent, wanted } = send({ hass, library, player: entity, item, add: mode === 'add', shuffle },
+      () => cache.matches(this.latest, this.entity, this.library));
+    const accepted = sent
       .then(() => {
         if (!wanted()) return false;
         if (!open()) return true;
@@ -273,7 +267,7 @@ class MusicLibrary extends HTMLElement {
         return true;
       })
       .catch((e: unknown) => {
-        if (!open()) return false;
+        if (!open() || !wanted()) return false;
         this.toast(say('Could not play: {why}', { why: errorMessage(e, say('error')) }), true);
         return false;
       });
@@ -329,9 +323,7 @@ class MusicLibrary extends HTMLElement {
         break;
       case 'clear':
         this.query = '';
-        this.found = null;
-        ++this.newest;
-        this.draw();
+        this.search();
         this.box?.focus();
         break;
       default:

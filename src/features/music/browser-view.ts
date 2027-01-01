@@ -1,5 +1,6 @@
 // The music library's items and bar: tiles, track rows and groups.
 
+import { fields } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import type { MediaItem } from '../../core/media.ts';
 import { say, sayWord } from '../../core/say.ts';
@@ -90,7 +91,9 @@ export function itemsHtml(items: MediaItem[], { limit, grid, ...view }: ItemView
   const groups = new Map<string, MediaItem[]>();
   for (const item of items) {
     const kind = CLASS_ICONS[item.media_class ?? ''] ? item.media_class! : 'directory';
-    groups.set(kind, [...(groups.get(kind) ?? []), item]);
+    const group = groups.get(kind);
+    if (group) group.push(item);
+    else groups.set(kind, [item]);
   }
   const list: unknown[] = [];
   for (const [kind, heading] of GROUPS) {
@@ -158,3 +161,13 @@ export function topHtml({ tabs, tab, open, search, adding, head }: Omit<Bar, 'ta
 export const openedHtml = (item: MediaItem, view: ItemView) => html`<div class="dhead">${thumbHtml(item, view)}<div class="dn">${item.title}</div>
   <button class="btn go" data-a="playall">${ICONS.play}${say('Play')}</button>
   <button class="btn" data-a="shuffle">${ICONS.shuffle}${say('Shuffle')}</button></div>`;
+
+/** What went wrong, in the words of Home Assistant if it has any. */
+export const errorMessage = (error: unknown, fallback: string) => {
+  if (error instanceof Error) return error.message || fallback;
+  const message = fields(error).message;
+  return typeof message === 'string' && message ? message : fallback;
+};
+
+/** What the list says when it has no items. */
+export const message = (text: string) => html`<div class="msg">${text}</div>`;

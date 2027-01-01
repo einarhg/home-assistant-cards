@@ -306,6 +306,10 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls`. The standalone page is in `cards/lights-panel/` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
 | Run a request or a subscription once for all who want the same at that moment | `SharedWork` in `core/shared-work.ts`, with `sharedBy` for one of each connection or module. The key says for whom: put the viewer in it (`viewerScope`) |
+| Let what is picked last on a player win over a start that takes longer | `send` and `takeTurn` in `features/music/turns.ts` |
+| Know how a command went: accepted, refused, forbidden, or unknown because no answer came | `tryService` in `core/ha.ts`. What is unknown is never sent again by itself |
+| Know whether the order of names in the settings is on the screen | `isOrdered` in `home/order.ts` |
+| Say where something is in the settings without a name that somebody wrote | `plainPath`, `problemLine` in `features/setup/plain-path.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, `daysOf` for the days of a forecast by the hour, and `ClimateHistory` for a day, week or month of the rooms' sensors and thermostats |
 | Read official weather warnings | `weatherAlerts` in `devices/weather-alerts.ts` |
 | Load the averages of hours long past, or what something was at some times | `hourlyAverages`, `statesAt` in `core/history.ts` |
@@ -476,7 +480,9 @@ either retires the previous settings read and clears the previous home and cache
 and before are removed. A connection failure
 can still use the working copy for the same viewer. An unidentified viewer reads settings from Home Assistant
 and can use the current page's in-memory copy.
-Once replaced, a connection cannot reclaim the store through a later update from an old card.
+Once replaced, a connection cannot reclaim the store through a later update from an old card. The card
+asks `homeStore.isRetired` before it takes such an update, draws with it or sends a command. A check for
+newer cards ends with the connection that asked for it.
 
 ## Film shelf requests
 

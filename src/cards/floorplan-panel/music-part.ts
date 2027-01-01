@@ -4,7 +4,7 @@
 import type { HassStates } from '../../core/ha.ts';
 import { openMoreInfo, stateObj } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
-import { bindPlayer, libraryOf, playerNow, speakerName } from '../../features/music/music.ts';
+import { bindPlayer, libraryOf, playerNow, speakerName, takeTurn } from '../../features/music/music.ts';
 import { devicesOf, mainPlayer } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
 import { bindHold } from '../../ui/hold.ts';
@@ -31,6 +31,9 @@ export class MusicPart {
   private picked: string | null = null;
   /** The speaker the music is moving to, for a while. */
   private pending: { id: string; until: number } | null = null;
+
+  /** Whether the last speaker that was picked still counts. */
+  private newest: (() => boolean) | undefined;
 
   constructor(card: HomeMap) {
     this.card = card;
@@ -87,11 +90,11 @@ export class MusicPart {
     const { card } = this;
     const from = this.player();
     if (!e || e === from) return;
-    const state = stateObj(card.hass, from)?.state;
+    const state = stateObj(card.hass, from)?.state, isNewest = this.newest = from ? takeTurn(from) : undefined;
     if (this.module && from && (state === 'playing' || state === 'paused')) {
       let call;
       try { call = this.module.move(from, e, state === 'playing'); } catch { return card.toast(say('Command failed')); }
-      if (!(await card.call(...call))) return;
+      if (!(await card.call(...call)) || isNewest !== this.newest || !isNewest?.()) return;
       card.toast(say('Moving the music to {name}', { name: speakerName(card.home, card.hass, e) }));
     }
     this.pending = { id: e, until: Date.now() + 15000 };

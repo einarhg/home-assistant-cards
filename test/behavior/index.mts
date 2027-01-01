@@ -30,6 +30,7 @@ import { roomEnlarged } from './room-enlarged.mts';
 import { mapSky, pageWeather } from './sky.mts';
 import { accessOnMap, accessOnPanel, accessOnSmallCards, reachOnPhone } from './access.mts';
 import { keysOnMap, reminderOnGreeting, reminderOnPanel } from './keys.mts';
+import { inTurnOnMap, inTurnOnSmallCards } from './in-turn.mts';
 import { sameParts } from './parts.mts';
 import { levelsShow, pickedOnMap, readable } from './readable.mts';
 import { photosOnMap, photosOnPanel } from './photos.mts';
@@ -37,7 +38,7 @@ import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from '.
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn'), ...sameParts('settings', 'dock', 'parts-worn')],
-  'fancy-cards': [...fancyCards, ...smallCards, ...compatibility, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films, ...filmShelf, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
+  'fancy-cards': [...fancyCards, ...smallCards, ...compatibility, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...inTurnOnSmallCards, ...films, ...filmShelf, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
     ...readable('washer-running', 'vacuum-docked', 'films-break', 'films-tv-off', 'films-shelf', 'films-shelf-away', 'devices-townhouse', 'heating'),
     ...sameParts('films-break', 'films-shelf', 'devices-townhouse', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
   'room-panel': [...roomPanel, ...dailyOnPanel, ...photosOnPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights', 'movie-shelf'),
@@ -49,7 +50,7 @@ export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'home-health': [...homeHealth, ...largerTextOnHealth, ...readable('health'), ...sameParts('health')],
   'laundry-panel': [...laundryPanel, ...applianceButtons('ready', (press) => `[data-a=w${press}]`), ...readable('waiting', 'error'), ...sameParts('ready', 'waiting')],
   'floorplan-panel': [...floorplanPanel, ...statusWindow, ...mapSky, ...mapActions, ...mapFloors, ...roomEnlarged, ...chores, ...deviceTabs, ...mapTabs, ...dailyOnMap, ...rightTargetOnMap, ...accessOnMap, ...keysOnMap, ...reachOnPhone,
-    ...filmsOnMap, ...photosOnMap, ...largerTextOnMap, ...pickedOnMap,
+    ...filmsOnMap, ...inTurnOnMap, ...photosOnMap, ...largerTextOnMap, ...pickedOnMap,
     ...readable('townhouse-security', 'townhouse-energy', 'townhouse-devices', 'alerts', 'room-living', 'lights-rooms', 'climate-room-large', 'chores-cleaning', 'library', 'phone-heart'),
     ...levelsShow('lights-rooms'), ...sameParts('townhouse-security', 'townhouse-energy', 'energy-empty', 'now', 'day-busy', 'room-living', 'room-bedroom', 'lights', 'lights-rooms', 'climate', 'climate-rooms', 'climate-room-large', 'chores',
       'chores-cleaning', 'library', 'film', 'movie-night', 'music-rest', 'phone', 'phone-chores', 'phone-heart', 'phone-settings', 'townhouse-devices')],

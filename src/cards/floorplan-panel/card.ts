@@ -288,8 +288,14 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     return this.planOf(hass).signature(this.music.speakers(), close, this.lights.showing) + this.climate.signature() + this.clean.signature();
   }
 
-  /** How much a heater draws is in the name of its badge, and changes too often to draw the map for it. */
-  override quietUpdate() { drawKind(this.shadowRoot, this.model, 'heater'); }
+  /**
+   * How much a heater draws is in the name of its badge, and changes too often to draw the map for it. What is opened over the map looks at more
+   * than the map does, and decides by itself whether to draw.
+   */
+  override quietUpdate() {
+    drawKind(this.shadowRoot, this.model, 'heater');
+    this.media.setHass(this.hass);
+  }
 
   /** The page for this floor. It is drawn once, and then its parts draw what is in it. */
   private build() {

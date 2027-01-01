@@ -1,4 +1,4 @@
-import { spoken } from '../../core/say.ts';
+import { say, spoken } from '../../core/say.ts';
 import { defineMusicLibrary } from './browser.ts';
 import type { LibraryHass, PlayerModule } from '../../devices/player/types.ts';
 import { BOTTOM_EDGE, TOP_EDGE } from '../../ui/styles.ts';
@@ -15,7 +15,7 @@ export function openLibrary(
 ) {
   defineMusicLibrary();
   const browser = document.createElement('home-music-library');
-  const backdrop = inline ? browser : wrap(browser);
+  const backdrop = inline ? undefined : wrap(browser), opener = focused();
   let closed = false;
   const onKey = (ev: KeyboardEvent) => {
     if (ev.key === 'Escape') close();
@@ -23,9 +23,11 @@ export function openLibrary(
   function close() {
     if (closed) return;
     closed = true;
-    backdrop.remove();
+    backdrop?.close();
+    (backdrop ?? browser).remove();
     document.removeEventListener('keydown', onKey);
     onClose();
+    if (backdrop && opener?.isConnected) opener.focus({ preventScroll: true });
   }
   browser.addEventListener('library-close', close);
   browser.addEventListener('library-played', close);
@@ -34,11 +36,21 @@ export function openLibrary(
   browser.toggleAttribute('still', card.shadowRoot.host.hasAttribute('still'));
   browser.entity = playerId;
   browser.library = library;
-  if (!inline) backdrop.addEventListener('click', (ev) => {
+  backdrop?.addEventListener('click', (ev) => {
     if (ev.target === backdrop) close();
   });
-  (inline ? card.shadowRoot : document.body).appendChild(backdrop);
+  // The browser's own way to close a dialog, such as Back on a phone.
+  backdrop?.addEventListener('cancel', (ev) => {
+    ev.preventDefault();
+    close();
+  });
+  if (backdrop) document.body.append(backdrop);
+  else card.shadowRoot.append(browser);
   browser.hass = hass;
+  if (backdrop) {
+    backdrop.showModal();
+    browser.shadowRoot?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+  }
   return { setHass(h: LibraryHass | undefined) { browser.hass = h; }, close };
 }
 
@@ -50,10 +62,20 @@ export function libraryElement() {
   return library;
 }
 
+/** What has the focus, also inside of a card. */
+function focused() {
+  let at = document.activeElement;
+  while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+  return at instanceof HTMLElement ? at : undefined;
+}
+
+/** A dialog over the whole page: nothing behind it can be reached. */
 function wrap(browser: HTMLElement) {
-  const backdrop = document.createElement('div');
+  const backdrop = document.createElement('dialog');
+  backdrop.setAttribute('aria-label', say('Music library'));
   backdrop.setAttribute('style', [
     'position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center',
+    'width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:inherit',
     `box-sizing:border-box;padding:${TOP_EDGE} 0 ${BOTTOM_EDGE}`,
     '-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)',
   ].join(';'));

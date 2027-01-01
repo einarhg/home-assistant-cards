@@ -9,7 +9,9 @@ import { filmLights, presetCall, presetsHtml } from '../../features/films/lights
 import type { Preset } from '../../features/films/lights.ts';
 import { filmHtml } from '../../features/films/player.ts';
 import { readyShelf } from '../../features/films/shelf.ts';
-import { deckHtml, libraryElement, libraryOf, playerHtml, readPlayer, RecentMusic, restHtml, restTile, speakerName } from '../../features/music/music.ts';
+import {
+  deckHtml, libraryElement, libraryOf, playerHtml, readPlayer, RecentMusic, restHtml, restTile, speakerName, takeTurn,
+} from '../../features/music/music.ts';
 import type { Played } from '../../features/music/music.ts';
 import { mainPlayer } from '../../home/home.ts';
 import { closeButton } from '../../ui/close.ts';
@@ -101,6 +103,7 @@ export class MediaPart {
     if (!item || !module || !id) return;
     let call;
     try { call = module.play(id, item, false); } catch { return card.toast(say('Command failed')); } // the home's own module: Home settings says why
+    takeTurn(id);
     this.toSpeaker(cover);
     void card.report(card.call(...call), say('Playing {title}', { title: item.title }));
   }
@@ -129,6 +132,12 @@ export class MediaPart {
     // Where the panel is below the plan, the menu for films slides it up. Anything else shows on the plan, which the panel may cover.
     if (opened === 'film' && card.matches('.compact,.isport,.stacked')) revealMenu(root, '#media-film');
     else root.getElementById('root')?.scrollTo({ top: 0, behavior: still(root) ? 'auto' : 'smooth' });
+  }
+
+  /** Goes with every update: the menu for films has helpers of its own, and the library has to know whose it is. */
+  setHass(hass: HomeMap['hass']) {
+    if (this.movie) this.movie.hass = hass;
+    if (this.library) this.library.hass = hass;
   }
 
   draw() {
