@@ -95,6 +95,8 @@ The frontend job uses the minimum Home Assistant version from the setup guide an
 It provisions a disposable container, registers the single-file resource, onboards a fictional administrator and signs in
 a second account with ordinary permissions. Chromium verifies the initial settings view, mounts every card, checks
 access to settings and tests a settings write, stale edit refusal, resident WebSocket reconnection and reload.
+An error or a rejection that nobody handled fails the check. `test/integration/rejections.mts` lists the few that Home Assistant's own
+frontend leaves behind, by version: they are printed and don't count. Add one only after showing that it isn't from the cards.
 The frontend job uploads its log for each version. To reproduce with Docker and Playwright Chromium installed,
 build first and run `node test/integration/frontend.mts 2026.12.3`. The test binds a random loopback port,
 generates temporary credentials and removes the container and its volumes on exit.

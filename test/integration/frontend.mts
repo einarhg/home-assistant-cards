@@ -6,6 +6,7 @@ import { readSettings } from '../../config/load.mts';
 import { cardTags } from '../card-tags.mts';
 import { saveSettings } from '../../src/home/settings-io.ts';
 import { withHost } from './frontend-host.mts';
+import { watchRejections } from './rejections.mts';
 
 const settings = readSettings('example');
 const changed = readSettings('studio');
@@ -97,19 +98,8 @@ await withHost(process.argv[2] ?? '', async url => {
           }
         });
       });
-      await page.addInitScript(() => {
-        window.addEventListener('unhandledrejection', ({ reason }) => {
-          const summary = reason && typeof reason === 'object'
-            ? { code: reason.code, message: reason.message, stack: reason.stack }
-            : { code: typeof reason };
-          console.info('Fixture rejection ' + JSON.stringify(summary));
-        });
-      });
-      page.on('console', message => {
-        const text = message.text();
-        if (text.startsWith('Fixture rejection ')) console.log(account, stage, text);
-      });
-      page.on('pageerror', error => errors.push(`${account} during ${stage}: ${error.stack ?? error.message}`));
+      await watchRejections(page, process.argv[2], text => console.log(account, stage, text));
+      page.on('pageerror', error => errors.push(`${account} during ${stage}: ${error.stack || error.message || 'a rejection, described above'}`));
     }
     let disconnectResident: (() => void) | undefined;
     await visitor.routeWebSocket(url.replace('http:', 'ws:') + '/api/websocket', socket => {
