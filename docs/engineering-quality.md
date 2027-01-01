@@ -50,16 +50,34 @@ State on 2027-01-01. The grade is provisional: nothing has been measured on a wa
 | State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, shared climate, film and music reads, shared forecasts with bounded retries, viewer-scoped slides, checked poster cache entries and cancellation before downloads | Remaining ownership audit and lifecycle stress checks |
 | Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock | Panel gestures and embedded media lifetimes, three change exercises |
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Checks of Home Assistant's answers and media metadata, a review of what diagnostics contain |
-| Performance | The size budget and the counts of requests are tested. Point samples and windows are compared | Every budget in time, rendering on the tablet, the physical soak |
+| Performance | The size budget and the counts of requests are tested. Point samples and windows are compared | Every budget in time, rendering on the tablet and a room panel, the physical soak |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, two accounts, a weekly coverage report | Account changes, two mounted cards and failing modules there, property and mutation tests, ten full runs in a row |
 | Accessibility | The automated check | TalkBack, NVDA, keyboard alone and 400% zoom by hand |
-| Delivery | A pinned Node, builds that come out the same, checked links in the guides | Actions pinned by commit, fixtures of older settings and modules |
+| Delivery | A pinned Node, GitHub's actions pinned by commit, builds that come out the same, checked links in the guides | Fixtures of older settings and modules |
 
 Branch coverage of the unit tests reaches 90% in `store.ts`, `settings-io.ts`, `watch.ts`, `merge.ts`, `shelf.ts` and `earlier.ts`.
 The focused `page-action.test.mts` run covers 100% of branches in `action.ts` and 94.44% in `navigation.ts`.
 The seven cases in `editor-persistence.test.mts` cover 100% of branches in `persistence.ts`, including
 retirement before a save and rejection of invalid module syntax before any request.
 The last recorded results for `home/modules.ts` (87%), `devices/registry.ts` and `starter.ts` (89%) are below target.
+
+### What comes next
+
+The order, agreed on 2027-01-01. What is measured on a device comes early, because it can change what is worth building.
+
+1. Review the work since `f347c4c9` and pin the actions. Done: four faults found and mended.
+2. Measure `v3.6.1` and the candidate on a wall tablet, a room panel and a Windows desktop. Do the three change exercises.
+3. Give climate history, film shelves, recent music and forecasts one shared way to share a request. Finish the thermostat dial and volume gestures.
+4. Fill the gaps in the tests: account changes, older settings and modules, modules that fail.
+5. Check accessibility by hand, then the independent review.
+
+Rules for this work:
+
+- A part is open or has evidence that can be looked up. There are no percentages, and no grade before the review.
+- Who wrote a change doesn't review it for the final assessment.
+- Split a file further only where a change exercise or a fault shows that it is needed.
+- The ten full runs in a row are those of ordinary pushes to `main`. A failed one starts the count again.
+- Randomized tests are for merging and normalizing settings. Mutation testing runs once on those and on saving, not with every change.
 
 ## Acceptance criteria
 
@@ -126,7 +144,7 @@ Compare bounded point samples, shared requests, bounded historical windows and p
 count, transferred bytes, completion time, concurrency, main-thread work, server load and accuracy. Aim for at
 least 60% fewer cold monthly requests when an equivalent strategy meets the latency and payload budgets.
 Verify missing values, attribute changes, unit conversions, retention limits and daylight-saving transitions.
-Profile the tablet before rendering changes. Exercise media, climate, panels, floor changes, browser
+Profile the tablet before rendering changes. The soak needs a device whose screen stays on: a page on a dark screen stops. Exercise media, climate, panels, floor changes, browser
 backgrounding, connection interruptions and configuration refreshes in the physical soak. Record retained
 heap, nodes, canvas allocation, listeners, responsiveness and errors. Investigate any missed budget and record
 the justification and acceptance decision if a target needs to change.
