@@ -69,3 +69,18 @@ test('retiring during reload suppresses success feedback', async () => {
   writer.reload = async () => { writer.current = () => false; };
   assert.equal(await persist({ kind: 'save', base: settings('Den'), draft: settings('Study'), checkModules: false }, writer), undefined);
 });
+
+test('an editor retired before save does not validate, write or reload', async () => {
+  const { writer, events } = fixture();
+  writer.current = () => false;
+  const result = await persist({ kind: 'save', base: settings('Den'), draft: settings('Study'), checkModules: true }, writer);
+  assert.equal(result, undefined);
+  assert.deepEqual(events, []);
+});
+
+test('invalid private module syntax blocks the proposed snapshot before any request', async () => {
+  const { writer, events } = fixture();
+  const draft = { ...settings('Study'), modules: { fictional: 'export const broken = ;' } };
+  await assert.rejects(persist({ kind: 'save', base: settings('Den'), draft, checkModules: true }, writer), /fictional/);
+  assert.deepEqual(events, []);
+});

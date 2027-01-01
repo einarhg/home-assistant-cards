@@ -315,7 +315,13 @@ export const filmShelf: Behavior[] = [
     async check(page) {
       const kept = await page.evaluate(() => localStorage.getItem('home-cards-shelf')!);
       assert.doesNotMatch(kept, /https?:|Token|authSig/);
-      const sizes = await page.locator('.poster img').evaluateAll((all) => all.map((img) => [(img as HTMLImageElement).naturalWidth, img.getAttribute('src')!.slice(0, 15)]));
+      // Capture the initial set immediately. A data URL can still be decoding when the menu opens.
+      const sizes = await page.locator('.poster img').evaluateAll(all => Promise.all(all.map(async img => {
+        if (!(img instanceof HTMLImageElement)) throw new Error('Expected a poster image');
+        const format = img.getAttribute('src')?.slice(0, 15);
+        await img.decode();
+        return [img.naturalWidth, format];
+      })));
       assert.deepEqual(sizes, Array.from({ length: 7 }, () => [240, 'data:image/jpeg']));
       const again = await page.evaluate(async () => {
         const { card } = window.testCard(), other = document.createElement(card.localName) as typeof card;

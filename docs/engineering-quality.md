@@ -57,6 +57,8 @@ State on 2027-01-01. The grade is provisional: nothing has been measured on a wa
 
 Branch coverage of the unit tests reaches 90% in `store.ts`, `settings-io.ts`, `watch.ts`, `merge.ts`, `shelf.ts` and `earlier.ts`.
 The focused `page-action.test.mts` run covers 100% of branches in `action.ts` and 94.44% in `navigation.ts`.
+The seven cases in `editor-persistence.test.mts` cover 100% of branches in `persistence.ts`, including
+retirement before a save and rejection of invalid module syntax before any request.
 The last recorded results for `home/modules.ts` (87%), `devices/registry.ts` and `starter.ts` (89%) are below target.
 
 ## Acceptance criteria
