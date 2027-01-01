@@ -16,7 +16,8 @@ let n = 0;
 function folder(t: TestContext) {
   const name = `test-source-${process.pid}-${n++}`, path = folderOf(name);
   assert.ok(!existsSync(path));
-  t.after(() => rmSync(path, { recursive: true, force: true }));
+  // Windows may still look at a new file, and refuses for a moment.
+  t.after(() => rmSync(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   writeSettings(name, {
     version: 2, rooms: {}, modules: { robot: 'export default () => ({});' },
     home: { adapters: [{ id: 'bowl', kind: 'other', parameters: [{ id: 'empty' }] }] },
