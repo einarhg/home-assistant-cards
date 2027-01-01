@@ -18,8 +18,9 @@ const WIDE = 360, TALL = 240;
 /** `of`: whose shelf it is. */
 interface Kept { of: string; at: number; items: ShelfItem[]; pictures: Record<string, string> }
 
-/** A picture that Home Assistant itself has. Any other shows as the module gives it. */
+/** A picture that Home Assistant itself has. Any other shows as the module gives it: an address, or the picture itself. */
 const isOwn = ({ thumbnail }: ShelfItem) => localPicture(thumbnail);
+const OTHER = /^(https?:\/\/|data:image\/|blob:)/i;
 
 async function small(url: string) {
   const image = new Image();
@@ -105,7 +106,7 @@ export class Posters {
 
   /** What to show for it now, if there is a picture. */
   of(item: ShelfItem, of = this.kept?.of) {
-    if (!isOwn(item)) return item.thumbnail && /^https?:\/\//i.test(item.thumbnail) ? item.thumbnail : undefined;
+    if (!isOwn(item)) return item.thumbnail && OTHER.test(item.thumbnail) ? item.thumbnail : undefined;
     return this.kept?.of === of ? this.kept?.pictures[item.media_content_id] : undefined;
   }
 

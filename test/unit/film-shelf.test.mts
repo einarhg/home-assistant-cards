@@ -147,6 +147,8 @@ test('posters are made small one after the other, kept without an address, and o
   await first.take(hass, key, [own(1), own(2), own(3), other], 1000);
   assert.deepEqual(made, [1, 2].map((n) => `/api/plex_image_proxy/demo/${n}?authSig=test`));
   assert.deepEqual([own(1), own(2), own(3), other].map((one) => first.of(one)), [copy(1), copy(2), undefined, 'https://jelly.test/5?key=secret']);
+  assert.equal(first.of(own(6, copy(6))), copy(6), 'a module may have the picture itself');
+  assert.equal(first.of(own(7, 'javascript:alert(1)')), undefined);
   assert.doesNotMatch(Object.values(store).join(), /secret|authSig/);
   const second = posters();
   assert.equal(second.recall('another'), undefined);
