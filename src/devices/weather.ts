@@ -5,7 +5,7 @@ import { numberText, say, sayWord } from '../core/say.ts';
 import { cap } from '../core/text.ts';
 import { HOUR, midnights } from '../core/time.ts';
 import type { When } from '../core/time.ts';
-import { stateOf, stopSubscription, viewerScope } from '../core/ha.ts';
+import { stateOf, stopSubscription, viewerId, viewerScope } from '../core/ha.ts';
 import type { HassConnection, HassStates } from '../core/ha.ts';
 import type { Home } from '../home/home.ts';
 import { outsideReading } from '../home/rooms.ts';
@@ -195,6 +195,43 @@ export function subscribeForecast(
   };
 }
 
+interface ForecastStream {
+  listeners: Set<(entries: ForecastEntry[]) => void>;
+  latest?: ForecastEntry[];
+  stop: () => void;
+}
+
+// Keep only active streams. A viewer without a stable identity gets a private stream.
+const forecasts = new WeakMap<HassConnection, Map<string, ForecastStream>>();
+
+function joinForecast(hass: ForecastHass, connection: HassConnection, viewer: string | undefined, id: string, type: ForecastType,
+  receive: (entries: ForecastEntry[]) => void) {
+  const streams = viewer ? forecasts.get(connection) ?? new Map<string, ForecastStream>() : new Map<string, ForecastStream>();
+  if (viewer) forecasts.set(connection, streams);
+  const key = JSON.stringify([viewer, id, type]);
+  let stream = streams.get(key);
+  if (!stream) {
+    const created: ForecastStream = { listeners: new Set(), stop: () => {} };
+    streams.set(key, created);
+    created.stop = subscribeForecast(hass, id, type, entries => {
+      created.latest = entries;
+      for (const listener of [...created.listeners]) {
+        if (created.listeners.has(listener)) listener(entries);
+      }
+    });
+    stream = created;
+  }
+  stream.listeners.add(receive);
+  return {
+    latest: stream.latest,
+    leave() {
+      if (!stream.listeners.delete(receive) || stream.listeners.size) return;
+      streams.delete(key);
+      stream.stop();
+    },
+  };
+}
+
 // Keep subscriptions scoped to a connection and weather entity, including YAML edits.
 export class ForecastFeed {
   private viewer = '';
@@ -214,17 +251,22 @@ export class ForecastFeed {
 
   connect(hass: ForecastHass | undefined, id?: string) {
     const connection = hass?.connection, viewer = viewerScope(hass);
-    const available = id && hass?.states?.[id] && connection?.subscribeMessage;
-    if (available && this.connection === connection && this.id === id && this.viewer === viewer) return;
+    if (!id || !hass?.states?.[id] || !connection?.subscribeMessage) return this.close();
+    if (this.connection === connection && this.id === id && this.viewer === viewer) return;
     this.close();
-    if (!available) return;
     this.viewer = viewer;
     this.connection = connection;
     this.id = id;
-    this.stops = this.types.map((type) => subscribeForecast(hass, id, type, (forecast) => {
-      this.data[type] = forecast;
-      this.redraw();
-    }));
+    const scope = viewerId(hass) ? viewer : undefined;
+    for (const type of this.types) {
+      const { latest, leave } = joinForecast(hass, connection, scope, id, type, forecast => {
+        this.data[type] = forecast;
+        this.redraw();
+      });
+      this.stops.push(leave);
+      if (latest) this.data[type] = latest;
+    }
+    if (Object.keys(this.data).length) this.redraw();
   }
 
   close() {

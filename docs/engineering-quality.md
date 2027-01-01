@@ -47,7 +47,7 @@ State on 2027-01-01. The grade is provisional: nothing has been measured on a wa
 | Part | Done | Open |
 |---|---|---|
 | Baseline | Reports for architecture, performance, bundle and compatibility, with a synthetic baseline | The physical baseline on the reference tablet |
-| State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, shared climate, film and music reads, bounded weather retries, viewer-scoped slides, checked poster cache entries and cancellation before downloads | Remaining ownership audit and shared forecast subscription review |
+| State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, shared climate, film and music reads, shared forecasts with bounded retries, viewer-scoped slides, checked poster cache entries and cancellation before downloads | Remaining ownership audit and lifecycle stress checks |
 | Controllers | Checked actions of the settings page, one owner for each clock | Drafts and navigation of the settings page, overlays and previews of Home Map, resting and gestures of Room panel, the three change exercises |
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Checks of Home Assistant's answers and media metadata, a review of what diagnostics contain |
 | Performance | The size budget and the counts of requests are tested. Point samples and windows are compared | Every budget in time, rendering on the tablet, the physical soak |
