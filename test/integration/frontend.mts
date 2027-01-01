@@ -80,7 +80,22 @@ await withHost(process.argv[2] ?? '', async url => {
     owner.setDefaultTimeout(15_000);
     visitor.setDefaultTimeout(15_000);
     const errors: string[] = [];
-    for (const page of [owner, visitor]) page.on('pageerror', error => errors.push(error.message));
+    let stage = 'administrator setup';
+    for (const [account, page] of [['administrator', owner], ['resident', visitor]] as const) {
+      await page.addInitScript(() => {
+        window.addEventListener('unhandledrejection', ({ reason }) => {
+          const summary = reason && typeof reason === 'object'
+            ? { code: reason.code, message: reason.message, stack: reason.stack }
+            : { code: typeof reason };
+          console.info('Fixture rejection ' + JSON.stringify(summary));
+        });
+      });
+      page.on('console', message => {
+        const text = message.text();
+        if (text.startsWith('Fixture rejection ')) console.log(account, stage, text);
+      });
+      page.on('pageerror', error => errors.push(`${account} during ${stage}: ${error.stack ?? error.message}`));
+    }
     let disconnectResident: (() => void) | undefined;
     await visitor.routeWebSocket(url.replace('http:', 'ws:') + '/api/websocket', socket => {
       const server = socket.connectToServer();
@@ -99,6 +114,7 @@ await withHost(process.argv[2] ?? '', async url => {
     await saveSettings(message => ask(owner, message), settings, { settings: undefined });
     await allCards(owner, url);
 
+    stage = 'resident login';
     const created = await ask(owner, { type: 'config/auth/create', name: resident.name, group_ids: ['system-users'], local_only: true });
     const { user } = created as { user: { id: string } };
     await ask(owner, { type: 'config/auth_provider/homeassistant/create', user_id: user.id, username: resident.username, password: resident.password });
@@ -107,10 +123,13 @@ await withHost(process.argv[2] ?? '', async url => {
     assert.notEqual(residentUser.id, ownerUser.id);
     await allCards(visitor, url);
     await assert.rejects(ask(visitor, save(settingsPath, { home_cards: changed, views: [settingsView] })), /unauthorized/i);
+    stage = 'WebSocket reconnection';
     const reconnected = visitor.waitForEvent('websocket');
     assert.ok(disconnectResident);
     disconnectResident();
     await reconnected;
+    await ask(visitor, { type: 'get_config' });
+    stage = 'settings save and reload';
     await saveSettings(message => ask(owner, message), changed, { settings });
     await assert.rejects(saveSettings(message => ask(owner, message), settings, { settings }), /changed the settings meanwhile/i);
     await allCards(visitor, url);
