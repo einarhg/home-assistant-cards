@@ -85,6 +85,10 @@ function otherWarning(hass: HassStates | undefined, device: Other): Warning | un
     ...(readOther(hass, device).offline && { silent: true }) };
 }
 
+/** A door, a window, a garage door or a gate, from the state of its sensor or its motor. */
+export const openingState = (state: string) => (['on', 'open'].includes(state) ? 'open' : ['off', 'closed'].includes(state) ? 'closed'
+  : ['opening', 'closing'].includes(state) ? 'moving' : 'offline');
+
 /** Whether a device that guards the home answers and rests. One on Security that says nothing may be a window that stands open. */
 export function rests(hass: HassStates | undefined, device: Other) {
   const { entity, module, tab } = device, state = stateOf(hass, entity), said = readOther(hass, device);
@@ -93,9 +97,9 @@ export function rests(hass: HassStates | undefined, device: Other) {
     // The home's own module knows best what it means.
     if (module) return moduleOf(device).id === module && ['', 'good'].includes(said.tone);
     // A window on Security is one that has to be closed. One that only shows in its room may stand open.
-    if (isContact(hass, entity)) return state === 'off';
+    if (isContact(hass, entity)) return openingState(state) === 'closed';
   }
-  return isAlarmPanel(entity) ? alarmRests(state) : isSiren(entity) ? state !== 'on' : !entity.startsWith('cover.') || state === 'closed';
+  return isAlarmPanel(entity) ? alarmRests(state) : isSiren(entity) ? state !== 'on' : !entity.startsWith('cover.') || openingState(state) === 'closed';
 }
 
 /**
@@ -104,6 +108,8 @@ export function rests(hass: HassStates | undefined, device: Other) {
  */
 export const isCalm = (hass: HassStates | undefined, home: Home) => devicesOf(home, 'lock').every(({ entity }) => stateOf(hass, entity) === 'locked')
   && devicesOf(home, 'camera').every(device => readCamera(hass, device).quiet)
+  // A curtain may be open. A cover on Security is a garage door or a gate.
+  && devicesOf(home, 'cover').every(({ entity, tab }) => tab !== 'security' || openingState(stateOf(hass, entity)) === 'closed')
   && devicesOf(home, 'other').every((device) => rests(hass, device));
 
 /** Something is wrong, or may be soon: more than a reminder. */

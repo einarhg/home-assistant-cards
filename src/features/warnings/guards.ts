@@ -14,7 +14,7 @@ import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { sectionHtml } from '../../ui/section.ts';
 import { BAD, px, SOFT, WARN } from '../../ui/styles.ts';
-import { rests } from './warnings.ts';
+import { openingState, rests } from './warnings.ts';
 
 type Hass = HassStates | undefined;
 type Tone = '' | 'warn' | 'bad';
@@ -51,9 +51,6 @@ const cameraState = (hass: Hass, device: Device<'camera'>): State => {
   const { active, quiet } = readCamera(hass, device);
   return active ? 'seeing' : quiet ? 'clear' : 'offline';
 };
-/** A door, a window or a gate. */
-const openingState = (state: string): State => (['on', 'open'].includes(state) ? 'open' : ['off', 'closed'].includes(state) ? 'closed'
-  : ['opening', 'closing'].includes(state) ? 'moving' : 'offline');
 
 /** Where a device is counted. Nothing for one that only speaks for itself: its row says how it is. */
 function placeOf(hass: Hass, device: Device): readonly [Group, State] | undefined {

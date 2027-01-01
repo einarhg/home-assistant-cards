@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import type { HassStates } from '../../src/core/ha.ts';
 import { detectorsOf } from '../../src/devices/detector.ts';
 import { guards, isAtRest } from '../../src/features/warnings/guards.ts';
-import { byUrgency, warnings } from '../../src/features/warnings/warnings.ts';
+import { summaryLine } from '../../src/features/warnings/summary.ts';
+import { byUrgency, isCalm, warnings } from '../../src/features/warnings/warnings.ts';
 import { readHome } from '../../src/home/home.ts';
 
 const home = (devices: unknown[]) => {
@@ -62,4 +63,21 @@ test('the warnings are told apart by urgency, in their own order, and what is in
   assert.equal(found.length, byUrgency(found).reduce((sum, { items }) => sum + items.length, 0));
   assert.equal(byUrgency(found)[0]!.items[0], found[0], 'the first one is that of the headline');
   assert.deepEqual(byUrgency([]), []);
+});
+
+test('nobody is told that all is quiet while a garage door on Security isn’t closed, whichever kind it is. A curtain may be open', () => {
+  for (const kind of ['cover', 'other']) {
+    for (const [tab, states_] of [['security', ['open', 'opening', 'closing', 'unavailable', 'unknown', undefined]], [undefined, kind === 'cover' ? [] : ['open']]] as const) {
+      const all = home([{ id: 'lock', kind: 'lock', name: 'Front', entity: 'lock.a' }, { id: 'garage', kind, name: 'Garage', entity: 'cover.g', ...(tab && { tab }) }]);
+      const at = (state?: string) => states({ 'lock.a': 'locked', ...(state && { 'cover.g': state }) });
+      const greets = (state?: string) => summaryLine(at(state), all, { hour: 14, lights: 0, forecast: [], maintenance: 0, warnings: [], roomOf: () => undefined } as never).text;
+      assert.match(greets('closed'), /All quiet/);
+      for (const state of states_) {
+        assert.doesNotMatch(greets(state), /All quiet/, `${kind} ${state}`);
+        assert.doesNotMatch(said(at(state), all).join(), /1 closed/);
+      }
+    }
+  }
+  const curtain = home([{ id: 'curtain', kind: 'cover', name: 'Curtain', entity: 'cover.c', room: 'hall' }]);
+  assert.equal(isCalm(states({ 'cover.c': 'open' }), curtain), true);
 });
