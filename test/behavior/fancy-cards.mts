@@ -1,7 +1,26 @@
 import assert from 'node:assert/strict';
+import { leaveHolding } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const fancyCards: Behavior[] = [{
+  name: 'a card that leaves the page while its volume is held still shows what plays when it is back', scenario: 'music-playing',
+  async check(page) {
+    await leaveHolding(page, '.pl-v', 'away');
+    await page.evaluate(() => {
+      const { card } = window.testCard(), { hass } = card;
+      card.hass = { ...hass, states: Object.fromEntries(Object.entries(hass.states).map(([id, state]) =>
+        [id, id.startsWith('media_player.') && state ? { ...state, attributes: { ...state.attributes, media_title: 'Another Song' } } : state])) };
+    });
+    await page.locator('.pl-t', { hasText: 'Another Song' }).first().waitFor();
+  },
+}, {
+  name: 'a dial that leaves the page while it is held sets nothing when it is back', scenario: 'climate-now',
+  async check(page) {
+    await leaveHolding(page, '.hit', 'there');
+    await page.waitForTimeout(700); // a target is sent after a moment
+    assert.deepEqual(await page.evaluate(() => window.calls), []);
+  },
+}, {
   name: 'the list of all devices locks a door, asks twice before a switch, and leaves the rest to Home Assistant’s details', scenario: 'devices-townhouse',
   async check(page) {
     const room = (name: string) => page.locator('.dev-room', { has: page.locator('h3', { hasText: name }) });

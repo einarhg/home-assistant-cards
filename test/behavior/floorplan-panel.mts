@@ -746,11 +746,13 @@ export const floorplanPanel: Behavior[] = [
         const { card } = window.testCard(), { callService } = card.hass;
         Object.assign(el, { hass: { ...card.hass, callService: async (...call: Parameters<typeof callService>) => {
           await callService(...call);
-          await new Promise((answered) => setTimeout(answered, 900));
+          await new Promise((answer) => window.addEventListener('answer', answer, { once: true }));
         } } });
       });
       await library.locator('.th').first().click();
-      await library.waitFor({ state: 'detached', timeout: 850 });
+      await library.waitFor({ state: 'detached' });
+      assert.equal(await page.locator('#toast.on').count(), 0, 'Home Assistant has not answered yet');
+      await page.evaluate(() => window.dispatchEvent(new Event('answer')));
       await page.locator('#toast.on', { hasText: 'Playing Evening' }).waitFor();
     },
   },

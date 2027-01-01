@@ -1,9 +1,21 @@
 // The home's buttons and the player in the side panel of the Home Map.
 import assert from 'node:assert/strict';
-import { setState, singleTap } from './common.mts';
+import { leaveHolding, setState, singleTap } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const mapActions: Behavior[] = [
+  {
+    name: 'a card that leaves the page while its volume is held still shows what plays when it is back', scenario: 'day-busy',
+    async check(page) {
+      await leaveHolding(page, '.pl-v', 'away');
+      await page.evaluate(() => {
+        const { card } = window.testCard(), { hass } = card;
+        card.hass = { ...hass, states: Object.fromEntries(Object.entries(hass.states).map(([id, state]) =>
+          [id, id.startsWith('media_player.') && state ? { ...state, attributes: { ...state.attributes, media_title: 'Another Song' } } : state])) };
+      });
+      await page.locator('.pl-t', { hasText: 'Another Song' }).first().waitFor();
+    },
+  },
   {
     name: 'a tap on the badge of a metered heater slides in its room, and the screen stays where it is', scenario: 'heater-heating',
     async check(page) {

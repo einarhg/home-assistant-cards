@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import type { Settings } from '../../config/load.mts';
 import { roomlessDetectors } from '../fixtures/room-panel.mts';
 import { CAST } from '../states.mts';
-import { fitsPanel, fitsPhone, inNoTime, rollingTap, setState, SMOKE } from './common.mts';
+import { fitsPanel, fitsPhone, inNoTime, leaveHolding, rollingTap, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'movie-shelf', 'movie-shelf-lights', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm', 'alarm-simple'].map(fitsPanel),
@@ -405,6 +405,13 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.equal(await page.locator('[data-group=floor] .lvb-v').textContent(), '100%');
     await set(SMOKE, 'on');
     assert.ok(await page.locator('.danger').isVisible());
+    assert.deepEqual(await page.evaluate(() => window.calls), []);
+  },
+}, {
+  name: 'a dial that leaves the page while it is held sets nothing when it is back', scenario: 'home-now',
+  async check(page) {
+    await leaveHolding(page, '.hit', 'there');
+    await page.waitForTimeout(700); // a target is sent after a moment
     assert.deepEqual(await page.evaluate(() => window.calls), []);
   },
 }, {

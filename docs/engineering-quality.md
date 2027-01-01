@@ -47,8 +47,8 @@ State on 2027-01-01. The grade is provisional: nothing has been measured on a wa
 | Part | Done | Open |
 |---|---|---|
 | Baseline | Reports for architecture, performance, bundle and compatibility, with a synthetic baseline | The physical baseline on the reference tablet |
-| State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, shared climate, film and music reads, shared forecasts with bounded retries, viewer-scoped slides, checked poster cache entries and cancellation before downloads | Remaining ownership audit and lifecycle stress checks |
-| Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock, [three change exercises](#change-exercises) | Panel gestures and embedded media lifetimes |
+| State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, one way to share climate, film and music reads and forecasts (`core/shared-work.ts`), viewer-scoped slides, checked poster cache entries and cancellation before downloads | Remaining ownership audit and lifecycle stress checks |
+| Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock, [three change exercises](#change-exercises) | Embedded media lifetimes |
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Checks of Home Assistant's answers and media metadata, a review of what diagnostics contain |
 | Performance | The size budget and the counts of requests are tested. Point samples and windows are compared | Every budget in time, rendering on the tablet and a room panel, the physical soak |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, two accounts, a weekly coverage report | Account changes, two mounted cards and failing modules there, property and mutation tests, ten full runs in a row |
@@ -78,8 +78,9 @@ None of them shows that a file has to be split further.
 The order, agreed on 2027-01-01. What is measured on a device comes early, because it can change what is worth building.
 
 1. Review the work since `f347c4c9` and pin the actions. Done: four faults found and mended.
-2. Measure `v3.6.1` and the candidate on a wall tablet, a room panel and a Windows desktop. Do the three change exercises.
-3. Give climate history, film shelves, recent music and forecasts one shared way to share a request. Finish the thermostat dial and volume gestures.
+2. Measure `v3.6.1` and the candidate on a room panel, a device that shows the Home Map and a Windows desktop. Do the three change exercises. The exercises are done.
+3. Give climate history, film shelves, recent music and forecasts one shared way to share a request. Check that a dial and a volume slider let go when their card
+   leaves the page. Done: they did already, in all three browsers.
 4. Fill the gaps in the tests: account changes, older settings and modules, modules that fail.
 5. Check accessibility by hand, then the independent review.
 
@@ -133,6 +134,7 @@ finishes or the viewer, target or selected film changes.
 ## Performance acceptance
 
 Use a low-powered Android wall tablet and Windows desktop with identical builds and fictional configurations.
+A budget counts on the device that shows that card: a small room panel isn't judged by the Home Map.
 Record the model, memory, OS, browser or WebView, screen resolution, refresh rate and power settings. Use
 the deterministic fixture, 40 ms round-trip latency, and 150 ms round-trip latency at 5 Mbps. Collect at least
 30 cold starts and 100 representative interactions per candidate. Report median and p95, timing local feedback
