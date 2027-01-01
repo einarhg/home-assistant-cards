@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { chromium } from 'playwright';
 import type { Page } from 'playwright';
 import { readSettings } from '../../config/load.mts';
+import { earlier } from '../earlier.mts';
 import { cardTags } from '../card-tags.mts';
 import { saveSettings } from '../../src/home/settings-io.ts';
 import { withHost } from './frontend-host.mts';
@@ -15,7 +16,11 @@ const resident = { name: 'Fixture resident', username: 'fixture-resident', passw
 const settingsPath = 'home-cards', dashboardPath = 'fixture-cards';
 const settingsView = { path: 'settings', title: 'Settings', type: 'panel', cards: [{ type: 'custom:home-settings-card' }] };
 const cards = cardTags.map(tag => ({ type: 'custom:' + tag }));
-const dashboard = { views: [{ path: 'all', title: 'Fixture cards', type: 'masonry', cards }] };
+const appliance = earlier.find(example => example.release === '3.6.1')!;
+const dashboard = { views: [
+  { path: 'all', title: 'Fixture cards', type: 'masonry', cards },
+  { path: 'pair', title: 'Two appliances', type: 'masonry', cards: [appliance.card, appliance.card] },
+] };
 const save = (path: string, config: object) => ({ type: 'lovelace/config/save', url_path: path, config });
 
 async function onboard(url: string) {
@@ -66,6 +71,28 @@ async function ask(page: Page, message: object): Promise<unknown> {
   }, message);
   if (!reply.ok) throw Object.assign(new Error(reply.code), { code: reply.code });
   return reply.value;
+}
+
+// Keep the same tab, cookies and card caches. Drop only the disposable frontend login,
+// then authenticate through the real sign-in form again.
+async function switchAccount(page: Page, url: string, account: typeof admin) {
+  await page.evaluate(() => {
+    localStorage.removeItem('hassTokens');
+    sessionStorage.removeItem('hassTokens');
+  });
+  await page.goto('about:blank');
+  return login(page, url, account);
+}
+
+async function pair(page: Page, url: string, status: string, recovery = false) {
+  await page.goto(url + '/' + dashboardPath + '/pair' + (recovery ? '?disable_home_modules' : ''));
+  const labels = page.locator('fancy-washer-card .status');
+  await labels.nth(1).waitFor({ state: 'attached' });
+  assert.equal(await labels.count(), 2);
+  for (const index of [0, 1]) {
+    await labels.nth(index).filter({ hasText: status }).waitFor({ state: 'attached' });
+  }
+  assert.deepEqual((await labels.allTextContents()).map(text => text.trim()), [status, status]);
 }
 
 async function allCards(page: Page, url: string) {
@@ -142,6 +169,32 @@ await withHost(process.argv[2] ?? '', async url => {
     await allCards(visitor, url);
     const persisted = await ask(visitor, { type: 'lovelace/config', url_path: settingsPath, force: true });
     assert.deepEqual((persisted as { home_cards: unknown }).home_cards, changed);
+    stage = 'private module failure on two mounted cards';
+    const broken = { ...appliance.settings, modules: {
+      'home-connect': 'export default () => ({ read() { throw new Error("fixture read failed"); } });',
+    } };
+    const failed = owner.waitForEvent('console', message => message.type() === 'error' &&
+      message.text().includes('Device module "home-connect"') && message.text().includes('fixture read failed'));
+    await saveSettings(message => ask(owner, message), broken, { settings: changed });
+    await Promise.all([failed, pair(owner, url, 'Offline')]);
+
+    stage = 'corrected module and recovery mode';
+    await saveSettings(message => ask(owner, message), appliance.settings, { settings: broken });
+    await pair(owner, url, 'Error');
+    await pair(owner, url, 'Offline', true);
+    await pair(owner, url, 'Error');
+
+    stage = 'administrator to resident in the same tab';
+    const switched = await switchAccount(owner, url, resident);
+    assert.equal(switched.id, residentUser.id);
+    assert.equal(switched.is_admin, false);
+    await pair(owner, url, 'Error');
+    await assert.rejects(ask(owner, save(settingsPath, { home_cards: changed, views: [settingsView] })), /unauthorized/i);
+    stage = 'resident back to administrator in the same tab';
+    const returned = await switchAccount(owner, url, admin);
+    assert.equal(returned.id, ownerUser.id);
+    assert.equal(returned.is_admin, true);
+    await saveSettings(message => ask(owner, message), changed, { settings: appliance.settings });
     assert.deepEqual(errors, []);
     console.log(`Home Assistant ${process.argv[2]} authenticated frontend verified with ${cardTags.length} cards and two accounts`);
   } finally {
