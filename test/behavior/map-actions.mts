@@ -5,6 +5,20 @@ import type { Behavior } from './common.mts';
 
 export const mapActions: Behavior[] = [
   {
+    name: 'a room that is being dimmed on the plan stays as it is when the map leaves the page', scenario: 'lights',
+    async check(page) {
+      const box = (await page.locator('.rchip', { hasText: 'Living room' }).boundingBox())!;
+      await page.mouse.move(box.x + 10, box.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 60, box.y + 10, { steps: 4 });
+      await page.locator('.rchip.held').waitFor();
+      await page.evaluate(() => { window.testCard().card.remove(); });
+      await page.mouse.move(box.x + 120, box.y + 10);
+      await page.mouse.up();
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
     name: 'a card that leaves the page while its volume is held still shows what plays when it is back', scenario: 'day-busy',
     async check(page) {
       await leaveHolding(page, '.pl-v', 'away');

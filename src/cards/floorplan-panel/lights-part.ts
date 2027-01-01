@@ -90,6 +90,9 @@ export class LightsPart {
     return row ? { rows: this.rows, row } : undefined;
   }
 
+  /** Ends a drag over the plan without a command: the map leaves the page, or starts over. */
+  letGo = () => {};
+
   /** A finger that went down at `x` moves sideways over a room of the plan: its light follows. */
   drag(index: number, ev: PointerEvent, x: number) {
     const { card } = this;
@@ -107,15 +110,20 @@ export class LightsPart {
       level = clamp(Math.round(from + ((e.clientX - x) / span) * 100), 0, 100);
       card.previewLights(ids, level);
     };
-    const end = (e: PointerEvent) => {
-      if (e.pointerId !== ev.pointerId) return;
+    const release = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
       chip?.classList.remove('held');
+    };
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== ev.pointerId) return;
+      release();
       if (e.type === 'pointerup' && level !== from) void setBrightness(card, brightnessTargets(card.hass, ids), level);
       card.previewLights(null);
     };
+    this.letGo();
+    this.letGo = release;
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);

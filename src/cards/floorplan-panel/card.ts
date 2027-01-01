@@ -208,6 +208,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   resetData() {
     this.sheet.meters.stop();
     this.sheet.lights.reset();
+    this.lights.letGo();
     this.overlay.close({ atOnce: true });
     this.#lightPreview.reset();
     this.glow.live = false;
