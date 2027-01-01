@@ -420,6 +420,10 @@ Room panel owns its one-second updates. Each uses `core/interval.ts` to keep rep
 and releases its timer in `stop()`.
 
 In `cards/floorplan-panel/`, `layers.ts` decides what Back closes and whether anything is open.
+`selection.ts` owns the selected floor, open sheet and room last picked for Lights or Climate.
+Changing floors closes the sheet. Changing tabs leaves the last pick available. Resetting the
+home clears both and selects the configured floor or the first available one. Rooms without a
+shape appear in every floor's list. The card coordinates overlay cleanup, robot tracking and redraws.
 `light-preview.ts` applies temporary brightness to a copy of the displayed states and owns the delay
 after release. Resetting the map cancels that delay. In `cards/room-panel/`, `pages.ts` owns temporary
 page selection and equipment fallbacks. The card handles dashboard navigation and resets the selection

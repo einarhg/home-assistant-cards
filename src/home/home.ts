@@ -346,9 +346,12 @@ export const lightGroups = (home: Pick<Home, 'rooms'>) => lightRooms(home).flatM
 
 /** The devices of a kind, in the order of the settings. */
 export const devicesOf = <K extends Kind>(home: Home, kind: K) => home.devices.filter((d) => d.kind === kind) as Device<K>[];
+/** Rooms without a shape have no floor and can appear in every floor's list. */
+export const floorForRoom = (floors: readonly Floor[], room: string | undefined) =>
+  floors.find(floor => floor.rooms.some(({ id }) => id === room));
 /** The floor a device is on: its room's, or the first one. */
 export const floorOf = (home: Home, device: Pick<Device, 'room'>) =>
-  home.floors.find((floor) => floor.rooms.some(({ id }) => id === device.room?.id)) ?? home.floors[0];
+  floorForRoom(home.floors, device.room?.id) ?? home.floors[0];
 /** The devices of a kind in a room. */
 export const devicesIn = <K extends Kind>(home: Home, roomId: string, kind: K) => devicesOf(home, kind).filter((d) => d.room?.id === roomId);
 const GUARDS: readonly Kind[] = ['camera', 'lock', 'door', 'smoke', 'carbon-monoxide', 'gas', 'leak'];

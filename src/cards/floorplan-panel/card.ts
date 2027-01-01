@@ -7,7 +7,7 @@ import { readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { daysOf, ForecastFeed } from '../../devices/weather.ts';
 import { devicesOf, floorOf } from '../../home/home.ts';
-import type { Floor, MapRoom } from '../../home/home.ts';
+import { MapSelection } from './selection.ts';
 import { homeStore } from '../../home/store.ts';
 import { inside } from '../../home/plan.ts';
 import { BaseCard } from '../../ui/base-card.ts';
@@ -53,9 +53,11 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   private built = false;
   private wired = false;
-  floor!: Floor;
-  /** The room whose sheet is open. */
-  room: MapRoom | undefined;
+  readonly #selection = new MapSelection();
+  // The map parts are built only after the no-plan check.
+  get floor() { return this.#selection.floor!; }
+  get room() { return this.#selection.room; }
+  get picked() { return this.#selection.picked; }
   /** The plan is turned a quarter. */
   portrait: boolean | null = null;
   private currentModel: PlanModel | undefined;
@@ -78,8 +80,6 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   lights: LightsPart;
   overlay: OverlayPart;
   media: MediaPart;
-  /** The room last opened on the map or picked in Lights or Climate. */
-  picked: string | undefined;
   sheet: SheetPart;
   music: MusicPart;
   popup: PopupPart;
@@ -125,41 +125,33 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.built = false;
     this.resetData();
     this.music.reset();
-    this.room = undefined;
-    this.picked = undefined;
+    this.#selection.reset(this.home.floors, this.config.floor);
     this.media.reset();
     this.clean.reset();
     this.climate.reset();
     this.lights.reset();
-    this.pickFloor(this.config.floor);
+    this.buildRobots();
   }
 
-  private pickFloor(id?: string) {
-    const { floors } = this.home;
-    this.floor = floors.find((floor) => floor.id === id) ?? floors[0]!;
+  private buildRobots() {
     this.robots = this.floor ? devicesOf(this.home, 'vacuum').filter((v) => floorOf(this.home, v) === this.floor).map((v) => new RobotPart(this, v)) : [];
   }
 
   /** Shows another floor. */
   showFloor(id: string) {
-    if (this.floor.id === id) return;
+    if (this.floor?.id === id) return;
     this.confirm.clear();
     this.overlay.close({ atOnce: true });
     this.robots.forEach((robot) => robot.reset());
-    this.pickFloor(id);
-    this.room = undefined;
+    this.#selection.selectFloor(id);
+    this.buildRobots();
     this.built = false;
     this.redraw();
   }
 
-  /** The floor that a room is drawn on. */
-  private floorWith(room: string | undefined) {
-    return this.home.floors.find(({ rooms }) => rooms.some(({ id }) => id === room));
-  }
-
   /** The room is on the floor that shows, or on none: then it is in the lists of every floor. */
   isHere(room: string | undefined) {
-    return (this.floorWith(room) ?? this.floor) === this.floor;
+    return this.#selection.isHere(room);
   }
 
   /**
@@ -167,9 +159,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
    * thing to use there, where the panel is below the plan.
    */
   pick(room: string, control?: string) {
-    const floor = this.floorWith(room);
+    const floor = this.#selection.floorWith(room);
     if (floor) this.showFloor(floor.id);
-    this.picked = room;
+    this.#selection.pick(room);
     this.redraw();
     if (control && this.matches('.isport,.stacked')) reveal(this.shadowRoot, control);
   }
@@ -249,10 +241,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   /** Opens a room's sheet, on its floor; nothing closes it. */
   showRoom(id: string | undefined) {
-    const floor = this.floorWith(id);
+    const floor = this.#selection.floorWith(id);
     if (floor) this.showFloor(floor.id);
-    this.room = this.floor.rooms.find((room) => room.id === id);
-    this.picked = id;
+    this.#selection.showRoom(id);
     this.redraw();
   }
 
@@ -284,7 +275,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.media.close();
     this.shadowRoot.getElementById('root')?.scrollTo({ top: 0 }); // on a phone the panel may cover the plan
     if (tab === 'chores') this.clean.start(this.room);
-    this.room = undefined;
+    this.#selection.closeSheet();
     this.tabs.mark();
     if (!this.hass) return;
     this.redraw();
