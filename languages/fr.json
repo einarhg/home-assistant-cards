@@ -1209,6 +1209,7 @@
       "It is on {places} already.": "Déjà visible sur {places}.",
       "Open the dashboard and the view where you want it, press the pencil, then Add card, and pick “{card}”.": "Ouvrez le tableau de bord et la vue souhaités. Appuyez sur le crayon, puis sur Ajouter une carte et choisissez « {card} ».",
       "Make a dashboard": "Créer un tableau de bord",
+      "Look at /{path} before you make another one: it may be there.": "Vérifie /{path} avant d’en créer un autre : il s’y trouve peut-être.",
       "Make the dashboard": "Créer le tableau de bord",
       "This makes a new dashboard, “{title}”, in the sidebar. No dashboard that you have is changed.": "Un nouveau tableau de bord « {title} » apparaîtra dans la barre latérale. Vos tableaux de bord resteront inchangés.",
       "It won’t show {rooms}: the small cards need a light or a thermostat. A floor plan shows sensors too.": "Les petites cartes n’afficheront pas ces pièces sans lampe ni thermostat ({rooms}). Un plan affiche aussi les capteurs.",

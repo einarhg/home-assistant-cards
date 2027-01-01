@@ -22,21 +22,50 @@ test('a ready-made dashboard has the map alone, or without a plan what this home
   assert.deepEqual([bare.views.length, bare.cards], [1, ['Fancy hero banner']]);
 });
 
-test('it is made at an address of its own, and nothing is left of one that could not be filled', async () => {
-  const sent: Message[] = [];
-  let refuse = false;
+/** Home Assistant with two dashboards. `save`: what comes of saving one, after it was kept or not. */
+function keeper(save: (keep: () => void, pages: Record<string, unknown>[], configs: Map<string, unknown>) => void = (keep) => keep(), more: Partial<Record<string, () => unknown>> = {}) {
+  const pages: Record<string, unknown>[] = [{ id: 'a', url_path: 'home-map' }, { id: 'b', url_path: 'home-map-2' }], configs = new Map<string, unknown>(), sent: string[] = [];
   const ask = async (message: Message) => {
-    sent.push(message);
-    if (message.type === 'lovelace/dashboards/list') return [{ url_path: 'home-map' }, { url_path: 'home-map-2' }];
-    if (refuse && message.type === 'lovelace/config/save') throw new Error('no');
-    return message.type === 'lovelace/dashboards/create' ? { id: 'made' } : null;
+    const path = String(message.url_path), name = message.type.replace('lovelace/', '');
+    sent.push([name, message.dashboard_id].filter(Boolean).join(' '));
+    if (more[name]) return more[name]!();
+    if (name === 'dashboards/list') return pages;
+    if (name === 'dashboards/create') { pages.push({ ...message, id: 'made' }); return { id: 'made' }; }
+    if (name === 'config/save') return save(() => { configs.set(path, structuredClone(message.config)); }, pages, configs);
+    if (name === 'config') { if (!configs.has(path)) throw { code: 'config_not_found' }; return configs.get(path); }
+    return null;
   };
-  const made = await makeDashboard(ask, planDashboard(exampleHome()));
-  assert.deepEqual([made.id, made.path], ['made', '/home-map-3/home']);
-  assert.deepEqual(sent.map(({ type, url_path: path }) => [type, path]), [['lovelace/dashboards/list', undefined], ['lovelace/dashboards/create', 'home-map-3'], ['lovelace/config/save', 'home-map-3']]);
-  refuse = true;
-  await assert.rejects(makeDashboard(ask, planDashboard(exampleHome())));
-  assert.equal(sent.pop()!.type, 'lovelace/dashboards/delete');
+  return { ask, sent, pages, deleted: () => sent.filter((one) => one.startsWith('dashboards/delete')) };
+}
+const makes = (ask: Parameters<typeof makeDashboard>[0]) => makeDashboard(ask, planDashboard(exampleHome()));
+
+test('it is made at an address of its own, and nothing is left of one that Home Assistant refused to fill', async () => {
+  const good = keeper(), made = await makes(good.ask);
+  assert.deepEqual([made.id, made.path, good.sent], ['made', '/home-map-3/home', ['dashboards/list', 'dashboards/create', 'config/save']]);
+  const refused = { code: 'home_assistant_error', message: 'No room' };
+  const bad = keeper(() => { throw refused; });
+  await assert.rejects(makes(bad.ask), (error) => error === refused);
+  assert.deepEqual(bad.deleted(), ['dashboards/delete made']);
+  const stuck = keeper(() => { throw refused; }, { 'dashboards/delete': () => { throw new Error('another one'); } });
+  await assert.rejects(makes(stuck.ask), (error) => error === refused, 'the first mistake is the one to tell');
+});
+
+test('a dashboard that was saved although the answer got lost is there, and one that nobody can tell about stays', async () => {
+  const lost = () => { throw { code: 3, message: 'Connection lost' }; };
+  const kept = keeper((keep) => { keep(); lost(); });
+  assert.equal((await makes(kept.ask)).path, '/home-map-3/home');
+  const stays = {
+    empty: keeper(lost),
+    'somebody else’s by now': keeper((_, pages, configs) => { configs.set(String(pages.at(-1)!.url_path), { views: [{ title: 'Mine' }] }); throw { code: 'home_assistant_error' }; }),
+    renamed: keeper((_, pages) => { pages.at(-1)!.title = 'Ours'; throw { code: 'home_assistant_error' }; }),
+    unreadable: keeper(() => { throw { code: 'home_assistant_error' }; }, { config: () => { throw new Error('no'); } }),
+    'without an ID': keeper(undefined, { 'dashboards/create': () => ({}) }),
+  };
+  for (const [why, { ask, deleted }] of [...Object.entries(stays), ['lost', kept] as const]) {
+    if (why !== 'lost') await assert.rejects(makes(ask), /\/home-map-3/, why);
+    assert.deepEqual(deleted(), [], why);
+  }
+  await assert.rejects(makes(stays.empty.ask), /Connection lost/);
 });
 
 test('only a dashboard that is still as it was made can be taken away again', async () => {

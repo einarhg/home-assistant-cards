@@ -1210,6 +1210,7 @@
       "It is on {places} already.": "Bereits auf {places} zu sehen.",
       "Open the dashboard and the view where you want it, press the pencil, then Add card, and pick “{card}”.": "Öffne im Dashboard die gewünschte Ansicht. Tippe auf den Stift, dann auf „Karte hinzufügen“ und wähle „{card}“.",
       "Make a dashboard": "Dashboard erstellen",
+      "Look at /{path} before you make another one: it may be there.": "Sieh unter /{path} nach, bevor du noch eins anlegst: Es könnte schon da sein.",
       "Make the dashboard": "Dieses Dashboard erstellen",
       "This makes a new dashboard, “{title}”, in the sidebar. No dashboard that you have is changed.": "In der Seitenleiste entsteht das neue Dashboard „{title}“. Deine bisherigen Dashboards bleiben unverändert.",
       "It won’t show {rooms}: the small cards need a light or a thermostat. A floor plan shows sensors too.": "Diese Räume fehlen, weil die kleinen Karten Licht oder Thermostat brauchen ({rooms}). Ein Grundriss zeigt auch Sensoren.",
