@@ -246,6 +246,9 @@ export default ({ base, numberOf }) => ({
   time passes, and draw when its answer is another one. What is saved can't import anything: [modules that share code](#many-modules-that-share-code) are put together first.
 - **Its words** show as it gives them, so write them in the language of the home. `humanize` knows the usual ones in the language of
   the page.
+- **Its lists are checked** before they are kept: `open`, `recent` and `search` of a player, and `shelf` of what plays films. An answer that is no list puts
+  the module aside, like any other mistake. In a list, an item without a `title`, a `media_content_id` and a `media_content_type` as text is left out. A request
+  that fails is tried again later.
 - **What it may do** is in the contract of its kind, `types.ts`, and in what [a module must](#writing-a-module).
 
 ### Step by step

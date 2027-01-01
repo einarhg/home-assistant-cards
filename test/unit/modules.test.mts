@@ -127,7 +127,7 @@ test('a module that fails later is put aside as a whole, once, and the cards sta
 test('a player has no basics to fall back to: without its module there is no library, and its answers are asked for once', async (t) => {
   const { scope } = await use(t, {
     radio: 'export default () => ({ folders: [], speakers: () => { throw new Error("no") }, open: async () => [] });',
-    'music-assistant': 'export default () => ({ open: async (hass) => hass.asked.push(1) });',
+    'music-assistant': 'export default () => ({ open: async (hass) => { hass.asked.push(1); return []; } });',
   });
   assert.equal(libraryOf({ ...scope, module: 'radio' }), undefined, 'reject incomplete libraries before exposing them');
   assert.equal(libraryOf({ ...scope, module: 'radio' }), undefined);

@@ -2,6 +2,7 @@
 // A private module only says what it does differently. One that fails is put aside, and the device works as without it.
 
 import { attrOf, isMissing, numberOf, silentFor, stateObj, stateOf } from '../core/ha.ts';
+import { listFrom } from '../core/media.ts';
 import { clamp } from '../core/num.ts';
 import { powerText, wattsOf } from '../core/power.ts';
 import { cap, humanize } from '../core/text.ts';
@@ -16,6 +17,9 @@ export const HELPERS = { attrOf, cap, clamp, humanize, isMissing, numberOf, powe
 export type Given<M> = typeof HELPERS & { base: M };
 /** What the code of a private module exports. */
 export type MakeModule<M> = (given: Given<M>) => Partial<M>;
+
+/** What answers with a list of things to play, by the kind of module. */
+const LISTS: Readonly<Record<string, readonly string[]>> = { player: ['open', 'recent', 'search'], film: ['shelf'] };
 
 type Answers = Record<string, unknown>;
 const formOf = (value: unknown) => (Array.isArray(value) ? 'a list' : value === null || value === undefined ? 'nothing' : typeof value);
@@ -33,7 +37,7 @@ function wrongWith(name: string, answer: unknown, like: unknown) {
 }
 
 /** The home's private module, on top of its base. When it fails, the base answers, and from then on it is no longer used. */
-function build<M extends object>(own: PrivateModule, base: M | undefined): M {
+function build<M extends object>(own: PrivateModule, base: M | undefined, kind: string): M {
   const made = own.make!({ ...HELPERS, base });
   if (!isRecord(made)) throw new Error(`it gives ${formOf(made)}, expected a module`);
   const answers: Answers = { ...base, ...made, id: own.id };
@@ -53,9 +57,17 @@ function build<M extends object>(own: PrivateModule, base: M | undefined): M {
       const usual = (given = args) => (typeof general === 'function' ? general(...given) as unknown : undefined);
       try {
         const said: unknown = answer.apply(made, args);
-        // An answer that Home Assistant still has to give. Asking the base too would ask it twice.
+        // An answer that Home Assistant still has to give. Asking the base too would ask it twice. Only a wrong one puts the module aside: a
+        // request that fails may work the next time.
+        if (LISTS[kind]?.includes(name)) {
+          return Promise.resolve(said).then((items) => {
+            try { return listFrom(name, items); } catch (error) {
+              giveUp(own, error);
+              throw error;
+            }
+          });
+        }
         if (said instanceof Promise) {
-          if (['open', 'recent', 'search', 'shelf'].includes(name)) return said;
           void said.catch(() => {});
           throw new Error(name + ' must be synchronous');
         }
@@ -96,7 +108,7 @@ export function moduleFinder<M extends { id: string }, G extends M | undefined>(
     if (own?.kind && own.kind !== kind) return known ?? general;
     if (own && !own.trouble) {
       try {
-        const module = built.get(own) ?? build<M>(own, base);
+        const module = built.get(own) ?? build<M>(own, base, kind);
         built.set(own, module);
         return module;
       } catch (error) {
