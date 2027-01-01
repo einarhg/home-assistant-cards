@@ -84,7 +84,7 @@ async function use(card: string, rounds: number): Promise<Times> {
     find(selector).dispatchEvent(at('pointerup', box, 0.8));
   };
   for (let round = 0; round < rounds; round++) {
-    if (card === 'room') {
+    if (card !== 'map') {
       await note('open', () => root.querySelector('.back'), () => tap(find('.lamps')));
       await wait(150);
       await note('open', () => root.querySelector('.lamps'), () => tap(find('.back')));
@@ -168,7 +168,7 @@ async function soak(card: string) {
   window.addEventListener('unhandledrejection', (ev) => errors.push(String(ev.reason)));
   for (let n = 0; ; n++) {
     touchStates(el, n);
-    if (card === 'room' && n % 30 === 0) {
+    if (card !== 'map' && n % 30 === 0) {
       const button = root.querySelector('.back') ?? root.querySelector('.lamps');
       if (button) tap(button);
     }

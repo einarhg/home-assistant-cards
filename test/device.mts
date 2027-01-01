@@ -3,6 +3,7 @@
 //
 //   npm run build
 //   node test/device.mts --old test/out/v3.6.1/dist/home-cards.js    compare with another build. Says which address to open
+//   node test/device.mts --new <file>                                measure this one instead of dist/home-cards.js
 //   node test/device.mts --again                                     start over instead of going on with what there is
 //   node test/device.mts --check                                     only see that the page works, in Chromium on this computer
 //
@@ -26,16 +27,18 @@ import { pictureAt, readCards, settingsOf } from './page.mts';
 
 const args = process.argv.slice(2), check = args.includes('--check');
 const PORT = 8765, OUT = check ? 'test/out/device-check' : 'test/out/device', LOG = `${OUT}/results.jsonl`;
-const old = args.includes('--old') ? args[args.indexOf('--old') + 1] : undefined;
-const builds: Record<string, Buffer> = { new: readCards(), ...(old && { old: readCards(old) }) };
+const option = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+const old = option('--old');
+const builds: Record<string, Buffer> = { new: readCards(option('--new')), ...(old && { old: readCards(old) }) };
 const packed = Object.fromEntries(Object.entries(builds).map(([name, code]) => [name, gzipSync(code)]));
 
 /** The round trip in milliseconds, and how many bytes arrive in one. */
 const PROFILES: Record<string, { trip: number; rate: number }> = {
   home: { trip: 0, rate: Infinity }, near: { trip: 40, rate: Infinity }, far: { trip: 150, rate: 5_000_000 / 8 / 1000 },
 };
-const CARDS: Record<string, { fixture: Fixture; scenario: string; ready: string }> = {
+const CARDS: Record<string, { fixture: Fixture; scenario: string; ready: string; config?: Record<string, unknown> }> = {
   room: { fixture: room, scenario: 'home-busy', ready: '#lsl' },
+  plain: { fixture: room, scenario: 'home-busy', ready: '#lsl', config: { glass: 'plain' } },
   map: { fixture: map, scenario: 'weather-snowing-wind', ready: '.rchip' },
 };
 
@@ -45,11 +48,11 @@ function cases(): Case[] {
   const add = (kind: Case['kind'], build: string, card: string, profile: string, n: number) => all.push({ id: [kind, build, card, profile, n].join('-'), kind, build, card, profile });
   for (let n = 0; n < starts; n++) for (const card of Object.keys(CARDS)) for (const build of names) add('start', build, card, 'home', n);
   for (let n = 0; n < (check ? 1 : 3); n++) for (const card of Object.keys(CARDS)) for (const build of names) add('use', build, card, 'home', n);
-  for (let n = 0; n < starts; n++) for (const card of Object.keys(CARDS)) for (const profile of ['near', 'far']) add('start', 'new', card, profile, n);
-  if (!check) add('touch', 'new', 'room', 'home', 0);
+  for (let n = 0; n < starts; n++) for (const profile of ['near', 'far']) add('start', 'new', 'room', profile, n);
+  if (!check) add('touch', 'new', 'plain', 'home', 0);
   return all;
 }
-const SOAK: Case = { id: 'soak-new-room-home-0', kind: 'soak', build: 'new', card: 'room', profile: 'home' };
+const SOAK: Case = { id: 'soak-new-plain-home-0', kind: 'soak', build: 'new', card: 'plain', profile: 'home' };
 
 type Result = { id: string; times?: Record<string, number[]>; error?: string };
 if (args.includes('--again') || check) rmSync(OUT, { recursive: true, force: true });
@@ -93,8 +96,8 @@ body{display:grid;place-content:center;text-align:center}button{font:inherit;pad
 </head><body><p id="words">A made-up home. Keep the screen on.</p><button>Start</button><script>${script}</script></body></html>`;
 
 function casePage(one: Case) {
-  const { fixture, scenario, ready } = CARDS[one.card]!, sc = fixture.scenarios.find(({ name }) => name === scenario)!, tag = sc.tag ?? fixture.tag;
-  const setup = { case: one, ready, rounds: check ? 1 : 10, time: sc.time ?? fixture.time, mount: [tag, { type: `custom:${tag}`, ...sc.config }, sc.states, { ...sc.hass, settings: settingsOf(sc) }, sc.prep ?? []] };
+  const { fixture, scenario, ready, config } = CARDS[one.card]!, sc = fixture.scenarios.find(({ name }) => name === scenario)!, tag = sc.tag ?? fixture.tag;
+  const setup = { case: one, ready, rounds: check ? 1 : 10, time: sc.time ?? fixture.time, mount: [tag, { type: `custom:${tag}`, ...sc.config, ...config }, sc.states, { ...sc.hass, settings: settingsOf(sc) }, sc.prep ?? []] };
   return `${HEAD}<style>html,body{margin:0;background:#000}body{line-height:1.6}</style><script>window.setup=${inline(setup)}</script><script>${harness}</script>
 <script type="module" src="/card.js?build=${one.build}&profile=${one.profile}"></script><script type="module">${script}</script></head><body></body></html>`;
 }

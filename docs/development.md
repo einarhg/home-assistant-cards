@@ -72,9 +72,9 @@ The test checks counts and concurrency. Times include generating the replies and
 a wall, and says which address to open there. After a tap on Start the page goes on by itself. Nothing is installed. Keep the screen
 on: a case during which it went dark counts as failed and comes again. Stopped and started again, it goes on where it was.
 
-It measures the room panel and the Home Map in snow, both builds in turn:
+It measures the room panel, the same with [plain glass](cards.md#room-panel) and the Home Map in snow, both builds in turn:
 
-- `start`: 30 loads each, from opening the page until the card is drawn. Also with a round trip of 40 ms (`near`), and of 150 ms at
+- `start`: 30 loads each, from opening the page until the card is drawn. The room panel also with a round trip of 40 ms (`near`), and of 150 ms at
   5 Mbps (`far`). Every load fetches the cards anew, without the browser's cache.
 - `use`: opening a page or sheet, a tap and a drag until the change is drawn, an update from Home Assistant, and the time between frames.
   These taps come from the page. They leave out what the touch screen itself takes.
