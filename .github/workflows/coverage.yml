@@ -1,0 +1,40 @@
+name: Extended coverage
+
+on:
+  schedule:
+    - cron: '31 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-coverage:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - name: Record first-party coverage
+        run: |
+          mkdir -p test/out
+          node --test --experimental-test-coverage --test-coverage-include='src/**/*.ts' \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=test/out/coverage.lcov \
+            'test/unit/*.test.mts' 2>&1 | tee test/out/coverage.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-coverage
+          path: |
+            test/out/coverage.log
+            test/out/coverage.lcov
+          if-no-files-found: ignore

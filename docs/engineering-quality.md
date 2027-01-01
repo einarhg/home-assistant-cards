@@ -19,7 +19,7 @@ Run the commands from the repository root and [retain their full output](develop
 |---|---|
 | `npm test` | Unit and snapshot counts, desktop behavior and `test/out/compatibility-*.json` for the three example homes |
 | `npm run test:architecture` | `test/out/architecture.json` with dependency edges, violations, runtime cycles and review candidates |
-| `npm run test:coverage` | Unit line, branch and function coverage of executed first-party modules. Treat unexecuted modules as uncovered during review |
+| `npm run test:coverage` | Unit line, branch and function coverage of executed first-party modules. Treat unexecuted modules as uncovered during review. The [weekly workflow](../.github/workflows/coverage.yml) also stores LCOV data once per run. |
 | `npm run build -- --measure` | `test/out/bundle-composition.json` with esbuild's contribution per input |
 | `node test/reproducible-build.mts` | Byte-for-byte comparison and SHA-256 of two clean builds with the same Node and locked dependencies |
 | `npm run test:performance` | `test/out/performance.json` with the artifact checksum, fixture timings, climate requests and retained resources |
