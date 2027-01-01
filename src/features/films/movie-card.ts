@@ -1,4 +1,5 @@
 import { BaseCard } from '../../ui/base-card.ts';
+import { homeStore } from '../../home/store.ts';
 import { attrOf, fields, isMissing, stateOf, viewerId } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
@@ -143,6 +144,7 @@ export class Movie extends BaseCard<object, MovieHass> {
   }
   override stop() {
     clearInterval(this.timer);
+    this.shelf.reset();
     for (const end of this.ends.splice(0)) end();
   }
   override afterRender() {
@@ -242,9 +244,10 @@ export class Movie extends BaseCard<object, MovieHass> {
     if (!hass || !item || settles || item.media_content_id === starter.starting(hass) || !canStart(hass, setup, item)) return;
     const wantsLights = () => this.startLights === 'on' && this.lights.on !== 'film' && canSet(this.lights, 'film');
     const byScript = !!scriptStart(hass, setup, item), { title } = item;
-    const started = await starter.start(hass, setup, item, wantsLights() ? this.films.script : undefined);
+    const signal = homeStore.operationSignal;
+    const started = await starter.start(hass, setup, item, wantsLights() ? this.films.script : undefined, signal);
     // Something else was tapped meanwhile, or the home has other settings by now.
-    if (started === undefined || !this.home.films) return;
+    if (started === undefined || signal.aborted || !this.home.films) return;
     this.toast(started ? say('{title} starts on {tv}', { title, tv: filmTv(this.home)?.name ?? say('TV') }) : say('Could not start {title}', { title }));
     // The home's own script for starting has seen to the lights as well.
     if (started && !byScript && wantsLights()) await this.set('film');

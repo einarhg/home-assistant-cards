@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import { LiveStates } from '../../src/core/live-states.ts';
+import { HomeStore } from '../../src/home/store.ts';
 import type { FilmSetup, LibraryHass } from '../../src/devices/player/types.ts';
 import { canStart, starter } from '../../src/features/films/starter.ts';
 import { APP, CAST, PLEX, SCAN, TV, tvApp } from '../states.mts';
@@ -33,6 +34,24 @@ function made(t: TestContext, states: States, refuses = 0) {
     wait: async (seconds: number) => { for (let i = 0; i < seconds * 2; i++) { t.mock.timers.tick(500); await settled(); } },
   };
 }
+
+test('replacing the playback configuration while a command waits prevents the next command', async t => {
+  const store = new HomeStore();
+  const { hass, hear, settled } = made(t, { ...tvApp(), 'script.film': { state: 'off' } });
+  const sent: string[] = [], reply = Promise.withResolvers<void>();
+  const operation = starter.start({ ...hass, callService: async (_domain: string, service: string) => {
+    sent.push(service);
+    await reply.promise;
+  } } as never, { ...setup, script: 'script.film' }, film(1), undefined, store.operationSignal);
+  await settled();
+  assert.equal(hear.size, 1);
+  await store.show({ version: 2, rooms: {}, devices: [{ id: 'screen', kind: 'tv', entity: 'media_player.screen' }] });
+  assert.equal(hear.size, 0);
+  reply.resolve();
+  assert.equal(await operation, undefined);
+  assert.deepEqual(sent, ['turn_off']);
+  assert.equal(starter.starting(hass), undefined);
+});
 
 test('a newer script request supersedes every delayed start and releases all listeners', async (t) => {
   const { hass, settled, hear } = made(t, { ...tvApp(), 'script.film': { state: 'off' } });

@@ -19,12 +19,14 @@ export class LiveStates {
   }
 
   close() {
+    if (this.closed) return;
     this.closed = true;
     this.end?.();
   }
 
   /** Home Assistant's short form: `a` for whole states, `c` for what is new (`+`) or gone (`-`) in them, and `r` for entities that are gone. */
   private hear(message: unknown) {
+    if (this.closed) return;
     const { a, c, r } = fields(message);
     for (const [id, its] of Object.entries(fields(a))) {
       const { s, a: attributes } = fields(its);

@@ -23,6 +23,7 @@ test('queued and pending changes stop on reconnect or privilege loss, even after
     store.connect(admin);
     await tick();
     const change = () => store.change(() => {});
+    const signal = store.operationSignal;
     const jobs = Promise.allSettled([change(), change()]);
     await started.promise;
     if (reconnect) store.connect({ ...admin, connection: {} });
@@ -31,6 +32,8 @@ test('queued and pending changes stop on reconnect or privilege loss, even after
       store.connect(admin);
     }
     resume.resolve();
+    assert.ok(signal.aborted);
+    assert.equal(store.operationSignal.aborted, false);
     assert.deepEqual((await jobs).map(job => job.status), ['rejected', 'rejected']);
     assert.deepEqual(calls, ['lovelace/dashboards/list']);
   }

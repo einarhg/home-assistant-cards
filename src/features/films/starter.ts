@@ -39,6 +39,7 @@ class Starter {
   /** What the players said when it was tapped. */
   private before: Record<string, HassState | undefined> = {};
   private run = 0;
+  private release: (() => void) | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private listeners = new Set<() => void>();
 
@@ -72,6 +73,9 @@ class Starter {
   done() {
     if (!this.id) return;
     this.run++;
+    this.release?.();
+    this.release = undefined;
+    this.before = {};
     this.begins(undefined);
   }
 
@@ -79,21 +83,33 @@ class Starter {
    * Whether Home Assistant has started it, or nothing when something else was tapped meanwhile, or it shows already. `lights`: the script that
    * the home's own script for starting runs then (`scriptStart`).
    */
-  async start(hass: StartHass, setup: FilmSetup, item: ShelfItem, lights?: string): Promise<boolean | undefined> {
+  async start(hass: StartHass, setup: FilmSetup, item: ShelfItem, lights?: string, signal?: AbortSignal): Promise<boolean | undefined> {
+    if (signal?.aborted) return;
+    this.release?.();
     const run = ++this.run, ids = [...filmPlayers(setup), setup.script].filter((id) => !!id) as string[];
     const live = new LiveStates(hass, ids);
+    const cancel = () => { if (run === this.run) this.done(); };
+    signal?.addEventListener('abort', cancel, { once: true });
+    this.release = () => {
+      signal?.removeEventListener('abort', cancel);
+      live.close();
+    };
     let started: boolean;
     try {
       this.before = { ...live.states };
       this.begins(item.media_content_id, hass.connection);
+      if (run !== this.run) return;
       const calls = scriptStart(hass, setup, item, lights);
       started = calls ? await this.byScript(hass, setup, calls, live, run) : await this.byPage(hass, setup, item, live, run);
+    } catch (error) {
+      cancel();
+      throw error;
     } finally {
       live.close();
     }
     if (run !== this.run) return undefined;
-    if (started) this.timer = setTimeout(() => this.begins(undefined), SHOWS);
-    else this.begins(undefined);
+    if (started) this.timer = setTimeout(cancel, SHOWS);
+    else cancel();
     return started;
   }
 

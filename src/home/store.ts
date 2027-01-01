@@ -56,6 +56,16 @@ export class HomeStore {
   private connection: HassConnection | Ask | undefined;
   private readonly retiredConnections = new WeakSet<HassConnection | Ask>();
   private session = 0;
+  private operations = new AbortController();
+
+  /** For work that may outlive its view but needs the same viewer, connection and resolved devices. */
+  get operationSignal() { return this.operations.signal; }
+
+  private retireOperations() {
+    const previous = this.operations;
+    this.operations = new AbortController();
+    previous.abort();
+  }
   private admin = false;
   private stopWatching: (() => void) | undefined;
   private shown = '';
@@ -87,7 +97,10 @@ export class HomeStore {
     const privilege = hass.user?.is_admin;
     const cache = user ? KEPT + '-' + JSON.stringify([user, privilege]) : undefined;
     const admin = privilege === true;
-    if (connection !== this.connection || cache !== this.cache || this.admin !== admin) this.session++;
+    if (connection !== this.connection || cache !== this.cache || this.admin !== admin) {
+      this.session++;
+      this.retireOperations();
+    }
     this.admin = admin;
     if (cache !== this.cache) {
       this.evict();
@@ -227,6 +240,7 @@ export class HomeStore {
   }
 
   private tell(home: Home | undefined, trouble: Trouble) {
+    if (this.home?.devices !== home?.devices) this.retireOperations();
     this.home = home;
     this.trouble = trouble;
     for (const listener of [...this.listeners]) {

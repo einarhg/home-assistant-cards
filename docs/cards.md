@@ -624,6 +624,8 @@ controls take the place of the posters. New in 3.1.0. Up to 3.3.0 it took two ta
 - **On a wall panel** both have the place of the drawing until the lights are set, with the first three to continue.
 
 A newer poster tap supersedes an earlier start still waiting for a response.
+Closing the menu lets the selected film continue starting. Changing accounts, permissions, connections
+or the resolved home stops further playback and lighting commands from the pending browser operation.
 An unrelated room change keeps preset edits open. If the levels helper or lamp groups change, cancel and reopen before saving.
 
 Another app can have a shelf too, with [a module](devices.md#writing-a-private-module).
