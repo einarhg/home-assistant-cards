@@ -8,6 +8,53 @@ const page = (name: string) => ({ [SETTINGS_KEY]: named(name) });
 const tick = () => new Promise((done) => setImmediate(done));
 const currentHome = (store: HomeStore) => store.home;
 
+test('queued and pending changes stop on reconnect or privilege loss, even after access returns', async () => {
+  for (const reconnect of [false, true]) {
+    const store = new HomeStore();
+    const started = Promise.withResolvers<void>(), resume = Promise.withResolvers<void>();
+    const calls: string[] = [];
+    const admin = { user: { id: 'editor', is_admin: true }, connection: {}, callWS: async ({ type }: { type: string }) => {
+      if (type === 'lovelace/config') return page('Base');
+      calls.push(type);
+      started.resolve();
+      await resume.promise;
+      return [{ url_path: SETTINGS_PAGE }];
+    } };
+    store.connect(admin);
+    await tick();
+    const change = () => store.change(() => {});
+    const jobs = Promise.allSettled([change(), change()]);
+    await started.promise;
+    if (reconnect) store.connect({ ...admin, connection: {} });
+    else {
+      store.connect({ ...admin, user: { id: 'editor', is_admin: false } });
+      store.connect(admin);
+    }
+    resume.resolve();
+    assert.deepEqual((await jobs).map(job => job.status), ['rejected', 'rejected']);
+    assert.deepEqual(calls, ['lovelace/dashboards/list']);
+  }
+});
+
+test('an interrupted write is reconciled by reading once without repeating the command', async () => {
+  for (const applied of [true, false]) {
+    let data: unknown = page('Before'), writes = 0;
+    const ask: Ask = async ({ type, config }) => {
+      if (type === 'lovelace/dashboards/list') return [{ url_path: SETTINGS_PAGE }];
+      if (type === 'lovelace/config/save') {
+        writes++;
+        if (applied) data = config;
+        throw new Error('Interrupted');
+      }
+      return data;
+    };
+    const job = saveSettings(ask, named('After'), { settings: named('Before') });
+    if (applied) await job;
+    else await assert.rejects(job, /Interrupted/);
+    assert.equal(writes, 1);
+  }
+});
+
 test('the latest settings read wins over old data, errors and removal', async () => {
   for (const answer of [page('Older'), {}, new Error('Late')]) {
     const store = new HomeStore();

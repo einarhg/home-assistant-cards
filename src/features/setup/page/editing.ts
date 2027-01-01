@@ -215,12 +215,13 @@ export abstract class Editing extends BaseCard<object, Hass> {
 
   protected get ask(): Ask {
     const { session } = this;
+    const ask = homeStore.adminRequest();
     return async (message) => {
       const check = () => {
         if (session !== this.session || !this.mayEdit) throw new Error(say('Home Assistant refused'));
       };
       check();
-      const result = await this.hass!.callWS!(message);
+      const result = await ask(message);
       check();
       return result;
     };

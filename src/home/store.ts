@@ -55,6 +55,8 @@ export class HomeStore {
   private listeners = new Set<() => void>();
   private connection: HassConnection | Ask | undefined;
   private readonly retiredConnections = new WeakSet<HassConnection | Ask>();
+  private session = 0;
+  private admin = false;
   private stopWatching: (() => void) | undefined;
   private shown = '';
   /** Counts what there was to show. Only the newest may show, also when an older one still loads its modules. */
@@ -84,6 +86,9 @@ export class HomeStore {
     const user = viewerId(hass);
     const privilege = hass.user?.is_admin;
     const cache = user ? KEPT + '-' + JSON.stringify([user, privilege]) : undefined;
+    const admin = privilege === true;
+    if (connection !== this.connection || cache !== this.cache || this.admin !== admin) this.session++;
+    this.admin = admin;
     if (cache !== this.cache) {
       this.evict();
       this.turn++;
@@ -100,6 +105,7 @@ export class HomeStore {
       return;
     }
     this.stopWatching?.();
+    this.wait = FIRST_WAIT;
     this.connection = connection;
     this.profile = profileOf(hass);
     if (!this.home) speakFor(undefined, hass);
@@ -140,14 +146,29 @@ export class HomeStore {
     await this.show(settings);
   }
 
+  /** Capture the connection and permissions before validation or waiting for another writer. */
+  adminRequest(): Ask {
+    const session = this.session;
+    const check = () => {
+      if (session !== this.session || !this.admin) throw new Error(say('Home Assistant refused'));
+    };
+    return async (message) => {
+      check();
+      const reply = await this.hass!.callWS!(message);
+      check();
+      return reply;
+    };
+  }
+
   /** Changes the settings in Home Assistant (an administrator only). Throws when it refuses, or somebody else was first. */
   async change(edit: (settings: Settings) => void) {
     const { hass, settings } = this;
     if (!hass?.callWS || !this.home) throw new Error(say('there is no connection'));
     if (this.trouble.kind === 'wrong') throw new Error(say('the settings have a mistake'));
+    const ask = this.adminRequest();
     const next = structuredClone(settings) as Settings;
     edit(next);
-    const warning = await saveSettings((message) => hass.callWS!(message), next, { settings });
+    const warning = await saveSettings(ask, next, { settings });
     await this.load();
     return warning;
   }

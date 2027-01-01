@@ -402,6 +402,12 @@ changed.
 
 The page store resolves and publishes the home. `home/settings-io.ts` owns dashboard reads and writes,
 including the save queue, conflict checks and optional Home Assistant writer lock.
+An administrator request captures the viewer and connection generation before validation or queueing.
+Every request checks it before dispatch and after the reply. Replacing the connection or changing privileges
+invalidates pending writes even if privileges return. If the save response is interrupted, one read checks
+whether the requested settings are present. An inconclusive read preserves the original failure. Reload and
+compare the saved document before trying again. Without a shared lock another client can write between the
+last comparison and the save.
 
 The page store keeps its resolved home in memory and caches a successful configuration in the browser for
 an identified viewer. The cache key includes the viewer's account and administrator status. A change in

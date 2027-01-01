@@ -85,6 +85,13 @@ async function writeSettings(ask: Ask, settings: unknown, original: unknown) {
   check(page[SETTINGS_KEY], original);
   const views = Array.isArray(page.views) && page.views.length ? page.views : [view()];
   if (exists) check(await readPage(ask), page);
-  await ask({ type: 'lovelace/config/save', url_path: SETTINGS_PAGE, config: { ...page, views, [SETTINGS_KEY]: settings } });
+  try {
+    await ask({ type: 'lovelace/config/save', url_path: SETTINGS_PAGE, config: { ...page, views, [SETTINGS_KEY]: settings } });
+  } catch (error) {
+    // The server may have committed before the response was lost. Never replay the write.
+    const actual = await readSettings(ask).catch(() => { throw error; });
+    if (JSON.stringify(actual) !== JSON.stringify(settings)) throw error;
+    return;
+  }
   check(await readSettings(ask), settings);
 }
