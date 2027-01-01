@@ -78,7 +78,7 @@ It measures the room panel, the same with [plain glass](cards.md#room-panel) and
   5 Mbps (`far`). Every load fetches the cards anew, without the browser's cache.
 - `use`: opening a page or sheet, a tap and a drag until the change is drawn, an update from Home Assistant, and the time between frames.
   These taps come from the page. They leave out what the touch screen itself takes.
-- `touch`: somebody taps for a minute. How late a touch arrives, how far the finger slips, and which taps are lost.
+- `touch`: somebody taps for a minute, which starts with the first tap. The page waits for that. How late a touch arrives, how far the finger slips, and which taps are lost.
 
 Results are in `test/out/device/summary.json`, in milliseconds. The same address with `/soak` runs until it is stopped and reports every ten minutes.
 `--check` tries a short round in Chromium on this computer.

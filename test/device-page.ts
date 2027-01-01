@@ -133,11 +133,11 @@ function touchStates(card: ReturnType<Window['testCard']>['card'], n: number) {
   card.hass = { ...hass, states };
 }
 
-/** What a finger does, for a minute: how long it takes to arrive, until something is drawn, how far it slips, and whether its tap counts. */
+/** What a finger does, for a minute from its first tap: how long it takes to arrive, until something is drawn, how far it slips, and whether its tap counts. */
 async function touch(): Promise<Times> {
   const times: Times = { arrives: [], shows: [], slips: [], lost: [] };
   const { root } = window.testCard(), sign = document.createElement('div');
-  sign.textContent = 'Tap buttons as you usually do, for a minute';
+  sign.textContent = 'Your turn: tap buttons as you usually do, for a minute. It starts with your first tap';
   sign.style.cssText = 'position:fixed;inset:0 0 auto;z-index:99;padding:6px;background:#0009;color:#fff;font:16px system-ui;text-align:center;pointer-events:none';
   document.documentElement.append(sign);
   let down: PointerEvent | undefined;
@@ -157,6 +157,8 @@ async function touch(): Promise<Times> {
     times.slips!.push(Math.hypot(ev.clientX - from.clientX, ev.clientY - from.clientY));
     void clicked.then((lost) => times.lost!.push(lost));
   }, true);
+  await new Promise((resolve) => window.addEventListener('pointerdown', resolve, { once: true }));
+  sign.textContent = 'Tap buttons as you usually do, for a minute';
   await wait(60_000);
   return times;
 }
@@ -226,7 +228,7 @@ async function run() {
     document.addEventListener('visibilitychange', hide);
     const answer = await new Promise<{ times?: Times; error?: string }>((resolve) => {
       window.onmessage = ({ data }) => resolve(data as { times?: Times; error?: string });
-      if (next.kind !== 'soak') setTimeout(() => resolve({ error: 'no answer' }), 240_000);
+      if (['start', 'use'].includes(next.kind)) setTimeout(() => resolve({ error: 'no answer' }), 240_000);
       shown.src = `/case?id=${encodeURIComponent(next.id)}`;
       document.body.append(shown);
     });

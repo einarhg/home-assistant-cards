@@ -51,7 +51,7 @@ function cases(): Case[] {
   for (let n = 0; n < (check ? 1 : 3); n++) for (const card of Object.keys(CARDS)) for (const build of names) add('use', build, card, 'home', n);
   for (let n = 0; n < starts; n++) for (const profile of ['near', 'far']) add('start', 'new', 'room', profile, n);
   if (next) for (let n = 0; n < 3; n++) add('use', 'next', 'plain', 'home', n);
-  if (!check) add('touch', 'new', 'plain', 'home', 0);
+  if (!check) add('touch', next ? 'next' : 'new', 'plain', 'home', 0);
   return all;
 }
 const SOAK: Case = { id: 'soak-new-plain-home-0', kind: 'soak', build: 'new', card: 'plain', profile: 'home' };
