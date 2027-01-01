@@ -17,7 +17,7 @@ import { FirstDraftForm } from '../first/first-draft.ts';
 import { FirstVersion, resumeHtml, unsavedHtml } from '../first/first-version.ts';
 import { changesInWords } from '../fields/words.ts';
 import type { FormField, SetupForm } from '../form.ts';
-import { differences, revert, same } from '../merge.ts';
+import { differences, revert } from '../merge.ts';
 import type { PlanPictures } from '../plan/mode.ts';
 import { textsHtml } from '../texts-view.ts';
 import { HomeTexts } from '../texts.ts';
@@ -33,6 +33,7 @@ import { changesHtml, impliedHtml, saveHtml } from './review.ts';
 import { roomsHtml } from './rooms-page.ts';
 import { CSS } from './styles.ts';
 import { focusEditor } from '../topics.ts';
+import { navigation } from './navigation.ts';
 import { pageAction } from './action.ts';
 import { formFor } from './tasks.ts';
 
@@ -155,8 +156,8 @@ export class HomeSettings extends Editing {
   }
 
   private carry(settings: Settings) {
-    if (!this.pending) this.from = homeStore.settings;
-    this.pending = same(this.from, settings) ? undefined : settings;
+    this.edits.begin(homeStore.settings);
+    this.edits.stage(settings);
     this.saved = null;
   }
 
@@ -184,7 +185,7 @@ export class HomeSettings extends Editing {
     }
     this.close(true);
     this.sample = -1;
-    this.pending = same(this.from, next) ? undefined : next;
+    this.edits.stage(next);
     if (!this.pending) this.comparison?.close();
     this.redraw();
   }
@@ -198,7 +199,6 @@ export class HomeSettings extends Editing {
     if (input.a === 'create') return create?.showModal();
     if (create?.open) create.close();
     if (input.a === 'hide-create') return;
-    const data: DOMStringMap = { ...input, a };
     if (action.kind === 'visit') return this.visit(action.a);
     if (a === 'review') {
       if (!this.checked().canSave) return;
@@ -222,26 +222,26 @@ export class HomeSettings extends Editing {
     }
     if (a === 'level') this.first.overview.floor = action.index;
     if (a === 'view') this.first.overview.list = action.list;
-    if (a === 'rooms') this.first.roomTopic = data.topic;
-    const target = a === 'room' && this.form === 'rooms' && this.first.roomTopic ? { ...data, topic: this.first.roomTopic } : data;
-    const fromRooms = this.form === 'rooms';
+    if (a === 'rooms') this.first.roomTopic = input.topic;
+    const next = navigation(action, input, this.form === 'rooms', this.first.roomTopic);
+    const { target } = next;
     if (action.kind === 'launch') {
       if (!this.mayEdit) return;
       this.back.remember(input);
       if (!this.stage()) return;
-      if (!this.pending) this.from = homeStore.settings;
-      this.first.active = a === 'room' || a === 'order' ? 'rooms' : a;
+      this.edits.begin(homeStore.settings);
+      this.first.active = next.active;
       this.saved = null;
     }
     const form = action.kind === 'launch' && formFor(a, this.source, this.hass ?? {}, target, this.pictures);
     if (form) {
       form.refresh = () => this.dragged();
       form.ask = this.hass?.callWS && this.ask;
-      for (const press of action.kind === 'launch' ? action.first : []) form.act?.(press);
-      if (data.n && 'listKey' in form && form.listKey) form.act?.({ do: data.swap ? 'swap' : 'reveal', n: data.n });
-      if (a === 'plan' && Number(data.level) > 0) form.act?.({ do: 'floor', floor: data.level! });
+      for (const press of next.first) form.act?.(press);
+      if (next.list && 'listKey' in form && form.listKey) form.act?.(next.list);
+      if (next.floor) form.act?.(next.floor);
       this.first.target = target.topic;
-      this.fromRooms = fromRooms && (a === 'room' || a === 'order');
+      this.fromRooms = next.fromRooms;
       this.form = form;
     }
     if (a === 'done') this.saved = null;
@@ -276,7 +276,7 @@ export class HomeSettings extends Editing {
       case 'draft': {
         if (!this.firstVersion) {
           this.firstVersion = new FirstVersion(this.hass ?? {});
-          this.pending = this.firstVersion.made;
+          this.edits.firstVersion(this.firstVersion.made);
         }
         this.form = new FirstDraftForm(this.source, this.hass ?? {}, this.firstVersion);
         break;
@@ -312,7 +312,7 @@ export class HomeSettings extends Editing {
       this.scrollTop = 0;
       this.shadowRoot.querySelector('.body')?.scrollTo(0, 0);
       this.shadowRoot.querySelector('.scroll')?.scrollTo(0, 0);
-      focusEditor(this.shadowRoot, this.opened?.takeFocus?.() || undefined, target.topic, data.lamp);
+      focusEditor(this.shadowRoot, this.opened?.takeFocus?.() || undefined, target.topic, target.lamp);
     }
   }
 

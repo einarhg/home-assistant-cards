@@ -48,15 +48,16 @@ State on 2027-01-01. The grade is provisional: nothing has been measured on a wa
 |---|---|---|
 | Baseline | Reports for architecture, performance, bundle and compatibility, with a synthetic baseline | The physical baseline on the reference tablet |
 | State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, shared climate, film and music reads, shared forecasts with bounded retries, viewer-scoped slides, checked poster cache entries and cancellation before downloads | Remaining ownership audit and lifecycle stress checks |
-| Controllers | Checked actions of the settings page, one owner for each clock | Drafts and navigation of the settings page, overlays and previews of Home Map, resting and gestures of Room panel, the three change exercises |
+| Controllers | Checked settings actions, independently tested form navigation and pending edits, one owner for each clock | Settings review and conflict handling, overlays and previews of Home Map, resting and gestures of Room panel, the three change exercises |
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Checks of Home Assistant's answers and media metadata, a review of what diagnostics contain |
 | Performance | The size budget and the counts of requests are tested. Point samples and windows are compared | Every budget in time, rendering on the tablet, the physical soak |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, two accounts, a weekly coverage report | Account changes, two mounted cards and failing modules there, property and mutation tests, ten full runs in a row |
 | Accessibility | The automated check | TalkBack, NVDA, keyboard alone and 400% zoom by hand |
 | Delivery | A pinned Node, builds that come out the same, checked links in the guides | Actions pinned by commit, fixtures of older settings and modules |
 
-Branch coverage of the unit tests reaches 90% in `store.ts`, `settings-io.ts`, `watch.ts`, `merge.ts`, `shelf.ts` and `earlier.ts`. It is below that in the
-settings page's `action.ts` (84%), `home/modules.ts` (87%), `devices/registry.ts` and `starter.ts` (89%).
+Branch coverage of the unit tests reaches 90% in `store.ts`, `settings-io.ts`, `watch.ts`, `merge.ts`, `shelf.ts` and `earlier.ts`.
+The focused `page-action.test.mts` run covers 100% of branches in `action.ts` and 94.44% in `navigation.ts`.
+The last recorded results for `home/modules.ts` (87%), `devices/registry.ts` and `starter.ts` (89%) are below target.
 
 ## Acceptance criteria
 

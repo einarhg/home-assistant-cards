@@ -10,7 +10,7 @@ const buttons = ['create', 'hide-create', 'review', 'resume', 'apply', 'done', '
   'make', 'unmake', 'unmake-yes', 'unmake-no', 'copy-card', 'add', 'module', 'parent', 'back', 'shut',
   'directory', 'cancel', 'keep', 'discard', 'copy', 'save'] as const;
 
-type Action =
+export type Action =
   | { kind: 'visit'; a: typeof destinations[number] }
   | { kind: 'launch'; a: typeof pages[number]; first: readonly DOMStringMap[] }
   | { kind: 'button'; a: typeof buttons[number] }

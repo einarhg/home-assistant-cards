@@ -3,6 +3,7 @@ import { viewerId } from '../../../core/ha.ts';
 import type { HassRegistry, HassStates, HassServices } from '../../../core/ha.ts';
 import { say } from '../../../core/say.ts';
 import { syntaxIssue } from '../../../home/modules.ts';
+import { PendingEdits } from './pending.ts';
 import { FirstPage } from './first-page.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { homeStore, saveSettings } from '../../../home/store.ts';
@@ -28,7 +29,8 @@ export type Hass = HassStates & HassServices & HassRegistry & SettingsHass & { u
 export abstract class Editing extends BaseCard<object, Hass> {
   protected editor = new Editor();
   /** The settings there were when it or a form was opened. */
-  protected from: unknown;
+  protected edits = new PendingEdits();
+  protected get from() { return this.edits.from; }
   /** The cards' texts, while somebody corrects them. */
   protected texts: HomeTexts | null = null;
   /** Counts how often their list was to be drawn again. */
@@ -47,8 +49,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
   protected beside = new Beside();
 
   /** Valid edits carried from the previous page. Only Save writes them. */
-  protected pending: Settings | undefined;
-  protected savedRoom: string | undefined;
+  protected get pending() { return this.edits.pending; }
   /** What there is to decide in a first version, from when it was made until it is saved or discarded. */
   protected firstVersion: FirstVersion | undefined;
   protected get source() {
@@ -79,7 +80,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
       this.first.leave(this.shadowRoot);
       this.first.context = undefined;
       this.beside = new Beside();
-      this.from = undefined;
+      this.edits = new PendingEdits();
       this.saved = null;
       this.saving = false;
       this.drawnAs = null;
@@ -93,7 +94,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
   /** Opens the editor with these settings. */
   protected edit(settings: unknown) {
     this.editor.open(settings);
-    if (!this.pending) this.from = homeStore.settings;
+    this.edits.begin(homeStore.settings);
   }
 
   /** Somebody else has saved since the editor was opened. */
@@ -110,8 +111,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
         this.toast(issue || say('First mend the mistakes in the settings.'));
         return false;
       }
-      this.savedRoom = this.opened?.savedId ?? this.savedRoom;
-      this.pending = same(settings, this.from) ? undefined : settings as Settings;
+      this.edits.stage(settings as Settings, this.opened?.savedId);
     }
     this.close(true);
     return true;
@@ -119,8 +119,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
 
   protected close(keep = false) {
     if (!keep) {
-      this.pending = undefined;
-      this.savedRoom = undefined;
+      this.edits.discard();
       this.firstVersion = undefined;
     }
     this.first.active = '';
@@ -163,7 +162,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
   /** Saves what is open, and closes it. */
   protected async save() {
     const { opened, session } = this;
-    const [before, room] = [structuredClone(homeStore.settings), opened?.savedId || this.savedRoom];
+    const [before, room] = [structuredClone(homeStore.settings), opened?.savedId || this.edits.savedRoom];
     let warning: string | undefined, after: unknown;
     this.refusal.clear();
     const done = await this.during(async () => {
@@ -235,7 +234,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
     if (opened && !this.pending) {
       const conflicts = opened.startFrom((theirs ?? { version: 2, rooms: {} }) as Settings, side);
       if (conflicts.length) refusal.ask(conflicts, theirs);
-      else this.from = theirs;
+      else this.edits.begin(theirs);
       return;
     }
     const { settings: mine } = this.read();
@@ -246,8 +245,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
       const { firstVersion } = this;
       this.close();
       this.firstVersion = firstVersion;
-      this.from = theirs;
-      this.pending = same(theirs, settings) ? undefined : settings as Settings;
+      this.edits.rebase(theirs, settings as Settings);
     } else this.edit(settings);
   }
 

@@ -423,6 +423,10 @@ and releases its timer in `stop()`.
 
 The settings page decodes button datasets in `features/setup/page/action.ts` before changing editor state.
 Navigation may open a form or copy settings. Saving and discarding require their own explicit actions.
+`navigation.ts` derives the active section, return path, inherited topic and initial form actions.
+`pending.ts` keeps the edit base, staged settings and room to return to. Opening another form while
+changes are pending preserves that base. Resolving a merge rebases the draft. A viewer change creates
+a fresh draft owner. Validation, focus, clipboard access and writes stay outside these transitions.
 
 The page store resolves and publishes the home. `home/settings-io.ts` owns dashboard reads and writes,
 including the save queue, conflict checks and optional Home Assistant writer lock.
