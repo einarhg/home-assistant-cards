@@ -10,6 +10,8 @@
     "test": "node test/check.mts",
     "test:accessibility": "npm run build && node test/accessibility.mts",
     "test:performance": "npm run build && node test/performance.mts",
+    "test:architecture": "node test/quality.mts",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=src/**/*.ts test/unit/*.test.mts",
     "test:behavior": "node test/check.mts --behavior",
     "test:update": "node test/check.mts --update",
     "settings": "node tools/settings.mts",

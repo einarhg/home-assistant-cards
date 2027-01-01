@@ -30,7 +30,7 @@ const ENTRY = 'home-cards.ts';
 export interface Source { path: string; text: string }
 
 /** Check layer boundaries for every dependency, and cycles only for eager runtime imports. */
-function importsOf({ path, text }: Source) {
+export function importsOf({ path, text }: Source) {
   const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest);
   const edges: { target: string; runtime: boolean }[] = [];
   function add(specifier: ts.Expression | undefined, runtime: boolean) {

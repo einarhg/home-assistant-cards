@@ -1,0 +1,84 @@
+# Engineering quality standard
+
+Version 1. The reference revision is `ed9c9b9d`. Record the exact candidate revision with every acceptance run.
+Every gate must pass for an A+ grade. Keep synthetic, authenticated frontend and physical device results
+identifiable in the evidence. Mark the grade provisional when a required run is outstanding.
+
+## Reference measurements
+
+The initial assessment reports 401 source files, about 40,000 lines, zero architecture findings and zero eager
+runtime dependency cycles. It records 649 unit tests, 223 snapshot scenarios, fourteen cards, three example
+homes and four languages. The gzip artifact measured 480,682 bytes. A cold monthly climate view added 175
+requests and a warm return added zero. These are historical figures for comparison. Capture the physical reference
+before optimizing. Use the fictional homes for all measurements.
+
+From a clean Node 24 checkout, install locked dependencies with `npm ci` and install Chromium through Playwright.
+Run the commands from the repository root and [retain their full output](development.md#tests).
+
+| Command | Evidence |
+|---|---|
+| `npm test` | Unit and snapshot counts, desktop behavior and all example homes |
+| `npm run test:architecture` | `test/out/architecture.json` with dependency edges, violations, runtime cycles and review candidates |
+| `npm run test:coverage` | Unit line, branch and function coverage of executed first-party modules. Treat unexecuted modules as uncovered during review |
+| `npm run build -- --measure` | `test/out/bundle-composition.json` with esbuild's contribution per input |
+| `npm run test:performance` | `test/out/performance.json` with the artifact checksum, fixture timings, climate requests and retained resources |
+| `npm run test:accessibility` | Automated semantics and an offline page for physical checks |
+
+Review dependency edges alongside a controller's entry points, associated state and cleanup paths. The architecture
+report lists potential module-level state, including immutable data, and functions with at least twelve syntactic
+decision points. These heuristics help select files for inspection. Inspect mutations through aliases and closures
+as well. Import counts and complexity scores are review inputs.
+
+## Acceptance criteria
+
+| Category | Required evidence |
+|---|---|
+| Architecture | Zero dependency violations, eager runtime cycles or structural exceptions. Each shared mutable resource has ownership, invalidation and disposal documented. |
+| Separation of concerns | Settings, Home Map and Room panel responsibilities have independently testable transitions and clear coordinating entry points. |
+| Reusability | Contract tests verify fourteen card identifiers, version 2 settings, dashboard options, private modules, HA helpers and service behavior across all three fictional homes. |
+| Type safety | Strict types and runtime validation cover Home Assistant data, settings, module output, storage, DOM actions and media metadata. |
+| Readability | Independent review finds coherent control flow and consistent terminology across settings, UI, code and documentation. |
+| Maintainability | Disposable change exercises localize a device interpretation, editor navigation rule and panel interaction. Review every snapshot change and require pure moves to preserve snapshots. |
+| State management | Page, viewer, connection, configuration, card, view and operation lifetimes have explicit boundaries. Shared consumers survive a peer disconnect. No obsolete work publishes or issues follow-up commands. |
+| Error recovery | Deterministic tests cover settings conflicts, lock failures, interrupted write responses, reconnects, invalid settings, privilege changes and module failures. Uncertain commands are never repeated automatically. Recovery preserves unrelated controls and authorized last-known-good settings. |
+| Testing | Critical settings, lifecycle, command routing and conflict logic reach 90% branch coverage with high-risk cases and targeted mutation tests. Three browser engines and ten consecutive full verification runs pass. Authenticated fictional Home Assistant trials pass on the supported minimum and pinned current versions. |
+| Accessibility | Applicable WCAG 2.2 AA checks pass. Verify TalkBack, Android touch, NVDA, Windows keyboard and 400% reflow. Record names, values, focus restoration, error announcements, reflow and single activation. No material accessibility blockers remain. |
+| Performance | All budgets below pass, climate sampling semantics are preserved and memory and responsiveness stabilize in synthetic and 24-hour physical soaks. |
+| Documentation | Verify internal links, generated reference, examples and compatibility statements. Document ownership, session changes, save guarantees and recovery, module trust, migration and reproduction. |
+| CI/CD | Every-change checks and scheduled extended verification pass. Two clean builds under the pinned toolchain produce identical distributables with recorded checksums. Release checks verify the exact tested revision. |
+
+The independent review records a grade for every category, before-and-after measurements, decisions and tradeoffs,
+verification results, and remaining limits against the exact revision. Breaking changes require documented
+limitations, measured justification, an architectural decision, repeatable migration and dry run, backup and
+rollback, at least one stable minor release of compatibility and tested upgrades from supported configurations.
+
+## Performance acceptance
+
+Use a low-powered Android wall tablet and Windows desktop with identical builds and fictional configurations.
+Record the model, memory, OS, browser or WebView, screen resolution, refresh rate and power settings. Use
+the deterministic fixture, 40 ms round-trip latency, and 150 ms round-trip latency at 5 Mbps. Collect at least
+30 cold starts and 100 representative interactions per candidate. Report median and p95, timing local feedback
+independently of command acknowledgement.
+
+| Measurement | Budget |
+|---|---|
+| First usable Home Map on Android | p95 ≤ 2.5 s |
+| Tap to visible local feedback | p95 ≤ 100 ms |
+| Open loaded panel | p95 ≤ 200 ms |
+| Slider to visible feedback | p95 ≤ 50 ms |
+| Cold monthly history at 40 ms RTT | p95 ≤ 4 s |
+| Warm monthly history within cache lifetime | 0 additional requests |
+| Requests dispatched after cancellation | 0 |
+| Gzip production artifact | ≤ 500,000 bytes |
+| Retained heap growth after synthetic soak | < 8 MiB |
+| Unexplained persistent listeners after cleanup | 0 |
+| Unhandled browser errors | 0 |
+
+Compare bounded point samples, shared requests, bounded historical windows and progressive rendering using request
+count, transferred bytes, completion time, concurrency, main-thread work, server load and accuracy. Aim for at
+least 60% fewer cold monthly requests when an equivalent strategy meets the latency and payload budgets.
+Verify missing values, attribute changes, unit conversions, retention limits and daylight-saving transitions.
+Profile the tablet before rendering changes. Exercise media, climate, panels, floor changes, browser
+backgrounding, connection interruptions and configuration refreshes in the physical soak. Record retained
+heap, nodes, canvas allocation, listeners, responsiveness and errors. Investigate any missed budget and record
+the justification and acceptance decision if a target needs to change.

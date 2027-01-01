@@ -1,7 +1,8 @@
 # Testing and releasing
 
 The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organised is in
-[architecture.md](architecture.md).
+[architecture.md](architecture.md). See the [engineering quality standard](engineering-quality.md) for acceptance
+criteria and baseline measurements.
 
 ## Try it
 

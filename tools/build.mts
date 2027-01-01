@@ -7,7 +7,7 @@
 // lit-html (src/ui/html.ts) goes in too. Its licence asks for its text wherever it goes, so that is at the end of the file.
 
 import { build } from 'esbuild';
-import { mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 
 rmSync('dist', { recursive: true, force: true });
 mkdirSync('dist', { recursive: true });
@@ -18,7 +18,9 @@ const { license } = JSON.parse(readFileSync('package.json', 'utf8')) as { licens
 /** On GitHub, the release that this is built for. Its cards link to the guides as they were then: newer ones may be about what it doesn't have. */
 const { GITHUB_REF_TYPE: kind, GITHUB_REF_NAME: ref } = process.env;
 
-await build({
+const measure = process.argv.includes('--measure');
+const { metafile } = await build({
+  metafile: measure,
   bundle: true, format: 'esm', target: 'es2020', charset: 'utf8', legalComments: 'none', minify: true, logLevel: 'warning',
   entryPoints: ['src/home-cards.ts'], outdir: 'dist', define: { CARDS_VERSION: JSON.stringify(kind === 'tag' && ref ? ref : 'main') },
   banner: { js: `/* Home Assistant cards. Copyright (C) 2026 einarhg. Licence: ${license}, without any warranty.\n`
@@ -27,4 +29,8 @@ await build({
   footer: { js: `/* Contains lit-html.\n\n${litLicence}\n*/` },
 });
 
+if (metafile) {
+  mkdirSync('test/out', { recursive: true });
+  writeFileSync('test/out/bundle-composition.json', JSON.stringify(metafile, null, 2) + '\n');
+}
 console.log(`home-cards.js ${statSync('dist/home-cards.js').size} bytes`);
