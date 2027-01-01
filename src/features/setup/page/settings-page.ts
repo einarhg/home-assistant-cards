@@ -10,6 +10,7 @@ import { copyText } from '../../../ui/clipboard.ts';
 import { html } from '../../../ui/html.ts';
 import type { Html } from '../../../ui/html.ts';
 import { readHome } from '../../../home/home.ts';
+import { draftHome } from '../draft-home.ts';
 import { RoomEditor } from '../room-editor.ts';
 import { compareHtml } from './compare.ts';
 import { FirstDraftForm } from '../first/first-draft.ts';
@@ -364,7 +365,7 @@ export class HomeSettings extends Editing {
       : this.texts ? say('Texts') : this.editor.text !== null ? say('JSON editor') : '';
     const state = this.pending ? say('Draft')
       : trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Configured') : '';
-    const current = this.pending ? readHome(this.pending, { areas: this.hass?.areas, timeZone: this.hass?.config?.time_zone }).home : home;
+    const current = this.pending ? draftHome(this.pending, { areas: this.hass?.areas, timeZone: this.hass?.config?.time_zone }) : home;
     this.first.context = this.mayEdit && current && trouble.kind !== 'wrong' ? { home: current, hass: this.hass ?? {}, settings: this.source } : undefined;
     const editing = !!this.opened || !!this.texts || this.editor.text !== null;
     const content = this.form ? this.formPage(this.form) : this.texts ? this.textsPage(this.texts)

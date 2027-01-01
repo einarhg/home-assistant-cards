@@ -8,6 +8,7 @@ import type { Pair } from '../../../devices/vacuum/fit.ts';
 import { moduleOf } from '../../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../../devices/vacuum/index.ts';
 import type { Point } from '../../../home/plan.ts';
+import { devicesOf } from '../../../home/home.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { html, svg } from '../../../ui/html.ts';
 import { valueAt, withValue } from '../fields/paths.ts';
@@ -37,9 +38,10 @@ export class RobotMap {
   }
 
   private get vacuum() { return valueAt(this.plan.draft, this.path) as Vacuum; }
-  /** Where the robot says that it is on its own map. */
-  private placeOf(vacuum: Vacuum): Point | undefined {
-    const track = moduleOf(vacuum).track(vacuum), state = track && stateObj(this.plan.hass, track.entity);
+  /** Where the robot says that it is on its own map. The home has its module, which the settings only name. */
+  private placeOf({ id }: Vacuum): Point | undefined {
+    const vacuum = devicesOf(this.plan.home, 'vacuum').find((one) => one.id === id);
+    const track = vacuum && moduleOf(vacuum).track(vacuum), state = track && stateObj(this.plan.hass, track.entity);
     const place = state && track.read(state);
     return place ? [place.x, place.y] : undefined;
   }

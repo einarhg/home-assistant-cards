@@ -92,16 +92,25 @@ export async function loadModules(codes: unknown): Promise<PrivateModules> {
 
 const report = ({ id, trouble }: PrivateModule) => console.error(`Device module "${id}" isn't used: ${trouble}`);
 
+function attach(home: { devices: object[] }, modules: PrivateModules) {
+  for (const owner of [home, ...home.devices]) Object.assign(owner, { [registry]: modules });
+}
+
 /** Bind only freshly resolved objects. A different configuration can use the same module IDs. */
 export function bindModules(home: { devices: object[] }, modules: PrivateModules, failed?: () => void) {
   if (!modules.size) return;
-  const scope = { [registry]: modules };
-  Object.assign(home, scope);
-  for (const device of home.devices) Object.assign(device, scope);
+  attach(home, modules);
   for (const module of modules.values()) {
     if (failed) module.failed = failed;
     if (module.trouble) report(module);
   }
+}
+
+/** Gives a home that is only a draft the modules that run in another. Code that isn't saved yet doesn't run. */
+export function shareModules<H extends { devices: object[] }>(from: object | undefined, draft: H): H {
+  const modules = registryOf(from);
+  if (modules) attach(draft, modules);
+  return draft;
 }
 
 /** Stops using a module that failed, until the settings change. */

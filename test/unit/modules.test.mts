@@ -15,7 +15,10 @@ import { moduleOf, readVacuum, vacuumModules } from '../../src/devices/vacuum/in
 import type { Vacuum } from '../../src/devices/vacuum/index.ts';
 import { general as anyVacuum } from '../../src/devices/vacuum/general.ts';
 import { report, reportLines } from '../../src/features/setup/report.ts';
-import { HomeStore } from '../../src/home/store.ts';
+import { draftHome } from '../../src/features/setup/draft-home.ts';
+import type { PlanWork } from '../../src/features/setup/plan/mode.ts';
+import { RobotMap } from '../../src/features/setup/plan/robot-map.ts';
+import { HomeStore, homeStore } from '../../src/home/store.ts';
 import { readHome } from '../../src/home/home.ts';
 import { loadModules, bindModules, moduleScope } from '../../src/home/modules.ts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
@@ -47,6 +50,20 @@ test('same-named modules resolve per home and retired failures cannot redraw a r
   moduleOf(current).choices(docked, current);
   await Promise.resolve();
   assert.equal(redraws, 1);
+});
+
+test('a draft of the settings keeps the modules that run, and runs none of its own', async t => {
+  const settings = (entity: string) => ({
+    version: 2 as const, rooms: {}, devices: [{ ...robot, module: 'custom' }],
+    modules: { custom: `export default () => ({ track: () => ({ entity: '${entity}', read: () => ({ x: 1, y: 2 }) }) })` },
+  });
+  await homeStore.show(settings('camera.saved'));
+  t.after(() => { homeStore.home = undefined; });
+  const draft = settings('camera.draft'), home = draftHome(draft, {})!, one = home.devices[0] as Vacuum;
+  assert.equal(moduleOf(one).track(one)?.entity, 'camera.saved');
+  const hass = { states: { 'camera.saved': { state: 'idle', attributes: {} } } };
+  const plan = { home, draft, hass, unitsPerMetre: 85, floor: 0 } as unknown as PlanWork;
+  assert.notEqual(new RobotMap(plan).html(draft.devices[0] as never, 'devices/0'), '', 'the plan can line up its map');
 });
 
 const docked = { states: { 'vacuum.any': { state: 'docked', attributes: { supported_features: 8192 + 32, fan_speed_list: ['quiet', 'max'] } } } };

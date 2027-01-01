@@ -52,6 +52,8 @@ The shared device contracts are in `devices/facts.ts` and what no machine may be
 the resolved home and its devices with a symbol. Object spreads preserve the binding, including film setup
 copies, while JSON serialization omits it. `devices/registry.ts` resolves the implementation from the
 requesting device or film setup. Only the store still displaying that configuration handles failure notifications.
+A device read from plain settings or from JSON has no binding and gets the basics without a word, so take devices from
+`this.home`. Settings that aren't saved yet become a home with `draftHome` in `features/setup/`, which uses the modules that run now.
 
 The settings store assigns sequence numbers to reads, queues writes and isolates listeners. One faulty
 card must leave its siblings able to start. The browser keeps a copy per viewer when Home Assistant supplies a user ID.
@@ -200,6 +202,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Find the speaker to show | `playerNow` in `devices/player/` |
 | Find rooms and devices | `this.home`, `devicesOf`, `devicesIn`, `mainPlayer`, `actionsOn`, `floorOf` in `home/home.ts` |
 | Know which lights a room or the home has, and which go with a room's power button | `lightRow`, `lightRows`, `lampsOf` in `devices/light/room-lights.ts` |
+| Make a home of settings that aren't saved yet, for a preview | `draftHome` in `features/setup/draft-home.ts` |
 | Read a state, number or attribute | `stateOf`, `numberOf`, `attrOf`, `isMissing` in `core/ha.ts` |
 | Read a room's temperature and humidity, or the outside | `roomReadings`, `outsideReading` in `home/rooms.ts` |
 | Know what a robot or appliance does, in words | `readVacuum`, `readAppliance`, `noteOf`, `timeLeft` in `devices/` |

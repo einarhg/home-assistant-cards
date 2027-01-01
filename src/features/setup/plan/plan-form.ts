@@ -2,7 +2,6 @@
 // up to its modes (mode.ts). Here are the plan itself, how closely it is looked at, and the way back from each step.
 
 import { say } from '../../../core/say.ts';
-import { readHome } from '../../../home/home.ts';
 import type { Floor, Home } from '../../../home/home.ts';
 import type { Point } from '../../../home/plan.ts';
 import type { Settings } from '../../../home/settings.ts';
@@ -10,6 +9,7 @@ import { pictureHtml } from '../preview.ts';
 import { guard, html, svg } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { floorName } from '../fields/words.ts';
+import { draftHome } from '../draft-home.ts';
 import { DraftForm } from '../form.ts';
 import type { FormField, Keep } from '../form.ts';
 import type { SetupHass } from '../inventory.ts';
@@ -65,7 +65,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   get markSize() { return Math.max(this.shown.w, this.shown.h) / 24; }
   get moving() { return this.drags.moving; }
   private get homeNow(): Home | undefined {
-    if (this.read?.of !== this.draft) this.read = { of: this.draft, home: readHome(this.draft, { areas: this.hass.areas }).home ?? this.read?.home };
+    if (this.read?.of !== this.draft) this.read = { of: this.draft, home: draftHome(this.draft, { areas: this.hass.areas }) ?? this.read?.home };
     return this.read.home;
   }
   get home() { return this.homeNow!; }
