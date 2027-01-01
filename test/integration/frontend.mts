@@ -122,6 +122,7 @@ await withHost(process.argv[2] ?? '', async url => {
     const ownerUser = await login(owner, url, admin);
     assert.equal(ownerUser.is_admin, true);
     stage = 'initial dashboard';
+    await ask(owner, { type: 'lovelace/resources/create', res_type: 'module', url: '/local/home-cards.js' });
     await ask(owner, { type: 'lovelace/dashboards/create', url_path: dashboardPath, title: dashboardPath,
       mode: 'storage', show_in_sidebar: false, require_admin: false });
     await ask(owner, save(dashboardPath, dashboard));

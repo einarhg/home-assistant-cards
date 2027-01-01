@@ -15,11 +15,8 @@ export async function withHost(version: string, check: (url: string) => Promise<
     copyFileSync('dist/home-cards.js', join(dir, 'www/home-cards.js'));
     writeFileSync(join(dir, 'configuration.yaml'), `frontend:
 config:
+history:
 lovelace:
-  resource_mode: yaml
-  resources:
-    - url: /local/home-cards.js
-      type: module
 `);
     container = docker('create', '--publish', '127.0.0.1::8123', `ghcr.io/home-assistant/home-assistant:${version}`);
     docker('cp', dir + '/.', container + ':/config');
