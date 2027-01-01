@@ -209,9 +209,9 @@ test('switching accounts while publishing settings cannot populate the next view
   assert.equal(currentHome(store)?.rooms[0]?.name, 'Second');
 });
 
-test('an unidentified viewer neither restores nor writes the old shared cache', async (t) => {
-  const kept = storage(t);
-  kept.set('home-cards-settings', JSON.stringify([named('Previous viewer'), {}]));
+test('the copies that older versions kept are neither used nor left in the browser', async (t) => {
+  const kept = storage(t), old = JSON.stringify([named('Previous viewer'), {}]);
+  for (const key of ['home-cards-settings', 'home-cards-settings-one', 'home-cards-shelf']) kept.set(key, old);
   const pending = Promise.withResolvers<unknown>();
   const store = new HomeStore();
   store.connect({ callWS: () => pending.promise });
@@ -219,7 +219,10 @@ test('an unidentified viewer neither restores nor writes the old shared cache', 
   pending.resolve(page('Current home'));
   await tick();
   assert.equal(store.home?.rooms[0]?.name, 'Current home');
-  assert.deepEqual([...kept.keys()], ['home-cards-settings']);
+  assert.deepEqual([...kept.keys()], ['home-cards-settings-one', 'home-cards-shelf'], 'nobody is known, so nothing is kept');
+  store.connect({ user: { id: 'one', is_admin: false }, callWS: async () => page('Current home') });
+  await tick();
+  assert.deepEqual([...kept.keys()], ['home-cards-shelf', 'home-cards-settings-["one",false]']);
 });
 
 test('a privilege change clears the previous home and supersedes its pending reads', async (t) => {

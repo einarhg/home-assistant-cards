@@ -22,6 +22,10 @@ export { guardedSave, readSettings, saveSettings, SETTINGS_KEY, SETTINGS_PAGE } 
 export type { Ask } from './settings-io.ts';
 
 const KEPT = 'home-cards-settings';
+/** Up to 3.6.1 one copy was for everybody, or for a viewer whatever they may do. Nothing reads those any more. */
+function discardOld(user: string | undefined) {
+  try { for (const key of [KEPT, ...(user ? [`${KEPT}-${user}`] : [])]) localStorage.removeItem(key); } catch { /* Storage may be forbidden. */ }
+}
 
 export interface SettingsHass {
   callWS?: Ask;
@@ -55,6 +59,8 @@ export class HomeStore {
   private listeners = new Set<() => void>();
   private connection: HassConnection | Ask | undefined;
   private readonly retiredConnections = new WeakSet<HassConnection | Ask>();
+  private admin = false;
+  /** Counts the viewers, rights and connections there were. */
   private session = 0;
   private operations = new AbortController();
 
@@ -66,7 +72,7 @@ export class HomeStore {
     this.operations = new AbortController();
     previous.abort();
   }
-  private admin = false;
+
   private stopWatching: (() => void) | undefined;
   private shown = '';
   /** Counts what there was to show. Only the newest may show, also when an older one still loads its modules. */
@@ -102,6 +108,7 @@ export class HomeStore {
       this.retireOperations();
     }
     this.admin = admin;
+    if (connection !== this.connection || cache !== this.cache) discardOld(user);
     if (cache !== this.cache) {
       this.evict();
       this.turn++;

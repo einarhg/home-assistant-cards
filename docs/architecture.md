@@ -430,7 +430,8 @@ last comparison and the save.
 
 The page store keeps its resolved home in memory and caches a successful configuration in the browser for
 an identified viewer. The cache key includes the viewer's account and administrator status. A change in
-either retires the previous settings read and clears the previous home and cache entry. A connection failure
+either retires the previous settings read and clears the previous home and cache entry. Entries under the keys of 3.6.1
+and before are removed. A connection failure
 can still use the working copy for the same viewer. An unidentified viewer reads settings from Home Assistant
 and can use the current page's in-memory copy.
 Once replaced, a connection cannot reclaim the store through a later update from an old card.
