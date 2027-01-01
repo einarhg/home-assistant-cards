@@ -48,7 +48,7 @@ State on 2027-01-01. The grade is provisional: nothing has been measured on a wa
 |---|---|---|
 | Baseline | Reports for architecture, performance, bundle and compatibility, with a synthetic baseline | The physical baseline on the reference tablet |
 | State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, shared climate, film and music reads, shared forecasts with bounded retries, viewer-scoped slides, checked poster cache entries and cancellation before downloads | Remaining ownership audit and lifecycle stress checks |
-| Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock | Panel gestures and embedded media lifetimes, three change exercises |
+| Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock, [three change exercises](#change-exercises) | Panel gestures and embedded media lifetimes |
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Checks of Home Assistant's answers and media metadata, a review of what diagnostics contain |
 | Performance | The size budget and the counts of requests are tested. Point samples and windows are compared | Every budget in time, rendering on the tablet and a room panel, the physical soak |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, two accounts, a weekly coverage report | Account changes, two mounted cards and failing modules there, property and mutation tests, ten full runs in a row |
@@ -60,6 +60,18 @@ The focused `page-action.test.mts` run covers 100% of branches in `action.ts` an
 The seven cases in `editor-persistence.test.mts` cover 100% of branches in `persistence.ts`, including
 retirement before a save and rejection of invalid module syntax before any request.
 The last recorded results for `home/modules.ts` (87%), `devices/registry.ts` and `starter.ts` (89%) are below target.
+
+### Change exercises
+
+Done on 2027-01-01 on `501faba6` in a separate copy that was thrown away. Each had a test of its own, and nothing unrelated failed.
+
+| Request | Implementation files that changed |
+|---|---|
+| A dryer of an invented brand with its own status words | Its module, and two lines in the list in `devices/appliance/index.ts`. `npm run reference` adds it to the settings guide |
+| The floor plan, opened from Rooms, leads back to Rooms | `features/setup/page/navigation.ts` |
+| Holding the light on a room panel opens the page of its lamps | `cards/room-panel/index.ts`, with the shared `ui/hold.ts` as it is |
+
+None of them shows that a file has to be split further.
 
 ### What comes next
 
