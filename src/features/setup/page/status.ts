@@ -36,7 +36,8 @@ export function found(hass: SetupHass, context?: { home: Home; settings: Setting
 /** What to tell an LLM about these settings. What only could be added it finds by itself. */
 export function requestFor(all: Found[]) {
   const { trouble } = homeStore;
-  return trouble.kind === 'wrong' ? changeRequest(trouble.problems, []) : changeRequest([], all.filter(({ matter }) => matter === 'repair'));
+  return trouble.kind === 'wrong' ? changeRequest(homeStore.settings, trouble.problems, [])
+    : changeRequest(homeStore.settings, [], all.filter(({ matter }) => matter === 'repair').map(({ title, lines, told = lines }) => ({ title, lines: told })));
 }
 
 type Found = ReturnType<typeof reportLines>[number];

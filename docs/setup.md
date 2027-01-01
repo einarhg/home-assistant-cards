@@ -257,7 +257,8 @@ ha_config_set_dashboard(url_path="home-cards", config_hash="…",
 ```
 
 Use `add` for a missing key and `replace` for an existing one. If the hash changed, read again, reconcile edits and review
-the revised patch. Verify the result as in [step 7](#7-look-at-it). To roll back, apply the previous values from your backup
+the revised patch. A request that the page prepared names a mistake by [its code](settings.md#diagnostics) and its place, where a number in
+brackets stands for a name that somebody gave: `rooms[1].light` is the light of the second room. Verify the result as in [step 7](#7-look-at-it). To roll back, apply the previous values from your backup
 against a fresh hash, preserving intervening edits. For the CLI, use [pull, check and push](../config/README.md#changing-it).
 
 ### Replacing a device

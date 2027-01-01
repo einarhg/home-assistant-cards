@@ -2,6 +2,7 @@
 
 import { say, sayParts } from '../../../core/say.ts';
 import type { Problem } from '../../../home/rules.ts';
+import { problemLine } from '../plain-path.ts';
 import { SETTINGS_KEY, SETTINGS_PAGE } from '../../../home/store.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { html } from '../../../ui/html.ts';
@@ -23,9 +24,9 @@ const partText = ({ title, lines }: { title: string; lines: readonly string[] })
   `${title}\n${lines.map((line) => `- ${line.replace(/[\r\n]+/g, ' ')}`).join('\n')}`;
 
 /** What to tell it for a change, with what the page found. The preview and clipboard share the same wording. */
-export function changeRequest(problems: readonly Problem[], report: readonly { title: string; lines: string[] }[]) {
+export function changeRequest(settings: unknown, problems: readonly Problem[], report: readonly { title: string; lines: readonly string[] }[]) {
   const found = [
-    ...(problems.length ? [{ title: say('Mistakes'), lines: problems.map(({ path, code, message }) => `${path} ${message} [${code}]`) }] : []), ...report,
+    ...(problems.length ? [{ title: say('Mistakes'), lines: problems.map((one) => problemLine(one, settings)) }] : []), ...report,
   ].map(partText);
   return [
     ...openingOf(`${GUIDE}#changing-it-later`),

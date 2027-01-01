@@ -115,9 +115,9 @@ test('a robot’s map that no longer fits the settings is noticed, and rooms it 
   assert.deepEqual(says(now([...all.filter((id) => id !== 17), 99], made + 1)), {
     changed: ['Robot vacuum: its map has no Bedroom (17). It has 11, 12, 13, 14, 15, 16, 99',
       `Robot vacuum: it has made another map. Match its rooms and its place on the plan again, then set "map_id": "${made + 1}"`],
-    spare: ['Robot vacuum: 99'], unmarked: [],
+    moved: [robot.entity], spare: ['Robot vacuum: 99'], unmarked: [],
   });
-  assert.deepEqual(says(now(all, made), unmarked), { changed: [], spare: [], unmarked: [`Robot vacuum: "map_id": "${made}"`] });
+  assert.deepEqual(says(now(all, made), unmarked), { changed: [], moved: [], spare: [], unmarked: [`Robot vacuum: "map_id": "${made}"`] });
 });
 
 test('any device at all says what it is doing, with its other entities as facts and buttons', () => {
