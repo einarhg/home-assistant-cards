@@ -5,7 +5,7 @@ import { numberText, say, sayWord } from '../core/say.ts';
 import { cap } from '../core/text.ts';
 import { HOUR, midnights } from '../core/time.ts';
 import type { When } from '../core/time.ts';
-import { stateOf } from '../core/ha.ts';
+import { stateOf, stopSubscription } from '../core/ha.ts';
 import type { HassConnection, HassStates } from '../core/ha.ts';
 import type { Home } from '../home/home.ts';
 import { outsideReading } from '../home/rooms.ts';
@@ -172,7 +172,7 @@ export function subscribeForecast(
       onForecast(Array.isArray(forecast) ? forecast.filter(isForecastEntry) : []);
     }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId }))
       .then((unsub) => {
-        if (ended && unsub) unsub();
+        if (ended) stopSubscription(unsub);
         else stop = unsub;
       })
       .catch(() => {});
@@ -180,13 +180,10 @@ export function subscribeForecast(
     /* no forecast then */
   }
   return () => {
+    if (ended) return;
     ended = true;
-    if (stop)
-      try {
-        stop();
-      } catch (e) {
-        /* already gone */
-      }
+    stopSubscription(stop);
+    stop = undefined;
   };
 }
 

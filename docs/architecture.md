@@ -107,6 +107,7 @@ What goes wrong most often:
   refreshes independently. See the [performance check](development.md#performance).
 - **Late answers.** Use one `HistoryRequest` per history stream and a `ForecastFeed` for weather. Cancel requests and
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
+  Settings, live states and weather use `stopSubscription` to handle an unsubscribe reply after the server has retired the subscription.
 - **What moves on its own on the plan** gets a drawing for itself, or is a small box over the plan (`plan-view.ts`). Firefox paints a
   whole SVG again, on the processor, for every frame in which something in it moves: in the plan's own drawing, one glowing
   radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does. The furniture has a drawing for

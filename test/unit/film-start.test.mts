@@ -168,3 +168,17 @@ test('states without a card: whole ones, what is new in them, and what is gone',
   tell({ r: ['a.b'] });
   assert.equal(live.states['a.b'], undefined);
 });
+
+test('closing live states handles a rejected late unsubscribe exactly once', async () => {
+  const ready = Promise.withResolvers<() => Promise<void>>();
+  let closes = 0;
+  const live = new LiveStates({ connection: { subscribeMessage: () => ready.promise } }, ['a.b']);
+  live.close();
+  ready.resolve(async () => {
+    closes++;
+    throw new Error('Subscription not found');
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  live.close();
+  assert.equal(closes, 1);
+});

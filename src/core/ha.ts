@@ -60,6 +60,11 @@ export interface HassConnection {
   subscribeEvents?(listener: (event: unknown) => void, type: string): PromiseLike<unknown>;
 }
 
+/** A subscription can already be gone when the server receives the unsubscribe request. */
+export function stopSubscription(unsubscribe: (() => unknown) | undefined) {
+  try { void Promise.resolve(unsubscribe?.()).catch(() => {}); } catch { /* connection already closed */ }
+}
+
 export type ServiceData = Record<string, unknown>;
 
 export interface HassServices {

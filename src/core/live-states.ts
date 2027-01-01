@@ -1,7 +1,7 @@
 // The states of a few entities for as long as something needs them, also when the card that asked for it has left the page: only a card on it
 // hears of new ones.
 
-import { fields, stateObj } from './ha.ts';
+import { fields, stateObj, stopSubscription } from './ha.ts';
 import type { HassConnection, HassState, HassStates } from './ha.ts';
 
 export class LiveStates {
@@ -13,15 +13,16 @@ export class LiveStates {
   constructor(hass: HassStates & { connection?: HassConnection }, ids: readonly string[]) {
     this.states = Object.fromEntries(ids.map((id) => [id, stateObj(hass, id)]));
     void Promise.resolve(hass.connection?.subscribeMessage?.((message) => this.hear(message), { type: 'subscribe_entities', entity_ids: ids })).then((end) => {
-      this.end = end;
-      if (this.closed) end?.();
+      if (this.closed) stopSubscription(end);
+      else this.end = end;
     }, () => {});
   }
 
   close() {
     if (this.closed) return;
     this.closed = true;
-    this.end?.();
+    stopSubscription(this.end);
+    this.end = undefined;
   }
 
   /** Home Assistant's short form: `a` for whole states, `c` for what is new (`+`) or gone (`-`) in them, and `r` for entities that are gone. */

@@ -1,5 +1,6 @@
 // One settings subscription per active connection. Recover events missed while disconnected or in the background.
 import type { HassConnection } from '../core/ha.ts';
+import { stopSubscription } from '../core/ha.ts';
 import { isRecord } from './rules.ts';
 
 export const FIRST_WAIT = 2000;
@@ -28,15 +29,12 @@ export function watchSettings(connection: HassConnection | undefined, page: stri
   const event = (message: unknown) => {
     if (isRecord(message) && isRecord(message.data) && message.data.url_path === page) refresh();
   };
-  const stop = (unsubscribe: () => unknown) => {
-    try { void Promise.resolve(unsubscribe()).catch(() => {}); } catch { /* already disconnected */ }
-  };
   async function subscribe(retry = false) {
     if (!connection?.subscribeEvents || closed) return;
     try {
       const handle = await connection.subscribeEvents(event, 'lovelace_updated');
       if (typeof handle === 'function') {
-        const dispose = () => stop(() => handle());
+        const dispose = () => stopSubscription(() => handle());
         if (closed) dispose();
         else end = dispose;
       }
