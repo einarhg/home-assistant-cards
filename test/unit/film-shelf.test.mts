@@ -72,6 +72,21 @@ test('a home without series has its films, and one where no shelf answers has no
   assert.deepEqual(nobody.asked, [], 'nobody to ask');
 });
 
+test('two menus share a shelf read and the remaining menu receives the answer', async () => {
+  const { hass, asked } = made({ [CAST]: 'off' });
+  const first = new FilmShelf(() => {}), second = new FilmShelf(() => {});
+  first.connect(hass, setup);
+  const count = asked.length;
+  assert.ok(count);
+  second.connect(hass, { ...setup });
+  assert.equal(asked.length, count);
+  first.reset();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(first.items, []);
+  assert.ok(second.items.length);
+  second.reset();
+});
+
 test('every picture comes from Home Assistant itself, and never with Plex’s own key', async () => {
   const picture = async (thumbnail: unknown, id = 'plex://demo/1') => (await shelf(made({ [CAST]: 'off' }, {
     [hub('home.continue')]: { children: [] }, [hub('home.ondeck')]: { children: [] }, [hub('home.movies.recent')]: { children: [{ ...item(1, 'movie', 'One'), media_content_id: id, thumbnail }] },
@@ -91,7 +106,7 @@ test('a shelf cannot restore a different viewer’s titles, even on a shared con
   store.set('home-cards-shelf', JSON.stringify({ of: 'plex', at: Date.now(), items: [film], pictures: {} }));
   assert.equal(saved.recall('plex'), undefined);
   assert.equal(store.size, 0);
-  await saved.take({} as never, JSON.stringify(['one', setup.module, setup.player, setup.tv]), [film]);
+  await saved.take({} as never, JSON.stringify(['one', setup.module, setup.player, setup.tv, setup.tvs, setup.others, setup.script, false]), [film]);
   const shelf = new FilmShelf(() => {});
   const connect = (id?: string) => shelf.connect({ user: { id }, connection, callWS: async () => { throw Error('offline'); } } as never, setup);
   connect('one');

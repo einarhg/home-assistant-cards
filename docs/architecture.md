@@ -418,6 +418,13 @@ can still use the working copy for the same viewer. An unidentified viewer reads
 and can use the current page's in-memory copy.
 Once replaced, a connection cannot reclaim the store through a later update from an old card.
 
+## Film shelf requests
+
+The current viewer, administrator status and connection own the pending film lists. Menus and the
+preloader share a request for the same film setup. Resetting a menu releases its interest and clears
+its interaction timer. The final consumer leaving prevents the pending result from replacing posters.
+The browser poster key includes the viewer, privilege and playback configuration.
+
 ## Known exceptions
 
 There are none, and none should come. `test/structure-exceptions.json` would list the files that break a rule the tests can check.
