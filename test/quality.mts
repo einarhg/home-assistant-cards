@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
+import { count, COUNTING } from './decisions.mts';
 import { importsOf, problems, sources } from './structure.mts';
 
 function review(path: string, text: string) {
@@ -9,19 +10,6 @@ function review(path: string, text: string) {
   const moduleState: { line: number; declaration: string }[] = [];
   const functions: { line: number; name: string; decisions: number }[] = [];
   const line = (node: ts.Node) => file.getLineAndCharacterOfPosition(node.getStart(file)).line + 1;
-  const decisions = new Set([
-    ts.SyntaxKind.IfStatement, ts.SyntaxKind.ConditionalExpression, ts.SyntaxKind.CaseClause,
-    ts.SyntaxKind.CatchClause, ts.SyntaxKind.ForStatement, ts.SyntaxKind.ForInStatement,
-    ts.SyntaxKind.ForOfStatement, ts.SyntaxKind.WhileStatement, ts.SyntaxKind.DoStatement,
-    ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.QuestionQuestionToken,
-  ]);
-  function count(node: ts.Node): number {
-    if (ts.isFunctionLike(node)) return 0;
-    let total = Number(decisions.has(node.kind))
-      + Number(ts.isBinaryExpression(node) && decisions.has(node.operatorToken.kind));
-    ts.forEachChild(node, (child) => { total += count(child); });
-    return total;
-  }
   function visit(node: ts.Node) {
     if ((ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node) || ts.isFunctionExpression(node)
       || ts.isArrowFunction(node) || ts.isConstructorDeclaration(node)
@@ -54,6 +42,7 @@ const files = sources().sort((a, b) => a.path < b.path ? -1 : a.path === b.path 
 const findings = problems(files);
 const report = {
   schemaVersion: 1,
+  countingVersion: COUNTING,
   revision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
   dirtySource: !!execFileSync('git', ['status', '--porcelain', '--', 'src'], { encoding: 'utf8' }).trim(),
   sourceFiles: files.length,
