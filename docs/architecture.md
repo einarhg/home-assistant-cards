@@ -164,6 +164,8 @@ The page stays between two drawings, and that has consequences:
   drag is cancelled goes back.
 - **Never write by hand where a template fills something in.** The next drawing fails. What changes every second, such as the time of a song,
   is empty in the template, and is filled in after each drawing.
+- **Pages that take turns** are kept with `cache(…)`, as on the room panel, so that one that comes back isn't built anew. What is the same behind all of
+  them stands outside it: a weather sky takes longer to paint than any page. Photos stay outside too, or they would be kept in memory.
 - **Another room in the same place:** its bar would slide there from the level of the room before. `keyed(room.id, …)` starts over.
 - **Spaces.** A line break between two parts of a template is a space where they stand in a line, and `:empty` isn't true with one inside. In
   flex and grid boxes and between blocks it is nothing. The snapshots leave spaces between elements out, so they don't notice.

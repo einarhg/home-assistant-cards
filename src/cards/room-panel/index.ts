@@ -46,7 +46,9 @@ import type { Home, Room } from '../../home/home.ts';
 import { BaseCard, defineCard } from '../../ui/base-card.ts';
 import { clockHtml } from '../../ui/clock.ts';
 import { ConfirmTap } from '../../ui/confirm-tap.ts';
-import { draw, html } from '../../ui/html.ts';
+import { cache, draw, html, nothing } from '../../ui/html.ts';
+import type { Html } from '../../ui/html.ts';
+import { skyHtml } from '../../ui/sky.ts';
 import { bindSureTaps } from '../../ui/sure-tap.ts';
 import { act } from './actions.ts';
 import { HIDES, homeWithout } from './config.ts';
@@ -286,9 +288,23 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
     else if (['home', 'rest'].includes(this.page)) this.humidity.tick(this.hass, this.room?.humidity);
   }
 
+  /** A page that was there before comes back instead of being built anew. Photos don't: they are large. */
   override render() {
+    const { photos } = this;
+    return html`${photos.on ? photos.html() : this.skyBehind()}${cache(photos.on ? nothing : this.pageHtml())}`;
+  }
+
+  /** A weather sky takes longer to paint than any page in front of it, so it stays when that changes. The music page has the cover instead. */
+  private skyBehind() {
+    const { pageModel: model } = this;
+    return model && !(model.page === 'music' && model.art && !this.showsFilm) ? skyHtml(model.background) : '';
+  }
+
+  /** The music page shows the film that is on, and not what the speaker plays. */
+  private get showsFilm() { return this.pageModel?.page === 'music' && !!this.pageModel.film && this.source !== 'music'; }
+
+  private pageHtml(): Html {
     const { pageModel: model, home } = this;
-    if (this.photos.on) return html`${this.photos.html()}`;
     if (!model) return html``;
     if (model.page !== 'movie') this.movieCard = null;
     switch (model.page) {
@@ -298,10 +314,10 @@ export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
       case 'movie': return movieHtml(model, this.menu());
       case 'music': {
         const setup = filmSetup(home);
-        const showFilm = !!model.film && this.source !== 'music';
-        return musicHtml(model, showFilm && model.film
+        const { showsFilm } = this;
+        return musicHtml(model, showsFilm && model.film
           ? filmHtml(this.hass, setup, model.film, { page: true })
-          : playerHtml(this.hass, home, mainPlayer(home)?.entity, { page: true, power: true }), filmModule(setup), showFilm);
+          : playerHtml(this.hass, home, mainPlayer(home)?.entity, { page: true, power: true }), filmModule(setup), showsFilm);
       }
       default: {
         const player = model.player ? playerHtml(this.hass, home, model.player, { strip: { 'data-act': 'nav', 'data-path': 'music' } }) : '';

@@ -415,6 +415,30 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.deepEqual(await page.evaluate(() => window.calls), []);
   },
 }, {
+  name: 'the sky stays while the pages change, and a page that comes back is the one that was there, with what is new', scenario: 'home-busy',
+  async check(page) {
+    await page.evaluate(() => window.changeHome({ 'home.background_style': 'abstract' }));
+    await page.locator('.weather-sky canvas,.weather-sky .gliding').first().waitFor({ state: 'attached' });
+    const parts = await page.evaluateHandle(() => {
+      const { root } = window.testCard();
+      return { sky: root.querySelector('.weather-sky'), picture: root.querySelector('.weather-sky')!.querySelector('canvas,.gliding'), bar: root.querySelector('#lsl') };
+    });
+    await page.locator('.lamps').click();
+    await page.locator('.lgrid').waitFor();
+    assert.equal(await page.locator('#lsl').count(), 0);
+    await page.evaluate(() => {
+      const { card } = window.testCard(), { hass } = card;
+      card.hass = { ...hass, states: Object.fromEntries(Object.entries(hass.states).map(([id, state]) => [id, id.startsWith('light.') && state ? { ...state, state: 'off' } : state])) };
+    });
+    await page.locator('.back').click();
+    await page.locator('#lsl').waitFor();
+    assert.deepEqual(await parts.evaluate(({ sky, picture, bar }) => {
+      const { root } = window.testCard();
+      return [sky === root.querySelector('.weather-sky'), !!picture?.isConnected, bar === root.querySelector('#lsl')];
+    }), [true, true, true]);
+    assert.equal(await page.locator('#lsl .lvb-v').textContent(), 'Off');
+  },
+}, {
   name: 'a drag cannot suppress a smoke alert', scenario: 'home-phone',
   async check(page) {
     const box = (await page.locator('#lsl').boundingBox())!;
