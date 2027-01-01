@@ -135,6 +135,11 @@ test('midnight is where the home is, also when the clocks change', () => {
   assert.deepEqual(said('2026-12-20T13:20:30Z', '2026-12-23T00:00:00Z', 'Atlantic/Reykjavik'), ['12-21T00:00', '12-22T00:00']);
   assert.deepEqual(said('2026-03-28T12:00:00Z', '2026-03-31T12:00:00Z', 'Europe/Berlin'), ['03-28T23:00', '03-29T22:00', '03-30T22:00']);
   assert.deepEqual(said('2026-10-24T12:00:00Z', '2026-10-27T12:00:00Z', 'Europe/Berlin'), ['10-24T22:00', '10-25T23:00', '10-26T23:00']);
+  // A short day ends an hour early, and a long one an hour late. The end itself doesn't count.
+  for (const [start, midnight] of [['2026-03-28T12:00:00Z', '2026-03-29T22:00:00Z'], ['2026-10-24T12:00:00Z', '2026-10-25T23:00:00Z']] as const) {
+    const until = (minutes: number) => said(start, new Date(Date.parse(midnight) + minutes * 60000).toISOString(), 'Europe/Berlin').length;
+    assert.deepEqual([-1, 0, 1, 30].map(until), [1, 1, 2, 2]);
+  }
   assert.deepEqual(said('2026-12-20T00:00:00Z', '2026-12-21T00:00:00Z', 'Asia/Kolkata'), ['12-20T18:30']);
 });
 

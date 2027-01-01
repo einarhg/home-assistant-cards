@@ -74,12 +74,13 @@ export function midnights(start: number, end: number, { timeZone }: Pick<When, '
   };
   const from = Math.floor(start / MINUTE) * MINUTE;
   const found: number[] = [];
-  for (let at = from - sinceMidnight(from) + DAY; at < end; at += DAY) {
+  // A day later is only near the next one: on a short day it is an hour after it.
+  for (let at = from - sinceMidnight(from) + DAY; ; at += DAY) {
     const off = sinceMidnight(at);
     at -= off > DAY / 2 ? off - DAY : off;
-    if (at < end) found.push(at);
+    if (!(at < end)) return found;
+    found.push(at);
   }
-  return found;
 }
 
 /** How long, from its milliseconds: "12 min", "1 h 5 min". */
