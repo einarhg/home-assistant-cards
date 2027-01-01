@@ -85,6 +85,15 @@ test('a chart has room around its values, and a few round numbers in it', () => 
   assert.deepEqual(scaleOf([19.6, 22.4], 'temperature'), [20, 21, 22]);
   assert.deepEqual(scaleOf([19.95, 22.05], 'temperature'), [20, 20.5, 21, 21.5, 22]);
   assert.deepEqual(scaleOf([62, 74], 'temperature'), [65, 70]);
+  // A sensor that glitches, as 65535 or worse, makes no line for every degree: that froze the page.
+  assert.deepEqual(scaleOf([-5, 90], 'temperature'), [0, 20, 40, 60, 80]);
+  for (const high of [100, 65535, 1e9, 1e300]) {
+    for (const metric of ['temperature', 'humidity'] as const) {
+      const lines = scaleOf([-10, high], metric);
+      assert.ok(lines.length >= 2 && lines.length <= 7, `${lines.length} lines up to ${high}`);
+    }
+  }
+  assert.deepEqual(scaleOf([-Infinity, Infinity], 'temperature'), []);
   assert.deepEqual(scaleOf([-1, 6], 'temperature'), [0, 2, 4, 6]);
   assert.deepEqual(scaleOf([33, 47], 'humidity'), [35, 40, 45]);
   assert.deepEqual(scaleOf([68, 112], 'humidity'), [70, 80, 90, 100]);

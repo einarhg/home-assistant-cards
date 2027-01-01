@@ -63,7 +63,8 @@ class HeroCard extends FancyCard {
     const { hass, home } = this;
     if (home.backgroundStyle !== 'classic') return skyHtml(pageSky(hass, home));
     const { elevation, azimuth } = stateObj(hass, home.sun)?.attributes ?? {};
-    const sun = { elevation: parseFloat(String(elevation ?? -30)), azimuth: parseFloat(String(azimuth ?? 180)) };
+    const numberIn = (value: unknown, otherwise: number) => { const n = parseFloat(String(value)); return Number.isFinite(n) ? n : otherwise; };
+    const sun = { elevation: numberIn(elevation, -30), azimuth: numberIn(azimuth, 180) };
     return skyPicture(sun, skyPhase(sun.elevation), weather, lampsOn(hass, lampsOf(hass, home)) > 0);
   }
 

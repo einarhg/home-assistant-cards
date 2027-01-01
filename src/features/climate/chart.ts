@@ -65,13 +65,14 @@ export function rangeOf({ values, now, spells, metric }: Pick<Chart, 'values' | 
   return [least - around, most + around];
 }
 
-/** The round numbers in a range, two to six of them. */
-export function scaleOf([low, high]: Range, metric: Metric) {
-  const steps = metric === 'temperature' ? [0.5, 1, 2, 5, 10] : [5, 10, 25];
-  const step = steps.find((s) => (high - low) / s <= 5) ?? steps[steps.length - 1]!;
+/** The round numbers in a range, two to six of them, however far a broken sensor makes it go. */
+export function scaleOf([from, to]: Range, metric: Metric) {
+  const warmth = metric === 'temperature', [low, high] = warmth ? [from, to] : [clamp(from, 0, 100), clamp(to, 0, 100)];
+  const fits = (step: number) => (high - low) / step <= 5;
+  let step = (warmth ? [0.5, 1, 2, 5, 10] : [5, 10, 25]).find(fits) ?? 20;
+  for (let n = 0; !fits(step) && Number.isFinite(high - low); n++) step *= n % 3 === 1 ? 2.5 : 2; // 20, 40, 100, 200, 400, 1000
   const first = Math.ceil(low / step);
-  return Array.from({ length: Math.floor(high / step) - first + 1 }, (_, i) => (first + i) * step)
-    .filter((v) => metric === 'temperature' || (v >= 0 && v <= 100));
+  return Number.isFinite(high - low) ? Array.from({ length: Math.floor(high / step) - first + 1 }, (_, i) => (first + i) * step) : [];
 }
 
 /** Where a time and a value are, in percent from the left and from the bottom. */
