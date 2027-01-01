@@ -12,7 +12,7 @@ import { readCards, settingsOf } from './page.mts';
 /** The pages to go through by ear. The room panel isn't one: it is for a fixed screen on a wall. */
 const pages = ([['Lights', lights, 'phone'], ['Home Map', map, 'phone'], ['Settings', settings, 'fine']] as const).map(([name, fixture, scenario]) => {
   const sc = (fixture as Fixture).scenarios.find((one) => one.name === scenario)!, tag = sc.tag ?? fixture.tag;
-  return { name, tag, config: { type: `custom:${tag}`, ...sc.config }, states: sc.states, extra: { ...sc.hass, settings: settingsOf(sc) } };
+  return { name, tag, config: { type: `custom:${tag}`, ...sc.config }, states: sc.states, extra: { ...sc.hass, settings: settingsOf(sc), user: { id: 'demo', is_admin: true } } };
 });
 /** Without pictures, which would come from Home Assistant. */
 const data = JSON.stringify(pages, (key, value: unknown) => (key === 'entity_picture' ? undefined : value)).replaceAll('<', '\\u003c');
@@ -112,6 +112,12 @@ try {
   for (const [name, tag] of [['Home Map', 'floorplan-panel-card'], ['Settings', 'home-settings-card']] as const) {
     await page.getByRole('button', { name, exact: true }).first().tap();
     await page.locator(`main > ${tag}`).getByRole('button').first().waitFor();
+    if (name !== 'Home Map') continue;
+    await page.locator('#alc').tap();
+    await page.locator('.to-settings').tap();
+    await page.locator('home-settings-card').getByRole('button', { name: 'Back', exact: true }).tap();
+    await page.locator('.to-settings').waitFor();
+    await page.keyboard.press('Escape');
   }
   assert.deepEqual(errors, []);
   console.log('Passed accessibility tree, narrow layout, emulated touch and keyboard checks. Device test page', file.href);
