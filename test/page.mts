@@ -72,7 +72,7 @@ export async function openPage(browser: Browser, cards: Buffer, { timezone, shar
     ...(timezone ? { timezoneId: timezone } : {}),
   });
   page.on('pageerror', (e) => problem(`page error: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') problem(`console error: ${m.text()}`); });
+  page.on('console', (m) => { if (m.type() === 'error') problem(`console error: ${m.text()} at ${m.location().url}:${m.location().lineNumber}`); });
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url()), { pathname: path } = url;
     if (url.origin !== new URL(HARNESS).origin) return route.abort();
