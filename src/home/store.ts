@@ -141,6 +141,7 @@ export class HomeStore {
       await this.restore(true, reading);
       if (stale()) return;
       if (this.trouble.kind !== 'wrong' && this.trouble.kind !== 'unreachable') this.tell(this.home, { kind: 'unreachable' });
+      if (stale()) return;
       this.retry = setTimeout(() => void this.load(), this.wait);
       this.wait = Math.min(2 * this.wait, 60e3);
       return;
@@ -223,8 +224,8 @@ export class HomeStore {
     if (stale()) return;
     this.bind(home, modules);
     this.shown = kept;
-    this.tell(home, { kind: 'none' });
     this.keep(kept);
+    this.tell(home, { kind: 'none' });
   }
 
   private bind(home: Home, modules: Awaited<ReturnType<typeof modulesFor>>) {

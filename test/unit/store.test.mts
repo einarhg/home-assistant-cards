@@ -188,6 +188,27 @@ test('a new viewer never starts with the previous viewer’s cached home', async
   assert.deepEqual(second.settings, named('two'));
 });
 
+test('switching accounts while publishing settings cannot populate the next viewer cache', async t => {
+  const kept = storage(t);
+  const store = new HomeStore();
+  const pending = Promise.withResolvers<unknown>();
+  const second = { user: { id: 'second', is_admin: false }, connection: {}, callWS: () => pending.promise };
+  const stop = store.subscribe(() => {
+    if (currentHome(store)?.rooms[0]?.name !== 'First') return;
+    stop();
+    store.connect(second);
+  });
+  store.connect({ user: { id: 'first', is_admin: true }, connection: {}, callWS: async () => page('First') });
+  await tick();
+  assert.equal(kept.size, 0);
+  const reload = new HomeStore();
+  reload.connect(second);
+  assert.equal(currentHome(reload), undefined);
+  pending.resolve(page('Second'));
+  await tick();
+  assert.equal(currentHome(store)?.rooms[0]?.name, 'Second');
+});
+
 test('an unidentified viewer neither restores nor writes the old shared cache', async (t) => {
   const kept = storage(t);
   kept.set('home-cards-settings', JSON.stringify([named('Previous viewer'), {}]));
