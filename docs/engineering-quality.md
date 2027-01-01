@@ -103,6 +103,8 @@ The order, agreed on 2027-01-01. What is measured on a device comes early, becau
 
 Rules for this work:
 
+- Accessibility covers the Home Map, the settings and the cards that people open on their own devices. The room panel is made for a fixed
+  screen on a wall that nobody sets up for themselves, so zoom, larger text, the keyboard and screen readers aren't part of its review.
 - A part is open or has evidence that can be looked up. There are no percentages, and no grade before the review.
 - Who wrote a change doesn't review it for the final assessment.
 - Split a file further only where a change exercise or a fault shows that it is needed.

@@ -17,6 +17,7 @@ export const layoutCss = [
   :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
   :host(.compact) .rchip{padding:4px}
   :host(.compact) .head .sum .s2{white-space:normal;line-height:1.12;max-height:2.24em}
+  @media(max-width:325px){:host(.compact) .head div.s1{white-space:normal;line-height:1.12;max-height:2.24em}}
   :host(.compact) .rchip .n{font-size:max(13px,${k(18)})}
   :host(.compact) .rchip .v{font-size:max(12px,${k(16)})}
   :host(.compact) #over.small .rchip .n{font-size:max(12px,${k(18)})}

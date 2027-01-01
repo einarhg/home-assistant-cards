@@ -249,8 +249,8 @@
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">Living room lights off</div>
 [33] data-n=all data-light=adjust ""
-  tap 1: html -0 +52 2cdee050
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +52 969e2fed
+    + <dialog class="adjust" aria-label="Living room" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,182,74)">
     + <button class="btn round on" aria-label="Toggle Living room" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
@@ -289,56 +289,56 @@
 [42] data-n=0 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}
 [43] data-n=0 data-light=adjust ""
-  tap 1: html -0 +66 a9b421de
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +66 db68c94c
+    + <dialog class="adjust" aria-label="Ceiling" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,189,86)">
     + <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [44] data-n=1 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}
 [45] data-n=1 data-light=adjust ""
-  tap 1: html -0 +63 96a4aee5
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +63 41584635
+    + <dialog class="adjust" aria-label="Tri" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,179,68)">
     + <button class="btn round on" aria-label="Toggle Tri" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [46] data-n=2 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}
 [47] data-n=2 data-light=adjust ""
-  tap 1: html -0 +50 923164e9
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +50 e4976b1d
+    + <dialog class="adjust" aria-label="Globe" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,147,40)">
     + <button class="btn round on" aria-label="Toggle Globe" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [48] data-n=3 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
 [49] data-n=3 data-light=adjust ""
-  tap 1: html -0 +59 5c089cd1
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +59 2e7f724a
+    + <dialog class="adjust" aria-label="Floor lamp" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,138,18)">
     + <button class="btn round on" aria-label="Toggle Floor lamp" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [50] data-n=4 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}
 [51] data-n=4 data-light=adjust ""
-  tap 1: html -0 +65 677ec724
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +65 528f9164
+    + <dialog class="adjust" aria-label="TV backlight" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,138,17)">
     + <button class="btn round on" aria-label="Toggle TV backlight" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [52] data-n=5 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}
 [53] data-n=5 data-light=adjust ""
-  tap 1: html -0 +52 c63a6466
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +52 edec7b43
+    + <dialog class="adjust" aria-label="Lava lamp" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,179,68)">
     + <button class="btn round on" aria-label="Toggle Lava lamp" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [54] data-n=6 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}
 [55] data-n=6 data-light=adjust ""
-  tap 1: html -0 +63 9ec1918a
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +63 ccc9960f
+    + <dialog class="adjust" aria-label="Hallway" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,179,68)">
     + <button class="btn round on" aria-label="Toggle Hallway" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>

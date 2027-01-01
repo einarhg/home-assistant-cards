@@ -42,6 +42,18 @@ export async function enterOnButton(button: Locator) {
   await button.press('Enter');
 }
 
+/** On a screen of 1280 × 1024 pixels at 400%, none of these words is cut off. */
+export const wholeAt400 = (scenario: string, words: string): Behavior => ({
+  name: `at 400% zoom every one of ${words} in ${scenario} is whole`, scenario,
+  async check(page) {
+    await page.setViewportSize({ width: 320, height: 256 });
+    await page.waitForFunction((words) => {
+      const all = [...window.testCard().root.querySelectorAll<HTMLElement>(words)].filter((el) => el.offsetWidth);
+      return all.length && all.every((el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 2);
+    }, words);
+  },
+});
+
 /** Takes the card off the page while the mouse holds `selector`, and puts it back. The mouse is let go `where` it is then. */
 export async function leaveHolding(page: Page, selector: string, where: 'there' | 'away') {
   const [from, to] = await page.locator(selector).first().evaluate((el) => [0.5, 0.6].map((part) => {

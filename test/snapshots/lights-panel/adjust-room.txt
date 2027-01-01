@@ -133,7 +133,7 @@
 <button class="btn" data-rooms="alloff">
 <ha-icon icon="mdi:power"></ha-icon><span>All home lights off</span></button></div></div></div></div></div>
 <div class="toast" role="status"></div>
-<dialog class="adjust" open="" tabindex="-1">
+<dialog class="adjust" aria-label="Kitchen" open="" tabindex="-1">
 <div class="ad-top" style="--g:rgb(255,209,171)">
 <button class="btn round on" aria-label="Toggle Kitchen" data-light="power" style="--c:var(--g)">
 <ha-icon icon="mdi:power"></ha-icon></button>
@@ -164,8 +164,8 @@
 
 ## Buttons
 [0] data-light=details "Kitchen 6 lights · 100%"
-  tap 1: more-info light.demo_kitchen; html -47 +0 82c3567f
-    - <dialog class="adjust" open="" tabindex="-1">
+  tap 1: more-info light.demo_kitchen; html -47 +0 2815b99a
+    - <dialog class="adjust" aria-label="Kitchen" open="" tabindex="-1">
     - <div class="ad-top" style="--g:rgb(255,209,171)">
     - <button class="btn round on" aria-label="Toggle Kitchen" data-light="power" style="--c:var(--g)">
     - <ha-icon icon="mdi:power"></ha-icon></button>

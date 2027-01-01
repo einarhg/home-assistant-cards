@@ -170,6 +170,7 @@ export class LightControls {
     const shown = adjusted(this.card.hass, about(), this.bulb);
     if (!shown) return this.close();
     this.bulb = shown.picked?.id;
+    dialog.setAttribute('aria-label', shown.picked?.full ?? shown.name);
     draw(adjustHtml(shown), dialog);
   }
 

@@ -46,6 +46,12 @@ export const overlayCss = `
     .tiles{gap:8px;grid-auto-rows:minmax(100px,1fr)}`)}
   ${onlyFor(':host(.stacked.narrow)', '.over-head{flex-wrap:wrap}\n.over-head>span{display:none}')}
   ${onlyFor(':host(:is(.isport,.stacked.narrow))', '.tiles{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(max(40%,min(100%,17ch)),1fr))}')}
+  /* A large screen at 400%: a name beside its value needs the whole row. */
+  @media(max-width:325px){
+    :host(.compact) .tiles,:host(:is(.isport,.stacked.narrow)) .tiles{grid-template-columns:minmax(0,1fr)}
+    :host(.compact) .over-head{flex-wrap:wrap}
+    :host(.compact) .over-head>span{display:none}
+  }
   ${onlyFor(':host(.medium:not(.stacked))', `
     .side .btn.wide{padding:0 9px;gap:9px}
     .side .btn.wide[aria-expanded]>ha-icon{display:none}

@@ -190,7 +190,6 @@ export const workspaceCss = `
     article>header,:host([embedded]) article>header{padding-block:4px;flex-wrap:nowrap}
     :host([embedded]) header>:is(.back,.x){top:4px}
     header h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:44px}
-    article>header>span:has(button){display:none}
     .scroll{padding-block:10px}
     .save{padding-block:4px 0;max-height:45%}
     .save>nav{padding-bottom:4px}
@@ -201,5 +200,11 @@ export const workspaceCss = `
     .fd-unsaved span{display:none}
     .canvas .save{max-height:32%;padding-block:4px}
     .canvas .save>small{display:none}
+    /* A large screen at 400% */
+    @container(width < 400px){
+      article>header>span:has(.row){display:none}
+      article>header>h2{flex:1 0 auto;max-width:calc(100% - 148px);white-space:normal;line-height:1.15;display:flex;align-items:center}
+      article>header>.lookup{flex:1 1 90px;min-width:90px}
+    }
   }
 `;

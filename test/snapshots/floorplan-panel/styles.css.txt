@@ -752,6 +752,10 @@ to{transform:var(--to)}
 :host(.stacked.narrow) .over-head{flex-wrap:wrap}
 :host(.stacked.narrow) .over-head>span{display:none}
 :host(:is(.isport,.stacked.narrow)) .tiles{font-size:16px;grid-template-columns:repeat(auto-fit,minmax(max(40%,min(100%,17ch)),1fr))}
+/* A large screen at 400%: a name beside its value needs the whole row. */ @media(max-width:325px){:host(.compact) .tiles,:host(:is(.isport,.stacked.narrow)) .tiles{grid-template-columns:minmax(0,1fr)}
+:host(.compact) .over-head{flex-wrap:wrap}
+:host(.compact) .over-head>span{display:none}
+}
 :host(.medium:not(.stacked)) .side .btn.wide{padding:0 9px;gap:9px}
 :host(.medium:not(.stacked)) .side .btn.wide[aria-expanded]>ha-icon{display:none}
 :host(.medium:not(.stacked)) .side .btn.wide b{font-size:14px}
@@ -906,6 +910,8 @@ to{transform:var(--to)}
 :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
 :host(.compact) .rchip{padding:4px}
 :host(.compact) .head .sum .s2{white-space:normal;line-height:1.12;max-height:2.24em}
+@media(max-width:325px){:host(.compact) .head div.s1{white-space:normal;line-height:1.12;max-height:2.24em}
+}
 :host(.compact) .rchip .n{font-size:max(13px,calc(var(--k)*18px))}
 :host(.compact) .rchip .v{font-size:max(12px,calc(var(--k)*16px))}
 :host(.compact) #over.small .rchip .n{font-size:max(12px,calc(var(--k)*18px))}

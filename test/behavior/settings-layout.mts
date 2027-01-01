@@ -1,7 +1,7 @@
 // The page of the settings on every size of screen: what saves can always be reached, and the keyboard goes where the eye does.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { largerText, resize } from './common.mts';
+import { largerText, resize, wholeAt400 } from './common.mts';
 import type { Behavior } from './common.mts';
 import { keepSaved } from './home-settings.mts';
 
@@ -53,6 +53,7 @@ async function walk(page: Page, key: 'Tab' | 'Shift+Tab', until: string) {
 }
 
 export const settingsLayout: Behavior[] = [
+  wholeAt400('fine', 'article>header>h2'), wholeAt400('form-room', 'article>header>h2'),
   {
     name: 'Cancel, Review and Save can be seen and tapped on every screen, whatever is open above them', scenario: 'form-devices',
     async check(page) {

@@ -1,7 +1,7 @@
 // What can be seen can be used with a keyboard and a screen reader, and what can't be seen can't.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { enterOnButton, largerText } from './common.mts';
+import { enterOnButton, largerText, wholeAt400 } from './common.mts';
 import type { Behavior } from './common.mts';
 
 /** Goes through everything that Tab reaches from what has the focus now, one way and then the other. The outermost element in the card's page for each. */
@@ -29,6 +29,7 @@ const focused = (page: Page) => page.evaluate(() => {
 const calls = (page: Page) => page.evaluate(() => window.calls.splice(0));
 
 export const accessOnMap: Behavior[] = [
+  wholeAt400('lights-rooms', '.tiles .lvb-n'), wholeAt400('climate-rooms', '.tiles .rd-n'), wholeAt400('room-living-cleaning', '#sum1'),
   ...([['lights', '[data-overlay=lights]'], ['climate', '[data-overlay=climate]'], ['home', '#rc-mu [data-pl=lib]']] as const).map(([tab, opener]): Behavior => ({
     name: `no key reaches the plan while something lies over it, and closing goes back to what opened it: ${tab}`, scenario: 'now',
     async check(page) {

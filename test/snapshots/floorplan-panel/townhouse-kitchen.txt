@@ -553,8 +553,8 @@
 
 ## Buttons
 [0] data-n=all data-light=adjust ""
-  tap 1: html -0 +10 e72d2b9f
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +10 7c714a7a
+    + <dialog class="adjust" aria-label="Kitchen" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,200,97)">
     + <button class="btn round on" aria-label="Toggle Kitchen" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>

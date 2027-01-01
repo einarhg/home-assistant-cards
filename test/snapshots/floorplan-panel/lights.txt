@@ -666,8 +666,8 @@
 [37] data-n=5 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}
 [38] hold data-fx=1-0 ""
-  tap 1: held; html -0 +30 f2457b1c
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: held; html -0 +30 4e83b62e
+    + <dialog class="adjust" aria-label="Ceiling" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,189,86)">
     + <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
