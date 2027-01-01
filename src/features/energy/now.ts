@@ -3,7 +3,7 @@
 
 import type { HassStates } from '../../core/ha.ts';
 import { powerText, wattsOf } from '../../core/power.ts';
-import { repeatedMeters } from '../../devices/other/flows.ts';
+import { repeatedReadings } from '../../devices/other/flows.ts';
 import { flowsOf } from '../../devices/other/index.ts';
 import type { Flow, FlowKind } from '../../devices/other/index.ts';
 import { devicesOf, devicesOn } from '../../home/home.ts';
@@ -41,8 +41,8 @@ const sumOf = (some: readonly Reading[]) => (some.length && some.every(isKnown) 
 const SLACK = 50, PART = 0.05;
 const isLess = (watts: number, than: number) => watts < than - Math.max(SLACK, than * PART);
 
-function readingsOf(hass: Hass, home: Home): Reading[] {
-  const all = devicesOf(home, 'other').flatMap((device) => flowsOf(hass, device).map((flow) => ({ flow, device })));
+const flowsIn = (hass: Hass, home: Home) => devicesOf(home, 'other').flatMap((device) => flowsOf(hass, device).map((flow) => ({ flow, device })));
+function readingsOf(all: ReturnType<typeof flowsIn>): Reading[] {
   const isOnly = ({ is }: Flow) => all.filter(({ flow }) => flow.is === is).length === 1;
   return all.map(({ flow, device }) => ({ ...flow, name: flow.name ?? device.name, own: !!flow.name || flow.is === 'load' || !isOnly(flow) }));
 }
@@ -62,10 +62,10 @@ function toldBy(hass: Hass, home: Home, hasUses: boolean) {
 
 /** What the readings say together. Nothing in a home that has said of none what it is. */
 export function energyNow(hass: Hass, home: Home): EnergyNow | undefined {
-  const all = readingsOf(hass, home), of = (...kinds: FlowKind[]) => all.filter(({ is }) => kinds.includes(is));
+  const flows = flowsIn(hass, home), all = readingsOf(flows), of = (...kinds: FlowKind[]) => all.filter(({ is }) => kinds.includes(is));
   if (!all.length) return undefined;
   const grid = of('grid'), solar = of('solar'), battery = of('battery'), sources = [...grid, ...solar, ...battery];
-  const repeated = [...repeatedMeters(devicesOf(home, 'other')).values()];
+  const repeated = repeatedReadings(flows.map(({ flow }) => flow));
   const own = of('home'), measured = repeated.some((one) => one.measured) ? null : sumOf(own);
   const known = home.flowsComplete && !repeated.some((one) => !one.measured) && sources.every(isKnown) && sources.length > 0;
   const total = (some: readonly Reading[]) => sumOf(some) ?? 0;

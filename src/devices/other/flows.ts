@@ -25,27 +25,38 @@ export interface Flow {
   apart?: boolean | undefined;
 }
 
-/** Two independent sums, each using an entity at most once. Loads never enter either sum. */
-export function repeatedMeters(devices: readonly { kind: string; module?: string | undefined; flows?: Other['flows'] }[]) {
+type Setting = NonNullable<Other['flows']>[number];
+/** A reading that is still as the settings say. One that a module made by itself has none: nobody knows what it is made from. */
+const madeFrom = new WeakMap<Flow, Setting>();
+
+/** Two independent sums, each using an entity at most once. Loads never enter either sum. By where each is. */
+function repeatedIn(all: readonly { path: string; flow: Setting }[]) {
   const seen = new Map<string, string>(), repeated = new Map<string, { entity: string; measured: boolean }>();
-  devices.forEach((device, i) => {
-    if (device.kind !== 'other' || device.module) return;
-    device.flows?.forEach(({ entity, other_way, is }, j) => {
-      if (is === 'load') return;
-      const measured = is === 'home';
-      const add = (id: string, field: string) => {
-        const key = measured + '/' + id, path = `devices[${i}].flows[${j}].${field}`, first = seen.get(key);
-        if (first) {
-          repeated.set(first, { entity: id, measured });
-          repeated.set(path, { entity: id, measured });
-        } else seen.set(key, path);
-      };
-      add(entity, 'entity');
-      if (other_way && (is === 'grid' || is === 'battery')) add(other_way, 'other_way');
-    });
-  });
+  for (const { path: place, flow: { entity, other_way, is } } of all) {
+    if (is === 'load') continue;
+    const measured = is === 'home';
+    const add = (id: string, field: string) => {
+      const key = measured + '/' + id, path = `${place}.${field}`, first = seen.get(key);
+      if (first) {
+        repeated.set(first, { entity: id, measured });
+        repeated.set(path, { entity: id, measured });
+      } else seen.set(key, path);
+    };
+    add(entity, 'entity');
+    if (other_way && (is === 'grid' || is === 'battery')) add(other_way, 'other_way');
+  }
   return repeated;
 }
+/**
+ * In the settings, where no module runs. One of the home's own may read its meters in another way, and only the cards find out what counts.
+ */
+export const repeatedMeters = (devices: readonly { kind: string; flows?: Other['flows'] }[]) => repeatedIn(devices.flatMap((device, i) =>
+  (device.kind === 'other' ? device.flows ?? [] : []).map((flow, j) => ({ path: `devices[${i}].flows[${j}]`, flow }))));
+/** Among the readings that count, whichever module gave them. */
+export const repeatedReadings = (flows: readonly Flow[]) => [...repeatedIn(flows.flatMap((one, i) => {
+  const flow = madeFrom.get(one);
+  return flow ? [{ path: String(i), flow }] : [];
+})).values()];
 
 /** One sensor now. */
 function read(hass: Hass, id: string, minutes: number | undefined, now: number): Pick<Flow, 'watts' | 'why'> {
@@ -57,13 +68,19 @@ function read(hass: Hass, id: string, minutes: number | undefined, now: number):
 
 /** What the settings say that a device measures. */
 export function flowsInSettings(hass: Hass, { flows = [], report_minutes: minutes }: Other, now = Date.now()): Flow[] {
-  return flows.map(({ is, entity, above_zero: means = 'takes', other_way: other, name, apart }) => {
-    const one = read(hass, entity, minutes, now), two = other === undefined ? { watts: 0 } : read(hass, other, minutes, now);
-    const about = { is, ...(name && { name }), ...(apart && { apart }) };
-    if (one.watts === null || two.watts === null) return { ...about, watts: null, why: one.why ?? ('why' in two ? two.why : undefined) };
-    const isTwoWay = is === 'grid' || is === 'battery', net = one.watts - (isTwoWay ? two.watts : 0);
-    return { ...about, watts: (isTwoWay && means === 'gives' ? -net : net) || 0 };
+  return flows.map((flow) => {
+    const reading = readingOf(hass, flow, minutes, now);
+    madeFrom.set(reading, flow);
+    return reading;
   });
+}
+function readingOf(hass: Hass, flow: Setting, minutes: number | undefined, now: number): Flow {
+  const { is, entity, above_zero: means = 'takes', other_way: other, name, apart } = flow;
+  const one = read(hass, entity, minutes, now), two = other === undefined ? { watts: 0 } : read(hass, other, minutes, now);
+  const about = { is, ...(name && { name }), ...(apart && { apart }) };
+  if (one.watts === null || two.watts === null) return { ...about, watts: null, why: one.why ?? ('why' in two ? two.why : undefined) };
+  const isTwoWay = is === 'grid' || is === 'battery', net = one.watts - (isTwoWay ? two.watts : 0);
+  return { ...about, watts: (isTwoWay && means === 'gives' ? -net : net) || 0 };
 }
 
 /** Only what the cards can work with: a module may have a slip in one of its answers, and the others still count. */

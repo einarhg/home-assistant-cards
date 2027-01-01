@@ -33,6 +33,8 @@ test('a repeated source warns on both fields and hides only the affected power t
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.warnings.map(({ path }) => path), ['devices[0].flows[0].entity', 'devices[1].flows[0].entity']);
   assert.equal(usesOf(all, result.home!), 'wrong');
+  const general = inspectCandidate({ version: 2, rooms: {}, devices: devices.map((one) => ({ ...one, module: 'general' })) });
+  assert.equal(general.warnings.filter(({ code }) => code === 'duplicate_meter').length, 2);
   assert.equal(usesOf(all, home([{ ...GRID, other_way: second.entity }, second])), 'wrong');
   assert.equal(usesOf(all, home([GRID, GRID, meter])), 1800);
   assert.equal(usesOf(all, home([GRID, meter, meter])), 1250);
@@ -199,4 +201,21 @@ test('a private module from before works on, one can say its readings itself, an
   assert.deepEqual(flowsOf(states(example), own.device).map(({ is, watts }) => [is, watts]), [['grid', 5], ['solar', null]]);
   const broken = await says('export default () => ({ flows: () => { throw new Error("no") } })');
   assert.deepEqual(flowsOf(states(example), broken.device).map(({ watts }) => watts), [1100], 'then the settings count');
+});
+
+test('a meter counts once, whichever module reads it: what comes from the settings unchanged is the same meter', async () => {
+  const all = { 'sensor.grid': ['1250'], 'sensor.back': ['0'] } as Record<string, State>;
+  const two = async (module: string | undefined, code?: string, second: Set = GRID) => {
+    const devices = ['one', 'two'].map((id, i) => ({ id, kind: 'other', name: id, entity: GRID.entity, tab: 'energy', flows: [i ? second : GRID], ...(i && module && { module }) }));
+    const { home: it } = readHome({ version: 2, rooms: {}, devices, home: { flows_complete: true }, ...(code && { modules: { [module!]: code } }) });
+    if (code) bindModules(it!, await loadModules({ [module!]: code }));
+    return usesOf(all, it!);
+  };
+  assert.equal(await two(undefined), 'wrong');
+  assert.equal(await two('general'), 'wrong');
+  assert.equal(await two('mine', 'export default ({ base }) => ({ read: (hass, one) => base.read(hass, one) })'), 'wrong', 'its readings are those of the settings');
+  assert.equal(await two('mine', 'export default () => ({ flows: () => { throw new Error("no") } })'), 'wrong', 'and after it failed');
+  assert.equal(await two('general', undefined, { is: 'grid', entity: 'sensor.back', other_way: 'sensor.grid' }), 'wrong', 'the other way round too');
+  assert.equal(await two('mine', 'export default () => ({ flows: () => [{ is: "grid", watts: 50 }] })'), 1300, 'one of its own is another meter');
+  assert.equal(await two('general', undefined, { ...GRID, is: 'load' }), 1250);
 });

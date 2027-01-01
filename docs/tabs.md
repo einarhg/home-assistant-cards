@@ -216,8 +216,9 @@ single things use. Without any the tab is only the list of devices. This is new 
    tell at the same moment, so 50 W or 5% may be between them. Loads are never added up for this: a charger behind the garage's meter is measured twice. A load with `apart`, and
    a heater without `flows`, don't count here. The home's own meter is held against the largest load too, also where there is no sum. It stays there to be seen, and the tab says
    that something is wrong. Only one below zero, however little, is no consumption at all: it is listed with what it says, and probably counts the other way round.
-5. What is left over isn't shown as "other": loads may be measured twice, one behind another.
-6. The home's own meter comes before the sum. While it is silent, **Now** says why, and has the sum if `flows_complete` allows one. The tab says which of the two it is:
+5. A meter that would count twice in a sum hides that sum, whether the basics or a module reads it. A module that makes a reading of its own answers for it.
+6. What is left over isn't shown as "other": loads may be measured twice, one behind another.
+7. The home's own meter comes before the sum. While it is silent, **Now** says why, and has the sum if `flows_complete` allows one. The tab says which of the two it is:
    "Measured" or "Calculated consumption".
 7. The two bars, what comes in and what goes out, show only while all of it is known, as much goes out as comes in, and the home uses in them what the number above says. They
    don't say which of it goes where: nobody measures that. What an inverter uses at night goes out, as "Solar inverter".
