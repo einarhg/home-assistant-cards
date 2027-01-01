@@ -91,7 +91,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.media.ready();
     if (this.hass) this.update(this.hass);
   });
-  private readonly preview = new LightPreview();
+  readonly #lightPreview = new LightPreview();
 
   constructor() {
     super();
@@ -217,7 +217,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.sheet.meters.stop();
     this.sheet.lights.reset();
     this.overlay.close({ atOnce: true });
-    this.preview.reset();
+    this.#lightPreview.reset();
     this.glow.live = false;
     this.feed.close();
     this.climate.close();
@@ -243,7 +243,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   private planOf(hass: MapHass | undefined) {
-    const shown = this.preview.apply(hass);
+    const shown = this.#lightPreview.apply(hass);
     return new PlanModel(shown, this.home, this.floor, this.portrait, this.room);
   }
 
@@ -367,14 +367,14 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   /** Shows some lights at another level on the plan, while a bar is held anywhere. `null`: it was let go. */
   previewLights(ids: readonly string[] | null, level = 0) {
     if (!ids || !this.hass) {
-      this.preview.release(() => {
+      this.#lightPreview.release(() => {
         this.glow.live = false;
         this.redraw();
       });
       return;
     }
     this.glow.live = true;
-    this.preview.show(ids, level);
+    this.#lightPreview.show(ids, level);
     this.currentModel = this.planOf(this.hass);
     this.drawPlan();
     this.sky.draw();

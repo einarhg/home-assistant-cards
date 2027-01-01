@@ -425,6 +425,10 @@ after release. Resetting the map cancels that delay. In `cards/room-panel/`, `pa
 page selection and equipment fallbacks. The card handles dashboard navigation and resets the selection
 when idle photos change.
 
+Home Assistant assigns `preview` on dashboard elements. The browser harness sets it before card
+configuration. Home Map keeps its lighting controller in a JavaScript private field so the host
+cannot replace it.
+
 ## Settings cache ownership
 
 The settings page decodes button datasets in `features/setup/page/action.ts` before changing editor state.

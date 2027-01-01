@@ -238,6 +238,8 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
   await customElements.whenDefined(tag);
   const card = document.createElement(tag);
   if (!isTestCard(card)) throw new Error(`Missing setConfig on ${tag}`);
+  // Home Assistant owns this property on dashboard cards, including outside preview mode.
+  Object.assign(card, { preview: false });
   card.setConfig(config);
   card.hass = window.makeHass(states, extra);
   document.body.appendChild(card);
