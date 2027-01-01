@@ -129,3 +129,15 @@ test('the parts of a path are apart, also where one of them has dots in it', () 
   after.list[1]!.a = 3;
   assert.deepEqual(found(before, after).map(({ path, steps }) => [path, steps]), [['actions.script.off.name', ['actions', 'script.off', 'name']], ['list[1].a', ['list', '1', 'a']]]);
 });
+
+test('a room inserted between two others retains its position alongside an independent edit', () => {
+  const den = { name: 'Den' }, hall = { name: 'Hall' }, study = { name: 'Study' };
+  const base = { rooms: { den, hall } };
+  const mine = { rooms: { den: { name: 'Library' }, hall } };
+  const theirs = { rooms: { den, study, hall } };
+  const result = merge(base, mine, theirs);
+  assert.deepEqual(result.conflicts, []);
+  assert.deepEqual(result.settings, { rooms: { den: mine.rooms.den, study, hall } });
+  assert.ok(result.settings && typeof result.settings === 'object' && 'rooms' in result.settings);
+  assert.deepEqual(Object.keys(result.settings.rooms ?? {}), ['den', 'study', 'hall']);
+});

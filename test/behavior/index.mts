@@ -20,6 +20,7 @@ import { lightsPanel } from './lights-panel.mts';
 import { homeHealth } from './home-health.mts';
 import { applianceButtons } from './appliance-buttons.mts';
 import { laundryPanel } from './laundry-panel.mts';
+import { compatibility } from './compatibility.mts';
 import { smallCards } from './small-cards.mts';
 import { floorplanPanel } from './floorplan-panel.mts';
 import { mapActions } from './map-actions.mts';
@@ -36,7 +37,7 @@ import { rightTargetOnMap, rightTargetOnPanel, rightTargetOnSmallCards } from '.
 
 export const behaviors: Readonly<Record<string, Behavior[] | undefined>> = {
   'robot-panel': [...robotPanel, ...largerTextOnRobot, ...readable('settings', 'parts-worn'), ...sameParts('settings', 'dock', 'parts-worn')],
-  'fancy-cards': [...fancyCards, ...smallCards, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films, ...filmShelf, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
+  'fancy-cards': [...fancyCards, ...smallCards, ...compatibility, ...rightTargetOnSmallCards, ...accessOnSmallCards, ...reminderOnGreeting, ...films, ...filmShelf, ...applianceButtons('washer-ready', (press) => `[data-act=${press}]`),
     ...readable('washer-running', 'vacuum-docked', 'films-break', 'films-tv-off', 'films-shelf', 'films-shelf-away', 'devices-townhouse', 'heating'),
     ...sameParts('films-break', 'films-shelf', 'devices-townhouse', 'heating', 'music-idle', 'climate-now', 'hero-night', 'vacuum-docked', 'washer-running'), pageWeather('hero-night')],
   'room-panel': [...roomPanel, ...dailyOnPanel, ...photosOnPanel, ...rightTargetOnPanel, ...accessOnPanel, ...reminderOnPanel, ...readable('home-busy', 'home-smoke', 'alarm-off', 'lights', 'movie-shelf'),

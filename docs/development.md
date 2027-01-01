@@ -117,6 +117,9 @@ The frontend job uses the minimum Home Assistant version from the setup guide an
 It provisions a disposable container, registers the single-file resource, onboards a fictional administrator and signs in
 a second account with ordinary permissions. Chromium verifies the initial settings view, mounts every card, checks
 access to settings and tests a settings write, stale edit refusal, resident WebSocket reconnection and reload.
+The same tab signs in as the resident and then as the administrator again, retaining card storage and checking write access.
+A second view mounts two copies of one washer. Both must fall back after a module throws, use the corrected module,
+bypass it in recovery mode and use it again on a normal load.
 An error or a rejection that nobody handled fails the check. `test/integration/rejections.mts` lists the few that Home Assistant's own
 frontend leaves behind, by version: they are printed and don't count. Add one only after showing that it isn't from the cards.
 The frontend job uploads its log for each version. To reproduce with Docker and Playwright Chromium installed,

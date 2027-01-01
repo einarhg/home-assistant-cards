@@ -314,3 +314,26 @@ test('a missing grant blocks saving, a failed save releases, and an unlock failu
     assert.deepEqual(log, failure === 'grant' ? ['grant'] : ['grant', 'write', 'release']);
   }
 });
+
+test('a successful response cannot hide a concurrent replacement after writing', async () => {
+  let writes = 0;
+  const ask: Ask = async ({ type }) => {
+    if (type === 'lovelace/dashboards/list') return [{ url_path: SETTINGS_PAGE }];
+    if (type === 'lovelace/config/save') { writes++; return {}; }
+    return page(writes ? 'Another editor' : 'Old');
+  };
+  await assert.rejects(saveSettings(ask, named('Next'), { settings: named('Old') }), /somebody changed/);
+  assert.equal(writes, 1);
+});
+
+test('saving settings preserves dashboard title, background and existing views', async () => {
+  const metadata = { title: 'Workshop', background: 'var(--background)', views: [{ title: 'Tools', cards: [] }] };
+  let data: unknown = { ...metadata, ...page('Old') };
+  const ask: Ask = async ({ type, config }) => {
+    if (type === 'lovelace/dashboards/list') return [{ url_path: SETTINGS_PAGE }];
+    if (type === 'lovelace/config/save') data = config;
+    return data;
+  };
+  await saveSettings(ask, named('Next'), { settings: named('Old') });
+  assert.deepEqual(data, { ...metadata, ...page('Next') });
+});

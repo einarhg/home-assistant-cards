@@ -42,7 +42,7 @@ view dispatched zero further requests. The fixture timing measures neither Andro
 
 ## Where this stands
 
-State on 2027-01-01. The grade is provisional: the Home Map isn't measured on a tablet, and the independent review is still to come.
+State on 2027-01-01. The Home Map still needs tablet measurements and the independent review remains open.
 
 | Part | Done | Open |
 |---|---|---|
@@ -51,15 +51,49 @@ State on 2027-01-01. The grade is provisional: the Home Map isn't measured on a 
 | Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock, [three change exercises](#change-exercises) | Nothing known. `test/lifecycle.mts` has the music, film and photo screens too |
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Nothing known. `test/outside.mts` draws all scenarios with nonsense from outside. Log lines and the texts for an LLM hold no attributes, addresses of pictures, places or free text |
 | Performance | The size budget and the counts of requests are tested. Point samples and windows are compared. The [room panel on a wall panel](#room-panel-on-a-wall-panel) is measured | The budgets that it misses, the Home Map on a tablet, the physical soak |
-| Production tests | Real frontends of the oldest and the pinned Home Assistant, two accounts, a weekly coverage report | Account changes, two mounted cards and failing modules there, property and mutation tests, ten full runs in a row |
+| Production tests | Real frontends of the oldest and the pinned Home Assistant, with two accounts, account changes in one tab, two copies of one card and a module that fails and recovers, weekly coverage report, [fixed-seed cases and mutation trial](#step-4-test-evidence) | Ten full runs in a row |
 | Accessibility | The automated check. Every made-up screen but the room panel's gone through for keyboard reach, visible focus, names, target sizes and 400% zoom, and what it found mended. Short trials by hand on 2027-01-01 with TalkBack on an Android phone and NVDA 2026.3 on Windows: no problems reported | The remaining criteria of WCAG 2.2 AA one by one |
-| Delivery | A pinned Node, GitHub's actions pinned by commit, builds that come out the same, checked links in the guides | Fixtures of older settings and modules |
+| Delivery | A pinned Node, GitHub's actions pinned by commit, builds that come out the same, checked links in the guides, round trips for older settings, dashboard options and modules in Chromium, Firefox and WebKit | Nothing known for the two historical examples |
 
 Branch coverage of the unit tests reaches 90% in `store.ts`, `settings-io.ts`, `watch.ts`, `merge.ts`, `shelf.ts` and `earlier.ts`.
 The focused `page-action.test.mts` run covers 100% of branches in `action.ts` and 94.44% in `navigation.ts`.
 The seven cases in `editor-persistence.test.mts` cover 100% of branches in `persistence.ts`, including
 retirement before a save and rejection of invalid module syntax before any request.
-The last recorded results for `home/modules.ts` (87%), `devices/registry.ts` and `starter.ts` (89%) are below target.
+
+### Step 4 test evidence
+
+The [earlier examples](../test/earlier.mts) follow the v3.2.0 appliance adapter and v3.6.1 module override
+contracts. The [browser check](../test/behavior/compatibility.mts) selects the second appliance by ID,
+checks its private status, renames a room in the editor, compares the entire saved document and redraws. Both examples passed in Chromium, Firefox and WebKit.
+The [frontend trial](../test/integration/frontend.mts) now also changes accounts in one tab and exercises two
+washer cards with a throwing module, a corrected module and recovery mode. It passed on GitHub on `fa233c7f`, on 2026.3.0 and 2026.12.3.
+
+The targeted Node run covered 59 of 62 branches in `home/modules.ts`, 102 of 105 in `devices/registry.ts`
+and 72 of 78 in `features/films/starter.ts`. All three cleared the branch target. It included the module, extension, film start, film shelf, source module,
+inspection, settings and new module boundary tests. In a worktree under `test/out/`, explicitly pass
+`--test-coverage-exclude=node_modules/**` and `--test-coverage-include=src/**/*.ts` to Node's coverage
+runner. Check that the report actually names each file.
+
+[Settings properties](../test/unit/settings-properties.test.mts) runs 160 cases each for merges (seed
+20270101) and normalization (seed 7154793). A failure names the seed and zero-based case. The cases
+exercise conflicting room names, independent device edits, revert, reserved IDs, transliteration,
+collisions and printing and reloading the resulting documents.
+
+#### One-off mutation trial
+
+On 2027-01-01 an in-memory Node loader changed one expression at a time in isolated test processes.
+No mutation runs in CI. Two ambiguous source matches were narrowed and the lock mutation that stalled
+the competing-writer test was run against the missing-grant test alone. Only applied mutations with a
+test result count below.
+
+| Area | Detected immediately | Survived initially, then detected by a new test |
+|---|---|---|
+| Merge | Ignore the chosen side, suppress order conflicts, discard remote-only edits, accept duplicate list keys | Append an inserted room instead of preserving its position |
+| Normalize | Ignore reserved IDs, ignore occupied IDs when naming an item, regenerate existing IDs, skip lowercasing | Convert ß to s instead of ss |
+| Save | Skip the original-base check, skip the second dashboard read, ignore a denied lock, hide an unlock warning | Skip readback after success, drop dashboard fields outside the views and settings |
+
+Twelve of sixteen changes were detected initially. All four survivors failed their new assertions on rerun.
+The unchanged sources passed those tests. The trial tested these specific changes only.
 
 ### Room panel on a wall panel
 
@@ -111,7 +145,7 @@ The order, agreed on 2027-01-01. What is measured on a device comes early, becau
 2. Measure `v3.6.1` and the candidate on a room panel and a Windows desktop. Do the three change exercises. The exercises are done.
 3. Give climate history, film shelves, recent music and forecasts one shared way to share a request. Check that a dial and a volume slider let go when their card
    leaves the page. Done: they did already, in all three browsers.
-4. Fill the gaps in the tests: account changes, older settings and modules, modules that fail.
+4. Fill [the gaps in the tests](#step-4-test-evidence). Done.
 5. Check accessibility by hand.
 6. Find what outlives its owner, and what nonsense from outside does. Done: a subscription that stayed with every new connection, failed automations
    shown to the next account, a room dimmed after the map was gone, and a chart that froze the page over a broken sensor. All are mended.
