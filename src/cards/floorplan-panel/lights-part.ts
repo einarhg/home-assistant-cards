@@ -5,7 +5,7 @@ import { clamp } from '../../core/num.ts';
 import { say, sayCount } from '../../core/say.ts';
 import { setBrightness } from '../../devices/light/brightness.ts';
 import { lampsOn, roomLights } from '../../devices/light/lamps.ts';
-import { brightnessTargets, lightTree } from '../../devices/light/lights.ts';
+import { brightnessTargets } from '../../devices/light/lights.ts';
 import { unavailableLights, lampsOf, lightRows } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
@@ -17,7 +17,6 @@ import type { MapRoom } from '../../home/home.ts';
 import { html, keyed } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
-import type { MapHass } from './model.ts';
 import { backToMap } from './overlay-part.ts';
 import type { Overlay } from './overlay-part.ts';
 import { RoomTiles } from './room-tiles.ts';
@@ -26,17 +25,6 @@ import { RoomTiles } from './room-tiles.ts';
 const FULL_DRAG = 260, OF_CARD = 0.6;
 const every = () =>
   everyLightHtml({ dim: say('Dim'), warm: say('Warm [light]'), bright: say('Bright'), alloff: say('All off [button]') }, ['dim', 'warm', 'bright']);
-
-/** The states with some lights at another level. */
-export function atLevel(hass: MapHass, ids: readonly string[], level: number): MapHass {
-  const states = { ...hass.states };
-  for (const id of lightTree(hass, ids).ids) {
-    const s = states[id];
-    if (!s || s.state === 'unavailable') continue;
-    states[id] = { ...s, state: level ? 'on' : 'off', attributes: { ...s.attributes, brightness: level ? Math.round(level * 2.55) : null } };
-  }
-  return { ...hass, states };
-}
 
 export class LightsPart {
   card: HomeMap;

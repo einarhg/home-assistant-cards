@@ -13,8 +13,8 @@ import { html } from '../../../ui/html.ts';
 import type { FirstVersion } from '../first/first-version.ts';
 import { placeName } from '../fields/words.ts';
 import { pathOf } from '../fields/paths.ts';
-import type { SetupForm } from '../form.ts';
-import { differences, merge, same } from '../merge.ts';
+import type { Keep, SetupForm } from '../form.ts';
+import { differences, same } from '../merge.ts';
 import { HomeTexts } from '../texts.ts';
 import { Beside } from './beside.ts';
 import { Editor } from './editor.ts';
@@ -227,21 +227,17 @@ export abstract class Editing extends BaseCard<object, Hass> {
   }
 
   /** Takes in what somebody else saved meanwhile. Where both changed the same, `keep` decides, and without it the page asks. */
-  protected takeIn(keep?: string) {
+  protected takeIn(keep?: Keep) {
     const { opened, refusal } = this, theirs = homeStore.settings;
-    const side = refusal.chosen(keep, theirs);
-    refusal.clear();
-    if (opened && !this.pending) {
-      const conflicts = opened.startFrom((theirs ?? { version: 2, rooms: {} }) as Settings, side);
-      if (conflicts.length) refusal.ask(conflicts, theirs);
-      else this.edits.begin(theirs);
-      return;
-    }
-    const { settings: mine } = this.read();
-    if (mine === undefined) return this.toast(say('First mend what isn’t JSON'));
-    const { settings, conflicts } = merge(this.from, mine, theirs, side);
-    if (conflicts.length && !side) refusal.ask(conflicts, theirs);
-    else if (this.pending || this.texts) {
+    refusal.why = '';
+    const result = refusal.review.resolve(opened && !this.pending
+      ? { kind: 'form', form: opened }
+      : { kind: 'document', base: this.from, mine: this.read().settings }, theirs, keep);
+    if (result.kind === 'review') return;
+    if (result.kind === 'invalid') return this.toast(say('First mend what isn’t JSON'));
+    if (result.kind === 'form') return this.edits.begin(theirs);
+    const { settings } = result;
+    if (this.pending || this.texts) {
       const { firstVersion } = this;
       this.close();
       this.firstVersion = firstVersion;

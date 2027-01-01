@@ -22,7 +22,9 @@ import { ClimatePart } from './climate-part.ts';
 import { DeviceTabPart } from './device-tab-part.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
-import { atLevel, LightsPart } from './lights-part.ts';
+import { topLayer } from './layers.ts';
+import { LightPreview } from './light-preview.ts';
+import { LightsPart } from './lights-part.ts';
 import { MapPart } from './map-part.ts';
 import { MediaPart } from './media-part.ts';
 import { PlanModel } from './model.ts';
@@ -89,9 +91,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.media.ready();
     if (this.hass) this.update(this.hass);
   });
-  private previewing: ReturnType<typeof setTimeout> | undefined;
-  /** Lights that are being dimmed, and the level the plan shows them at, whatever Home Assistant says meanwhile. */
-  private preview: { ids: readonly string[]; level: number } | undefined;
+  private readonly preview = new LightPreview();
 
   constructor() {
     super();
@@ -217,8 +217,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.sheet.meters.stop();
     this.sheet.lights.reset();
     this.overlay.close({ atOnce: true });
-    clearTimeout(this.previewing);
-    this.preview = undefined;
+    this.preview.reset();
     this.glow.live = false;
     this.feed.close();
     this.climate.close();
@@ -244,8 +243,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   private planOf(hass: MapHass | undefined) {
-    const { preview } = this;
-    const shown = hass && preview ? atLevel(hass, preview.ids, preview.level) : hass;
+    const shown = this.preview.apply(hass);
     return new PlanModel(shown, this.home, this.floor, this.portrait, this.room);
   }
 
@@ -270,17 +268,14 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
    * music, or a room's sheet. False when nothing is open.
    */
   closeTop() {
-    if (this.status.isOpen) this.status.back();
-    else if (this.popup.panel) this.popup.close();
-    else if (this.overlay.shown) this.overlay.back();
-    else if (this.media.opened) this.media.close();
-    else if (this.room) this.showRoom(undefined);
-    else return false;
+    const close = topLayer(this);
+    if (!close) return false;
+    close();
     return true;
   }
 
   /** Something lies over the tab or its side panel, for closeTop. */
-  get isOpen() { return !!(this.status.isOpen || this.popup.panel || this.overlay.shown || this.media.opened || this.room); }
+  get isOpen() { return !!topLayer(this); }
 
   /** The tabs are one map: what it shows, the side panel and what a tap on a room does change. */
   showTab(tab: string) {
@@ -371,18 +366,15 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   /** Shows some lights at another level on the plan, while a bar is held anywhere. `null`: it was let go. */
   previewLights(ids: readonly string[] | null, level = 0) {
-    clearTimeout(this.previewing);
     if (!ids || !this.hass) {
-      // What it showed stays until Home Assistant has had a chance to say the same.
-      this.previewing = setTimeout(() => {
-        this.preview = undefined;
+      this.preview.release(() => {
         this.glow.live = false;
         this.redraw();
-      }, 800);
+      });
       return;
     }
     this.glow.live = true;
-    this.preview = { ids, level };
+    this.preview.show(ids, level);
     this.currentModel = this.planOf(this.hass);
     this.drawPlan();
     this.sky.draw();

@@ -74,13 +74,13 @@ export class HomeSettings extends Editing {
 
   get drags() { return this.saving ? undefined : this.opened?.drags; }
   dragged() {
-    this.refusal.outdated();
+    this.refusal.review.outdated();
     this.redraw();
   }
 
   typed(field: FormField) {
     if (this.saving) return;
-    this.refusal.outdated();
+    this.refusal.review.outdated();
     const { texts, opened, editor, beside } = this, { value } = field;
     if (field.name === 'compare') this.sample = Number(value);
     else if (field.closest('.instant') && this.first.quick) {
@@ -102,7 +102,7 @@ export class HomeSettings extends Editing {
   pressed(data: DOMStringMap) {
     const { opened } = this;
     if (this.saving || !opened?.act) return;
-    this.refusal.outdated();
+    this.refusal.review.outdated();
     opened.act(data);
     this.redraw();
     if (data.do === 'topic' || data.do === 'open') focusEditor(this.shadowRoot, '', data.topic ?? this.first.target, data.lamp);

@@ -7,9 +7,9 @@ import type { ImpliedChange } from '../implied.ts';
 import type { SetupHass } from '../inventory.ts';
 import { destination, jump } from './reveal.ts';
 import type { SetupForm } from '../form.ts';
-import type { Keep } from '../form.ts';
+import { ConflictReview } from './conflicts.ts';
 import { brief, same } from '../merge.ts';
-import type { Conflict, Difference } from '../merge.ts';
+import type { Difference } from '../merge.ts';
 import type { ChangedPlace } from '../fields/words.ts';
 import { print } from '../../../home/print.ts';
 import { html } from '../../../ui/html.ts';
@@ -74,32 +74,15 @@ export const saveHtml = (canSave: boolean, { copy = false, review = false } = {}
 export class Refusal {
   /** What Home Assistant said. */
   why = '';
-  /** Where somebody else changed the same to something else, and the settings in which they did. */
-  private conflicts: readonly Conflict[] = [];
-  private theirs: unknown;
+  readonly review = new ConflictReview();
 
   clear() {
     this.why = '';
-    this.conflicts = [];
+    this.review.outdated();
   }
-
-  /** What is open was changed again: the places are looked up anew before somebody decides. */
-  outdated() { this.conflicts = []; }
-
-  /** Somebody has to say whose changes count. */
-  ask(conflicts: readonly Conflict[], theirs: unknown) {
-    this.conflicts = conflicts;
-    this.theirs = theirs;
-  }
-
-  /** What somebody has said, unless there is more to decide by now than they have seen. */
-  chosen(keep: string | undefined, theirs: unknown): Keep | undefined {
-    return this.conflicts.length && same(this.theirs, theirs) && (keep === 'mine' || keep === 'theirs') ? keep : undefined;
-  }
-
   /** `stale`: somebody else has saved since this was opened. */
   html(stale: boolean) {
-    const { why, conflicts } = this;
+    const { why, review: { conflicts } } = this;
     if (!stale && !why) return '';
     if (!stale) return html`<div class="refused" role="alert"><p><b>${say('Not saved: {why}', { why })}</b>
       ${say('What you changed is still here.')}</p></div>`;

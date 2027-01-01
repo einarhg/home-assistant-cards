@@ -419,6 +419,12 @@ Home Map owns its refresh clock. The header and side panel own their rotation an
 Room panel owns its one-second updates. Each uses `core/interval.ts` to keep repeated starts idempotent
 and releases its timer in `stop()`.
 
+In `cards/floorplan-panel/`, `layers.ts` decides what Back closes and whether anything is open.
+`light-preview.ts` applies temporary brightness to a copy of the displayed states and owns the delay
+after release. Resetting the map cancels that delay. In `cards/room-panel/`, `pages.ts` owns temporary
+page selection and equipment fallbacks. The card handles dashboard navigation and resets the selection
+when idle photos change.
+
 ## Settings cache ownership
 
 The settings page decodes button datasets in `features/setup/page/action.ts` before changing editor state.
@@ -427,6 +433,11 @@ Navigation may open a form or copy settings. Saving and discarding require their
 `pending.ts` keeps the edit base, staged settings and room to return to. Opening another form while
 changes are pending preserves that base. Resolving a merge rebases the draft. A viewer change creates
 a fresh draft owner. Validation, focus, clipboard access and writes stay outside these transitions.
+
+Each decision in `features/setup/page/conflicts.ts` belongs to one review. Typing, dragging or pressing
+a form control invalidates the review. If another client saves again, the next decision recomputes
+conflicts against the latest settings before accepting a preference. The page uses the outcome to
+update its draft or show the next question.
 
 The page store resolves and publishes the home. `home/settings-io.ts` owns dashboard reads and writes,
 including the save queue, conflict checks and optional Home Assistant writer lock.
