@@ -89,6 +89,8 @@ Check the exit status. Read the summary and the excerpts needed to diagnose fail
 
 The default suite uses the three public examples. Set `CARDS_TEST_LOCAL=1` explicitly to include a private home
 in module and browser tests. Review the private code first. These checks can execute it in Node and in a browser.
+Documentation tests check relative Markdown links against tracked paths and headings. They also compare the
+setup guide's minimum Home Assistant version with Marketplace metadata and validate its settings version.
 
 | Stage | Checks | Focused run |
 |---|---|---|
