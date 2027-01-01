@@ -3,6 +3,7 @@
 import type { Word } from '../core/languages.ts';
 import { numberText, say, sayWord } from '../core/say.ts';
 import { cap } from '../core/text.ts';
+import { SharedWork, sharedBy } from '../core/shared-work.ts';
 import { HOUR, MINUTE, midnights } from '../core/time.ts';
 import type { When } from '../core/time.ts';
 import { fields, stateOf, stopSubscription, viewerId, viewerScope } from '../core/ha.ts';
@@ -204,32 +205,28 @@ interface ForecastStream {
 }
 
 // Keep only active streams. A viewer without a stable identity gets a private stream.
-const forecasts = new WeakMap<HassConnection, Map<string, ForecastStream>>();
+const stopStream = ({ stop }: ForecastStream) => stop();
+const forecasts = sharedBy<ForecastStream>(stopStream);
 
 function joinForecast(hass: ForecastHass, connection: HassConnection, viewer: string | undefined, id: string, type: ForecastType,
   receive: (entries: ForecastEntry[]) => void) {
-  const streams = viewer ? forecasts.get(connection) ?? new Map<string, ForecastStream>() : new Map<string, ForecastStream>();
-  if (viewer) forecasts.set(connection, streams);
-  const key = JSON.stringify([viewer, id, type]);
-  let stream = streams.get(key);
-  if (!stream) {
+  const streams = viewer ? forecasts(connection) : new SharedWork<ForecastStream>(stopStream);
+  const { work: stream, leave } = streams.join(JSON.stringify([viewer, id, type]), () => {
     const created: ForecastStream = { listeners: new Set(), stop: () => {} };
-    streams.set(key, created);
     created.stop = subscribeForecast(hass, id, type, entries => {
       created.latest = entries;
       for (const listener of [...created.listeners]) {
         if (created.listeners.has(listener)) listener(entries);
       }
     });
-    stream = created;
-  }
+    return created;
+  });
   stream.listeners.add(receive);
   return {
     latest: stream.latest,
     leave() {
-      if (!stream.listeners.delete(receive) || stream.listeners.size) return;
-      streams.delete(key);
-      stream.stop();
+      stream.listeners.delete(receive);
+      leave();
     },
   };
 }

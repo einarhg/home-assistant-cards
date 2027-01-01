@@ -2,6 +2,7 @@
 // one takes the answer to the earlier question, whose last day begins that much sooner.
 import { hourlyAverages, statesAt } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
+import { sharedBy } from '../../core/shared-work.ts';
 import { HOUR, MINUTE } from '../../core/time.ts';
 
 export interface Earlier {
@@ -17,23 +18,13 @@ interface Query {
   listeners: Set<Listener>;
   received: Earlier;
 }
-const pending = new WeakMap<object, Map<string, Query>>();
+const pending = sharedBy<Query>();
 
 export function requestEarlier(hass: HassWebSocket, connection: object, viewer: string, ids: { sensors: string[]; thermostats: string[] },
   now: number, length: number, every: number, receive: Listener) {
   const key = JSON.stringify([viewer, ids, length, every]);
-  const queries = pending.get(connection) ?? new Map<string, Query>();
-  pending.set(connection, queries);
-  const running = queries.get(key), active = running && Math.abs(now - running.asked) < SHARED ? running : undefined;
-  const query = active ?? { asked: now, listeners: new Set<Listener>(), received: {} };
-  query.listeners.add(receive);
-  const release = () => {
-    if (queries.get(key) === query) queries.delete(key);
-  };
-  if (active) {
-    if (Object.keys(active.received).length) receive(active.received);
-  } else {
-    queries.set(key, query);
+  const { work: query, joined, leave } = pending(connection).join(key, ({ over }) => {
+    const query: Query = { asked: now, listeners: new Set([receive]), received: {} };
     const publish = (data: Earlier) => {
       Object.assign(query.received, data);
       for (const listener of query.listeners) {
@@ -49,12 +40,17 @@ export function requestEarlier(hass: HassWebSocket, connection: object, viewer: 
     };
     const sensors = hourlyAverages(hass, ids.sensors, start, now).then(sensors => publish({ sensors }));
     void Promise.allSettled([sensors, thermostats()]).then(() => {
-      release();
+      over();
       query.listeners.clear();
     });
+    return query;
+  }, ({ asked }) => Math.abs(now - asked) < SHARED);
+  if (joined) {
+    query.listeners.add(receive);
+    if (Object.keys(query.received).length) receive(query.received);
   }
   return () => {
     query.listeners.delete(receive);
-    if (!query.listeners.size) release();
+    leave();
   };
 }

@@ -3,6 +3,8 @@
 import { pictureUrl, viewerId, viewerScope } from '../../core/ha.ts';
 import { MINUTE } from '../../core/time.ts';
 import { KeptList } from '../../core/kept-list.ts';
+import { sharedBy } from '../../core/shared-work.ts';
+import type { Share } from '../../core/shared-work.ts';
 import type { MediaItem } from '../../core/media.ts';
 import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
@@ -15,17 +17,13 @@ import { EDGE, px, SOFT } from '../../ui/styles.ts';
 import { ICONS } from './icons.ts';
 
 type Library = Pick<PlayerModule, 'recent'>;
-interface Read {
-  connection: unknown;
-  result: Promise<MediaItem[]>;
-  consumers: Set<RecentMusic>;
-}
-// Only pending work is shared. A player can use a different private module in another home.
-const reads = new WeakMap<Library, Map<string, Read>>();
+interface Read { connection: unknown; result: Promise<MediaItem[]> }
+/** Only pending work is shared. A player can use a different private module in another home. */
+const reads = sharedBy<Read>();
 
 export class RecentMusic {
   private list: KeptList<MediaItem>;
-  private release: ((invalidate?: boolean) => void) | undefined;
+  private read: Share<Read> | undefined;
   private connection: unknown;
   private source = '';
   private library: Library | undefined;
@@ -45,44 +43,24 @@ export class RecentMusic {
     this.source = source;
     this.library = library;
     this.list.connect([connection, source, library], library && hass?.callWS && (() => {
-      this.release?.(true);
+      this.read?.drop();
       if (!viewerId(hass)) return library.recent(hass, player);
-      const pending = reads.get(library) ?? new Map<string, Read>();
-      reads.set(library, pending);
-      const existing = pending.get(source);
-      if (existing && existing.connection === connection) {
-        this.join(pending, source, existing);
-        return existing.result;
-      }
-      const read = { connection, result: library.recent(hass, player), consumers: new Set<RecentMusic>() };
-      pending.set(source, read);
-      const finish = () => {
-        if (pending.get(source) === read) pending.delete(source);
-        for (const consumer of read.consumers) consumer.release = undefined;
-        read.consumers.clear();
-      };
-      read.result.then(finish, finish);
-      this.join(pending, source, read);
-      return read.result;
+      this.read = reads(library).join(source, ({ over }) => {
+        const result = library.recent(hass, player);
+        result.then(over, over);
+        return { connection, result };
+      }, (read) => read.connection === connection);
+      return this.read.work.result;
     }));
-  }
-
-  private join(pending: Map<string, Read>, source: string, read: Read) {
-    read.consumers.add(this);
-    this.release = (invalidate) => {
-      read.consumers.delete(this);
-      if ((invalidate || !read.consumers.size) && pending.get(source) === read) pending.delete(source);
-      this.release = undefined;
-    };
   }
 
   /** Something was played: the next update asks again. */
   forget() {
-    this.release?.(true);
+    this.read?.drop();
     this.list.forget();
   }
   reset() {
-    this.release?.();
+    this.read?.leave();
     this.connection = this.library = undefined;
     this.source = '';
     this.list.reset();

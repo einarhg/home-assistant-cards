@@ -3,6 +3,8 @@
 import { viewerId } from '../../core/ha.ts';
 import { KeptList } from '../../core/kept-list.ts';
 import type { Memory } from '../../core/kept-list.ts';
+import { SharedWork } from '../../core/shared-work.ts';
+import type { Start } from '../../core/shared-work.ts';
 import { say } from '../../core/say.ts';
 import { HOUR, MINUTE } from '../../core/time.ts';
 import { episodeText, filmModule } from '../../devices/player/film.ts';
@@ -20,13 +22,12 @@ const PLACES = 6;
 interface ShelfRead {
   read: unknown;
   result: Promise<ShelfItem[]>;
-  consumers: Set<FilmShelf>;
 }
 interface ShelfSession {
   viewer: string | undefined;
   admin: boolean;
   connection: unknown;
-  pending: Map<string, ShelfRead>;
+  pending: SharedWork<ShelfRead>;
 }
 let owner: ShelfSession | undefined;
 /** How long a list is good for in the menu, and how long before it is open. An old one shows until the new one is there. */
@@ -69,7 +70,7 @@ export class FilmShelf {
     const module = filmModule(setup), viewer = viewerId(hass), connection = hass?.connection ?? hass?.callWS;
     const admin = hass?.user?.is_admin === true;
     if (!owner || owner.viewer !== viewer || owner.connection !== connection || owner.admin !== admin) {
-      owner = { viewer, connection, admin, pending: new Map() };
+      owner = { viewer, connection, admin, pending: new SharedWork() };
       posters.clear();
       Object.assign(memory, { from: [], items: [], at: -Infinity });
     }
@@ -85,31 +86,18 @@ export class FilmShelf {
     if (!shelf || !hass || !callWS) return this.list.connect(from, undefined);
     const kept = memory.from.length ? undefined : posters.recall(of);
     if (kept) Object.assign(memory, { from, items: kept.items, at: kept.at });
-    const load = async (consumers: Set<FilmShelf>) => {
+    const load = async (wanted: () => boolean) => {
       const items = await shelf(hass, setup);
-      if (owner !== scope || !consumers.size) throw new Error('Shelf changed');
+      if (owner !== scope || !wanted()) throw new Error('Shelf changed');
       void posters.take({ ...hass, callWS }, of, items);
       return items;
     };
     this.list.connect(from, () => {
-      let pending = scope.pending.get(key);
-      if (!pending || pending.read !== shelf) {
-        pending?.consumers.clear();
-        const consumers = new Set<FilmShelf>();
-        const result = load(consumers).finally(() => {
-          if (scope.pending.get(key)?.consumers === consumers) scope.pending.delete(key);
-          consumers.clear();
-        });
-        pending = { read: shelf, result, consumers };
-        scope.pending.set(key, pending);
-      }
-      const { consumers, result } = pending;
-      consumers.add(this);
-      this.release = () => {
-        consumers.delete(this);
-        if (!consumers.size && scope.pending.get(key)?.consumers === consumers) scope.pending.delete(key);
-      };
-      return result;
+      this.release?.();
+      const start = ({ wanted, over }: Start) => ({ read: shelf, result: load(wanted).finally(over) });
+      const { work, leave } = scope.pending.join(key, start, ({ read }) => read === shelf);
+      this.release = leave;
+      return work.result;
     });
     this.shown ||= this.list.items.map(({ media_content_id: id }) => id).join();
   }

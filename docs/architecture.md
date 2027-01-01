@@ -301,6 +301,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Show a room's lights and scenes, and make them work | `roomMainHtml` for the bar with the scenes below it and `eachLampHtml` in `features/lights/room.ts`, `LightControls`, `SceneList` |
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls`. The standalone page is in `cards/lights-panel/` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
+| Run a request or a subscription once for all who want the same at that moment | `SharedWork` in `core/shared-work.ts`, with `sharedBy` for one of each connection or module. The key says for whom: put the viewer in it (`viewerScope`) |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, `daysOf` for the days of a forecast by the hour, and `ClimateHistory` for a day, week or month of the rooms' sensors and thermostats |
 | Read official weather warnings | `weatherAlerts` in `devices/weather-alerts.ts` |
 | Load the averages of hours long past, or what something was at some times | `hourlyAverages`, `statesAt` in `core/history.ts` |
