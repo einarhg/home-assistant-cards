@@ -72,6 +72,18 @@ export const homeSettings: Behavior[] = [
     },
   },
   {
+    name: 'a home without a floor plan draws its first one from the overview', scenario: 'fine',
+    async check(page) {
+      await page.evaluate(() => {
+        const { devices } = window.settings as { devices: object[] };
+        const doors = devices.flatMap((device, n) => ('opening' in device ? [[`devices.${n}.opening`, null]] : []));
+        return window.changeHome({ plan: null, ...Object.fromEntries(doors) });
+      });
+      await page.locator('.map-tools [data-a=draw]').click();
+      await page.locator('article.canvas').waitFor();
+    },
+  },
+  {
     name: 'a home without settings is sent to an LLM first, with the sentence for it', scenario: 'missing',
     async check(page) {
       await seeCopies(page);

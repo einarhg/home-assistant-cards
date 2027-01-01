@@ -1,7 +1,7 @@
 // The same plan as on the Home Map. Here a room opens its settings. The list reaches every room, drawn or not.
 import { say } from '../../../core/say.ts';
 import type { Home } from '../../../home/home.ts';
-import { html } from '../../../ui/html.ts';
+import { html, nothing } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import type { SetupHass } from '../inventory.ts';
 import { pictureHtml } from '../preview.ts';
@@ -29,7 +29,7 @@ export class Overview {
       ${floor && !this.list ? html`<div class="atlas">
         ${pictureHtml({ home, floor, hass, open: this.open })}</div>` : html`<div class="listed">${roomRows(home)}</div>`}
       <div class="map-tools">${floor && !this.list ? byFloor : ''}
-        <button class="btn quiet" data-a="draw" data-level=${floors.indexOf(floor!)}>
+        <button class="btn quiet" data-a="draw" data-level=${floor ? floors.indexOf(floor) : nothing}>
           ${haIcon('mdi:pencil-outline')}${say(floor ? 'Edit floor plan' : 'Draw your first floor')}</button></div>
       </section>`;
   }
