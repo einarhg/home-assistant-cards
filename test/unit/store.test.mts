@@ -28,6 +28,24 @@ test('the latest settings read wins over old data, errors and removal', async ()
   }
 });
 
+test('an old card update cannot reopen a retired settings connection', async () => {
+  const store = new HomeStore();
+  let reads = 0;
+  const first = { connection: {}, callWS: async () => {
+    reads++;
+    return page('Before');
+  } };
+  const second = { connection: {}, callWS: async () => page('After') };
+  store.connect(first);
+  await tick();
+  store.connect(second);
+  await tick();
+  store.connect({ ...first });
+  await tick();
+  assert.equal(reads, 1);
+  assert.equal(store.home?.rooms[0]?.name, 'After');
+});
+
 test('simultaneous writers keep the original base until their turn', async () => {
   let data: Record<string, unknown> = page('Old');
   const ask: Ask = async (message) => {

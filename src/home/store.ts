@@ -53,7 +53,8 @@ export class HomeStore {
   /** As they are in Home Assistant, right or wrong. */
   settings: unknown;
   private listeners = new Set<() => void>();
-  private connection: unknown;
+  private connection: HassConnection | Ask | undefined;
+  private readonly retiredConnections = new WeakSet<HassConnection | Ask>();
   private stopWatching: (() => void) | undefined;
   private shown = '';
   /** Counts what there was to show. Only the newest may show, also when an older one still loads its modules. */
@@ -76,8 +77,10 @@ export class HomeStore {
   /** Called on every update by every card: reads the settings once per connection, and follows changes of them, the areas and the profile. */
   connect(hass: SettingsHass | undefined) {
     if (!hass?.callWS) return;
-    this.hass = hass;
     const connection = hass.connection ?? hass.callWS;
+    if (this.retiredConnections.has(connection)) return;
+    if (this.connection && this.connection !== connection) this.retiredConnections.add(this.connection);
+    this.hass = hass;
     const user = viewerId(hass);
     const privilege = hass.user?.is_admin;
     const cache = user ? KEPT + '-' + JSON.stringify([user, privilege]) : undefined;

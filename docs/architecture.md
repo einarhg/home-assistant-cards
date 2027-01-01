@@ -408,6 +408,7 @@ an identified viewer. The cache key includes the viewer's account and administra
 either retires the previous settings read and clears the previous home and cache entry. A connection failure
 can still use the working copy for the same viewer. An unidentified viewer reads settings from Home Assistant
 and can use the current page's in-memory copy.
+Once replaced, a connection cannot reclaim the store through a later update from an old card.
 
 ## Known exceptions
 
