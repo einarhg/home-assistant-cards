@@ -9,7 +9,7 @@ import { Posters } from '../../src/features/films/posters.ts';
 import { FilmShelf, readyShelf } from '../../src/features/films/shelf.ts';
 import { canStart } from '../../src/features/films/starter.ts';
 import { readHome } from '../../src/home/home.ts';
-import { loadModules, useModules } from '../../src/home/modules.ts';
+import { loadModules, bindModules } from '../../src/home/modules.ts';
 import { CAST, PLEX, SHELF, TV } from '../states.mts';
 
 const setup: FilmSetup = { player: PLEX, module: 'plex', tv: TV, others: [CAST] };
@@ -207,18 +207,18 @@ test('a list opens at once the next time, is asked for again when it is old, and
 
 test('a home’s own module can give another app a shelf, and one that fails starts nothing', async (t) => {
   t.mock.method(console, 'error', () => {});
-  useModules(await loadModules({
+  const own = { player: CAST, module: 'jelly' }, broken = { player: CAST, module: 'broken' };
+  bindModules({ devices: [own, broken] }, await loadModules({
     jelly: `export default () => ({
       name: 'Jelly', app: 'Jelly', shelf: async () => [{ title: 'Tide', media_content_id: 'jelly-1', media_content_type: 'movie' }],
       play: (hass, { player }, item) => ['media_player', 'play_media', { entity_id: player, media_content_id: item.media_content_id, media_content_type: 'movie' }],
     });`,
     broken: "export default () => ({ shelf: () => { throw new Error('no'); }, play: () => 'start' });",
   }));
-  t.after(() => useModules(new Map()));
-  const { hass } = made({ [CAST]: 'off' }), own = { player: CAST, module: 'jelly' }, one = item(1, 'movie', 'Tide');
+  const { hass } = made({ [CAST]: 'off' }), one = item(1, 'movie', 'Tide');
   assert.deepEqual((await filmModule(own).shelf!(hass, own)).map(({ title }) => title), ['Tide']);
   assert.equal(canStart(hass, own, one), true);
-  assert.equal(canStart(hass, { player: CAST, module: 'broken' }, one), false);
+  assert.equal(canStart(hass, broken, one), false);
 });
 
 test('the posters are asked for before the menu opens, once an hour, and not on a page that nobody sees or that saves data', async (t) => {

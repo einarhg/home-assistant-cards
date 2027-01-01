@@ -59,8 +59,9 @@ export function privateModules(hass: SetupHass, settings: unknown, home: Home, a
   const ids = Object.keys(isRecord(settings) && isRecord(settings.modules) ? settings.modules : {});
   const own = ids.map((id): PrivateReport => {
     const devices = home.devices.filter((device) => moduleIn(device) === id);
-    if (active && privateModule(id)) for (const device of devices) ask(hass, home, device);
-    return { id, devices, films: home.films?.module === id, trouble: active ? privateModule(id)?.trouble : undefined, replaces: PROJECT.has(id) };
+    const own = active ? privateModule(home, id) : undefined;
+    if (own) for (const device of devices) ask(hass, home, device);
+    return { id, devices, films: home.films?.module === id, trouble: own?.trouble, replaces: PROJECT.has(id) };
   });
   const asked = [...home.devices.map((device) => ({ kind: device.kind, name: device.name, module: moduleIn(device) })),
     ...(home.films ? [{ kind: 'film', name: home.films.name ?? say('Movie night'), module: home.films.module }] : [])];

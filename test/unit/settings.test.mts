@@ -10,7 +10,7 @@ import { readCamera } from '../../src/devices/camera.ts';
 import { highSince, readHeater, restoreHeater } from '../../src/devices/heater/heater.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
-import { privateModule, useModules } from '../../src/home/modules.ts';
+import { privateModule } from '../../src/home/modules.ts';
 import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
 import { reference, schema } from '../../tools/reference.mts';
 import { differences } from '../../tools/settings.mts';
@@ -442,14 +442,12 @@ test('the page draws from the copy the browser kept, with its settings, and the 
 
 test('a home with private modules has the copy to fall back to, but Home Assistant is asked first', async (t) => {
   browserStorage(t);
-  t.after(() => useModules(new Map()));
   t.mock.timers.enable({ apis: ['setTimeout'] }); // a page that got no answer asks again, not here
   const settle = async () => { for (const from = Date.now(); Date.now() - from < 30;) await new Promise((resolve) => setImmediate(resolve)); };
   const home = (name: string) => ({ version: 2, rooms: { loft: { name } },
     devices: [{ id: 'one', kind: 'other', entity: 'sensor.one', module: 'own' }], modules: { own: 'export default () => ({});' } });
   /** A page opened new, and what Home Assistant says: settings, or nothing at all. */
   const open = async (settings: unknown) => {
-    useModules(new Map());
     const store = new HomeStore();
     const seen: (string | undefined)[] = [];
     store.subscribe(() => seen.push(store.home?.rooms[0]?.name));
@@ -464,7 +462,7 @@ test('a home with private modules has the copy to fall back to, but Home Assista
 
   const silent = await open(undefined);
   assert.equal(silent.store.home?.rooms[0]?.name, 'Before', 'Home Assistant doesn’t answer');
-  assert.ok(privateModule('own')?.make, 'with its module');
+  assert.ok(privateModule(silent.store.home, 'own')?.make, 'with its module');
 
   const slip = { ...home('Slip'), rooms: { loft: { name: 'Slip', light: 'kitchen' } } };
   const wrong = await open(slip);

@@ -1,5 +1,5 @@
 // How power flows in a home: only from readings that somebody has said what they are, in one direction for every home, and no sum with a hole in it.
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { HassStates } from '../../src/core/ha.ts';
 import { inspectCandidate } from '../../src/features/setup/inspect.ts';
@@ -7,7 +7,7 @@ import { energyNow } from '../../src/features/energy/now.ts';
 import type { EnergyNow } from '../../src/features/energy/now.ts';
 import { flowsOf } from '../../src/devices/other/index.ts';
 import { devicesOf, readHome } from '../../src/home/home.ts';
-import { loadModules, useModules } from '../../src/home/modules.ts';
+import { loadModules, bindModules } from '../../src/home/modules.ts';
 
 type State = [state: string, unit?: string, reported?: string];
 const states = (all: Record<string, State>): HassStates => ({ states: Object.fromEntries(Object.entries(all).map(([id, [state, unit = 'W', at = new Date().toISOString()]]) =>
@@ -188,10 +188,9 @@ test('a home without such readings has nothing new, also with a heater that meas
 });
 
 test('a private module from before works on, one can say its readings itself, and a slip in one never becomes a number', async () => {
-  after(() => useModules(new Map()));
   const says = async (code: string, flows: Set[] = [GRID]) => {
-    useModules(await loadModules({ mine: code }));
     const it = home({ house: flows }, { flows_complete: true }, { module: 'mine' });
+    bindModules(it, await loadModules({ mine: code }));
     return { it, device: devicesOf(it, 'other')[0]! };
   };
   const old = await says('export default ({ base }) => ({ read: (hass, one) => ({ ...base.read(hass, one), says: "Mine" }) })');

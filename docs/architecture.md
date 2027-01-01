@@ -47,7 +47,11 @@ Only devices translate these into service names and payloads. `devices/action.ts
 The structure test reads TypeScript syntax to enforce layer boundaries, including type and lazy imports.
 It checks eager runtime imports and re-exports for cycles.
 
-The shared device contracts are in `devices/facts.ts`, what no machine may be sent is in `devices/strays.ts`, and the module loader in `devices/registry.ts`.
+The shared device contracts are in `devices/facts.ts` and what no machine may be sent is in `devices/strays.ts`.
+`home/modules.ts` loads private modules for each resolved configuration. The store binds that registry to
+the resolved home and its devices with a symbol. Object spreads preserve the binding, including film setup
+copies, while JSON serialization omits it. `devices/registry.ts` resolves the implementation from the
+requesting device or film setup. Only the store still displaying that configuration handles failure notifications.
 
 The settings store assigns sequence numbers to reads, queues writes and isolates listeners. One faulty
 card must leave its siblings able to start. The browser keeps a copy per viewer when Home Assistant supplies a user ID.

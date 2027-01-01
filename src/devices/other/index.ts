@@ -20,7 +20,7 @@ export type { Other, OtherButton, OtherState, Tone } from './types.ts';
 /** The project's modules. A new brand is a file and a line here. */
 export const otherModules: readonly OtherModule[] = [general];
 const find = moduleFinder('other', otherModules, general);
-export const moduleOf = (device: Other) => find(device.module);
+export const moduleOf = (device: Other) => find(device);
 
 const LEVELS: Partial<Record<Tone, 1 | 2 | 3>> = { danger: 3, problem: 2, attention: 1 };
 /** How long it said nothing: whole hours from the first on, and days from the second. */

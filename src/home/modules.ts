@@ -11,11 +11,23 @@ export interface PrivateModule {
   readonly make?: (given: object) => unknown;
   /** Why it isn't used. */
   trouble?: string;
+  failed?: () => void;
 }
 export type PrivateModules = ReadonlyMap<string, PrivateModule>;
 
-let own: PrivateModules = new Map();
-let tell = () => {};
+// A symbol follows device and film setup spreads without entering JSON settings or service data.
+const registry = Symbol('private modules');
+type Bound = { [registry]: PrivateModules };
+function registryOf(owner: object | undefined) {
+  return owner && registry in owner ? (owner as Bound)[registry] : undefined;
+}
+export function moduleScope(owner: object) {
+  const modules = registryOf(owner);
+  return modules ? { [registry]: modules } : {};
+}
+export function privateModule(owner: object | undefined, id: string) {
+  return registryOf(owner)?.get(id);
+}
 
 /** Code as an address, so it needs no file. The name is what the browser calls it in its messages. */
 const addressOf = (id: string, code: string) => `data:text/javascript;charset=utf-8,${encodeURIComponent(`${code}\n//# sourceURL=home-cards/${id}.js`)}`;
@@ -80,12 +92,17 @@ export async function loadModules(codes: unknown): Promise<PrivateModules> {
 
 const report = ({ id, trouble }: PrivateModule) => console.error(`Device module "${id}" isn't used: ${trouble}`);
 
-/** From now on these are the home's private modules. */
-export function useModules(modules: PrivateModules) {
-  own = modules;
-  for (const module of own.values()) if (module.trouble) report(module);
+/** Bind only freshly resolved objects. A different configuration can use the same module IDs. */
+export function bindModules(home: { devices: object[] }, modules: PrivateModules, failed?: () => void) {
+  if (!modules.size) return;
+  const scope = { [registry]: modules };
+  Object.assign(home, scope);
+  for (const device of home.devices) Object.assign(device, scope);
+  for (const module of modules.values()) {
+    if (failed) module.failed = failed;
+    if (module.trouble) report(module);
+  }
 }
-export const privateModule = (id: string) => own.get(id);
 
 /** Stops using a module that failed, until the settings change. */
 export function giveUp(module: PrivateModule, error: unknown) {
@@ -93,9 +110,5 @@ export function giveUp(module: PrivateModule, error: unknown) {
   module.trouble = wordsOf(error);
   report(module);
   // Cards may be drawing right now.
-  if (own.get(module.id) === module) queueMicrotask(() => tell());
-}
-/** Calls `listener` when a module failed: what is on the screen may be half its work. */
-export function onFailure(listener: () => void) {
-  tell = listener;
+  if (module.failed) queueMicrotask(module.failed);
 }

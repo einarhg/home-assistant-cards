@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readHome } from '../../src/home/home.ts';
-import { activeModules, loadModules, modulesFor, useModules } from '../../src/home/modules.ts';
+import { activeModules, loadModules, modulesFor, bindModules } from '../../src/home/modules.ts';
 import { lampsOf } from '../../src/devices/light/room-lights.ts';
 import { controlsOf, setCall } from '../../src/devices/other/controls.ts';
 import { libraryOf } from '../../src/devices/player/index.ts';
@@ -48,11 +48,11 @@ test('private role domains and bounds are validated without execution', () => {
   assert.deepEqual(mentions({ controls: { name: 'switch.x' } }), [{ path: 'controls.name', entity: 'switch.x' }]);
 });
 
-test('an unavailable security aggregate cannot establish all quiet', async t => {
+test('an unavailable security aggregate cannot establish all quiet', async () => {
   const settings = { version: 2, rooms: {}, devices: [{ ...device, tab: 'security' }] };
-  useModules(await modulesFor(settings));
-  t.after(() => useModules(new Map()));
-  assert.equal(isCalm({ states: { 'sensor.draw': { state: 'off', attributes: {} } } } as never, readHome(settings).home!), false);
+  const resolved = readHome(settings).home!;
+  bindModules(resolved, await modulesFor(settings));
+  assert.equal(isCalm({ states: { 'sensor.draw': { state: 'off', attributes: {} } } } as never, resolved), false);
 });
 
 test('extra lights alone are part of whole-home commands', () => {
@@ -84,19 +84,18 @@ test('a number at its highest value never goes down with a tap on higher', () =>
   assert.deepEqual(ends('0'), [undefined, '6']);
 });
 
-test('a private library that fails to play or move sends nothing else', async t => {
-  useModules(await loadModules({ 'music-assistant': 'export default () => ({ play() { throw new Error("no") } })' }));
-  t.after(() => useModules(new Map()));
-  const library = libraryOf({ module: 'music-assistant' })!;
+test('a private library that fails to play or move sends nothing else', async () => {
+  const player = { module: 'music-assistant' };
+  bindModules({ devices: [player] }, await loadModules({ 'music-assistant': 'export default () => ({ play() { throw new Error("no") } })' }));
+  const library = libraryOf(player)!;
   assert.throws(() => library.play('media_player.a', { title: 'A', media_content_id: 'a', media_content_type: 'track' }, false), /no/);
 });
 
-test('a module that fails during a tap leaves the button of the basics unpressed', async t => {
+test('a module that fails during a tap leaves the button of the basics unpressed', async () => {
   const settings = { version: 2, rooms: {}, modules: { custom: 'export default () => ({ buttons() { throw new Error("no") } })' },
     devices: [{ id: 'pump', kind: 'other', entity: 'sensor.pump', module: 'custom', entities: { start: 'button.pump_start' } }] };
-  useModules(await modulesFor(settings));
-  t.after(() => useModules(new Map()));
   const { home } = readHome(settings), calls: unknown[] = [];
+  bindModules(home!, await modulesFor(settings));
   const hass = { states: { 'sensor.pump': { state: 'idle', attributes: {} }, 'button.pump_start': { state: 'unknown', attributes: {} } } };
   const card = Object.assign(new EventTarget(), {
     home: home!, hass, isConnected: true, redraw() {}, report: async () => {}, call: async (...call: unknown[]) => { calls.push(call); return true; },

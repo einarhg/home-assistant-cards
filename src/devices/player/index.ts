@@ -16,7 +16,7 @@ export const playerModules: readonly PlayerModule[] = [musicAssistant];
 const find = moduleFinder('player', playerModules, undefined);
 
 /** The library behind a player, or nothing: then its picture opens Home Assistant's details. */
-export const libraryOf = (player: Pick<Player, 'module'> | undefined): PlayerModule | undefined => find(player?.module);
+export const libraryOf = (player: Pick<Player, 'module'> | undefined): PlayerModule | undefined => find(player);
 
 /** The player to show where there is place for one: the main one if it plays, else one that does or is paused, `picked`, or the main one. */
 export function playerNow(hass: HassStates | undefined, home: Home, others = devicesOf(home, 'player').map(({ entity }) => entity), picked?: string | null) {

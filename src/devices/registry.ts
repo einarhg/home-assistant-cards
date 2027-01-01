@@ -85,10 +85,11 @@ export function moduleFinder<M extends { id: string }, G extends M | undefined>(
   const built = new WeakMap<PrivateModule, M>();
   /** What was asked for and is nowhere. Each is named once for a page: cards ask on every update. */
   const nowhere = new Set<string>();
-  return (id: string | undefined): M | G => {
+  return (device: { module?: string | undefined } | undefined): M | G => {
+    const id = device?.module;
     if (!id) return general;
     const known = modules.find((module) => module.id === id) ?? (general?.id === id ? general : undefined);
-    const own = privateModule(id);
+    const own = privateModule(device, id);
     const parent = own?.base && modules.find(m => m.id === own.base);
     if (own?.base && !parent) giveUp(own, new Error('unknown base ' + own.base));
     const base = parent || known || general;

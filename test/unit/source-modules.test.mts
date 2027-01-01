@@ -8,7 +8,7 @@ import type { Settings } from '../../config/load.mts';
 import { readOther } from '../../src/devices/other/index.ts';
 import type { Other } from '../../src/devices/other/index.ts';
 import { readHome } from '../../src/home/home.ts';
-import { loadModules, useModules } from '../../src/home/modules.ts';
+import { loadModules, bindModules } from '../../src/home/modules.ts';
 import { isUntouched, makeModules, startFolder } from '../../tools/modules.mts';
 
 let n = 0;
@@ -43,8 +43,7 @@ test('a module and what it shares become one text that the cards take and run', 
   assert.ok(!code.includes('unused'));
   assert.deepEqual(Object.keys(settings.modules!), ['bowl', 'robot'], 'one without a source stays');
   assert.deepEqual(readHome(settings).problems, []);
-  useModules(await loadModules(settings.modules));
-  t.after(() => useModules(new Map()));
+  bindModules({ devices: settings.devices! }, await loadModules(settings.modules));
   const says = (state: string) => readOther({ states: { 'sensor.bowl': { state, attributes: {} } } } as never, settings.devices![0] as unknown as Other).says;
   assert.deepEqual([says('60'), says('90')], ['Tóm – núna', '90']);
 });

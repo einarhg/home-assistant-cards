@@ -7,7 +7,7 @@ import type { HassConnection } from '../core/ha.ts';
 import { LANGUAGES } from '../core/languages.ts';
 import { say, speak } from '../core/say.ts';
 import type { UnitSource } from '../core/units.ts';
-import { modulesFor, onFailure, useModules } from './modules.ts';
+import { bindModules, modulesFor } from './modules.ts';
 import { readHome } from './home.ts';
 import type { Home, Surroundings } from './home.ts';
 import { ownWordsIn } from './own-words.ts';
@@ -94,7 +94,6 @@ export class HomeStore {
       this.turn++;
       this.shown = '';
       this.settings = this.connection = undefined;
-      useModules(new Map());
       this.cache = cache;
       if (this.home) this.tell(undefined, { kind: 'loading' });
     }
@@ -140,7 +139,6 @@ export class HomeStore {
       this.settings = undefined;
       this.shown = '';
       this.evict();
-      useModules(new Map());
       return this.tell(undefined, { kind: 'missing' });
     }
     await this.show(settings);
@@ -210,10 +208,17 @@ export class HomeStore {
     }
     const modules = await modulesFor(settings);
     if (stale()) return;
-    useModules(modules);
+    this.bind(home, modules);
     this.shown = kept;
     this.tell(home, { kind: 'none' });
     this.keep(kept);
+  }
+
+  private bind(home: Home, modules: Awaited<ReturnType<typeof modulesFor>>) {
+    const { devices } = home;
+    bindModules(home, modules, () => {
+      if (this.home?.devices === devices) this.again();
+    });
   }
 
   /** Starts every card over, although the settings are the same. */
@@ -258,7 +263,7 @@ export class HomeStore {
       if (own) {
         const modules = await modulesFor(settings);
         if (this.home || turn !== this.turn || reading !== this.reading) return;
-        useModules(modules);
+        this.bind(home, modules);
       }
       this.shown = text!;
       this.settings ??= settings; // what is in Home Assistant, also with its mistake, is what gets edited
@@ -269,4 +274,3 @@ export class HomeStore {
 
 /** One for the whole page: the cards share this file. */
 export const homeStore = new HomeStore();
-onFailure(() => homeStore.again());

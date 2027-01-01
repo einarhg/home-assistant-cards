@@ -28,7 +28,7 @@ function sourceOf(home: Home, hass: HassStates | undefined, resolve: Resolve) {
 }
 
 /** Without a script for the lights there is nothing to make. The second one is only for lights that follow a player. */
-export function filmBlueprints(home: Home, hass?: HassStates, resolve: Resolve = (module) => filmModule({ module })): Filled[] {
+export function filmBlueprints(home: Home, hass?: HassStates, resolve: Resolve = (module) => filmModule({ ...filmSetup(home), module })): Filled[] {
   const { films } = home;
   if (!films?.script) return [];
   const { lamps, levels, mode, saved, script } = films, { player: own, tv } = filmSetup(home), player = own ?? tv;
