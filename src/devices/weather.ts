@@ -3,9 +3,9 @@
 import type { Word } from '../core/languages.ts';
 import { numberText, say, sayWord } from '../core/say.ts';
 import { cap } from '../core/text.ts';
-import { HOUR, midnights } from '../core/time.ts';
+import { HOUR, MINUTE, midnights } from '../core/time.ts';
 import type { When } from '../core/time.ts';
-import { stateOf, stopSubscription, viewerId, viewerScope } from '../core/ha.ts';
+import { fields, stateOf, stopSubscription, viewerId, viewerScope } from '../core/ha.ts';
 import type { HassConnection, HassStates } from '../core/ha.ts';
 import type { Home } from '../home/home.ts';
 import { outsideReading } from '../home/rooms.ts';
@@ -155,7 +155,8 @@ function isForecastEntry(value: unknown): value is ForecastEntry {
 
 /**
  * Subscribes to a weather entity's forecast (`type` 'hourly' or 'daily'): `onForecast(list)` runs now and
- * whenever HA has a new one. Returns a function that ends the subscription.
+ * whenever HA has a new one. While that fails, as it does until a slow integration is ready, it asks again, soon only once a minute.
+ * Returns a function that ends the subscription.
  */
 export function subscribeForecast(
   hass: ForecastHass | undefined, entityId: string | undefined,
@@ -169,6 +170,7 @@ export function subscribeForecast(
   let retry: ReturnType<typeof setTimeout> | undefined;
   let attempt = 0;
   const delays = [1000, 4000, 16000];
+  const never = (error: unknown) => typeof error === 'object' && fields(error).code === 'forecast_not_supported';
   const start = async () => {
     if (ended) return;
     const current = attempt;
@@ -180,9 +182,9 @@ export function subscribeForecast(
       }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId });
       if (ended) stopSubscription(unsub);
       else stop = unsub;
-    } catch {
-      const delay = delays[attempt++];
-      if (!ended && delay !== undefined) retry = setTimeout(() => void start(), delay);
+    } catch (error) {
+      const delay = delays[attempt++] ?? MINUTE;
+      if (!ended && !never(error)) retry = setTimeout(() => void start(), delay);
     }
   };
   void start();

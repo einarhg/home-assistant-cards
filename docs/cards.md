@@ -161,7 +161,7 @@ goes for every button with two taps: a switch, a script, a robot or a washer. On
 in a home with several.
 
 The temperature is marked **At home** for a local reading or **Forecast** for the weather service. The forecast lists wind and precipitation units.
-If the forecast subscription fails, the card retries after 1, 4 and 16 seconds while the same feed is open.
+If the forecast subscription fails, the card asks again after 1, 4 and 16 seconds and then once a minute, while the same feed is open.
 The weather card shows the weather now, for the next eight hours and for the next five days. An hour has its wind below the temperature,
 and then its rain or snow. A day has its wind at the end of its row. The arrow points the way the wind blows, the speed is in the unit of the line at the top,
 and strong wind, from 15 m/s, is amber. What the forecast doesn't say is left out.

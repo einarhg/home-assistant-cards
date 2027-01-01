@@ -25,7 +25,7 @@ test('a forecast recovers after failure and ignores rejected callbacks', async t
   assert.equal(stops, 1);
 });
 
-test('forecast retries are bounded and stop on disposal', t => {
+test('a forecast is asked for ever less often, until it is there or nobody wants it', t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let tries = 0;
   const start = () => subscribeForecast({ states: {}, connection: { subscribeMessage() {
@@ -36,9 +36,53 @@ test('forecast retries are bounded and stop on disposal', t => {
   t.mock.timers.tick(100000);
   assert.equal(tries, 1);
   const close = start();
-  for (const delay of [1000, 4000, 16000, 60000]) t.mock.timers.tick(delay);
+  for (const delay of [1000, 4000, 16000, 59000]) t.mock.timers.tick(delay);
   assert.equal(tries, 5);
+  for (const delay of [1000, 60000]) t.mock.timers.tick(delay);
+  assert.equal(tries, 7);
   close();
+  t.mock.timers.tick(600000);
+  assert.equal(tries, 7);
+});
+
+test('a kind of forecast that the weather entity doesn’t have is asked for once', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let tries = 0;
+  subscribeForecast({ states: {}, connection: { subscribeMessage() {
+    tries++;
+    return Promise.reject({ code: 'forecast_not_supported', message: 'The weather entity does not support forecast type: daily' });
+  } } }, 'weather.city', 'daily', () => {});
+  await Promise.resolve();
+  await Promise.resolve();
+  t.mock.timers.tick(600000);
+  assert.equal(tries, 1);
+});
+
+test('a map that opens while another one waits for a late weather integration gets its forecast with it', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const settled = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
+  let works = false;
+  const forecast = [{ datetime: '2026-12-17T12:00:00Z', temperature: 2 }];
+  const host = { states: { city: { state: 'sunny' } }, user: { id: 'one', is_admin: true }, connection: {
+    subscribeMessage(send: (message: unknown) => void) {
+      if (!works) return Promise.reject(new Error('not ready'));
+      send({ forecast });
+      return () => {};
+    },
+  } };
+  const first = new ForecastFeed(['daily'], () => {}), second = new ForecastFeed(['daily'], () => {});
+  first.connect(host, 'city');
+  for (const delay of [0, 1000, 4000, 16000]) {
+    t.mock.timers.tick(delay);
+    await settled();
+  }
+  second.connect(host, 'city');
+  works = true;
+  t.mock.timers.tick(60000);
+  await settled();
+  assert.deepEqual([first.data.daily, second.data.daily], [forecast, forecast]);
+  first.close();
+  second.close();
 });
 
 test('two maps share each forecast until its final consumer leaves', async () => {
