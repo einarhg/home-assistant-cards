@@ -5,7 +5,7 @@ import { numberText, say, sayWord } from '../core/say.ts';
 import { cap } from '../core/text.ts';
 import { HOUR, midnights } from '../core/time.ts';
 import type { When } from '../core/time.ts';
-import { stateOf, stopSubscription } from '../core/ha.ts';
+import { stateOf, stopSubscription, viewerScope } from '../core/ha.ts';
 import type { HassConnection, HassStates } from '../core/ha.ts';
 import type { Home } from '../home/home.ts';
 import { outsideReading } from '../home/rooms.ts';
@@ -189,6 +189,7 @@ export function subscribeForecast(
 
 // Keep subscriptions scoped to a connection and weather entity, including YAML edits.
 export class ForecastFeed {
+  private viewer = '';
   types: ForecastType[];
   redraw: () => void;
   data: Partial<Record<ForecastType, ForecastEntry[]>>;
@@ -204,10 +205,12 @@ export class ForecastFeed {
   }
 
   connect(hass: ForecastHass | undefined, id?: string) {
-    const connection = hass?.connection;
-    if (this.connection === connection && this.id === id) return;
+    const connection = hass?.connection, viewer = viewerScope(hass);
+    const available = id && hass?.states?.[id] && connection?.subscribeMessage;
+    if (available && this.connection === connection && this.id === id && this.viewer === viewer) return;
     this.close();
-    if (!connection?.subscribeMessage || !id || !hass?.states?.[id]) return;
+    if (!available) return;
+    this.viewer = viewer;
     this.connection = connection;
     this.id = id;
     this.stops = this.types.map((type) => subscribeForecast(hass, id, type, (forecast) => {
@@ -219,6 +222,7 @@ export class ForecastFeed {
   close() {
     this.stops.splice(0).forEach((stop) => stop());
     this.connection = this.id = null;
+    this.viewer = '';
     this.data = {};
   }
 }

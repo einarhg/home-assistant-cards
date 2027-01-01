@@ -37,3 +37,36 @@ test('a late response cannot replace newer music on the same player and failed r
   ask();
   assert.equal(pending.length, 7);
 });
+
+test('recent music shares only current reads and drops previous viewer and module results', async () => {
+  const pending: Array<(items: MediaItem[]) => void> = [];
+  const library = { recent: () => new Promise<MediaItem[]>(resolve => pending.push(resolve)) };
+  const hass = { states: {}, connection: {}, user: { id: 'one', is_admin: true }, callWS: async () => ({}) };
+  const a = new RecentMusic(() => {}), b = new RecentMusic(() => {});
+  const item = { title: 'Song', media_content_type: 'music', media_content_id: 'one' };
+  const connect = () => b.connect(hass, library, 'media_player.one');
+  a.connect(hass, library, 'media_player.one');
+  connect();
+  assert.equal(pending.length, 1);
+  a.reset();
+  pending[0]!([item]);
+  await Promise.resolve();
+  assert.deepEqual(a.items, []);
+  assert.deepEqual(b.items, [item]);
+  hass.user.is_admin = false;
+  connect();
+  assert.deepEqual(b.items, []);
+  hass.user.id = 'two';
+  connect();
+  pending[1]!([item]);
+  await Promise.resolve();
+  assert.deepEqual(b.items, []);
+  b.connect(hass, { ...library }, 'media_player.one');
+  pending[2]!([item]);
+  await Promise.resolve();
+  assert.deepEqual(b.items, []);
+  b.reset();
+  pending[3]!([item]);
+  await Promise.resolve();
+  assert.deepEqual(b.items, []);
+});

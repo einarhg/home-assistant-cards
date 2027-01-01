@@ -1,6 +1,4 @@
-// The music library window, <home-music-library>: a library's folders (playlists, radio, albums, artists) and search,
-// for one player (its `entity`, with its `library` module). Tap to play now or add to the queue; playlists and albums open
-// their tracks. It sends "library-close" when closed and "library-played" a moment after something starts playing.
+// <home-music-library> browses one player. It sends "library-close" on close and "library-played" after playback starts.
 // The room panel shows it inside its music page. Other cards open it over the page with openLibrary() in library.ts.
 // With the `embedded` attribute (libraryElement() in music.ts) it lies over a page, which closes it: it starts with what was
 // played or added last. It sends "library-shown" when it has drawn a list, and "library-play" at once when something is to play.
@@ -14,6 +12,7 @@ import type { MediaItem } from '../../core/media.ts';
 import { say } from '../../core/say.ts';
 import { shuffleCall } from '../../devices/player/player.ts';
 import type { Folder, LibraryHass, PlayerModule } from '../../devices/player/types.ts';
+import { MusicFolders } from './folders.ts';
 import { CSS, EMBEDDED_CSS } from './browser-styles.ts';
 
 /** The tabs beside the library's folders. Recent comes first when embedded. */
@@ -21,7 +20,6 @@ const SEARCH = { id: 'search', type: '', name: 'Search' satisfies Word, icon: 'm
 const RECENT = { id: 'recent', type: '', name: 'Recent' satisfies Word, icon: 'mdi:history' };
 
 const PAGE = 60; // items shown before "Show more"
-const key = ({ id, type }: Folder) => `${type}|${id}`;
 
 /** What "library-play" says: its name, its picture on the screen, and whether Home Assistant accepts it. */
 export interface Played { title: string; cover: HTMLElement | null; accepted: Promise<boolean> }
@@ -52,7 +50,8 @@ class MusicLibrary extends HTMLElement {
   private tab = '';
   /** The folders opened in the tab, the last one on screen. */
   private opened: Node[] = [];
-  private cache: Record<string, MediaItem[] | undefined> = {};
+  private cache = new MusicFolders();
+
   /** Play now, or add to the queue. */
   private mode: 'replace' | 'add' = 'replace';
   private query = '';
@@ -110,6 +109,7 @@ class MusicLibrary extends HTMLElement {
   }
 
   set hass(hass: LibraryHass | undefined) {
+    if (this.built && !this.cache.matches(hass, this.entity, this.library)) this.retire();
     this.latest = hass;
     this.start();
   }
@@ -122,16 +122,40 @@ class MusicLibrary extends HTMLElement {
     this.start();
   }
 
+  disconnectedCallback() {
+    clearTimeout(this.typingTimer);
+    clearTimeout(this.toastTimer);
+    queueMicrotask(() => { if (!this.isConnected) this.retire(); });
+  }
+
+  private retire() {
+    ++this.newest;
+    clearTimeout(this.typingTimer);
+    clearTimeout(this.toastTimer);
+    this.built = this.noRecent = false;
+    this.cache = new MusicFolders();
+    this.broken.clear();
+    this.recent = undefined;
+    this.opened = [];
+    this.shown = [];
+    this.query = '';
+    this.mode = 'replace';
+    this.found = this.items = null;
+    draw(html``, this.shadowRoot);
+  }
+
   private start() {
     if (!this.built && this.latest && this.entity && this.library) {
+      this.cache = new MusicFolders(this.latest, this.entity, this.library);
       this.built = true;
       this.tab = this.library.folders[0]!.id;
       if (this.embedded) {
         this.tab = 'recent';
-        if (this.recent?.length) this.cache[key(RECENT)] = this.recent;
+        const cache = this.cache;
+        if (this.recent?.length) cache.set(RECENT, this.recent);
         const radio = this.library.folders.find(({ id }) => id === 'radio');
-        if (radio) this.browse(radio).then((stations) => {
-          if (stations.length) this.draw(); // with its tab
+        if (radio) cache.browse(radio, this.library, this.latest, this.entity).then((stations) => {
+          if (cache === this.cache && stations.length) this.draw(); // with its tab
         }, () => {});
       }
       this.load();
@@ -150,15 +174,7 @@ class MusicLibrary extends HTMLElement {
   /** The tabs in the bar when embedded: Recent when the library knows it, Radio when there are stations. */
   private pageTabs() {
     const stations = this.tabs.find(({ id }) => id === 'radio');
-    return [...(this.noRecent ? [] : [RECENT]), ...this.tabs.filter((tab) => tab !== SEARCH && (tab !== stations || this.cache[key(tab)]?.length))];
-  }
-
-  private async browse(folder: Folder) {
-    const cached = this.cache[key(folder)];
-    if (cached || !this.library) return cached ?? [];
-    const items = folder.id === RECENT.id ? await this.library.recent(this.latest, this.entity) : await this.library.open(this.latest, this.entity, folder);
-    this.cache[key(folder)] = items;
-    return items;
+    return [...(this.noRecent ? [] : [RECENT]), ...this.tabs.filter((tab) => tab !== SEARCH && (tab !== stations || this.cache.get(tab)?.length))];
   }
 
   /** The folder on screen: the last one opened, or the tab's. */
@@ -184,7 +200,7 @@ class MusicLibrary extends HTMLElement {
     this.loading = true;
     this.items = null;
     this.draw();
-    this.browse(node)
+    this.cache.browse(node, this.library, this.latest, this.entity)
       .then((items) => {
         if (seq !== this.newest) return;
         if (node.id === 'recent' && !items.length) return this.skipRecent();
@@ -240,17 +256,22 @@ class MusicLibrary extends HTMLElement {
   private play(item?: MediaItem | null, shuffle?: boolean, cover: HTMLElement | null = null) {
     const { latest: hass, library } = this;
     if (!hass?.callService || !library || !item) return;
-    const mode = this.mode;
+    const { mode, cache, entity } = this;
+    const current = () => this.cache === cache && this.entity === entity && this.library === library;
     const order = shuffle == null ? undefined : hass.callService(...shuffleCall(this.entity, shuffle));
     const accepted = Promise.resolve(order).catch(() => {})
-      .then(() => hass.callService?.(...library.play(this.entity, item, mode === 'add')))
+      .then(() => current() ? hass.callService?.(...library.play(entity, item, mode === 'add')) : undefined)
       .then(() => {
+        if (!current()) return false;
         this.toast(say(mode === 'add' ? 'Added to queue: {title}' : 'Playing {title}', { title: item.title }));
-        delete this.cache[key(RECENT)]; // its order just changed
-        if (mode !== 'add') setTimeout(() => this.dispatchEvent(new CustomEvent('library-played')), 700);
+        cache.delete(RECENT); // its order just changed
+        if (mode !== 'add') setTimeout(() => {
+          if (current()) this.dispatchEvent(new CustomEvent('library-played'));
+        }, 700);
         return true;
       })
       .catch((e: unknown) => {
+        if (!current()) return false;
         this.toast(say('Could not play: {why}', { why: errorMessage(e, say('error')) }), true);
         return false;
       });

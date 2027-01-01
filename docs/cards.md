@@ -251,6 +251,7 @@ While a track is playing or paused, **Move to** transfers its queue. An offline 
 **Film lights** and **Break lights** change lighting independently of the playback buttons.
 After a change of player or a refresh, the latest request decides what was played recently.
 If the library cannot answer, the card can try again on a later update.
+Switching accounts or changing administrator access clears the open library's search and folders.
 
 One card in the side panel on Home. While nothing plays, it has the last song with a button to go on, and what was played or
 added last, one tap each. When space is tight, the library and film shortcuts wrap below the recent covers. Their buttons grow

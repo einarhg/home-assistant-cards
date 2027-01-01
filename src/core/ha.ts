@@ -8,6 +8,13 @@ export function viewerId(hass: object | undefined) {
   return user && typeof user === 'object' && 'id' in user && typeof user.id === 'string' && user.id ? user.id : undefined;
 }
 
+/** Snapshot the viewer even when the host updates its user object in place. */
+export function viewerScope(hass: object | undefined) {
+  const user = hass && 'user' in hass ? hass.user : undefined;
+  const admin = !!user && typeof user === 'object' && 'is_admin' in user && user.is_admin === true;
+  return JSON.stringify([viewerId(hass), admin]);
+}
+
 export interface HassState {
   entity_id?: string;
   state: string;

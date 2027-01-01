@@ -365,3 +365,31 @@ test('device commands own their targets and translate the choices on screen', ()
   assert.equal(coverButtonCall(hass, 'cover.invalid', ['cover.one']), undefined);
   assert.deepEqual(coverButtonCall(hass, 'cover.stop_cover', ['cover.one', 'cover.two']), ['cover', 'stop_cover', { entity_id: 'cover.one' }]);
 });
+
+test('forecast ownership follows permissions, account and entity removal on the same connection', async () => {
+  const callbacks: Array<(value: unknown) => void> = [];
+  let stops = 0;
+  const hass: ForecastHass & { user: { id: string; is_admin: boolean } } = {
+    user: { id: 'one', is_admin: true }, states: { a: state() },
+    connection: { subscribeMessage(send) {
+      callbacks.push(send);
+      return Promise.resolve(() => { stops++; });
+    } },
+  };
+  const feed = new ForecastFeed(['daily'], () => {});
+  feed.connect(hass, 'a');
+  callbacks[0]!({ forecast: [] });
+  hass.user.is_admin = false;
+  feed.connect(hass, 'a');
+  assert.deepEqual(feed.data, {});
+  hass.user.id = 'two';
+  feed.connect(hass, 'a');
+  callbacks[1]!({ forecast: [] });
+  assert.deepEqual(feed.data, {});
+  callbacks[2]!({ forecast: [] });
+  assert.deepEqual(feed.data.daily, []);
+  feed.connect({ ...hass, states: {} }, 'a');
+  assert.deepEqual(feed.data, {});
+  await Promise.resolve();
+  assert.equal(stops, 3);
+});

@@ -128,7 +128,9 @@ What goes wrong most often:
   breaks what homes have written needs a way over, like a setting.
 - **Unlocking** opens Home Assistant's own dialog (`canLock` in `ha.ts`). No card unlocks a door with a tap.
 - **Music:** hosts import `features/music/music.ts`. Files inside `features/music/` import each other directly, to avoid
-  circles.
+  circles. Each player view keeps recent music for five minutes. Matching panels share pending reads by
+  viewer, privileges, connection, player and module. Closing the last panel retires its read. The library
+  window owns its folder cache and search text and clears both on a change of owner or permanent removal.
 
 ## Drawing
 
