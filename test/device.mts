@@ -54,7 +54,7 @@ function cases(): Case[] {
   if (!check) add('touch', next ? 'next' : 'new', 'plain', 'home', 0);
   return all;
 }
-const SOAK: Case = { id: 'soak-new-plain-home-0', kind: 'soak', build: 'new', card: 'plain', profile: 'home' };
+const SOAK: Case = { id: 'soak', kind: 'soak', build: next ? 'next' : 'new', card: 'plain', profile: 'home' };
 
 type Result = { id: string; times?: Record<string, number[]>; error?: string };
 if (args.includes('--again') || check) rmSync(OUT, { recursive: true, force: true });

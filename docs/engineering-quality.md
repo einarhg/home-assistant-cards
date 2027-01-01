@@ -50,7 +50,7 @@ State on 2027-01-01. The grade is provisional: nothing has been measured on a wa
 | State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, one way to share climate, film and music reads and forecasts (`core/shared-work.ts`), viewer-scoped slides, checked poster cache entries and cancellation before downloads | Remaining ownership audit and lifecycle stress checks |
 | Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock, [three change exercises](#change-exercises) | Embedded media lifetimes |
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Checks of Home Assistant's answers and media metadata, a review of what diagnostics contain |
-| Performance | The size budget and the counts of requests are tested. Point samples and windows are compared | Every budget in time, rendering on the tablet and a room panel, the physical soak |
+| Performance | The size budget and the counts of requests are tested. Point samples and windows are compared. The [room panel on a wall panel](#room-panel-on-a-wall-panel) is measured | The budgets that it misses, the Home Map on a tablet, the physical soak |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, two accounts, a weekly coverage report | Account changes, two mounted cards and failing modules there, property and mutation tests, ten full runs in a row |
 | Accessibility | The automated check | TalkBack, NVDA, keyboard alone and 400% zoom by hand |
 | Delivery | A pinned Node, GitHub's actions pinned by commit, builds that come out the same, checked links in the guides | Fixtures of older settings and modules |
@@ -60,6 +60,23 @@ The focused `page-action.test.mts` run covers 100% of branches in `action.ts` an
 The seven cases in `editor-persistence.test.mts` cover 100% of branches in `persistence.ts`, including
 retirement before a save and rejection of invalid module syntax before any request.
 The last recorded results for `home/modules.ts` (87%), `devices/registry.ts` and `starter.ts` (89%) are below target.
+
+### Room panel on a wall panel
+
+Measured on 2027-01-01 with `test/device.mts` on a small wall panel: four Cortex-A35 cores (PX30), Android 8.1, WebView 129, 890 × 500 pixels at 1.5,
+with [plain glass](cards.md#slow-screens). In milliseconds, median / 95th percentile. The candidate is the code of `f83dee11`.
+
+| | v3.6.1 | Candidate | Budget |
+|---|---|---|---|
+| From opening the page until the card is drawn, 30 loads | 2277 / 2544 | not measured. `47f1d2b4`: 2311 / 2651 | none for this card |
+| A finger touches until the first change is drawn, 37 touches | not measured | 52 / 129 | 100, missed |
+| A tap until the lamp shows its new state | 349 / 531 | 333 / 530 | none |
+| Opening a page | 361 / 413 | 329 / 412 | 200, missed |
+| A drag until the bar follows | 78 / 138 | 74 / 144 | 50, missed |
+| Handling new states | 83 / 109 | 49 / 83 | none |
+
+All 27 touches in which the finger held still became a tap. With frosted glass the time between frames is 151 ms instead of 17.
+A button answers a press at once with a flash. The rest of a tap is mostly the browser's own layout and painting.
 
 ### Change exercises
 
