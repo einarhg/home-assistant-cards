@@ -78,7 +78,7 @@ None of them shows that a file has to be split further.
 The order, agreed on 2027-01-01. What is measured on a device comes early, because it can change what is worth building.
 
 1. Review the work since `f347c4c9` and pin the actions. Done: four faults found and mended.
-2. Measure `v3.6.1` and the candidate on a room panel, a device that shows the Home Map and a Windows desktop. Do the three change exercises. The exercises are done.
+2. Measure `v3.6.1` and the candidate on a room panel and a Windows desktop. Do the three change exercises. The exercises are done.
 3. Give climate history, film shelves, recent music and forecasts one shared way to share a request. Check that a dial and a volume slider let go when their card
    leaves the page. Done: they did already, in all three browsers.
 4. Fill the gaps in the tests: account changes, older settings and modules, modules that fail.
@@ -134,7 +134,8 @@ finishes or the viewer, target or selected film changes.
 ## Performance acceptance
 
 Use a low-powered Android wall tablet and Windows desktop with identical builds and fictional configurations.
-A budget counts on the device that shows that card: a small room panel isn't judged by the Home Map.
+A budget counts on the device that shows that card: a small room panel isn't judged by the Home Map. The Home Map aims at a mid-range
+tablet, the Samsung Galaxy Tab A11+. This round has no measurements on one, so its budgets in time stay open and the review says so.
 Record the model, memory, OS, browser or WebView, screen resolution, refresh rate and power settings. Use
 the deterministic fixture, 40 ms round-trip latency, and 150 ms round-trip latency at 5 Mbps. Collect at least
 30 cold starts and 100 representative interactions per candidate. Report median and p95, timing local feedback

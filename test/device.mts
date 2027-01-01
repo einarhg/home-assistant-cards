@@ -4,6 +4,7 @@
 //   npm run build
 //   node test/device.mts --old test/out/v3.6.1/dist/home-cards.js    compare with another build. Says which address to open
 //   node test/device.mts --new <file>                                measure this one instead of dist/home-cards.js
+//   node test/device.mts --next <file>                               everyday use of one more build, with plain glass
 //   node test/device.mts --again                                     start over instead of going on with what there is
 //   node test/device.mts --check                                     only see that the page works, in Chromium on this computer
 //
@@ -28,8 +29,8 @@ import { pictureAt, readCards, settingsOf } from './page.mts';
 const args = process.argv.slice(2), check = args.includes('--check');
 const PORT = 8765, OUT = check ? 'test/out/device-check' : 'test/out/device', LOG = `${OUT}/results.jsonl`;
 const option = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
-const old = option('--old');
-const builds: Record<string, Buffer> = { new: readCards(option('--new')), ...(old && { old: readCards(old) }) };
+const old = option('--old'), next = option('--next');
+const builds: Record<string, Buffer> = { new: readCards(option('--new')), ...(old && { old: readCards(old) }), ...(next && { next: readCards(next) }) };
 const packed = Object.fromEntries(Object.entries(builds).map(([name, code]) => [name, gzipSync(code)]));
 
 /** The round trip in milliseconds, and how many bytes arrive in one. */
@@ -44,11 +45,12 @@ const CARDS: Record<string, { fixture: Fixture; scenario: string; ready: string;
 
 /** Every build in turn, so that a device that gets warm is as warm for each. */
 function cases(): Case[] {
-  const all: Case[] = [], starts = check ? 1 : 30, names = Object.keys(builds).reverse();
+  const all: Case[] = [], starts = check ? 1 : 30, names = old ? ['old', 'new'] : ['new'];
   const add = (kind: Case['kind'], build: string, card: string, profile: string, n: number) => all.push({ id: [kind, build, card, profile, n].join('-'), kind, build, card, profile });
   for (let n = 0; n < starts; n++) for (const card of Object.keys(CARDS)) for (const build of names) add('start', build, card, 'home', n);
   for (let n = 0; n < (check ? 1 : 3); n++) for (const card of Object.keys(CARDS)) for (const build of names) add('use', build, card, 'home', n);
   for (let n = 0; n < starts; n++) for (const profile of ['near', 'far']) add('start', 'new', 'room', profile, n);
+  if (next) for (let n = 0; n < 3; n++) add('use', 'next', 'plain', 'home', n);
   if (!check) add('touch', 'new', 'plain', 'home', 0);
   return all;
 }
@@ -60,8 +62,9 @@ mkdirSync(OUT, { recursive: true });
 /** Results of another build would be mixed with these. */
 const sums = Object.fromEntries(Object.entries(builds).map(([name, code]) => [name, createHash('sha256').update(code).digest('hex')]));
 const sumsFile = `${OUT}/builds.json`;
-if (existsSync(sumsFile)) assert.deepEqual(JSON.parse(readFileSync(sumsFile, 'utf8')), sums, 'there are results of other builds in test/out/device: use --again to drop them');
-writeFileSync(sumsFile, JSON.stringify(sums, null, 2));
+const before = existsSync(sumsFile) ? JSON.parse(readFileSync(sumsFile, 'utf8')) as Record<string, string> : {};
+for (const name of Object.keys(builds)) assert.ok(!before[name] || before[name] === sums[name], 'there are results of other builds in test/out/device: use --again to drop them');
+writeFileSync(sumsFile, JSON.stringify({ ...before, ...sums }, null, 2));
 const results: Result[] = existsSync(LOG) ? readFileSync(LOG, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line) as Result) : [];
 const plan = cases();
 /** What is left. A case that failed three times is given up. */
