@@ -76,12 +76,27 @@ await withHost(process.argv[2] ?? '', async url => {
   await onboard(url);
   const browser = await chromium.launch();
   try {
-    const owner = await browser.newPage(), visitor = await browser.newPage();
+    const owner = await browser.newPage({ reducedMotion: 'reduce' }), visitor = await browser.newPage({ reducedMotion: 'reduce' });
     owner.setDefaultTimeout(15_000);
     visitor.setDefaultTimeout(15_000);
     const errors: string[] = [];
     let stage = 'administrator setup';
     for (const [account, page] of [['administrator', owner], ['resident', visitor]] as const) {
+      page.on('websocket', socket => {
+        const sent = new Map<number, string>();
+        socket.on('framesent', ({ payload }) => {
+          const { id, type } = JSON.parse(String(payload));
+          if (typeof id === 'number' && typeof type === 'string') sent.set(id, type);
+        });
+        socket.on('framereceived', ({ payload }) => {
+          const frames = JSON.parse(String(payload));
+          for (const { id, type, success, error } of Array.isArray(frames) ? frames : [frames]) {
+            if (type !== 'result') continue;
+            if (success === false) console.log(account, stage, 'WebSocket rejection', sent.get(id), error?.code);
+            sent.delete(id);
+          }
+        });
+      });
       await page.addInitScript(() => {
         window.addEventListener('unhandledrejection', ({ reason }) => {
           const summary = reason && typeof reason === 'object'
@@ -106,6 +121,7 @@ await withHost(process.argv[2] ?? '', async url => {
     });
     const ownerUser = await login(owner, url, admin);
     assert.equal(ownerUser.is_admin, true);
+    stage = 'initial dashboard';
     await ask(owner, { type: 'lovelace/dashboards/create', url_path: dashboardPath, title: dashboardPath,
       mode: 'storage', show_in_sidebar: false, require_admin: false });
     await ask(owner, save(dashboardPath, dashboard));
