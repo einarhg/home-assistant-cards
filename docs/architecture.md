@@ -118,6 +118,8 @@ What goes wrong most often:
   radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does. The furniture has a drawing for
   itself for the same reason: it holds still, and the light below it fades.
 - **For whoever asks for less motion** `stillCss` stops every animation of a card, so a new one needs no rule for it. What it says has to show without it.
+  The device may ask, or the screen's own switch, which gives its cards the attribute `still`. Code that moves something asks `still(el)` in `ui/still.ts`
+  for both. A card for a fixed screen (`fixedScreen`) doesn't go by the switch.
 - **What moves without an end** moves in steps on one beat (`ui/beat.ts`), never smoothly: a test looks for that. Browsers draw the whole screen
   again when anything on it is a step further, with the blur behind every card. One smooth glow made a wall panel draw 60 times a second,
   where the clouds need four. A glow (`breath`, `breathing`) works out how slow it has to be: no step may change it by a whole one of the

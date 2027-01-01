@@ -226,3 +226,4 @@ footer{justify-content:center;text-align:center;margin-top:calc(var(--s,1px)*16)
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }
+:host([still]) *,:host([still]) ::before,:host([still]) ::after{animation:none!important;transition:none!important}

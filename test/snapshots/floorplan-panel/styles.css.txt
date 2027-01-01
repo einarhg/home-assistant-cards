@@ -1254,3 +1254,4 @@ svg .grid{fill:none;stroke:#b1d7ff1a}
 :host(.resting) :is(.bg,.shade,.root,.low,.sheet,.wpop){visibility:hidden;transition:visibility 0s 1.6s}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }
+:host([still]) *,:host([still]) ::before,:host([still]) ::after{animation:none!important;transition:none!important}

@@ -36,7 +36,7 @@
 <div class="workbench">
 <div class="plan-box" style="--shape:1.3333">
 <div class="underlay" style="left:0%;top:0%;width:100%">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
+<home-plan-preview still="" style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
 <svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 1280 960">
 <defs>
 <pattern id="metres" height="85" patternUnits="userSpaceOnUse" width="85">

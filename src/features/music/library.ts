@@ -31,6 +31,7 @@ export function openLibrary(
   browser.addEventListener('library-played', close);
   document.addEventListener('keydown', onKey);
   browser.lang = spoken();
+  browser.toggleAttribute('still', card.shadowRoot.host.hasAttribute('still'));
   browser.entity = playerId;
   browser.library = library;
   if (!inline) backdrop.addEventListener('click', (ev) => {

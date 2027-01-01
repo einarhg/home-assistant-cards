@@ -502,13 +502,13 @@
 
 ## Buttons
 [0] data-alert= "Smoke detected · Hallway (+8 more).Smoke detected · Hallway."
-  tap 1: button text "Smoke detected · Hallway"; button class "li bad"; html -0 +56 371fe708
+  tap 1: button text "Smoke detected · Hallway"; button class "li bad"; html -0 +61 f5f1e7ee
     + <dialog class="status" aria-label="Warnings · 9" closedby="none" open="">
     + <header>
     + <span>Warnings · 9</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "9"
-  tap 1: button text "Home"; button class "null"; html -0 +56 371fe708
+  tap 1: button text "Home"; button class "null"; html -0 +61 f5f1e7ee
     + <dialog class="status" aria-label="Warnings · 9" closedby="none" open="">
     + <header>
     + <span>Warnings · 9</span>

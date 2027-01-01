@@ -503,13 +503,13 @@
 
 ## Buttons
 [0] data-alert= "Severe gale or storm · orange warning from 18:20 (+5 more).Severe gale or storm · orange warning from 18:20."
-  tap 1: html -0 +44 fd790970
+  tap 1: html -0 +49 ff85eb46
     + <dialog class="status" aria-label="Warnings · 6" closedby="none" open="">
     + <header>
     + <span>Warnings · 6</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "6"
-  tap 1: html -0 +44 fd790970
+  tap 1: html -0 +49 ff85eb46
     + <dialog class="status" aria-label="Warnings · 6" closedby="none" open="">
     + <header>
     + <span>Warnings · 6</span>

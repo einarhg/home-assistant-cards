@@ -56,6 +56,61 @@ export const accessOnMap: Behavior[] = [
     },
   },
   {
+    name: 'the switch for less motion stops what moves by itself on this screen, for everybody, and leaves a room panel alone', scenario: 'phone-heart',
+    async check(page) {
+      const toggle = page.locator('[data-status=motion]'), kept = () => page.evaluate(() => localStorage.getItem('home-cards-less-motion'));
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = { ...card.hass, user: { id: 'resident', is_admin: false } };
+      });
+      await page.locator('#alc').click(); // for somebody else it starts over
+      assert.ok((await endless(page)).length);
+      assert.deepEqual([await toggle.getAttribute('aria-checked'), await kept()], ['false', null]);
+      await toggle.click();
+      try {
+        assert.deepEqual([await toggle.getAttribute('aria-checked'), await kept(), await endless(page)], ['true', 'on', []]);
+        await page.locator('[data-status=close]').click();
+        await page.locator('.head [data-tab=lights],.low [data-tab=lights]').locator('visible=true').click();
+        await page.locator('[data-overlay=lights]').click();
+        await page.locator('#overlay.open:not(.moving)').waitFor();
+        assert.deepEqual(await endless(page), []);
+        const follows = await page.evaluate(() => {
+          const { card } = window.testCard();
+          return ['room-panel-card', 'fancy-hero-card'].map((tag) => {
+            const other = document.createElement(tag) as typeof card;
+            other.setConfig({ room: 'living' });
+            document.body.append(other);
+            other.hass = card.hass;
+            const film = other.shadowRoot!.appendChild(document.createElement('movie-night-card')) as typeof card;
+            film.setConfig({});
+            film.hass = card.hass;
+            const follows = [other, film].map((one) => one.hasAttribute('still'));
+            other.remove();
+            return follows;
+          });
+        });
+        assert.deepEqual(follows, [[false, false], [true, true]]);
+      } finally {
+        if (await kept()) {
+          if (!await toggle.isVisible()) await page.evaluate(() => { window.testCard().root.getElementById('alc')!.click(); });
+          await toggle.click();
+        }
+      }
+      assert.equal(await kept(), null);
+      assert.ok((await endless(page)).length, 'it moves again');
+    },
+  },
+  {
+    name: 'on a device that asks for less motion the switch is on, and says why', scenario: 'phone-heart', still: true,
+    async check(page) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.evaluate(() => { const { card } = window.testCard() as { card: { redraw?(): void } }; card.redraw?.(); });
+      const toggle = page.locator('[data-status=motion]');
+      assert.deepEqual([await toggle.getAttribute('aria-checked'), await toggle.isDisabled()], ['true', true]);
+      assert.equal(await toggle.locator('small').textContent(), 'This device asks for it already');
+    },
+  },
+  {
     name: 'the map says which language it is in', scenario: 'now',
     async check(page) {
       assert.equal(await page.evaluate(() => window.testCard().card.lang), 'en');

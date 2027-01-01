@@ -13,6 +13,7 @@ import { actionsOn, devicesOf } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
 import { bindHold } from '../../ui/hold.ts';
 import { openMenu } from '../../ui/menu.ts';
+import { deviceAsks, lessMotion } from '../../ui/still.ts';
 import type { HomeMap } from './card.ts';
 import { backToMap } from './overlay-part.ts';
 import { nameEdge, slidePanel } from './page.ts';
@@ -83,6 +84,10 @@ export function wireActions(card: HomeMap) {
       if (what === 'photos') {
         card.rest.toggle();
         return card.status.draw();
+      }
+      if (what === 'motion') {
+        if (!deviceAsks()) lessMotion.toggle();
+        return card.redraw();
       }
       card.status.close();
       if (what === 'devices') card.overlay.open(card.deviceTab.overlay);

@@ -3,7 +3,7 @@
 // (HomeMap.fill).
 
 import { closeButton } from '../../ui/close.ts';
-import { still } from '../../ui/fly.ts';
+import { still } from '../../ui/still.ts';
 import { html, nothing } from '../../ui/html.ts';
 import { menuButton } from '../../ui/menu.ts';
 import { tabsOf } from '../../home/tabs.ts';
@@ -54,8 +54,8 @@ const roomAbove = (root: ShadowRoot) =>
 /** Slides the side panel up over the plan, as far as its edge can still be tapped below the top bar, or back. */
 export function slidePanel(root: ShadowRoot) {
   const page = root.getElementById('root')!;
-  page.scrollTo({ top: isUp(root) ? 0 : Math.min(roomAbove(root), 0.6 * page.clientHeight), behavior: still() ? 'auto' : 'smooth' });
-  if (still()) nameEdge(root);
+  page.scrollTo({ top: isUp(root) ? 0 : Math.min(roomAbove(root), 0.6 * page.clientHeight), behavior: still(root) ? 'auto' : 'smooth' });
+  if (still(root)) nameEdge(root);
 }
 
 /** The panel's edge says to a screen reader what a tap on it does now. It follows the scrolling, which a busy browser tells of late: a jump says so itself. */
@@ -72,8 +72,8 @@ export function reveal(root: ShadowRoot, control: string, most = Infinity) {
   const hidden = el.getBoundingClientRect().bottom + 10 - page.getBoundingClientRect().bottom;
   const by = Math.min(Math.max(hidden, 0), most);
   // Back below the top bar is a jump: Firefox ends a slide halfway when the panel gets shorter meanwhile, as when there are no posters after all.
-  if (by) page.scrollBy({ top: by, behavior: still() || by < 0 ? 'auto' : 'smooth' });
-  if (still()) nameEdge(root);
+  if (by) page.scrollBy({ top: by, behavior: still(root) || by < 0 ? 'auto' : 'smooth' });
+  if (still(root)) nameEdge(root);
 }
 
 /** The same for a menu that has the panel to itself. A long one shows from its top: the panel's edge stops at the top bar, or comes back to it. */

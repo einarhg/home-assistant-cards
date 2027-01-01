@@ -111,7 +111,7 @@
 <div id="part-lights" class="room part">
 <div class="power">
 <div class="simulation">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview>
+<home-plan-preview still="" style="--ground: rgba(5,12,35,0.95);"></home-plan-preview>
 <div class="effect" role="status">Lava lamp stays on</div>
 <div class="try"><small>Preview only. Your lights won’t change.</small>
 <button class="btn" aria-pressed="true" data-do="simulate">

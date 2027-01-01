@@ -13,8 +13,9 @@ import { deckHtml, libraryElement, libraryOf, playerHtml, readPlayer, RecentMusi
 import type { Played } from '../../features/music/music.ts';
 import { mainPlayer } from '../../home/home.ts';
 import { closeButton } from '../../ui/close.ts';
-import { EASE, still } from '../../ui/fly.ts';
+import { EASE } from '../../ui/fly.ts';
 import type { Box } from '../../ui/fly.ts';
+import { still } from '../../ui/still.ts';
 import { html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
@@ -127,7 +128,7 @@ export class MediaPart {
     card.redraw();
     // Where the panel is below the plan, the menu for films slides it up. Anything else shows on the plan, which the panel may cover.
     if (opened === 'film' && card.matches('.compact,.isport,.stacked')) revealMenu(root, '#media-film');
-    else root.getElementById('root')?.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+    else root.getElementById('root')?.scrollTo({ top: 0, behavior: still(root) ? 'auto' : 'smooth' });
   }
 
   draw() {
@@ -176,6 +177,7 @@ export class MediaPart {
     if (card.overlay.shown === this.overlay) return true;
     const from = this.covers();
     const library = this.library = libraryElement();
+    library.toggleAttribute('still', card.hasAttribute('still'));
     library.library = module;
     library.recent = this.recent.items;
     library.addEventListener('library-shown', () => this.deal(from), { once: true });
@@ -217,7 +219,7 @@ export class MediaPart {
   private deal(from: Box[]) {
     const list = this.library?.shadowRoot.querySelector('.list');
     const last = from[from.length - 1];
-    if (!list || !last || still()) return;
+    if (!list || !last || still(list)) return;
     const bottom = list.getBoundingClientRect().bottom;
     [...list.querySelectorAll('.tile')].forEach((tile, i) => {
       const [to, cover] = [tile.getBoundingClientRect(), tile.querySelector('.th')?.getBoundingClientRect()];
@@ -237,7 +239,7 @@ export class MediaPart {
     const id = music.player();
     const speaker = [...root.querySelectorAll<HTMLElement>('.spk')].find((el) => el.dataset.e === id)?.getBoundingClientRect();
     const [from, origin] = [cover.getBoundingClientRect(), sky.getBoundingClientRect()];
-    if (!speaker?.width || !from.width || still()) return;
+    if (!speaker?.width || !from.width || still(root)) return;
     const record = document.createElement('i');
     record.className = 'record';
     const picture = cover.querySelector('img')?.src;

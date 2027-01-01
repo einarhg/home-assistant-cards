@@ -140,7 +140,8 @@ export const bottomEdgeCss = `:host(:not([embedded])){box-shadow:0 ${BOTTOM_EDGE
  * For whoever asks for less motion: nothing moves without an end, and what moves once is there at once. Whatever it says shows without it,
  * in a colour, a symbol or words. In every card, so a new animation needs no rule of its own.
  */
-export const stillCss = '@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}}';
+export const stillCss = `@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}}
+  :host([still]) *,:host([still]) ::before,:host([still]) ::after{animation:none!important;transition:none!important}`;
 
 /** Sizes include padding and border. */
 export const boxSizingCss = '*{box-sizing:border-box}';

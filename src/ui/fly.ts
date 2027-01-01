@@ -4,8 +4,6 @@ export interface Box { x: number; y: number; width: number; height: number }
 
 /** It starts gently, so the eye can follow, and takes its time to arrive. */
 export const EASE = 'cubic-bezier(.35,.1,.15,1)';
-/** People can ask their device for less movement. */
-export const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const middle = ({ x, y, width, height }: Box) => [x + width / 2, y + height / 2] as const;
 

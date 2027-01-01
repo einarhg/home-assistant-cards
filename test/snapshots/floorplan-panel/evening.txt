@@ -524,13 +524,13 @@
 
 ## Buttons
 [0] data-alert= "Front door open, -2° outside (+1 more).Front door open, -2° outside."
-  tap 1: button text "Front door open"; button class "li warn"; html -0 +24 feea0780
+  tap 1: button text "Front door open"; button class "li warn"; html -0 +29 17b717d6
     + <dialog class="status" aria-label="Warnings · 2" closedby="none" open="">
     + <header>
     + <span>Warnings · 2</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "2"
-  tap 1: button text "Climate"; button class "null"; html -0 +24 feea0780
+  tap 1: button text "Climate"; button class "null"; html -0 +29 17b717d6
     + <dialog class="status" aria-label="Warnings · 2" closedby="none" open="">
     + <header>
     + <span>Warnings · 2</span>

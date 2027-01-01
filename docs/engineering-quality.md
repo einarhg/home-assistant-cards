@@ -52,7 +52,7 @@ State on 2027-01-01. The Home Map still needs tablet measurements and the indepe
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Nothing known. `test/outside.mts` draws all scenarios with nonsense from outside. Log lines and the texts for an LLM hold no attributes, addresses of pictures, places or free text |
 | Performance | The size budget and the counts of requests are tested. Point samples and windows are compared. The [room panel on a wall panel](#room-panel-on-a-wall-panel) is measured | The budgets that it misses, the Home Map on a tablet, the physical soak |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, with two accounts, account changes in one tab, two copies of one card and a module that fails and recovers, weekly coverage report, [fixed-seed cases and mutation trial](#step-4-test-evidence) | Ten full runs in a row |
-| Accessibility | The automated check. Every made-up screen but the room panel's gone through for keyboard reach, visible focus, names, target sizes and 400% zoom, and what it found mended. Short trials by hand on 2027-01-01 with TalkBack on an Android phone and NVDA 2026.3 on Windows: no problems reported [Every criterion of WCAG 2.2 AA](#wcag-22-aa) | Long titles with wider letters, and a way of its own to stop what moves |
+| Accessibility | The automated check. Every made-up screen but the room panel's gone through for keyboard reach, visible focus, names, target sizes and 400% zoom, and what it found mended. Short trials by hand on 2027-01-01 with TalkBack on an Android phone and NVDA 2026.3 on Windows: no problems reported [Every criterion of WCAG 2.2 AA](#wcag-22-aa) | Long titles with wider letters, which the owner leaves as they are |
 | Delivery | A pinned Node, GitHub's actions pinned by commit, builds that come out the same, checked links in the guides, round trips for older settings, dashboard options and modules in Chromium, Firefox and WebKit | Nothing known for the two historical examples |
 
 Branch coverage of the unit tests reaches 90% in `store.ts`, `settings-io.ts`, `watch.ts`, `merge.ts`, `shelf.ts` and `earlier.ts`.
@@ -127,11 +127,11 @@ goes by how a device is moved (2.5.4).
 | 1.3.5 Fields about the user | There are none |
 | 1.4.3, 1.4.11 Contrast | Words in `behavior/readable.mts`. Symbols and edges of fields were measured once. Symbols dimmed for a film can't be used then |
 | 1.4.5 Pictures of text | None, except what a film's poster or an album's cover has on it |
-| 1.4.12 Wider letters and lines | **Partly.** Nothing overlaps. Long song titles and the headline are cut sooner. The headline opens in full, and a song's title is in its details |
+| 1.4.12 Wider letters and lines | **Partly.** Nothing overlaps. Long song titles and the headline are cut sooner. The headline opens in full, and a song's title is in its details. Two lines for a title would change how the player looks: left as it is |
 | 1.4.13 What shows on hover | Only the browser's own tips, and the reading of a chart, which the keyboard gives too |
 | 2.1.1, 2.1.2, 2.1.4 Keyboard | Every control was reached and left again. No shortcut is a single letter |
 | 2.2.1 Time | A second press may take 20 seconds with a keyboard or a screen reader, and 3 with a finger. After that it starts again, and nothing is lost |
-| 2.2.2, 2.3.1 Movement | **Partly.** Whoever asks the device for less motion has none. Without that, weather and glows go on: only an administrator can choose a calmer background. Nothing flashes three times a second |
+| 2.2.2, 2.3.1 Movement | Everybody can switch what moves off on their screen, with **Less motion** behind the heart of the Home Map, or ask their device for it. Nothing flashes three times a second |
 | 2.4.6, 2.4.7, 2.4.11 Headings, focus | Focus is seen on every control, and nothing covers it |
 | 2.5.1, 2.5.2, 2.5.7 Gestures, letting go, dragging | Levels take a tap, lists two taps or arrow keys, the plan has buttons to move things. A press counts when it is let go |
 | 2.5.3 Name as it stands there | `test/spoken.mts` |

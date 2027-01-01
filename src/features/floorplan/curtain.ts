@@ -5,7 +5,7 @@ import type { HassStates } from '../../core/ha.ts';
 import { coverPosition, coverTravel, hasFolds } from '../../devices/cover.ts';
 import type { Device } from '../../home/home.ts';
 import type { Line as Straight } from '../../home/plan.ts';
-import { still } from '../../ui/fly.ts';
+import { still } from '../../ui/still.ts';
 
 /** Where it hangs, as in the settings: from its fixed end to where it ends when closed. */
 type Line = readonly [x: number, y: number, dx: number, dy: number];
@@ -45,7 +45,7 @@ export function clothPath([x, y, dx, dy]: Line, open: number, folds: boolean, un
 }
 
 /** Safari can't turn one path into another. There it is drawn anew when it says where it is. */
-const canMove = () => !still() && CSS.supports('d', 'path("M0 0")');
+const canMove = (el: Element) => !still(el) && CSS.supports('d', 'path("M0 0")');
 
 /** Draws the cloth inside `el`, as far as it is open. One that is on its way goes there in the time that it takes. */
 export function drawCloth(el: HTMLElement | SVGElement, hass: HassStates | undefined, cover: Device<'cover'>, unitsPerMetre: number) {
@@ -59,7 +59,7 @@ export function drawCloth(el: HTMLElement | SVGElement, hass: HassStates | undef
     else el.style.removeProperty('--moves');
     for (const part of paths) part.setAttribute('d', path);
   };
-  const travel = canMove() ? coverTravel(hass, cover) : null;
+  const travel = canMove(el) ? coverTravel(hass, cover) : null;
   if (!travel) {
     const position = coverPosition(hass, entity);
     if (position === null) {

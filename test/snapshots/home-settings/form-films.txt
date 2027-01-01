@@ -83,7 +83,7 @@
 <div class="pick">
 <button aria-pressed="true" data-do="phase" data-phase="film">Film</button>
 <button aria-pressed="false" data-do="phase" data-phase="intermission">Intermission</button></div></div>
-<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview>
+<home-plan-preview still="" style="--ground: rgba(5,12,35,0.95);"></home-plan-preview>
 <div class="effect">Backlight 40% · Floor 0% · Globes 0% · Lava 100% · Hallway 5%</div>
 <div class="levels">
 <label>Backlight 

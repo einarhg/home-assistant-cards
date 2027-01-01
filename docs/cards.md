@@ -149,7 +149,7 @@ rain, snow and fog are all round it, and stay out of the rooms. A room that is
 - **Curtains and blinds** with a place on the plan stop all of it as far as they are closed: the sun, daylight and moonlight on the way in,
   and the lamps on the way out.
 
-Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still.
+Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still, and so does a screen with [Less motion](#the-heart) switched on.
 
 With no room selected, the side panel begins with the home's buttons (`actions`), followed by [music and films](#music-and-films) and weather.
 A running script shows **Stop**. Holding Enter cannot confirm a command. Press again after releasing the key.
@@ -226,6 +226,8 @@ a window over the map with
 - **All devices:** every device of the settings in a list over the plan, by room, with what each says and what can be done there. The rooms with a warning come
   first. It has the devices of every floor, and also the ones that are in no room and not on the plan. Lights and thermostats have lists of their own
 - **Photos on this screen,** in a home that has set some: a switch for [photos when nobody uses the screen](#photos-when-nobody-uses-the-screen)
+- **Less motion:** a switch that lets weather, glows and everything else on this screen stand still. Everybody has it, and each screen remembers its own.
+  It goes for every card there but a room panel. On a device that asks for less motion it is on already
 - for administrators, **Settings**: [the settings of the home](#home-settings), in the same window. It stays open after a save, while the map behind it
   shows what changed. What was saved last can still be undone after a look at the map.
 

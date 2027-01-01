@@ -66,6 +66,7 @@ export type PageModel = ReturnType<typeof homePage | typeof readLights | typeof 
 
 export class RoomPanel extends BaseCard<PanelOptions, PanelHass> {
   static override actionKey = 'act';
+  static override fixedScreen = true;
   static override styles = CSS;
   protected override get defaults(): PanelOptions { return { page: 'home' }; }
 

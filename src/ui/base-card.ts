@@ -42,6 +42,7 @@ import type { Home, Kind } from '../home/home.ts';
 import { optionHtml, troubleHtml, troubleNotice } from './trouble.ts';
 import type { Word } from '../core/languages.ts';
 import { say, spoken } from '../core/say.ts';
+import { lessMotion } from './still.ts';
 import { plainGlass, stillCss, toastCss } from './styles.ts';
 
 type CardHass = HassStates & HassServices & SettingsHass;
@@ -67,6 +68,8 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   protected deviceKind?: Kind;
   static styles = '';
   static actionKey = 'a';
+  /** It is made for a fixed screen on a wall: what somebody chooses for their own screen is none of its business. */
+  static fixedScreen = false;
   /** For a card that has something to say while there are no settings, or wrong ones. */
   static worksWithoutHome = false;
 
@@ -277,7 +280,14 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   signature(_hass: H | undefined): string | undefined { return undefined; }
   abstract render(): Html | void;
 
+  /** Whether nothing is to move in it. A card in another one goes by that. */
+  private settleMotion() {
+    const root = this.getRootNode(), around = root instanceof ShadowRoot && root.host instanceof BaseCard ? root.host : undefined;
+    this.toggleAttribute('still', around ? around.hasAttribute('still') : lessMotion.here && !(this.constructor as typeof BaseCard).fixedScreen);
+  }
+
   update(hass: H | undefined) {
+    this.settleMotion();
     try {
       if (!this.shouldUpdate(hass)) {
         this.drawnAs = null;

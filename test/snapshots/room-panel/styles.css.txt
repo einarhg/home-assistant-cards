@@ -439,3 +439,4 @@ button:is(.btn,.lvb-i):not(.chip)::before{content:"";position:absolute;inset:min
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }
+:host([still]) *,:host([still]) ::before,:host([still]) ::after{animation:none!important;transition:none!important}

@@ -5,6 +5,7 @@
 import { smooth } from '../../../core/num.ts';
 import type { BackgroundStyle } from '../../../home/settings.ts';
 import { endless, LARGE } from '../../../ui/beat.ts';
+import { still } from '../../../ui/still.ts';
 import { bankAhead, cloudBands, drifting } from './clouds.ts';
 import { fallingPicture, layersOf, veil } from './falling.ts';
 import { lookOf, skyCss } from './look.ts';
@@ -117,7 +118,7 @@ export class Backdrop {
       this.place = into;
       into.replaceChildren(...LAYERS.map((name) => box(`layer-${name}`)));
     }
-    const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const atOnce = still(into);
     Object.entries(layersIn(scene)).forEach(([name, [key, paint]], n) => {
       const before = this.shown.get(name as Layer);
       if (before === key) return;
@@ -126,7 +127,7 @@ export class Backdrop {
       const fresh = key ? paint() : [];
       layer.prepend(...fresh);
       keepTime(layer);
-      if (still || before === undefined) old.forEach(discard);
+      if (atOnce || before === undefined) old.forEach(discard);
       else {
         // The sky stays whole below the one that goes. What has gaps takes turns.
         if (name !== 'sky') fresh.forEach((element) => element.animate({ opacity: [0, 1] }, FADE));

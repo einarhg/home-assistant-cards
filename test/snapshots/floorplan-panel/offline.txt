@@ -461,13 +461,13 @@
 
 ## Buttons
 [0] data-alert= "Smoke detector offline · Hallway (+7 more).Smoke detector offline · Hallway."
-  tap 1: button text "Smoke detector offline · Hallway"; button class "li warn"; html -0 +46 c7ffe65a
+  tap 1: button text "Smoke detector offline · Hallway"; button class "li warn"; html -0 +51 0538fae4
     + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
     + <span>Warnings · 8</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "8"
-  tap 1: button text "Home"; button class "null"; html -0 +46 c7ffe65a
+  tap 1: button text "Home"; button class "null"; html -0 +51 0538fae4
     + <dialog class="status" aria-label="Warnings · 8" closedby="none" open="">
     + <header>
     + <span>Warnings · 8</span>
