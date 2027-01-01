@@ -53,7 +53,7 @@ jobs:
       - run: npm test
       - run: node test/accessibility.mts
       - run: node test/performance.mts
-      - run: npm run build -- --measure
+      - run: node test/reproducible-build.mts
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -62,6 +62,7 @@ jobs:
             test/out/architecture.json
             test/out/performance.json
             test/out/bundle-composition.json
+            test/out/compatibility-*.json
           if-no-files-found: ignore
           retention-days: 7
       - uses: actions/upload-artifact@v4

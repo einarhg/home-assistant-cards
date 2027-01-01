@@ -17,10 +17,11 @@ Run the commands from the repository root and [retain their full output](develop
 
 | Command | Evidence |
 |---|---|
-| `npm test` | Unit and snapshot counts, desktop behavior and all example homes |
+| `npm test` | Unit and snapshot counts, desktop behavior and `test/out/compatibility-*.json` for the three example homes |
 | `npm run test:architecture` | `test/out/architecture.json` with dependency edges, violations, runtime cycles and review candidates |
 | `npm run test:coverage` | Unit line, branch and function coverage of executed first-party modules. Treat unexecuted modules as uncovered during review |
 | `npm run build -- --measure` | `test/out/bundle-composition.json` with esbuild's contribution per input |
+| `node test/reproducible-build.mts` | Byte-for-byte comparison and SHA-256 of two clean builds with the same Node and locked dependencies |
 | `npm run test:performance` | `test/out/performance.json` with the artifact checksum, fixture timings, climate requests and retained resources |
 | `npm run test:accessibility` | Automated semantics and an offline page for physical checks |
 
@@ -28,6 +29,16 @@ Review dependency edges alongside a controller's entry points, associated state 
 report lists potential module-level state, including immutable data, and functions with at least twelve syntactic
 decision points. These heuristics help select files for inspection. Inspect mutations through aliases and closures
 as well. Import counts and complexity scores are review inputs.
+
+### Windows fixture baseline
+
+On revision `ed9c9b9d`, Windows build 26300 with an AMD Ryzen 9 5950X, 34.3 GB RAM, Node 24.11.1
+and Playwright Chromium 153.0.8010.12 passed `npm test` and the synthetic performance check.
+The production artifact was 1,347,820 bytes raw and 480,682 bytes gzipped. The snowy map's single
+mount took 609 ms to its first fixture frame. Over 720 synchronous state updates the median was 37 ms,
+p95 was 69 ms and retained heap grew by about 1.1 MiB from warm-up. The listener count stayed at 88.
+The simulated cold month transferred 615,501 reply bytes with peak concurrency 13, and leaving that
+view dispatched zero further requests. The fixture timing measures neither Android startup nor physical input latency.
 
 ## Acceptance criteria
 
@@ -51,6 +62,22 @@ The independent review records a grade for every category, before-and-after meas
 verification results, and remaining limits against the exact revision. Breaking changes require documented
 limitations, measured justification, an architectural decision, repeatable migration and dry run, backup and
 rollback, at least one stable minor release of compatibility and tested upgrades from supported configurations.
+
+### Lifecycle boundaries to verify
+
+| Owner | Resources and retirement condition |
+|---|---|
+| Page | Shared home store and language coordination, through page unload |
+| Viewer | Viewer-specific settings and caches, through account or privilege change |
+| Connection | Subscriptions, reads and retries, through connection replacement |
+| Home configuration | Resolved devices, modules and derived settings, through relevant configuration changes |
+| Card | Rendering, interaction and local resources, through disconnect |
+| View | Visible feature data and subscriptions, through view close |
+| Operation | Pending save, request or playback action, through completion, cancellation or supersession |
+
+Check exactly-once disposal and evidence that a stale owner cannot publish. Closing a view releases its
+subscriptions. Playback explicitly requested by the viewer may continue after closing its menu until it
+finishes or the viewer, target or selected film changes.
 
 ## Performance acceptance
 
