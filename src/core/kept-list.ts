@@ -65,8 +65,10 @@ export class KeptList<T> {
     this.asked = this.waiting = false;
   }
 
+  /** Starts over. What the memory has is there again with the next update. */
   reset() {
     this.forget();
     this.items = [];
+    this.from = [];
   }
 }

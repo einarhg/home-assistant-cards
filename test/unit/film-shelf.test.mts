@@ -87,6 +87,21 @@ test('two menus share a shelf read and the remaining menu receives the answer', 
   second.reset();
 });
 
+test('a menu that is taken off the page and put back has its posters at once', async () => {
+  const { hass, asked } = made({ [CAST]: 'off' }), menu = new FilmShelf(() => {});
+  menu.connect(hass, setup);
+  await new Promise(resolve => setImmediate(resolve));
+  const [before, count] = [menu.items.length, asked.length];
+  assert.ok(before);
+  menu.reset();
+  assert.deepEqual(menu.items, []);
+  menu.connect(hass, setup);
+  assert.equal(menu.items.length, before);
+  assert.equal(menu.waiting, false);
+  assert.equal(asked.length, count, 'nothing is asked for again');
+  menu.reset();
+});
+
 test('every picture comes from Home Assistant itself, and never with Plex’s own key', async () => {
   const picture = async (thumbnail: unknown, id = 'plex://demo/1') => (await shelf(made({ [CAST]: 'off' }, {
     [hub('home.continue')]: { children: [] }, [hub('home.ondeck')]: { children: [] }, [hub('home.movies.recent')]: { children: [{ ...item(1, 'movie', 'One'), media_content_id: id, thumbnail }] },
