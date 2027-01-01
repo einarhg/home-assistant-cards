@@ -149,7 +149,7 @@ export class Movie extends BaseCard<object, MovieHass> {
   }
   override afterRender() {
     clearInterval(this.timer);
-    if (this.playerId) starter.done();
+    if (this.playerId) starter.shows(this.hass, this.playerId);
     if (!this.isConnected || !this.shadowRoot.querySelector('progress')) return;
     this.tick();
     if (isRunning(this.hass, this.playerId)) this.timer = setInterval(() => this.tick(), 1000);

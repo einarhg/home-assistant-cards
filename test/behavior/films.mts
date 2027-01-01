@@ -168,7 +168,7 @@ export const filmShelf: Behavior[] = [
     async check(page) {
       await page.evaluate(() => {
         const { card } = window.testCard();
-        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject(new Error('No')); } } as never;
+        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject({ code: 'home_assistant_error', message: 'No' }); } } as never;
       });
       await page.locator('button.poster').nth(2).click();
       await page.waitForFunction(() => window.calls.length && !window.testCard().root.querySelector('[aria-busy=true]'));
@@ -217,7 +217,7 @@ export const filmShelf: Behavior[] = [
       await setState(page, START_LIGHTS, 'on');
       await page.evaluate(() => {
         const { card } = window.testCard();
-        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject(new Error('No')); } } as never;
+        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject({ code: 'home_assistant_error', message: 'No' }); } } as never;
       });
       assert.deepEqual(await start(5), ['media_player']);
     },
@@ -295,7 +295,7 @@ export const filmShelf: Behavior[] = [
         let refuses = 2;
         card.hass = { ...card.hass, callService: (...call: unknown[]) => {
           const sent = callService(...call);
-          return call[1] === 'play_media' && refuses-- > 0 ? Promise.reject(new Error('unauthorized')) : sent;
+          return call[1] === 'play_media' && refuses-- > 0 ? Promise.reject({ code: 'unknown_error', message: '(401) unauthorized' }) : sent;
         } } as never;
       });
       await page.locator('button.poster').nth(2).click();

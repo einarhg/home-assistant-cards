@@ -24,7 +24,8 @@ function made(t: TestContext, states: States, refuses = 0) {
     callService: async (_domain: string, service: string, data: Record<string, unknown>, _target: unknown, notify: unknown) => {
       calls.push([service, data.source ?? data.media_content_id ?? data.entity_id].join(' '));
       quiet.push(notify);
-      if (service === 'play_media' && left-- > 0) throw new Error('unauthorized');
+      // As Home Assistant passes on what the app says while it starts up. That is no refusal of the account, whose code is `unauthorized`.
+      if (service === 'play_media' && left-- > 0) throw { code: 'unknown_error', message: '(401) unauthorized' };
     },
   };
   const settled = async () => { for (let i = 0; i < 8; i++) await new Promise((done) => { setImmediate(done); }); };
@@ -214,4 +215,58 @@ test('only the player state from before a start is stale', async t => {
     assert.equal(starter.isOld({ ...hass, states: { [PLEX]: { state: 'playing' } } }, PLEX), false);
     assert.equal(starter.isOld({ ...hass, connection: {} }, PLEX), false);
   } finally { starter.done(); }
+});
+
+/** `answers`: what comes of each start, one after the other. */
+function playing(t: TestContext, ...answers: unknown[]) {
+  const one = made(t, tvApp('Plex', 'idle'));
+  const callService = async (_domain: string, service: string) => {
+    one.calls.push(service);
+    const answer = answers.shift();
+    if (answer instanceof Promise) await answer;
+    else if (answer) throw answer;
+  };
+  return { ...one, hass: { ...one.hass, callService } as never as typeof one.hass };
+}
+const runsWith = (title: string) => ({ [PLEX]: { state: 'playing', attributes: { media_title: title } } });
+
+test('a start whose answer got lost is never sent again, and counts once the player shows it', async (t) => {
+  for (const lost of [3, { code: 3, message: 'Connection lost' }, { error: { code: 3 } }, { code: 'timeout' }, new Error('lost')]) {
+    for (const comes of [true, false]) {
+      const { hass, calls, now, settled, wait } = playing(t, lost), started = starter.start(hass, setup, film(1));
+      await settled();
+      await wait(5);
+      if (comes) now(runsWith('Film 1'));
+      await wait(comes ? 1 : 16);
+      assert.deepEqual([await started, calls], [comes, ['play_media']]);
+      starter.done();
+      t.mock.timers.reset();
+    }
+  }
+});
+
+test('an account that may not start anything isn’t asked again', async (t) => {
+  const { hass, calls, settled } = playing(t, { code: 'unauthorized', message: 'Unauthorized' }), started = starter.start(hass, setup, film(1));
+  await settled();
+  assert.deepEqual([await started, calls, starter.starting(hass)], [false, ['play_media'], undefined]);
+});
+
+test('a player that shows the film before Home Assistant accepts it only ends the waiting. Anything else ends the start', async (t) => {
+  for (const [title, says] of [['Film 1', true], ['Another one', undefined]] as const) {
+    const reply = Promise.withResolvers<void>();
+    const { hass, calls, settled } = playing(t, reply.promise), started = starter.start(hass, setup, film(1));
+    await settled();
+    starter.shows({ ...hass, states: { ...hass.states, ...runsWith(title) } } as never, PLEX);
+    assert.equal(starter.starting(hass), undefined, 'the poster doesn’t wait any more');
+    reply.resolve();
+    assert.deepEqual([await started, calls], [says, ['play_media']]);
+    t.mock.timers.reset();
+  }
+  const reply = Promise.withResolvers<void>(), owner = new AbortController();
+  const { hass, settled } = playing(t, reply.promise), started = starter.start(hass, setup, film(1), undefined, owner.signal);
+  await settled();
+  starter.shows({ ...hass, states: runsWith('Film 1') } as never, PLEX);
+  owner.abort();
+  reply.resolve();
+  assert.equal(await started, undefined, 'another viewer by now');
 });

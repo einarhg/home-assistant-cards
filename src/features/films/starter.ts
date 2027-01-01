@@ -2,8 +2,8 @@
 // sees to it where there is one: a wall panel goes dark some seconds after the tap, and the page stops with it. Without one the page does the same
 // itself. It goes on when the menu closes, so there is one for the whole page.
 
-import { stateObj, stateOf, tryService } from '../../core/ha.ts';
-import type { HassConnection, HassState } from '../../core/ha.ts';
+import { attrOf, stateObj, stateOf, tryService } from '../../core/ha.ts';
+import type { HassConnection, HassState, HassStates } from '../../core/ha.ts';
 import { LiveStates } from '../../core/live-states.ts';
 import type { Call } from '../../devices/facts.ts';
 import { filmModule, filmPlayers, scriptStart } from '../../devices/player/film.ts';
@@ -30,6 +30,13 @@ function nextStep(hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfIt
     return call && { call, starts: true, again: app === 'ready' };
   } catch { return undefined; } // the home's own module: Home settings says why
 }
+const plain = (text: unknown) => (typeof text === 'string' ? text.toLowerCase().replace(/ \(\d{4}\)$/, '').trim() : '');
+/** Whether a player that runs has this. One that doesn't say what it plays may. */
+function isIt(hass: HassStates, player: string, { title, series }: ShelfItem) {
+  const said = [attrOf(hass, player, 'media_title'), attrOf(hass, player, 'media_series_title')].map(plain).filter(Boolean);
+  const wanted = [title, series].map(plain).filter(Boolean);
+  return !said.length || said.some((one) => wanted.some((name) => name === one || name.startsWith(`${one} - `) || name.endsWith(` - ${one}`)));
+}
 /** Whether it can be started from here at all. */
 export const canStart = (hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfItem) => !!nextStep(hass, setup, item);
 
@@ -39,6 +46,9 @@ class Starter {
   /** What the players said when it was tapped. */
   private before: Record<string, HassState | undefined> = {};
   private run = 0;
+  /** What was sent to the TV and has no answer yet, and whether a player shows it already. */
+  private sent: ShelfItem | undefined;
+  private there = false;
   private release: (() => void) | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private listeners = new Set<() => void>();
@@ -69,10 +79,22 @@ class Starter {
     for (const changed of [...this.listeners]) changed();
   }
 
-  /** The TV shows it, or something else. */
-  done() {
+  /**
+   * A player shows something since the tap. The TV may have what was started before Home Assistant says that it accepted it: then the poster
+   * no longer waits, and the start goes on to its end. Anything else takes its place.
+   */
+  shows(hass: StartHass | undefined, player: string) {
     if (!this.id) return;
+    if (!hass || !this.sent || !isIt(hass, player, this.sent)) return this.done();
+    this.there = true;
+    this.begins(undefined);
+  }
+
+  /** It has ended, or somebody wants something else. */
+  done() {
+    if (!this.id && !this.release) return;
     this.run++;
+    this.sent = undefined;
     this.release?.();
     this.release = undefined;
     this.before = {};
@@ -86,6 +108,8 @@ class Starter {
   async start(hass: StartHass, setup: FilmSetup, item: ShelfItem, lights?: string, signal?: AbortSignal): Promise<boolean | undefined> {
     if (signal?.aborted) return;
     this.release?.();
+    this.sent = undefined;
+    this.there = false;
     const run = ++this.run, ids = [...filmPlayers(setup), setup.script].filter((id) => !!id) as string[];
     const live = new LiveStates(hass, ids);
     const cancel = () => { if (run === this.run) this.done(); };
@@ -108,13 +132,14 @@ class Starter {
       live.close();
     }
     if (run !== this.run) return undefined;
-    if (started) this.timer = setTimeout(cancel, SHOWS);
+    this.sent = undefined;
+    if (started && !this.there) this.timer = setTimeout(cancel, SHOWS);
     else cancel();
     return started;
   }
 
   private async byScript(hass: StartHass, { script, player }: FilmSetup, calls: readonly Call[], live: LiveStates, run: number) {
-    for (const call of calls) if (run !== this.run || !await tryService(hass, ...call)) return false;
+    for (const call of calls) if (run !== this.run || await tryService(hass, ...call) !== 'accepted') return false;
     const until = Date.now() + SCRIPT_ENDS;
     // It says that it runs before Home Assistant answers the call, so one that is off is through.
     for (let n = 0; n * LOOK < SCRIPT_ENDS && Date.now() < until && run === this.run && (!n || stateOf(live, script) === 'on'); n++) {
@@ -136,15 +161,30 @@ class Starter {
         if (call[2].entity_id === setup.tv && told.has(key) && key !== last) break;
         told.add(last = key);
         next = n + AGAIN / LOOK;
-        const accepted = await tryService(hass, ...call);
-        if (starts && (accepted || !again)) {
-          started = accepted;
-          break;
+        if (starts) this.sent = item;
+        const outcome = await tryService(hass, ...call);
+        if (run !== this.run || outcome === 'forbidden') break;
+        if (starts) {
+          started = outcome === 'accepted' || this.there;
+          // Nobody knows whether it came through. The TV says so in a while, and a second one could start it over.
+          if (!started && outcome === 'unknown') started = await this.appears(setup, item, live, run);
+          if (started || outcome === 'unknown' || !again) break;
+          this.sent = undefined;
         }
       }
       await new Promise((go) => { setTimeout(go, LOOK); });
     }
     return started;
+  }
+
+  /** Waits for a player to show it. */
+  private async appears(setup: FilmSetup, item: ShelfItem, live: LiveStates, run: number) {
+    for (let n = 0; n * LOOK < SHOWS && run === this.run; n++) {
+      if (this.there || filmPlayers(setup).some((id) => !!id && id !== setup.tv && runs(stateOf(live, id)) && isIt(live, id, item)
+        && !(runs(stateOf({ states: this.before }, id)) && isIt({ states: this.before }, id, item)))) return true;
+      await new Promise((go) => { setTimeout(go, LOOK); });
+    }
+    return false;
   }
 }
 export const starter = new Starter();

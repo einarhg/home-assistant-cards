@@ -174,6 +174,16 @@ export const navigate = (path: string) => {
  */
 export const callService = (hass: HassServices | null | undefined, domain: string, service: string, data?: ServiceData | null) =>
   hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {})).then(() => true, () => false) : Promise.resolve(false);
+/**
+ * How a command went. `refused`: Home Assistant answered that it failed, so nothing came of it. `forbidden`: this account may not. `unknown`: no
+ * answer came, such as when the connection was lost, and it may have been done all the same. Then it is never sent again by itself.
+ */
+export type Outcome = 'accepted' | 'refused' | 'forbidden' | 'unknown';
+/** Only Home Assistant's own answers have a word as their code. */
+function outcomeOf(error: unknown): Outcome {
+  const { code } = fields(error);
+  return code === 'unauthorized' ? 'forbidden' : typeof code === 'string' && code !== 'timeout' ? 'refused' : 'unknown';
+}
 /** The same for what may well be refused, and is then tried again: nobody hears of it. */
-export const tryService = (hass: Partial<HassServices> | null | undefined, domain: string, service: string, data: ServiceData) =>
-  Promise.resolve().then(() => hass!.callService!(domain, service, data, undefined, false)).then(() => true, () => false);
+export const tryService = (hass: Partial<HassServices> | null | undefined, domain: string, service: string, data: ServiceData): Promise<Outcome> =>
+  Promise.resolve().then(() => hass!.callService!(domain, service, data, undefined, false)).then(() => 'accepted' as const, outcomeOf);
