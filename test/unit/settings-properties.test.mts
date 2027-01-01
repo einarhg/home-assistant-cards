@@ -74,3 +74,9 @@ cases('normalizing IDs keeps references, avoids collisions and survives a JSON r
   assert.deepEqual(result.problems, []);
   assert.equal(result.home?.main?.id, settings.home.main_room);
 });
+
+test('an existing transliterated ID stays reserved when an equivalent name is added', () => {
+  assert.deepEqual(withIds([{ name: 'Straße' }, { name: 'Strasse' }], ['strasse']), [
+    { name: 'Straße', id: 'strasse-2' }, { name: 'Strasse', id: 'strasse-3' },
+  ]);
+});
