@@ -7,14 +7,22 @@ export const mapActions: Behavior[] = [
   {
     name: 'a room that is being dimmed on the plan stays as it is when the map leaves the page', scenario: 'lights',
     async check(page) {
-      const box = (await page.locator('.rchip', { hasText: 'Living room' }).boundingBox())!;
-      await page.mouse.move(box.x + 10, box.y + 10);
-      await page.mouse.down();
-      await page.mouse.move(box.x + 60, box.y + 10, { steps: 4 });
-      await page.locator('.rchip.held').waitFor();
-      await page.evaluate(() => { window.testCard().card.remove(); });
-      await page.mouse.move(box.x + 120, box.y + 10);
-      await page.mouse.up();
+      // All at once: on a busy computer a mouse that waits before it moves would be a long press.
+      const held = await page.locator('.rchip', { hasText: 'Living room' }).evaluate((room) => {
+        const { card } = window.testCard(), { x, y } = room.getBoundingClientRect();
+        const finger = (type: string, to: number, on: EventTarget = room) => on.dispatchEvent(new PointerEvent(type, {
+          bubbles: true, composed: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: x + to, clientY: y + 10,
+        }));
+        finger('pointerdown', 10);
+        finger('pointermove', 40);
+        finger('pointermove', 60);
+        const held = !!card.shadowRoot!.querySelector('.rchip.held');
+        card.remove();
+        finger('pointermove', 120, window);
+        finger('pointerup', 120, window);
+        return held;
+      });
+      assert.ok(held, 'the room was being dimmed');
       assert.deepEqual(await page.evaluate(() => window.calls), []);
     },
   },
