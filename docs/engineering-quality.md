@@ -43,7 +43,7 @@ view dispatched zero further requests. The fixture timing measures neither Andro
 
 ## Where this stands
 
-State on 2027-01-01. The Home Map still needs tablet measurements and the independent review remains open.
+State on 2027-01-02. The Home Map still needs tablet measurements and the independent review remains open.
 
 | Part | Done | Open |
 |---|---|---|
@@ -51,7 +51,7 @@ State on 2027-01-01. The Home Map still needs tablet measurements and the indepe
 | State ownership | Viewer, connection and operation lifetimes in the store, private modules by home, one way to share climate, film and music reads and forecasts (`core/shared-work.ts`), viewer-scoped slides, checked poster cache entries and cancellation before downloads | Nothing known. [What lives as long as the page](#what-lives-as-long-as-the-page) is listed, and `test/lifecycle.mts` goes through 23 screens |
 | Controllers | Checked settings actions, form navigation, pending edits, conflict decisions and persistence separated from feedback, Home Map floor and room selection, Back priority and lighting previews, Room panel page selection, one owner for each clock, [three change exercises](#change-exercises) | Nothing known. `test/lifecycle.mts` has the music, film and photo screens too |
 | Correctness | Queued saves, lost replies, changed rights and replaced connections have tests | Nothing known. `test/outside.mts` draws all scenarios with nonsense from outside. Log lines hold no attributes, addresses of pictures, places or free text. A request to repair the settings names a mistake by its code and its place in numbers, and entity IDs. A request about one device has its names and settings, and shows all of it before it is copied. What comes late or from a replaced connection is in `test/behavior/in-turn.mts` |
-| Performance | The size budget and the counts of requests are tested. Point samples and windows are compared. The [room panel on a wall panel](#room-panel-on-a-wall-panel) is measured | The room panel again with what was made faster, the Home Map on a tablet, the physical soak |
+| Performance | The size budget and the counts of requests are tested. Point samples and windows are compared. The [room panel on a wall panel](#room-panel-on-a-wall-panel) is measured | The room panel again with what was made faster, the Home Map on a tablet, and [24 hours](#24-hours-on-a-wall-panel) on that tablet |
 | Production tests | Real frontends of the oldest and the pinned Home Assistant, with two accounts, account changes in one tab, two copies of one card and a module that fails and recovers, weekly coverage report, [fixed-seed cases and mutation trial](#step-4-test-evidence) | Ten full runs in a row |
 | Accessibility | The automated check. Every made-up screen but the room panel's gone through for keyboard reach, visible focus, names, target sizes and 400% zoom, and what it found mended. Short trials by hand on 2027-01-01 with TalkBack on an Android phone and NVDA 2026.3 on Windows: no problems reported [Every criterion of WCAG 2.2 AA](#wcag-22-aa) | Long titles with wider letters, which the owner leaves as they are |
 | Delivery | A pinned Node, GitHub's actions pinned by commit, builds that come out the same, checked links in the guides, round trips for older settings, dashboard options and modules in Chromium, Firefox and WebKit | Nothing known for the two historical examples |
@@ -112,10 +112,31 @@ with [plain glass](cards.md#slow-screens). In milliseconds, median / 95th percen
 
 Since then a page that was open before comes back instead of being built anew, the sky stays while pages change, and a slider is measured once for each
 drag. On a desktop computer slowed down ten times, opening a page took 19% less time with the classic background (167 to 135 ms) and 38% less with a
-weather one (245 to 153 ms), and a drag 15% less (27 to 23 ms). The panel itself is measured again after the soak.
+weather one (245 to 153 ms), and a drag 15% less (27 to 23 ms). The panel itself hasn't been measured with these.
 
 All 27 touches in which the finger held still became a tap. With frosted glass the time between frames is 151 ms instead of 17.
 A button answers a press at once with a flash. The rest of a tap is mostly the browser's own layout and painting.
+
+### 24 hours on a wall panel
+
+Tried on 2027-01-01 and 2027-01-02 on the same panel, with its screen kept on, new states every two seconds and a page opened or closed each minute.
+**Twice the panel's browser closed, after 266 and 103 minutes, and why isn't known.** The panel's own log wasn't read.
+
+| | First run | Second run |
+|---|---|---|
+| Cards, background | `f83dee11`, classic | `d5bb7970`, weather |
+| Ended after | 266 minutes | 103 minutes |
+| Slowest of 120 frames, most of the time | 0.27 to 0.33 s | 0.25 to 0.35 s |
+| The same before the end | up to 0.52 s in the last hour and a half | 0.57 s in the last report |
+| Nodes, and the heap as the browser rounds it | unchanged | unchanged |
+| Errors on the page | none | none |
+
+The page of the second run would have said that it was hidden or closed in the ordinary way, and didn't. The same updates replayed quickly in Chromium
+on a desktop computer, ten hours of them with the classic background and 109 minutes with a weather one, levelled off after the first minutes.
+So no leak in the cards was found, and none is ruled out on that panel.
+
+**The owner decided on 2027-01-02 to end these trials and accept this as a limit of the panel:** the screen of a room panel goes dark between uses, and a
+page on a dark screen stops, so it doesn't draw for hours on end. The 24 hours count where the cards stay on the screen all day, on the tablet with the Home Map.
 
 ### WCAG 2.2 AA
 
@@ -178,11 +199,12 @@ None of them shows that a file has to be split further.
 The order, agreed on 2027-01-01. What is measured on a device comes early, because it can change what is worth building.
 
 1. Review the work since `f347c4c9` and pin the actions. Done: four faults found and mended.
-2. Measure `v3.6.1` and the candidate on a room panel and a Windows desktop. Do the three change exercises. The exercises are done.
+2. Measure `v3.6.1` and the candidate on a room panel and a Windows desktop. Do the three change exercises. The exercises are done, and the panel is measured.
+   [Its 24 hours](#24-hours-on-a-wall-panel) were given up.
 3. Give climate history, film shelves, recent music and forecasts one shared way to share a request. Check that a dial and a volume slider let go when their card
    leaves the page. Done: they did already, in all three browsers.
 4. Fill [the gaps in the tests](#step-4-test-evidence). Done.
-5. Check accessibility by hand.
+5. Check accessibility by hand. Done.
 6. Find what outlives its owner, and what nonsense from outside does. Done: a subscription that stayed with every new connection, failed automations
    shown to the next account, a room dimmed after the map was gone, and a chart that froze the page over a broken sensor. All are mended.
 7. The independent review.
@@ -211,7 +233,7 @@ Rules for this work:
 | Error recovery | Deterministic tests cover settings conflicts, lock failures, interrupted write responses, reconnects, invalid settings, privilege changes and module failures. Uncertain commands are never repeated automatically. Recovery preserves unrelated controls and authorized last-known-good settings. |
 | Testing | Critical settings, lifecycle, command routing and conflict logic reach 90% branch coverage with high-risk cases and targeted mutation tests. Three browser engines and ten consecutive full verification runs pass. Authenticated fictional Home Assistant trials pass on the supported minimum and pinned current versions. |
 | Accessibility | Applicable WCAG 2.2 AA checks pass. Verify TalkBack, Android touch, NVDA, Windows keyboard and 400% reflow. Record names, values, focus restoration, error announcements, reflow and single activation. No material accessibility blockers remain. |
-| Performance | All budgets below pass, climate sampling semantics are preserved and memory and responsiveness stabilize in synthetic and 24-hour physical soaks. |
+| Performance | All budgets below pass, climate sampling semantics are preserved and memory and responsiveness stabilize in synthetic soaks, and in a 24-hour physical one on a device that shows the cards all day. |
 | Documentation | Verify internal links, generated reference, examples and compatibility statements. Document ownership, session changes, save guarantees and recovery, module trust, migration and reproduction. |
 | CI/CD | Every-change checks and scheduled extended verification pass. Two clean builds under the pinned toolchain produce identical distributables with recorded checksums. Release checks verify the exact tested revision. |
 
@@ -240,7 +262,7 @@ finishes or the viewer, target or selected film changes.
 
 Use a low-powered Android wall tablet and Windows desktop with identical builds and fictional configurations.
 A budget counts on the device that shows that card: a small room panel isn't judged by the Home Map. The Home Map aims at a mid-range
-tablet, the Samsung Galaxy Tab A11+. This round has no measurements on one, so its budgets in time stay open and the review says so.
+tablet, the Samsung Galaxy Tab A11+. This round has no measurements on one, so its budgets in time and the 24-hour soak stay open and the review says so.
 Record the model, memory, OS, browser or WebView, screen resolution, refresh rate and power settings. Use
 the deterministic fixture, 40 ms round-trip latency, and 150 ms round-trip latency at 5 Mbps. Collect at least
 30 cold starts and 100 representative interactions per candidate. Report median and p95, timing local feedback
@@ -270,7 +292,8 @@ Compare bounded point samples, shared requests, bounded historical windows and p
 count, transferred bytes, completion time, concurrency, main-thread work, server load and accuracy. Aim for at
 least 60% fewer cold monthly requests when an equivalent strategy meets the latency and payload budgets.
 Verify missing values, attribute changes, unit conversions, retention limits and daylight-saving transitions.
-Profile the tablet before rendering changes. The soak needs a device whose screen stays on: a page on a dark screen stops. Exercise media, climate, panels, floor changes, browser
+Profile the tablet before rendering changes. The soak needs a device whose screen stays on all day: a page on a dark
+screen stops, and [a small room panel](#24-hours-on-a-wall-panel) isn't one. Exercise media, climate, panels, floor changes, browser
 backgrounding, connection interruptions and configuration refreshes in the physical soak. Record retained
 heap, nodes, canvas allocation, listeners, responsiveness and errors. Investigate any missed budget and record
 the justification and acceptance decision if a target needs to change.
