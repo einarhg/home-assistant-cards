@@ -240,4 +240,50 @@ export const inTurnOnSmallCards: Behavior[] = [
       assert.deepEqual(seen, { calls: ['second', 'second'], listens: ['first', 'second'], text: 'New song' });
     },
   },
+  {
+    name: 'an open library and a poster on a card with a connection that is gone send nothing, and leave alone what was picked since', scenario: 'films-shelf-lights',
+    async check(page) {
+      const seen = await page.evaluate(async () => {
+        const { card } = window.testCard(), { hass } = card, calls: string[] = [], tick = (ms = 60) => new Promise((done) => { setTimeout(done, ms); });
+        const album = { title: 'One', media_class: 'album', media_content_id: 'One', media_content_type: 'music', can_play: true, can_expand: true };
+        const of = (name: string) => ({ ...hass, connection: { ...hass.connection },
+          callWS: async (query: Parameters<typeof hass.callWS>[0]) => (query.media_content_id && !query.media_content_id.startsWith('plex') && query.type.startsWith('media_player') ? { children: [album] } : hass.callWS(query)),
+          callService: (_domain: string, service: string) => { calls.push(`${name} ${service}`); return new Promise<void>((done) => { setTimeout(done, service === 'shuffle_set' ? 300 : 0); }); },
+        }) as typeof hass;
+        const first = of('first'), second = of('second');
+        const make = () => {
+          const one = document.createElement('fancy-music-card') as typeof card;
+          one.setConfig({});
+          document.body.append(one);
+          one.hass = first;
+          return one;
+        };
+        card.hass = first;
+        const [lags, follows] = [make(), make()];
+        await tick();
+        const press = async (root: ShadowRoot, selector: string) => {
+          for (let n = 0; n < 100 && !root.querySelector(selector); n++) await tick(20);
+          root.querySelector<HTMLElement>(selector)!.click();
+        };
+        /** Opens the library of a card, and its first album. */
+        const open = async (one: typeof card) => {
+          await press(one.shadowRoot!, '[data-pl=lib]');
+          const library = [...document.querySelectorAll('home-music-library')].at(-1)!.shadowRoot!;
+          for (const selector of ['[data-t=albums]', '[data-a=open]']) await press(library, selector);
+          return () => press(library, '[data-a=shuffle]');
+        };
+        const late = await open(lags);
+        follows.hass = second;
+        const live = await open(follows);
+        await live();
+        await late();
+        card.shadowRoot!.querySelector<HTMLElement>('button.poster')!.click();
+        await tick(700);
+        for (const el of document.querySelectorAll('fancy-music-card,dialog')) el.remove();
+        return calls;
+      });
+      assert.deepEqual(seen.filter((call) => call.startsWith('first')), []);
+      assert.deepEqual(seen, ['second shuffle_set', 'second play_media']);
+    },
+  },
 ];

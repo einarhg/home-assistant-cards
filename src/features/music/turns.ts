@@ -7,19 +7,39 @@ import type { LibraryHass, PlayerModule } from '../../devices/player/types.ts';
 import { homeStore } from '../../home/store.ts';
 
 const newest = new Map<string, object>();
+/** What was sent to a player last and has no answer yet, and for which home. */
+const last = new Map<string, { signal: AbortSignal; done: Promise<unknown> }>();
 
-/** Something else is to play on this player, or the music leaves it. Returns whether that still counts: nothing newer, and the same viewer and home. */
-export function takeTurn(player: string) {
+/**
+ * Something else is to play on this player, or the music leaves it. Returns whether that still counts: nothing newer, and the same viewer and home.
+ * A card that still has a connection that is gone takes no turn, and leaves that of the others alone.
+ */
+export function takeTurn(player: string, hass: Parameters<typeof homeStore.isRetired>[0]) {
+  if (homeStore.isRetired(hass)) return () => false;
   const turn = {}, signal = homeStore.operationSignal;
   newest.set(player, turn);
   return () => newest.get(player) === turn && !signal.aborted;
 }
 
 interface Start { hass: LibraryHass; library: PlayerModule; player: string; item: MediaItem; add: boolean; shuffle?: boolean | undefined }
-/** Plays something, or adds it to the queue, which keeps the order of the taps. `mine`: whoever asked is still the same. `wanted`: whether it still counts. */
+/**
+ * Plays something, or adds it to the queue. What is added waits for what was tapped before it, and goes with the queue that something newer
+ * replaces. `mine`: whoever asked is still the same. `wanted`: whether it still counts.
+ */
 export function send({ hass, library, player, item, add, shuffle }: Start, mine: () => boolean) {
-  const isNewest = add ? () => true : takeTurn(player), wanted = () => isNewest() && mine();
-  const order = shuffle == null ? undefined : hass.callService?.(...shuffleCall(player, shuffle));
-  const sent = Promise.resolve(order).catch(() => {}).then(() => (wanted() ? hass.callService?.(...library.play(player, item, add)) : undefined));
+  if (homeStore.isRetired(hass)) return { sent: Promise.resolve(), wanted: () => false };
+  const signal = homeStore.operationSignal, queue = newest.get(player), before = last.get(player);
+  const isNewest = !add ? takeTurn(player, hass) : () => newest.get(player) === queue && !signal.aborted;
+  const wanted = () => !homeStore.isRetired(hass) && isNewest() && mine();
+  const start = async () => {
+    if (shuffle != null && wanted()) await Promise.resolve(hass.callService?.(...shuffleCall(player, shuffle))).catch(() => {});
+    if (wanted()) await hass.callService?.(...library.play(player, item, add));
+  };
+  const sent = add && before?.signal === signal ? before.done.then(start) : start();
+  if (wanted()) {
+    const done = sent.catch(() => {}), entry = { signal, done };
+    last.set(player, entry);
+    void done.then(() => { if (last.get(player) === entry) last.delete(player); });
+  }
   return { sent, wanted };
 }

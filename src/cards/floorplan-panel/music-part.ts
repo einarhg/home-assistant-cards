@@ -90,7 +90,7 @@ export class MusicPart {
     const { card } = this;
     const from = this.player();
     if (!e || e === from) return;
-    const state = stateObj(card.hass, from)?.state, isNewest = this.newest = from ? takeTurn(from) : undefined;
+    const state = stateObj(card.hass, from)?.state, isNewest = this.newest = from ? takeTurn(from, card.hass) : undefined;
     if (this.module && from && (state === 'playing' || state === 'paused')) {
       let call;
       try { call = this.module.move(from, e, state === 'playing'); } catch { return card.toast(say('Command failed')); }
