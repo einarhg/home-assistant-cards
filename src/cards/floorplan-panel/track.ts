@@ -1,5 +1,6 @@
 // A robot on the plan: from its own map to plan units, and the track of its clean.
 
+import { DEFAULTS } from '../../home/defaults.ts';
 import { stateObj } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { clamp } from '../../core/num.ts';
@@ -34,7 +35,8 @@ export function planDirection(m: Matrix, heading: number): Point {
 export const toPlan = (m: Matrix, { view }: Pick<Floor, 'view'>, { x, y }: Pick<Place, 'x' | 'y'>): [number, number] =>
   [clamp(m[0] * x + m[1] * y + m[2], view.x, view.x + view.w), clamp(m[3] * x + m[4] * y + m[5], view.y, view.y + view.h)];
 
-export const atDock = (place: Place, dock: Place | null, radius = 300) => !!dock && Math.hypot(place.x - dock.x, place.y - dock.y) < radius;
+export const atDock = (place: Place, dock: Place | null, radius: number = DEFAULTS.dockRadius) =>
+  !!dock && Math.hypot(place.x - dock.x, place.y - dock.y) < radius;
 
 export type TrackPoint = [time: number, position: Point | null];
 

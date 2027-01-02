@@ -1,5 +1,5 @@
 # home-settings / form-devices
-# The devices, with the fields of the washer.
+# The washer settings show the default power threshold when empty.
 
 ## HTML
 <style></style>
@@ -144,8 +144,8 @@
 <p id="hint-devices/1/entity" class="hint">Its state, or its power in watts.</p></div>
 <div class="field">
 <label><span>It runs above</span><span class="unit">
-<input aria-describedby="hint-devices/1/running_watts" autocomplete="off" inputmode="decimal" name="devices/1/running_watts"><span>W</span></span></label>
-<p id="hint-devices/1/running_watts" class="hint">For power sensors. Default: 5.</p></div>
+<input aria-describedby="hint-devices/1/running_watts" autocomplete="off" inputmode="decimal" name="devices/1/running_watts" placeholder="5"><span>W</span></span></label>
+<p id="hint-devices/1/running_watts" class="hint">For power sensors.</p></div>
 <div class="field">
 <label><span>Device module</span>
 <select aria-describedby="hint-devices/1/module" name="devices/1/module">

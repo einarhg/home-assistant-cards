@@ -1,6 +1,7 @@
 // Any appliance that says what it is doing: a sensor with a state in words, a switch or sensor that is on while it
 // runs, or only the power it uses.
 
+import { DEFAULTS } from '../../home/defaults.ts';
 import { attrOf, isMissing, numberOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
 import { wattsOf } from '../../core/power.ts';
@@ -89,7 +90,7 @@ export const general: ApplianceModule = {
   fits: (device) => (device.entities.some((e) => STATES.some((ends) => isCalled(e, ends)) || (typeOf(device) && isCalled(e, STATUS))) ? 1 : 0),
 
   read(hass, appliance) {
-    const { entity, entities = {}, running_watts: watts = 5 } = appliance;
+    const { entity, entities = {}, running_watts: watts = DEFAULTS.runningWatts } = appliance;
     const raw = stateOf(hass, entity);
     const drawn = wattsOf(hass, entity);
     let word: typeof WORDS[number][0] | undefined;

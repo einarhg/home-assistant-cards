@@ -108,6 +108,20 @@ test('another value leaves the rest of the settings as it is, also the objects t
   assert.equal(withValue(before, 'devices/0', undefined).devices!.length, before.devices!.length - 1);
 });
 
+test('numeric hints follow the device kind and distinguish zero from an unset option', () => {
+  const { fields } = fieldsOn(example());
+  const devices = SETTINGS.devices!.kinds!;
+  assert.equal(devices.heater!.report_minutes!.defaultNumber, 5);
+  assert.equal(devices.other!.report_minutes!.defaultNumber, undefined);
+  assert.equal(devices.camera!.angle!.defaultNumber, 90);
+  assert.equal(devices.camera!.range!.defaultNumber, 4);
+  assert.equal(devices.camera!.direction!.defaultNumber, undefined);
+  assert.equal(devices.tv!.width!.defaultNumber, 1.3);
+  assert.equal(ROOM.railing_height.defaultNumber, 0);
+  assert.equal(HOME.thermostat_low_battery.defaultNumber, 20);
+  assert.ok(textOf(fields.html('home')).includes('placeholder=20'));
+});
+
 test('a number can be typed with a comma, half of one is no mistake for ever, and metres become plan units', () => {
   const { now, fields, type } = fieldsOn(example());
   const lamp = 'plan/floors/0/rooms/living/lamps/0', glow = () => valueAt(now.settings, `${lamp}/glow`);

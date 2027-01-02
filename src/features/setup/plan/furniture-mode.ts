@@ -1,6 +1,7 @@
 // Furniture on the plan: put a piece there, drag it, turn it, and give it its real width and depth. The one that is picked has a handle at each
 // corner for its size, and one in front of it for its turn.
 
+import { DEFAULTS } from '../../../home/defaults.ts';
 import { say } from '../../../core/say.ts';
 import { decimalNumber } from '../../../core/num.ts';
 import type { Point } from '../../../home/plan.ts';
@@ -61,7 +62,7 @@ export class FurnitureMode extends Mode {
     return [Math.round(w * unitsPerMetre), Math.round(h * unitsPerMetre)];
   }
 
-  private stands({ symbol, at, size = this.usual(symbol), turn = 0 }: Piece): Stands { return { at, size, turn }; }
+  private stands({ symbol, at, size = this.usual(symbol), turn = DEFAULTS.furnitureTurn }: Piece): Stands { return { at, size, turn }; }
 
   override handles() {
     const handle = (key: string, n: number, at: Point, change: (piece: Piece, to: Point, exact: boolean) => Piece): Handle => ({
@@ -123,6 +124,17 @@ export class FurnitureMode extends Mode {
     else if (name === 'wide' || name === 'deep') {
       const side = name === 'wide' ? 0 : 1, metres = decimalNumber(value);
       this.typed = { side, text: value };
+      if (!value.trim()) {
+        this.edit(({ size, ...piece }) => {
+          if (!size) return piece;
+          const usual = this.usual(piece.symbol);
+          if (size[1 - side] === usual[1 - side]) return piece;
+          const next: [number, number] = [...size];
+          next[side] = usual[side];
+          return { ...piece, size: next };
+        });
+        return true;
+      }
       if (metres === undefined || metres <= 0) return true;
       this.edit((piece) => {
         const size: [number, number] = [...piece.size ?? this.usual(piece.symbol)];
@@ -163,10 +175,11 @@ export class FurnitureMode extends Mode {
   }
 
   private pickedHtml(piece: Piece) {
-    const { symbol, size = this.usual(symbol) } = piece, { typed, plan } = this;
+    const { symbol, size } = piece, { typed, plan } = this, usual = this.usual(symbol);
     const side = (n: 0 | 1, name: 'wide' | 'deep', label: string) => html`<label>${label}<span class="unit"><input name=${
       name} inputmode="decimal" autocomplete="off"
-      .value=${live(typed?.side === n ? typed.text : metresText(size[n], plan.draft))}><span>m</span></span></label>`;
+      placeholder=${metresText(usual[n], plan.draft)}
+      .value=${live(typed?.side === n ? typed.text : size ? metresText(size[n], plan.draft) : '')}><span>m</span></span></label>`;
     return html`<p>${say('Drag a corner to resize, or the front handle to turn.')}</p>${this.nudgeHtml(this.picked)}<div class="room">
         <label>${say('What it is')}<select name="symbol">${Object.keys(plan.pictures?.symbols ?? {}).map((id) => optionHtml(id, this.nameOf(id),
           id === symbol))}</select></label>

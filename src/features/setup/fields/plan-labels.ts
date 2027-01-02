@@ -1,5 +1,6 @@
 // What the settings of the floor plan are called, and of the whole of the settings.
 
+import { DEFAULTS } from '../../../home/defaults.ts';
 import { PLAN_DEFAULTS } from '../../../home/settings.ts';
 import type { FloorSettings, Settings } from '../../../home/settings.ts';
 import { DEVICE } from './device-labels.ts';
@@ -18,7 +19,8 @@ const LAMP: LabelsOf<Lamp> = {
   name: { name: 'Name' },
   icon: { name: 'Icon' },
   lights: { name: 'Lights', add: 'Add a light' },
-  glow: { name: 'How far it shines', hint: 'About 3 m for a ceiling lamp, 1.3 m for a small one. 0 for none.', metres: true },
+  glow: { name: 'How far it shines', defaultNumber: DEFAULTS.lampGlow,
+    hint: 'About 3 m for a ceiling lamp, 1.3 m for a small one. 0 for none.', metres: true },
   colours: { name: 'Colours of its bulbs', hint: 'For lamps that don’t report them, such as on a plug.', add: 'Add a colour' },
   hide_offline: { name: 'Hide it while it is offline', hint: 'Such as Christmas lights.' },
   hide_bulbs: {
@@ -62,7 +64,7 @@ const OPENING: LabelsOf<Opening> = {
 const FURNITURE: LabelsOf<Furniture> = {
   symbol: { name: 'What it is', elsewhere: 'form' },
   size: { name: 'Width and depth', elsewhere: 'form' },
-  turn: { name: 'Turned by', hint: '90 puts its back to the right.', unit: '°' },
+  turn: { name: 'Turned by', defaultNumber: DEFAULTS.furnitureTurn, hint: '90 puts its back to the right.', unit: '°' },
   mirror: { name: 'Swap its left and right' },
   at: { name: 'Its place on the plan', elsewhere: 'plan' },
 };

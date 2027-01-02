@@ -12,7 +12,7 @@ For project changes, start with [AGENTS.md](../AGENTS.md). For a single home, us
 2. `home/store.ts` loads that document once per page, follows changes and caches it so the next page draws at
    once. A home with private modules draws from that copy only when Home Assistant doesn't answer or its settings have a mistake.
    It also says which language the page speaks: the home's, or that of whoever is signed in.
-3. `home/settings.ts` says what they may contain. `home/home.ts` checks them and works out the *home*: one object with
+3. `home/settings.ts` says what they may contain. `home/defaults.ts` shares numeric defaults between the editor and the cards. `home/home.ts` checks them and works out the *home*: one object with
    the rooms, devices, buttons and floors.
 4. `ui/base-card.ts` hands the home to each card as `this.home`, and starts the card over when it changes. Without a
    home, it says what is missing.

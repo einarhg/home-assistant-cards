@@ -9,6 +9,7 @@ import { unitsOf } from '../core/units.ts';
 import type { UnitSource, Units } from '../core/units.ts';
 import { geometry } from './plan.ts';
 import type { Point } from './plan.ts';
+import { DEFAULTS } from './defaults.ts';
 import { BACKGROUND_STYLES, PLAN_DEFAULTS, settings as rules, TABS } from './settings.ts';
 import type { ActionSettings, BackgroundStyle, DeviceSettings, DeviceTab, FloorSettings, RoomSettings, Screen, Settings, Tab } from './settings.ts';
 import { checkExtensions } from './extensions.ts';
@@ -182,7 +183,7 @@ export function layersOf(artwork?: string) {
 }
 
 function photosOf({ photos }: NonNullable<Settings['home']> = {}): Home['photos'] {
-  return photos && !photos.off ? { folder: photos.folder, minutes: photos.minutes ?? 5 } : undefined;
+  return photos && !photos.off ? { folder: photos.folder, minutes: photos.minutes ?? DEFAULTS.photoMinutes } : undefined;
 }
 
 function room(id: string, set: RoomSettings, areas: Surroundings['areas']): Room {
@@ -195,7 +196,7 @@ function room(id: string, set: RoomSettings, areas: Surroundings['areas']): Room
     humidity: set.humidity ?? area?.humidity_entity_id ?? undefined,
     climate: set.climate, valve: set.valve, presence: set.presence ?? [],
     scenes: set.scenes ?? set.light?.replace(/^\w+\./, ''), favourites: set.favourite_scenes ?? [], alarm: set.alarm,
-    outdoor: !!set.outdoor, roofed: !!set.roofed, railingHeight: set.railing_height ?? 0, shower: !!set.shower,
+    outdoor: !!set.outdoor, roofed: !!set.roofed, railingHeight: set.railing_height ?? DEFAULTS.railingHeight, shower: !!set.shower,
   };
 }
 
@@ -302,7 +303,8 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
           ...own, outline: shape.outline, label: shape.label, labelPortrait: shape.label_portrait, radiator: shape.radiator,
           windowless: !!shape.windowless, tiles: shape.tiles, plain: !!shape.plain, joined: !!shape.joined, coloursFrom: shape.colours_from,
           lamps: (shape.lamps ?? []).map((l): Lamp => ({
-            name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? 0, string: l.string, strip: l.strip, spots: l.spots,
+            name: l.name, icon: l.icon, lights: l.lights, x: l.at[0], y: l.at[1], glow: l.glow ?? DEFAULTS.lampGlow,
+            string: l.string, strip: l.strip, spots: l.spots,
             beams: l.beams, colours: l.colours, twinkle: !!l.twinkle, hideOffline: !!l.hide_offline, hideBulbs: !!l.hide_bulbs,
           })),
         }] : [];

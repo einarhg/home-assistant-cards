@@ -1,5 +1,6 @@
 // What the settings of a device are called, by its kind.
 
+import { DEFAULTS } from '../../../home/defaults.ts';
 import type { Word } from '../../../core/languages.ts';
 import type { Kind } from '../../../home/home.ts';
 import type { DeviceSettings } from '../../../home/settings.ts';
@@ -53,14 +54,14 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
       hint: 'For robots that report their position. Easiest to set on the floor plan.',
       inside: {
         matrix: { name: 'Its six numbers' },
-        dock_radius: { name: 'Dock radius', hint: 'In the robot’s units. Default: 300.' },
+        dock_radius: { name: 'Dock radius', defaultNumber: DEFAULTS.dockRadius, hint: 'In the robot’s units.' },
       } satisfies LabelsOf<NonNullable<DeviceSettings['vacuum']['map']>>,
     },
   }),
   appliance: device<'appliance'>({
     type: { name: 'Device type', choices: { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' } },
     entity: { name: 'Operating status', hint: 'Its state, or its power in watts.' },
-    running_watts: { name: 'It runs above', hint: 'For power sensors. Default: 5.', unit: 'W' },
+    running_watts: { name: 'It runs above', defaultNumber: DEFAULTS.runningWatts, hint: 'For power sensors.', unit: 'W' },
     module, parameters, entities,
     problems: { name: 'Problem sensors', add: 'Add a sensor' },
     waiting: { name: 'Finished load still inside', hint: 'A helper turned on by an automation. Made by a blueprint.' },
@@ -76,12 +77,13 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     entity: { name: 'TV' },
     also: { name: 'Other players of this TV', hint: 'It is on while any of them is.', add: 'Add a player' },
     turn: { name: 'Which way its screen faces', hint: '0 is down the plan, 90 is left.', unit: '°' },
-    width: { name: 'Width of its screen', metres: true },
+    width: { name: 'Width of its screen', defaultNumber: DEFAULTS.tvWidthMetres, metres: true },
   }),
   camera: device<'camera'>({
     entity: { name: 'Camera' }, motion: { name: 'Motion' }, person: { name: 'Person detection' },
     direction: { name: 'Which way it looks', hint: '0 is up the plan, 90 is right. Empty draws no cone.', unit: '°' },
-    angle: { name: 'How wide it sees', hint: 'Default: 90.', unit: '°' }, range: { name: 'How far it sees', hint: 'Default: 4.', unit: 'm' },
+    angle: { name: 'How wide it sees', defaultNumber: DEFAULTS.cameraAngle, unit: '°' },
+    range: { name: 'How far it sees', defaultNumber: DEFAULTS.cameraRange, unit: 'm' },
   }),
   lock: device<'lock'>({ entity: { name: 'Lock' } }),
   door: device<'door'>({
@@ -104,13 +106,13 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     power: { name: 'Its power', hint: 'A sensor in watts.', classes: ['power'] },
     manual_reset: { name: 'Manual reset after power loss' },
     no_load_watts: { name: 'No draw up to', unit: 'W' },
-    report_minutes: { name: 'Reading valid for (minutes)' },
+    report_minutes: { name: 'Reading valid for (minutes)', defaultNumber: DEFAULTS.heaterReportMinutes },
     energy_today: { name: 'Energy today' },
     energy_yesterday: { name: 'Energy yesterday' },
     energy_month: { name: 'Energy this month' },
     current: { name: 'Current' },
     voltage: { name: 'Voltage' },
-    heating_watts: { name: 'It is heating above', hint: 'Default: 200.', unit: 'W' },
+    heating_watts: { name: 'It is heating above', defaultNumber: DEFAULTS.heatingWatts, unit: 'W' },
     record: {
       name: 'What it is doing', add: 'Set it up',
       hint: 'Heating up, staying warm, cooling down or in use. Needs these helpers and an automation from a blueprint.',

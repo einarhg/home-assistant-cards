@@ -1,5 +1,6 @@
 // Furniture on the plan: which symbols there are, and how they lie on, under and beside each other.
 
+import { DEFAULTS } from '../../../home/defaults.ts';
 import { PLAN_DEFAULTS } from '../../../home/settings.ts';
 import type { Floor } from '../../../home/home.ts';
 import { turned } from '../../../home/plan.ts';
@@ -69,7 +70,7 @@ export const SYMBOLS: Readonly<Record<string, Furniture>> = {
 };
 
 /** Each piece where it stands: its outline (`body`), and all of it. */
-const piecesOf = (items: Floor['furniture'], unitsPerMetre: number) => items.flatMap(({ symbol, at, size, turn = 0, mirror }) => {
+const piecesOf = (items: Floor['furniture'], unitsPerMetre: number) => items.flatMap(({ symbol, at, size, turn = DEFAULTS.furnitureTurn, mirror }) => {
   const known = SYMBOLS[symbol];
   if (!known) return [];
   const [w, h] = size ?? [known.size[0] * unitsPerMetre, known.size[1] * unitsPerMetre];
@@ -80,7 +81,7 @@ const piecesOf = (items: Floor['furniture'], unitsPerMetre: number) => items.fla
 });
 
 /** The corners of each piece as high as a door, where it stands. */
-export const tallPieces = (items: Floor['furniture'], unitsPerMetre: number) => items.flatMap(({ symbol, at: [x, y], size, turn = 0 }) => {
+export const tallPieces = (items: Floor['furniture'], unitsPerMetre: number) => items.flatMap(({ symbol, at: [x, y], size, turn = DEFAULTS.furnitureTurn }) => {
   const known = SYMBOLS[symbol];
   if (!known?.tall) return [];
   const [w, h] = size ?? [known.size[0] * unitsPerMetre, known.size[1] * unitsPerMetre];

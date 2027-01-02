@@ -98,7 +98,7 @@ export default {
     { name: 'rooms', about: 'Pick a room or drag its handle to reorder the list, on a phone.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=rooms]' }] },
     { name: 'form-room', about: 'Everything that a bedroom can have, with the lights to pick from open.', viewport: 'phone', states, hass: HASS,
       prep: [{ click: '[data-a=rooms]' }, { click: '[data-room=bedroom]' }, { click: '[data-topic=lights]' }, { click: '[data-do=f-open][data-at="rooms/bedroom/light"]' }] },
-    { name: 'form-devices', about: 'The devices, with the fields of the washer.', viewport: 'phone', states, hass: HASS, prep: [{ click: '.task-list [data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }] },
+    { name: 'form-devices', about: 'The washer settings show the default power threshold when empty.', viewport: 'phone', states, hass: HASS, prep: [{ click: '.task-list [data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }] },
     { name: 'form-device-swap', about: 'Another washer in the place of one: each entity before and after, and what still uses the old one.', viewport: 'phone', ...twoWashers,
       prep: [{ click: '.task-list [data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }, { click: '[data-do=swap]' },
         { pick: { from: '[name=swap]', value: 'sensor.demo_new_washer_machine_state' } }] },

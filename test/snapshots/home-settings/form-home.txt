@@ -215,8 +215,7 @@
 <p id="hint-home/separate_lights" class="hint">“Bed 1” and “Bed 2” count as one light unless “Bed” is listed. One name per line.</p></div>
 <div class="field">
 <label><span>Low thermostat battery</span><span class="unit">
-<input aria-describedby="hint-home/thermostat_low_battery" autocomplete="off" inputmode="decimal" name="home/thermostat_low_battery"><span>%</span></span></label>
-<p id="hint-home/thermostat_low_battery" class="hint">Default: 20.</p></div></div></section>
+<input autocomplete="off" inputmode="decimal" name="home/thermostat_low_battery" placeholder="20"><span>%</span></span></label></div></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-energy" aria-expanded="false" data-do="topic" data-topic="energy">
 <ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy <small>All power readings are set up</small></span>

@@ -151,9 +151,9 @@
 <option value="grill">Grill</option></select></label>
 <div class="two">
 <label>Width<span class="unit">
-<input autocomplete="off" inputmode="decimal" name="wide"><span>m</span></span></label>
+<input autocomplete="off" inputmode="decimal" name="wide" placeholder="2.4"><span>m</span></span></label>
 <label>Depth<span class="unit">
-<input autocomplete="off" inputmode="decimal" name="deep"><span>m</span></span></label></div>
+<input autocomplete="off" inputmode="decimal" name="deep" placeholder="0.6"><span>m</span></span></label></div>
 <nav class="btns">
 <button class="btn" data-by="-90" data-do="turn">
 <ha-icon icon="mdi:rotate-left"></ha-icon>Turn left</button>
@@ -161,7 +161,7 @@
 <ha-icon icon="mdi:rotate-right"></ha-icon>Turn right</button></nav>
 <div class="field">
 <label><span>Turned by</span><span class="unit">
-<input aria-describedby="hint-plan/floors/0/furniture/0/turn" autocomplete="off" inputmode="decimal" name="plan/floors/0/furniture/0/turn"><span>°</span></span></label>
+<input aria-describedby="hint-plan/floors/0/furniture/0/turn" autocomplete="off" inputmode="decimal" name="plan/floors/0/furniture/0/turn" placeholder="0"><span>°</span></span></label>
 <p id="hint-plan/floors/0/furniture/0/turn" class="hint">90 puts its back to the right.</p></div>
 <div class="field">
 <label class="tick">

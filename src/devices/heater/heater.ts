@@ -1,4 +1,5 @@
 // Metered heaters can require a physical reset. Only a reported off state establishes an interruption.
+import { DEFAULTS } from '../../home/defaults.ts';
 import { stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import type { Sample } from '../../core/history.ts';
@@ -13,7 +14,7 @@ export const heaterIcon = ({ entity, icon }: Pick<Heater, 'entity' | 'icon'>) =>
   icon ?? (entity.startsWith('water_heater.') ? 'mdi:water-boiler' : 'mdi:hot-tub');
 
 /** It is heating above so many watts. */
-export const threshold = ({ heating_watts: watts }: Pick<Heater, 'heating_watts'>) => watts ?? 200;
+export const threshold = ({ heating_watts: watts }: Pick<Heater, 'heating_watts'>) => watts ?? DEFAULTS.heatingWatts;
 
 interface Meter {
   at: number;
@@ -35,7 +36,7 @@ const isIdle = (h: Heater, w: number) => w <= (h.no_load_watts ?? 0);
  * How long a reading counts. Home Assistant only tells a browser about changes. A draw is never quite still, so silence there is
  * lost contact, but no draw is the same number for hours. Lost contact is then only known from `unavailable`.
  */
-export const lifetime = (h: Heater, w: number) => (isIdle(h, w) ? Infinity : (h.report_minutes ?? 5) * MINUTE);
+export const lifetime = (h: Heater, w: number) => (isIdle(h, w) ? Infinity : (h.report_minutes ?? DEFAULTS.heaterReportMinutes) * MINUTE);
 
 function interrupt(m: Meter) {
   m.high = m.low = m.active = undefined;

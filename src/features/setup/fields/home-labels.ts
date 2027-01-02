@@ -1,5 +1,6 @@
 // What the settings of the home itself, its buttons and its films are called.
 
+import { DEFAULTS } from '../../../home/defaults.ts';
 import type { ActionSettings, Settings } from '../../../home/settings.ts';
 import { KINDS } from './device-labels.ts';
 import type { LabelsOf } from './label.ts';
@@ -55,7 +56,7 @@ export const HOME: LabelsOf<HomeSettings> = {
     hint: 'Shown when the screen is idle. A tap closes them.',
     inside: {
       folder: { name: 'Folder', hint: 'An album or folder from the media browser.' },
-      minutes: { name: 'Minutes without a touch', hint: 'Default: 5.' },
+      minutes: { name: 'Minutes without a touch', defaultNumber: DEFAULTS.photoMinutes },
       off: { name: 'No photos for now', hint: 'Off on every screen. The folder is kept.' },
     } satisfies LabelsOf<NonNullable<HomeSettings['photos']>>,
   },
@@ -71,7 +72,7 @@ export const HOME: LabelsOf<HomeSettings> = {
   separate_lights: {
     name: 'Lights that stay apart', hint: '“Bed 1” and “Bed 2” count as one light unless “Bed” is listed. One name per line.',
   },
-  thermostat_low_battery: { name: 'Low thermostat battery', hint: 'Default: 20.', unit: '%' },
+  thermostat_low_battery: { name: 'Low thermostat battery', defaultNumber: DEFAULTS.lowBattery, unit: '%' },
   time_zone: { name: 'Time zone', hint: 'Like Europe/Paris.', empty: 'As in Home Assistant', rare: true },
   pages: {
     name: 'Room panel links', rare: true,

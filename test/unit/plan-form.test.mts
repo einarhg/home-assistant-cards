@@ -281,6 +281,11 @@ test('furniture is put down, dragged, turned and measured, and every symbol has 
   type(form, 'wide', '2.5');
   type(form, 'plan/floors/0/furniture/0/mirror', 'on', true);
   assert.deepEqual(floorOf(form).furniture, [{ symbol: 'sofa', at: [200, 300], turn: 90, size: [250, 90], mirror: true }]);
+  type(form, 'deep', '1.2');
+  type(form, 'wide', '');
+  assert.equal(floorOf(form).furniture![0]!.size![1], 120);
+  type(form, 'deep', '');
+  assert.equal(floorOf(form).furniture![0]!.size, undefined);
   type(form, 'plan/floors/0/furniture/0/turn', '45');
   form.act({ do: 'turn', by: '-90' });
   assert.equal(floorOf(form).furniture![0]!.turn, 315);

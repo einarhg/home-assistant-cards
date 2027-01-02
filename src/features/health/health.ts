@@ -1,3 +1,4 @@
+import { DEFAULTS } from '../../home/defaults.ts';
 import { areaName, freshNumber, stateOf } from '../../core/ha.ts';
 import type { HassStates, HassRegistry, HassState } from '../../core/ha.ts';
 import type { HistoryResult } from '../../core/history.ts';
@@ -26,7 +27,7 @@ export interface Finding {
 }
 
 /** From how many percent down a battery is low, unless the home says otherwise. */
-const LOW = 20;
+const LOW = DEFAULTS.lowBattery;
 function lowBattery(id: string, s: HassState, level: number) {
   if (s.attributes?.device_class !== 'battery') return;
   if (id.startsWith('binary_sensor.') && s.state === 'on') return 'low';

@@ -25,8 +25,9 @@ export function newFloor(id: string, name: string, [w, h]: readonly [number, num
 
 /** Asks how large the home is, and draws the walls round it. */
 export class FirstFloor {
-  private wide = '10';
-  private deep = '8';
+  private readonly defaults = { wide: 10, deep: 8 };
+  private wide = '';
+  private deep = '';
 
   input({ name, value }: FormField) {
     if (name !== 'wide' && name !== 'deep') return false;
@@ -35,7 +36,8 @@ export class FirstFloor {
   }
   /** The metres, once both are numbers that a home can have. */
   private get size() {
-    const [wide = 0, deep = 0] = [decimalNumber(this.wide), decimalNumber(this.deep)];
+    const side = (name: 'wide' | 'deep') => this[name].trim() ? decimalNumber(this[name]) ?? 0 : this.defaults[name];
+    const wide = side('wide'), deep = side('deep');
     return Math.min(wide, deep) >= 1 && Math.max(wide, deep) <= 100 ? [wide, deep] as const : undefined;
   }
   /** Nothing while the size makes no sense. */
@@ -47,7 +49,7 @@ export class FirstFloor {
   }
   html(what: string) {
     const side = (name: 'wide' | 'deep', label: string) => html`<label>${label}<span class="unit"><input name=${name} inputmode="decimal" autocomplete="off"
-      .value=${this[name]}><span>m</span></span></label>`;
+      placeholder=${this.defaults[name]} .value=${this[name]}><span>m</span></span></label>`;
     return html`<div class="room"><div class="two">${side('wide', say('Width'))}${side('deep', say('Depth'))}</div>
       <nav class="btns"><button class="btn go" data-do="new-floor" ?disabled=${!this.size}>${what}</button></nav></div>`;
   }

@@ -1,5 +1,6 @@
 // What the settings of a room are called.
 
+import { DEFAULTS } from '../../../home/defaults.ts';
 import type { RoomSettings } from '../../../home/settings.ts';
 import type { LabelsOf } from './label.ts';
 
@@ -41,7 +42,7 @@ export const ROOM: LabelsOf<RoomSettings> = {
   favourite_scenes: { name: 'Scenes to show first', add: 'Add a scene', inside: SCENE },
   outdoor: { name: 'Outdoor space' },
   roofed: { name: 'Covered', when: isOutdoor },
-  railing_height: { name: 'Height of its railing', hint: 'Empty for glass or bars.', unit: 'm', when: isOutdoor },
+  railing_height: { name: 'Height of its railing', defaultNumber: DEFAULTS.railingHeight, hint: 'Empty for glass or bars.', unit: 'm', when: isOutdoor },
   shower: { name: 'Show steam while somebody showers', hint: 'It goes by the humidity.' },
   alarm: {
     name: 'Wake-up alarm', add: 'Set it up', inside: ALARM,

@@ -1,18 +1,16 @@
 // A TV on the plan whose settings say which way it faces: its screen, and the light it throws on the floor while it is on.
 // Any other TV is part of the home's own drawing, if it is drawn at all.
 
+import { DEFAULTS } from '../../home/defaults.ts';
 import type { Device } from '../../home/home.ts';
 
 type Tv = Device<'tv'>;
 type DrawnTv = Tv & { at: NonNullable<Tv['at']>; turn: number };
 
-/** How wide a screen usually is, in metres. */
-const USUAL_WIDTH = 1.3;
-
 export const isDrawn = (tv: Tv): tv is DrawnTv => !!tv.at && tv.turn !== undefined;
 
 const placeOf = ({ at, turn }: DrawnTv) => `translate(${at[0]} ${at[1]}) rotate(${turn})`;
-const widthOf = ({ width }: DrawnTv, unitsPerMetre: number) => width ?? USUAL_WIDTH * unitsPerMetre;
+const widthOf = ({ width }: DrawnTv, unitsPerMetre: number) => width ?? DEFAULTS.tvWidthMetres * unitsPerMetre;
 
 /** For every `tvLight`, once in a drawing. The light is strongest at the screen, and there is none behind it. */
 export const TV_LIGHT = `<defs><clipPath id="tvfront"><rect x="-70" y="3" width="140" height="200"/></clipPath>

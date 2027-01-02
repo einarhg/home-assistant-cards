@@ -27,9 +27,9 @@
 <div class="room">
 <div class="two">
 <label>Width<span class="unit">
-<input autocomplete="off" inputmode="decimal" name="wide"><span>m</span></span></label>
+<input autocomplete="off" inputmode="decimal" name="wide" placeholder="10"><span>m</span></span></label>
 <label>Depth<span class="unit">
-<input autocomplete="off" inputmode="decimal" name="deep"><span>m</span></span></label></div>
+<input autocomplete="off" inputmode="decimal" name="deep" placeholder="8"><span>m</span></span></label></div>
 <nav class="btns">
 <button class="btn go" data-do="new-floor">Draw the outer walls</button></nav></div></div>
 <div class="save">

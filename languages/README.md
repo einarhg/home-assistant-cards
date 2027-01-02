@@ -66,8 +66,9 @@ until it is, and a test finds the ones that nothing uses any more.
 - **Ask for it when it is drawn.** What `say` gives can't be kept in a constant of a file: when that runs, nobody knows the language yet.
   A table of texts has the English ones, with the type `Word`.
 - **Decide by what a device reports,** never by the word that is shown for it.
-- **A few words below a field.** Say what somebody needs to choose, and nothing that the name says already: "Default: 5.", "Made by a blueprint." At most
+- **A few words below a field.** Say what somebody needs to choose, and nothing that the name says already: "Made by a blueprint." At most
   two short sentences. How it all works belongs in the docs.
+- **Numeric defaults.** Use `defaultNumber` on the label to show the fallback in an empty field. Keep the number out of the translated hint.
 - **Whole sentences.** Pieces that are put together in English come in another order elsewhere. A text for each case is better than one with
   a hole for a word.
 - **What a device says** goes through `humanize` or `sayWord`. They know the usual words, and leave the others as they are.

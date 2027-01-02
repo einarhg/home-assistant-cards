@@ -276,7 +276,7 @@
 <button class="btn" aria-expanded="false" data-at="plan/floors/0/rooms/living/lamps/1/icon" data-do="f-open">Choose</button></div></div></div></div>
 <div class="field">
 <label><span>How far it shines</span><span class="unit">
-<input aria-describedby="hint-plan/floors/0/rooms/living/lamps/1/glow" autocomplete="off" inputmode="decimal" name="plan/floors/0/rooms/living/lamps/1/glow"><span>m</span></span></label>
+<input aria-describedby="hint-plan/floors/0/rooms/living/lamps/1/glow" autocomplete="off" inputmode="decimal" name="plan/floors/0/rooms/living/lamps/1/glow" placeholder="0"><span>m</span></span></label>
 <p id="hint-plan/floors/0/rooms/living/lamps/1/glow" class="hint">About 3 m for a ceiling lamp, 1.3 m for a small one. 0 for none.</p></div>
 <div class="field">
 <div aria-label="Colours of its bulbs" role="group"><span>Colours of its bulbs</span>
