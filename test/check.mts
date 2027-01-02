@@ -7,6 +7,8 @@
 //   node test/check.mts --update        types, then accept the current output as the new snapshots
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { availableParallelism } from 'node:os';
+import { shardOf, textWorkers } from './scheduling.mts';
 import { hasHome } from '../config/load.mts';
 import { makeModules } from '../tools/modules.mts';
 
@@ -53,7 +55,7 @@ async function all(jobs: Promise<void>[]) {
   return failed.length;
 }
 
-/** The two text sweeps share the available browsers with the home checks. */
+/** On smaller machines the two text sweeps share the same page budget. */
 async function oneByOne(...scripts: string[]) {
   const failed: string[] = [];
   for (const script of scripts) await run(script).catch((error: Error) => failed.push(error.message));
@@ -61,7 +63,9 @@ async function oneByOne(...scripts: string[]) {
 }
 
 if (/check\.mts$/.test(process.argv[1] ?? '')) {
-  const full = !flags.length, local = process.env.CARDS_TEST_LOCAL === '1' && hasHome('local');
+  const shard = shardOf(flags);
+  const full = flags.length === (shard ? 1 : 0);
+  const local = process.env.CARDS_TEST_LOCAL === '1' && hasHome('local');
   if (local) await makeModules('local');
   // First what only needs the processor. The browser tests press and hold, so nothing else runs beside them.
   const quick = [
@@ -69,14 +73,18 @@ if (/check\.mts$/.test(process.argv[1] ?? '')) {
     run(tsc, '-p', 'tsconfig.node.json'),
     run('tools/build.mts'),
   ];
-  if (full) quick.push(run('--test', 'test/unit/*.test.mts'));
+  if (full && shard !== 2) quick.push(run('--test', 'test/unit/*.test.mts'));
   if (await all(quick)) process.exit(1);
   let failed = await all([run('test/run.mts', ...flags)]);
-  if (full) {
+  // The first shard also checks the homes and unusual names. The other runs the longer language sweep.
+  if (full && shard === 2) {
+    failed += await all([run('test/languages.mts')]);
+  } else if (full) {
     const homes = ['example', 'studio', 'townhouse', ...(local ? ['local'] : [])];
+    const sweeps = shard ? ['test/names.mts'] : ['test/languages.mts', 'test/names.mts'];
     failed += await all([
       run('test/collections.mts'),
-      oneByOne('test/languages.mts', 'test/names.mts'),
+      ...(textWorkers(availableParallelism()).parallel ? sweeps.map((script) => run(script)) : [oneByOne(...sweeps)]),
       ...homes.map((home) => run('test/homes.mts', home)),
     ]);
   }

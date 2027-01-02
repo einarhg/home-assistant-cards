@@ -5,7 +5,6 @@
 //   SEED=7 node test/outside.mts   the same with other nonsense
 
 import assert from 'node:assert/strict';
-import { availableParallelism } from 'node:os';
 import { everyScenario } from './every-scenario.mts';
 import type { Extra, States } from './harness.ts';
 import { prepare } from './page.mts';
@@ -40,7 +39,7 @@ function odd(value: unknown, random: Random, depth = 0): unknown {
 }
 const seedOf = (text: string) => [...text].reduce((sum, letter) => Math.imul(sum, 31) + letter.charCodeAt(0), SEED);
 
-const { scenarios, problems: found } = await everyScenario(process.argv.slice(2), Math.max(2, Math.min(8, Math.floor(availableParallelism() / 4))), async (page, { card, fixture, sc }, problem) => {
+const { scenarios, problems: found } = await everyScenario(process.argv.slice(2), async (page, { card, fixture, sc }, problem) => {
   const [tag, config, states, extra = {}, prep = []] = await prepare(page, fixture, sc);
   /** What the card says by itself when it can't be drawn: one scenario is about that. */
   const before = await page.evaluate(async (args) => {

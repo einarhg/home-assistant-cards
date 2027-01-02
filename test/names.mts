@@ -7,14 +7,10 @@
 //   node test/names.mts                    every card (run npm run build first)
 //   node test/names.mts floorplan-panel    only this one
 
-import { availableParallelism } from 'node:os';
 import { everyScenario } from './every-scenario.mts';
 import { everyText } from './every-text.mts';
 import type { Extra } from './harness.ts';
 import { prepare } from './page.mts';
-
-/** Pages at the same time. It runs beside the tests that press and hold, so few. */
-const PAGES = Math.max(2, Math.min(8, Math.floor(availableParallelism() / 4)));
 
 /** The end of every name and text. Its tag is one that no card has. */
 const AWKWARD = ` <x-name a="b">&'`;
@@ -50,7 +46,7 @@ const look = (name: string) => {
 };
 
 let whole = 0;
-const { scenarios, problems } = await everyScenario(process.argv.slice(2), PAGES, async (page, { fixture, sc }, problem) => {
+const { scenarios, problems } = await everyScenario(process.argv.slice(2), async (page, { fixture, sc }, problem) => {
   const [tag, config, states, extra, prep] = await prepare(page, fixture, sc);
   const { settings, ...around } = awkward(extra ?? {}) as Extra & { settings?: object };
   const hass = { ...around, ...(settings && { settings: { ...settings, texts } }) };

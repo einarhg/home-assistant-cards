@@ -151,6 +151,11 @@ setup guide's minimum Home Assistant version with Marketplace metadata and valid
 
 Run `npm run build` before invoking individual browser scripts. Tests use fixtures and do not send commands to a live home.
 
+Cards with many behaviour checks can use a larger share of the same browser page limit.
+Timing-sensitive Chromium checks finish before the home and text checks start. With at least 12 logical processors
+available to Node, the language and unusual-name checks run side by side. Each uses up to eight pages. On smaller
+machines they run in turn. The log gives elapsed seconds for each command. Parallel times overlap.
+
 ### Review snapshots
 
 [Fixtures](../test/fixtures/) define scenarios: a home, its states, and what to tap first. Most start from
@@ -160,6 +165,9 @@ comments, and with the attributes of each element in one order. And for every ta
 [the elements that it changed](../test/changes.ts): how many went and came, and the first of them. Its pages ask for less
 movement, so that nothing is recorded halfway: what moves has behaviour checks. In those, the weather behind the plan is painted but hidden, unless a
 check has `moves`: a browser without a graphics card would be busy with nothing else.
+
+The runner chooses controls in fixture order. It sends a scenario to the browser once for up to six controls, each
+with its own copy of the inputs and a fresh card. Groups with long waits start early and results keep their original order.
 
 1. List the changed snapshots from the test log. The runner writes `.new` files beside the baselines in `test/snapshots/`.
 2. Before accepting anything, review every candidate against its baseline with `git diff --no-index -- <baseline> <baseline>.new`.
@@ -178,10 +186,14 @@ card that listens on its shadow root.
 a style that depends on something else on the page (`:has`), or glass: Firefox gets no blur, so what lies over text has to be solid
 there. Checks that drag with a finger or ask for less movement are skipped in Firefox.
 
-[GitHub Actions](../.github/workflows/test.yml) runs the two engines independently on pushes to main and on pull
-requests. For the same Firefox build locally use `npx playwright install firefox` and
-`npm run test:behavior -- --firefox --bundled`. Chromium owns the snapshots and runs the full `npm test` suite,
-then the [accessibility](#accessibility-on-a-device) and [performance](#performance) checks. The isolated
+[GitHub Actions](../.github/workflows/test.yml) splits each browser's work between two machines on pushes to main
+and on pull requests. Each card stays on one machine, balanced by the number of behaviour checks. For the same
+Firefox build locally use `npx playwright install firefox` and `npm run test:behavior -- --firefox --bundled`.
+Chromium owns the snapshots. Its first half also runs unit, home, collection, unusual-name,
+[accessibility](#accessibility-on-a-device) and [performance](#performance) checks, and the structure, the short round of
+[the device check](#on-a-real-device) and two builds that have to be the same. The second checks every
+language, what stays behind (`lifecycle.mts`), nonsense from outside, the names of controls and the climate strategies. Use `npm test -- --shard=1/2` or `npm test -- --shard=2/2` to reproduce either half of the main suite.
+Plain `npm test` runs both halves together as before. The isolated
 [Core test](#home-assistant-core) runs separately on Linux.
 
 All of this runs in the newest browsers. Before you use CSS that is newer than what [the guide promises](setup.md), change the promise

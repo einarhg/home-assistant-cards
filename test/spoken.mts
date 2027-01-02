@@ -4,14 +4,12 @@
 //   node test/spoken.mts      (run npm run build first)
 
 import assert from 'node:assert/strict';
-import { availableParallelism } from 'node:os';
 import { everyScenario } from './every-scenario.mts';
 import { prepare } from './page.mts';
 
 const CARDS = ['fancy-cards', 'floorplan-panel', 'home-health', 'home-settings', 'laundry-panel', 'lights-panel', 'robot-panel'];
-const pages = Math.max(2, Math.min(8, Math.floor(availableParallelism() / 4)));
 
-const { scenarios, problems } = await everyScenario(CARDS, pages, async (page, { fixture, sc }, problem) => {
+const { scenarios, problems } = await everyScenario(CARDS, async (page, { fixture, sc }, problem) => {
   const args = await prepare(page, fixture, sc);
   const found = await page.evaluate(async (args) => {
     await window.mount(...args);

@@ -7,7 +7,6 @@
 //   node test/languages.mts                    every card (run npm run build first)
 //   node test/languages.mts floorplan-panel    only this one
 
-import { availableParallelism } from 'node:os';
 import { FILES, LANGUAGES } from '../src/core/languages.ts';
 import { cap } from '../src/core/text.ts';
 import { isRecord } from '../src/home/rules.ts';
@@ -17,9 +16,6 @@ import { everyScenario } from './every-scenario.mts';
 import { everyText, TEXTS } from './every-text.mts';
 import type { Extra } from './harness.ts';
 import { prepare } from './page.mts';
-
-/** Pages at the same time. It runs beside the tests that press and hold, so few. */
-const PAGES = Math.max(2, Math.min(8, Math.floor(availableParallelism() / 4)));
 
 /** The made-up language: the English texts in the wide letters of Japanese type, which nothing else on the screen has. */
 const wide = (text: string) => text.replace(/\{[^}]*\}|[A-Za-z]/g, (part) => (part.length > 1 ? part : String.fromCharCode(part.charCodeAt(0) + 0xfee0)));
@@ -85,7 +81,7 @@ const shown = () => {
   return found;
 };
 
-const { scenarios, problems } = await everyScenario(process.argv.slice(2), PAGES, async (page, { card, fixture, sc }, problem) => {
+const { scenarios, problems } = await everyScenario(process.argv.slice(2), async (page, { card, fixture, sc }, problem) => {
   const [tag, config, states, extra = {}, prep] = await prepare(page, fixture, sc);
   const { settings, ...around } = extra as Extra & { settings?: Settings };
   const draw = async (language: string, texts = settings?.texts) => {

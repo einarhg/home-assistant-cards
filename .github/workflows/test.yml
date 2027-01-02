@@ -27,6 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [firefox, webkit]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -35,7 +36,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install ${{ matrix.engine }}
-      - run: npm run test:behavior -- --${{ matrix.engine }} --bundled
+      - run: npm run test:behavior -- --${{ matrix.engine }} --bundled --shard=${{ matrix.shard }}/2
 
   frontend:
     runs-on: ubuntu-latest
@@ -67,8 +68,12 @@ jobs:
 
   cards:
     runs-on: windows-latest
-    # The same work takes 9 minutes on one of GitHub's machines and more than 15 on another.
-    timeout-minutes: 30
+    # The same work takes twice as long on one of GitHub's machines as on another.
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -78,19 +83,28 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium
       - run: npm run test:architecture
-      - run: npm test
+        if: matrix.shard == 1
+      - run: npm test -- --shard=${{ matrix.shard }}/2
       - run: node test/accessibility.mts
+        if: matrix.shard == 1
       - run: node test/performance.mts
+        if: matrix.shard == 1
       - run: node test/device.mts --check
+        if: matrix.shard == 1
       - run: node test/lifecycle.mts
+        if: matrix.shard == 2
       - run: node test/outside.mts
+        if: matrix.shard == 2
       - run: node test/spoken.mts
+        if: matrix.shard == 2
       - run: node test/integration/climate-strategies.mts
+        if: matrix.shard == 2
       - run: node test/reproducible-build.mts
+        if: matrix.shard == 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
-          name: engineering-measurements
+          name: engineering-measurements-${{ matrix.shard }}
           path: |
             test/out/architecture.json
             test/out/performance.json
@@ -102,7 +116,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: failure()
         with:
-          name: changed-snapshots
+          name: changed-snapshots-${{ matrix.shard }}
           path: test/snapshots/**/*.new
           if-no-files-found: ignore
           retention-days: 7
