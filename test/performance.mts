@@ -1,5 +1,9 @@
 // Synthetic recorder and a real mounted wall panel. Gate counts and retained resources, report machine-dependent times.
 import assert from 'node:assert/strict';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { arch, cpus, platform, release, totalmem } from 'node:os';
+import { gzipSync } from 'node:zlib';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { HOUR } from '../src/core/time.ts';
@@ -27,18 +31,34 @@ async function climate() {
     pending--;
     return reply;
   } };
+  const views = [];
   try {
-    for (const period of ['day', 'month', 'day', 'month'] as const) {
+    for (const [period, count] of [['day', 2], ['month', 175], ['day', 0], ['month', 0]] as const) {
       const start = performance.now(), before = requests, size = bytes;
       history.connect(hass, rooms);
       history.show(period);
       while (pending) await delay(2);
       assert.equal(Object.keys(history.history!.r).length, rooms.length);
-      console.log(period, { ms: +(performance.now() - start).toFixed(2), requests: requests - before, bytes: bytes - size });
+      assert.equal(requests - before, count);
+      const sample = { period, ms: performance.now() - start, requests: requests - before, bytes: bytes - size };
+      views.push(sample);
+      console.log(sample);
     }
-    assert.equal(requests, 2 + 1 + 174);
+    history.show('day');
+    history.forget();
+    history.connect(hass, rooms);
+    while (pending) await delay(2);
+    const beforeMonth = requests;
+    history.show('month');
+    assert.ok(requests > beforeMonth, 'the month must have started loading');
+    const dispatched = requests;
+    history.show('day');
+    while (pending) await delay(2);
+    console.log('Additional requests after leaving month', requests - dispatched);
+    assert.equal(requests, dispatched);
     assert.ok(peak <= 13); // twelve history samples and one statistics query
     console.log('Peak concurrent requests', peak);
+    return { views, peak, requestsAfterCancellation: requests - dispatched };
   } finally {
     history.forget();
   }
@@ -50,7 +70,18 @@ async function wall() {
     const errors: string[] = [];
     const page = await openPage(browser, readCards(), map, (text) => errors.push(text));
     const scenario = map.scenarios.find(({ name }) => name === 'weather-snowing-wind')!;
-    await page.evaluate((args) => window.mount(...args), await prepare(page, map, scenario));
+    const args = await prepare(page, map, scenario);
+    const first = await page.evaluate(async (args) => {
+      const start = performance.now(), mounted = window.mount(...args);
+      while (!document.body.firstElementChild?.shadowRoot?.querySelector('#root')) {
+        if (performance.now() - start > 10_000) throw Error('Map did not render');
+        await new Promise(requestAnimationFrame);
+      }
+      const elapsed = performance.now() - start;
+      await mounted;
+      return elapsed;
+    }, args);
+    console.log('First map render ms', first);
     const session = await page.context().newCDPSession(page);
     const sample = async () => {
       await session.send('HeapProfiler.collectGarbage');
@@ -81,22 +112,39 @@ async function wall() {
     const base = await sample();
     console.log('Chromium', browser.version(), 'after warmup', base);
     const times: number[] = [];
+    const retention = [];
     for (let day = 5; day <= 30; day += 5) {
       times.push(...await update(120));
-      console.log('Simulated day', day, await sample());
+      const resources = await sample();
+      retention.push({ day, ...resources });
+      console.log('Simulated day', day, resources);
     }
     times.sort((a, b) => a - b);
-    console.log('Synchronous update ms', { median: times[360], p95: times[684] });
+    const quantile = (p: number) => times[Math.ceil(p * times.length) - 1]!;
+    const updateMs = { median: (times[359]! + times[360]!) / 2, p95: quantile(0.95), samples: times.length };
+    console.log('Synchronous update ms', updateMs);
     const last = await sample();
     assert.deepEqual(errors, []);
     assert.ok(last.nodes < base.nodes + 1000);
     assert.ok(last.listeners < base.listeners + 100);
     assert.ok(last.heap < base.heap + 8 * 1024 ** 2);
     assert.ok(last.pixels <= base.pixels * 2);
+    return { browser: browser.version(), firstMapRenderMs: first, updateMs, warmup: base, retention, final: last, errors };
   } finally {
     await browser.close();
   }
 }
 
-await climate();
-await wall();
+const bundle = readFileSync('dist/home-cards.js');
+const artifact = { raw: bundle.length, gzip: gzipSync(bundle).length, sha256: createHash('sha256').update(bundle).digest('hex') };
+console.log('Bundle bytes', artifact);
+assert.ok(artifact.gzip <= 500_000, 'gzip bundle budget');
+const report = {
+  schemaVersion: 1,
+  environment: { platform: platform(), release: release(), arch: arch(), cpu: cpus()[0]?.model, memoryBytes: totalmem(), node: process.version },
+  artifact,
+  climate: await climate(),
+  wall: await wall(),
+};
+mkdirSync('test/out', { recursive: true });
+writeFileSync('test/out/performance.json', JSON.stringify(report, null, 2) + '\n');

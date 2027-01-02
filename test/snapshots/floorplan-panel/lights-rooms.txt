@@ -34,7 +34,9 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
@@ -451,7 +453,7 @@
 <button class="btn round lamp dis" aria-label="Desk strip is offline" data-i="5" data-n="2" data-rooms="lamp" disabled="" style="--c:rgb(255,200,97)" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button>
 <button class="btn round lamp" aria-label="Lamp on" data-i="5" data-n="3" data-rooms="lamp" style="--c:rgb(255,200,97)" title="Lamp">
-<ha-icon icon="mdi:desk-lamp"></ha-icon></button></span></div>
+<ha-icon icon="mdi:desk-lamp"></ha-icon></button><small>1 unavailable</small></span></div>
 <div class="lvb on" data-i="1" data-rooms="bar" style="--lc:255,189,86;--lp:51%"><b></b>
 <button class="btn round lvb-i on" aria-label="Living room lights off" data-i="1" data-rooms="switch" style="--c:rgb(var(--lc))">
 <ha-icon icon="mdi:sofa"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">Living room</span><span class="lvb-v">51%</span><span class="lvb-b">
@@ -548,7 +550,7 @@
 <div id="lights-all" class="lt">
 <button class="btn wide on" aria-expanded="true" data-overlay="lights"><span class="mix" aria-hidden="true"><i style="--h:50%;--c:255,161,40"></i><i style="--h:51%;--c:255,189,86"></i><i style="--h:47%;--c:255,179,68"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:0%;--c:255,200,140"></i><i style="--h:1%;--c:255,200,97"></i></span><span><b>Back to the map</b><small>10 lamps on · 1 light unavailable</small></span>
 <ha-icon icon="mdi:floor-plan"></ha-icon></button>
-<button class="btn wide" aria-label="Turn off every light in the home" data-rooms="alloff">
+<button class="btn wide" data-rooms="alloff">
 <ha-icon icon="mdi:power"></ha-icon><span><b>All off</b><small>Whole home</small></span></button></div>
 <div id="lights-room" class="card lt">
 <div class="rh" style="--g:rgb(255,161,40)">
@@ -561,7 +563,7 @@
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,161,40;--lp:50%"><b></b>
 <button class="lvb-i" aria-label="Toggle Kitchen lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Kitchen brightness" aria-valuenow="50" role="slider" tabindex="0">All lights</span><span class="lvb-v">50%</span></div></div>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="All lights · Kitchen brightness" aria-valuenow="50" role="slider" tabindex="0">All lights</span><span class="lvb-v">50%</span></div></div>
 <div class="scn" aria-label="Scenes" role="group">
 <button class="btn" data-e="scene.demo_kitchen_natural_light" data-light="scene">Natural light</button>
 <button class="btn" data-e="scene.demo_kitchen_chill_2" data-light="scene">Chill</button></div></div>
@@ -587,7 +589,10 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
@@ -612,7 +617,7 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Bright</div>
 [3] data-overlay=close ""
-  tap 1: html -120 +7 19a8786a
+  tap 1: html -121 +7 b9e2924d
     - <div id="sum2" class="s2">Hold a lamp for controls</div></div>
     + <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     - <div id="stage" class="stage covered">
@@ -694,7 +699,7 @@
 [32] data-n=0 data-i=7 data-rooms=lamp ""
   tap 1: call light.turn_off {"entity_id":["light.demo_outdoor_stringlight"]}
 [33] data-overlay=lights "Back to the map 10 lamps on · 1 light unavailable"
-  tap 1: html -120 +7 19a8786a
+  tap 1: html -121 +7 b9e2924d
     - <div id="sum2" class="s2">Hold a lamp for controls</div></div>
     + <div id="sum2" class="s2">22.1° inside · 6° outside</div></div>
     - <div id="stage" class="stage covered">

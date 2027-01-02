@@ -1,11 +1,13 @@
 # Testing and releasing
 
 The rules for changes are in [AGENTS.md](../AGENTS.md). How the code is organised is in
-[architecture.md](architecture.md).
+[architecture.md](architecture.md). See the [engineering quality standard](engineering-quality.md) for acceptance
+criteria and baseline measurements.
 
 ## Try it
 
-Use Node.js 24 from the repository root. This example uses a POSIX shell.
+Use Node.js 24 from the repository root. CI and release verification use the exact version in
+`.node-version`. This example uses a POSIX shell.
 
 ```sh
 npm ci
@@ -25,6 +27,10 @@ Check `$LASTEXITCODE` before drawing the example. Keep [a separate log per run](
 | `npm test` | Type checks, build, unit tests, Chromium and home checks under [Tests](#tests) |
 | `npm run test:accessibility` | [Accessibility checks and offline test page](#accessibility-on-a-device) |
 | `npm run test:performance` | [Climate history and wall panel measurements](#performance) |
+| `node test/lifecycle.mts` | Gives cards forty other accounts and connections, and looks for subscriptions, listeners and timers that stay, after `npm run build` |
+| `node test/outside.mts` | Draws every scenario with nonsense in the states and answers of Home Assistant. `SEED=7` before it gives other nonsense |
+| `node test/spoken.mts` | Checks that the name of every control has the words in it that stand on it, after `npm run build` |
+| `node test/device.mts` | [Measures the cards on a real device](#on-a-real-device), after `npm run build` |
 | `npm run build` | Makes `dist/home-cards.js` |
 | `npm run settings -- check local` | Validate a local [settings folder](../config/README.md#folders) |
 | `npm run settings -- inspect local` | [Machine-readable diagnostics](../config/README.md#inspect-before-saving) without live access |
@@ -44,23 +50,54 @@ It checks Chromium's accessibility tree for the name, role and current slider va
 visual zoom and one command per emulated tap and key press. The room form also has keyboard and reflow checks
 in the browser suite. Browser emulation cannot confirm how a screen reader speaks or how a device handles gestures.
 
-Open the generated file locally on the device under test. It uses fictional lights and square icon placeholders.
-It blocks network connections and logs commands above the panel without changing any real or simulated lights.
+Open the generated file locally on the device under test. It has the Lights card, the Home Map and the settings of a made-up home, with square
+icon placeholders. Lights answer a command as real ones do. It blocks network connections and logs commands below the card. The room panel
+isn't in it: [it is for a fixed screen](engineering-quality.md#what-comes-next).
 
-1. At 400% desktop zoom from 1280 CSS pixels, check that the room list fits without horizontal scrolling.
-   Tab through the controls. Focus must be visible. Arrow Left on the Kitchen slider should log one command at 98%.
+1. At 400% desktop zoom from 1280 CSS pixels, check that each page fits without horizontal scrolling.
+   Tab through the controls. Focus must be visible. On Lights, Arrow Left on the Kitchen slider should log one command at 98%.
 2. With VoiceOver, NVDA or TalkBack, navigate by control. Check for “Kitchen lights off” as a button and
    “Kitchen brightness” as a slider at 100. Activate the button and listen for one announcement from the output.
+   On the Home Map open a room, change its light and close it. In the settings open a room and go back.
 3. With the reader off on a touch device, reload, tap the same button and check for one touch command.
    Swipe vertically through the rooms. Scrolling must leave the command count unchanged. Repeat in landscape.
 4. Record device, OS, browser, reader, zoom, input method and any missed or duplicate announcements or actions.
 
 ## Performance
 
-Run `npm run test:performance` separately with Chromium installed. It measures the climate model with twelve
+Run `npm run test:performance` separately with Chromium installed. It reports bundle size before and after gzip
+and the time from mounting to the first map frame. It checks requests for each cold and warm view and for leaving the month early. It measures the climate model with twelve
 thermostats and twelve temperature sensors, five-minute readings and 1 ms simulated transport. A cold month adds
 175 queries to the day's two (174 sample times and one statistics request). A return within the hour adds none.
 The test checks counts and concurrency. Times include generating the replies and vary by machine.
+
+### On a real device
+
+`node test/device.mts --old <another home-cards.js>` serves a made-up home to a device in the same network, such as a panel on
+a wall, and says which address to open there. After a tap on Start the page goes on by itself. Nothing is installed. Keep the screen
+on: a case during which it went dark counts as failed and comes again. Stopped and started again, it goes on where it was.
+
+It measures the room panel, the same with [plain glass](cards.md#room-panel) and the Home Map in snow, both builds in turn:
+
+- `start`: 30 loads each, from opening the page until the card is drawn. The room panel also with a round trip of 40 ms (`near`), and of 150 ms at
+  5 Mbps (`far`). Every load fetches the cards anew, without the browser's cache.
+- `use`: opening a page or sheet, a tap and a drag until the change is drawn, an update from Home Assistant, and the time between frames.
+  These taps come from the page. They leave out what the touch screen itself takes.
+- `touch`: somebody taps for a minute, which starts with the first tap. The page waits for that. How late a touch arrives, how far the finger slips, and which taps are lost.
+
+Results are in `test/out/device/summary.json`, in milliseconds. The same address with `/soak` runs until it is stopped and reports every ten
+minutes. `soak.jsonl` also says when the page was opened, hidden or closed, and when it went silent without a word, as one that crashes does.
+`--then-soak` goes on with that by itself after the measurements.
+`--check` tries a short round in Chromium on this computer.
+
+Run `node test/integration/climate-strategies.mts` to compare point samples with bounded one-day windows.
+The comparison uses the same thermostat sample times, includes unavailable readings and a retention boundary,
+and asserts that both strategies produce the same samples. It records request count, reply bytes, concurrency,
+local computation and modeled network time in `test/out/climate-strategies.json`. Network time models sequential
+batches with one round trip per batch and a shared throughput limit. It omits Home Assistant processing.
+Five-minute records cost 149,274 thermostat reply bytes with 174 point reads and 5,235,051 bytes with 29 windows.
+At 150 ms and 5 Mbps that models 2.49 s for points and 8.83 s for windows. Two-hour records cost 224,235 bytes
+with windows and favor them on the constrained profile. The cards retain point sampling for dense histories.
 
 A second check mounts the snowy Home Map, warms up for 48 hourly updates, then sends another 720. Every five
 simulated days it collects garbage and records retained heap, DOM nodes, listeners and canvas pixels. The final
@@ -77,6 +114,21 @@ It needs no credentials or HTTP listener. It uses real service calls, helpers, t
 light and simulated sensor changes. Allow a little over two minutes for both power thresholds.
 This job runs separately from the Node checks.
 
+### Authenticated frontend
+
+The frontend job uses the minimum Home Assistant version from the setup guide and the Core version pinned in CI.
+It provisions a disposable container, registers the single-file resource, onboards a fictional administrator and signs in
+a second account with ordinary permissions. Chromium verifies the initial settings view, mounts every card, checks
+access to settings and tests a settings write, stale edit refusal, resident WebSocket reconnection and reload.
+The same tab signs in as the resident and then as the administrator again, retaining card storage and checking write access.
+A second view mounts two copies of one washer. Both must fall back after a module throws, use the corrected module,
+bypass it in recovery mode and use it again on a normal load.
+An error or a rejection that nobody handled fails the check. `test/integration/rejections.mts` lists the few that Home Assistant's own
+frontend leaves behind, by version: they are printed and don't count. Add one only after showing that it isn't from the cards.
+The frontend job uploads its log for each version. To reproduce with Docker and Playwright Chromium installed,
+build first and run `node test/integration/frontend.mts 2026.12.3`. The test binds a random loopback port,
+generates temporary credentials and removes the container and its volumes on exit.
+
 What [a hot tub is doing](devices.md#what-a-hot-tub-is-doing) is worked out by its automation alone. `test/integration/hot-tub.json` has made-up draws and
 what it has to say to them. Change a rule in the blueprint, and add a case there.
 
@@ -87,6 +139,8 @@ Check the exit status. Read the summary and the excerpts needed to diagnose fail
 
 The default suite uses the three public examples. Set `CARDS_TEST_LOCAL=1` explicitly to include a private home
 in module and browser tests. Review the private code first. These checks can execute it in Node and in a browser.
+Documentation tests check relative Markdown links against tracked paths and headings. They also compare the
+setup guide's minimum Home Assistant version with Marketplace metadata and validate its settings version.
 
 | Stage | Checks | Focused run |
 |---|---|---|
@@ -136,8 +190,9 @@ there. Checks that drag with a finger or ask for less movement are skipped in Fi
 and on pull requests. Each card stays on one machine, balanced by the number of behaviour checks. For the same
 Firefox build locally use `npx playwright install firefox` and `npm run test:behavior -- --firefox --bundled`.
 Chromium owns the snapshots. Its first half also runs unit, home, collection, unusual-name,
-[accessibility](#accessibility-on-a-device) and [performance](#performance) checks. The second checks every
-language. Use `npm test -- --shard=1/2` or `npm test -- --shard=2/2` to reproduce either half of the main suite.
+[accessibility](#accessibility-on-a-device) and [performance](#performance) checks, and the structure, the short round of
+[the device check](#on-a-real-device) and two builds that have to be the same. The second checks every
+language, what stays behind (`lifecycle.mts`), nonsense from outside, the names of controls and the climate strategies. Use `npm test -- --shard=1/2` or `npm test -- --shard=2/2` to reproduce either half of the main suite.
 Plain `npm test` runs both halves together as before. The isolated
 [Core test](#home-assistant-core) runs separately on Linux.
 
@@ -178,7 +233,8 @@ Run `npm run release` without arguments to preview changes and version numbers. 
 
 A general release must still be at the tip of GitHub's `main` after testing. The checks include uncommitted languages,
 blueprints, Marketplace metadata and workflows. Tests interrupted by a signal fail the run. The tool tags the exact
-commit tested, and GitHub checks the tip again before publishing. Prereleases can use another branch.
+commit tested. GitHub validates the version, checks the tag against the tested checkout and repeats those checks
+after fetching the tag just before publishing. Stable releases must still be at the tip of main. Prereleases can use another branch.
 
 For a stable release, push first. The tool runs the [local checks](#tests) and waits for the full
 [GitHub test workflow](../.github/workflows/test.yml) to pass on the same `main` commit.

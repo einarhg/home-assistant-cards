@@ -28,7 +28,7 @@ All of it is one file, `dist/home-cards.js`, the same for every home. No home is
 | `src/home/` | The settings: what they may contain, where they live, and the home worked out from them |
 | `src/ui/` | The base card and what is drawn everywhere: level bar, buttons, colours, styles. Knows no device |
 | `src/devices/<kind>/` | How a kind of device behaves, with [a module for each integration](devices.md#writing-a-module) |
-| `src/features/<feature>/` | What people use in any home: lights, climate, covers, the alarm, cleaning, laundry, music, films, idle photos, warnings, health, the floor plan, setup |
+| `src/features/<feature>/` | What people use in any home: lights, climate, covers, the alarm, cleaning, laundry, music, films, idle photos, energy, warnings, health, the floor plan, setup |
 | `src/cards/<card>/` | The Lovelace cards: layout, taps, and which features are on the screen |
 | `languages/` | Every text in every language but English, [a file each](../languages/README.md) |
 | `config/` | Example homes, your own one, and the code that reads them |
@@ -44,10 +44,24 @@ every test run, along with brand names and written-out commands to devices outsi
 A device kind with little to know is one file, such as `devices/cover.ts`. The same boundary applies to these files.
 Cards pass choices such as brightness in percent, white in kelvin or a player action to typed command builders.
 Only devices translate these into service names and payloads. `devices/action.ts` resolves the command and confirmation key for a home’s buttons.
-The shared device contracts are in `devices/facts.ts`, what no machine may be sent is in `devices/strays.ts`, and the module loader in `devices/registry.ts`.
+The structure test reads TypeScript syntax to enforce layer boundaries, including type and lazy imports.
+It checks eager runtime imports and re-exports for cycles.
+
+The shared device contracts are in `devices/facts.ts` and what no machine may be sent is in `devices/strays.ts`.
+`home/modules.ts` loads private modules for each resolved configuration. The store binds that registry to
+the resolved home and its devices with a symbol. Object spreads preserve the binding, including film setup
+copies, while JSON serialization omits it. `devices/registry.ts` resolves the implementation from the
+requesting device or film setup. Only the store still displaying that configuration handles failure notifications.
+A device read from plain settings or from JSON has no binding and gets the basics without a word, so take devices from
+`this.home`. Settings that aren't saved yet become a home with `draftHome` in `features/setup/`, which uses the modules that run now.
 
 The settings store assigns sequence numbers to reads, queues writes and isolates listeners. One faulty
 card must leave its siblings able to start. The browser keeps a copy per viewer when Home Assistant supplies a user ID.
+`home/watch.ts` owns the settings event subscription. It retries failed subscriptions with backoff,
+refreshes after reconnect or visibility restoration and disposes the previous listener on connection replacement.
+A viewer change invalidates private caches and drafts, even between configuring a card and mounting it.
+A settings refresh by the same viewer preserves compatible drafts and checks edited values against their original version.
+A newer device request supersedes pending commands from its predecessor. Check the operation again after awaiting a response.
 The map keeps at most a week of local weather observations and the starting condition, even without recorder history.
 
 ## Inside a card
@@ -85,17 +99,27 @@ What goes wrong most often:
   times with `areaText` and `timeText`.
 - **Say that something worked only when Home Assistant accepted it:** `card.report(card.call(…), 'Done')`. It accepts a command for a robot that then does
   nothing, so say that it was asked.
+- **A button says by itself what it is for.** Whoever hears a list of buttons doesn't hear the row: "More about Front door", not "More". `heardNames` in
+  `features/device-list/rows.ts` tells two of a name apart by their room. What is written on the button is a part of that name.
 - **Name a room by its ID,** never by its light or its name: two rooms may share either.
-- **Climate history.** Keep at most one completed week and month per set of entities for an hour. Switching
-  periods cancels further batches. Changing entities or forgetting a home discards both. The last day still
+- **Climate history.** Each view keeps at most one completed week and month per set of entities for an hour.
+  `features/climate/earlier.ts` shares pending queries for the same period and entities on the same
+  connection, account and privilege level, when they begin within a minute of each other. Closing the last consumer stops further batches. Changing viewer,
+  connection, entities or home discards the cached results. The last day still
   refreshes independently. See the [performance check](development.md#performance).
 - **Late answers.** Use one `HistoryRequest` per history stream and a `ForecastFeed` for weather. Cancel requests and
   close subscriptions in `stop()`. An answer for the old settings must never reach the new view.
+  Settings, live states and weather use `stopSubscription` to handle an unsubscribe reply after the server has retired the subscription.
+  Mounted maps share a forecast only for the same connection, known viewer, privileges, weather entity and
+  forecast type. A new map receives the latest forecast. The last map to leave drops the data and cancels
+  the subscription and any scheduled retry. Anonymous maps have separate subscriptions.
 - **What moves on its own on the plan** gets a drawing for itself, or is a small box over the plan (`plan-view.ts`). Firefox paints a
   whole SVG again, on the processor, for every frame in which something in it moves: in the plan's own drawing, one glowing
   radiator kept a processor core busy. Animate `transform` and `opacity`, which the graphics card does. The furniture has a drawing for
   itself for the same reason: it holds still, and the light below it fades.
 - **For whoever asks for less motion** `stillCss` stops every animation of a card, so a new one needs no rule for it. What it says has to show without it.
+  The device may ask, or the screen's own switch, which gives its cards the attribute `still`. Code that moves something asks `still(el)` in `ui/still.ts`
+  for both. A card for a fixed screen (`fixedScreen`) doesn't go by the switch.
 - **What moves without an end** moves in steps on one beat (`ui/beat.ts`), never smoothly: a test looks for that. Browsers draw the whole screen
   again when anything on it is a step further, with the blur behind every card. One smooth glow made a wall panel draw 60 times a second,
   where the clouds need four. A glow (`breath`, `breathing`) works out how slow it has to be: no step may change it by a whole one of the
@@ -109,7 +133,9 @@ What goes wrong most often:
   breaks what homes have written needs a way over, like a setting.
 - **Unlocking** opens Home Assistant's own dialog (`canLock` in `ha.ts`). No card unlocks a door with a tap.
 - **Music:** hosts import `features/music/music.ts`. Files inside `features/music/` import each other directly, to avoid
-  circles.
+  circles. Each player view keeps recent music for five minutes. Matching panels share pending reads by
+  viewer, privileges, connection, player and module. Closing the last panel retires its read. The library
+  window owns its folder cache and search text and clears both on a change of owner or permanent removal.
 
 ## Drawing
 
@@ -138,6 +164,8 @@ The page stays between two drawings, and that has consequences:
   drag is cancelled goes back.
 - **Never write by hand where a template fills something in.** The next drawing fails. What changes every second, such as the time of a song,
   is empty in the template, and is filled in after each drawing.
+- **Pages that take turns** are kept with `cache(…)`, as on the room panel, so that one that comes back isn't built anew. What is the same behind all of
+  them stands outside it: a weather sky takes longer to paint than any page. Photos stay outside too, or they would be kept in memory.
 - **Another room in the same place:** its bar would slide there from the level of the room before. `keyed(room.id, …)` starts over.
 - **Spaces.** A line break between two parts of a template is a space where they stand in a line, and `:empty` isn't true with one inside. In
   flex and grid boxes and between blocks it is nothing. The snapshots leave spaces between elements out, so they don't notice.
@@ -183,6 +211,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Find the speaker to show | `playerNow` in `devices/player/` |
 | Find rooms and devices | `this.home`, `devicesOf`, `devicesIn`, `mainPlayer`, `actionsOn`, `floorOf` in `home/home.ts` |
 | Know which lights a room or the home has, and which go with a room's power button | `lightRow`, `lightRows`, `lampsOf` in `devices/light/room-lights.ts` |
+| Make a home of settings that aren't saved yet, for a preview | `draftHome` in `features/setup/draft-home.ts` |
 | Read a state, number or attribute | `stateOf`, `numberOf`, `attrOf`, `isMissing` in `core/ha.ts` |
 | Read a room's temperature and humidity, or the outside | `roomReadings`, `outsideReading` in `home/rooms.ts` |
 | Know what a robot or appliance does, in words | `readVacuum`, `readAppliance`, `noteOf`, `timeLeft` in `devices/` |
@@ -192,6 +221,8 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Keep a command from another machine's button, or from one that restarts the device | `isStray` and `otherMachine` in `devices/strays.ts`. For an appliance ask `offerOf`, `commandOf` and `choicesOf`, which do it |
 | Get everything Home Assistant has of a device, hidden entities too | `factsOf` in `devices/facts.ts` |
 | Know whether everything that guards the home is closed and answers | `isCalm` in `features/warnings/warnings.ts` |
+| Count what guards the home, or know whether one of these devices is at rest | `guards`, `isAtRest` in `features/warnings/guards.ts` |
+| List warnings by how urgent they are | `byUrgency` in `features/warnings/warnings.ts`. One about something that doesn't answer is `silent` |
 | List devices of any kind, each with its name, its facts, its buttons and what can be set on it | `deviceSections` in `features/device-list/rows.ts`, by room `devicesHtml` in `list.ts`. `DeviceControls` in `actions.ts` does what a tap on a row says |
 | Let a home set something on a device of no kind | `controlsOf`, `setCall` in `devices/other/controls.ts` |
 | Say when something was or will be | `momentText` in `core/time.ts` |
@@ -207,6 +238,7 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Look into a player's library | `askLibrary` in `devices/player/library.ts` |
 | Read what Home Assistant's media browser answers | `mediaItems` in `core/media.ts` |
 | Know which devices belong on Security or Energy | `tabOf`, `devicesOn` in `home/home.ts` |
+| Know how power flows in the home | `flowsOf` in `devices/other/` for the readings of a device, in one direction for every home, and `energyNow` in `features/energy/now.ts` for what they say together |
 | Read a power in any unit, or write one | `wattsOf`, `powerText` in `core/power.ts` |
 | Say how a lock, a detector or a cover is, with its icon, and what a cover is called | `readLock`, `detectorsOf`, `dangerOf`, `coverLook`, `coverName` in `devices/` |
 | Know what a hot tub is doing, or was | `readHeater` in `devices/heater/heater.ts`, `recordedSpells` and `spellsBetween` in `phase.ts`. [Its automation](../home-assistant/README.md#what-a-hot-tub-is-doing) works it out |
@@ -218,12 +250,16 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Command any other device: `card.call(...lightCall(ids, look))` | `switchLights`, `lightCall`, `sceneCall`, `coverCall`, `coverButtonCall`, `modeCall`, `lockCall`, and `playerCall` with those beside it, each in the folder or file of its kind in `devices/` |
 | Call an action and say how it went | `card.call`, `card.report`, `card.toast` in `ui/base-card.ts` |
 | Change the home's settings from a card | `homeStore.change` in `home/store.ts` |
+| Let somebody put a list in the settings in order | `sortHandle`, `data-sorts`, and the command `sort` in `features/setup/sorting.ts`. No buttons for up and down |
+| Offer something new under **Add** in the settings | `ADDS` in `features/setup/page/add.ts` |
+| Put parts of the settings page in the order in which a narrow page shows them | `Order` in `features/setup/page/order.ts`. Never move them with `order` alone: the keyboard follows the page |
 | Compose the settings report and search the directory of tools | `FirstPage` in `features/setup/page/first-page.ts`, `tasksHtml` in `tasks.ts`, and `searchHome` in `search.ts` for the names in a home |
 | Show the plan of the Home Map in the settings, or what a change would look like | `pictureHtml`, `roomPicture`, `comparison` in `features/setup/preview.ts`. The Home Map draws it: `PlanPreview` in `cards/floorplan-panel/preview.ts`, which can't call Home Assistant |
 | Keep changes from one page of the settings to the next until they are saved | `pending` and `stage` in `features/setup/page/editing.ts` |
 | Group settings fields and match their names in directory search | `features/setup/topics.ts`. Review and error links use `page/reveal.ts` |
 | Make a form for a part of the settings | `DraftForm` in `features/setup/form.ts`, or `ListForm` in `list-form.ts` for a list, and a line in `page/tasks.ts`. Its `fields.html('rooms/kitchen')` draws a field for each setting there, from the rules in `home/settings.ts` and the labels in `features/setup/fields/` |
 | Let somebody pick devices, buttons or modules of the home | A rule with `idOf('device')` in `home/settings.ts`. `optionsOf` in `features/setup/fields/choices.ts` has what there is, and `lists.ts` there draws a list of them in its order |
+| Know what a first version of the settings leaves to somebody, or put an answer in it | `Issue` in `features/setup/first/issues.ts`, `itemsOf` and `answered` in `answers.ts` there. Whether one is open, left for later or decided says `statusOf` in `first-version.ts`, and nothing else. `questionOf` makes a line of text of an issue. Never read one back out of its text |
 | Give something an ID from its name, which it keeps | `idFrom`, `withIds` in `features/setup/draft.ts` |
 | Let somebody pick an entity or an icon | `Fields.entity` in `features/setup/fields/fields.ts`, `picker.ts` there |
 | Read or change one place in the settings by its path, or say in words what it is | `valueAt`, `withValue`, `withoutItem`, `knownAt` in `features/setup/fields/paths.ts`, `placeName`, `changedPlaces` in `words.ts` |
@@ -269,6 +305,13 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Show a room's lights and scenes, and make them work | `roomMainHtml` for the bar with the scenes below it and `eachLampHtml` in `features/lights/room.ts`, `LightControls`, `SceneList` |
 | Show every room's light as a bar, and make it work | `features/lights/rooms.ts`, `RoomControls`. The standalone page is in `cards/lights-panel/` |
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
+| Run a request or a subscription once for all who want the same at that moment | `SharedWork` in `core/shared-work.ts`, with `sharedBy` for one of each connection or module. The key says for whom: put the viewer in it (`viewerScope`) |
+| Let what is picked last on a player win over a start that takes longer | `send` and `takeTurn` in `features/music/turns.ts` |
+| Say a text that leaves the home without the home's own words | `saidPlainly` in `core/say.ts` |
+| Know whether a player shows what was started | `isSame` in `features/films/same-film.ts` |
+| Know how a command went: accepted, refused, forbidden, or unknown because no answer came or something failed on the way | `tryService` in `core/ha.ts`. What is unknown is never sent again by itself |
+| Know whether the order of names in the settings is on the screen | `isOrdered` in `home/order.ts` |
+| Say where something is in the settings without a name that somebody wrote | `plainPath`, `problemLine` in `features/setup/plain-path.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, `daysOf` for the days of a forecast by the hour, and `ClimateHistory` for a day, week or month of the rooms' sensors and thermostats |
 | Read official weather warnings | `weatherAlerts` in `devices/weather-alerts.ts` |
 | Load the averages of hours long past, or what something was at some times | `hourlyAverages`, `statesAt` in `core/history.ts` |
@@ -291,7 +334,9 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Close a panel over a page | `ui/close.ts` |
 | Let the browser's Back go through the pages within a card | `Steps` in `ui/steps.ts` |
 | Know how much larger than usual a phone draws text | `textScale` in `ui/text-size.ts` |
-| Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for |
+| Let a small button on the plan take a finger beside it | `reachOf` in `features/floorplan/reach.ts` |
+| Pick a small thing on the plan in the settings | `listHtml` of a `Mode` in `features/setup/plan/mode.ts` |
+| Keep labels and buttons on the plan off each other | `makeRoom` in `features/floorplan/label-room.ts`, which `label-fit.ts` of the Home Map measures for. It remembers each state of the plan, and changes as few rules as it can: every change of a rule costs the browser a look at the style of the whole page |
 | Find a place in a room for something of a certain size, whatever the room's shape | `placeIn`, `largestIn` in `features/floorplan/in-room.ts` |
 | Write a room's name where a long word may have to go on in a second line | `nameHtml` in `ui/room-name.ts` |
 | Fill the screen, or fix something to it, clear of Home Assistant's top bar and a phone's camera and home bar | `pageHeight`, `TOP_EDGE` and `BOTTOM_EDGE` in `ui/styles.ts` |
@@ -330,7 +375,10 @@ when a part looks different from the others on its screen, and `readable` in `re
 
 For a household-defined tab use [collections](tabs.md#collections). `home/extensions.ts` checks references and contracts,
 `home/tabs.ts` selects visible tabs and `features/device-list/list.ts` draws shared sections. The host supplies its action buttons.
-`features/setup/inspect.ts` checks candidates without activating modules. A new kind of mistake gets a code in `home/diagnostics.ts`. Only add a specialized built-in tab when composition cannot express it.
+Module choices and entity roles for forms and inspection live in `features/setup/descriptors.ts`.
+`config/generated.mts` identifies untouched modules built from a home's source.
+`features/setup/inspect.ts` checks candidates without activating modules.
+Film blueprint inspection uses built-in descriptors only. It marks private capabilities unverified and omits inputs that depend on them. A new kind of mistake gets a code in `home/diagnostics.ts`. Only add a specialized built-in tab when composition cannot express it.
 
 - **A script, scene, switch or button on the screen:** `actions` in the settings. No code needed.
 - **A tab on the Home Map:** its name in `TABS` in `src/home/settings.ts`, its look and when it shows in `tabs-part.ts`, a place in the side
@@ -352,7 +400,9 @@ Hide it when the home has nothing for it, or make it one that a home has to pick
 
 ### Security and Energy
 
-They are a skeleton on purpose: one part (`device-tab-part.ts`) lists the devices that belong there, and [a home fills it](tabs.md) with its settings and its modules.
+The camera overlay uses `features/camera/view.ts` for the live Home Assistant card and `devices/camera.ts` for detection states. What a camera sees ends at the walls (`features/floorplan/view-cone.ts`), and `camera-cones.ts` draws it on the plan, on Security only.
+
+The tabs are a skeleton on purpose: one part (`device-tab-part.ts`) lists the devices that belong there, and [a home fills it](tabs.md) with its settings and its modules.
 Before you add code for one of them, ask whether a module can do it. What needs code is a section of its own, with a picture or a drawing:
 
 1. **What it reads** is a [kind of device](devices.md#a-new-kind-of-device), in `src/devices/`.
@@ -373,6 +423,75 @@ Before you add code for one of them, ask whether a module can do it. What needs 
 Move it to `src/core/`, `src/ui/`, `src/devices/` or `src/features/` in a commit of its own, use it in both cards, and
 delete the copies. If a card's snapshot changes because the shared version is slightly different, that is fine: say what
 changed.
+
+## Periodic updates
+
+Home Map owns its refresh clock. The header and side panel own their rotation and progress clocks.
+Room panel owns its one-second updates. Each uses `core/interval.ts` to keep repeated starts idempotent
+and releases its timer in `stop()`.
+
+In `cards/floorplan-panel/`, `layers.ts` decides what Back closes and whether anything is open.
+`selection.ts` owns the selected floor, open sheet and room last picked for Lights or Climate.
+Changing floors closes the sheet. Changing tabs leaves the last pick available. Resetting the
+home clears both and selects the configured floor or the first available one. Rooms without a
+shape appear in every floor's list. The card coordinates overlay cleanup, robot tracking and redraws.
+`light-preview.ts` applies temporary brightness to a copy of the displayed states and owns the delay
+after release. Resetting the map cancels that delay. In `cards/room-panel/`, `pages.ts` owns temporary
+page selection and equipment fallbacks. The card handles dashboard navigation and resets the selection
+when idle photos change.
+
+Room panel sliders own the pointer listeners returned by `dragLevel` or `dragBrightness`. A new
+drag, page transition, urgent warning or disconnect releases the previous listeners and cancels
+delayed feedback. Retiring a drag does not commit the value or run the normal release callback.
+
+Home Assistant assigns `preview` on dashboard elements. The browser harness sets it before card
+configuration. Home Map keeps its lighting controller in a JavaScript private field so the host
+cannot replace it.
+
+## Settings cache ownership
+
+The settings page decodes button datasets in `features/setup/page/action.ts` before changing editor state.
+Navigation may open a form or copy settings. Saving and discarding require their own explicit actions.
+`navigation.ts` derives the active section, return path, inherited topic and initial form actions.
+`pending.ts` keeps the edit base, staged settings and room to return to. Opening another form while
+changes are pending preserves that base. Resolving a merge rebases the draft. A viewer change creates
+a fresh draft owner. Validation, focus, clipboard access and writes stay outside these transitions.
+
+Each decision in `features/setup/page/conflicts.ts` belongs to one review. Typing, dragging or pressing
+a form control invalidates the review. If another client saves again, the next decision recomputes
+conflicts against the latest settings before accepting a preference. The page uses the outcome to
+update its draft or show the next question.
+
+The editor's `features/setup/page/persistence.ts` snapshots the original base and proposed document
+before asynchronous validation. Undo uses the last successful write as its expected base. The editor
+passes in its session-checked request function and a reload callback. Only a current session can start
+the reload or receive a result. The page owns busy state, error messages and success feedback.
+
+The page store resolves and publishes the home. `home/settings-io.ts` owns dashboard reads and writes,
+including the save queue, conflict checks and optional Home Assistant writer lock.
+An administrator request captures the viewer and connection generation before validation or queueing.
+Every request checks it before dispatch and after the reply. Replacing the connection or changing privileges
+invalidates pending writes even if privileges return. If the save response is interrupted, one read checks
+whether the requested settings are present. An inconclusive read preserves the original failure. Reload and
+compare the saved document before trying again. Without a shared lock another client can write between the
+last comparison and the save.
+
+The page store keeps its resolved home in memory and caches a successful configuration in the browser for
+an identified viewer. The cache key includes the viewer's account and administrator status. A change in
+either retires the previous settings read and clears the previous home and cache entry. Entries under the keys of 3.6.1
+and before are removed. A connection failure
+can still use the working copy for the same viewer. An unidentified viewer reads settings from Home Assistant
+and can use the current page's in-memory copy.
+Once replaced, a connection cannot reclaim the store through a later update from an old card. The card
+asks `homeStore.isRetired` before it takes such an update, draws with it or sends a command. A check for
+newer cards ends with the connection that asked for it.
+
+## Film shelf requests
+
+The current viewer, administrator status and connection own the pending film lists. Menus and the
+preloader share a request for the same film setup. Resetting a menu releases its interest and clears
+its interaction timer. A menu that is put back has the last posters at once. The final consumer leaving prevents the pending result from replacing posters.
+The browser poster key includes the viewer, privilege and playback configuration.
 
 ## Known exceptions
 

@@ -8,6 +8,21 @@ const script = (preset: string) => `script.demo_movie {"preset":"${preset}"}`;
 
 export const films: Behavior[] = [
   {
+    name: 'a room rename keeps the draft and a helper change prevents writing to the new helper', scenario: 'films-off',
+    async check(page) {
+      await page.locator('[data-a=edit]').click();
+      const slider = page.getByRole('slider', { name: 'Hallway' });
+      await slider.press('End');
+      await page.evaluate(() => window.changeHome({ 'rooms.kitchen.name': 'Galley' }));
+      assert.equal(await slider.getAttribute('aria-valuenow'), '100');
+      await page.evaluate(() => window.changeHome({ 'films.levels': 'input_text.other' }));
+      await page.getByText('Settings changed elsewhere. Cancel and reopen to load them.').waitFor();
+      assert.ok(await page.locator('[data-a=save]').isDisabled());
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+      await page.locator('[data-a=cancel]').click();
+    },
+  },
+  {
     name: 'a helper too short for both presets leaves the draft on screen', scenario: 'films-off',
     async check(page) {
       await page.evaluate(() => {
@@ -153,7 +168,7 @@ export const filmShelf: Behavior[] = [
     async check(page) {
       await page.evaluate(() => {
         const { card } = window.testCard();
-        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject(new Error('No')); } } as never;
+        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject({ code: 'service_validation_error', message: 'No' }); } } as never;
       });
       await page.locator('button.poster').nth(2).click();
       await page.waitForFunction(() => window.calls.length && !window.testCard().root.querySelector('[aria-busy=true]'));
@@ -202,7 +217,7 @@ export const filmShelf: Behavior[] = [
       await setState(page, START_LIGHTS, 'on');
       await page.evaluate(() => {
         const { card } = window.testCard();
-        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject(new Error('No')); } } as never;
+        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject({ code: 'service_validation_error', message: 'No' }); } } as never;
       });
       assert.deepEqual(await start(5), ['media_player']);
     },
@@ -280,7 +295,7 @@ export const filmShelf: Behavior[] = [
         let refuses = 2;
         card.hass = { ...card.hass, callService: (...call: unknown[]) => {
           const sent = callService(...call);
-          return call[1] === 'play_media' && refuses-- > 0 ? Promise.reject(new Error('unauthorized')) : sent;
+          return call[1] === 'play_media' && refuses-- > 0 ? Promise.reject({ code: 'unknown_error', message: '(401) unauthorized' }) : sent;
         } } as never;
       });
       await page.locator('button.poster').nth(2).click();
@@ -300,7 +315,13 @@ export const filmShelf: Behavior[] = [
     async check(page) {
       const kept = await page.evaluate(() => localStorage.getItem('home-cards-shelf')!);
       assert.doesNotMatch(kept, /https?:|Token|authSig/);
-      const sizes = await page.locator('.poster img').evaluateAll((all) => all.map((img) => [(img as HTMLImageElement).naturalWidth, img.getAttribute('src')!.slice(0, 15)]));
+      // Capture the initial set immediately. A data URL can still be decoding when the menu opens.
+      const sizes = await page.locator('.poster img').evaluateAll(all => Promise.all(all.map(async img => {
+        if (!(img instanceof HTMLImageElement)) throw new Error('Expected a poster image');
+        const format = img.getAttribute('src')?.slice(0, 15);
+        await img.decode();
+        return [img.naturalWidth, format];
+      })));
       assert.deepEqual(sizes, Array.from({ length: 7 }, () => [240, 'data:image/jpeg']));
       const again = await page.evaluate(async () => {
         const { card } = window.testCard(), other = document.createElement(card.localName) as typeof card;
@@ -312,6 +333,12 @@ export const filmShelf: Behavior[] = [
         return other.shadowRoot!.querySelectorAll('.poster img').length;
       });
       assert.equal(again, 7);
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = window.makeHass(card.hass.states, { user: { id: 'second' } });
+      });
+      await page.locator('article').waitFor();
+      assert.equal(await page.locator('.poster').count(), 0, 'the next viewer has no shelf');
     },
   },
   {
@@ -338,6 +365,17 @@ export const filmShelf: Behavior[] = [
 ];
 
 export const filmsOnMap: Behavior[] = [
+  {
+    name: 'editing preset levels on the map survives a room rename', scenario: 'movie-night',
+    async check(page) {
+      const menu = page.locator('#media-film movie-night-card');
+      await menu.locator('[data-a=edit]').click();
+      await menu.locator('[data-group=floor]').press('End');
+      await page.evaluate(() => window.changeHome({ 'rooms.kitchen.name': 'Galley' }));
+      assert.equal(await menu.locator('[data-group=floor] .lvb-v').textContent(), '100%');
+      await menu.locator('[data-a=cancel]').click();
+    },
+  },
   {
     name: 'Movie night is still open when the map comes back, whatever was pressed on another page', scenario: 'films',
     async check(page) {

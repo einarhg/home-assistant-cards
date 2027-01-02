@@ -36,7 +36,7 @@
 <div class="workbench">
 <div class="plan-box" style="--shape:1.3333">
 <div class="underlay" style="left:0%;top:0%;width:100%">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
+<home-plan-preview still="" style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
 <svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 1280 960">
 <path class="floor" d="M40 260L330 260L330 780L40 780Z" data-do="" data-key="kitchen"></path>
 <text font-size="38.4" x="185" y="742">Kitchen</text>
@@ -239,6 +239,9 @@
 <ha-icon icon="mdi:curtains"></ha-icon></span><span class="device" style="left:80.00%;top:90.10%">
 <ha-icon icon="mdi:hot-tub"></ha-icon></span></div></div>
 <div>
+<button class="btn quiet fold" aria-expanded="true" data-do="roomy">
+<ha-icon icon="mdi:chevron-up"></ha-icon>Larger drawing</button>
+<div class="inspector">
 <nav class="pick modes" aria-label="What to change">
 <button aria-pressed="true" data-do="mode" data-mode="things">Lamps and devices</button>
 <button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
@@ -274,18 +277,18 @@
 <div class="field">
 <label><span>How far it shines</span><span class="unit">
 <input aria-describedby="hint-plan/floors/0/rooms/living/lamps/1/glow" autocomplete="off" inputmode="decimal" name="plan/floors/0/rooms/living/lamps/1/glow"><span>m</span></span></label>
-<p id="hint-plan/floors/0/rooms/living/lamps/1/glow" class="hint">3 m for a ceiling lamp, 1.3 m for a small one. 0 draws no light on the floor.</p></div>
+<p id="hint-plan/floors/0/rooms/living/lamps/1/glow" class="hint">About 3 m for a ceiling lamp, 1.3 m for a small one. 0 for none.</p></div>
 <div class="field">
 <div aria-label="Colours of its bulbs" role="group"><span>Colours of its bulbs</span>
 <button class="btn" data-at="plan/floors/0/rooms/living/lamps/1/colours" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add a colour</button></div>
-<p id="hint-plan/floors/0/rooms/living/lamps/1/colours" class="hint">For a lamp that can’t say them itself, such as one on a plug.</p></div>
+<p id="hint-plan/floors/0/rooms/living/lamps/1/colours" class="hint">For lamps that don’t report them, such as on a plug.</p></div>
 <div class="field">
 <label class="tick">
 <input name="plan/floors/0/rooms/living/lamps/1/hide_offline" type="checkbox"><span>Hide it while it is offline<small>Such as Christmas lights.</small></span></label></div>
 <div class="field">
 <label class="tick">
-<input name="plan/floors/0/rooms/living/lamps/1/hide_bulbs" type="checkbox"><span>Hide its bulbs on the map<small>Only its light on the floor shows. For a light strip and a string of lights too.</small></span></label></div>
+<input name="plan/floors/0/rooms/living/lamps/1/hide_bulbs" type="checkbox"><span>Hide its bulbs on the map<small>Only its light shows.</small></span></label></div>
 <details>
 <summary>More</summary>
 <div class="field">
@@ -387,7 +390,7 @@
 <li><span>Study</span>
 <button class="btn" aria-label="Put Study on the plan" data-device="study-speaker" data-do="place-device" data-entity="">Put it there</button></li>
 <li><span>TV</span>
-<button class="btn" aria-label="Put TV on the plan" data-device="tv-speaker" data-do="place-device" data-entity="">Put it there</button></li></ul></details></div></div></div>
+<button class="btn" aria-label="Put TV on the plan" data-device="tv-speaker" data-do="place-device" data-entity="">Put it there</button></li></ul></details></div></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
@@ -405,12 +408,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>

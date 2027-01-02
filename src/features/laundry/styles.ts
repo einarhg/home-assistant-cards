@@ -15,6 +15,8 @@ export const laundryCss = `
   ${stateCss('.ban')}
   .ban ha-icon{flex:none;--mdc-icon-size:${px(20)}}
   .ban div{flex:1;min-width:0}.ban b{display:block;font-size:${TYPE.words}}
+  .finer>summary{display:list-item;min-height:${px(44)};padding:${px(12)} ${px(4)};box-sizing:border-box;font-size:${TYPE.small};color:${SOFT};cursor:pointer}
+  .finer .grid2{margin-top:0}
   .note{display:block;font-size:${TYPE.small};color:${SOFT};margin-top:${px(8)}}
   .wctl{display:flex;gap:${px(8)};margin-top:${px(12)}}
   .wctl .btn{flex:1}

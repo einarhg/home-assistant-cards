@@ -18,7 +18,7 @@ import { SHORT, WHOLE } from './space.ts';
 /** The light round the chip that says that laundry is waiting. */
 const WAITS = breathing('lwglow', 0.25, (strength) => `box-shadow:0 0 ${u(2.5)} rgba(245,182,110,${+(0.45 * strength).toFixed(4)})`);
 /** The height of a button, and the row a back button takes at the top left. */
-const TAP = u(12.8);
+const TAP = `max(44px,${u(12.8)})`;
 const TOP = u(2.2);
 const SIDE = u(2.4);
 /** Each page's unit: the largest that still gives it the `across` by `down` units it is drawn for. A pixel of its parts is one of a panel 375 high. */
@@ -29,7 +29,8 @@ export const CSS = [
   screenCss(),
   pageWeatherCss,
   // Its buttons stand on the page.
-  `:host{container-type:size;${LOOSE}}`,
+  // On the lowest screens it is as high as they are: below its edge nobody would look for a button.
+  `:host{container-type:size;min-height:260px;${LOOSE}}`,
   // Nothing behind it scrolls, so a finger that rolls is a tap (ui/sure-tap.ts). Its lists scroll all the same.
   ':host(.whole){touch-action:none}',
   animationsCss, cardCss, headerCss, chipsCss, buttonCss, selectorCss, dangerCss,
@@ -45,14 +46,19 @@ export const CSS = [
   '.glow{position:absolute;top:0;left:0;right:0;bottom:0;transition:background 1.2s}',
   '.root .card{min-height:0}',
   `.head{grid-area:head;flex-wrap:nowrap;gap:${u(2.6)}}`,
-  // The clock keeps its width. With many chips the date gives way first, then the chips' words.
-  `.when{flex:1 1 0;min-width:min-content;display:flex;align-items:center;gap:${u(2.6)}}`,
+  // The clock keeps its width. With many chips the date gives way first, then the chips' words. Without room for its longest word the date goes
+  // to a second row, which doesn't show: a part of a word says nothing.
+  `.when{flex:1 1 0;min-width:min-content;display:flex;flex-wrap:wrap;align-items:center;gap:0 ${u(2.6)};height:${u(12.8)};overflow:hidden}`,
   `.head .h1{font-size:${u(12.6)};line-height:.9}`,
   '.clk small{font-size:.4em;letter-spacing:0;font-weight:400}',
-  `.head .h2{flex:1 1 0;contain:inline-size;min-width:0;margin:0;font-size:${u(3.9)}}`,
+  `.head .h2{flex:1 1 0;min-width:min-content;max-height:100%;margin:0;font-size:${u(3.9)}}.head :is(.h1,.h2){min-height:${u(12.8)};align-content:center}`,
   '.head .chips{flex:0 1 auto;flex-wrap:nowrap}',
   '.head :is(.chip,.btn){flex:0 1 auto;min-width:0;overflow:hidden;white-space:normal;text-align:left}',
   `.head .btn:not(.round){padding:0 ${px(12)};gap:${px(6)}}`,
+  // On the smallest panels everything gets smaller, but not what a finger has to hit: a small button takes a tap beside it too.
+  ':where(.btn,.lvb-i){position:relative}',
+  'button:is(.btn,.lvb-i):not(.chip)::before{content:"";position:absolute;inset:min(0px,calc((100% - 44px)/2))}',
+  '.head button:is(.chip,.btn),.ctl .pick>button{min-width:44px;min-height:44px}',
   '.head .chip[class=chip]{flex:none}', // a reading, such as the weather's
   // the Laundry waiting chip glows
   `.lwp{animation:${WAITS.run}}${WAITS.keyframes}`,
@@ -82,7 +88,9 @@ export const CSS = [
   `.light .lvb-n{font-weight:600}`,
   `.light .lvb-v{font-size:${u(10.4)};font-weight:300;line-height:1.05}.light .long .lvb-v{font-size:${u(6)};line-height:1.3}`,
   `.lamps{justify-content:space-between;height:${TAP};padding:0 ${u(1.4)} 0 ${u(1.8)}}`,
-  `.lamp{flex:0 1 ${u(6.6)};min-width:0;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.5}`,
+  // As many as fit beside each other, whole. The page behind it has them all.
+  `.each{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;height:${u(6.6)};overflow:hidden}`,
+  `.lamp{flex:none;width:${u(5.2)};height:${u(5.2)};margin:${u(.7)} 0;border-radius:50%;display:flex;align-items:center;justify-content:center;opacity:.5}`,
   `.lamp ha-icon{--mdc-icon-size:${u(4.7)}}`,
   '.lamp.on{opacity:1;color:rgb(var(--lc));background:rgba(var(--lc),.2)}',
   '.lamp.na{opacity:.18}',
@@ -124,6 +132,8 @@ export const CSS = [
   '.lgrid{grid-auto-rows:minmax(48px,1fr);overflow-y:auto;scroll-padding-bottom:50px}',
   '.lgrid .btn{position:sticky;bottom:0;z-index:2;background-color:#253751}',
   `.lgrid .lvb{padding:0 ${u(1.6)} 0 ${u(1)}}`,
+  // Its bar ends beside it, so it takes the more of the other side.
+  '.lgrid .lvb-i::before{inset-inline:min(0px,calc((100% - 44px)/4)) min(0px,calc(100% - 44px))}',
   `.lgrid .lvb-i ha-icon{--mdc-icon-size:${px(24)}}`,
   '.lights .btn{min-width:0;min-height:0}',
   `.lside{display:flex;flex-direction:column;gap:${u(1.8)};min-height:0}`,
@@ -212,7 +222,7 @@ export const CSS = [
     .cov{flex-direction:row;align-items:center}.cv-h{flex:1}.cov .cv-do{flex:1}
     .al-t{font-size:${u(26)}}.alarm.more{grid-template-rows:${TAP} auto minmax(0,1fr)}.al-tiles{flex:0 1 ${u(34)}}
     .both .al-c{grid-template-rows:auto auto}
-    .head{flex-wrap:wrap}.when{flex:1 1 100%}.head .chips{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;margin-left:0}
+    .head{flex-wrap:wrap}.when{flex:1 1 100%;height:auto}.head .chips{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;margin-left:0}
     .act{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
     .lights{grid-template:${TAP} minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}
     .mroot{padding:${u(17)} ${u(6)} ${u(4)}}

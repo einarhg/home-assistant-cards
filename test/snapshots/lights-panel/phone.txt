@@ -9,7 +9,7 @@
 <div class="split">
 <div id="s-list" class="card list">
 <div class="ttl"><span>Lights<small>10 on</small></span>
-<button class="btn" aria-label="Turn off every light in the home" data-rooms="alloff">All home lights off</button></div>
+<button class="btn" data-rooms="alloff">All home lights off</button></div>
 <div class="rooms">
 <div class="lvb on" data-i="0" data-rooms="bar" style="--lc:255,236,186;--lp:100%"><b></b>
 <button class="btn round lvb-i on" aria-label="Kitchen lights off" data-i="0" data-rooms="switch" style="--c:rgb(var(--lc))">
@@ -62,7 +62,7 @@
 <button class="btn round lamp dis" aria-label="Desk strip is offline" data-i="5" data-n="2" data-rooms="lamp" disabled="" style="--c:rgb(255,200,97)" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button>
 <button class="btn round lamp" aria-label="Lamp on" data-i="5" data-n="3" data-rooms="lamp" style="--c:rgb(255,200,97)" title="Lamp">
-<ha-icon icon="mdi:desk-lamp"></ha-icon></button></span></div>
+<ha-icon icon="mdi:desk-lamp"></ha-icon></button><small>1 unavailable</small></span></div>
 <div class="lvb" data-i="6" data-rooms="bar" style="--lc:255,200,140;--lp:0%"><b></b>
 <button class="btn round lvb-i" aria-label="Bedroom lights on" data-i="6" data-rooms="switch" style="--c:rgb(var(--lc))">
 <ha-icon icon="mdi:bed"></ha-icon></button><span class="lvb-n" aria-label="Bedroom brightness" aria-valuenow="0" role="slider" tabindex="0">Bedroom</span><span class="lvb-v">Off</span><span class="lvb-b">
@@ -93,7 +93,7 @@
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
 <button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="All lights · Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span>
 <button class="btn round quiet lvb-t" aria-label="Colour of Living room lights" data-light="adjust" data-n="all">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div>
 <div class="scn" aria-label="Scenes" role="group">

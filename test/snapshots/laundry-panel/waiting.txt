@@ -33,8 +33,9 @@
 <div class="ban warn">
 <ha-icon icon="mdi:basket-unfill"></ha-icon>
 <div><b>Laundry waiting</b>Clean clothes are still in the drum</div>
-<button class="btn" data-a="emptied" data-w="washer">Mark emptied</button></div><span class="lbl">Program</span>
-<select data-sel="select.demo_washing_machine_selected_program" data-w="washer">
+<button class="btn" data-a="emptied" data-w="washer">Mark emptied</button></div>
+<label class="lbl" for="pick-select.demo_washing_machine_selected_program">Program</label>
+<select id="pick-select.demo_washing_machine_selected_program" aria-label="Washer: Program" data-sel="select.demo_washing_machine_selected_program" data-w="washer">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
 <option value="laundrycare_washer_program_cotton_cotton_cotton">Cotton</option>
 <option value="laundrycare_washer_program_darkwash_darkwash_darkwash">Dark wash</option>
@@ -53,20 +54,24 @@
 <option value="laundrycare_washer_program_super153045_super1530_super1530">Super 15-45 min</option>
 <option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
 <option selected="" value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
+<details class="finer">
+<summary>Temperature 40°C · Spin</summary>
 <div class="grid2">
-<div><span class="lbl">Temperature</span>
-<select data-sel="select.demo_washing_machine_washing_temperature" data-w="washer">
+<div>
+<label class="lbl" for="pick-select.demo_washing_machine_washing_temperature">Temperature</label>
+<select id="pick-select.demo_washing_machine_washing_temperature" aria-label="Washer: Temperature" data-sel="select.demo_washing_machine_washing_temperature" data-w="washer">
 <option value="cold">Cold</option>
 <option value="gc20">20°C</option>
 <option value="gc30">30°C</option>
 <option selected="" value="gc40">40°C</option></select></div>
-<div><span class="lbl">Spin</span>
-<select data-sel="select.demo_washing_machine_spin_speed" data-w="washer">
+<div>
+<label class="lbl" for="pick-select.demo_washing_machine_spin_speed">Spin</label>
+<select id="pick-select.demo_washing_machine_spin_speed" aria-label="Washer: Spin" data-sel="select.demo_washing_machine_spin_speed" data-w="washer">
 <option disabled="" selected="" value="">Choose</option>
 <option value="rpm400">400 rpm</option>
 <option value="rpm600">600 rpm</option>
 <option value="rpm700">700 rpm</option>
-<option value="rpm800">800 rpm</option></select></div></div><span class="note">&nbsp;</span>
+<option value="rpm800">800 rpm</option></select></div></div></details>
 <div class="wctl">
 <button class="btn" data-a="wstart" data-w="washer">
 <ha-icon icon="mdi:play"></ha-icon>Start</button>
@@ -85,5 +90,5 @@
   tap 1: picked gc30; call select.select_option {"entity_id":"select.demo_washing_machine_washing_temperature","option":"gc30"}
   tap 2: picked gc40; call select.select_option {"entity_id":"select.demo_washing_machine_washing_temperature","option":"gc40"}
 [3] data-sel=select.demo_washing_machine_spin_speed data-w=washer "Choose400 rpm600 rpm700 rpm800 rpm"
-  tap 1: picked rpm800; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm800"}
+  tap 1: picked rpm800; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm800"}; button text "400 rpm600 rpm700 rpm800 rpm"
   tap 2: picked rpm700; call select.select_option {"entity_id":"select.demo_washing_machine_spin_speed","option":"rpm700"}

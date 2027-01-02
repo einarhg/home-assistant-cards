@@ -8,7 +8,7 @@ import type { Settings } from '../../config/load.mts';
 import { readOther } from '../../src/devices/other/index.ts';
 import type { Other } from '../../src/devices/other/index.ts';
 import { readHome } from '../../src/home/home.ts';
-import { loadModules, useModules } from '../../src/home/modules.ts';
+import { loadModules, bindModules } from '../../src/home/modules.ts';
 import { isUntouched, makeModules, startFolder } from '../../tools/modules.mts';
 
 let n = 0;
@@ -16,7 +16,8 @@ let n = 0;
 function folder(t: TestContext) {
   const name = `test-source-${process.pid}-${n++}`, path = folderOf(name);
   assert.ok(!existsSync(path));
-  t.after(() => rmSync(path, { recursive: true, force: true }));
+  // Windows may still look at a new file, and refuses for a moment.
+  t.after(() => rmSync(path, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   writeSettings(name, {
     version: 2, rooms: {}, modules: { robot: 'export default () => ({});' },
     home: { adapters: [{ id: 'bowl', kind: 'other', parameters: [{ id: 'empty' }] }] },
@@ -43,10 +44,26 @@ test('a module and what it shares become one text that the cards take and run', 
   assert.ok(!code.includes('unused'));
   assert.deepEqual(Object.keys(settings.modules!), ['bowl', 'robot'], 'one without a source stays');
   assert.deepEqual(readHome(settings).problems, []);
-  useModules(await loadModules(settings.modules));
-  t.after(() => useModules(new Map()));
+  bindModules({ devices: settings.devices! }, await loadModules(settings.modules));
   const says = (state: string) => readOther({ states: { 'sensor.bowl': { state, attributes: {} } } } as never, settings.devices![0] as unknown as Other).says;
   assert.deepEqual([says('60'), says('90')], ['Tóm – núna', '90']);
+});
+
+test('the outgoing document omits obsolete generated code and keeps contracts and manual modules', async (t) => {
+  const { name, write, read } = folder(t);
+  const settings = JSON.parse(read('settings.json')) as Settings;
+  await makeModules(name);
+  const payload = () => Object.keys((readSettings(name) as Settings).modules!);
+  write('settings.json', JSON.stringify({ ...settings, devices: [] }));
+  assert.deepEqual((await makeModules(name)).made, ['bowl']);
+  assert.deepEqual(payload(), ['bowl', 'robot']);
+  write('settings.json', JSON.stringify({ ...settings, home: {}, devices: [] }));
+  assert.deepEqual((await makeModules(name)).left, ['bowl']);
+  assert.deepEqual(payload(), ['robot']);
+  assert.ok(isUntouched(read('modules/bowl.js')));
+  write('settings.json', JSON.stringify(settings));
+  await makeModules(name);
+  assert.deepEqual(payload(), ['bowl', 'robot']);
 });
 
 test('made again it is the same, and only a change in source/ changes it', async (t) => {

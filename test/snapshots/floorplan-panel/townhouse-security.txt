@@ -1,5 +1,5 @@
 # floorplan-panel / townhouse-security
-# Security: an alarm system that waits for its code and a smoke detector that is offline come first, a window is open.
+# Security: an alarm system that waits for its code and a smoke detector that is offline come first, a window is open and a camera sees a person.
 
 ## HTML
 <style></style>
@@ -23,7 +23,7 @@
 <div id="date" class="h2">Sunday, December 20</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>House alarm · Pending (+2 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">House alarm · Pending (+2 more).</span><span class="short">House alarm · Pending.</span></button>
 <div id="sum2" class="s2">71.3° inside · 39° outside</div></div>
 <nav class="pick panels snug" aria-label="Screens">
 <button data-tab="home">
@@ -37,7 +37,9 @@
 <button aria-current="page" data-tab="security">
 <ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
 <button data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 3 warnings" data-alert="" title="Warnings and Home health · 3 warnings">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">3</b></button></div></div>
@@ -313,6 +315,13 @@
 <g id="dr-garden">
 <path class="swing" d="M420 805A90 90 0 0 1 510 715"></path>
 <path class="leaf" d="M420 805H510"></path></g></g></svg>
+<svg class="camera-cones" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
+<g transform="translate(0 0)">
+<radialGradient id="look-drive-camera" cx="676" cy="758" gradientUnits="userSpaceOnUse" r="425">
+<stop stop-color="#7dd3fc" stop-opacity=".6"></stop>
+<stop offset=".55" stop-color="#7dd3fc" stop-opacity=".3"></stop>
+<stop offset="1" stop-color="#7dd3fc" stop-opacity="0"></stop></radialGradient>
+<path id="cone-drive-camera" class="camera-cone act" d="M676 758L919.8 1106.1L901.2 1118.4L882 1129.7L862.3 1140L842.1 1149.2L821.4 1157.4L800.3 1164.4L778.8 1170.4L757.1 1175.2L735.1 1178.9L713 1181.4L690.8 1182.7L668.6 1182.9L646.4 1182L624.2 1179.8L622.5 1179.6L670 805L667.7 805L665.1 805L662.5 805L659.8 805L657 805L654.1 805L651 805L647.8 805L644.3 805L643.1 805Z" data-on="security" fill="url(#look-drive-camera)"></path></g></svg>
 <div id="over" class="over">
 <div id="rc0" class="rchip sm" data-room="0" role="button" style="left:13.298%;top:34.000%" tabindex="0">
 <div class="n">
@@ -350,6 +359,8 @@
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
+<div id="bd-drive-camera" class="bd act" aria-label="Driveway · Person detected" data-camera="drive-camera" data-kind="camera" data-on="security" role="button" style="left:71.915%;top:75.800%" tabindex="0">
+<ha-icon icon="mdi:cctv"></ha-icon></div>
 <div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" data-on="security" role="button" style="left:19.149%;top:9.000%" tabindex="0">
 <ha-icon icon="mdi:lock"></ha-icon></div>
 <div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" data-on="security" role="button" style="left:89.362%;top:62.000%" tabindex="0">
@@ -409,8 +420,8 @@
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.8333s"></i><i style="animation-delay:-1.2333s"></i><i style="animation-delay:-0.0667s"></i></span><span>Now playing · Kitchen</span></div>
-<div class="pl-t">Morning Song</div>
-<div class="pl-s">The Examples</div></div></div>
+<div class="pl-t" title="Morning Song">Morning Song</div>
+<div class="pl-s" title="The Examples">The Examples</div></div></div>
 <div class="pl-prog off">
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="0" aria-valuemin="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
@@ -459,27 +470,50 @@
 <div id="chore-wash" class="cl"></div>
 <div id="device-tab" class="card rc dt">
 <div class="sec">
+<div class="h">On this tab</div>
+<ul class="guards">
+<li>
+<ha-icon icon="mdi:shield-home"></ha-icon><b>House alarm</b><span><span class="bad">Pending</span></span></li>
+<li>
+<ha-icon icon="mdi:lock"></ha-icon><b>Locks</b><span><span class="warn">1 unlocked</span>, <span class="">1 locked</span></span></li>
+<li>
+<ha-icon icon="mdi:door"></ha-icon><b>Doors and windows</b><span><span class="warn">1 open</span>, <span class="">2 closed</span></span></li>
+<li>
+<ha-icon icon="mdi:cctv"></ha-icon><b>Cameras</b><span><span class="warn">1 sees motion</span></span></li>
+<li>
+<ha-icon icon="mdi:smoke-detector-variant"></ha-icon><b>Detectors</b><span><span class="warn">1 unavailable</span>, <span class="">4 clear</span></span></li></ul></div>
+<div class="sec">
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:shield-home"></ha-icon>House alarm · Pending</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="alarm_control_panel.house">More</button></div></div>
+<button class="btn quiet" aria-label="More about House alarm" data-act="more" data-e="alarm_control_panel.house">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline · Landing</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.smoke_upstairs">More</button></div></div>
+<button class="btn quiet" aria-label="More about Smoke detector, Landing" data-act="more" data-e="binary_sensor.smoke_upstairs">More</button></div></div>
 <div class="kv">
 <div class="k">
-<ha-icon icon="mdi:lock"></ha-icon>Front door · Locked</div>
+<ha-icon icon="mdi:cctv"></ha-icon>Driveway · Person detected</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="lock.front">More</button></div></div>
+<button class="btn" aria-label="Driveway: Live view" data-camera="drive-camera">Live view</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Side door · Unlocked</div>
 <div class="btns">
-<button class="btn" data-act="lock" data-e="lock.garage_side">Lock</button>
-<button class="btn quiet" data-act="more" data-e="lock.garage_side">More</button></div></div>
+<button class="btn" aria-label="Side door: Lock" data-act="lock" data-e="lock.garage_side">Lock</button>
+<button class="btn quiet" aria-label="More about Side door" data-act="more" data-e="lock.garage_side">More</button></div></div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:window-open"></ha-icon>Living room window · Open</div>
+<div class="btns">
+<button class="btn quiet" aria-label="More about Living room window" data-act="more" data-e="binary_sensor.living_room_window">More</button></div></div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:lock"></ha-icon>Front door · Locked</div>
+<div class="btns">
+<button class="btn quiet" aria-label="More about Front door" data-act="more" data-e="lock.front">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:door-closed"></ha-icon>Front door is closed</div></div>
@@ -487,32 +521,27 @@
 <div class="k">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>No smoke detected · Hall</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.smoke_downstairs">More</button></div></div>
+<button class="btn quiet" aria-label="More about Smoke detector, Hall" data-act="more" data-e="binary_sensor.smoke_downstairs">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:molecule-co"></ha-icon>No carbon monoxide detected · Garage</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.garage_co">More</button></div></div>
+<button class="btn quiet" aria-label="More about Carbon monoxide detector" data-act="more" data-e="binary_sensor.garage_co">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:meter-gas-outline"></ha-icon>No gas detected · Kitchen</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div>
+<button class="btn quiet" aria-label="More about Gas detector" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:water-check-outline"></ha-icon>No water leak · Bathroom</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.bathroom_leak">More</button></div></div>
+<button class="btn quiet" aria-label="More about Leak detector" data-act="more" data-e="binary_sensor.bathroom_leak">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:garage"></ha-icon>Garage door · Closed</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="cover.garage_door">More</button></div></div>
-<div class="kv">
-<div class="k">
-<ha-icon icon="mdi:window-open"></ha-icon>Living room window · Open</div>
-<div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.living_room_window">More</button></div></div></div></div>
+<button class="btn quiet" aria-label="More about Garage door" data-act="more" data-e="cover.garage_door">More</button></div></div></div></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
 <nav class="pick panels low" aria-label="Screens">
@@ -527,7 +556,10 @@
 <button aria-current="page" data-tab="security">
 <ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
 <button data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
@@ -546,21 +578,27 @@
   tap 1: more-info alarm_control_panel.house
 [1] data-e=binary_sensor.smoke_upstairs data-act=more "More"
   tap 1: more-info binary_sensor.smoke_upstairs
-[2] data-e=lock.front data-act=more "More"
-  tap 1: more-info lock.front
+[2] data-camera=drive-camera "Live view"
+  tap 1: html -3 +10 0eb64365
+    - <div id="stage" class="stage">
+    + <div id="stage" class="stage covered">
+    - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">
+    + <div id="plan" class="plan" inert="" style="width: 724.74px; height: 771px;">
 [3] data-e=lock.garage_side data-act=lock "Lock"
   tap 1: call lock.lock {"entity_id":"lock.garage_side"}; toast "Locking…"; html -1 +1
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Locking…</div>
 [4] data-e=lock.garage_side data-act=more "More"
   tap 1: more-info lock.garage_side
-[5] data-e=binary_sensor.smoke_downstairs data-act=more "More"
-  tap 1: more-info binary_sensor.smoke_downstairs
-[6] data-e=binary_sensor.garage_co data-act=more "More"
-  tap 1: more-info binary_sensor.garage_co
-[7] data-e=binary_sensor.bathroom_leak data-act=more "More"
-  tap 1: more-info binary_sensor.bathroom_leak
-[8] data-e=cover.garage_door data-act=more "More"
-  tap 1: more-info cover.garage_door
-[9] data-e=binary_sensor.living_room_window data-act=more "More"
+[5] data-e=binary_sensor.living_room_window data-act=more "More"
   tap 1: more-info binary_sensor.living_room_window
+[6] data-e=lock.front data-act=more "More"
+  tap 1: more-info lock.front
+[7] data-e=binary_sensor.smoke_downstairs data-act=more "More"
+  tap 1: more-info binary_sensor.smoke_downstairs
+[8] data-e=binary_sensor.garage_co data-act=more "More"
+  tap 1: more-info binary_sensor.garage_co
+[9] data-e=binary_sensor.bathroom_leak data-act=more "More"
+  tap 1: more-info binary_sensor.bathroom_leak
+[10] data-e=cover.garage_door data-act=more "More"
+  tap 1: more-info cover.garage_door

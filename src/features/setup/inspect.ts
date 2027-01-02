@@ -5,6 +5,8 @@ import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { wattsOf } from '../../core/power.ts';
 import { say } from '../../core/say.ts';
+import { repeatedMeters } from '../../devices/other/flows.ts';
+import { builtInFilm } from '../../devices/player/film.ts';
 import { readHome } from '../../home/home.ts';
 import type { Home, Surroundings } from '../../home/home.ts';
 import { CODES } from '../../home/diagnostics.ts';
@@ -13,8 +15,7 @@ import { entity } from '../../home/rules.ts';
 import type { Problem } from '../../home/rules.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions } from '../../home/used.ts';
-import { builtIns } from './fields/choices.ts';
-import { rolesOf } from './fields/device-parts.ts';
+import { builtIns, rolesOf } from './descriptors.ts';
 import { filmBlueprints } from './film-blueprints.ts';
 import { impliedBy, impliedChanges } from './implied.ts';
 import { differences } from './merge.ts';
@@ -38,6 +39,9 @@ function lookInside(set: Settings) {
     if (base && !isKnown(kind, base)) errors.push({ path: `home.adapters[${i}].base`, code: 'unknown_base', message: `${base} ${say('is missing')}` });
   });
   moduleIsThere('film', set.films?.module, 'films.module');
+  for (const [path, { entity: id }] of repeatedMeters(set.devices ?? [])) {
+    warnings.push({ path, code: 'duplicate_meter', message: say('{id} is used twice', { id }) });
+  }
   set.devices?.forEach((device, i) => {
     const path = `devices[${i}]`;
     if ('module' in device) moduleIsThere(device.kind, device.module, path + '.module');
@@ -78,6 +82,7 @@ const targetsOf = (home: Home | undefined) => ({
 export function inspectCandidate(value: unknown, around?: Surroundings, hass?: HassStates, previous?: unknown) {
   const { home, problems, missing, further } = readHome(value, around);
   const set = value as Settings, inside = home && lookInside(set), nearby = home && hass ? lookAround(set, hass) : [];
+  const resolve = (id: string | undefined) => id && set.modules?.[id] ? undefined : builtInFilm(id);
   const errors = diagnosed('error', [...problems, ...missing, ...inside?.errors ?? []]);
   const warnings = diagnosed('warning', [...inside?.warnings ?? [], ...nearby]);
   const has = (...codes: Code[]) => [...errors, ...warnings].some(({ code }) => codes.includes(code));
@@ -94,6 +99,7 @@ export function inspectCandidate(value: unknown, around?: Surroundings, hass?: H
       availability: outcome(home && hass, has('unavailable_entity')),
       units: outcome(home && hass, has('power_unit')),
       // Private code only runs where the cards do.
+      ...(home?.films?.script && { filmBlueprints: outcome(resolve(home.films.module), false) }),
       execution: outcome(false, false),
     },
     inventory: hass ? 'checked' : 'unverified', execution: 'unverified',
@@ -103,6 +109,6 @@ export function inspectCandidate(value: unknown, around?: Surroundings, hass?: H
     defaultChanges: previous === undefined ? undefined : impliedChanges(previous, value, around),
     ...targetsOf(home),
     /** What to fill into the blueprints for films. */
-    blueprints: home && filmBlueprints(home, hass),
+    blueprints: home && filmBlueprints(home, hass, resolve),
   };
 }

@@ -9,6 +9,8 @@ const ICONS: Readonly<Record<string, readonly [open: string, closed: string] | u
 };
 const iconsOf = (hass: Hass, id: string) => (id.startsWith('binary_sensor.') ? ICONS[String(attrOf(hass, id, 'device_class') ?? '')] : undefined);
 
+/** It is one, also while it doesn't answer. */
+export const isContactKind = (hass: Hass, id: string) => !!iconsOf(hass, id);
 /** It is one, and answers. */
 export const isContact = (hass: Hass, id: string) => !!iconsOf(hass, id) && !isMissing(stateOf(hass, id));
 export const contactIcon = (hass: Hass, id: string) => iconsOf(hass, id)?.[stateOf(hass, id) === 'on' ? 0 : 1];

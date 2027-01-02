@@ -15,29 +15,76 @@ import { moduleOf, readVacuum, vacuumModules } from '../../src/devices/vacuum/in
 import type { Vacuum } from '../../src/devices/vacuum/index.ts';
 import { general as anyVacuum } from '../../src/devices/vacuum/general.ts';
 import { report, reportLines } from '../../src/features/setup/report.ts';
+import { draftHome } from '../../src/features/setup/draft-home.ts';
+import type { PlanWork } from '../../src/features/setup/plan/mode.ts';
+import { RobotMap } from '../../src/features/setup/plan/robot-map.ts';
+import { HomeStore, homeStore } from '../../src/home/store.ts';
 import { readHome } from '../../src/home/home.ts';
-import { loadModules, onFailure, useModules } from '../../src/home/modules.ts';
+import { loadModules, bindModules, moduleScope } from '../../src/home/modules.ts';
 import { townhouse, townhouseStates } from '../townhouse.mts';
 
 const robot: Vacuum = { id: 'any', kind: 'vacuum', name: 'Robot', entity: 'vacuum.any' };
+
+test('same-named modules resolve per home and retired failures cannot redraw a replacement', async t => {
+  t.mock.method(console, 'error', () => {});
+  const settings = (name: string) => ({
+    version: 2, rooms: {}, devices: [{ ...robot, module: 'custom' }],
+    modules: { custom: `export default () => ({ name: "${name}", choices() { throw Error("offline") } })` },
+  });
+  const first = new HomeStore(), second = new HomeStore();
+  await first.show(settings('First'));
+  const old = first.home!.devices[0] as Vacuum;
+  await second.show(settings('Second'));
+  assert.equal(moduleOf(old).name, 'First');
+  const current = second.home!.devices[0] as Vacuum;
+  assert.equal(moduleOf(current).name, 'Second');
+  await first.show(settings('Replacement'));
+  let redraws = 0;
+  first.subscribe(() => redraws++);
+  second.subscribe(() => redraws++);
+  moduleOf(old).choices(docked, old);
+  await Promise.resolve();
+  assert.equal(redraws, 0);
+  assert.equal(moduleOf(first.home!.devices[0] as Vacuum).name, 'Replacement');
+  assert.equal(moduleOf(current).name, 'Second');
+  moduleOf(current).choices(docked, current);
+  await Promise.resolve();
+  assert.equal(redraws, 1);
+});
+
+test('a draft of the settings keeps the modules that run, and runs none of its own', async t => {
+  const settings = (entity: string) => ({
+    version: 2 as const, rooms: {}, devices: [{ ...robot, module: 'custom' }],
+    modules: { custom: `export default () => ({ track: () => ({ entity: '${entity}', read: () => ({ x: 1, y: 2 }) }) })` },
+  });
+  await homeStore.show(settings('camera.saved'));
+  t.after(() => { homeStore.home = undefined; });
+  const draft = settings('camera.draft'), home = draftHome(draft, {})!, one = home.devices[0] as Vacuum;
+  assert.equal(moduleOf(one).track(one)?.entity, 'camera.saved');
+  const hass = { states: { 'camera.saved': { state: 'idle', attributes: {} } } };
+  const plan = { home, draft, hass, unitsPerMetre: 85, floor: 0 } as unknown as PlanWork;
+  assert.notEqual(new RobotMap(plan).html(draft.devices[0] as never, 'devices/0'), '', 'the plan can line up its map');
+});
+
 const docked = { states: { 'vacuum.any': { state: 'docked', attributes: { supported_features: 8192 + 32, fan_speed_list: ['quiet', 'max'] } } } };
-/** From now on the home has these modules. Gives what the console says about them. */
-async function use(t: TestContext, codes: Record<string, string>) {
+/** Isolated module fixtures with captured diagnostics. */
+async function use(t: TestContext, codes: Record<string, string>, failed?: () => void) {
   const { mock } = t.mock.method(console, 'error', () => {});
-  useModules(await loadModules(codes));
-  t.after(() => useModules(new Map()));
-  return () => mock.calls.map(({ arguments: [text] }) => String(text));
+  const home = { devices: [] };
+  const modules = await loadModules(codes);
+  bindModules(home, modules, failed);
+  return { scope: moduleScope(home), said: () => mock.calls.map(({ arguments: [text] }) => String(text)) };
 }
 
 test('a module only says what it does differently: the rest is the basics, or the project’s module with the same ID', async (t) => {
-  const said = await use(t, {
+  const { said, scope } = await use(t, {
     'attic-robot': 'export default ({ base, stateOf }) => ({ read: (hass, robot) => ({ ...base.read(hass, robot), text: `Up here, ${stateOf(hass, robot.entity)}` }) });',
     'xiaomi-miot': 'export default ({ base }) => ({ name: `Mine, on top of ${base.id}` });',
   });
-  const attic = { ...robot, module: 'attic-robot' };
+  const attic = { ...scope, ...robot, module: 'attic-robot' };
   assert.deepEqual(readVacuum(docked, attic), { ...anyVacuum.read(docked, robot), text: 'Up here, docked' });
   assert.deepEqual(moduleOf(attic).choices(docked, attic), anyVacuum.choices(docked, robot));
-  const mine = moduleOf({ ...robot, module: 'xiaomi-miot' }), theirs = vacuumModules.find(({ id }) => id === 'xiaomi-miot')!;
+  const mine = moduleOf({ ...scope, ...robot, module: 'xiaomi-miot' }), theirs = vacuumModules.find(({ id }) => id === 'xiaomi-miot')!;
   assert.deepEqual([mine.id, mine.name, mine.track], ['xiaomi-miot', 'Mine, on top of xiaomi-miot', theirs.track]);
   assert.equal(moduleOf(attic), moduleOf(attic), 'made once');
   assert.deepEqual(said(), []);
@@ -50,23 +97,22 @@ test('a module that is nowhere is named once, however often a card asks, and the
 });
 
 test('code that doesn’t run, or gives no module, leaves the device with the basics', async (t) => {
-  const said = await use(t, {
+  const { said, scope } = await use(t, {
     slip: 'export default ({ base }) => ({', list: 'export default [];', nothing: 'export default () => {};', throws: 'export default ({ base }) => base.gone.id;',
   });
-  for (const module of ['slip', 'list', 'nothing', 'throws']) assert.equal(moduleOf({ ...robot, module }), anyVacuum, module);
+  for (const module of ['slip', 'list', 'nothing', 'throws']) assert.equal(moduleOf({ ...scope, ...robot, module }), anyVacuum, module);
   assert.equal(said().length, 4);
   assert.match(said().join('\n'), /"list" isn't used: its `export default` is no function[\s\S]*"nothing" isn't used: it gives nothing, expected a module/);
 });
 
 test('a module that fails later is put aside as a whole, once, and the cards start over', async (t) => {
   let told = 0;
-  onFailure(() => { told++; });
-  const said = await use(t, {
+  const { said, scope } = await use(t, {
     throws: 'export default ({ base }) => ({ read: (hass, robot) => ({ ...base.read(hass, robot), text: hass.states[robot.entity].attributes.job.name }), dockJobs: () => [{ id: "a", name: "A", icon: "mdi:a" }] });',
     'leaves-out': 'export default () => ({ read: () => ({ cleaning: true }) });',
     'no-list': 'export default () => ({ choices: () => undefined, call: () => undefined });',
-  });
-  const module = (id: string) => moduleOf({ ...robot, module: id });
+  }, () => { told++; });
+  const module = (id: string) => moduleOf({ ...scope, ...robot, module: id });
   assert.equal(module('throws').dockJobs(docked, robot).length, 1);
   assert.deepEqual(module('throws').read(docked, robot), anyVacuum.read(docked, robot), 'the very answer that failed');
   assert.equal(module('throws'), anyVacuum, 'none of it any more, so nothing it made up reaches the robot');
@@ -79,14 +125,14 @@ test('a module that fails later is put aside as a whole, once, and the cards sta
 });
 
 test('a player has no basics to fall back to: without its module there is no library, and its answers are asked for once', async (t) => {
-  await use(t, {
+  const { scope } = await use(t, {
     radio: 'export default () => ({ folders: [], speakers: () => { throw new Error("no") }, open: async () => [] });',
-    'music-assistant': 'export default () => ({ open: async (hass) => hass.asked.push(1) });',
+    'music-assistant': 'export default () => ({ open: async (hass) => { hass.asked.push(1); return []; } });',
   });
-  assert.equal(libraryOf({ module: 'radio' }), undefined, 'reject incomplete libraries before exposing them');
-  assert.equal(libraryOf({ module: 'radio' }), undefined);
+  assert.equal(libraryOf({ ...scope, module: 'radio' }), undefined, 'reject incomplete libraries before exposing them');
+  assert.equal(libraryOf({ ...scope, module: 'radio' }), undefined);
   const hass = { asked: [] as number[], callWS: () => { throw new Error('asked twice'); } };
-  await libraryOf({ module: 'music-assistant' })!.open(hass as never, 'media_player.a', { id: 'a', type: 'b' });
+  await libraryOf({ ...scope, module: 'music-assistant' })!.open(hass as never, 'media_player.a', { id: 'a', type: 'b' });
   assert.deepEqual(hass.asked, [1]);
 });
 
@@ -96,10 +142,10 @@ test('the examples in the guide to Security and Energy work as they are written 
   const [settings, windows] = examples('json').map((text) => JSON.parse(text) as Record<string, unknown>);
   const home = { version: 2, rooms: { hall: { name: 'Hall' } }, ...settings, devices: [...settings!.devices as object[], windows] };
   assert.deepEqual(readHome(home).problems, []);
-  const said = await use(t, { windows: examples('js')[0]! });
+  const { said, scope } = await use(t, { windows: examples('js')[0]! });
   const says = (office: string, bedroom: string) => {
     const hass = { states: Object.fromEntries(Object.entries({ office, bedroom }).map(([room, state]) => [`binary_sensor.${room}_window`, { state, attributes: { device_class: 'window' } }])) };
-    const { says, tone, facts } = readOther(hass, windows as unknown as Other);
+    const { says, tone, facts } = readOther(hass, { ...scope, ...windows } as unknown as Other);
     return [says, tone, ...facts];
   };
   assert.deepEqual(says('off', 'off'), ['All closed', 'good', 'Office closed', 'Bedroom closed']);
@@ -109,7 +155,7 @@ test('the examples in the guide to Security and Energy work as they are written 
 });
 
 test('a device of no kind says and offers what its module makes of it, and no button ever unlocks or disarms', async (t) => {
-  const said = await use(t, {
+  const { said, scope } = await use(t, {
     gate: `export default ({ base }) => ({
       read: (hass, gate) => ({ ...base.read(hass, gate), says: 'Someone waits', tone: 'attention', icon: 'mdi:gate' }),
       buttons: () => [{ id: 'let-in', name: 'Let in' }, { id: 'off', name: 'Alarm off' }, { id: 'lock', name: 'Lock' }, { id: 'nothing', name: 'Nothing' }],
@@ -117,7 +163,7 @@ test('a device of no kind says and offers what its module makes of it, and no bu
     });`,
     words: 'export default ({ base }) => ({ read: (hass, one) => ({ ...base.read(hass, one), facts: "warm" }) });',
   });
-  const gate: Other = { id: 'gate', kind: 'other', name: 'Gate', entity: 'sensor.gate', module: 'gate' };
+  const gate: Other = { ...scope, id: 'gate', kind: 'other', name: 'Gate', entity: 'sensor.gate', module: 'gate' };
   const hass = { states: { 'sensor.gate': { state: 'idle' } } };
   assert.deepEqual(readOther(hass, gate), { offline: false, says: 'Someone waits', tone: 'attention', icon: 'mdi:gate', facts: [] });
   assert.equal(readOther(hass, { ...gate, icon: 'mdi:cat' }).icon, 'mdi:cat', 'the settings win');
@@ -136,10 +182,10 @@ for (const name of ['townhouse', ...(process.env.CARDS_TEST_LOCAL === '1' ? ['lo
   test(`the modules of ${name} work for a device that has nothing but its main entity`, async (t) => {
     const settings = readSettings(name) as Settings;
     const { home } = readHome(settings, name === 'townhouse' ? { areas: townhouse.areas as never } : undefined);
-    const said = await use(t, settings.modules ?? {});
+    const { said, scope } = await use(t, settings.modules ?? {});
     for (const { kind, module, entity, ...more } of home?.devices as (Vacuum | Appliance | Other)[]) {
       if (!module || !settings.modules?.[module]) continue;
-      const alone = { id: 'any', kind, name: 'Any', entity, module, ...('type' in more && { type: more.type }) };
+      const alone = { ...scope, id: 'any', kind, name: 'Any', entity, module, ...('type' in more && { type: more.type }) };
       if (kind === 'vacuum') {
         const own = moduleOf(alone as Vacuum);
         assert.equal(own.read(undefined, alone as Vacuum).offline, true, module);
@@ -164,21 +210,23 @@ for (const name of ['townhouse', ...(process.env.CARDS_TEST_LOCAL === '1' ? ['lo
   });
 }
 
-const said = (settings: Settings) => {
+const said = (settings: Settings, scope = {}) => {
   const hass = { ...townhouse, states: townhouseStates() } as never;
   const home = readHome(settings, { areas: townhouse.areas as never }).home!;
+  Object.assign(home, scope);
+  for (const device of home.devices) Object.assign(device, scope);
   return reportLines(report(hass, settings, home)).filter(({ title }) => /^Private|nowhere/.test(title)).map(({ title, lines }) => `${title}: ${lines.join(' | ')}`);
 };
 test('the report says who uses a module, why one isn’t used, and which is nowhere', async (t) => {
   const settings = readSettings('townhouse') as Settings;
-  await use(t, settings.modules!);
-  assert.deepEqual(said(settings), ['Private modules: cat-feeder: used by Cat feeder | house-energy: used by House | old-dryer: used by Dryer']);
+  const initial = await use(t, settings.modules!);
+  assert.deepEqual(said(settings, initial.scope), ['Private modules: cat-feeder: used by Cat feeder | house-energy: used by House | old-dryer: used by Dryer']);
   const [down, up] = settings.devices!.filter((d) => d.kind === 'vacuum');
   down!.module = 'gone';
   up!.module = 'xiaomi-miot';
   settings.modules = { 'old-dryer': 'export default () => ({ facts: () => "warm" });', 'xiaomi-miot': 'export default () => ({});', spare: 'export default () => ({});' };
-  await use(t, settings.modules);
-  assert.deepEqual(said(settings), [
+  const changed = await use(t, settings.modules);
+  assert.deepEqual(said(settings, changed.scope), [
     'Private modules that don’t work. Their devices work as without them: old-dryer: facts() gives string, expected a list',
     'Ask for a module that is nowhere: Dusty: "gone" | Cat feeder: "cat-feeder" | House: "house-energy"',
     'Private modules: xiaomi-miot: used by Sweeps. The cards have this module too. Delete yours when theirs does all you need | spare: no device asks for it',
@@ -213,24 +261,24 @@ test('in a folder every module is a file, and one that is gone from the settings
 });
 
 test('a non-callable override is rejected before it can replace a working reader', async (t) => {
-  const said = await use(t, { broken: 'export default () => ({ read: null })', invalid: 'export default () => ({ call: false })' });
-  assert.equal(moduleOf({ ...robot, module: 'broken' }), anyVacuum);
-  assert.equal(moduleOf({ ...robot, module: 'invalid' }), anyVacuum);
+  const { said, scope } = await use(t, { broken: 'export default () => ({ read: null })', invalid: 'export default () => ({ call: false })' });
+  assert.equal(moduleOf({ ...scope, ...robot, module: 'broken' }), anyVacuum);
+  assert.equal(moduleOf({ ...scope, ...robot, module: 'invalid' }), anyVacuum);
   assert.match(said().join(' '), /read must be a function.*call must be a function/);
 });
 
 test('rejecting a library request does not send it a second time through the base', async (t) => {
-  await use(t, { 'music-assistant': 'export default () => ({ open: async h => { h.asked++; throw new Error("Offline"); } })' });
+  const { scope } = await use(t, { 'music-assistant': 'export default () => ({ open: async h => { h.asked++; throw new Error("Offline"); } })' });
   const hass = { asked: 0, callWS: () => { throw new Error('Asked twice'); } };
-  const module = libraryOf({ module: 'music-assistant' })!;
+  const module = libraryOf({ ...scope, module: 'music-assistant' })!;
   await assert.rejects(module.open(hass as never, 'media_player.one', { id: 'one', type: 'music' }), /Offline/);
   assert.equal(hass.asked, 1);
-  assert.equal(libraryOf({ module: 'music-assistant' }), module);
+  assert.equal(libraryOf({ ...scope, module: 'music-assistant' }), module);
 });
 
 test('a failed private command never substitutes a supported default', async t => {
-  await use(t, { broken: 'export default () => ({ call() { throw new Error("missing prerequisite") } })' });
-  const vacuum = { ...robot, module: 'broken' };
+  const { scope } = await use(t, { broken: 'export default () => ({ call() { throw new Error("missing prerequisite") } })' });
+  const vacuum = { ...scope, ...robot, module: 'broken' };
   assert.ok(anyVacuum.call(docked, vacuum, { do: 'start' }));
   assert.equal(moduleOf(vacuum).call(docked, vacuum, { do: 'start' }), undefined);
   assert.equal(moduleOf(vacuum), anyVacuum);

@@ -34,7 +34,9 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
@@ -389,7 +391,7 @@
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
 <div id="vdot-robot" class="vdot" data-dock="robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
-<div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · Keeping about 38° · 40 W" data-heater="hot-tub" data-kind="heater" role="button" style="left:80.000%;top:90.104%" tabindex="0">
+<div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · Keeping 38° · 40 W" data-heater="hot-tub" data-kind="heater" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon><span class="lbl">Keeping 38°</span></div>
 <div id="bd-smoke" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" role="button" style="left:56.875%;top:33.229%" tabindex="0">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
@@ -484,7 +486,10 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet open">
 <div id="sh-head" class="sh-head">

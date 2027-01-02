@@ -1,9 +1,43 @@
 // The home's buttons and the player in the side panel of the Home Map.
 import assert from 'node:assert/strict';
-import { setState, singleTap } from './common.mts';
+import { leaveHolding, setState, singleTap } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const mapActions: Behavior[] = [
+  {
+    name: 'a room that is being dimmed on the plan stays as it is when the map leaves the page', scenario: 'lights',
+    async check(page) {
+      // All at once: on a busy computer a mouse that waits before it moves would be a long press.
+      const held = await page.locator('.rchip', { hasText: 'Living room' }).evaluate((room) => {
+        const { card } = window.testCard(), { x, y } = room.getBoundingClientRect();
+        const finger = (type: string, to: number, on: EventTarget = room) => on.dispatchEvent(new PointerEvent(type, {
+          bubbles: true, composed: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: x + to, clientY: y + 10,
+        }));
+        finger('pointerdown', 10);
+        finger('pointermove', 40);
+        finger('pointermove', 60);
+        const held = !!card.shadowRoot!.querySelector('.rchip.held');
+        card.remove();
+        finger('pointermove', 120, window);
+        finger('pointerup', 120, window);
+        return held;
+      });
+      assert.ok(held, 'the room was being dimmed');
+      assert.deepEqual(await page.evaluate(() => window.calls), []);
+    },
+  },
+  {
+    name: 'a card that leaves the page while its volume is held still shows what plays when it is back', scenario: 'day-busy',
+    async check(page) {
+      await leaveHolding(page, '.pl-v', 'away');
+      await page.evaluate(() => {
+        const { card } = window.testCard(), { hass } = card;
+        card.hass = { ...hass, states: Object.fromEntries(Object.entries(hass.states).map(([id, state]) =>
+          [id, id.startsWith('media_player.') && state ? { ...state, attributes: { ...state.attributes, media_title: 'Another Song' } } : state])) };
+      });
+      await page.locator('.pl-t', { hasText: 'Another Song' }).first().waitFor();
+    },
+  },
   {
     name: 'a tap on the badge of a metered heater slides in its room, and the screen stays where it is', scenario: 'heater-heating',
     async check(page) {

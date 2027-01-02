@@ -15,6 +15,9 @@ const base = withChanges(house(), {
 });
 const at = (changes: StateChanges) => withChanges(base, changes);
 
+export const roomlessDetectors = ['smoke', 'carbon-monoxide', 'gas'].map((kind) =>
+  ({ kind, id: 'alarm', entity: 'binary_sensor.demo_smoke_detector_smoke' }));
+
 const NOW = Date.parse('2026-12-17T00:45:00Z');
 const HUMIDITY = 'sensor.demo_living_room_air_humidity';
 /** Humidity over the last 24 h as HA's minimal history response gives it: a reading every 2 hours. */

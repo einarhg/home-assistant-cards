@@ -55,15 +55,18 @@ function ask(hass: SetupHass, home: Home, device: Device) {
 
 /** The home's private modules, and the devices that ask for a module that is nowhere. The film menu can too. */
 export function privateModules(hass: SetupHass, settings: unknown, home: Home, active = true): {
-  own: PrivateReport[]; nowhere: { name: string; module: string }[] } {
+  own: PrivateReport[]; nowhere: { name: string; module: string; entity?: string | undefined }[] } {
   const ids = Object.keys(isRecord(settings) && isRecord(settings.modules) ? settings.modules : {});
   const own = ids.map((id): PrivateReport => {
     const devices = home.devices.filter((device) => moduleIn(device) === id);
-    if (active && privateModule(id)) for (const device of devices) ask(hass, home, device);
-    return { id, devices, films: home.films?.module === id, trouble: active ? privateModule(id)?.trouble : undefined, replaces: PROJECT.has(id) };
+    const own = active ? privateModule(home, id) : undefined;
+    if (own) for (const device of devices) ask(hass, home, device);
+    return { id, devices, films: home.films?.module === id, trouble: own?.trouble, replaces: PROJECT.has(id) };
   });
-  const asked = [...home.devices.map((device) => ({ kind: device.kind, name: device.name, module: moduleIn(device) })),
-    ...(home.films ? [{ kind: 'film', name: home.films.name ?? say('Movie night'), module: home.films.module }] : [])];
-  const nowhere = asked.flatMap(({ kind, name, module }) => (module && !knownFor(kind, module) && !ids.includes(module) ? [{ name, module }] : []));
+  const asked = [...home.devices.map((device) =>
+    ({ kind: device.kind, name: device.name, entity: device.entity as string | undefined, module: moduleIn(device) })),
+    ...(home.films ? [{ kind: 'film', name: home.films.name ?? say('Movie night'), entity: undefined, module: home.films.module }] : [])];
+  const nowhere = asked.flatMap(({ kind, name, entity, module }) =>
+    (module && !knownFor(kind, module) && !ids.includes(module) ? [{ name, module, entity }] : []));
   return { own, nowhere };
 }

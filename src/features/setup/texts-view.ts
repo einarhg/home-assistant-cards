@@ -66,8 +66,8 @@ const listHtml = (texts: HomeTexts) => (texts.query.trim() ? foundHtml(texts) : 
 export function textsHtml(texts: HomeTexts, listed: number) {
   const search = say('Search for what you see on the screen');
   const about = [
-    say('Change any text of the cards here. Every screen shows it once you save. An empty box brings back the cards’ own text.'),
-    say('Leave what is in braces, like {example}: the cards fill it in. The names of rooms, devices and buttons are in the settings.', { example: '{name}' }),
+    say('Change any text. Leave a box empty to restore the original.'),
+    say('Keep parts in braces, like {example}. Names of rooms and devices are in the settings.', { example: '{name}' }),
   ];
   return html`${about.map((text) => html`<p>${text}</p>`)}
     <div class="find"><select aria-label=${say('Language')}>${LANGUAGES.map(({ id, name }) => optionHtml(id, name, id === texts.language))}</select>

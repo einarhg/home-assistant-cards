@@ -185,7 +185,7 @@ export default {
       states: at({ [PLEX]: s('playing', { friendly_name: 'Jelly on the TV', media_title: 'Example film' }), [TV]: s('off') }) },
 
     { name: 'films-shelf', about: 'What there is to watch, from Plex through the Cast player of the TV: a film and a series that were begun, then a film and a series in turn, each once.', tag: 'movie-night-card',
-      home: withFilms, states: at({ ...films(), [CAST]: s('off') }), hass: SHELF, prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }] },
+      home: withFilms, states: at({ ...films(), [CAST]: s('off') }), hass: { ...SHELF, user: { id: 'viewer' } }, prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }] },
     { name: 'films-shelf-lights', about: 'The same with a switch above it: what is started here gets the lights for a film.', tag: 'movie-night-card',
       home: withStartLights, states: at({ ...films(), [CAST]: s('off'), [START_LIGHTS]: s('on') }), hass: SHELF, prep: [{ until: '.posters:not(.begun)>.poster:nth-child(6) img' }] },
     { name: 'films-shelf-app', about: 'The TV is off, and has a Plex app of its own: a poster turns it on first.', tag: 'movie-night-card',

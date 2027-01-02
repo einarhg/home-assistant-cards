@@ -20,11 +20,14 @@ export class ScreenPart {
     this.labels = new LabelFit(card.shadowRoot);
   }
 
-  private onResize = () => this.fitPlan();
+  private onResize = () => {
+    this.labels.forget();
+    this.fitPlan();
+  };
 
   connect() {
     window.addEventListener('resize', this.onResize);
-    if (!this.resizer) this.resizer = new ResizeObserver(() => this.fitPlan());
+    if (!this.resizer) this.resizer = new ResizeObserver(this.onResize);
     this.resizer.observe(this.card);
   }
 
@@ -87,7 +90,7 @@ export class ScreenPart {
     }
     if (turned !== card.portrait || force) {
       card.turn(turned);
-      requestAnimationFrame(() => this.fitPlan());
+      requestAnimationFrame(this.onResize);
     } else card.sky.draw();
   }
 

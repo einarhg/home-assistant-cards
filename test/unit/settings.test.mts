@@ -6,15 +6,35 @@ import { readFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../../config/load.mts';
 import type { Settings } from '../../config/load.mts';
 import { actionsOn, devicesIn, devicesOf, devicesOn, mainPlayer, readHome, unknownOption } from '../../src/home/home.ts';
+import { readCamera } from '../../src/devices/camera.ts';
 import { highSince, readHeater, restoreHeater } from '../../src/devices/heater/heater.ts';
 import { readThermostat } from '../../src/devices/climate/thermostat.ts';
 import { print } from '../../src/home/print.ts';
-import { privateModule, useModules } from '../../src/home/modules.ts';
+import { privateModule } from '../../src/home/modules.ts';
 import { HomeStore, SETTINGS_KEY, SETTINGS_PAGE, saveSettings } from '../../src/home/store.ts';
 import { reference, schema } from '../../tools/reference.mts';
 import { differences } from '../../tools/settings.mts';
 import { ALBUM, withFilms } from '../states.mts';
 import { exampleHome } from '../example.mts';
+
+test('a camera belongs to Security and only binary sensors can light it', () => {
+  const camera = devicesOf(loadHome('townhouse'), 'camera')[0]!;
+  const read = (state: string, motion: string, person: string) => readCamera({ states: {
+    [camera.entity]: { state }, [camera.motion!]: { state: motion }, [camera.person!]: { state: person },
+  } }, camera);
+  assert.equal(read('recording', 'off', 'off').quiet, true);
+  assert.equal(read('streaming', 'off', 'unknown').quiet, false);
+  assert.equal(read('streaming', 'off', 'unknown').active, false);
+  assert.equal(read('unavailable', 'off', 'off').available, false);
+  const settings = (entity: string, motion?: string) => readHome({ version: 2, rooms: {}, devices: [{ id: 'cam', kind: 'camera', entity, motion }] });
+  assert.equal(devicesOn(settings('camera.front').home!, 'security')[0]?.entity, 'camera.front');
+  assert.ok(settings('sensor.front').problems.length);
+  assert.ok(settings('camera.front', 'event.motion').problems.length);
+  for (const angle of [0, 360, 361]) {
+    const { problems } = readHome({ version: 2, rooms: {}, devices: [{ id: 'cam', kind: 'camera', entity: 'camera.front', direction: 0, angle }] });
+    assert.ok(problems.some(({ path }) => path === 'devices[0].angle'));
+  }
+});
 
 test('a manual-reset heater requires sustained readings and distinguishes interruptions from missing data', () => {
   const h = devicesOf(loadHome('townhouse'), 'heater')[0]!;
@@ -407,7 +427,7 @@ function browserStorage(t: TestContext) {
 test('the page draws from the copy the browser kept, with its settings, and the same ones from Home Assistant change nothing', async (t) => {
   browserStorage(t);
   const settings = readSettings('studio');
-  const hass = { callWS: async () => ({ [SETTINGS_KEY]: settings }) };
+  const hass = { user: { id: 'resident' }, callWS: async () => ({ [SETTINGS_KEY]: settings }) };
   const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
   new HomeStore().connect(hass);
   await settle();
@@ -422,18 +442,16 @@ test('the page draws from the copy the browser kept, with its settings, and the 
 
 test('a home with private modules has the copy to fall back to, but Home Assistant is asked first', async (t) => {
   browserStorage(t);
-  t.after(() => useModules(new Map()));
   t.mock.timers.enable({ apis: ['setTimeout'] }); // a page that got no answer asks again, not here
   const settle = async () => { for (const from = Date.now(); Date.now() - from < 30;) await new Promise((resolve) => setImmediate(resolve)); };
   const home = (name: string) => ({ version: 2, rooms: { loft: { name } },
     devices: [{ id: 'one', kind: 'other', entity: 'sensor.one', module: 'own' }], modules: { own: 'export default () => ({});' } });
   /** A page opened new, and what Home Assistant says: settings, or nothing at all. */
   const open = async (settings: unknown) => {
-    useModules(new Map());
     const store = new HomeStore();
     const seen: (string | undefined)[] = [];
     store.subscribe(() => seen.push(store.home?.rooms[0]?.name));
-    store.connect({ callWS: async () => {
+    store.connect({ user: { id: 'resident' }, callWS: async () => {
       if (!settings) throw new Error('timeout');
       return { [SETTINGS_KEY]: settings };
     } });
@@ -444,7 +462,7 @@ test('a home with private modules has the copy to fall back to, but Home Assista
 
   const silent = await open(undefined);
   assert.equal(silent.store.home?.rooms[0]?.name, 'Before', 'Home Assistant doesn’t answer');
-  assert.ok(privateModule('own')?.make, 'with its module');
+  assert.ok(privateModule(silent.store.home, 'own')?.make, 'with its module');
 
   const slip = { ...home('Slip'), rooms: { loft: { name: 'Slip', light: 'kitchen' } } };
   const wrong = await open(slip);

@@ -134,13 +134,13 @@ function barWords(o: LevelBarOptions, own?: { slider: Attributes; now: number })
     ${o.belowHtml ? html`<span class="lvb-b">${o.belowHtml}</span>` : ''}${o.endHtml ?? ''}`;
 }
 
-/** Where `clientX` is along the bar `el`, 0–1. `ends`: so far in from both of its ends it is 0 and 1. */
+/** Where `clientX` is along a bar with these bounds, 0–1. `ends`: so far in from both of its ends it is 0 and 1. */
 interface LevelBounds {
   getBoundingClientRect(): { left: number; width: number };
 }
-const fraction = (el: LevelBounds, clientX: number, ends: number) => {
-  const r = el.getBoundingClientRect(), width = r.width - 2 * ends;
-  return width > 0 ? Math.max(0, Math.min(1, (clientX - r.left - ends) / width)) : 0;
+const fraction = (bounds: ReturnType<LevelBounds['getBoundingClientRect']>, clientX: number, ends: number) => {
+  const width = bounds.width - 2 * ends;
+  return width > 0 ? Math.max(0, Math.min(1, (clientX - bounds.left - ends) / width)) : 0;
 };
 
 /**
@@ -211,8 +211,9 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer | KeyboardEvent, { lo 
     onEnd?.(value);
     return;
   }
-  const id = ev.pointerId;
-  const show = (e: LevelPointer) => set(Math.min(hi, lo + Math.round((fraction(bar, e.clientX, ends) * (hi - lo)) / step) * step));
+  // Once: measured at each move, the browser would have to lay out the page before it knows, for what the move before has changed.
+  const id = ev.pointerId, bounds = bar.getBoundingClientRect();
+  const show = (e: LevelPointer) => set(Math.min(hi, lo + Math.round((fraction(bounds, e.clientX, ends) * (hi - lo)) / step) * step));
   bar.classList.add('drag');
   try {
     bar.setPointerCapture?.(id);
@@ -224,15 +225,22 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer | KeyboardEvent, { lo 
     show(e);
     e.preventDefault();
   };
-  const end = (e: Event) => {
-    if (!isLevelPointer(e) || e.pointerId !== id) return;
-    // A finger belongs to the part of the bar that it touched, until the bar takes it over. That is no end.
-    if (e.type === 'lostpointercapture' && e.target !== e.currentTarget) return;
+  let active = true;
+  // A view can retire a drag without committing a value or scheduling release feedback.
+  const dispose = () => {
+    if (!active) return;
+    active = false;
     bar.removeEventListener('pointermove', move);
     bar.removeEventListener('pointerup', end);
     bar.removeEventListener('pointercancel', end);
     bar.removeEventListener('lostpointercapture', end);
     bar.classList.remove('drag');
+  };
+  const end = (e: Event) => {
+    if (!active || !isLevelPointer(e) || e.pointerId !== id) return;
+    // A finger belongs to the part of the bar that it touched, until the bar takes it over. That is no end.
+    if (e.type === 'lostpointercapture' && e.target !== e.currentTarget) return;
+    dispose();
     if (e.type === 'pointerup') show(e);
     if (onEnd) onEnd(e.type === 'pointerup' ? value : null);
   };
@@ -241,4 +249,5 @@ export function dragLevel(bar: LevelBar, ev: LevelPointer | KeyboardEvent, { lo 
   bar.addEventListener('pointercancel', end);
   bar.addEventListener('lostpointercapture', end);
   show(ev);
+  return dispose;
 }

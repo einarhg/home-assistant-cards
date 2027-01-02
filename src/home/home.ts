@@ -133,6 +133,8 @@ export interface Home {
   collections?: NonNullable<Settings['home']>['collections'];
   climateModes: string[];
   separateLights: string[];
+  /** The devices' readings have all power that comes into the home and goes out of it. */
+  flowsComplete: boolean;
   /** From how many percent down the battery of a thermostat or a radiator's valve is low, when the home says so. */
   thermostatLowBattery?: number | undefined;
   ignoredFindings: string[];
@@ -152,7 +154,7 @@ export interface Surroundings {
 
 /** What a device without a name is called. People have their own (devices/person.ts), and Home Assistant knows what a cover is (devices/cover.ts). */
 const NAMES: Record<Exclude<Kind, 'person' | 'cover' | 'appliance'>, Word> = {
-  vacuum: 'Robot vacuum', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Door',
+  vacuum: 'Robot vacuum', player: 'Speaker', tv: 'TV', camera: 'Camera', lock: 'Lock', door: 'Door',
   smoke: 'Smoke detector', 'carbon-monoxide': 'Carbon monoxide detector', gas: 'Gas detector', leak: 'Leak detector', heater: 'Hot tub',
   other: 'Device',
 };
@@ -332,7 +334,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
     actions: (set.actions ?? []).map(({ show = SCREENS, message, ...a }, i, all) => ({
       ...a, show, message: message ?? a.name, key: all.findIndex(({ run }) => a.run === run) === i ? a.run : a.run + '#' + i,
     })),
-    climateModes: set.home?.climate_modes ?? MODES, separateLights: set.home?.separate_lights ?? [],
+    climateModes: set.home?.climate_modes ?? MODES, separateLights: set.home?.separate_lights ?? [], flowsComplete: !!set.home?.flows_complete,
     thermostatLowBattery: set.home?.thermostat_low_battery, ignoredFindings: set.home?.ignored_findings ?? [],
     pages: set.home?.pages ?? {}, tabs: set.home?.tabs?.filter((tab, i, all) => TABS.includes(tab) && all.indexOf(tab) === i),
   };
@@ -344,15 +346,19 @@ export const lightGroups = (home: Pick<Home, 'rooms'>) => lightRooms(home).flatM
 
 /** The devices of a kind, in the order of the settings. */
 export const devicesOf = <K extends Kind>(home: Home, kind: K) => home.devices.filter((d) => d.kind === kind) as Device<K>[];
+/** Rooms without a shape have no floor and can appear in every floor's list. */
+export const floorForRoom = (floors: readonly Floor[], room: string | undefined) =>
+  floors.find(floor => floor.rooms.some(({ id }) => id === room));
 /** The floor a device is on: its room's, or the first one. */
 export const floorOf = (home: Home, device: Pick<Device, 'room'>) =>
-  home.floors.find((floor) => floor.rooms.some(({ id }) => id === device.room?.id)) ?? home.floors[0];
+  floorForRoom(home.floors, device.room?.id) ?? home.floors[0];
 /** The devices of a kind in a room. */
 export const devicesIn = <K extends Kind>(home: Home, roomId: string, kind: K) => devicesOf(home, kind).filter((d) => d.room?.id === roomId);
-const GUARDS: readonly Kind[] = ['lock', 'door', 'smoke', 'carbon-monoxide', 'gas', 'leak'];
+const GUARDS: readonly Kind[] = ['camera', 'lock', 'door', 'smoke', 'carbon-monoxide', 'gas', 'leak'];
+export const defaultTab = (kind: string): DeviceTab | undefined => GUARDS.some(guard => guard === kind) ? 'security' : undefined;
 /** The tab that a device is on besides its room, if any. A door between rooms guards nothing. */
 export const tabOf = (device: Device): DeviceTab | undefined =>
-  device.tab ?? (GUARDS.includes(device.kind) && !('inside' in device && device.inside) ? 'security' : undefined);
+  device.tab ?? ('inside' in device && device.inside ? undefined : defaultTab(device.kind));
 export const devicesOn = (home: Home, tab: DeviceTab) => home.devices.filter((device) => tabOf(device) === tab);
 /** The player shown where there is place for one. */
 export const mainPlayer = (home: Home) => devicesOf(home, 'player').find((p) => p.main) ?? devicesOf(home, 'player')[0];

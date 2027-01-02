@@ -34,7 +34,9 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
@@ -383,19 +385,19 @@
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
 <div id="fx8-1" class="fx na" data-fx="8-1" role="button" style="left: 92.344%; top: 86.667%; display: none; --lc: 255,200,97;" tabindex="0" title="Christmas">
 <ha-icon icon="mdi:pine-tree"></ha-icon></div>
-<div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" role="button" style="left:35.625%;top:9.271%" tabindex="0">
+<div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" inert="" role="button" style="left:35.625%;top:9.271%" tabindex="0">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon></div>
-<div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" role="button" style="left:8.203%;top:15.833%" tabindex="0" title="Washer ready">
+<div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" inert="" role="button" style="left:8.203%;top:15.833%" tabindex="0" title="Washer ready">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
-<div id="bd-robot" class="bd " aria-label="Robot vacuum · Charged" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
+<div id="bd-robot" class="bd " aria-label="Robot vacuum · Charged" data-dock="robot" data-kind="vacuum" inert="" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl"></span></div>
 <div id="vdot-robot" class="vdot" data-dock="robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
-<div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · On" data-kind="heater" data-more="switch.demo_hot_tub" role="button" style="left:80.000%;top:90.104%" tabindex="0">
+<div id="bd-hot-tub" class="bd hot" aria-label="Hot tub · On" data-kind="heater" data-more="switch.demo_hot_tub" inert="" role="button" style="left:80.000%;top:90.104%" tabindex="0">
 <ha-icon icon="mdi:hot-tub"></ha-icon></div>
-<div id="bd-smoke" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" role="button" style="left:56.875%;top:33.229%" tabindex="0">
+<div id="bd-smoke" class="bd good" aria-label="No smoke detected" data-kind="smoke" data-more="binary_sensor.demo_smoke_detector_smoke" inert="" role="button" style="left:56.875%;top:33.229%" tabindex="0">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon></div>
-<div id="spk-lounge-speaker" class="spk" aria-label="Lounge · Nothing playing" data-act="spk" data-e="media_player.demo_lounge_audio" role="button" style="left:42.813%;top:53.646%" tabindex="0" title="Lounge">
+<div id="spk-lounge-speaker" class="spk" aria-label="Lounge · Nothing playing" data-act="spk" data-e="media_player.demo_lounge_audio" inert="" role="button" style="left:42.813%;top:53.646%" tabindex="0" title="Lounge">
 <ha-icon icon="mdi:speaker"></ha-icon><i class="ring"></i><i class="ring r2"></i><span class="st" style="display: none;"></span></div></div></div>
 <div id="overlay" class="overlay" role="group" tabindex="-1"></div></div>
 <div id="rail" class="side" data-opened="film">
@@ -480,7 +482,7 @@
 <div id="device-tab" class="card rc dt"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film">
-<movie-night-card embedded=""></movie-night-card>
+<movie-night-card embedded="" lang="en"></movie-night-card>
 <button class="btn round x" aria-label="Back" data-media="close">
 <ha-icon icon="mdi:close"></ha-icon></button></div></div></div></div>
 <nav class="pick panels low" aria-label="Screens">
@@ -491,7 +493,10 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
@@ -506,8 +511,8 @@
 
 ## Buttons
 [0] data-media=close ""
-  tap 1: html -5 +2 0a214022
-    - <div id="rail" class="side" data-opened="film">
-    + <div id="rail" class="side">
-    - <div id="media-film">
-    - <movie-night-card embedded=""></movie-night-card>
+  tap 1: html -11 +8 96940b1c
+    - <div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" inert="" role="button" style="left:35.…
+    + <div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" role="button" style="left:35.625%;top:…
+    - <div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" inert="" role="button" style="left:8.203%;top:15.833%" tabi…
+    + <div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" role="button" style="left:8.203%;top:15.833%" tabindex="0" …

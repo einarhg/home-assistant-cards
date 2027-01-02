@@ -4,12 +4,12 @@ import { say, sayCount } from '../../core/say.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { lampsIn, lightRow } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
-import { readHome } from '../../home/home.ts';
 import type { Floor, Home, MapRoom } from '../../home/home.ts';
 import type { Settings } from '../../home/settings.ts';
 import { html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { EDGE, SKY, SOFT, TYPE, WELL } from '../../ui/styles.ts';
+import { draftHome } from './draft-home.ts';
 import type { SetupHass } from './inventory.ts';
 
 export interface Picture {
@@ -55,7 +55,7 @@ export function roomPicture(home: Home, hass: SetupHass, row: LightRow, off: boo
 }
 
 export function powerPreview(settings: Settings, hass: SetupHass, row: LightRow, off: boolean, toggle: NonNullable<Picture['toggle']>) {
-  const { home } = readHome(settings, { areas: hass.areas });
+  const home = draftHome(settings, { areas: hass.areas });
   if (!home || !lampsIn(row).length) return '';
   return html`<div class="simulation">
     ${roomPicture(home, hass, row, off, toggle)}
@@ -76,7 +76,7 @@ function cinema(home: Home, hass: SetupHass, phase: Phase) {
 }
 
 export function filmPreview(settings: Settings, hass: SetupHass, phase: Phase) {
-  const { home } = readHome(settings, { areas: hass.areas });
+  const home = draftHome(settings, { areas: hass.areas });
   if (!home?.films?.lamps.length) return '';
   return html`<div class="simulation">
     <div class="try"><small>${say('Preview only. Your lights won’t change.')}</small>
@@ -94,7 +94,7 @@ export function comparison(before: Settings, after: Settings, hass: SetupHass, s
   const room = field === 'rooms' && key && part === 'lights_apart';
   if (!room && field !== 'plan' && field !== 'films') return '';
   const sample = (settings: Settings, label: string) => {
-    const { home } = readHome(settings, { areas: hass.areas });
+    const home = draftHome(settings, { areas: hass.areas });
     if (!home) return '';
     const one = home.rooms.find(r => r.id === key);
     const floor = home.floors.find(f => steps.includes(f.id)) ?? home.floors[Number(part) || 0];

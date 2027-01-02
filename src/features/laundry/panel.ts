@@ -1,7 +1,7 @@
 // The home's appliances on their own, a card each, for the side panel of the Home Map.
 
 import { openMoreInfo } from '../../core/ha.ts';
-import type { Appliance } from '../../devices/appliance/index.ts';
+import { devicesOf } from '../../home/home.ts';
 import { BaseCard } from '../../ui/base-card.ts';
 import { html } from '../../ui/html.ts';
 import { buttonCss } from '../../ui/button.ts';
@@ -12,8 +12,8 @@ import { laundryCss } from './styles.ts';
 
 const TAG = 'dashboard-laundry-panel';
 
-class LaundryPanel extends BaseCard<{ appliances: Appliance[] }> {
-  protected override get defaults() { return { appliances: [] }; }
+class LaundryPanel extends BaseCard<object> {
+  protected override get defaults() { return {}; }
   private timer: ReturnType<typeof setInterval> | undefined;
   private laundries: Laundry[] = [];
 
@@ -24,7 +24,7 @@ class LaundryPanel extends BaseCard<{ appliances: Appliance[] }> {
 
   override reset() {
     this.laundries.forEach((laundry) => laundry.stop());
-    this.laundries = this.config.appliances.map((appliance) => new Laundry(this, appliance));
+    this.laundries = devicesOf(this.home, 'appliance').map((appliance) => new Laundry(this, appliance));
   }
 
   override start() {
@@ -36,7 +36,7 @@ class LaundryPanel extends BaseCard<{ appliances: Appliance[] }> {
   }
 
   override render() {
-    return html`${this.config.appliances.map(({ id }, i) => html`<section class="card" data-machine=${id}>${this.laundries[i]!.render()}</section>`)}`;
+    return html`${this.laundries.map((laundry) => html`<section class="card" data-machine=${laundry.id}>${laundry.render()}</section>`)}`;
   }
 
   /** Scrolls to an appliance, and shows for a moment which one it is. */
@@ -60,8 +60,8 @@ declare global {
 
 if (!customElements.get(TAG)) customElements.define(TAG, LaundryPanel);
 
-export function createLaundryPanel(appliances: Appliance[]) {
+export function createLaundryPanel() {
   const panel = document.createElement(TAG);
-  panel.setConfig({ appliances });
+  panel.setConfig({});
   return panel;
 }

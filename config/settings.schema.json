@@ -217,6 +217,10 @@
           "pattern": "^[a-z][a-z0-9_-]*$",
           "description": "The room whose sensors are the outside reading"
         },
+        "flows_complete": {
+          "type": "boolean",
+          "description": "The `flows` of the devices have every way in which power gets into the home and out of it: the grid, all solar panels and all batteries. Only then do the cards work out what the home uses. New in 3.6.0"
+        },
         "main_room": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9_-]*$",
@@ -554,7 +558,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -693,7 +697,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -825,7 +829,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -897,7 +901,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -977,7 +981,96 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+              },
+              "kind": {
+                "enum": [
+                  "camera"
+                ]
+              },
+              "entity": {
+                "type": "string",
+                "pattern": "^(?:camera)\\.[a-z0-9_]+$",
+                "description": "Tap its badge for live video. New in 3.6.0"
+              },
+              "motion": {
+                "type": "string",
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
+                "description": "On while motion is detected"
+              },
+              "person": {
+                "type": "string",
+                "pattern": "^(?:binary_sensor)\\.[a-z0-9_]+$",
+                "description": "On while a person is detected. Takes priority over motion"
+              },
+              "direction": {
+                "type": "number",
+                "description": "Which way it looks, which draws a cone on Security: 0 is up the plan, 90 to the right. New in 3.6.0"
+              },
+              "angle": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "exclusiveMaximum": 360,
+                "description": "How wide it sees, in degrees. 90 unless set. Only with `direction`"
+              },
+              "range": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "How far the cone reaches on the plan, in metres. 4 unless set. Only with `direction`"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "entity"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is called on screen. A short name fits best"
+              },
+              "icon": {
+                "type": "string",
+                "pattern": "^[a-z]+:[a-z0-9-]+$"
+              },
+              "room": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]*$",
+                "description": "Where it is. Its controls are in that room's sheet"
+              },
+              "at": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Where it is on the plan. For a robot: its dock"
+              },
+              "at_portrait": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Another place when the plan is turned a quarter"
+              },
+              "tab": {
+                "enum": [
+                  "security",
+                  "energy"
+                ],
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1040,7 +1133,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1113,7 +1206,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1177,7 +1270,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1241,7 +1334,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1305,7 +1398,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1369,7 +1462,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1451,7 +1544,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1598,7 +1691,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1661,7 +1754,7 @@
                   "security",
                   "energy"
                 ],
-                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
+                "description": "The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security` unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0"
               },
               "kind": {
                 "enum": [
@@ -1697,7 +1790,7 @@
               "entity": {
                 "type": "string",
                 "pattern": "^(?:[a-z_]+)\\.[a-z0-9_]+$",
-                "description": "Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing. A tap opens its details"
+                "description": "Any device that is none of these kinds, such as a mower or a charger: the entity that says what it is doing. A tap opens its details"
               },
               "entities": {
                 "type": "object",
@@ -1725,6 +1818,57 @@
                 "type": "number",
                 "exclusiveMinimum": 0,
                 "description": "For how many minutes a reading of `entity` counts. Without news for longer it is no reading, and the cards say since when. Home Assistant tells the cards only about changes, so allow for how long the value may stand still. It counts for good unless set. New in 3.1.0"
+              },
+              "flows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "is": {
+                      "enum": [
+                        "grid",
+                        "solar",
+                        "battery",
+                        "home",
+                        "load"
+                      ],
+                      "description": "`grid`: what the home takes from it. `solar`: what the panels make. `battery`: what a battery of the home takes. `home`: all that the home uses, from a meter of its own. `load`: what one thing uses, such as a charger"
+                    },
+                    "entity": {
+                      "type": "string",
+                      "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
+                      "description": "A sensor of power, in W or kW. One in kWh counts energy and can't say what flows now"
+                    },
+                    "above_zero": {
+                      "enum": [
+                        "takes",
+                        "gives"
+                      ],
+                      "description": "For the grid and a battery: what a reading above 0 means. `takes`: the home takes power from the grid, or the battery charges. `gives`: the home gives some back, or the battery feeds the home. `takes` unless set"
+                    },
+                    "other_way": {
+                      "type": "string",
+                      "pattern": "^(?:sensor)\\.[a-z0-9_]+$",
+                      "description": "For the grid and a battery with a sensor for each direction: the one that measures the other way than `entity`"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "What it is called beside others of its kind. The device's name unless set"
+                    },
+                    "apart": {
+                      "type": "boolean",
+                      "description": "A load that the home's own meter doesn't see, such as a charger with a meter of its own. Any other load is a part of what the home uses"
+                    }
+                  },
+                  "required": [
+                    "is",
+                    "entity"
+                  ]
+                },
+                "minItems": 1,
+                "description": "The power that the device measures, and what each sensor stands for. The tab Energy shows how power flows from these, and never guesses one. docs/tabs.md says how to find out which way a sensor counts. New in 3.6.0"
               }
             },
             "required": [

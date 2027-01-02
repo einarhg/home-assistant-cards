@@ -8,13 +8,13 @@ import type { FloorSettings } from '../../../home/settings.ts';
 import { html, live, rawSvg, svg } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { optionHtml } from '../../../ui/option.ts';
-import { metresText } from '../fields/words.ts';
+import { metresText, roomName } from '../fields/words.ts';
 import type { FormField } from '../form.ts';
 import type { Handle } from './handle.ts';
 import { gripSvg, Mode, onFloor } from './mode.ts';
 import { cornerOf, CORNERS, placeOn, resized, turnedBy, turnedTo } from './piece.ts';
 import type { Stands } from './piece.ts';
-import { freeSpot } from './shapes.ts';
+import { freeSpot, roomAt } from './shapes.ts';
 import { SYMBOL_NAMES } from './symbols.ts';
 
 type Piece = NonNullable<FloorSettings['furniture']>[number];
@@ -30,7 +30,7 @@ const withTurn = ({ turn: _, ...piece }: Piece, turn: number): Piece => ({ ...pi
 export class FurnitureMode extends Mode {
   readonly id = 'furniture';
   readonly name = 'Furniture';
-  readonly about = 'Drag a piece to its place, or tap it to turn it and to give it its real size.';
+  readonly about = 'Drag furniture into place. Tap a piece to turn or resize it.';
   /** The pieces to choose from are open. */
   private adding = false;
   private typed: { side: 0 | 1; text: string } | undefined;
@@ -118,7 +118,8 @@ export class FurnitureMode extends Mode {
   private nameOf(symbol: string) { return SYMBOL_NAMES[symbol] ? say(SYMBOL_NAMES[symbol]) : symbol; }
 
   override input({ name, value }: FormField) {
-    if (name === 'symbol') this.edit(({ size: _, ...piece }) => ({ ...piece, symbol: value }));
+    if (name === 'pick') this.picked = value;
+    else if (name === 'symbol') this.edit(({ size: _, ...piece }) => ({ ...piece, symbol: value }));
     else if (name === 'wide' || name === 'deep') {
       const side = name === 'wide' ? 0 : 1, metres = decimalNumber(value);
       this.typed = { side, text: value };
@@ -166,7 +167,7 @@ export class FurnitureMode extends Mode {
     const side = (n: 0 | 1, name: 'wide' | 'deep', label: string) => html`<label>${label}<span class="unit"><input name=${
       name} inputmode="decimal" autocomplete="off"
       .value=${live(typed?.side === n ? typed.text : metresText(size[n], plan.draft))}><span>m</span></span></label>`;
-    return html`<p>${say('Drag a corner to resize it, or the handle in front of it to turn it.')}</p>${this.nudgeHtml(this.picked)}<div class="room">
+    return html`<p>${say('Drag a corner to resize, or the front handle to turn.')}</p>${this.nudgeHtml(this.picked)}<div class="room">
         <label>${say('What it is')}<select name="symbol">${Object.keys(plan.pictures?.symbols ?? {}).map((id) => optionHtml(id, this.nameOf(id),
           id === symbol))}</select></label>
         <div class="two">${side(0, 'wide', say('Width'))}${side(1, 'deep', say('Depth'))}</div>
@@ -186,10 +187,21 @@ export class FurnitureMode extends Mode {
     })}</div>`;
   }
 
+  /** Each piece with its room. */
+  private get listed() {
+    const { floor, plan: { draft, hass } } = this;
+    return this.pieces.map(({ symbol, at }, n) => {
+      const room = roomAt(floor, at);
+      return [`piece ${n}`, [this.nameOf(symbol), room && roomName(draft, hass.areas, room)].filter(Boolean).join(' · ')] as const;
+    });
+  }
+
+  override list() { return this.listHtml(this.listed); }
+
   html() {
     const piece = this.pieces[this.n];
     return html`<section aria-live="polite">${piece ? html`<p><b>${this.nameOf(piece.symbol)}</b></p>${this.pickedHtml(piece)}`
-      : html`<p>${say(this.about)}</p>`}</section>
+      : html`<p>${say(this.about)}</p>`}</section>${this.list()}
       ${this.plan.pictures ? html`<div class="room"><button class="btn" data-do="new-piece" aria-expanded=${this.adding}>${haIcon('mdi:plus')}${
         say('Add furniture')}</button>
         ${this.adding ? this.choiceHtml() : ''}</div>` : ''}`;

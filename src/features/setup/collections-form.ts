@@ -51,7 +51,7 @@ export class CollectionsForm extends ListForm<Collection> {
   }
 
   protected addHtml() {
-    return html`<p>${say('Devices and buttons of your choice together, on a tab of the Home Map or on another dashboard.')}</p>
+    return html`<p>${say('Your own lists of devices and buttons, on a tab or a dashboard.')}</p>
       <button class="btn" data-do="add">${say('Add a collection')}</button>`;
   }
 }

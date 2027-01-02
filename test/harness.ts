@@ -195,7 +195,7 @@ async function changeHome(changes: Record<string, unknown>) {
     else place[last] = value;
   }
   window.settings = settings;
-  card.hass = window.makeHass(card.hass.states);
+  card.hass = window.makeHass(card.hass.states, card.hass.user ? { user: card.hass.user } : {});
   await tick(30);
 }
 window.changeHome = changeHome;
@@ -213,6 +213,10 @@ function htmlOf(root: ShadowRoot = mountedRoot()) {
     const attributes = [...el.attributes].sort((a, b) => placeOf(a.name) - placeOf(b.name) || (a.name < b.name ? -1 : 1));
     for (const attribute of attributes) el.setAttributeNode(el.removeAttributeNode(attribute));
   }
+  // How far a button takes a tap beside it goes by the size of the letters around it, which isn't the same on every computer.
+  // The same goes for how the names of the rooms make room for each other.
+  for (const el of copy.querySelectorAll('[data-reach]')) el.removeAttribute('data-reach');
+  copy.querySelector('style.measured')?.remove();
   // What a browser makes of a picture isn't the same everywhere.
   return copy.innerHTML.replace(/"data:image\/jpeg;base64,[^"]+"/g, '"data:image/jpeg"');
 }
@@ -234,6 +238,8 @@ async function mount(tag: string, config: Config, states: States, extra?: Extra,
   await customElements.whenDefined(tag);
   const card = document.createElement(tag);
   if (!isTestCard(card)) throw new Error(`Missing setConfig on ${tag}`);
+  // Home Assistant owns this property on dashboard cards, including outside preview mode.
+  Object.assign(card, { preview: false });
   card.setConfig(config);
   card.hass = window.makeHass(states, extra);
   document.body.appendChild(card);
@@ -272,7 +278,7 @@ window.mount = mount;
 const describe = (el: Element) => {
   const dataset = el instanceof HTMLElement || el instanceof SVGElement ? el.dataset : {};
   const keys = ['a', 'e', 'v', 'n'].filter((k) => dataset[k] != null);
-  Object.keys(dataset).sort().forEach((k) => keys.includes(k) || keys.push(k));
+  Object.keys(dataset).sort().forEach((k) => keys.includes(k) || k === 'reach' || keys.push(k));
   const name = (k: string) => k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
   let attrs = keys.map((k) => `data-${name(k)}=${dataset[k]}`).join(' ');
   const cls = el.getAttribute('class');

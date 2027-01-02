@@ -1,13 +1,14 @@
 // What Home health needs beyond the states: which automations failed, and for a page that says since when, the history of
 // what is offline. Loaded while something shows it, and again every five minutes.
 
+import { viewerScope } from '../../core/ha.ts';
 import type { HassRegistry, HassStates } from '../../core/ha.ts';
 import { HistoryRequest } from '../../core/history.ts';
 import type { HassWebSocket, HistoryResult } from '../../core/history.ts';
 import type { Home } from '../../home/home.ts';
 import { failedRuns, findings, week } from './health.ts';
 
-type Hass = HassRegistry & HassStates & HassWebSocket & { user?: { is_admin?: boolean } };
+type Hass = HassRegistry & HassStates & HassWebSocket & { connection?: unknown; user?: { id?: string; is_admin?: boolean } };
 /** How long a count is good. States change all the time, and this looks at every one of them. */
 const COUNT_FOR = 30000;
 
@@ -21,6 +22,8 @@ export class HealthWatch {
   private hass: Hass | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   private revision = 0;
+  /** For whom it has what it has: the connection, the home and who looks. */
+  private owner: readonly unknown[] = [];
   private counted: { at: number; home: Home; count: number } | undefined;
 
   constructor(changed: () => void, { history = false } = {}) {
@@ -30,6 +33,14 @@ export class HealthWatch {
 
   /** Goes with every update. */
   connect(hass: Hass | undefined, home: Home) {
+    if (hass?.callWS) {
+      const owner = [hass.connection ?? hass.callWS, home, viewerScope(hass)];
+      if (owner.some((part, i) => part !== this.owner[i])) {
+        this.close();
+        this.history = this.failures = this.counted = undefined;
+        this.owner = owner;
+      }
+    }
     this.hass = hass;
     if (this.timer || !hass?.callWS) return;
     this.timer = setInterval(() => void this.load(home), 300000);

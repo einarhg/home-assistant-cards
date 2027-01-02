@@ -11,6 +11,7 @@ import { haIcon } from '../../ui/icon.ts';
 import { withoutInCollections } from './take-out.ts';
 import type { FormField } from './form.ts';
 import { DraftForm } from './form.ts';
+import { sorted, sortHandle } from './sorting.ts';
 
 /** So many are found without a search. */
 const MANY = 10;
@@ -68,10 +69,9 @@ export abstract class ListForm<T extends object> extends DraftForm {
     this.fields.clear();
   }
   private move(from: number, to: number) {
-    const moved = this.list.slice();
-    moved.splice(to, 0, ...moved.splice(from, 1));
-    this.list = moved;
-    this.show(this.open === from ? to : undefined);
+    const { open, list } = this;
+    this.list = sorted(list, from, to);
+    if (open !== undefined) this.show(sorted(list.map((_, i) => i), from, to).indexOf(open));
   }
 
   override input(field: FormField) {
@@ -84,8 +84,7 @@ export abstract class ListForm<T extends object> extends DraftForm {
     switch (data.do) {
       case 'reveal': return this.show(n);
       case 'open': return this.show(this.open === n ? undefined : n);
-      case 'up': return this.move(n, n - 1);
-      case 'down': return this.move(n, n + 1);
+      case 'sort': return data.at === this.key ? this.move(n, Number(data.to)) : super.act(data);
       case 'delete':
         this.remove(n);
         return this.show(undefined);
@@ -95,13 +94,11 @@ export abstract class ListForm<T extends object> extends DraftForm {
 
   private openHtml(item: T, n: number) {
     const instead = this.instead(item);
-    if (instead) return html`<div class="room part">${instead}</div>`;
-    return html`<div class="room part">${this.notes(item)}${this.topics.map(({ title, keys, id }) =>
+    if (instead) return html`<div class="room part" data-folds=${this.key}>${instead}</div>`;
+    return html`<div class="room part" data-folds=${this.key}>${this.notes(item)}${this.topics.map(({ title, keys, id }) =>
       html`<section class="room" data-group-id=${id}><h3>${say(title)}</h3>
         ${this.fields.html(`${this.key}/${n}`, { ...(keys.length ? { only: keys } : { without: identity }), notes: this.below(item) })}</section>`)}
-      <nav class="btns"><button class="btn" data-do="up" data-n=${n} ?disabled=${!n}>${say('Earlier')}</button>
-        <button class="btn" data-do="down" data-n=${n} ?disabled=${n === this.list.length - 1}>${say('Later')}</button>
-        ${this.more(item, n)}<button class="btn" data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
+      <nav class="btns">${this.more(item, n)}<button class="btn" data-do="delete" data-n=${n}>${say('Delete')}</button></nav></div>`;
   }
 
   private changedAt(item: T, n: number) {
@@ -115,11 +112,13 @@ export abstract class ListForm<T extends object> extends DraftForm {
     return html`${this.searches ? html`<div class="room"><label>${say('Search')}<input type="search" name="find" .value=${find} autocomplete="off"
         placeholder=${say('Name, kind or room')}></label></div>` : ''}
       <div class="listed">${this.addHtml()}<div class="picker-list" style=${`--rows:${rows.length}`}>
-        ${rows.map(({ item, n, icon, name, about }) => html`<section><button class="row" data-do="open" data-n=${n} aria-expanded=${
-        open === n}>
+        ${rows.map(({ item, n, icon, name, about }) => html`<section><div class="entry" data-sorts=${this.key}><button class="row" data-do="open" data-n=${n}
+          aria-expanded=${open === n}>
         ${haIcon(icon)}<span>${name}
           ${this.changedAt(item, n) ? html`<small>${haIcon('mdi:pencil')}${say('changed')}</small>` : ''}<small>${about}</small></span>
           ${haIcon(`mdi:chevron-${open === n ? 'up' : 'down'}`)}</button>${
+        // Among what a search has found, the next place isn't the next in the list.
+        find ? '' : sortHandle(this.key, n, list.length, name)}</div>${
         open === n ? this.openHtml(item, n) : ''}</section>`)}</div>${rows.length || !find ? '' : html`<p>${say('Nothing found')}</p>`}</div>`;
   }
 }

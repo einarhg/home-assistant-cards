@@ -18,6 +18,11 @@ export { guard } from 'lit-html/directives/guard.js';
 /** keyed(room.id, html`…`) starts over when the key is another one: nothing of one room slides into the next. */
 export { keyed } from 'lit-html/directives/keyed.js';
 /**
+ * cache(html`…`) keeps what it drew before when another template takes its place, and brings it back with what is new in it. For pages that take turns:
+ * building one anew takes a slow screen about as long as painting it.
+ */
+export { cache } from 'lit-html/directives/cache.js';
+/**
  * A value that is compared with what is on the page now, and not with what was drawn last. For what somebody types, picks or drags: that
  * changes the page without a drawing. As a property (.value=${live(text)}) or an attribute. For text: .textContent=${live(text)}.
  */

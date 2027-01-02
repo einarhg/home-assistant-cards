@@ -27,7 +27,8 @@ Check `/home-cards` or `npm run report`, then confirm what the device actually e
 | Curtain, blind, shade, shutter, awning | Open, stop, close, and how far | – |
 | Hot tub, water heater | On, off, heating by power, [what it is doing](#what-a-hot-tub-is-doing) and [read-only monitoring](cards.md#home) for manual reset | – |
 | Weather, people, TV | State. The forecast of any weather entity, by the hour, by the day or both, and [official warnings](cards.md#home) | – |
-| [Any other device](#any-other-device): mower, charger, car, camera, garage door, fan, humidifier, alarm system, cat feeder | What it is doing, on the plan and in its room, with facts and buttons of its own. Home Assistant's own details are a tap away | Its own words, warnings and buttons. The project has no such module yet |
+| [Camera](tabs.md#cameras) | Live view on request, with optional motion and person sensors | Uses Home Assistant’s camera player, tried with UniFi Protect. [A cone on the plan](tabs.md#cameras) shows where it looks |
+| [Any other device](#any-other-device): mower, charger, car, garage door, fan, humidifier, alarm system, cat feeder | What it is doing, on the plan and in its room, with facts and buttons of its own. Home Assistant's own details are a tap away | Its own words, warnings and buttons. The project has no such module yet |
 
 Any number of each, also on one device: an alarm for smoke and carbon monoxide is two. A window or another opening with a sensor is [any
 other device](#any-other-device), and says that it is open or closed. A script can stand in for a single action, as a button.
@@ -68,7 +69,7 @@ doing:
 ```
 
 - **On the plan** it is a badge at `at`. It lights up while the device is at work. A tap opens Home Assistant's own details, with
-  all that they offer: the picture of a camera, the target of a humidifier, the buttons of a mower.
+  all that they offer: the target of a humidifier, the buttons of a mower.
 - **In its room** on the Home Map it says what it is doing. What `entities` names are its facts, such as "Battery 62%" or "Finished at 05:40", except
   a button, a script or a scene: that becomes a button, "Cut edges", which waits for a second tap.
 - **In the list of all devices** behind [the heart](cards.md#the-heart), and on the small card `custom:fancy-devices-card`, it is in any case.
@@ -99,7 +100,7 @@ can't do here yet.
    read. Don't press or start anything to see what happens.
 2. **Compare it with the table above.** What works now, and what would the owner miss? A device without a kind can be shown
    as [any other device](#any-other-device). The report finds the ones Home Assistant has a type for, such as mowers and
-   cameras, and names what only has readings, such as a charger or a meter. What those readings mean it doesn't know: look at them yourself. On the settings
+   fans, and names what only has readings, such as a charger or a meter. What those readings mean it doesn't know: look at them yourself. On the settings
    page **Ask an LLM** on a device copies what Home Assistant says of it, and what the cards lack.
 3. **Tell the owner, and offer to write a module.** Say what works, what is missing, what you would build, and how a
    [private module](#private-or-a-pull-request) would help. For example,
@@ -245,6 +246,12 @@ export default ({ base, numberOf }) => ({
   time passes, and draw when its answer is another one. What is saved can't import anything: [modules that share code](#many-modules-that-share-code) are put together first.
 - **Its words** show as it gives them, so write them in the language of the home. `humanize` knows the usual ones in the language of
   the page.
+- **A start is sent once.** An app that turns everything down while it starts up needs `isWaking`: it gets what Home Assistant says about the failure, and
+  answers `true` only if that surely started nothing. Then the cards try again for a minute and a half. With `has` the module can compare the ID of an item with what
+  a player says it plays. Without it the cards go by the episode's number and the title. [Plex](../src/devices/player/plex.ts) has both.
+- **Its lists are checked** before they are kept: `open`, `recent` and `search` of a player, and `shelf` of what plays films. An answer that is no list puts
+  the module aside, like any other mistake. In a list, an item without a `title`, a `media_content_id` and a `media_content_type` as text is left out. A request
+  that fails is tried again later.
 - **What it may do** is in the contract of its kind, `types.ts`, and in what [a module must](#writing-a-module).
 
 ### Step by step
@@ -319,7 +326,8 @@ the modules are files that you write, and Home Assistant still gets each as one 
    npm run settings -- push
    ```
 
-   Both first make `modules/<id>.js` of every source that a device or the film menu asks for, with all it imports inside it. The others are named and not sent,
+   Both first make `modules/<id>.js` of every source that a device, the film menu or an adapter contract asks for, with all it imports inside it.
+   Unused generated files stay on disk and are omitted from outgoing settings. Handwritten modules stay in the document. Unused sources are named and skipped,
    so a draft does no harm. `npm test` with `CARDS_TEST_LOCAL=1` does the same, and checks the types in `source/`.
 5. **Commit,** `source/` and `modules/` both. Then the history says what the home ran, and when.
 
@@ -351,7 +359,7 @@ A distinct private ID lets another machine keep using the original implementatio
 
 List private entity roles with `id`, `domain` and optional `required`. For appliances, robots and generic devices,
 declare numeric `parameters` by ID with optional `min` and `max`. Each device supplies its own list of ID and value pairs.
-By hand, both are under **Settings → General → Module settings** once the home has a private module.
+By hand, both are under **Settings → General → Modules** once the home has a private module.
 The module should supply defaults for omitted parameters. The editor checks required roles and numeric bounds.
 
 ### When it fails

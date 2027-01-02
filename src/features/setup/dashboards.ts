@@ -92,24 +92,34 @@ export async function makeDashboard(ask: Ask, { title, icon, path, views }: Plan
   let free = path;
   for (let n = 2; taken.has(free); n++) free = `${path}-${n}`;
   const about: About = { url_path: free, title, icon, show_in_sidebar: true, require_admin: adminOnly };
-  const made = await ask({ type: 'lovelace/dashboards/create', ...about, mode: 'storage' });
-  const id = isRecord(made) && typeof made.id === 'string' ? made.id : free.replace(/-/g, '_');
+  const reply = await ask({ type: 'lovelace/dashboards/create', ...about, mode: 'storage' });
+  const id = isRecord(reply) && typeof reply.id === 'string' ? reply.id : undefined;
+  // Without its ID nobody can say later which one was made here.
+  if (!id) throw leftAt(free);
+  const made: MadeDashboard = { id, path: `/${free}/home`, about, views };
   try {
     await ask({ type: 'lovelace/config/save', url_path: free, config: { views } });
   } catch (error) {
-    await deleteDashboard(ask, id);
-    throw error;
+    // The answer may be lost and not the dashboard: what is there decides.
+    if (await isUntouched(ask, made)) return made;
+    // It stays, also an empty one: somebody else may be filling it, and Home Assistant can't delete it only if nobody has.
+    throw leftAt(free, error);
   }
-  return { id, path: `/${free}/home`, about, views };
+  return made;
 }
-
+function leftAt(path: string, cause?: unknown) {
+  const why = isRecord(cause) || cause instanceof Error ? String((cause as { message?: unknown }).message ?? '') : '';
+  return new Error([why, say('Look at /{path} before you make another one: it may be there.', { path })].filter(Boolean).join('. '));
+}
+const entryOf = async (ask: Ask, { id, about }: MadeDashboard) => {
+  const pages = await ask({ type: 'lovelace/dashboards/list' });
+  const now = Array.isArray(pages) ? pages.filter(isRecord).find((page) => page.id === id) : undefined;
+  return !!now && Object.entries(about).every(([key, value]) => now[key] === value);
+};
 /** Whether nobody has changed a dashboard since it was made here. False also when Home Assistant doesn't say. */
-export async function isUntouched(ask: Ask, { id, about, views }: MadeDashboard) {
+export async function isUntouched(ask: Ask, made: MadeDashboard) {
   try {
-    const pages = await ask({ type: 'lovelace/dashboards/list' });
-    const config = await ask({ type: 'lovelace/config', url_path: about.url_path, force: true });
-    const now = Array.isArray(pages) ? pages.filter(isRecord).find((page) => page.id === id) : undefined;
-    return !!now && Object.entries(about).every(([key, value]) => now[key] === value) && same(config, { views });
+    return await entryOf(ask, made) && same(await ask({ type: 'lovelace/config', url_path: made.about.url_path, force: true }), { views: made.views });
   } catch {
     return false;
   }

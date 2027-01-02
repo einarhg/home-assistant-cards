@@ -50,11 +50,37 @@ Firefox 121+. Older browsers may lose colours or misplace controls.
    For example, try **Fancy room tiles** for lights or **Fancy climate dials** for a thermostat.
    A room with only sensors needs a floor plan to appear.
 5. Use [Home settings](cards.md#home-settings) to add rooms, devices, buttons and [a floor plan](cards.md#the-floor-plan-by-hand).
-   To start with all your areas at once, choose **Draft from all areas** instead of starting with one room.
+   To start with all your areas at once, choose [**Draft from all areas**](#draft-from-all-areas) instead of starting with one room.
 
 **Undo** restores the previous save while the page is open and nobody else has saved since.
 After the first save, use **Change the room**. To uninstall, remove the cards from your dashboards,
 back up and delete `/home-cards` under **Settings → Dashboards**, then remove Home cards in the Marketplace.
+
+### Draft from all areas
+
+The draft has a room for each area in Home Assistant and every device that the cards know. At the top it counts what there is to look at, what is
+left for later and what is decided. The three together are all there is, also what a long list doesn't show yet. **Review next item** goes from one
+to the next.
+
+| Group | What is asked | While you leave it open |
+|---|---|---|
+| **Unassigned devices** | The room of each light and thermostat without an area | It is on no screen |
+| **Rooms** | Which light, thermostat or temperature sensor counts, where a room has several | The one that was taken counts |
+| **Devices** | What a machine is, which doors are inside, what to show, the main speaker | What can't be told is left out |
+| **The home** | People, scripts as buttons, the outdoor room, a floor plan | Nobody is taken out, and no script gets a button |
+
+- **An answer changes the draft at once,** and nothing in Home Assistant. It can be changed in its list any time.
+- **Right as it is** and **None of these** say that the draft is fine without a change. That counts as decided until something else, such as a form or
+  the JSON editor, changes the answer. Then it is asked again.
+- **Decide later** is no decision: the page says how many things are left, and what saving leaves out. **Review what is left** goes back to them.
+  The same numbers stand beside **Save** as long as something isn't decided. None of this is saved, and the list ends with it. What you left out can be added later in [Home settings](cards.md#home-settings).
+- **Without areas** the first thing to do is **Add room**. Then lights and thermostats can go there. A room has one thermostat, and the draft never
+  takes one out to make place for another.
+- **Open a room or a device** from the list for everything else about it. **Back** returns to the draft with what you changed.
+- **Advanced → JSON editor** has the same draft as text. What you change there shows in the list, and what isn't valid yet stays to be mended.
+- **Only Save writes anything,** all of it at once. Cancel, Close and Back from the draft itself ask before they drop it. If somebody else has set up
+  the home meanwhile, nothing of theirs is replaced: the page offers to [take in their changes](cards.md#save-and-recover).
+- **Two things of one name** say what they are part of, or else their entity ID. No other shows one.
 
 ## Set up the whole home
 
@@ -93,7 +119,7 @@ List [supported devices](devices.md#what-works-today), scenes, scripts and peopl
 
 **Optional early install.** To use the draft generator without a CLI token, get approval to [install the cards](#6-install)
 and create the settings dashboard without `home_cards`. Have an administrator reload Home Assistant, open `/home-cards`
-and select **Draft from all areas**. Review the guesses before saving. Read the saved draft and its hash with
+and select [**Draft from all areas**](#draft-from-all-areas). Decide what is open before saving. Read the saved draft and its hash with
 `ha_config_get_dashboard(url_path="home-cards")`. From here, treat it as an existing installation.
 
 ## 2 Tell what works
@@ -140,7 +166,8 @@ If several people will change the settings from different devices, see [coordina
 | Which doors lead outside? | Confirm before excluding any door from warnings | Door `inside` |
 | Which TV and player? How bright during films and breaks? | TV alone, lighting optional | [`films`](settings.md#films) and [blueprints](../home-assistant/README.md#films) |
 | Wake-up alarm? Weekend schedule, lights, curtains and controls? | Only on request | Room `alarm` and [blueprint](../home-assistant/README.md#a-wake-up-alarm) |
-| Any other devices, such as cameras or a charger? Where? | Show existing readings, offer private support if needed | [`other`](devices.md#any-other-device) |
+| Cameras? Which sensors signal motion or people? | Select a stream and place the badge | [Cameras](tabs.md#cameras) |
+| Any other devices, such as a charger? Where? | Show existing readings, offer private support if needed | [`other`](devices.md#any-other-device) |
 
 Leave unlocking and disarming to Home Assistant's own dialog. Confirm the exact list of changes before installation.
 
@@ -230,7 +257,8 @@ ha_config_set_dashboard(url_path="home-cards", config_hash="…",
 ```
 
 Use `add` for a missing key and `replace` for an existing one. If the hash changed, read again, reconcile edits and review
-the revised patch. Verify the result as in [step 7](#7-look-at-it). To roll back, apply the previous values from your backup
+the revised patch. A request that the page prepared names a mistake by [its code](settings.md#diagnostics) and its place, where a number in
+brackets stands for a name that somebody gave: `rooms[1].light` is the light of the second room. Verify the result as in [step 7](#7-look-at-it). To roll back, apply the previous values from your backup
 against a fresh hash, preserving intervening edits. For the CLI, use [pull, check and push](../config/README.md#changing-it).
 
 ### Replacing a device

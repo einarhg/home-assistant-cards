@@ -24,8 +24,8 @@ export const collectionForms: Behavior[] = [
         assert.equal(await field(`${section}/devices`).inputValue(), '', 'the choice is there for the next one');
       }
       await field(`${section}/actions`).selectOption({ label: 'Goodnight' });
-      await page.getByRole('button', { name: /^Front door.*: earlier$/ }).focus();
-      await page.keyboard.press('Enter');
+      await page.getByRole('button', { name: /^Move Front door/ }).focus();
+      await page.keyboard.press('ArrowUp');
       // A link that goes leaves the section open.
       await page.locator(`[data-do=f-add][data-at="home/collections/0/${section}/links"]`).click();
       await page.locator(`[data-do=f-drop][data-at="home/collections/0/${section}/links/0"]`).click();

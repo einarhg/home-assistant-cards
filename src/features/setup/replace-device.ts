@@ -9,7 +9,7 @@ import { doesSomething, isRestart } from '../../devices/strays.ts';
 import { strangerIn as robotIn } from '../../devices/vacuum/index.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions, usedEntities } from '../../home/used.ts';
-import { rolesOf } from './fields/device-parts.ts';
+import { rolesOf } from './descriptors.ts';
 import { asOther } from './left-out.ts';
 import { inventory } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';

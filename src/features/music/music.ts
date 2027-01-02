@@ -8,4 +8,5 @@ export { RecentMusic, restCss, restHtml, restTile } from './rest.ts';
 export { bindPlayer, tickPlayers, toggleMute, setVolume } from './controls.ts';
 export { libraryElement } from './library.ts';
 export type { Played } from './browser.ts';
+export { takeTurn } from './turns.ts';
 export { LibraryHost } from './host.ts';

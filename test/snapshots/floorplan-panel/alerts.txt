@@ -24,7 +24,7 @@
 <div id="date" class="h2">Thursday 17 December</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detected (+8 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">Smoke detected · Hallway (+8 more).</span><span class="short">Smoke detected · Hallway.</span></button>
 <div id="sum2" class="s2">23.5° inside · 6° outside</div></div>
 <nav class="pick panels" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -34,9 +34,11 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
-<button id="alc" class="btn bad" aria-haspopup="dialog" aria-label="Warnings and Home health · 9 warnings" data-alert="" title="Warnings and Home health · 9 warnings">
+<button id="alc" class="btn bad" aria-haspopup="dialog" aria-label="Warnings and Home health · 9 warnings · 1 of them danger" data-alert="" title="Warnings and Home health · 9 warnings · 1 of them danger">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">9</b></button></div></div>
 <div class="main">
 <div id="stage" class="stage">
@@ -385,7 +387,7 @@
 <ha-icon icon="mdi:lock-alert"></ha-icon></div>
 <div id="bd-washer" class="bd wait" aria-label="Empty washer" data-kind="appliance" data-wash="washer" role="button" style="left:8.203%;top:15.833%" tabindex="0" title="Empty washer">
 <ha-icon icon="mdi:washing-machine"></ha-icon></div>
-<div id="bd-robot" class="bd bad" aria-label="Robot vacuum · Error" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
+<div id="bd-robot" class="bd bad" aria-label="Robot vacuum · Needs help · Error" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span class="lbl">Needs help</span></div>
 <div id="vdot-robot" class="vdot" data-dock="robot" style="left:27.344%;top:24.896%"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
@@ -481,9 +483,12 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert">
-<ha-icon icon="mdi:smoke-detector-alert"></ha-icon><span>Smoke detected</span></div>
+<ha-icon icon="mdi:smoke-detector-alert"></ha-icon><span>Smoke detected · Hallway</span></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
 <div id="sh-body" class="sh-body"></div></div>
@@ -496,26 +501,26 @@
 <div id="toast" class="toast" role="status"></div>
 
 ## Buttons
-[0] data-alert= "Smoke detected (+8 more)."
-  tap 1: button text "Smoke detected"; button class "li bad"; html -0 +48 4045e70e
+[0] data-alert= "Smoke detected · Hallway (+8 more).Smoke detected · Hallway."
+  tap 1: button text "Smoke detected · Hallway"; button class "li bad"; html -0 +61 f5f1e7ee
     + <dialog class="status" aria-label="Warnings · 9" closedby="none" open="">
     + <header>
     + <span>Warnings · 9</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [1] data-alert= "9"
-  tap 1: button text "Home"; button class "null"; html -0 +48 4045e70e
+  tap 1: button text "Home"; button class "null"; html -0 +61 f5f1e7ee
     + <dialog class="status" aria-label="Warnings · 9" closedby="none" open="">
     + <header>
     + <span>Warnings · 9</span>
     + <button class="btn round x" aria-label="Close" data-status="close">
 [2] data-dock=robot data-kind=vacuum "Needs help"
-  tap 1: html -22 +71 c8b84104
+  tap 1: html -22 +72 7d00a0b6
     - <button aria-current="page" data-tab="home">
     + <button data-tab="home">
     - <button data-tab="chores">
     + <button aria-current="page" data-tab="chores">
 [3] data-pl=lib "Music · Lounge Offline"
-  tap 1: html -5 +56 6d9264eb
+  tap 1: html -5 +56 d44274c9
     - <div id="stage" class="stage">
     + <div id="stage" class="stage covered">
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">

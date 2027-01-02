@@ -1,7 +1,10 @@
 // What there is to watch while no film is on: what somebody is in the middle of, and below it what is new. A tap on one starts it on the TV.
 
+import { viewerId } from '../../core/ha.ts';
 import { KeptList } from '../../core/kept-list.ts';
 import type { Memory } from '../../core/kept-list.ts';
+import { SharedWork } from '../../core/shared-work.ts';
+import type { Start } from '../../core/shared-work.ts';
 import { say } from '../../core/say.ts';
 import { HOUR, MINUTE } from '../../core/time.ts';
 import { episodeText, filmModule } from '../../devices/player/film.ts';
@@ -16,12 +19,23 @@ import { canStart } from './starter.ts';
 const memory: Memory<ShelfItem> = { from: [], items: [], at: -Infinity };
 /** How many empty places wait for the posters, so that little moves when they come. */
 const PLACES = 6;
+interface ShelfRead {
+  read: unknown;
+  result: Promise<ShelfItem[]>;
+}
+interface ShelfSession {
+  viewer: string | undefined;
+  admin: boolean;
+  connection: unknown;
+  pending: SharedWork<ShelfRead>;
+}
+let owner: ShelfSession | undefined;
 /** How long a list is good for in the menu, and how long before it is open. An old one shows until the new one is there. */
 const KEEP = 5 * MINUTE, READY = HOUR;
 /** A finger that is on its way when the posters change would start another film. */
 const SETTLES = 600;
 
-type ShelfHass = LibraryHass & { connection?: unknown };
+type ShelfHass = LibraryHass & { connection?: unknown; user?: { id?: string; is_admin?: boolean } };
 
 /** What the module of the home's film app has on its shelf. */
 export class FilmShelf {
@@ -29,6 +43,9 @@ export class FilmShelf {
   settles = false;
   private list: KeptList<ShelfItem>;
   private shown = '';
+  private key = '';
+  private release: (() => void) | undefined;
+  private source: { session: ShelfSession; key: string; read: unknown } | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(changed: () => void, keep = KEEP) {
@@ -45,26 +62,54 @@ export class FilmShelf {
   }
 
   /** With the pictures that are ready. */
-  get items() { return this.list.items.map((item) => ({ ...item, thumbnail: posters.of(item) ?? null })); }
+  get items() { return this.list.items.map((item) => ({ ...item, thumbnail: posters.of(item, this.key) ?? null })); }
   get waiting() { return this.list.waiting; }
 
   /** Goes with every drawing of the menu. */
   connect(hass: ShelfHass | undefined, setup: FilmSetup) {
-    const module = filmModule(setup), of = [module.id, setup.player, setup.tv].join('|');
-    const { shelf } = module, from = [hass?.connection ?? hass?.callWS, module.id, setup.player, setup.tv];
+    const module = filmModule(setup), viewer = viewerId(hass), connection = hass?.connection ?? hass?.callWS;
+    const admin = hass?.user?.is_admin === true;
+    if (!owner || owner.viewer !== viewer || owner.connection !== connection || owner.admin !== admin) {
+      owner = { viewer, connection, admin, pending: new SharedWork() };
+      posters.clear();
+      Object.assign(memory, { from: [], items: [], at: -Infinity });
+    }
+    const scope = owner, ids = [module.id, setup.player, setup.tv, setup.tvs, setup.others, setup.script, admin];
+    const of = this.key = viewer ? JSON.stringify([viewer, ...ids]) : '';
+    const key = JSON.stringify(ids);
+    const { shelf } = module, from = [scope, shelf, key];
+    if (this.source?.session !== scope || this.source.key !== key || this.source.read !== shelf) {
+      this.release?.();
+      this.source = { session: scope, key, read: shelf };
+    }
     const { callWS } = hass ?? {};
     if (!shelf || !hass || !callWS) return this.list.connect(from, undefined);
     const kept = memory.from.length ? undefined : posters.recall(of);
     if (kept) Object.assign(memory, { from, items: kept.items, at: kept.at });
-    this.list.connect(from, async () => {
+    const load = async (wanted: () => boolean) => {
       const items = await shelf(hass, setup);
+      if (owner !== scope || !wanted()) throw new Error('Shelf changed');
       void posters.take({ ...hass, callWS }, of, items);
       return items;
+    };
+    this.list.connect(from, () => {
+      this.release?.();
+      const start = ({ wanted, over }: Start) => ({ read: shelf, result: load(wanted).finally(over) });
+      const { work, leave } = scope.pending.join(key, start, ({ read }) => read === shelf);
+      this.release = leave;
+      return work.result;
     });
     this.shown ||= this.list.items.map(({ media_content_id: id }) => id).join();
   }
 
-  reset() { this.list.reset(); }
+  reset() {
+    this.release?.();
+    this.release = this.source = undefined;
+    clearTimeout(this.timer);
+    this.shown = this.key = '';
+    this.settles = false;
+    this.list.reset();
+  }
 }
 
 const early = new FilmShelf(() => {}, READY);

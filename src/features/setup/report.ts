@@ -3,13 +3,14 @@
 
 import { areaOf, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
-import { say } from '../../core/say.ts';
+import { saidPlainly, say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
 import { ownNames } from '../../devices/facts.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
 import { devicesOf, lampsOnPlan, readHome } from '../../home/home.ts';
 import type { Device, Home } from '../../home/home.ts';
 import type { Problem } from '../../home/rules.ts';
+import { plainPath, problemLine } from './plain-path.ts';
 import { usedEntities } from '../../home/used.ts';
 import { inventory, roomEntities } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
@@ -22,6 +23,8 @@ import { robotMaps } from './robot-maps.ts';
 import type { RobotMaps } from './robot-maps.ts';
 
 export interface SetupReport {
+  /** What it was made from. */
+  settings: unknown;
   /** Left to an area in the settings, and the area doesn't have it any more. */
   missing: Problem[];
   /** Named in the settings, not in Home Assistant. */
@@ -46,7 +49,7 @@ export interface SetupReport {
   basics: FoundDevice[];
   /** The home's private modules, and the devices that ask for a module that is nowhere. */
   own: PrivateReport[];
-  nowhere: { name: string; module: string }[];
+  nowhere: { name: string; module: string; entity?: string | undefined }[];
   /** Like an appliance, but nothing says which. */
   unclear: FoundDevice[];
   /** Devices of no kind that say something all the same, and players that may be a window into another one, with what they can be added as. */
@@ -101,6 +104,7 @@ export function report(hass: SetupHass, settings: unknown, home: Home, active = 
   /** No screen shows a part of it. */
   const isUnused = (device: FoundDevice) => isDevice(hass, device) && !device.entities.some(({ id }) => onScreen.has(id));
   return {
+    settings,
     missing: readHome(settings, { areas: hass.areas }).missing,
     gone: named.filter(({ entity }) => !exists(entity)),
     unavailable: named.filter(({ entity }) => stateOf(hass, entity) === 'unavailable' && exists(entity)),
@@ -168,32 +172,46 @@ const namedLines = (entities: Named[]) => ({ entities, lines: entities.map(({ en
 /** What somebody can do about it on the page at once: add the devices, choose which machine one is, or put the lights on the plan. */
 export type Remedy = { devices: { entity: string; name: string }[] } | { machines: { id: string; name: string }[] } | { form: 'plan' };
 
+interface Part {
+  title: string; heading: string; matter: Matter; lines: string[]; told?: string[] | undefined; entities?: Named[] | undefined; remedy?: Remedy | undefined;
+}
+
 /**
  * The report as short paragraphs, each a heading and its lines, what needs somebody first. Empty ones are left out. `entities`: what the lines
- * are about, for a screen that says it in other words.
+ * are about, for a screen that says it in other words. `told` and `heading`: the lines and the title for an LLM, without a name or a text that somebody wrote.
  */
-export function reportLines(r: SetupReport): { title: string; matter: Matter; lines: string[]; entities?: Named[] | undefined; remedy?: Remedy | undefined }[] {
+export function reportLines(r: SetupReport): Part[] {
   const [players, readings] = [r.leftOut.filter(({ as }) => as.kind === 'player'), r.leftOut.filter(({ as }) => as.kind !== 'player')];
-  const parts: { title: Word; matter?: Matter; lines: string[]; entities?: Named[]; remedy?: Remedy }[] = [
-    { title: 'Add to the settings', matter: 'repair', lines: r.missing.map(({ path, message }) => `${path} ${message}`) },
-    { title: 'A robot’s map has changed, so it may clean the wrong room', matter: 'repair', lines: r.maps.changed },
-    { title: 'Not in Home Assistant', matter: 'repair', ...namedLines(r.gone) },
+  const parts: { title: Word; matter?: Matter; lines: string[]; told?: string[]; entities?: Named[]; remedy?: Remedy }[] = [
+    {
+      title: 'Add to the settings', matter: 'repair', lines: r.missing.map(({ path, message }) => `${path} ${message}`),
+      told: r.missing.map((one) => problemLine(one, r.settings)),
+    },
+    { title: 'A robot’s map has changed, so it may clean the wrong room', matter: 'repair', lines: r.maps.changed, told: r.maps.moved },
+    {
+      title: 'Not in Home Assistant', matter: 'repair', ...namedLines(r.gone),
+      told: r.gone.map(({ entity, path }) => `${entity} (${plainPath(path, r.settings)})`),
+    },
     {
       title: 'Two machines in one device. The buttons of the other one are left out until one is chosen', matter: 'repair',
       lines: r.mixed.map(({ device, entity, other }) => say('{name}: {entity} belongs to {other}', { name: device.name, entity, other })),
+      told: r.mixed.map(({ device, entity }) => `${device.entity}: ${entity}`),
       remedy: { machines: [...new Set(r.mixed.map(({ device }) => device))] },
     },
     {
       title: 'A button that starts the device itself anew, and no program. It is left out', matter: 'repair',
-      lines: r.restarts.map(({ device, entity }) => `${device.name}: ${entity}`), remedy: { devices: r.restarts.map(({ device }) => device) },
+      lines: r.restarts.map(({ device, entity }) => `${device.name}: ${entity}`),
+      told: r.restarts.map(({ device, entity }) => `${device.entity}: ${entity}`), remedy: { devices: r.restarts.map(({ device }) => device) },
     },
     {
       title: 'Private modules that don’t work. Their devices work as without them', matter: 'repair',
       lines: r.own.flatMap(({ id, trouble }) => (trouble ? `${id}: ${trouble}` : [])),
+      told: r.own.flatMap(({ trouble }, i) => (trouble ? `modules[${i}]` : [])),
     },
     {
       title: 'Ask for a module that is nowhere', matter: 'repair',
       lines: r.nowhere.map(({ name, module }) => `${name}: "${module}"`),
+      told: r.nowhere.map(({ entity }) => entity ?? 'films.module'),
     },
     { title: 'Unavailable right now', matter: 'away', ...namedLines(r.unavailable) },
     { title: 'Rooms with the same light. A tap on one switches the other too', lines: r.sharedLights },
@@ -219,5 +237,6 @@ export function reportLines(r: SetupReport): { title: string; matter: Matter; li
     { title: 'Players of no type. Many are only a window into another one', ...offered(players.map(({ device, as }) => ({ as, line: label(device) }))) },
     { title: 'Switches on no screen. One can be a button in actions, or a light of a room', lines: r.switches },
   ];
-  return parts.filter(({ lines }) => lines.length).map(({ title, matter = 'more', ...found }) => ({ title: say(title), matter, ...found }));
+  return parts.filter(({ lines }) => lines.length).map(({ title, matter = 'more', ...found }) =>
+    ({ title: say(title), heading: saidPlainly(() => say(title)), matter, ...found }));
 }

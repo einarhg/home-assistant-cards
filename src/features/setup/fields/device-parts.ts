@@ -9,7 +9,7 @@ import { html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { inventory } from '../inventory.ts';
 import type { SetupHass } from '../inventory.ts';
-import { modulesOf } from './choices.ts';
+import { rolesOf } from '../descriptors.ts';
 import type { Fields, Place } from './fields.ts';
 import { stepsOf, valueAt, withValue } from './paths.ts';
 import { fieldHtml, textInput } from './widgets.ts';
@@ -19,15 +19,6 @@ import { roomNames } from './words.ts';
 type Device = NonNullable<Settings['devices']>[number];
 const deviceAt = (settings: Settings, at: string) => valueAt(settings, stepsOf(at).slice(0, 2).join('/')) as Device & { module?: string };
 const entitiesOf = (value: unknown) => (value ?? {}) as Readonly<Record<string, string>>;
-
-/** The entities that the module of a device can use, by what for. */
-export function rolesOf({ kind, module }: Pick<Device, 'kind'> & { module?: string | undefined }, settings?: Settings) {
-  const all = modulesOf(kind);
-  const spec = settings?.home?.adapters?.find(a => a.id === module && a.kind === kind);
-  const base = (all.find(({ id }) => id === (spec?.base ?? module ?? 'general')) ?? all.find(({ id }) => id === 'general'))?.roles ?? {};
-  const own = Object.fromEntries((spec?.roles ?? []).map(({ id, domain }) => [id, { domain, ends: /$^/, about: id }]));
-  return { ...base, ...own };
-}
 
 /** What Home Assistant has for the entities that nobody has chosen yet. */
 function missingRoles(hass: SetupHass, settings: Settings, at: string) {

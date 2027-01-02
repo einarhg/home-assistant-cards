@@ -78,12 +78,12 @@ button:not(.btn,.pick>button):focus-visible{outline:2px solid #7dd3fc;outline-of
 main:has(.scroll){height:calc(100dvh - var(--kiosk-header-height,var(--header-height,56px)) - var(--safe-area-inset-top,0px) - var(--safe-area-inset-bottom,0px));grid-template-rows:minmax(0,1fr);padding-block:8px}
 :host([embedded]) main:has(.scroll){height:100%;padding:0}
 .scroll{overflow:auto;min-height:0;flex:1;padding:4px;margin-inline:-4px;scroll-padding:6px}
-.save{border-top:1px solid #f0f7ff1c;padding-top:8px;display:flex;flex-direction:column;max-height:45%}
+/* One scroll area, for all that it says. The buttons stay at its lower edge, whatever is open above them. */ .save{border-top:1px solid #f0f7ff1c;padding-top:8px;display:flex;flex-direction:column;max-height:45%;overflow:auto;scroll-padding-bottom:64px}
+.save>*{flex:none}
 .save .row{overflow-wrap:anywhere;min-height:44px;color:#7dd3fc;text-align:left}
 .save .check{margin:0;padding:4px 0}
 .save .check:empty{display:none}
-.save>.refused{overflow:auto}
-.save>nav{margin:0;flex:none}
+.save>nav{margin:0;padding-bottom:10px;position:sticky;bottom:0;z-index:1;background:#0b1424}
 p{font-size:16px;line-height:1.5;margin:16px 0}
 a:not(.btn){color:#7dd3fc}
 ul{margin:10px 0;padding-left:20px;line-height:1.6;font-size:15px;overflow-wrap:anywhere}
@@ -96,7 +96,7 @@ summary::-webkit-details-marker{display:none}
 .lookup input:focus-visible{outline:none}
 .lookup:has(input:focus-visible){outline:2px solid #7dd3fc;outline-offset:2px}
 summary b{margin-left:auto;background:#101e32;border-radius:12px;padding:2px 10px;font-weight:550}
-textarea{width:100%;height:min(56vh,640px);margin-top:14px;padding:12px;border-radius:14px;border:1px solid #ffffff26;background:#101e32;color:#f5f8fc;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;resize:vertical}
+textarea{width:100%;height:min(56vh,640px);margin-top:14px;padding:12px;border-radius:14px;border:1px solid #ffffff73;background:#101e32;color:#f5f8fc;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre;resize:vertical}
 details textarea{height:min(40vh,420px);margin:0 0 10px}
 .scroll>p:first-child,.scroll>textarea:first-child{margin-top:0}
 .scroll>textarea,.scroll>details>textarea[data-module]{display:block;tab-size:2;line-height:1.6;padding:16px;scroll-padding:16px}
@@ -136,6 +136,10 @@ details[open]>summary::before{transform:rotate(45deg)}
 .room nav{margin:0}
 .room>.btns:has(>[data-do=end]){padding-top:12px;border-top:1px solid #f0f7ff1c}
 @container editor (min-width:480px){.room>.btns>[data-do=end]{flex:0 1 auto;max-width:100%;overflow-wrap:anywhere}
+}
+/* Two short fields beside each other. What has a list to search takes the whole width. */ @container editor (min-width:565px){.room:has(>.field>label){grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.room:has(>.field>label)>*{grid-column:1/-1}
+.room>.field:has(>label>:is(input,select,.unit),>div>.icon>div:only-child){grid-column:auto}
 }
 .room>label[title]>span{overflow-wrap:anywhere;line-height:1.4}
 .room>label[title]>span small{display:block;margin-top:2px}
@@ -201,9 +205,18 @@ details[open]>summary::before{transform:rotate(45deg)}
 .room>section.room[data-group-id]+section.room[data-group-id]{border-top:1px solid #f0f7ff1c;padding-top:16px}
 .picker-list .part>nav.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));border-top:1px solid #f0f7ff1c;padding-top:16px}
 .picker-list .part>nav.btns>.btn{min-width:0;overflow-wrap:anywhere;padding-inline:10px}
-.order>div{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
+.rows.order{gap:0}
+.rows.order>div{align-items:center;padding-left:4px;border-top:1px solid #f0f7ff1c}
+.sort{-webkit-appearance:none;appearance:none;flex:none;display:grid;place-items:center;width:max(44px,calc(var(--s,1px)*44));height:max(44px,calc(var(--s,1px)*44));margin:0;padding:0;border:0;border-radius:50%;background:none;color:#c1cfe0;--mdc-icon-size:calc(var(--s,1px)*22);touch-action:none;cursor:grab}
+.sort[aria-pressed=true]{color:#7dd3fc;background:color-mix(in srgb,var(--c,#81d6ff) 24%,#101f36);border-color:color-mix(in srgb,var(--c,#81d6ff) 78%,transparent);box-shadow:none;color:var(--c,#81d6ff)}
+.sorting,.sorting *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.sorting [data-sorts]{transition:transform .16s}
+.sorting [data-sorts].held{transition:none;position:relative;z-index:3;border-radius:14px;box-shadow:0 8px 22px #04081499;background:#1c3049}
+/* It keeps its width and its layout: Safari would make the fields higher than before, once they are back from display:none. */ .folded{height:0!important;min-height:0!important;margin-block:0!important;padding-block:0!important;overflow:hidden!important;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.sorting [data-sorts]{transition:none}
+}
 .adding .listed{margin:0}
-/* It stays in sight, and never covers the form. */ .save :is(.changes,.check){max-height:min(30vh,300px);overflow-y:auto;margin:0}
+.save :is(.changes,.check){margin:0}
 .field{display:grid;gap:5px;min-width:0}
 .field>:is(label,div[role=group])>span:first-child{font-size:calc(var(--s,1px)*15);font-weight:550;line-height:1.4;overflow-wrap:anywhere}
 .field>div{display:grid;gap:6px;min-width:0}
@@ -218,7 +231,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 .room .tick small{display:block;margin-top:3px;line-height:1.4}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .picker{display:grid;gap:6px;min-width:0}
-.picker>.btn,.item>.btn{justify-content:space-between;padding-inline:18px 14px;text-align:left}
+.picker>.btn,.lead>.btn{justify-content:space-between;padding-inline:18px 14px;text-align:left}
 .picker span{min-width:0;overflow-wrap:anywhere}
 .picker .none>span{color:#c1cfe0}
 .picker.icon>div:first-child{display:flex;align-items:center;gap:12px}
@@ -247,8 +260,11 @@ details[open]>summary::before{transform:rotate(45deg)}
 .room details{padding:0}
 .room details[open]{display:grid;gap:14px;padding-bottom:8px}
 .item{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-.item:has(>.btn[aria-expanded=true]){padding-bottom:10px}
-.item>.btn>span{flex:1}
+.inside{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.lead{display:flex;align-items:center;gap:6px}
+.lead>.btn{flex:1;min-width:0}
+.item:has(>.lead>.btn[aria-expanded=true]){padding-bottom:10px}
+.lead>.btn>span{flex:1}
 .field>div:has(>.item){gap:10px}
 .room h3{margin:8px 0 0}
 /* The space left after the title, toolbar and save bar. The inspector below scrolls with the drawing. */ .canvas .scroll:has(.workbench){display:flex;flex-direction:column;gap:12px;padding-block:12px}
@@ -309,9 +325,13 @@ details[open]>summary::before{transform:rotate(45deg)}
 .plan-tools{display:flex;justify-content:flex-end;gap:6px;margin-left:auto;flex-wrap:wrap}
 .plan-tools [data-do=redo]{margin-right:8px}
 .workbench .modes{margin:0 0 16px}
+.workbench .fold,.only-list{display:none}
 .workbench .modes+p{margin-top:0}
 @container(width < 640px){.plan-top nav{flex:1 0 100%}
 .plan-tools{width:100%;justify-content:center}
+.workbench .fold{display:inline-flex;margin:-12px 0 4px -14px}
+.workbench.roomy .inspector{display:none}
+.workbench.roomy .only-list{display:block}
 }
 @container(width < 380px){.plan-tools{gap:2px;justify-content:space-between;width:100%}
 .plan-tools [data-do=redo]{margin-right:0}
@@ -335,9 +355,43 @@ details[open]>summary::before{transform:rotate(45deg)}
 .entities li>:is(.btn,div:not(.room)){grid-area:1/2}
 .entities li>div:not(.room){display:flex;gap:6px}
 .entities li>.room{grid-column:1/-1;margin:4px 0 0}
+.first-draft{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--s,1px)*12)}
+.first-draft p{margin:0}
+.tally{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--s,1px)*8);text-align:center;line-height:1.3}
+.tally li{padding:calc(var(--s,1px)*10) calc(var(--s,1px)*4);border:1px solid #f0f7ff1c;border-radius:14px;color:#c1cfe0;font-size:calc(var(--s,1px)*13);overflow-wrap:anywhere}
+.tally b{display:block;font-size:calc(var(--s,1px)*26);font-weight:600;color:#7dd3fc;font-variant-numeric:tabular-nums}
+.content .fd-group{border:1px solid #f0f7ff1c;border-radius:15px;padding:0 14px}
+.fd-group>summary{min-height:56px}
+.fd-group>summary>span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:550}
+.fd-group>summary>ha-icon{flex:none;--mdc-icon-size:calc(var(--s,1px)*20);color:#7dd3fc}
+.fd-group summary small{display:block;margin-top:2px;font-weight:400}
+.fd-group ul{list-style:none;margin:0;padding:0;line-height:1.4}
+.fd-group>ul>li{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 0;border-top:1px solid #f0f7ff1c;scroll-margin-block:16px}
+.fd-group>ul>li[data-status=done] .fd-what b{color:#c1cfe0}
+.fd-now{margin:0}
+.fd-now .btn{flex:0 1 auto}
+.fd-unsaved b{font-weight:600;color:#f5f8fc}
+.fd-what .which{overflow-wrap:anywhere}
+.fd-what>*{display:block}
+.fd-what b{font-weight:600;font-size:calc(var(--s,1px)*15)}
+.fd-what>span{color:#c1cfe0}
+.fd-group nav.btns{margin:0;align-items:center}
+.fd-group nav.btns .btn{flex:0 1 auto}
+.fd-group select{width:100%;min-height:max(44px,calc(var(--s,1px)*44));overflow:hidden;text-overflow:ellipsis}
+.fd-group .tick{display:flex;align-items:center;gap:calc(var(--s,1px)*12);min-height:calc(var(--s,1px)*44);cursor:pointer}
+.fd-group .tick input{flex:none;margin:0;width:22px;height:22px;accent-color:#7dd3fc}
+.fd-group .btn.wide{width:100%;margin-bottom:12px}
+.fd-says{display:inline-flex;align-items:center;gap:6px;color:#c1cfe0;font-size:calc(var(--s,1px)*13);--mdc-icon-size:18px}
+.fd-says.done{color:#79d9a5}
+.fd-group>.listed{gap:0;margin:0 0 8px}
+@container editor (min-width:565px){.fd-group>ul>li{grid-template-columns:minmax(0,1fr) minmax(200px,40%);align-items:start}
+.fd-group>ul>li>nav{grid-column:1/-1}
+}
 .topics,.split{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
 .row:is([data-do=topic],[data-do=open],[data-a=room])>*{position:relative}
 .room.part[hidden]{display:none}
+.entry{display:flex;align-items:center;gap:4px;border-top:1px solid #f0f7ff1c}
+.listed .entry>.row[data-do=open]:not(.btn){flex:1;min-width:0;border-top:0}
 .topic>.row,.listed .row:is([data-a],[data-do=open]){display:flex;align-items:center;width:100%;text-align:left;gap:calc(var(--s,1px)*10);min-height:max(44px,calc(var(--s,1px)*60));padding:calc(var(--s,1px)*10);font-size:calc(var(--s,1px)*15);font-weight:550;border-top:1px solid #f0f7ff1c}
 .row:is([data-do=topic],[data-do=open],[data-a=room])>span{flex:1;min-width:0;overflow-wrap:anywhere}
 .row:is([data-do=topic],[data-do=open],[data-a=room]) small{display:block;font-size:calc(var(--s,1px)*13);font-weight:400;color:#c1cfe0;margin-top:2px}
@@ -348,7 +402,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 @container(min-width:640px){.topics,.picker-list:has(.part){grid-template-columns:clamp(200px,33%,264px) minmax(0,1fr);column-gap:calc(var(--s,1px)*24)}
 .topics,.picker-list:has(.part){grid-template-rows:repeat(var(--rows),min-content) 1fr}
 .topic,.picker-list>section{display:contents}
-.topic>.row,.picker-list>section>.row{grid-column:1}
+.topic>.row,.picker-list>section>.entry{grid-column:1}
 .topic>.row>ha-icon:last-child{display:none}
 .topics .part,.picker-list .part{grid-column:2;grid-row:1 / span calc(var(--rows) + 1);margin:0;min-width:0}
 }
@@ -511,7 +565,7 @@ header>.plus b{font-weight:550}
 .workspace:has(.searching) .dock{display:none}
 article:has(.searching) .content{display:contents}
 article:has(.searching) .scroll{display:none}
-article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:32dvh}
+article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px 0;max-height:32dvh}
 .searching>.room,.matches{margin:0 0 16px}
 .hit,.intro,.map-tools,.map-tools small{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .hit{border-bottom:1px solid #f0f7ff1c;padding-block:5px}
@@ -541,7 +595,7 @@ article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:3
 .content :is(.repair,.away,.more)>summary b{color:inherit;font-size:calc(var(--s,1px)*13);background:#08101e8c}
 .content .request{margin-top:14px}
 .canvas .scroll{padding-inline:4px}
-.save{padding-block:10px;gap:8px;flex:none;overflow:auto;background:#0b1424}
+.save{padding-block:10px 0;gap:8px;flex:none;background:#0b1424}
 .save>.btns{gap:8px;justify-content:flex-end}
 .save>.btns>.btn,.scroll>.btns>.btn:only-child,.scroll>.btns:has([data-a=make])>.btn{max-width:100%;overflow-wrap:anywhere}
 .save>small{line-height:1.4}
@@ -555,13 +609,18 @@ article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:3
 .scroll .power legend{padding-inline:6px}
 .scroll .power label+label{border-top:1px solid #f0f7ff1c}
 .dock{display:none;margin:0}
-.create{width:min(340px,92vw);padding:12px}
-.create .row{min-height:max(50px,calc(var(--s,1px)*50))}
+.create{width:min(620px,92vw);max-height:min(88dvh,calc(100dvh - 32px));padding:12px;box-sizing:border-box}
+.create[open]{grid-template-rows:minmax(0,1fr) auto}
+.adds{columns:2 250px;column-gap:12px;margin:-4px;padding:4px;overflow:auto;overscroll-behavior:contain}
+.adds>section{break-inside:avoid}
+.create h3{margin:0;padding:12px 11px 4px}
+.create .row{width:100%;text-align:left;min-height:max(48px,calc(var(--s,1px)*48))}
 .create .row ha-icon{color:#7dd3fc}
 .create>.btn{margin-top:6px}
 @container(min-width:540px){.save>.btns>.btn,.scroll>.btns>.btn:only-child,.scroll>.btns:has([data-a=make])>.btn{flex:0 1 auto;min-width:108px}
 .save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied)){flex-flow:row wrap;align-items:center;justify-content:space-between}
-.save>.btns{max-width:100%;margin-left:auto}
+.save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied))>.btns{max-width:100%;margin-left:auto}
+.save:has(>small)>small{padding-bottom:10px}
 }
 @container(min-width:740px){.workspace{grid-template-columns:clamp(208px,23cqw,244px) minmax(0,1fr)}
 .workspace .content{grid-column:2;container:editor / inline-size}
@@ -569,23 +628,25 @@ article>.save{grid-row:3;grid-column:1/-1;margin:0;padding:8px 16px;max-height:3
 .workspace:not(.editing)>header>h2{flex:0 1 170px}
 .workspace.editing>header>h2{flex:0 1 auto;max-width:50%}
 }
-@container editor (min-width:565px){.topics{grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:6px;grid-template-rows:auto;align-items:stretch;margin:0}
+@container editor (min-width:565px){/* A row of short names, each as wide as itself, and the open part below a line. */ .topics{display:flex;flex-wrap:wrap;gap:4px;margin:0}
 .topics .topic{display:contents}
-.topics .topic>.row{grid-column:auto;min-height:48px;justify-content:center;border:0;padding:6px;text-align:center;font-size:calc(var(--s,1px)*13);border-radius:16px;gap:5px}
+.topics .topic>.row{width:auto;flex:none;max-width:100%;min-height:44px;border:0;padding:4px 14px 4px 11px;font-size:calc(var(--s,1px)*15);line-height:1.25;border-radius:22px;gap:8px}
+.topics .topic>.row[aria-expanded=true]::before{border-radius:22px}
+.topics .topic>.row:not([aria-expanded=true]) ha-icon{color:#c1cfe0}
 .topics .topic>.row small,.topics .topic>.row ha-icon:last-child{display:none}
-.topics .topic .part{grid-column:1/-1;grid-row:auto;order:1;margin:14px 0 0}
+.topics .topic .part{flex:1 0 100%;order:1;margin:8px 0 0;padding-top:18px;border-top:1px solid #f0f7ff1c}
 .power:has(.simulation){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:start}
 }
 @container(width < 740px){article.workspace{grid-template-rows:auto minmax(0,1fr) auto}
 .workspace:not(.editing,.workspace:has(.searching)) .body{display:flex;flex-direction:column;overflow:auto;grid-row:2}
-.workspace:not(.editing,.workspace:has(.searching)) .content{order:-1;flex:none}
+.workspace:not(.editing,.workspace:has(.searching)) .content{flex:none}
 .workspace:not(.editing,.workspace:has(.searching)) .scroll{overflow:visible;flex:none}
 .workspace:not(.editing) .task-list:not(.searching){flex:none;border-right:0;border-top:1px solid #f0f7ff1c}
 .task-list:not(.searching) section:first-of-type h3{display:block}
 .task-list:not(.searching) .tasks{grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr));gap:0 8px}
 .task-list:not(.searching) .tasks .row{min-height:max(50px,calc(var(--s,1px)*50))}
 .task-list .advanced>summary{padding-inline:8px}
-.workspace.editing .task-list,.canvas .dock{display:none}
+.workspace.editing .task-list,.canvas .dock,.workspace:not(.editing) .overview-link{display:none}
 .workspace:has(>.save) .dock{grid-row:4}
 .workspace:not(:has(.searching)) .dock{display:flex;padding:5px;background:#15243a;border-top:1px solid #f0f7ff1c;gap:3px}
 .dock .row{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:48px;text-align:center;gap:4px;overflow-wrap:anywhere;font-size:calc(var(--s,1px)*13);color:#c1cfe0;border-radius:10px;padding:4px}
@@ -606,9 +667,10 @@ header>.plus{width:max(44px,calc(var(--s,1px)*44));padding:0}
 .workspace .save .btns .btn{padding-inline:8px}
 .atlas{padding:2px 0;margin-inline:-6px}
 }
-@container(width < 600px){header>.lookup{order:5;flex-basis:100%;max-width:none}
+@container(width < 600px){header>.lookup{flex-basis:100%;max-width:none}
 :host([embedded]) header>.lookup{margin-inline:-54px;flex-basis:calc(100% + 108px)}
-header>.plus{margin-left:auto}
+header>:is(.plus,.x){margin-left:auto}
+header>.plus~.x{margin-left:0}
 header>[data-a=search]+.plus{margin-left:0}
 header>span:has(button){order:4;flex-basis:100%}
 article>header>span:has([data-a=directory]:only-child){display:none}
@@ -622,11 +684,24 @@ header h2{font-size:calc(var(--s,1px)*15)}
 .dock .row{font-size:calc(var(--s,1px)*13);padding-inline:2px}
 }
 @media(max-height:540px){.workspace:not(:has(.searching)) .dock{display:none}
-article:not(.canvas) .content{overflow:auto}
-article:not(.canvas) .content .scroll{flex:none;overflow:visible}
-article:not(.canvas) .content .save{position:sticky;bottom:0;z-index:1;max-height:42dvh}
+/* The form scrolls above the buttons that save, and never below them: the keyboard would go to what nobody sees. Everything else is as low as can be. */ main:has(.scroll){padding-block:0}
+article>header,:host([embedded]) article>header{padding-block:4px;flex-wrap:nowrap}
+:host([embedded]) header>:is(.back,.x){top:4px}
+header h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:44px}
+.scroll{padding-block:10px}
+.save{padding-block:4px 0;max-height:45%}
+.save>nav{padding-bottom:4px}
+.save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied)){flex-flow:row nowrap;align-items:center;gap:10px}
+.save:has(>small):not(:has(>.changes,>.refused,>.check:not(:empty),>.implied))>.btns{flex:none;margin-left:auto}
+.save>small{min-width:0;padding-bottom:4px}
+.save>.btns>.btn{flex:none;min-width:max-content;overflow-wrap:normal}
+.fd-unsaved span{display:none}
 .canvas .save{max-height:32%;padding-block:4px}
 .canvas .save>small{display:none}
+/* A large screen at 400% */ @container(width < 400px){article>header>span:has(.row){display:none}
+article>header>h2{flex:1 0 auto;max-width:calc(100% - 148px);white-space:normal;line-height:1.15;display:flex;align-items:center}
+article>header>.lookup{flex:1 1 90px;min-width:90px}
+}
 }
 .f{fill:none;stroke:rgba(225,235,255,.32);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .f.solid{fill:rgba(255,255,255,.045)}
@@ -696,3 +771,4 @@ article:not(.canvas) .content .save{position:sticky;bottom:0;z-index:1;max-heigh
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }
+:host([still]) *,:host([still]) ::before,:host([still]) ::after{animation:none!important;transition:none!important}

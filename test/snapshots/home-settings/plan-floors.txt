@@ -39,7 +39,7 @@
 <div class="workbench">
 <div class="plan-box" style="--shape:0.8000">
 <div class="underlay" style="left:0%;top:0%;width:100%">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
+<home-plan-preview still="" style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
 <svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 680 850">
 <defs>
 <pattern id="metres" height="85" patternUnits="userSpaceOnUse" width="85">
@@ -56,13 +56,16 @@
 <path class="floor" d="M350 430L635 430L635 700L530 805L350 805Z" data-do="" data-key="kids"></path>
 <text font-size="25.499999999999996" x="480" y="740">kids</text></svg></div>
 <div>
+<button class="btn quiet fold" aria-expanded="true" data-do="roomy">
+<ha-icon icon="mdi:chevron-up"></ha-icon>Larger drawing</button>
+<div class="inspector">
 <nav class="pick modes" aria-label="What to change">
 <button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
 <button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
 <button aria-pressed="false" data-do="mode" data-mode="rooms">Rooms</button>
 <button aria-pressed="false" data-do="mode" data-mode="walls">Walls and doors</button>
 <button aria-pressed="true" data-do="mode" data-mode="floor">Floors</button></nav>
-<p>What the floors are called and what they look like.</p>
+<p>Names and look of the floors.</p>
 <div class="room">
 <div class="field">
 <label><span>Name</span>
@@ -70,7 +73,7 @@
 <div class="field">
 <label><span>Symbol on its button</span>
 <input aria-describedby="hint-plan/floors/1/short" autocomplete="off" name="plan/floors/1/short"></label>
-<p id="hint-plan/floors/1/short" class="hint">Such as G or 1. A narrow button leaves the plan more room.</p></div>
+<p id="hint-plan/floors/1/short" class="hint">Such as G or 1.</p></div>
 <fieldset>
 <legend>What the floors are like</legend>
 <button class="btn" data-at="plan/floors/1/flooring" data-do="f-group">Give them a colour</button></fieldset>
@@ -81,9 +84,6 @@
 <textarea aria-describedby="hint-plan/floors/1/artwork" autocomplete="off" name="plan/floors/1/artwork" rows="6" spellcheck="false"></textarea></label>
 <p id="hint-plan/floors/1/artwork" class="hint">An SVG in plan units, drawn below the lamps.</p></div></details>
 <button class="btn" data-do="fit">Show just as much as the walls need</button>
-<nav class="btns">
-<button class="btn" data-do="lower">One floor down</button>
-<button class="btn" data-do="higher" disabled="">One floor up</button></nav>
 <button class="btn" data-do="drop-floor" disabled="">Delete this floor</button>
 <p class="hint">It can go once no room is on it.</p></div>
 <h3>The whole plan</h3>
@@ -91,7 +91,7 @@
 <div class="field">
 <label><span>Which way is north</span><span class="unit">
 <input aria-describedby="hint-plan/north" autocomplete="off" inputmode="decimal" name="plan/north"><span>°</span></span></label>
-<p id="hint-plan/north" class="hint">Degrees clockwise from the top of the plan. The sun comes in by this.</p></div>
+<p id="hint-plan/north" class="hint">Degrees clockwise from the top. Sets where the sun shines in.</p></div>
 <details>
 <summary>More</summary>
 <div class="field">
@@ -101,8 +101,16 @@
 <div class="field">
 <label><span>How fine the light is worked out</span>
 <input aria-describedby="hint-plan/cell" autocomplete="off" inputmode="decimal" name="plan/cell"></label>
-<p id="hint-plan/cell" class="hint">8 without a choice. Less is finer and slower.</p></div></details>
-<button class="btn" aria-expanded="false" data-do="add-floor">Add a floor</button></div></div></div></div>
+<p id="hint-plan/cell" class="hint">Default: 8. Less is finer and slower.</p></div></details>
+<p class="hint">The floors, the highest first:</p>
+<div class="rows order">
+<div data-sorts="plan/floors"><span>Upstairs</span>
+<button class="sort" aria-label="Move Upstairs, 1 of 2" data-n="0" data-sort="plan/floors" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div>
+<div data-sorts="plan/floors"><span>Downstairs</span>
+<button class="sort" aria-label="Move Downstairs, 2 of 2" data-n="1" data-sort="plan/floors" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></div>
+<button class="btn" aria-expanded="false" data-do="add-floor">Add a floor</button></div></div></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
@@ -120,12 +128,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>

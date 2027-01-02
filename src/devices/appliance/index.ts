@@ -25,7 +25,7 @@ export { applianceMotionCss, applianceSvg, runningBadge } from './drawing.ts';
 export const applianceModules: readonly ApplianceModule[] = [homeConnect, homeConnectCloud, general];
 const find = moduleFinder('appliance', applianceModules, general);
 /** For the page of the settings. The cards ask the functions below, which leave out what isn't its own. */
-export const moduleOf = (appliance: Appliance) => find(appliance.module);
+export const moduleOf = (appliance: Appliance) => find(appliance);
 /** It says what it is doing as machines do, or has a state and two buttons for a program. Its name says little: it may be in any language. */
 function isAppliance(device: DeviceFacts) {
   if (bestFit(applianceModules, device)) return true;

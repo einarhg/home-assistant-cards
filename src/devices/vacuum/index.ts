@@ -24,7 +24,7 @@ export type { Place, Vacuum, VacuumCommand, VacuumState } from './types.ts';
 export const vacuumModules: readonly VacuumModule[] = [xiaomiMiot, general];
 const find = moduleFinder('vacuum', vacuumModules, general);
 /** Its module: what the robot offers beyond readVacuum(). */
-export const moduleOf = (vacuum: Vacuum) => find(vacuum.module);
+export const moduleOf = (vacuum: Vacuum) => find(vacuum);
 
 export const readVacuum = (hass: Hass, vacuum: Vacuum) => moduleOf(vacuum).read(hass, vacuum);
 /** The rooms a robot can clean on their own, each with its zone. A robot doesn't climb stairs: only those on its floor. */

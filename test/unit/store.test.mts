@@ -6,6 +6,57 @@ import type { Ask } from '../../src/home/store.ts';
 const named = (name: string) => ({ version: 2, rooms: { loft: { name } } });
 const page = (name: string) => ({ [SETTINGS_KEY]: named(name) });
 const tick = () => new Promise((done) => setImmediate(done));
+const currentHome = (store: HomeStore) => store.home;
+
+test('queued and pending changes stop on reconnect or privilege loss, even after access returns', async () => {
+  for (const reconnect of [false, true]) {
+    const store = new HomeStore();
+    const started = Promise.withResolvers<void>(), resume = Promise.withResolvers<void>();
+    const calls: string[] = [];
+    const admin = { user: { id: 'editor', is_admin: true }, connection: {}, callWS: async ({ type }: { type: string }) => {
+      if (type === 'lovelace/config') return page('Base');
+      calls.push(type);
+      started.resolve();
+      await resume.promise;
+      return [{ url_path: SETTINGS_PAGE }];
+    } };
+    store.connect(admin);
+    await tick();
+    const change = () => store.change(() => {});
+    const signal = store.operationSignal;
+    const jobs = Promise.allSettled([change(), change()]);
+    await started.promise;
+    if (reconnect) store.connect({ ...admin, connection: {} });
+    else {
+      store.connect({ ...admin, user: { id: 'editor', is_admin: false } });
+      store.connect(admin);
+    }
+    resume.resolve();
+    assert.ok(signal.aborted);
+    assert.equal(store.operationSignal.aborted, false);
+    assert.deepEqual((await jobs).map(job => job.status), ['rejected', 'rejected']);
+    assert.deepEqual(calls, ['lovelace/dashboards/list']);
+  }
+});
+
+test('an interrupted write is reconciled by reading once without repeating the command', async () => {
+  for (const applied of [true, false]) {
+    let data: unknown = page('Before'), writes = 0;
+    const ask: Ask = async ({ type, config }) => {
+      if (type === 'lovelace/dashboards/list') return [{ url_path: SETTINGS_PAGE }];
+      if (type === 'lovelace/config/save') {
+        writes++;
+        if (applied) data = config;
+        throw new Error('Interrupted');
+      }
+      return data;
+    };
+    const job = saveSettings(ask, named('After'), { settings: named('Before') });
+    if (applied) await job;
+    else await assert.rejects(job, /Interrupted/);
+    assert.equal(writes, 1);
+  }
+});
 
 test('the latest settings read wins over old data, errors and removal', async () => {
   for (const answer of [page('Older'), {}, new Error('Late')]) {
@@ -25,6 +76,25 @@ test('the latest settings read wins over old data, errors and removal', async ()
     assert.equal(store.home?.rooms[0]?.name, 'Newer');
     assert.equal(store.trouble.kind, 'none');
   }
+});
+
+test('an old card update cannot reopen a retired settings connection', async () => {
+  const store = new HomeStore();
+  let reads = 0;
+  const first = { connection: {}, callWS: async () => {
+    reads++;
+    return page('Before');
+  } };
+  const second = { connection: {}, callWS: async () => page('After') };
+  store.connect(first);
+  await tick();
+  store.connect(second);
+  await tick();
+  store.connect({ ...first });
+  await tick();
+  assert.equal(reads, 1);
+  assert.equal(store.home?.rooms[0]?.name, 'After');
+  assert.deepEqual([first, second, undefined, {}].map((hass) => store.isRetired(hass)), [true, false, false, false]);
 });
 
 test('simultaneous writers keep the original base until their turn', async () => {
@@ -62,7 +132,7 @@ function storage(t: TestContext) {
 test('a confirmed deletion evicts the old home, and units and time zone update in place', async (t) => {
   const kept = storage(t);
   let data: unknown = page('Studio');
-  const store = new HomeStore(), hass = { callWS: async () => data };
+  const store = new HomeStore(), hass = { user: { id: 'resident' }, callWS: async () => data };
   store.connect(hass);
   await tick();
   assert.equal(store.home?.units.temperature, '°C');
@@ -117,6 +187,68 @@ test('a new viewer never starts with the previous viewer’s cached home', async
   assert.equal(second.home, undefined);
   await tick();
   assert.deepEqual(second.settings, named('two'));
+});
+
+test('switching accounts while publishing settings cannot populate the next viewer cache', async t => {
+  const kept = storage(t);
+  const store = new HomeStore();
+  const pending = Promise.withResolvers<unknown>();
+  const second = { user: { id: 'second', is_admin: false }, connection: {}, callWS: () => pending.promise };
+  const stop = store.subscribe(() => {
+    if (currentHome(store)?.rooms[0]?.name !== 'First') return;
+    stop();
+    store.connect(second);
+  });
+  store.connect({ user: { id: 'first', is_admin: true }, connection: {}, callWS: async () => page('First') });
+  await tick();
+  assert.equal(kept.size, 0);
+  const reload = new HomeStore();
+  reload.connect(second);
+  assert.equal(currentHome(reload), undefined);
+  pending.resolve(page('Second'));
+  await tick();
+  assert.equal(currentHome(store)?.rooms[0]?.name, 'Second');
+});
+
+test('the copies that older versions kept are neither used nor left in the browser', async (t) => {
+  const kept = storage(t), old = JSON.stringify([named('Previous viewer'), {}]);
+  for (const key of ['home-cards-settings', 'home-cards-settings-one', 'home-cards-shelf']) kept.set(key, old);
+  const pending = Promise.withResolvers<unknown>();
+  const store = new HomeStore();
+  store.connect({ callWS: () => pending.promise });
+  assert.equal(currentHome(store), undefined);
+  pending.resolve(page('Current home'));
+  await tick();
+  assert.equal(store.home?.rooms[0]?.name, 'Current home');
+  assert.deepEqual([...kept.keys()], ['home-cards-settings-one', 'home-cards-shelf'], 'nobody is known, so nothing is kept');
+  store.connect({ user: { id: 'one', is_admin: false }, callWS: async () => page('Current home') });
+  await tick();
+  assert.deepEqual([...kept.keys()], ['home-cards-shelf', 'home-cards-settings-["one",false]']);
+});
+
+test('a privilege change clears the previous home and supersedes its pending reads', async (t) => {
+  const kept = storage(t);
+  const store = new HomeStore();
+  const old = Promise.withResolvers<unknown>(), next = Promise.withResolvers<unknown>();
+  let reply = Promise.resolve<unknown>(page('Administrator'));
+  const callWS = () => reply;
+  store.connect({ user: { id: 'same', is_admin: true }, callWS });
+  await tick();
+  assert.equal(store.home?.rooms[0]?.name, 'Administrator');
+  assert.equal(kept.size, 1);
+  reply = old.promise;
+  const pending = store.load();
+  reply = next.promise;
+  store.connect({ user: { id: 'same', is_admin: false }, callWS });
+  assert.equal(currentHome(store), undefined);
+  assert.equal(store.settings, undefined);
+  assert.equal(kept.size, 0);
+  old.resolve(page('Obsolete'));
+  await pending;
+  assert.equal(currentHome(store), undefined);
+  next.resolve(page('Resident'));
+  await tick();
+  assert.equal(store.home?.rooms[0]?.name, 'Resident');
 });
 
 test('independent clients share the configured script even if the edit removes it', async () => {
@@ -182,4 +314,27 @@ test('a missing grant blocks saving, a failed save releases, and an unlock failu
     else await assert.rejects(result, failure === 'grant' ? /lock/ : /Refused/);
     assert.deepEqual(log, failure === 'grant' ? ['grant'] : ['grant', 'write', 'release']);
   }
+});
+
+test('a successful response cannot hide a concurrent replacement after writing', async () => {
+  let writes = 0;
+  const ask: Ask = async ({ type }) => {
+    if (type === 'lovelace/dashboards/list') return [{ url_path: SETTINGS_PAGE }];
+    if (type === 'lovelace/config/save') { writes++; return {}; }
+    return page(writes ? 'Another editor' : 'Old');
+  };
+  await assert.rejects(saveSettings(ask, named('Next'), { settings: named('Old') }), /somebody changed/);
+  assert.equal(writes, 1);
+});
+
+test('saving settings preserves dashboard title, background and existing views', async () => {
+  const metadata = { title: 'Workshop', background: 'var(--background)', views: [{ title: 'Tools', cards: [] }] };
+  let data: unknown = { ...metadata, ...page('Old') };
+  const ask: Ask = async ({ type, config }) => {
+    if (type === 'lovelace/dashboards/list') return [{ url_path: SETTINGS_PAGE }];
+    if (type === 'lovelace/config/save') data = config;
+    return data;
+  };
+  await saveSettings(ask, named('Next'), { settings: named('Old') });
+  assert.deepEqual(data, { ...metadata, ...page('Next') });
 });

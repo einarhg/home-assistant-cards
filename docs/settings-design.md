@@ -151,7 +151,7 @@ Clear the query on save, lost access or leaving Settings. Search and expansion n
 - **Lists.** Use the directory's flat, divided rows with an icon, name and one useful line. A right
   chevron opens a page. A down or up chevron opens or folds controls in place. Keep Add above the list
   and put order controls there too when applicable. Empty lists say what to add. Searches leave the
-  edited row visible, even when its name changes. Use the full list order for Earlier and Later.
+  edited row visible, even when its name changes. A search has no handles: its next result isn't the next in the list.
 - **Long forms.** At 640 px of usable content width, show a column of section names and summaries
   beside the active fields. Give it about a third of the space, 200–264 px, with a 24 px gap.
   Open the first section unless a search, issue or review line selected another. On a narrower card
@@ -179,7 +179,7 @@ presentation. Keep conditions, defaults, validation, names and identities in the
 ### Home
 
 **Rooms** shows the icon, light and thermostat availability and any “not on the plan” note.
-Keep **Add room**, **Order of the rooms** for two or more rooms, its up and down controls for
+Keep **Add room**, **Order of the rooms** for two or more rooms, a handle to drag for
 all lists, and Cancel. A room and its order page each have their own draft.
 
 | Section | Contents |
@@ -201,11 +201,11 @@ effect on Movie night when removing its TV.
 **Buttons** shows what runs and where it appears, including **Hidden everywhere**. Group name, short
 name, icon and colour under **Appearance**. Follow with **Action** for script, scene or every light off
 and the completion message, **Confirmation** for a second tap, then **Where it shows** for the map,
-room panels and room restrictions. Keep Add, Earlier, Later and Delete. A preview never runs the action.
+room panels and room restrictions. Keep Add, the handles and Delete. A preview never runs the action.
 
 **Collections** uses the same list. Group name and icon under **Appearance**, then **Where it shows** with the tab of
 the Home Map and what a card elsewhere needs, then its sections. In each, devices and buttons are picked from what the home has
-and keep the order in which they are put. IDs come from the names and are never asked for. Keep Add, Earlier, Later and Delete.
+and keep the order in which they are put. IDs come from the names and are never asked for. Keep Add, the handles and Delete.
 
 For example, a change to confirmation matters even after opening a different button. The change
 list opens by itself when confirmation changes. The person can fold it to keep working.
@@ -259,7 +259,7 @@ One drag is one step. Step Undo changes the draft. Save covers the entire plan.
 
 | Page | Layout and choices |
 |---|---|
-| General | **Language & time** has language, clock, profile defaults and time zone. **Home Map** has main room, tabs with visibility and order, and guest switch. **Weather** has outside room, weather and official warnings. **Lights & climate** has separate light names and thermostat modes. **Room panels** has both page destinations. **Settings lock** has the coordinating script. **Module settings** has what private modules take, only in a home that has one. Keep rare controls under the relevant More |
+| General | **Language & time** has language, clock, profile defaults and time zone. **Home Map** has main room, tabs with visibility and order, and guest switch. **Weather** has outside room, weather and official warnings. **Lights & climate** has separate light names and thermostat modes. **Room panels** has both page destinations. **Settings lock** has the coordinating script. **Modules** has what private modules take, only in a home that has one. Keep rare controls under the relevant More |
 | Background style | Show all four labelled sky samples in the same light. Mark the choice with a radio and edge. Explain the motion of each and name the four surfaces affected. Preserve implicit Classic when reselected |
 | Movie night | Keep blueprint and Set up. **Playback** has name, room, TV, player and module. **Lighting** has script, saved scene and groups with stable identities, icons, lights and both brightness levels side by side. Keep the script list reminder. **More** has level and mode helpers and artwork. Separate removal at the end |
 | Texts | Keep language and search together above Your own words. Load groups as they open. Retain searches with substituted values, result limit, device wording, plural examples, placeholders and blank to restore. Show the original beside each edit and keep the cursor steady |

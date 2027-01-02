@@ -5,7 +5,7 @@ import { fitsPhone, largerText, layoutBox, overPhone, setState, swipe } from './
 import type { Behavior } from './common.mts';
 
 export const floorplanPanel: Behavior[] = [
-  fitsPhone('phone', '.low button'),
+  fitsPhone('phone', '.low [data-tab]'),
   {
     name: 'on a large screen the side panel has room for its text, and the names of the rooms grow with the plan', scenario: 'now',
     async check(page) {
@@ -739,6 +739,33 @@ export const floorplanPanel: Behavior[] = [
     },
   },
   {
+    name: 'what was picked in the library plays and is reported, also when the library is gone before Home Assistant answers', scenario: 'library',
+    async check(page) {
+      const library = page.locator('home-music-library');
+      await library.evaluate((el) => {
+        const { card } = window.testCard(), { callService } = card.hass;
+        Object.assign(el, { hass: { ...card.hass, callService: async (...call: Parameters<typeof callService>) => {
+          await callService(...call);
+          await new Promise((answer) => window.addEventListener('answer', answer, { once: true }));
+        } } });
+      });
+      await library.locator('.th').first().click();
+      await library.waitFor({ state: 'detached' });
+      assert.equal(await page.locator('#toast.on').count(), 0, 'Home Assistant has not answered yet');
+      await page.evaluate(() => window.dispatchEvent(new Event('answer')));
+      await page.locator('#toast.on', { hasText: 'Playing Evening' }).waitFor();
+    },
+  },
+  {
+    name: 'what was picked in the library plays for somebody who wants less movement', scenario: 'library', still: true,
+    async check(page) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.locator('home-music-library .th').first().click();
+      await page.locator('#toast.on', { hasText: 'Playing Evening' }).waitFor();
+      assert.equal(await page.evaluate(() => window.calls.filter((call) => call.startsWith('media_player.play_media')).length), 1);
+    },
+  },
+  {
     name: 'a cover in the library that doesn’t load leaves its icon, now and later, and a folder that opens starts at its top', scenario: 'library',
     async check(page) {
       await page.evaluate(() => {
@@ -1245,7 +1272,7 @@ export const floorplanPanel: Behavior[] = [
       const rows = page.locator('dialog[open] .warning-list button');
       assert.equal(await rows.count(), 9);
       assert.equal(await rows.getByText(/jammed/).count(), 1);
-      assert.equal(await rows.first().innerText(), 'Smoke detected');
+      assert.equal(await rows.first().innerText(), 'Smoke detected · Hallway');
       assert.equal(await rows.last().innerText(), 'Laundry waiting');
       assert.deepEqual(await page.evaluate(() => window.events), []);
       await rows.first().click();

@@ -135,7 +135,59 @@ test('midnight is where the home is, also when the clocks change', () => {
   assert.deepEqual(said('2026-12-20T13:20:30Z', '2026-12-23T00:00:00Z', 'Atlantic/Reykjavik'), ['12-21T00:00', '12-22T00:00']);
   assert.deepEqual(said('2026-03-28T12:00:00Z', '2026-03-31T12:00:00Z', 'Europe/Berlin'), ['03-28T23:00', '03-29T22:00', '03-30T22:00']);
   assert.deepEqual(said('2026-10-24T12:00:00Z', '2026-10-27T12:00:00Z', 'Europe/Berlin'), ['10-24T22:00', '10-25T23:00', '10-26T23:00']);
+  // A short day ends an hour early, and a long one an hour late. The end itself doesn't count.
+  for (const [start, midnight] of [['2026-03-28T12:00:00Z', '2026-03-29T22:00:00Z'], ['2026-10-24T12:00:00Z', '2026-10-25T23:00:00Z']] as const) {
+    const until = (minutes: number) => said(start, new Date(Date.parse(midnight) + minutes * 60000).toISOString(), 'Europe/Berlin').length;
+    assert.deepEqual([-1, 0, 1, 30].map(until), [1, 1, 2, 2]);
+  }
   assert.deepEqual(said('2026-12-20T00:00:00Z', '2026-12-21T00:00:00Z', 'Asia/Kolkata'), ['12-20T18:30']);
+});
+
+test('two panels share the same month until the last consumer closes, isolated by viewer', async (t) => {
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: start });
+  const rooms = [{ temperature: 'sensor.den', climate: 'climate.den' }] as Room[];
+  let calls = 0;
+  const hass = { connection: {}, user: { id: 'one' }, callWS: async (msg: Record<string, unknown>) => {
+    const at = Date.parse(String(msg.start_time));
+    if (msg.statistic_ids || Date.parse(String(msg.end_time)) - at === 1) calls++;
+    return { 'climate.den': [{ s: 'heat', lu: at / 1000, a: { temperature: 20 } }] };
+  } };
+  const first = new ClimateHistory(() => {}), second = new ClimateHistory(() => {});
+  first.connect(hass, rooms);
+  second.connect({ ...hass }, rooms);
+  first.show('month');
+  t.mock.timers.setTime(start + 40); // the next panel draws a moment later
+  second.show('month');
+  assert.equal(calls, 13);
+  first.close();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls, 175);
+  assert.ok(second.spells['climate.den']?.length);
+  second.connect({ ...hass, user: { id: 'two' } }, rooms);
+  assert.equal(second.history, undefined);
+  assert.equal(calls, 188);
+  second.close();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(calls, 188);
+});
+
+test('a month that Home Assistant doesn’t answer holds up no panel that asks a minute later', (t) => {
+  t.mock.timers.enable({ apis: ['Date', 'setInterval'], now: start });
+  const rooms = [{ temperature: 'sensor.den', climate: 'climate.den' }] as Room[];
+  let calls = 0;
+  const hass = { connection: {}, user: { id: 'one' }, callWS: (msg: Record<string, unknown>) => {
+    if (msg.statistic_ids) calls++;
+    return new Promise<never>(() => {});
+  } };
+  const panels = [0, 59_000, 61_000].map((later) => {
+    t.mock.timers.setTime(start + later);
+    const panel = new ClimateHistory(() => {});
+    panel.connect(hass, rooms);
+    panel.show('month');
+    return panel;
+  });
+  assert.equal(calls, 2);
+  for (const panel of panels) panel.forget();
 });
 
 test('a week has the averages before the last day, and the last day as it was', async (t) => {

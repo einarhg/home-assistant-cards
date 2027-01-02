@@ -93,6 +93,14 @@ export const plex: FilmModule = {
   open: inApp,
   inScript: (hass) => ({ source: SOURCE, search: searchButton(hass) }),
 
+  // The app turns down whatever it gets until it has signed in.
+  isWaking: (why) => why.startsWith('(401) unauthorized'),
+  // A player says the number that the item has in its ID. For a series or a season it has that of an episode.
+  has({ media_content_id: id, media_content_type: type }, { media_content_id: now }) {
+    const [, wanted] = /^plex:\/\/[^/]+\/(\d+)/.exec(id) ?? [], playing = String(now ?? '');
+    return wanted && /^\d+$/.test(playing) ? playing === wanted || (type === 'movie' || type === 'episode' ? false : undefined) : undefined;
+  },
+
   play(hass, setup, { media_content_id, media_content_type }) {
     const app = inApp(hass, setup), player = app === 'ready' ? setup.player : app ? undefined : onTv(hass, setup);
     return player ? ['media_player', 'play_media', { entity_id: player, media_content_id, media_content_type }] : undefined;

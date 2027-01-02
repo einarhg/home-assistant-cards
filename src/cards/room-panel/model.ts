@@ -69,8 +69,10 @@ function chips(hass: States | undefined, home: Home, alarm: AlarmNow | null, arm
       out.push({ icon, text, cls: tone + ' lwp', act: { act: 'emptied', id: appliance.id, armed: armed === emptiedKey(appliance) } });
     } else out.push({ icon, text, cls: tone, act: { act: 'more', ent: tap?.entity } });
   }
-  // Of several of a kind that are offline one is enough here.
-  const offline = new Map(detectors.filter(({ says }) => says === 'offline').map(({ detector, icon }) => [wordsOf(detector).offline, icon]));
+  // Of several of a kind that are offline one is enough here. A single one says where it is.
+  const silent = detectors.filter(({ says }) => says === 'offline');
+  const offline = new Map(silent.map(({ detector, text, icon }) =>
+    [silent.filter((one) => one.detector.kind === detector.kind).length > 1 ? wordsOf(detector).offline : text, icon]));
   for (const [text, icon] of offline) out.push({ icon, text, cls: 'warn', act: null });
   const player = mainPlayer(home);
   if (player && readPlayer(hass, player.entity).idle) out.push({ icon: 'mdi:music', text: say('Music'), cls: '', act: { act: 'nav', path: 'music' } });

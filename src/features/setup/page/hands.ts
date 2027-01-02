@@ -2,6 +2,7 @@
 // decides what comes of it.
 
 import { reveal } from './reveal.ts';
+import { listenForSorting } from '../sorting.ts';
 import type { FirstPage } from './first-page.ts';
 import type { Drags, FormField } from '../form.ts';
 
@@ -23,6 +24,7 @@ const isField = (target: EventTarget | null): target is FormField =>
 
 export function listen(page: Page, first: FirstPage) {
   const { shadowRoot: root } = page;
+  listenForSorting(root, (data) => page.pressed(data));
   root.addEventListener('input', ({ target }) => {
     if (target instanceof HTMLInputElement && target.name === 'task-search') first.filter(root, target.value);
     else if (isField(target)) page.typed(target);
@@ -65,10 +67,11 @@ export function listen(page: Page, first: FirstPage) {
     if (after) ev.stopPropagation();
     after = false;
   }, true);
-  // Firefox doesn't scroll to a part of a drawing that the keyboard goes to.
+  // Not every browser brings all of what the keyboard goes to into sight, and Firefox nothing of a part of a drawing.
   root.addEventListener('focusin', ({ target }) => {
     if (target instanceof HTMLElement && target.matches('[data-do=f-choose]:focus-visible'))
       target.scrollIntoView({ block: 'center', inline: 'nearest' });
+    else if (target instanceof HTMLElement && target.matches('.scroll :focus-visible')) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const box = target instanceof SVGElement && target.matches(':focus-visible') && target.closest('.scroll');
     if (!box) return;
     const at = target.getBoundingClientRect(), { top, bottom } = box.getBoundingClientRect();
@@ -80,5 +83,23 @@ export function listen(page: Page, first: FirstPage) {
     if (!(ev instanceof KeyboardEvent) || !page.drags?.key(ev)) return;
     ev.preventDefault(); // it would scroll the page
     page.dragged();
+  });
+}
+
+/** "/" goes to the search from anywhere, Escape clears it, and the arrow goes to what it found. */
+export function listenForSearch(root: ShadowRoot, first: FirstPage, act: (action: 'search' | 'clear-query') => void) {
+  root.addEventListener('keydown', (event) => {
+    if (!(event instanceof KeyboardEvent) || event.defaultPrevented || root.querySelector('dialog[open]')) return;
+    const { target, key } = event, isSearch = target instanceof HTMLInputElement && target.name === 'task-search';
+    if (key === '/' && !isField(target) && first.context) {
+      event.preventDefault();
+      act('search');
+    } else if (isSearch && key === 'Escape' && first.query) {
+      event.preventDefault();
+      act('clear-query');
+    } else if (isSearch && key === 'ArrowDown') {
+      event.preventDefault();
+      root.querySelector<HTMLElement>('.searching :is(select,button)')?.focus();
+    }
   });
 }

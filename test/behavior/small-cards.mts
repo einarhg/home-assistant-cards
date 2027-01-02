@@ -7,6 +7,21 @@ import { W } from '../states.mts';
 
 export const smallCards: Behavior[] = [
   {
+    name: 'the library clears search text when the viewer changes on the same connection', scenario: 'music-playing',
+    async check(page) {
+      await page.locator('[data-pl=lib]').first().click();
+      const library = page.locator('home-music-library');
+      await library.locator('[data-t=search]').click();
+      await library.locator('#q').fill('previous search');
+      await library.evaluate(browser => {
+        if (!('hass' in browser) || !browser.hass || typeof browser.hass !== 'object') throw new Error('Missing library host');
+        browser.hass = { ...browser.hass, user: { id: 'another' } };
+      });
+      await library.locator('[data-t=search]').click();
+      assert.equal(await library.locator('#q').inputValue(), '');
+    },
+  },
+  {
     name: 'the music library fills a phone between its camera and its home bar', scenario: 'music-playing',
     async check(page) {
       await page.locator('[data-pl=lib]').first().click();

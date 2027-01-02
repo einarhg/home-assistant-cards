@@ -6,7 +6,7 @@
 import { isMissing, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
 import { say, sayCount } from '../../core/say.ts';
-import { cap } from '../../core/text.ts';
+import { cap, compareNames } from '../../core/text.ts';
 import { lightGroups, lightRooms } from '../../home/home.ts';
 import type { Home, HomeLamp, Lamp, Room } from '../../home/home.ts';
 import type { CardHost } from '../../ui/host.ts';
@@ -52,7 +52,7 @@ function members(hass: HassStates, groups: readonly string[]) {
     return Array.isArray(inGroup) ? inGroup.filter((one: unknown): one is string => typeof one === 'string') : [id];
   });
   return [...new Set(ids)].filter((id) => stateObj(hass, id))
-    .sort((a, b) => nameOf(hass, a).localeCompare(nameOf(hass, b), undefined, { numeric: true }));
+    .sort((a, b) => compareNames(nameOf(hass, a), nameOf(hass, b)));
 }
 
 function rowOf(hass: HassStates, home: Rooms, room: AnyRoom): LightRow {
@@ -67,12 +67,13 @@ function rowOf(hass: HassStates, home: Rooms, room: AnyRoom): LightRow {
   // A lamp elsewhere on the plan that is in this room's group goes with both.
   const elsewhere = others.flatMap(({ lamps }) => lamps).filter((lamp) => !theirs.includes(lamp) && bulbs([lamp]).every((bulb) => grouped.has(bulb)));
   const drawn = new Set(bulbs([...own, ...elsewhere, ...theirs]));
+  const taken = new Set(lightMembers(hass, lightsApart));
   const undrawn = members(hass, groups).flatMap((one) => {
     const inside = lightMembers(hass, [one]);
     const left = inside.filter((bulb) => !drawn.has(bulb));
-    return left.length === inside.length ? [one] : left;
+    const mixed = left.some((id) => taken.has(id)) && left.some((id) => !taken.has(id));
+    return left.length === inside.length && !mixed ? [one] : left;
   });
-  const taken = new Set(lightMembers(hass, lightsApart));
   const isApart = ({ lights }: Pick<HomeLamp, 'lights'>) => lightMembers(hass, lights).some((bulb) => taken.has(bulb));
   const planned = [...own, ...elsewhere];
   const named = (apart: boolean) => namedLamps(hass, name, undrawn.filter((one) => isApart({ lights: [one] }) === apart), home.separateLights);

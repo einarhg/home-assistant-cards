@@ -3,13 +3,8 @@
 import { attrOf } from '../../../core/ha.ts';
 import { LANGUAGES } from '../../../core/languages.ts';
 import { say, sayWord } from '../../../core/say.ts';
-import { applianceModules } from '../../../devices/appliance/index.ts';
+import { builtIns } from '../descriptors.ts';
 import { modeName } from '../../../devices/climate/thermostat.ts';
-import type { Described } from '../../../devices/facts.ts';
-import { otherModules } from '../../../devices/other/index.ts';
-import { filmModules } from '../../../devices/player/film.ts';
-import { playerModules } from '../../../devices/player/index.ts';
-import { vacuumModules } from '../../../devices/vacuum/index.ts';
 import { DEVICE_TABS } from '../../../home/settings.ts';
 import type { Settings } from '../../../home/settings.ts';
 import { same } from '../merge.ts';
@@ -18,10 +13,6 @@ import { stepsOf, valueAt } from './paths.ts';
 import { deviceName, roomName, roomNames } from './words.ts';
 
 type Options = [value: string, name: string][];
-
-/** The modules of a kind of device. The general one is what a device has without a choice. */
-export const modulesOf = (kind: unknown): readonly Described[] =>
-  (kind === 'vacuum' ? vacuumModules : kind === 'appliance' ? applianceModules : kind === 'player' ? playerModules : kind === 'other' ? otherModules : []);
 
 function moduleOptions(settings: Settings, at: string): Options {
   const kind = at.startsWith('films') ? 'film' : (valueAt(settings, stepsOf(at).slice(0, -1).join('/')) as { kind?: string }).kind;
@@ -49,7 +40,6 @@ function privateOptions({ home, modules = {} }: Settings, at: string): Options {
   const taken = (home?.adapters ?? []).flatMap(({ id }, n) => (at === `home/adapters/${n}/id` ? [] : [id]));
   return Object.keys(modules).filter((id) => !taken.includes(id)).map((id) => [id, id]);
 }
-export const builtIns = (kind: unknown): readonly { id: string; name: string }[] => (kind === 'film' ? filmModules : modulesOf(kind));
 const baseOptions = (settings: Settings, at: string): Options => builtIns(valueAt(settings, at.replace(/base$/, 'kind'))).map(({ id, name }) =>
   [id, id === 'general' ? say('The basics') : sayWord(name)]);
 

@@ -1,7 +1,7 @@
 // Chores on the map: the lights fade out, so what glows is the rooms picked for the vacuum. Then the side panel's
 // vacuum and washer.
 
-import { k, onlyFor, px, SKY, SOFT, TINT, TITLE, TYPE } from '../../ui/styles.ts';
+import { EDGE, k, onlyFor, px, SKY, SOFT, TINT, TITLE, TYPE } from '../../ui/styles.ts';
 import { robotMotionCss } from '../../devices/vacuum/drawing.ts';
 import { CHOSEN_LABEL } from './plan-styles.ts';
 
@@ -44,6 +44,11 @@ export const choresCss = `
   .cl-what .btn{margin-right:${px(-14)}}
   .cl-go,.cl-more{display:flex;flex-wrap:wrap;gap:${px(8)}}
   .cl-go .btn{flex:1 1 0;min-width:0}
+  .cl-job{display:grid;gap:${px(8)}}
+  .cl-how{display:grid;gap:${px(8)};padding-top:${px(12)};border-top:1px solid ${EDGE}}
+  .cl-how>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:${px(2)} ${px(10)}}
+  .cl-how b{font-size:${TYPE.small};font-weight:600}
+  .cl-how small{font-size:${TYPE.small};color:${SOFT}}
   .cl-more .btn{flex:1 1 0;min-width:min-content;padding-inline:${px(6)}}
   ${robotMotionCss}
   :host(.medium:not(.stacked)) #chore-vac{padding:12px}

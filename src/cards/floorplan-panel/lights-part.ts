@@ -5,7 +5,7 @@ import { clamp } from '../../core/num.ts';
 import { say, sayCount } from '../../core/say.ts';
 import { setBrightness } from '../../devices/light/brightness.ts';
 import { lampsOn, roomLights } from '../../devices/light/lamps.ts';
-import { brightnessTargets, lightTree } from '../../devices/light/lights.ts';
+import { brightnessTargets } from '../../devices/light/lights.ts';
 import { unavailableLights, lampsOf, lightRows } from '../../devices/light/room-lights.ts';
 import type { LightRow } from '../../devices/light/room-lights.ts';
 import { SceneList } from '../../devices/light/scenes.ts';
@@ -17,7 +17,6 @@ import type { MapRoom } from '../../home/home.ts';
 import { html, keyed } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
-import type { MapHass } from './model.ts';
 import { backToMap } from './overlay-part.ts';
 import type { Overlay } from './overlay-part.ts';
 import { RoomTiles } from './room-tiles.ts';
@@ -26,17 +25,6 @@ import { RoomTiles } from './room-tiles.ts';
 const FULL_DRAG = 260, OF_CARD = 0.6;
 const every = () =>
   everyLightHtml({ dim: say('Dim'), warm: say('Warm [light]'), bright: say('Bright'), alloff: say('All off [button]') }, ['dim', 'warm', 'bright']);
-
-/** The states with some lights at another level. */
-export function atLevel(hass: MapHass, ids: readonly string[], level: number): MapHass {
-  const states = { ...hass.states };
-  for (const id of lightTree(hass, ids).ids) {
-    const s = states[id];
-    if (!s || s.state === 'unavailable') continue;
-    states[id] = { ...s, state: level ? 'on' : 'off', attributes: { ...s.attributes, brightness: level ? Math.round(level * 2.55) : null } };
-  }
-  return { ...hass, states };
-}
 
 export class LightsPart {
   card: HomeMap;
@@ -102,6 +90,9 @@ export class LightsPart {
     return row ? { rows: this.rows, row } : undefined;
   }
 
+  /** Ends a drag over the plan without a command: the map leaves the page, or starts over. */
+  letGo = () => {};
+
   /** A finger that went down at `x` moves sideways over a room of the plan: its light follows. */
   drag(index: number, ev: PointerEvent, x: number) {
     const { card } = this;
@@ -119,15 +110,20 @@ export class LightsPart {
       level = clamp(Math.round(from + ((e.clientX - x) / span) * 100), 0, 100);
       card.previewLights(ids, level);
     };
-    const end = (e: PointerEvent) => {
-      if (e.pointerId !== ev.pointerId) return;
+    const release = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', end);
       window.removeEventListener('pointercancel', end);
       chip?.classList.remove('held');
+    };
+    const end = (e: PointerEvent) => {
+      if (e.pointerId !== ev.pointerId) return;
+      release();
       if (e.type === 'pointerup' && level !== from) void setBrightness(card, brightnessTargets(card.hass, ids), level);
       card.previewLights(null);
     };
+    this.letGo();
+    this.letGo = release;
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end);
     window.addEventListener('pointercancel', end);
@@ -164,7 +160,7 @@ export class LightsPart {
         <span><b>${say(on ? 'Back to the map' : 'All rooms')}</b>
           <small>${this.summary(lit, missing)}</small></span>
         ${haIcon(`mdi:${on ? 'floor-plan' : 'view-grid-outline'}`)}</button>
-      <button class="btn wide" data-rooms="alloff" aria-label=${say('Turn off every light in the home')}>${haIcon('mdi:power')}
+      <button class="btn wide" data-rooms="alloff">${haIcon('mdi:power')}
         <span><b>${say('All off [button]')}</b><small>${say('Whole home')}</small></span></button>`);
   }
 

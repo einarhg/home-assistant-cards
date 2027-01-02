@@ -23,7 +23,7 @@
 <div id="date" class="h2">Sunday, December 20</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline · Landing (+1 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">Smoke detector offline · Landing (+1 more).</span><span class="short">Smoke detector offline · Landing.</span></button>
 <div id="sum2" class="s2">71.3° inside · 39° outside</div></div>
 <nav class="pick panels snug" aria-label="Screens">
 <button data-tab="home">
@@ -37,7 +37,9 @@
 <button data-tab="security">
 <ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
 <button aria-current="page" data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 2 warnings" data-alert="" title="Warnings and Home health · 2 warnings">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
@@ -313,6 +315,13 @@
 <g id="dr-garden">
 <path class="swing" d="M420 805A90 90 0 0 1 510 715"></path>
 <path class="leaf" d="M420 805H510"></path></g></g></svg>
+<svg class="camera-cones" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
+<g transform="translate(0 0)">
+<radialGradient id="look-drive-camera" cx="676" cy="758" gradientUnits="userSpaceOnUse" r="425">
+<stop stop-color="#7dd3fc" stop-opacity=".6"></stop>
+<stop offset=".55" stop-color="#7dd3fc" stop-opacity=".3"></stop>
+<stop offset="1" stop-color="#7dd3fc" stop-opacity="0"></stop></radialGradient>
+<path id="cone-drive-camera" class="camera-cone" d="M676 758L919.8 1106.1L901.2 1118.4L882 1129.7L862.3 1140L842.1 1149.2L821.4 1157.4L800.3 1164.4L778.8 1170.4L757.1 1175.2L735.1 1178.9L713 1181.4L690.8 1182.7L668.6 1182.9L646.4 1182L624.2 1179.8L622.5 1179.6L670 805L667.7 805L665.1 805L662.5 805L659.8 805L657 805L654.1 805L651 805L647.8 805L644.3 805L643.1 805Z" data-on="security" fill="url(#look-drive-camera)"></path></g></svg>
 <div id="over" class="over">
 <div id="rc0" class="rchip sm" data-room="0" role="button" style="left:13.298%;top:34.000%" tabindex="0">
 <div class="n">
@@ -350,6 +359,8 @@
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
+<div id="bd-drive-camera" class="bd " aria-label="Driveway · Ready" data-camera="drive-camera" data-kind="camera" data-on="security" role="button" style="left:71.915%;top:75.800%" tabindex="0">
+<ha-icon icon="mdi:cctv"></ha-icon></div>
 <div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" data-on="security" role="button" style="left:19.149%;top:9.000%" tabindex="0">
 <ha-icon icon="mdi:lock"></ha-icon></div>
 <div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" data-on="security" role="button" style="left:89.362%;top:62.000%" tabindex="0">
@@ -409,8 +420,8 @@
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.8333s"></i><i style="animation-delay:-1.2333s"></i><i style="animation-delay:-0.0667s"></i></span><span>Now playing · Kitchen</span></div>
-<div class="pl-t">Morning Song</div>
-<div class="pl-s">The Examples</div></div></div>
+<div class="pl-t" title="Morning Song">Morning Song</div>
+<div class="pl-s" title="The Examples">The Examples</div></div></div>
 <div class="pl-prog off">
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="0" aria-valuemin="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
@@ -459,49 +470,65 @@
 <div id="chore-wash" class="cl"></div>
 <div id="device-tab" class="card rc dt">
 <div class="sec">
+<div class="h">Now</div>
+<div class="en-use"><span>The home uses</span><b>4.50 kW</b><small>Calculated consumption</small></div>
+<ul class="en-list">
+<li>
+<ha-icon icon="mdi:transmission-tower"></ha-icon><b>Grid</b><span>Taking 1.10 kW</span></li>
+<li>
+<ha-icon icon="mdi:solar-power"></ha-icon><b>Solar panels</b><span>4.20 kW</span></li>
+<li>
+<ha-icon icon="mdi:home-battery-outline"></ha-icon><b>Battery</b><span>Charging with 800 W</span></li></ul>
+<div class="en-flow" aria-label="Comes from: Solar panels 4.20 kW, Grid 1.10 kW. Goes to: The home 4.50 kW, Battery 800 W." role="img">
+<div class="en-way"><small>Comes from</small>
+<div class="en-bar"><i style="flex-grow:0.7925;background:#ffc861"></i><i style="flex-grow:0.2075;background:#7dd3fc"></i></div></div>
+<div class="en-way"><small>Goes to</small>
+<div class="en-bar"><i style="flex-grow:0.8491;background:#c4b5fd"></i><i style="flex-grow:0.1509;background:#79d9a5"></i></div></div>
+<div class="en-key"><span><i style="background:#ffc861"></i>Solar panels</span><span><i style="background:#7dd3fc"></i>Grid</span><span><i style="background:#c4b5fd"></i>The home</span><span><i style="background:#79d9a5"></i>Battery</span></div></div></div>
+<div class="sec">
+<div class="h">What uses power</div>
+<ul class="en-list">
+<li>
+<ha-icon icon="mdi:power-plug-outline"></ha-icon><b>Car charger<small>Part of what the home uses</small></b><span>3.60 kW</span></li>
+<li>
+<ha-icon icon="mdi:power-plug-outline"></ha-icon><b>Boiler</b><span>2.10 kW</span></li></ul></div>
+<div class="sec">
 <div class="kv">
 <div class="k">
-<ha-icon icon="mdi:water-boiler"></ha-icon>Boiler · Drawing power · 2.10 kW</div>
+<ha-icon icon="mdi:water-boiler"></ha-icon>Boiler · Drawing power</div>
 <div class="btns">
-<button class="btn" data-heater="boiler">Details</button></div></div></div>
-<div class="sec">
+<button class="btn" aria-label="Details about Boiler" data-heater="boiler">Details</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:home-lightning-bolt"></ha-icon>House · Taking 1.10 kW</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.grid_power">More</button></div></div>
-<div class="facts">
-<div>Solar panels 4.20 kW</div>
-<div>Battery takes 800 W</div>
-<div>The house uses 4.50 kW</div>
-<div>Of that the car 3.60 kW</div></div></div>
+<button class="btn quiet" aria-label="More about House" data-act="more" data-e="sensor.grid_power">More</button></div></div></div>
 <div class="sec">
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:ev-station"></ha-icon>Car charger · Charging</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.car_charger_status">More</button></div></div>
+<button class="btn quiet" aria-label="More about Car charger" data-act="more" data-e="sensor.car_charger_status">More</button></div></div>
 <div class="facts">
-<div>Power 3.6 kW</div>
 <div>Full at 12:40 PM</div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:power"></ha-icon>Charging</div>
 <div class="btns">
-<button class="btn on" aria-checked="true" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
+<button class="btn on" aria-checked="true" aria-label="Car charger · Charging · On" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Limit</div>
 <div class="btns step">
-<button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
+<button class="btn round" aria-label="Car charger · Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<button class="btn quiet" aria-label="Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
+<button class="btn quiet" aria-label="Car charger · Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
 <output>16 A</output></button>
-<button class="btn round" aria-label="Limit: Higher" data-act="set" data-id="car-charger" data-set="limit" data-to="18">
+<button class="btn round" aria-label="Car charger · Limit: Higher" data-act="set" data-id="car-charger" data-set="limit" data-to="18">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <label class="kv"><span class="k">
 <ha-icon icon="mdi:format-list-bulleted"></ha-icon>Mode</span>
-<select data-id="car-charger" data-set="mode">
+<select aria-label="Car charger · Mode" data-id="car-charger" data-set="mode">
 <option value="fast">Fast</option>
 <option selected="" value="solar_only">Solar only</option>
 <option value="off_peak">Off peak</option></select></label></div></div>
@@ -519,7 +546,10 @@
 <button data-tab="security">
 <ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
 <button aria-current="page" data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
@@ -535,7 +565,7 @@
 
 ## Buttons
 [0] data-heater=boiler "Details"
-  tap 1: status ""; html -302 +266 d4465da8
+  tap 1: status ""; html -310 +265 5964ee14
     - <canvas id="ground0" class="ground front" height="170" style="left: calc(50% + calc(var(--k)*-725px)); width: calc(var(--k)*1454.8px); top: calc(50% + calc(va…
     + <canvas id="ground0" class="ground front" height="153" style="left: calc(50% + calc(var(--k)*-595px)); width: calc(var(--k)*1196px); top: calc(50% + calc(var(…
     - <div id="plan" class="plan" style="width: 724.74px; height: 771px;">
@@ -545,22 +575,22 @@
 [2] data-e=sensor.car_charger_status data-act=more "More"
   tap 1: more-info sensor.car_charger_status
 [3] data-act=set data-id=car-charger data-set=charging data-to=off "On"
-  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 dcf6ab72
-    - <button class="btn on" aria-checked="true" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch">
+  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 5b3d7454
+    - <button class="btn on" aria-checked="true" aria-label="Car charger · Charging · On" data-act="set" data-id="car-charger" data-set="charging" data-to="off" rol…
     - <span class="taps" data-other="Tap again">
     - <span>On</span></span></button></div></div>
-    + <button class="btn warn" aria-checked="true" aria-label="Tap again: Charging · Off" data-act="set" data-armed="" data-id="car-charger" data-set="charging" dat…
+    + <button class="btn warn" aria-checked="true" aria-label="Tap again: Car charger · Charging · Off" data-act="set" data-armed="" data-id="car-charger" data-set=…
 [4] data-act=set data-id=car-charger data-set=limit data-to=14 ""
-  tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":14}; html -4 +4 70445efd
-    - <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
-    + <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="12">
-    - <button class="btn quiet" aria-label="Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
+  tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":14}; html -4 +4 f5deafbd
+    - <button class="btn round" aria-label="Car charger · Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
+    + <button class="btn round" aria-label="Car charger · Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="12">
+    - <button class="btn quiet" aria-label="Car charger · Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
     - <output>16 A</output></button>
 [5] data-e=number.car_charger_limit data-act=more "16 A"
   tap 1: more-info number.car_charger_limit
 [6] data-act=set data-id=car-charger data-set=limit data-to=18 ""
-  tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":18}; html -4 +4 c017d1d8
-    - <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
-    + <button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="16">
-    - <button class="btn quiet" aria-label="Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
+  tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":18}; html -4 +4 d13b4448
+    - <button class="btn round" aria-label="Car charger · Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
+    + <button class="btn round" aria-label="Car charger · Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="16">
+    - <button class="btn quiet" aria-label="Car charger · Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
     - <output>16 A</output></button>

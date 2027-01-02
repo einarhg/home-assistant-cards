@@ -7,6 +7,7 @@ import { sayWord } from '../../core/say.ts';
 import { HOUR } from '../../core/time.ts';
 import { devicesOf } from '../../home/home.ts';
 import type { Home } from '../../home/home.ts';
+import { moduleScope } from '../../home/modules.ts';
 import { moduleFinder } from '../registry.ts';
 import { runs } from './player.ts';
 import { plex } from './plex.ts';
@@ -26,8 +27,13 @@ const general: FilmModule = {
 /** The project's modules. A new app is a line here. */
 export const filmModules: readonly FilmModule[] = [plex];
 const find = moduleFinder('film', filmModules, general);
+/** The capabilities available during inspection without resolving or running private modules. */
+export function builtInFilm(id: string | undefined) {
+  return !id || id === general.id ? general : filmModules.find((module) => module.id === id);
+}
+
 export function filmModule(setup: FilmSetup): FilmModule {
-  const module = find(setup.module);
+  const module = find(setup);
   return { ...module, name: sayWord(module.name) };
 }
 /** The TV that shows them: the one the settings name, or else the only one, or the only one in the room for films. */
@@ -39,7 +45,7 @@ export function filmTv(home: Home) {
 export function filmSetup(home: Home): FilmSetup {
   const { films } = home, one = filmTv(home), any = one ? [] : devicesOf(home, 'tv'), tvs = any.map(({ entity }) => entity);
   const others = (one ? [one] : any).flatMap(({ also = [] }) => also).filter((id) => id !== films?.player);
-  return { player: films?.player, module: films?.module, tv: one?.entity, ...(tvs.length && { tvs }), ...(others.length && { others }),
+  return { ...moduleScope(home), player: films?.player, module: films?.module, tv: one?.entity, ...(tvs.length && { tvs }), ...(others.length && { others }),
     ...(films?.start_script && { script: films.start_script }) };
 }
 /**

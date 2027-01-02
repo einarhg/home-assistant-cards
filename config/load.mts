@@ -6,6 +6,7 @@
 // apart they are easier to work on.
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { isUntouched, requestedModules } from './generated.mts';
 import { readHome } from '../src/home/home.ts';
 import type { Surroundings } from '../src/home/home.ts';
 import { print } from '../src/home/print.ts';
@@ -53,7 +54,11 @@ export function readSettings(name: string): unknown {
     const path = folder + (legacy ? 'films.svg' : file);
     if (existsSync(path)) part.artwork = readFileSync(path, 'utf8').trim();
   }
-  const modules = modulesIn(folder).map((id) => [id, readFileSync(`${folder}modules/${id}.js`, 'utf8').trim()]);
+  const needed = requestedModules(settings);
+  const modules = modulesIn(folder).flatMap((id) => {
+    const code = readFileSync(`${folder}modules/${id}.js`, 'utf8').trim();
+    return needed.has(id) || !isUntouched(code) ? [[id, code]] : [];
+  });
   if (isRecord(settings) && modules.length) settings.modules = Object.fromEntries(modules);
   return settings;
 }

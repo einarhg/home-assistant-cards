@@ -1,9 +1,10 @@
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 
-export async function buildHarness() {
+/** A script for a test page: the harness, or another one beside it. */
+export async function buildHarness(script = './harness.ts') {
   const { outputFiles } = await build({
-    entryPoints: [fileURLToPath(new URL('./harness.ts', import.meta.url))],
+    entryPoints: [fileURLToPath(new URL(script, import.meta.url))],
     bundle: true,
     format: 'iife',
     target: 'es2020',

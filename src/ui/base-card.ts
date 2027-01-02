@@ -41,7 +41,8 @@ import { unknownOption } from '../home/home.ts';
 import type { Home, Kind } from '../home/home.ts';
 import { optionHtml, troubleHtml, troubleNotice } from './trouble.ts';
 import type { Word } from '../core/languages.ts';
-import { say } from '../core/say.ts';
+import { say, spoken } from '../core/say.ts';
+import { lessMotion } from './still.ts';
 import { plainGlass, stillCss, toastCss } from './styles.ts';
 
 type CardHass = HassStates & HassServices & SettingsHass;
@@ -67,6 +68,8 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   protected deviceKind?: Kind;
   static styles = '';
   static actionKey = 'a';
+  /** It is made for a fixed screen on a wall: what somebody chooses for their own screen is none of its business. */
+  static fixedScreen = false;
   /** For a card that has something to say while there are no settings, or wrong ones. */
   static worksWithoutHome = false;
 
@@ -77,6 +80,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   /** The home there was when the card last started over. */
   private begunFor: Home | undefined;
   private leave: (() => void) | undefined;
+  private endMotion: (() => void) | undefined;
   private running = false;
   get config(): C & AnyOptions {
     return this.resolved ?? this.defaults;
@@ -123,6 +127,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
 
   connectedCallback() {
     selfUpdate.add(this);
+    this.endMotion = lessMotion.listen(() => this.motionChanged());
     const { worksWithoutHome } = this.constructor as typeof BaseCard;
     if (!worksWithoutHome) troubleNotice.add(this);
     // A mistake in the settings leaves the home as it was: the page says so, and the cards go on.
@@ -137,6 +142,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   disconnectedCallback() {
     selfUpdate.remove(this);
     troubleNotice.remove(this);
+    this.endMotion?.();
     this.leave?.();
     this.leave = undefined;
     this.setRunning(false, true);
@@ -191,10 +197,14 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   }
 
   set hass(hass: H | undefined) {
+    // A late update of a connection that is gone: the newer one's comes.
+    if (homeStore.isRetired(hass)) return;
     this.latest = hass;
     homeStore.connect(hass);
     selfUpdate.connect(hass?.connection);
-    if (this.resolved) this.update(hass);
+    // Before attachment there is no store listener yet. A viewer change can invalidate setConfig's home.
+    if (this.resolved && this.begunFor !== homeStore.home) this.begin();
+    else if (this.resolved) this.update(hass);
   }
 
   get hass() {
@@ -226,7 +236,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
 
   /** Calls an HA service (see callService: HA shows a failure itself). */
   call(domain: string, service: string, data?: ServiceData) {
-    const request = callService(this.latest, domain, service, data);
+    const request = homeStore.isRetired(this.latest) ? Promise.resolve(false) : callService(this.latest, domain, service, data);
     const pending = setTimeout(() => {
       if (this.isConnected) this.toast(say('Waiting for Home Assistant…'));
     }, 600);
@@ -275,7 +285,22 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   signature(_hass: H | undefined): string | undefined { return undefined; }
   abstract render(): Html | void;
 
+  /** Whether nothing is to move in it. A card in another one goes by that. */
+  private settleMotion() {
+    const root = this.getRootNode(), around = root instanceof ShadowRoot && root.host instanceof BaseCard ? root.host : undefined;
+    this.toggleAttribute('still', around ? around.hasAttribute('still') : lessMotion.here && !(this.constructor as typeof BaseCard).fixedScreen);
+  }
+
+  /** Somebody used the switch on this screen, maybe in another card. */
+  private motionChanged() {
+    const before = this.hasAttribute('still');
+    this.settleMotion();
+    // What is moved by code goes by it when it is drawn.
+    if (this.latest && before !== this.hasAttribute('still')) this.redraw();
+  }
+
   update(hass: H | undefined) {
+    this.settleMotion();
     try {
       if (!this.shouldUpdate(hass)) {
         this.drawnAs = null;
@@ -339,6 +364,7 @@ export abstract class BaseCard<C extends object = Record<string, unknown>, H ext
   }
 
   private drawAll() {
+    this.lang = spoken(); // Home Assistant may be in another language
     const toast = this.shadowRoot.querySelector('.toast.on');
     // Full pages can return a body, self-contained views render into the root directly.
     const body = this.render();

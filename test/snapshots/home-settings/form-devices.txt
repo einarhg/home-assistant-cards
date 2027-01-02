@@ -86,14 +86,20 @@
 <ha-icon icon="mdi:plus"></ha-icon>Add a device</button>
 <div class="picker-list" style="--rows:13">
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Robot vacuum <small>Robot vacuum · Entry · Docked</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Robot vacuum, 1 of 13" data-n="0" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="true" data-do="open" data-n="1">
 <ha-icon icon="mdi:washing-machine"></ha-icon><span>Washer <small>Washer · Laundry · Inactive</small></span>
 <ha-icon icon="mdi:chevron-up"></ha-icon></button>
-<div class="room part">
+<button class="sort" aria-label="Move Washer, 2 of 13" data-n="1" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div>
+<div class="room part" data-folds="devices">
 <section class="room" data-group-id="identity">
 <h3>Name &amp; room</h3>
 <div class="field">
@@ -125,28 +131,28 @@
 <section class="room" data-group-id="connection">
 <h3>Connection</h3>
 <div class="field">
-<label><span>What it is</span>
+<label><span>Device type</span>
 <select name="devices/1/type">
 <option selected="" value="washer">Washer</option>
 <option value="dryer">Dryer</option>
 <option value="dishwasher">Dishwasher</option></select></label></div>
 <div class="field">
-<div aria-label="What says what it is doing" role="group"><span>What says what it is doing</span>
+<div aria-label="Operating status" role="group"><span>Operating status</span>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="What says what it is doing: Siemens Washer Operation State" data-at="devices/1/entity" data-do="f-open"><span>Siemens Washer Operation State<small>Inactive · sensor.demo_washing_machine_operation_state</small></span>
+<button class="btn" aria-expanded="false" aria-label="Operating status: Siemens Washer Operation State" data-at="devices/1/entity" data-do="f-open"><span>Siemens Washer Operation State<small>Inactive · sensor.demo_washing_machine_operation_state</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
 <p id="hint-devices/1/entity" class="hint">Its state, or its power in watts.</p></div>
 <div class="field">
 <label><span>It runs above</span><span class="unit">
 <input aria-describedby="hint-devices/1/running_watts" autocomplete="off" inputmode="decimal" name="devices/1/running_watts"><span>W</span></span></label>
-<p id="hint-devices/1/running_watts" class="hint">Only for a sensor in watts. 5 without a choice.</p></div>
+<p id="hint-devices/1/running_watts" class="hint">For power sensors. Default: 5.</p></div>
 <div class="field">
 <label><span>Device module</span>
 <select aria-describedby="hint-devices/1/module" name="devices/1/module">
 <option value="">The basics</option>
 <option selected="" value="home-connect">Siemens through Home Connect Direct</option>
 <option value="home-connect-cloud">Home Connect through Home Assistant’s own integration</option></select></label>
-<p id="hint-devices/1/module" class="hint">What knows this brand. Without one the basics work.</p></div>
+<p id="hint-devices/1/module" class="hint">Adds support for this brand.</p></div>
 <details>
 <summary>Its other entities <b>14</b></summary>
 <div class="field">
@@ -228,48 +234,48 @@
 <input aria-label="Name of another entity" autocapitalize="none" autocomplete="off" name="f-fresh" placeholder="battery" spellcheck="false">
 <button class="btn" data-at="devices/1/entities" data-do="f-free" disabled="">Add</button></div></details>
 <div class="field">
-<div aria-label="Sensors that are on when something is wrong" role="group"><span>Sensors that are on when something is wrong</span>
+<div aria-label="Problem sensors" role="group"><span>Problem sensors</span>
 <div class="rows">
 <div>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Siemens Washer Fatal Error" data-at="devices/1/problems/0" data-do="f-open"><span>Siemens Washer Fatal Error<small>Off · binary_sensor.demo_washing_machine_fatal_error</small></span>
+<button class="btn" aria-expanded="false" aria-label="Problem sensors: Siemens Washer Fatal Error" data-at="devices/1/problems/0" data-do="f-open"><span>Siemens Washer Fatal Error<small>Off · binary_sensor.demo_washing_machine_fatal_error</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn round" aria-label="Take out Siemens Washer Fatal Error" data-at="devices/1/problems/0" data-do="f-drop">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Siemens Washer Pump Error" data-at="devices/1/problems/1" data-do="f-open"><span>Siemens Washer Pump Error<small>Off · binary_sensor.demo_washing_machine_pump_error</small></span>
+<button class="btn" aria-expanded="false" aria-label="Problem sensors: Siemens Washer Pump Error" data-at="devices/1/problems/1" data-do="f-open"><span>Siemens Washer Pump Error<small>Off · binary_sensor.demo_washing_machine_pump_error</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn round" aria-label="Take out Siemens Washer Pump Error" data-at="devices/1/problems/1" data-do="f-drop">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Siemens Washer Water Level High" data-at="devices/1/problems/2" data-do="f-open"><span>Siemens Washer Water Level High<small>Off · binary_sensor.demo_washing_machine_water_level_high</small></span>
+<button class="btn" aria-expanded="false" aria-label="Problem sensors: Siemens Washer Water Level High" data-at="devices/1/problems/2" data-do="f-open"><span>Siemens Washer Water Level High<small>Off · binary_sensor.demo_washing_machine_water_level_high</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn round" aria-label="Take out Siemens Washer Water Level High" data-at="devices/1/problems/2" data-do="f-drop">
 <ha-icon icon="mdi:close"></ha-icon></button></div>
 <div>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Siemens Washer Door Open Alarm" data-at="devices/1/problems/3" data-do="f-open"><span>Siemens Washer Door Open Alarm<small>Off · binary_sensor.demo_washing_machine_door_open_alarm</small></span>
+<button class="btn" aria-expanded="false" aria-label="Problem sensors: Siemens Washer Door Open Alarm" data-at="devices/1/problems/3" data-do="f-open"><span>Siemens Washer Door Open Alarm<small>Off · binary_sensor.demo_washing_machine_door_open_alarm</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
 <button class="btn round" aria-label="Take out Siemens Washer Door Open Alarm" data-at="devices/1/problems/3" data-do="f-drop">
 <ha-icon icon="mdi:close"></ha-icon></button></div></div>
 <div class="picker">
-<button class="btn none" aria-expanded="false" aria-label="Sensors that are on when something is wrong: Add a sensor" data-at="devices/1/problems" data-do="f-open"><span>Add a sensor</span>
+<button class="btn none" aria-expanded="false" aria-label="Problem sensors: Add a sensor" data-at="devices/1/problems" data-do="f-open"><span>Add a sensor</span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div></div>
 <div class="field">
-<div aria-label="Whether the finished load is still inside" role="group"><span>Whether the finished load is still inside</span>
+<div aria-label="Finished load still inside" role="group"><span>Finished load still inside</span>
 <div class="picker">
-<button class="btn" aria-expanded="false" aria-label="Whether the finished load is still inside: Laundry waiting" data-at="devices/1/waiting" data-do="f-open"><span>Laundry waiting<small>Off · input_boolean.demo_laundry_waiting</small></span>
+<button class="btn" aria-expanded="false" aria-label="Finished load still inside: Laundry waiting" data-at="devices/1/waiting" data-do="f-open"><span>Laundry waiting<small>Off · input_boolean.demo_laundry_waiting</small></span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-devices/1/waiting" class="hint">A helper that an automation turns on. A blueprint makes that automation.</p></div>
+<p id="hint-devices/1/waiting" class="hint">A helper turned on by an automation. Made by a blueprint.</p></div>
 <div class="field">
 <label><span>Tab of the Home Map</span>
 <select aria-describedby="hint-devices/1/tab" name="devices/1/tab">
 <option selected="" value="">The usual one</option>
 <option value="security">Security</option>
 <option value="energy">Energy</option></select></label>
-<p id="hint-devices/1/tab" class="hint">It shows there besides its room, once the home has that tab. Locks, doors and detectors are on Security without a choice.</p></div>
+<p id="hint-devices/1/tab" class="hint">Also shows it on this tab, if the home has it.</p></div>
 <details open="">
 <summary>More</summary>
 <div class="field">
@@ -277,59 +283,90 @@
 <button class="btn" data-at="devices/1/parameters" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add one</button></div></div>
 <div class="field">
-<label><span>Its entry in Home Assistant’s integrations</span>
+<label><span>Integration entry</span>
 <input aria-describedby="hint-devices/1/config_entry" autocomplete="off" name="devices/1/config_entry"></label>
-<p id="hint-devices/1/config_entry" class="hint">The cards load it anew when its lists of options are out of date.</p></div></details></section>
+<p id="hint-devices/1/config_entry" class="hint">Reloaded when its options are out of date.</p></div></details></section>
 <nav class="btns">
-<button class="btn" data-do="up" data-n="1">Earlier</button>
-<button class="btn" data-do="down" data-n="1">Later</button>
 <button class="btn" data-do="swap" data-n="1">Replaced by another one</button>
 <button class="btn" data-do="ask" data-n="1">Ask an LLM</button>
 <button class="btn" data-do="delete" data-n="1">Delete</button></nav></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="2">
 <ha-icon icon="mdi:speaker"></ha-icon><span>Lounge <small>Speaker · Living room · Idle</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Lounge, 3 of 13" data-n="2" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="3">
 <ha-icon icon="mdi:speaker"></ha-icon><span>Study <small>Speaker · Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Study, 4 of 13" data-n="3" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="4">
 <ha-icon icon="mdi:television"></ha-icon><span>TV <small>Speaker · Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move TV, 5 of 13" data-n="4" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="5">
 <ha-icon icon="mdi:television"></ha-icon><span>TV <small>TV · Living room · Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move TV, 6 of 13" data-n="5" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="6">
 <ha-icon icon="mdi:lock"></ha-icon><span>Front door <small>Lock · Entry · Unlocked</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Front door, 7 of 13" data-n="6" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="7">
 <ha-icon icon="mdi:door"></ha-icon><span>Front door <small>Sensor of a door · Entry · Off</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Front door, 8 of 13" data-n="7" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="8">
 <ha-icon icon="mdi:smoke-detector"></ha-icon><span>Smoke detector <small>Smoke detector · Hallway · Off</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Smoke detector, 9 of 13" data-n="8" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="9">
 <ha-icon icon="mdi:curtains"></ha-icon><span>Left curtain <small>Curtain or blind · Bedroom · Open</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Left curtain, 10 of 13" data-n="9" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="10">
 <ha-icon icon="mdi:curtains"></ha-icon><span>Right curtain <small>Curtain or blind · Bedroom · Open</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Right curtain, 11 of 13" data-n="10" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="11">
 <ha-icon icon="mdi:hot-tub"></ha-icon><span>Hot tub <small>Hot tub or water heater · Balcony · Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Hot tub, 12 of 13" data-n="11" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="12">
 <ha-icon icon="mdi:account"></ha-icon><span>person <small>Person · Home</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section></div></div></div>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move person, 13 of 13" data-n="12" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
@@ -347,12 +384,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>

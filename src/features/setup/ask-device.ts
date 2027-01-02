@@ -2,12 +2,12 @@
 // before it is copied. Texts that a device brings, such as a network's name, stay out: only numbers go in, and words that are one of a fixed list.
 
 import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
-import { say, sayWord } from '../../core/say.ts';
+import { saidPlainly, say, sayWord } from '../../core/say.ts';
 import type { EntityFacts, Role } from '../../devices/facts.ts';
 import type { Settings } from '../../home/settings.ts';
 import { mentions } from '../../home/used.ts';
 import { html } from '../../ui/html.ts';
-import { rolesOf } from './fields/device-parts.ts';
+import { rolesOf } from './descriptors.ts';
 import { deviceName } from './fields/words.ts';
 import { inventory } from './inventory.ts';
 import type { FoundDevice, SetupHass } from './inventory.ts';
@@ -53,7 +53,8 @@ function lacksOf(hass: SetupHass, found: FoundDevice | undefined, device?: NonNu
 }
 
 /** The request. `device`: how it is in the settings, if it is there. */
-export function requestAbout(hass: SetupHass, found: FoundDevice | undefined, device?: NonNullable<Settings['devices']>[number]) {
+export const requestAbout = (...about: Parameters<typeof textAbout>) => saidPlainly(() => textAbout(...about));
+function textAbout(hass: SetupHass, found: FoundDevice | undefined, device?: NonNullable<Settings['devices']>[number]) {
   const maker = found && [found.manufacturer, found.model].filter(Boolean).join(' '), room = hass.areas?.[found?.area ?? '']?.name;
   const all = found?.entities ?? [], platforms = [...new Set(all.map(({ platform }) => platform).filter(Boolean))].join(', ');
   const share = new Set(['id', 'kind', 'name', 'type', 'icon', 'room', 'entity', 'module', 'entities', 'controls', 'parameters', 'problems',
@@ -79,7 +80,7 @@ export const foundOf = (hass: SetupHass, { entity }: { entity: string }) => {
 };
 
 export const askingHtml = (name: string, text: string) => html`<div class="room"><h3>${say('Ask an LLM about {name}', { name })}</h3>
-  <p>${say('This is all that is copied, and nothing is sent. Add what you want at the end, where you paste it.')}</p>
+  <p>${say('This is all that is copied. Nothing is sent.')}</p>
   <pre class="ask all">${text}</pre>
   <nav class="btns"><button class="btn" data-do="asked">${say('Back')}</button>
     <button class="btn go" data-a="ask">${say('Copy this for an LLM')}</button></nav></div>`;

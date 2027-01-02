@@ -5,6 +5,7 @@ import { haIcon } from '../../../ui/icon.ts';
 import { html, live, nothing } from '../../../ui/html.ts';
 import type { Html } from '../../../ui/html.ts';
 import { optionHtml } from '../../../ui/option.ts';
+import { sortHandle } from '../sorting.ts';
 import { EDGE, SKY, SOFT, TYPE, WARN, WELL } from '../../../ui/styles.ts';
 
 /** What every field has: its place in the settings, which is its name on the page too, and its words. */
@@ -53,27 +54,19 @@ export const colourHtml = ({ at, name, empty }: Pick<About, 'at' | 'name' | 'emp
     value ? html`<button class="btn round" data-do=${clear} data-at=${at} aria-label=${say('Take out {name}', { name: value })}>${
       haIcon('mdi:close')}</button>` : ''}</span>`;
 
-/** The buttons at the end of an item of a list. `n` of `count`. */
-export const itemButtons = (at: string, n: number, count: number) => html`<nav class="btns">${count > 1 ? html`<button class="btn" data-do="f-up" data-at=${
-  at} ?disabled=${!n}>${
-  say('Earlier')}</button><button class="btn" data-do="f-down" data-at=${at} ?disabled=${n === count - 1}>${say('Later')}</button>` : ''}
-  <button class="btn" data-do="f-drop" data-at=${at}>${say('Delete')}</button></nav>`;
+/** The way out for an item of a list. */
+export const dropHtml = (at: string) => html`<nav class="btns"><button class="btn" data-do="f-drop" data-at=${at}>${say('Delete')}</button></nav>`;
 export const addHtml = (at: string, name: string) => html`<button class="btn" data-do="f-add" data-at=${at}>${haIcon('mdi:plus')}${name}</button>`;
 
-/** Moves the item in place `n` of `count`, for a row that has its name. */
-export const orderButtons = (at: string, name: string, n: number, count: number) => html`
-  <button class="btn round" data-do="f-up" data-at=${at} ?disabled=${!n} aria-label=${say('{name}: earlier', { name })}>${haIcon('mdi:arrow-up')}</button>
-  <button class="btn round" data-do="f-down" data-at=${at} ?disabled=${n === count - 1} aria-label=${say('{name}: later', { name })}>${
-    haIcon('mdi:arrow-down')}</button>`;
-
-/** A tick for each choice. With `ordered`, what is ticked is in its order, and can be moved. */
+/** A tick for each choice. With `ordered`, what is ticked is in its order, and can be dragged. */
 export function ticksHtml(at: string, options: readonly (readonly [value: string, name: string])[], chosen: readonly string[], ordered = false) {
   const nameOf = (value: string) => options.find(([id]) => id === value)?.[1] ?? value;
   const rows = ordered ? [...chosen, ...options.map(([id]) => id).filter((id) => !chosen.includes(id))] : options.map(([id]) => id);
   return html`<div class="ticks">${rows.map((value) => {
     const n = chosen.indexOf(value), on = n >= 0;
-    return html`<div>${tickHtml({ at, name: nameOf(value), hint: '' }, on, value)}${
-      ordered && on ? orderButtons(`${at}/${n}`, nameOf(value), n, chosen.length) : ''}</div>`;
+    const isSorted = ordered && on;
+    return html`<div data-sorts=${isSorted ? at : nothing}>${tickHtml({ at, name: nameOf(value), hint: '' }, on, value)}${
+      isSorted ? sortHandle(at, n, chosen.length, nameOf(value)) : ''}</div>`;
   })}</div>`;
 }
 
@@ -94,7 +87,7 @@ export const widgetsCss = `
   .room .tick small{display:block;margin-top:3px;line-height:1.4}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .picker{display:grid;gap:6px;min-width:0}
-  .picker>.btn,.item>.btn{justify-content:space-between;padding-inline:18px 14px;text-align:left}
+  .picker>.btn,.lead>.btn{justify-content:space-between;padding-inline:18px 14px;text-align:left}
   .picker span{min-width:0;overflow-wrap:anywhere}
   .picker .none>span{color:${SOFT}}
   .picker.icon>div:first-child{display:flex;align-items:center;gap:12px}
@@ -123,8 +116,11 @@ export const widgetsCss = `
   .room details{padding:0}
   .room details[open]{display:grid;gap:14px;padding-bottom:8px}
   .item{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
-  .item:has(>.btn[aria-expanded=true]){padding-bottom:10px}
-  .item>.btn>span{flex:1}
+  .inside{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+  .lead{display:flex;align-items:center;gap:6px}
+  .lead>.btn{flex:1;min-width:0}
+  .item:has(>.lead>.btn[aria-expanded=true]){padding-bottom:10px}
+  .lead>.btn>span{flex:1}
   .field>div:has(>.item){gap:10px}
   .room h3{margin:8px 0 0}
 `;

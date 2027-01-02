@@ -34,7 +34,9 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
@@ -488,7 +490,10 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
@@ -503,14 +508,14 @@
 
 ## Buttons
 [0] data-media=film ""
-  tap 1: html -2 +5 759e28a2
-    - <div id="rail" class="side">
-    + <div id="rail" class="side" data-opened="film">
-    - <div id="media-film"></div></div></div></div>
-    + <div id="media-film">
+  tap 1: html -8 +11 6958689e
+    - <div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" role="button" style="left:35.625%;top:…
+    + <div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" inert="" role="button" style="left:35.…
+    - <div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" role="button" style="left:8.203%;top:15.833%" tabindex="0" …
+    + <div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" inert="" role="button" style="left:8.203%;top:15.833%" tabi…
 [1] data-media=film "Movie night"
-  tap 1: html -2 +5 759e28a2
-    - <div id="rail" class="side">
-    + <div id="rail" class="side" data-opened="film">
-    - <div id="media-film"></div></div></div></div>
-    + <div id="media-film">
+  tap 1: html -8 +11 6958689e
+    - <div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" role="button" style="left:35.625%;top:…
+    + <div id="bd-front-lock" class="bd warn" aria-label="Front door · unlocked" data-kind="lock" data-more="lock.demo_front" inert="" role="button" style="left:35.…
+    - <div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" role="button" style="left:8.203%;top:15.833%" tabindex="0" …
+    + <div id="bd-washer" class="bd " aria-label="Washer ready" data-kind="appliance" data-wash="washer" inert="" role="button" style="left:8.203%;top:15.833%" tabi…

@@ -123,3 +123,4 @@ svg{width:100%;max-width:236px;height:auto;filter:drop-shadow(0 10px 18px rgba(0
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }
+:host([still]) *,:host([still]) ::before,:host([still]) ::after{animation:none!important;transition:none!important}

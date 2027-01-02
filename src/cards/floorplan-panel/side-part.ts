@@ -1,5 +1,6 @@
 // The side panel on Home (below the map in portrait): music or a film (media-part.ts), weather and the home's buttons.
 
+import { Interval } from '../../core/interval.ts';
 import { filmOn, filmSetup } from '../../devices/player/film.ts';
 import { settleActions } from '../../features/actions/actions.ts';
 import { tickPlayers } from '../../features/music/music.ts';
@@ -9,11 +10,15 @@ import { actionsHtml, weatherCardHtml } from './rail.ts';
 
 export class SidePart {
   card: HomeMap;
-  progressTimer: ReturnType<typeof setInterval> | null;
+  private readonly updates = new Interval(1000, () => {
+    if (this.card.isConnected) this.tick();
+    else this.stop();
+  });
+
+  stop() { this.updates.stop(); }
 
   constructor(card: HomeMap) {
     this.card = card;
-    this.progressTimer = null; // moves the music progress every second
   }
 
   /** The player of the film that is on, or undefined. */
@@ -33,14 +38,6 @@ export class SidePart {
     settleActions(hass, home.actions, confirm);
     card.fill('rc-act', actionsHtml(hass, home, confirm.armed));
     this.tick();
-    if (!this.progressTimer)
-      this.progressTimer = setInterval(() => {
-        if (!card.isConnected) {
-          clearInterval(this.progressTimer ?? undefined);
-          this.progressTimer = null;
-          return;
-        }
-        this.tick();
-      }, 1000);
+    this.updates.start();
   }
 }

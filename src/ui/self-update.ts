@@ -3,6 +3,7 @@
 // again, once nobody has touched it for a minute. It waits while a card has something unsaved or a dashboard is being
 // edited. Settings that these cards don't understand may be for the newer ones: then there is nothing to wait for.
 
+import { stopSubscription } from '../core/ha.ts';
 import type { HassConnection } from '../core/ha.ts';
 import { isRecord } from '../home/rules.ts';
 import { homeStore } from '../home/store.ts';
@@ -43,6 +44,7 @@ export class SelfUpdate {
   private page: Page;
   private cards = new Set<Shown>();
   private connection: HassConnection | undefined;
+  private end: (() => void) | undefined;
   private newer: string | undefined;
   private timer: ReturnType<typeof setInterval> | undefined;
   private asking = false;
@@ -59,10 +61,19 @@ export class SelfUpdate {
     if (!connection?.subscribeMessage || connection === this.connection) return;
     if (!this.connection) this.page.watch();
     this.connection = connection;
+    // What the one before said, and what is asked because of it, no longer counts.
+    clearInterval(this.timer);
+    this.newer = undefined;
+    this.asking = false;
+    stopSubscription(this.end);
+    this.end = undefined;
     // With card files listed in YAML there is nothing to listen to: the page then keeps its cards until somebody loads it.
     Promise.resolve(connection.subscribeMessage((changes) => {
       if (connection === this.connection) this.read(changes);
-    }, { type: 'lovelace/resources/subscribe' })).catch(() => {});
+    }, { type: 'lovelace/resources/subscribe' })).then((end) => {
+      if (connection === this.connection) this.end = end;
+      else stopSubscription(end);
+    }, () => {});
   }
 
   /** The whole list at first, then what changed. Files of other cards don't matter. */
@@ -91,10 +102,11 @@ export class SelfUpdate {
   }
 
   private async look() {
-    const { newer, page } = this;
+    const { newer, page, connection } = this;
     if (!newer || this.asking || !this.ready()) return;
     this.asking = true;
     const there = await page.has(newer);
+    if (connection !== this.connection) return;
     this.asking = false;
     if (!there || newer !== this.newer || !this.ready() || !page.remember(newer)) return;
     clearInterval(this.timer);

@@ -28,6 +28,8 @@ export class Laundry {
     host.shadowRoot.addEventListener('change', this.onChange);
   }
 
+  get id() { return this.appliance.id; }
+
   /** The host no longer shows this appliance. */
   stop() {
     this.host.shadowRoot.removeEventListener('change', this.onChange);
@@ -91,8 +93,10 @@ export class Laundry {
       this.options.drop(this.wanted.id);
       this.wanted = null;
     }
-    if (accepts(this.host.hass, this.appliance, id, el.value)) this.choose(id, el.value);
-    else {
+    if (accepts(this.host.hass, this.appliance, id, el.value)) {
+      this.choose(id, el.value);
+      this.host.redraw(); // the line above the lists says it too
+    } else {
       // The machine's lists are out of date: refresh them, and choose once it offers the value (retry), within 25 s.
       this.options.set(id, el.value, 25e3);
       this.wanted = { id, value: el.value, until: Date.now() + 25e3 };

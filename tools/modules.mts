@@ -2,21 +2,12 @@
 // one text without imports, so modules/<id>.js is made from source/<id>.js, with all that it imports inside it.
 
 import { build } from 'esbuild';
-import { createHash } from 'node:crypto';
+import { isUntouched, plain, requestedModules, sumOf } from '../config/generated.mts';
+export { isUntouched } from '../config/generated.mts';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { folderOf } from '../config/load.mts';
-import { isRecord } from '../src/home/rules.ts';
 
 const SOURCE = /^([a-z][a-z0-9_-]*)\.js$/;
-const MADE = /^\/\/ @ts-nocheck\n\/\/ Made from source\/[^,\n]+, ([0-9a-f]{12})\. .*\n/;
-const plain = (text: string) => text.replace(/\r\n/g, '\n').trim();
-const sumOf = (code: string) => createHash('sha256').update(plain(code)).digest('hex').slice(0, 12);
-
-/** Whether a file is as it was made. Git may have changed how its lines end. */
-export function isUntouched(file: string) {
-  const text = plain(file), [head, sum] = MADE.exec(text) ?? [];
-  return !!head && sumOf(text.slice(head.length)) === sum;
-}
 
 /** One module as one text. */
 async function bundle(folder: string, id: string) {
@@ -34,8 +25,7 @@ async function bundle(folder: string, id: string) {
 /** The modules that something in the settings asks for. */
 function asked(folder: string) {
   const settings: unknown = existsSync(folder + 'settings.json') ? JSON.parse(readFileSync(folder + 'settings.json', 'utf8')) : {};
-  if (!isRecord(settings)) return new Set<unknown>();
-  return new Set([...(Array.isArray(settings.devices) ? settings.devices : []), settings.films].filter(isRecord).map(({ module }) => module));
+  return requestedModules(settings);
 }
 
 /** Makes the modules of a folder that has a source/. Nothing is written unless all of them work. `left`: no device asks for them. */
@@ -43,16 +33,17 @@ export async function makeModules(name: string) {
   const folder = folderOf(name);
   const ids = existsSync(folder + 'source') ? readdirSync(folder + 'source').flatMap((file) => SOURCE.exec(file)?.[1] ?? []) : [];
   const used = asked(folder), made = ids.filter((id) => used.has(id)), left = ids.filter((id) => !used.has(id));
-  const files = await Promise.all(made.map(async (id) => {
+  const files = await Promise.all(ids.map(async (id) => {
     const path = `${folder}modules/${id}.js`, before = existsSync(path) ? readFileSync(path, 'utf8') : undefined;
     if (before !== undefined && !isUntouched(before)) {
       throw new Error(`modules/${id}.js isn't as source/${id}.js made it: somebody wrote it or changed it, here or in Home Assistant. `
         + `Take what you need of it into source/${id}.js, then delete it`);
     }
-    return { path, before, text: await bundle(folder, id) };
+    if (used.has(id)) return { path, before, text: await bundle(folder, id) };
+    return undefined;
   }));
-  if (files.length) mkdirSync(folder + 'modules', { recursive: true });
-  for (const { path, before, text } of files) if (before !== text) writeFileSync(path, text);
+  if (made.length) mkdirSync(folder + 'modules', { recursive: true });
+  for (const file of files) if (file && file.before !== file.text) writeFileSync(file.path, file.text);
   return { made, left };
 }
 
@@ -60,7 +51,7 @@ export async function makeModules(name: string) {
 export async function sayModules(name: string) {
   const { made, left } = await makeModules(name);
   if (made.length) console.log(`made from source/: ${made.join(', ')}`);
-  if (left.length) console.log(`left out, because no device asks for them: ${left.join(', ')}`);
+  if (left.length) console.log(`left out, because no device, film menu or adapter asks for them: ${left.join(', ')}`);
 }
 
 const START: Readonly<Record<string, string>> = {

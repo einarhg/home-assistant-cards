@@ -84,7 +84,7 @@
 <button aria-pressed="false" data-a="view" data-list="true">
 <ha-icon icon="mdi:format-list-bulleted"></ha-icon>List</button></div></div>
 <div class="atlas">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
+<home-plan-preview still="" style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
 <div class="map-tools"><small>
 <ha-icon icon="mdi:layers-outline"></ha-icon> Home</small>
 <button class="btn quiet" data-a="draw" data-level="0">
@@ -380,7 +380,7 @@
 <summary>
 <ha-icon icon="mdi:creation"></ha-icon>Ask an LLM<small>Copy a request</small></summary>
 <p>Review the request and any repair details before copying.</p>
-<pre class="ask">Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard home-cards under the key home_cards. Follow https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md#changing-it-later, and ask me before you change anything. The cards are version main. This is what their page says now: Not in Home Assistant - sensor.demo_weather_warnings (home.weather_warnings) - binary_sensor.demo_living_room_presence_occupancy (rooms.living.presence[0]) - scene.demo_living_room_chill_2 (rooms.living.favourite_scenes[0].entity) - scene.demo_living_room_energize (rooms.living.favourite_scenes[1].entity) - light.demo_bedroom_ceiling (rooms.bedroom.more_lights[0]) - binary_sensor.demo_bathroom_presence_sensor_presence (rooms.bathroom.presence[0]) - binary_sensor.demo_bathroom_motion_sensor_occupancy (rooms.bathroom.presence[1]) - binary_sensor.demo_entry_presence_occupancy (rooms.entry.presence[0]) - binary_sensor.demo_ikea_motion_sensor_occupancy (rooms.entry.presence[1]) - sensor.demo_robot_charging_state (devices[0].entities.charging) - binary_sensor.demo_robot_mop_status (devices[0].entities.mop) - button.demo_robot_identify (devices[0].entities.locate) - sensor.demo_robot_vacuum_position (devices[0].entities.position) - sensor.demo_robot_vacuum_room_name (devices[0].entities.room) - sensor.demo_robot_charger_position (devices[0].entities.dock_position) - input_boolean.demo_vacuum_mop_phase (devices[0].entities.mopping) - select.demo_robot_mode (devices[0].entities.suction) - select.demo_robot_sweep_mop_type (devices[0].entities.how) - select.demo_robot_sweep_route (devices[0].entities.route) - select.demo_robot_clean_times (devices[0].entities.passes) - select.demo_robot_mop_water_output_level (devices[0].entities.water) - switch.demo_robot_carpet_boost (devices[0].entities.carpet) - switch.demo_robot_no_disturb (devices[0].entities.quiet) - button.demo_robot_start_mop_wash (devices[0].entities.wash) - button.demo_robot_start_dry (devices[0].entities.dry) - button.demo_robot_start_dust_arrest (devices[0].entities.empty) - sensor.demo_robot_filter_life_level (devices[0].entities.filter) - sensor.demo_robot_filter_left_time (devices[0].entities.filter_time) - button.demo_robot_reset_filter_life (devices[0].entities.filter_reset) - sensor.demo_robot_mop_life_level (devices[0].entities.pads) - button.demo_robot_reset_mop_life (devices[0].entities.pads_reset) - sensor.demo_robot_dust_bag_life_level (devices[0].entities.bag) - button.demo_robot_reset_dust_bag_life (devices[0].entities.bag_reset) - sensor.demo_robot_brush_life_level (devices[0].entities.brush) - sensor.demo_robot_brush_left_time (devices[0].entities.brush_time) - button.demo_robot_reset_brush_life (devices[0].entities.brush_reset) - sensor.demo_robot_brush_life_level_2 (devices[0].entities.side_brush) - sensor.demo_robot_brush_left_time_2 (devices[0].entities.side_brush_time) - media_player.demo_speaker_2 (devices[3].entity) - media_player.demo_second_tv (devices[4].entity) - media_player.demo_main_tv (devices[5].entity) - media_player.demo_main_cast (devices[5].also[0]) - switch.demo_hot_tub (devices[11].entity) - sensor.demo_hot_tub_power (devices[11].power) - input_select.demo_hot_tub_state (devices[11].record.state) - input_datetime.demo_hot_tub_since (devices[11].record.since) - calendar.demo_hot_tub (devices[11].record.calendar) - light.demo_hallway (plan.floors[0].rooms.hallway.lamps[0].lights[0]) - light.demo_bathroom_ceiling (plan.floors[0].rooms.bathroom.lamps[0].lights[0]) - light.demo_outdoor_stringlight (plan.floors[0].rooms.balcony.lamps[0].lights[0]) - light.demo_christmas_light (plan.floors[0].rooms.balcony.lamps[1].lights[0]) What I want: </pre>
+<pre class="ask">Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard home-cards under the key home_cards. Follow https://github.com/einarhg/home-assistant-cards/blob/main/docs/setup.md#changing-it-later, and ask me before you change anything. The cards are version main. This is what their page says now: Not in Home Assistant - sensor.demo_weather_warnings (home.weather_warnings) - binary_sensor.demo_living_room_presence_occupancy (rooms[0].presence[0]) - scene.demo_living_room_chill_2 (rooms[0].favourite_scenes[0].entity) - scene.demo_living_room_energize (rooms[0].favourite_scenes[1].entity) - light.demo_bedroom_ceiling (rooms[2].more_lights[0]) - binary_sensor.demo_bathroom_presence_sensor_presence (rooms[4].presence[0]) - binary_sensor.demo_bathroom_motion_sensor_occupancy (rooms[4].presence[1]) - binary_sensor.demo_entry_presence_occupancy (rooms[5].presence[0]) - binary_sensor.demo_ikea_motion_sensor_occupancy (rooms[5].presence[1]) - sensor.demo_robot_charging_state (devices[0].entities[2]) - binary_sensor.demo_robot_mop_status (devices[0].entities[5]) - button.demo_robot_identify (devices[0].entities[6]) - sensor.demo_robot_vacuum_position (devices[0].entities[7]) - sensor.demo_robot_vacuum_room_name (devices[0].entities[8]) - sensor.demo_robot_charger_position (devices[0].entities[9]) - input_boolean.demo_vacuum_mop_phase (devices[0].entities[10]) - select.demo_robot_mode (devices[0].entities[11]) - select.demo_robot_sweep_mop_type (devices[0].entities[12]) - select.demo_robot_sweep_route (devices[0].entities[13]) - select.demo_robot_clean_times (devices[0].entities[14]) - select.demo_robot_mop_water_output_level (devices[0].entities[15]) - switch.demo_robot_carpet_boost (devices[0].entities[16]) - switch.demo_robot_no_disturb (devices[0].entities[17]) - button.demo_robot_start_mop_wash (devices[0].entities[18]) - button.demo_robot_start_dry (devices[0].entities[19]) - button.demo_robot_start_dust_arrest (devices[0].entities[20]) - sensor.demo_robot_filter_life_level (devices[0].entities[21]) - sensor.demo_robot_filter_left_time (devices[0].entities[22]) - button.demo_robot_reset_filter_life (devices[0].entities[23]) - sensor.demo_robot_mop_life_level (devices[0].entities[24]) - button.demo_robot_reset_mop_life (devices[0].entities[25]) - sensor.demo_robot_dust_bag_life_level (devices[0].entities[26]) - button.demo_robot_reset_dust_bag_life (devices[0].entities[27]) - sensor.demo_robot_brush_life_level (devices[0].entities[28]) - sensor.demo_robot_brush_left_time (devices[0].entities[29]) - button.demo_robot_reset_brush_life (devices[0].entities[30]) - sensor.demo_robot_brush_life_level_2 (devices[0].entities[31]) - sensor.demo_robot_brush_left_time_2 (devices[0].entities[32]) - media_player.demo_speaker_2 (devices[3].entity) - media_player.demo_second_tv (devices[4].entity) - media_player.demo_main_tv (devices[5].entity) - media_player.demo_main_cast (devices[5].also[0]) - switch.demo_hot_tub (devices[11].entity) - sensor.demo_hot_tub_power (devices[11].power) - input_select.demo_hot_tub_state (devices[11].record.state) - input_datetime.demo_hot_tub_since (devices[11].record.since) - calendar.demo_hot_tub (devices[11].record.calendar) - light.demo_hallway (plan.floors[0].rooms[2].lamps[0].lights[0]) - light.demo_bathroom_ceiling (plan.floors[0].rooms[4].lamps[0].lights[0]) - light.demo_outdoor_stringlight (plan.floors[0].rooms[8].lamps[0].lights[0]) - light.demo_christmas_light (plan.floors[0].rooms[8].lamps[1].lights[0]) What I want: </pre>
 <nav class="btns">
 <button class="btn go" data-a="ask">Copy this for an LLM</button></nav></details>
 <h3>What automations do for the cards</h3>
@@ -407,12 +407,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>
@@ -453,7 +474,7 @@
 [16] data-a=view data-list=true "List"
   tap 1: only the screen changed
 [17] data-a=draw data-level=0 "Edit floor plan"
-  tap 1: only the screen changed
+  tap 1: button text "Add a button"; button class "row"
 [18] data-a=visit data-entity=sensor.demo_weather_warnings data-task=replace "The homeMissing entity · sensor.demo_weather_warningsReplace"
   tap 1: button text "Ask an LLM"
 [19] data-a=visit data-entity=lock.demo_back data-task=devices "Back door lockOptional · lock.demo_backAdd"
@@ -475,25 +496,25 @@
 [27] data-a=replace data-entity=light.demo_bathroom_ceiling "Replace"
   tap 1: button text "Add a device"; button class "row"
 [28] data-a=replace data-entity=binary_sensor.demo_entry_presence_occupancy "Replace"
-  tap 1: button text "Add a button"; button class "row"
+  tap 1: button text "Put a lamp on the plan"; button class "row"
 [29] data-a=replace data-entity=binary_sensor.demo_ikea_motion_sensor_occupancy "Replace"
-  tap 1: button text "Cancel"; button class "btn quiet"
+  tap 1: button text "Add furniture"; button class "row"
 [30] data-a=replace data-entity=sensor.demo_robot_charging_state "Replace"
-  tap 1: button text "Cancel"; button class "btn quiet"
+  tap 1: button text "Add furniture"; button class "row"
 [31] data-a=replace data-entity=binary_sensor.demo_robot_mop_status "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Add a door, a window or a wall"; button class "row"
 [32] data-a=replace data-entity=button.demo_robot_identify "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Add a floor"; button class "row"
 [33] data-a=replace data-entity=sensor.demo_robot_vacuum_position "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Add a button"; button class "row"
 [34] data-a=replace data-entity=sensor.demo_robot_vacuum_room_name "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Add a collection"; button class "row"
 [35] data-a=replace data-entity=sensor.demo_robot_charger_position "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Set up Movie night"; button class "row"
 [36] data-a=replace data-entity=input_boolean.demo_vacuum_mop_phase "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Make a dashboard"; button class "row"
 [37] data-a=replace data-entity=select.demo_robot_mode "Replace"
-  tap 1: only the screen changed
+  tap 1: button text "Cancel"; button class "btn quiet"
 [38] data-a=replace data-entity=select.demo_robot_sweep_mop_type "Replace"
   tap 1: only the screen changed
 [39] data-a=replace data-entity=select.demo_robot_sweep_route "Replace"
@@ -594,7 +615,21 @@
   tap 1: only the screen changed
 [87] data-a=visit data-task=new-device "Add a device"
   tap 1: only the screen changed
-[88] data-a=visit data-task=new-button "Add a button"
+[88] data-a=visit data-task=new-lamp "Put a lamp on the plan"
   tap 1: only the screen changed
-[89] data-a=hide-create "Cancel"
+[89] data-a=visit data-task=new-furniture "Add furniture"
+  tap 1: only the screen changed
+[90] data-a=visit data-task=new-opening "Add a door, a window or a wall"
+  tap 1: only the screen changed
+[91] data-a=visit data-task=new-floor "Add a floor"
+  tap 1: only the screen changed
+[92] data-a=visit data-task=new-button "Add a button"
+  tap 1: only the screen changed
+[93] data-a=visit data-task=new-collection "Add a collection"
+  tap 1: only the screen changed
+[94] data-a=visit data-task=new-films "Set up Movie night"
+  tap 1: only the screen changed
+[95] data-a=visit data-task=new-dashboard "Make a dashboard"
+  tap 1: only the screen changed
+[96] data-a=hide-create "Cancel"
   tap 1: nothing

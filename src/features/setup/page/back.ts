@@ -27,6 +27,8 @@ interface Open {
   changed(): boolean;
   /** Shows an earlier step. */
   show(step: number): void;
+  /** Goes there with everything that was changed, where it can. Nothing when it can't: then closing it would lose that. */
+  keep(step: number): 'there' | 'not yet' | undefined;
 }
 
 export class Back {
@@ -86,6 +88,8 @@ export class Back {
       this.dialog.close();
       return false;
     }
+    const kept = closing ? undefined : this.open.keep(step);
+    if (kept) return kept === 'there';
     if (this.open.changed()) {
       this.pending = { step, closing };
       this.dialog?.showModal();
@@ -105,14 +109,15 @@ export class Back {
     if (pending.closing) this.page.within?.close();
   }
 
-  /** The arrow, or the page's own symbol where there is nothing to go back to. `about`: what is open, or how the settings are. */
-  headerHtml(about: string, fromRooms: boolean, tools?: Html, overview = false) {
+  /** The arrow, or the page's own symbol where there is nothing to go back to. `about`: what is open, or how the settings are.
+   *  `tools`: what follows, with the button that closes among it. */
+  headerHtml(about: string, fromRooms: boolean, tools: (close: Html | '') => Html | '', overview = false) {
     const { within } = this.page, inside = this.open.step() > 0;
     return html`<header>${inside || within ? html`<button class="btn round back" data-a="back" aria-label=${say('Back')}>${
       haIcon('mdi:arrow-left')}</button>` : ''}<h2>${inside || within ? '' : haIcon('mdi:cog-outline')}${inside && !overview ? about : say('Settings')}</h2>
       <span>${inside && !overview ? html`<button class="row" data-a="directory">${say('Settings')}</button>
         ${fromRooms ? html`<button class="row" data-a="parent">${say('Rooms')}</button>` : ''}` : about}</span>
-      ${tools ?? ''}${within ? closeButton({ 'data-a': 'shut' }) : ''}</header>
+      ${tools(within ? closeButton({ 'data-a': 'shut' }) : '')}</header>
       ${inside ? html`<dialog class="discard" aria-labelledby="discard-title"><h2 id="discard-title">${say('Discard unsaved changes?')}</h2>
         <nav class="btns"><button autofocus class="btn go" data-a="keep">${say('Keep editing')}</button>
           <button class="btn" data-a="discard">${say('Discard')}</button></nav></dialog>` : ''}`;

@@ -167,6 +167,14 @@ test('brightness previews during the drag, sends only on release, and cancels cl
     querySelector: () => null,
   });
   const pointer = (type: string, clientX: number) => Object.assign(new Event(type), { pointerId: 1, clientX });
+  const retired = dragBrightness(bar, pointer('pointerdown', 45), card, 'light.a', {
+    finish: () => assert.fail('a retired drag must not schedule release feedback'),
+  });
+  assert.ok(retired);
+  retired();
+  retired();
+  bar.dispatchEvent(pointer('pointerup', 80));
+  assert.deepEqual(calls, []);
   for (const x of [0, 1, 2, 67]) {
     dragBrightness(bar, pointer('pointerdown', 45), card, 'light.a');
     bar.dispatchEvent(pointer('pointermove', 50));

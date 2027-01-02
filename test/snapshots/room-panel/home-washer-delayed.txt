@@ -57,14 +57,14 @@
 <path d="M32 6 C20 6 12 15 12 26 c0 7 4 11 8 15 c2 2 3 4 3 7 h18 c0 -3 1 -5 3 -7 c4 -4 8 -8 8 -15 C52 15 44 6 32 6z" fill="rgb(255,182,74)" opacity="1" stroke="#fff" stroke-width="2.4" style="filter:drop-shadow(0 0 6px rgb(255,182,74))"></path>
 <rect fill="#fff" height="4" opacity=".5" rx="2" width="18" x="23" y="52"></rect>
 <rect fill="#fff" height="3" opacity=".5" rx="1.5" width="12" x="26" y="58"></rect></svg></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="50" role="slider" tabindex="0">Living room</span><span class="lvb-v">50%</span></div>
-<button class="btn lamps" aria-label="Each lamp" data-act="nav" data-path="lights"><span class="lamp on" style="--lc:255,182,74">
+<button class="btn lamps" aria-label="Each lamp" data-act="nav" data-path="lights"><span class="each"><span class="lamp on" style="--lc:255,182,74">
 <ha-icon icon="mdi:ceiling-light-multiple"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
 <ha-icon icon="mdi:track-light"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
 <ha-icon icon="mdi:globe-light"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
 <ha-icon icon="mdi:floor-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
 <ha-icon icon="mdi:television-ambient-light"></ha-icon></span><span class="lamp on" style="--lc:255,182,74">
 <ha-icon icon="mdi:lava-lamp"></ha-icon></span><span class="lamp on" style="--lc:255,200,97">
-<ha-icon icon="mdi:lightbulb"></ha-icon></span>
+<ha-icon icon="mdi:lightbulb"></ha-icon></span></span>
 <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>
 <div class="scenes">
 <button class="btn" data-act="scene" data-ent="scene.demo_living_room_chill_2">
@@ -81,8 +81,8 @@
 <button class="pl-art pic" aria-label="Open the player" data-act="nav" data-path="music" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-act="nav" data-path="music">
-<div class="pl-t">Play That Funky Music</div>
-<div class="pl-s">Wild Cherry · Wild Cherry</div></div>
+<div class="pl-t" title="Play That Funky Music">Play That Funky Music</div>
+<div class="pl-s" title="Wild Cherry · Wild Cherry">Wild Cherry · Wild Cherry</div></div>
 <button class="btn round go large" aria-label="Play" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <path class="f" d="M8.5 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L10 4.64a1 1 0 0 0-1.5.86Z"></path></svg></button></div></div></div>

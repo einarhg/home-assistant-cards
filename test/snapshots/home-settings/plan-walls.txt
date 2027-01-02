@@ -36,7 +36,7 @@
 <div class="workbench">
 <div class="plan-box" style="--shape:1.3333">
 <div class="underlay" style="left:0%;top:0%;width:100%">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
+<home-plan-preview still="" style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
 <svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 1280 960">
 <defs>
 <pattern id="metres" height="85" patternUnits="userSpaceOnUse" width="85">
@@ -172,6 +172,9 @@
 <circle class="reach" cx="900" cy="360" r="42.66666666666667"></circle>
 <circle cx="900" cy="360" r="16"></circle></g></svg></div>
 <div>
+<button class="btn quiet fold" aria-expanded="true" data-do="roomy">
+<ha-icon icon="mdi:chevron-up"></ha-icon>Larger drawing</button>
+<div class="inspector">
 <nav class="pick modes" aria-label="What to change">
 <button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
 <button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
@@ -222,6 +225,19 @@
 <option selected="" value="front-door">Front door</option></select></label>
 <nav class="btns">
 <button class="btn" data-do="drop-opening">Take it away</button></nav></div></section>
+<div class="room">
+<label>Or pick it from the list
+<select name="pick">
+<option value="">Choose one</option>
+<option selected="" value="opening 0">Door · Entry</option>
+<option value="opening 1">Window · Kitchen</option>
+<option value="opening 2">Window · Living room / Balcony</option>
+<option value="opening 3">Window · Office / Balcony</option>
+<option value="opening 4">Window · Bedroom / Balcony</option>
+<option value="opening 5">Doorway without a door · Laundry / Kitchen</option>
+<option value="opening 6">Doorway without a door · Bathroom / Hallway</option>
+<option value="opening 7">Doorway without a door · Hallway / Office</option>
+<option value="opening 8">Doorway without a door · Bedroom / Hallway</option></select></label></div>
 <h3>Add a door or a window</h3>
 <nav class="btns">
 <button class="btn" data-do="new-opening" data-kind="door">Door</button>
@@ -231,7 +247,7 @@
 <nav class="btns">
 <button class="btn" data-do="new-wall" data-kind="outer">Outer wall</button>
 <button class="btn" data-do="new-wall" data-kind="inner">Wall between rooms</button>
-<button class="btn" data-do="new-wall" data-kind="railing">Railing</button></nav></div></div></div>
+<button class="btn" data-do="new-wall" data-kind="railing">Railing</button></nav></div></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
@@ -249,12 +265,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>

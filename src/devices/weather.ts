@@ -3,9 +3,10 @@
 import type { Word } from '../core/languages.ts';
 import { numberText, say, sayWord } from '../core/say.ts';
 import { cap } from '../core/text.ts';
-import { HOUR, midnights } from '../core/time.ts';
+import { SharedWork, sharedBy } from '../core/shared-work.ts';
+import { HOUR, MINUTE, midnights } from '../core/time.ts';
 import type { When } from '../core/time.ts';
-import { stateOf } from '../core/ha.ts';
+import { fields, stateOf, stopSubscription, viewerId, viewerScope } from '../core/ha.ts';
 import type { HassConnection, HassStates } from '../core/ha.ts';
 import type { Home } from '../home/home.ts';
 import { outsideReading } from '../home/rooms.ts';
@@ -155,43 +156,84 @@ function isForecastEntry(value: unknown): value is ForecastEntry {
 
 /**
  * Subscribes to a weather entity's forecast (`type` 'hourly' or 'daily'): `onForecast(list)` runs now and
- * whenever HA has a new one. Returns a function that ends the subscription.
+ * whenever HA has a new one. While that fails, as it does until a slow integration is ready, it asks again, soon only once a minute.
+ * Returns a function that ends the subscription.
  */
 export function subscribeForecast(
   hass: ForecastHass | undefined, entityId: string | undefined,
   type: ForecastType, onForecast: (entries: ForecastEntry[]) => void,
 ) {
   const conn = hass && hass.connection;
-  if (!entityId || !conn || !conn.subscribeMessage) return () => {};
+  const subscribe = conn?.subscribeMessage?.bind(conn);
+  if (!entityId || !subscribe) return () => {};
   let stop: (() => void) | undefined;
   let ended = false;
-  try {
-    Promise.resolve(conn.subscribeMessage((msg) => {
-      if (ended) return;
-      const forecast = typeof msg === 'object' && msg !== null && 'forecast' in msg ? msg.forecast : undefined;
-      onForecast(Array.isArray(forecast) ? forecast.filter(isForecastEntry) : []);
-    }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId }))
-      .then((unsub) => {
-        if (ended && unsub) unsub();
-        else stop = unsub;
-      })
-      .catch(() => {});
-  } catch (e) {
-    /* no forecast then */
-  }
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let attempt = 0;
+  const delays = [1000, 4000, 16000];
+  const never = (error: unknown) => typeof error === 'object' && fields(error).code === 'forecast_not_supported';
+  const start = async () => {
+    if (ended) return;
+    const current = attempt;
+    try {
+      const unsub = await subscribe((msg) => {
+        if (ended || current !== attempt) return;
+        const forecast = typeof msg === 'object' && msg !== null && 'forecast' in msg ? msg.forecast : undefined;
+        onForecast(Array.isArray(forecast) ? forecast.filter(isForecastEntry) : []);
+      }, { type: 'weather/subscribe_forecast', forecast_type: type, entity_id: entityId });
+      if (ended) stopSubscription(unsub);
+      else stop = unsub;
+    } catch (error) {
+      const delay = delays[attempt++] ?? MINUTE;
+      if (!ended && !never(error)) retry = setTimeout(() => void start(), delay);
+    }
+  };
+  void start();
   return () => {
+    if (ended) return;
     ended = true;
-    if (stop)
-      try {
-        stop();
-      } catch (e) {
-        /* already gone */
+    clearTimeout(retry);
+    stopSubscription(stop);
+    stop = undefined;
+  };
+}
+
+interface ForecastStream {
+  listeners: Set<(entries: ForecastEntry[]) => void>;
+  latest?: ForecastEntry[];
+  stop: () => void;
+}
+
+// Keep only active streams. A viewer without a stable identity gets a private stream.
+const stopStream = ({ stop }: ForecastStream) => stop();
+const forecasts = sharedBy<ForecastStream>(stopStream);
+
+function joinForecast(hass: ForecastHass, connection: HassConnection, viewer: string | undefined, id: string, type: ForecastType,
+  receive: (entries: ForecastEntry[]) => void) {
+  const streams = viewer ? forecasts(connection) : new SharedWork<ForecastStream>(stopStream);
+  const { work: stream, leave } = streams.join(JSON.stringify([viewer, id, type]), () => {
+    const created: ForecastStream = { listeners: new Set(), stop: () => {} };
+    created.stop = subscribeForecast(hass, id, type, entries => {
+      created.latest = entries;
+      for (const listener of [...created.listeners]) {
+        if (created.listeners.has(listener)) listener(entries);
       }
+    });
+    return created;
+  });
+  stream.listeners.add(receive);
+  return {
+    latest: stream.latest,
+    leave() {
+      stream.listeners.delete(receive);
+      leave();
+    },
   };
 }
 
 // Keep subscriptions scoped to a connection and weather entity, including YAML edits.
 export class ForecastFeed {
+  private viewer = '';
   types: ForecastType[];
   redraw: () => void;
   data: Partial<Record<ForecastType, ForecastEntry[]>>;
@@ -207,21 +249,29 @@ export class ForecastFeed {
   }
 
   connect(hass: ForecastHass | undefined, id?: string) {
-    const connection = hass?.connection;
-    if (this.connection === connection && this.id === id) return;
+    const connection = hass?.connection, viewer = viewerScope(hass);
+    if (!id || !hass?.states?.[id] || !connection?.subscribeMessage) return this.close();
+    if (this.connection === connection && this.id === id && this.viewer === viewer) return;
     this.close();
-    if (!connection?.subscribeMessage || !id || !hass?.states?.[id]) return;
+    this.viewer = viewer;
     this.connection = connection;
     this.id = id;
-    this.stops = this.types.map((type) => subscribeForecast(hass, id, type, (forecast) => {
-      this.data[type] = forecast;
-      this.redraw();
-    }));
+    const scope = viewerId(hass) ? viewer : undefined;
+    for (const type of this.types) {
+      const { latest, leave } = joinForecast(hass, connection, scope, id, type, forecast => {
+        this.data[type] = forecast;
+        this.redraw();
+      });
+      this.stops.push(leave);
+      if (latest) this.data[type] = latest;
+    }
+    if (Object.keys(this.data).length) this.redraw();
   }
 
   close() {
     this.stops.splice(0).forEach((stop) => stop());
     this.connection = this.id = null;
+    this.viewer = '';
     this.data = {};
   }
 }

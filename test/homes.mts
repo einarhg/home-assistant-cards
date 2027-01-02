@@ -3,20 +3,22 @@
 //   node test/homes.mts studio       a home in config/
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { loadHome, readSettings } from '../config/load.mts';
 import type { Settings } from '../config/load.mts';
 import { devicesOf } from '../src/home/home.ts';
 import type { Extra, States } from './harness.ts';
 import { openPage, readCards } from './page.mts';
 import { townhouse, townhouseStates } from './townhouse.mts';
+import { cardTags } from './card-tags.mts';
 
 const [name = 'example'] = process.argv.slice(2);
 /** The townhouse takes names and units from Home Assistant. */
 const hass: Extra = name === 'townhouse' ? townhouse : {};
 const home = loadHome(name, { areas: hass.areas as never, shows: hass as never });
 const settings = readSettings(name);
-const CARDS = ['floorplan-panel', 'room-panel', 'lights-panel', 'home-health', 'heating-history', 'movie-night',
-  'home-settings', 'fancy-hero', 'fancy-washer', 'fancy-climate', 'fancy-rooms', 'fancy-vacuum', 'fancy-music', 'fancy-devices'];
+const CARDS = cardTags.map(tag => tag.slice(0, -'-card'.length));
 
 /** Rooms that work, and devices that say nothing. */
 const states: States = name === 'townhouse' ? townhouseStates() : {};
@@ -29,7 +31,8 @@ for (const { light, temperature, climate, name: roomName } of home.rooms) {
 const browser = await chromium.launch();
 try {
   const errors: string[] = [];
-  const page = await openPage(browser, readCards(), {}, (text) => errors.push(text));
+  const bundle = readCards();
+  const page = await openPage(browser, bundle, {}, (text) => errors.push(text));
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.clock.setFixedTime(new Date('2026-12-20T15:20:00Z'));
   const draw = (tag: string, states: States, set: unknown = settings, around: Extra = hass) => page.evaluate(async ({ tag, states, settings, hass }) => {
@@ -114,6 +117,18 @@ try {
     await page.locator('dialog[open] home-health-card .row').filter({ hasText: 'Test battery' }).waitFor({ timeout: 3000 });
   }
   assert.deepEqual(errors, []);
+  if (['example', 'studio', 'townhouse'].includes(name)) {
+    mkdirSync('test/out', { recursive: true });
+    const report = {
+      schemaVersion: 1,
+      home: name,
+      browser: browser.version(),
+      artifactSha256: createHash('sha256').update(bundle).digest('hex'),
+      cards: CARDS.map((card) => `custom:${card}-card`),
+      verified: ['normal', 'empty states', 'no floor plan', 'removed areas', 'settings refresh', 'reattachment'],
+    };
+    writeFileSync(`test/out/compatibility-${name}.json`, JSON.stringify(report, null, 2) + '\n');
+  }
   console.log(`${name}: ${CARDS.length} cards, ${home.floors.length} floor(s), ${home.devices.length} devices (${devicesOf(home, 'vacuum').length} robots) drawn`);
 } finally {
   await browser.close();

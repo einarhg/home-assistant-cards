@@ -3,7 +3,7 @@
 
 import {
   about, areaId, box, byName, code, colour, drawing, entity, flag, folder, formerly, icon, id, idOf, line, list, matrix, maybe, number, object, oneOf, page,
-  percent, point, positive, text, variants, written,
+  percent, point, positive, text, variants, viewAngle, written,
 } from './rules.ts';
 import type { Of, Rule } from './rules.ts';
 import { LANGUAGES } from '../core/languages.ts';
@@ -64,7 +64,7 @@ const device = {
   room: maybe(about('Where it is. Its controls are in that room\'s sheet', roomId)),
   at: maybe(about('Where it is on the plan. For a robot: its dock', point)),
   at_portrait: maybe(about('Another place when the plan is turned a quarter', point)),
-  tab: maybe(about('The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors and detectors are on `security`'
+  tab: maybe(about('The tab of the Home Map it is on besides its room, once the home has that tab. Locks, doors, detectors and cameras are on `security`'
     + ' unless set. docs/tabs.md says how to build on these tabs. New in 2.27.0', oneOf(...DEVICE_TABS))),
 };
 const moduleName = maybe(about('The device module that knows this brand or integration. Without it the basics work', idOf('module')));
@@ -110,6 +110,14 @@ const devices = {
       + ' the plan, 90 to the left', number)),
     width: maybe(about('How wide that screen is, in plan units. 1.3 metres unless set', positive)),
   }),
+  camera: object({
+    ...device, kind: oneOf('camera'), entity: about('Tap its badge for live video. New in 3.6.0', entity('camera')),
+    motion: maybe(about('On while motion is detected', entity('binary_sensor'))),
+    person: maybe(about('On while a person is detected. Takes priority over motion', entity('binary_sensor'))),
+    direction: maybe(about('Which way it looks, which draws a cone on Security: 0 is up the plan, 90 to the right. New in 3.6.0', number)),
+    angle: maybe(about('How wide it sees, in degrees. 90 unless set. Only with `direction`', viewAngle)),
+    range: maybe(about('How far the cone reaches on the plan, in metres. 4 unless set. Only with `direction`', positive)),
+  }),
   lock: object({ ...device, kind: oneOf('lock'), entity: entity('lock') }),
   door: object({
     ...device, kind: oneOf('door'), entity: about('On while the door is open', entity('binary_sensor')),
@@ -152,7 +160,7 @@ const devices = {
   person: object({ ...device, kind: oneOf('person'), entity: entity('person') }),
   other: object({
     ...device, kind: oneOf('other'), module: moduleName, parameters,
-    entity: about('Any device that is none of these kinds, such as a mower, a charger or a camera: the entity that says what it is doing.'
+    entity: about('Any device that is none of these kinds, such as a mower or a charger: the entity that says what it is doing.'
       + ' A tap opens its details', entity()),
     entities: maybe(about('More of the device, by names you choose. `"battery"` shows as "Battery 62%", and a button, script or scene becomes'
       + ' a button with that name', byName(entity()))),
@@ -161,6 +169,19 @@ const devices = {
     report_minutes: maybe(about('For how many minutes a reading of `entity` counts. Without news for longer it is no reading, and the cards say since when.'
       + ' Home Assistant tells the cards only about changes, so allow for how long the value may stand still. It counts for good unless set. New in 3.1.0',
       positive)),
+    flows: maybe(about('The power that the device measures, and what each sensor stands for. The tab Energy shows how power flows from these, and never'
+      + ' guesses one. docs/tabs.md says how to find out which way a sensor counts. New in 3.6.0', list(object({
+      is: about('`grid`: what the home takes from it. `solar`: what the panels make. `battery`: what a battery of the home takes. `home`: all that the home'
+        + ' uses, from a meter of its own. `load`: what one thing uses, such as a charger', oneOf('grid', 'solar', 'battery', 'home', 'load')),
+      entity: about('A sensor of power, in W or kW. One in kWh counts energy and can\'t say what flows now', entity('sensor')),
+      above_zero: maybe(about('For the grid and a battery: what a reading above 0 means. `takes`: the home takes power from the grid, or the battery charges.'
+        + ' `gives`: the home gives some back, or the battery feeds the home. `takes` unless set', oneOf('takes', 'gives'))),
+      other_way: maybe(about('For the grid and a battery with a sensor for each direction: the one that measures the other way than `entity`',
+        entity('sensor'))),
+      name: maybe(about('What it is called beside others of its kind. The device\'s name unless set', text)),
+      apart: maybe(about('A load that the home\'s own meter doesn\'t see, such as a charger with a meter of its own. Any other load is a part of what'
+        + ' the home uses', flag)),
+    }), 1))),
   }),
 };
 
@@ -325,6 +346,8 @@ export const settings = object({
     weather_warnings: maybe(about('Official weather warnings for where the home is: an entity that has them the way docs/cards.md says. The Home Map'
       + ' shows them among its warnings', entity('sensor', 'binary_sensor'))),
     outside: maybe(about('The room whose sensors are the outside reading', roomId)),
+    flows_complete: maybe(about('The `flows` of the devices have every way in which power gets into the home and out of it: the grid, all solar panels and'
+      + ' all batteries. Only then do the cards work out what the home uses. New in 3.6.0', flag)),
     main_room: maybe(about('The room that opens first, and the one of a room panel without its own. The first room with a light unless set', roomId)),
     settings_lock: maybe(about('Script from the [settings lock blueprint](../home-assistant/README.md#coordinating-settings-saves).'
       + ' Optional for homes where several browsers or the CLI save settings. New in 2.13.0', entity('script'))),

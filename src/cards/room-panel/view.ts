@@ -9,7 +9,6 @@ import type { Attributes, Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { SOFT } from '../../ui/styles.ts';
 import { WARMTH_SCALE, levelBarHtml } from '../../ui/level-bar.ts';
-import { skyHtml } from '../../ui/sky.ts';
 import { say } from '../../core/say.ts';
 import { cap, cssUrl } from '../../core/text.ts';
 import { modeName } from '../../devices/climate/thermostat.ts';
@@ -47,11 +46,12 @@ function sparkSvg(values: number[]) {
       vector-effect="non-scaling-stroke"></polyline>`}</svg>`;
 }
 
-const dangerHtml = (danger: HomeModel['danger']) => (danger ? html`<div class="danger" role="alert">${haIcon(danger.icon)}<b>${danger.text}</b></div>` : '');
+export const dangerHtml = (danger: HomeModel['danger']) =>
+  (danger ? html`<div class="danger" role="alert">${haIcon(danger.icon)}<b>${danger.text}</b></div>` : '');
 
 const backHtml = () => html`<button class="btn round back" data-act="nav" data-path="home" aria-label=${say('Back')}>${haIcon('mdi:arrow-left')}</button>`;
-/** A page that is opened from another one, with the way back. */
-const pageHtml = (m: Pick<HomeModel, 'background' | 'danger'>, body: Html) => html`${skyHtml(m.background)}${backHtml()}${body}${dangerHtml(m.danger)}`;
+/** A page that is opened from another one, with the way back. The sky behind every page is the card's (index.ts): it stays while the pages change. */
+const pageHtml = (m: Pick<HomeModel, 'danger'>, body: Html) => html`${backHtml()}${body}${dangerHtml(m.danger)}`;
 
 /**
  * The room's light: one big dimmer to drag anywhere on, its bulb switching it; then its lamps, one icon each in
@@ -72,7 +72,7 @@ function lightTile(h: HomeModel, short: boolean) {
   const lamps = h.lamps.map(({ on, na, rgb, icon }) =>
     html`<span class="lamp${on ? ' on' : ''}${na ? ' na' : ''}" style="--lc:${rgb.join(',')}">${haIcon(icon)}</span>`);
   return html`<div class="card light">${dimmer}
-    ${lamps.length ? html`<button class="btn lamps" data-act="nav" data-path="lights" aria-label=${say('Each lamp')}>${lamps}
+    ${lamps.length ? html`<button class="btn lamps" data-act="nav" data-path="lights" aria-label=${say('Each lamp')}><span class="each">${lamps}</span>
       <ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>` : ''}
     ${short ? '' : scenesHtml(h)}</div>`;
 }
@@ -153,7 +153,7 @@ export function homeHtml(h: HomeModel, player: Html | '', short = false) {
   // Below the curtains there is less room for them.
   const layout = short && h.covers && buttons.length === 2 ? ' two' : !h.covers || buttons.length < 3 ? '' : buttons.length === 3 ? ' rows' : ' two';
   const glow = l.on ? `radial-gradient(circle at 72% 62%,${l.color.replace('rgb(', 'rgba(').replace(')', ',.26)')},rgba(0,0,0,0) 62%)` : 'none';
-  return html`${skyHtml(h.background)}<div class="glow" style="background:${glow}"></div>
+  return html`<div class="glow" style="background:${glow}"></div>
     <div class="root${h.covers ? ' with-cov' : ''}">
       <div class="head"><div class="when"><div class="h1 clk"></div><div class="h2 dt"></div></div>
         <div class="chips">${h.chips.map(chip)}${short && h.player ? playerChip() : ''}</div></div>
@@ -217,7 +217,7 @@ export const movieHtml = (m: ReturnType<typeof readMovie>, menu: HTMLElement) =>
 export function musicHtml(m: ReturnType<typeof readMusic>, player: Html | '', film: { name: string; icon: string }, showFilm: boolean) {
   const source = (id: string, icon: string, label: string, on: boolean) =>
     html`<button class="btn round" data-act="source" data-source=${id} aria-label=${label} aria-pressed=${on}>${haIcon(icon)}</button>`;
-  return html`${m.art && !showFilm ? html`<div class="artbg" style="background-image:${cssUrl(m.art)}"></div><div class="shade"></div>` : skyHtml(m.background)}
+  return html`${m.art && !showFilm ? html`<div class="artbg" style="background-image:${cssUrl(m.art)}"></div><div class="shade"></div>` : ''}
     ${backHtml()}
     ${m.film ? html`<div class="sources">${source('film', film.icon, film.name, showFilm)}${source('music', 'mdi:music', say('Music'), !showFilm)}</div>` : ''}
     <div class="mroot">${player}</div>

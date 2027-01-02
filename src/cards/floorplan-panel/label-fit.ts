@@ -1,10 +1,12 @@
 // Measures the labels and buttons on the plan, and makes room where they collide or there are too many (features/floorplan/label-room.ts).
-// What it changes are rules by ID at the end of the card's style, so the parts that draw them don't have to know. On a cramped plan the labels
-// are .cramped as well (plan-styles.ts).
+// What it changes are rules by ID after the card's style, so the parts that draw them don't have to know. They have a style of their own: a rule
+// more in the card's would make the browser go through all of that again. On a cramped plan the labels are .cramped as well (plan-styles.ts).
 
 import type { PlanModel } from './model.ts';
 import { GAP, isCramped, makeRoom } from '../../features/floorplan/label-room.ts';
 import type { Label, Space } from '../../features/floorplan/label-room.ts';
+import type { Placed } from '../../features/floorplan/in-room.ts';
+import { reachOf } from '../../features/floorplan/reach.ts';
 
 /** A badge that says nothing but what its device is, and that all is well. Its room has it too, unless it is marked as alone. */
 const QUIET = ':is(.bd:not(.warn,.bad,.act,.hot,.wait),.spk:not(.on,.paused)):not([data-alone])';
@@ -28,17 +30,52 @@ function markOf(el: HTMLElement) {
 const without = (line: HTMLElement, kept: HTMLElement, { w, h }: { w: number; h: number }) =>
   ({ w: w - Math.max(0, line.offsetWidth - kept.offsetWidth), h: h - line.offsetHeight });
 
+/** Somebody can tap it on this tab. */
+function canTap(el: HTMLElement) {
+  const { visibility, pointerEvents } = getComputedStyle(el);
+  return el.offsetWidth > 0 && visibility !== 'hidden' && pointerEvents !== 'none';
+}
+
+/** The rules that make room for one state of the plan, what the plan itself is marked with, and how far around it each button takes a tap. */
+interface Fitted { rules: readonly string[]; marks: readonly string[]; reach: ReadonlyMap<string, string> }
+const MARKS = ['cramped', 'small'];
+/** A mark on each button and no rule of its own (plan-styles.ts): the browser goes through the style of the whole page again for one rule more or less. */
+function reachTo(buttons: readonly HTMLElement[], reach: Fitted['reach']) {
+  for (const { id, dataset } of buttons) {
+    const far = reach.get(id);
+    if (dataset.reach === far) continue;
+    if (far) dataset.reach = far;
+    else delete dataset.reach;
+  }
+}
+/** So many states are remembered: every tab, with a room open or not. */
+const KEPT = 16;
+
 /** What makeRoom has to know about a room, with its corners in pixels on the plan. */
 export type RoomSpace = Pick<Label, 'outline' | 'outdoor'>;
 
 export class LabelFit {
   private readonly root: ShadowRoot;
-  /** What was measured last and on which plan, the style that has the result, and how many rules that is. */
-  private last: { sizes?: string; over?: HTMLElement; sheet?: CSSStyleSheet; rules: number } = { rules: 0 };
+  /** The plan that was measured. Another one has other sizes. */
+  private over: HTMLElement | undefined;
+  /** What was found for each state of this plan. Measuring takes the browser longer than all else in a change of tabs. */
+  private readonly known = new Map<string, Fitted>();
+
+  /** Its own style. The rules are written as its text: Safari doesn't notice each one that is inserted, and shows a label where it was before. */
+  private readonly own = Object.assign(document.createElement('style'), { className: 'measured' });
 
   constructor(root: ShadowRoot) {
     this.root = root;
   }
+
+  private write(rules: readonly string[]) {
+    const { own, root } = this, text = rules.join('');
+    if (own.parentNode !== root) root.append(own);
+    if (own.textContent !== text) own.textContent = text;
+  }
+
+  /** The screen has another size, or the plan lies another way: what was measured before, or halfway to it, counts no more. */
+  forget() { this.known.clear(); }
 
   onPlan(model: PlanModel, scale: string, reading: boolean) {
     const rooms = model.floor.rooms.map(({ outline, outdoor }) => ({
@@ -48,29 +85,33 @@ export class LabelFit {
   }
 
   /**
-   * Measures only when something has another size or place than the last time. A plan that turns moves everything at the same scale.
+   * Measures only what it hasn't seen: something has another size or place than before. A plan that turns moves everything at the same scale.
    * `scale`: of the plan. `rooms`: in the order of their labels. `reading`: the view is about the rooms' readings, so a label with room for one
    * line keeps that and not the name.
    */
   fit(scale: string, rooms: readonly RoomSpace[], reading: boolean) {
     const { root } = this;
-    const sheet = root.querySelector('style')?.sheet;
     const over = root.getElementById('over');
-    if (!sheet || !over) return;
+    if (!over) return;
     const labels = [...root.querySelectorAll<HTMLElement>('.rchip')];
     const buttons = [...root.querySelectorAll<HTMLElement>('.over>:is(.bd,.spk,.fx)')];
-    // Digits are all as wide, so a reading that changes keeps its size.
-    const letters = labels[0] && lettersOf(linesOf(labels[0])[0]);
-    const sizes = [scale, root.host.clientWidth, root.host.className, reading, letters,
-      ...[...labels, ...buttons].map((el) => `${el.id} ${el.className} ${el.style.left} ${el.style.top} ${el.textContent?.length}`)].join();
-    const { last } = this;
-    if (sizes === last.sizes && over === last.over && sheet === last.sheet) return;
-    if (sheet === last.sheet) while (last.rules--) sheet.deleteRule(sheet.cssRules.length - 1);
-    const before = sheet.cssRules.length;
-    const rule = (selector: string, css: string) => sheet.insertRule(`${selector}{${css}}`, sheet.cssRules.length);
+    // Digits are all as wide, so a reading that changes keeps its size. Nothing here asks the browser for a size: that would lay out the whole page
+    // before anything is known. The card's own style has all that follows from the size of the screen and of its text (screen-part.ts).
+    const sizes = [scale, (root.host as HTMLElement).style.cssText, root.host.className, reading, document.fonts.status,
+      ...[...labels, ...buttons].map((el) => `${el.id} ${el.className} ${el.style.left} ${el.style.top} ${el.textContent?.replace(/\d/g, '0')}`)].join();
+    if (over !== this.over) this.known.clear();
+    this.over = over;
+    const seen = this.known.get(sizes);
+    if (seen) {
+      this.write(seen.rules);
+      for (const mark of MARKS) over.classList.toggle(mark, seen.marks.includes(mark));
+      return reachTo(buttons, seen.reach);
+    }
+    const rules: string[] = [], rule = (selector: string, css: string) => rules.push(`${selector}{${css}}`);
+    this.write(rules);
     const of = (id: string) => `#${CSS.escape(id)}`;
 
-    over.classList.remove('cramped', 'small');
+    over.classList.remove(...MARKS);
     const shown = labels.filter((el) => el.offsetWidth);
     const roomOf = (el: HTMLElement) => rooms[labels.indexOf(el)];
     // By the names alone, so that the labels look the same on every tab.
@@ -85,6 +126,8 @@ export class LabelFit {
       const { x } = spot(el), half = (captionOf(el)?.offsetWidth ?? 0) / 2;
       if (half && (x - half < left + GAP || x + half > right - GAP)) rule(`${of(el.id)} .lbl`, SPLIT);
     }
+    this.write(rules);
+    const taps = buttons.filter(canTap).map(spot), named = new Set(shown.filter(canTap).map(({ id }) => id));
     const spots = buttons.filter((el) => el.offsetWidth).map((el) => {
       const badge = spot(el), caption = captionOf(el);
       if (caption?.offsetWidth) {
@@ -111,13 +154,13 @@ export class LabelFit {
       const values = new Set(shown.filter(reads));
       over.classList.add('cramped');
       for (const el of shown) rule(`${of(el.id)} ${values.has(el) ? '.n' : '.v'}`, 'display:none');
+      this.write(rules);
       const whole = shown.map(spot);
-      const split = rule('.rchip .n', SPLIT);
+      this.write([...rules, `.rchip .n{${SPLIT}}`]);
       room = makeRoom(shown.map((el, i): Label => {
         const [name, value] = linesOf(el);
         return { ...whole[i]!, split: { w: el.offsetWidth, h: el.offsetHeight }, letters: lettersOf(values.has(el) ? value : name), ...roomOf(el) };
       }), spots, space);
-      sheet.deleteRule(split);
     }
 
     for (const id of room.short) rule(`${of(id)} ${reading ? '.n' : '.v'}`, 'display:none');
@@ -128,7 +171,18 @@ export class LabelFit {
     }
     room.aside.forEach(([x, y], id) => rule(of(id), `translate:${x.toFixed(1)}px ${y.toFixed(1)}px`));
     for (const id of room.hidden) rule(of(id), 'display:none!important');
-    this.last = { sizes, over, sheet, rules: sheet.cssRules.length - before };
+    // Each button takes a tap beside it, as far as that is nearer to it than to anything else. From what was measured above: reading it from the
+    // page would lay all of it out once more, on every change of tabs.
+    const boxAt = ({ x, y, w, h }: Placed) => ({ x: x - w / 2, y: y - h / 2, w, h });
+    const drawn = taps.filter(({ id }) => room.places.has(id));
+    const others = [...room.places].filter(([id]) => named.has(id)).map(([, place]) => boxAt(place));
+    const reach = new Map(reachOf(drawn.map(({ id, w, h }) => boxAt({ ...room.places.get(id)!, w, h })), others)
+      .flatMap((far, i) => (far ? [[drawn[i]!.id, String(far)] as const] : [])));
+    reachTo(buttons, reach);
+    this.write(rules);
+    if (this.known.size >= KEPT) this.known.delete(this.known.keys().next().value!);
+    const fitted = { rules, marks: MARKS.filter((name) => over.classList.contains(name)), reach };
+    this.known.set(sizes, fitted);
   }
 
   /**

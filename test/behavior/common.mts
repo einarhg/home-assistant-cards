@@ -17,6 +17,16 @@ export interface Behavior {
   check(page: Page): Promise<void>;
 }
 
+/** Another size of the window. The browser takes it in a moment later, on a busy computer much later, and the card once it has heard of it. */
+export async function resize(page: Page, width: number, height: number) {
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction(([width, height]) => innerWidth === width && innerHeight === height, [width, height]);
+  await page.evaluate(() => new Promise<void>((done) => {
+    const heard = new ResizeObserver(() => { heard.disconnect(); requestAnimationFrame(() => requestAnimationFrame(() => done())); });
+    heard.observe(window.testCard().card);
+  }));
+}
+
 /** Measure CSS pixels directly. Subtracting two rounded screen coordinates in Firefox can turn 44 into 43.999999. */
 export function layoutBox(control: Locator) {
   return control.evaluate((el) => {
@@ -30,6 +40,41 @@ export async function enterOnButton(button: Locator) {
   await button.page().bringToFront();
   await button.focus();
   await button.press('Enter');
+}
+
+/** On a screen of 1280 × 1024 pixels at 400%, none of these words is cut off. */
+export const wholeAt400 = (scenario: string, words: string): Behavior => ({
+  name: `at 400% zoom every one of ${words} in ${scenario} is whole`, scenario,
+  async check(page) {
+    await page.setViewportSize({ width: 320, height: 256 });
+    await page.waitForFunction((words) => {
+      const all = [...window.testCard().root.querySelectorAll<HTMLElement>(words)].filter((el) => el.offsetWidth);
+      return all.length && all.every((el) => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 2);
+    }, words);
+  },
+});
+
+/** Takes the card off the page while the mouse holds `selector`, and puts it back. The mouse is let go `where` it is then. */
+export async function leaveHolding(page: Page, selector: string, where: 'there' | 'away') {
+  const [from, to] = await page.locator(selector).first().evaluate((el) => [0.5, 0.6].map((part) => {
+    const { x, y, width, height } = el.getBoundingClientRect();
+    if (!(el instanceof SVGGeometryElement)) return [x + width * part, y + height / 2] as const;
+    const { x: left, y: top } = el.getPointAtLength(el.getTotalLength() * part).matrixTransform(el.getScreenCTM()!); // a dial's ring
+    return [left, top] as const;
+  }));
+  await page.mouse.move(...from!);
+  await page.mouse.down();
+  await page.mouse.move(...to!);
+  const held = await page.evaluateHandle((selector) => {
+    const { card, root } = window.testCard();
+    if (selector === '.hit' && !root.querySelector('.mk[r="10"]')) throw new Error('the dial isn’t held');
+    card.remove();
+    return card;
+  }, selector);
+  if (where === 'away') await page.mouse.move(1, 1);
+  await held.evaluate((card) => { document.body.append(card); });
+  await page.waitForFunction((selector) => window.testCard().root.querySelector(selector), selector);
+  await page.mouse.up();
 }
 
 export function singleTap(selector: string, label: string, expected: string, scenario: string): Behavior {

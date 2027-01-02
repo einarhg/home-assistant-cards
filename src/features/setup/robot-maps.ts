@@ -11,6 +11,8 @@ import type { Home } from '../../home/home.ts';
 export interface RobotMaps {
   /** What no longer fits, and what to do. */
   changed: string[];
+  /** The robots that this is about, by their entity. */
+  moved: string[];
   /** Rooms on a robot's map that the settings don't have. */
   spare: string[];
   /** What to set, to be warned of another map. */
@@ -38,6 +40,7 @@ export function robotMaps(hass: HassStates, home: Home): RobotMaps {
     return now && (vacuum.rooms || vacuum.map) ? [{ vacuum, now, known: Object.values(vacuum.rooms ?? {}).map(String) }] : [];
   });
   return {
+    moved: robots.filter(({ vacuum }) => changeLines(hass, home, vacuum).length).map(({ vacuum }) => vacuum.entity),
     changed: robots.flatMap(({ vacuum }) => changeLines(hass, home, vacuum)),
     spare: robots.flatMap(({ vacuum, now, known }) => {
       const others = now.zones.filter((zone) => !known.includes(zone));

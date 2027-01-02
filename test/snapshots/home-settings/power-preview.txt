@@ -102,7 +102,7 @@
 <button class="btn" aria-expanded="false" data-at="rooms/living/icon" data-do="f-open">Choose</button></div></div></div></div>
 <div class="field">
 <label class="tick">
-<input name="rooms/living/outdoor" type="checkbox"><span>It is a balcony, terrace or garden</span></label></div>
+<input name="rooms/living/outdoor" type="checkbox"><span>Outdoor space</span></label></div>
 <button class="btn" data-do="leave">Take the room out</button></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-lights" aria-expanded="true" data-do="topic" data-topic="lights">
@@ -111,7 +111,7 @@
 <div id="part-lights" class="room part">
 <div class="power">
 <div class="simulation">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview>
+<home-plan-preview still="" style="--ground: rgba(5,12,35,0.95);"></home-plan-preview>
 <div class="effect" role="status">Lava lamp stays on</div>
 <div class="try"><small>Preview only. Your lights won’t change.</small>
 <button class="btn" aria-pressed="true" data-do="simulate">
@@ -136,7 +136,7 @@
 <input name="goes" type="checkbox" value="light.demo_extended_color_light_4_2"><span>Light.demo_extended_color_light_4_</span><small>On</small></label>
 <label>
 <input name="goes" type="checkbox" value="light.demo_lava_lamp"><span>Lava lamp</span><small>On</small></label>
-<p>One that you switch off here keeps a button of its own, such as an aquarium or a Christmas tree.</p></fieldset></div>
+<p>Lights you turn off here keep a button of their own.</p></fieldset></div>
 <div class="field">
 <div aria-label="Light or switch" role="group"><span>Light or switch</span>
 <div class="picker">
@@ -149,17 +149,23 @@
 <div class="picker">
 <button class="btn none" aria-expanded="false" aria-label="More lights: Add a light" data-at="rooms/living/more_lights" data-do="f-open"><span>Add a light</span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/living/more_lights" class="hint">Lights in the room that are not in that group.</p></div>
+<p id="hint-rooms/living/more_lights" class="hint">Lights not in that group.</p></div>
 <div class="field">
 <div aria-label="Scenes to show first" role="group"><span>Scenes to show first</span>
-<div class="item">
+<div class="item" data-sorts="rooms/living/favourite_scenes">
+<div class="lead">
 <button class="btn" aria-expanded="false" data-at="rooms/living/favourite_scenes/0" data-do="f-item"><span>Chill</span>
 <ha-icon icon="mdi:ceiling-light-multiple-outline"></ha-icon>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
-<div class="item">
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Chill, 1 of 2" data-n="0" data-sort="rooms/living/favourite_scenes" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></div>
+<div class="item" data-sorts="rooms/living/favourite_scenes">
+<div class="lead">
 <button class="btn" aria-expanded="false" data-at="rooms/living/favourite_scenes/1" data-do="f-item"><span>Energize</span>
 <ha-icon icon="mdi:lightbulb-alert"></ha-icon>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></div>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Energize, 2 of 2" data-n="1" data-sort="rooms/living/favourite_scenes" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></div>
 <button class="btn" data-at="rooms/living/favourite_scenes" data-do="f-add">
 <ha-icon icon="mdi:plus"></ha-icon>Add a scene</button></div></div>
 <details>
@@ -167,7 +173,7 @@
 <div class="field">
 <label><span>How the IDs of its scenes start</span>
 <input aria-describedby="hint-rooms/living/scenes" autocomplete="off" name="rooms/living/scenes"></label>
-<p id="hint-rooms/living/scenes" class="hint">Without “scene.”. Needed only when they don’t start like the light.</p></div></details></div></section>
+<p id="hint-rooms/living/scenes" class="hint">Without “scene.”. Only if they differ from the light’s ID.</p></div></details></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-climate" aria-expanded="false" data-do="topic" data-topic="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate <small>Thermostat · Temperature</small></span>
@@ -216,7 +222,7 @@
 <div class="picker">
 <button class="btn none" aria-expanded="false" aria-label="Sensors that notice people: Add a sensor" data-at="rooms/living/presence" data-do="f-open"><span>Add a sensor</span>
 <ha-icon icon="mdi:chevron-down"></ha-icon></button></div></div>
-<p id="hint-rooms/living/presence" class="hint">Somebody is in the room while any of them is on.</p></div></div></section>
+<p id="hint-rooms/living/presence" class="hint">Occupied while any of them is on.</p></div></div></section>
 <section class="topic">
 <button class="row" aria-controls="part-alarm" aria-expanded="false" data-do="topic" data-topic="alarm">
 <ha-icon icon="mdi:alarm"></ha-icon><span>Wake-up alarm <small>Set it up</small></span>
@@ -224,7 +230,7 @@
 <div id="part-alarm" class="room part" hidden="">
 <fieldset>
 <legend>Wake-up alarm</legend>
-<p class="hint">It shows on the room’s own panel. It needs helpers and an automation in Home Assistant, which a blueprint makes.</p>
+<p class="hint">Shown on the room’s panel. Needs helpers and an automation from a blueprint.</p>
 <button class="btn" data-at="rooms/living/alarm" data-do="f-group">Set it up</button></fieldset></div></section></div></div></div>
 <div class="save">
 <div class="check" role="status"></div>
@@ -250,12 +256,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>

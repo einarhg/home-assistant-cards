@@ -36,7 +36,7 @@ export function dragBrightness(
   const ids = typeof target === 'string' ? [target] : target ?? [];
   const unchanged = sameLightTargets(card, ids);
   const value = bar.querySelector('.lvb-v');
-  dragLevel(bar, ev, {
+  return dragLevel(bar, ev, {
     ...('key' in ev && { step: 2 }), // one percent counts as off
     onMove: (v) => {
       const pct = v < 2 ? 0 : v;

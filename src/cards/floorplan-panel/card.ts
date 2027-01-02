@@ -1,12 +1,13 @@
 // The Home Map itself: its life (options, hass, timers), which floor and room show, and when to redraw. Its parts share one PlanModel
 // per update. index.ts lists them.
 
+import { Interval } from '../../core/interval.ts';
 import { say } from '../../core/say.ts';
 import { readVacuum, VacuumControl } from '../../devices/vacuum/index.ts';
 import type { Vacuum } from '../../devices/vacuum/index.ts';
 import { daysOf, ForecastFeed } from '../../devices/weather.ts';
 import { devicesOf, floorOf } from '../../home/home.ts';
-import type { Floor, MapRoom } from '../../home/home.ts';
+import { MapSelection } from './selection.ts';
 import { homeStore } from '../../home/store.ts';
 import { inside } from '../../home/plan.ts';
 import { BaseCard } from '../../ui/base-card.ts';
@@ -21,7 +22,9 @@ import { ClimatePart } from './climate-part.ts';
 import { DeviceTabPart } from './device-tab-part.ts';
 import { GlowPart } from './glow-part.ts';
 import { HeaderPart } from './header-part.ts';
-import { atLevel, LightsPart } from './lights-part.ts';
+import { topLayer } from './layers.ts';
+import { LightPreview } from './light-preview.ts';
+import { LightsPart } from './lights-part.ts';
 import { MapPart } from './map-part.ts';
 import { MediaPart } from './media-part.ts';
 import { PlanModel } from './model.ts';
@@ -50,9 +53,11 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   private built = false;
   private wired = false;
-  floor!: Floor;
-  /** The room whose sheet is open. */
-  room: MapRoom | undefined;
+  readonly #selection = new MapSelection();
+  // The map parts are built only after the no-plan check.
+  get floor() { return this.#selection.floor!; }
+  get room() { return this.#selection.room; }
+  get picked() { return this.#selection.picked; }
   /** The plan is turned a quarter. */
   portrait: boolean | null = null;
   private currentModel: PlanModel | undefined;
@@ -75,18 +80,18 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   lights: LightsPart;
   overlay: OverlayPart;
   media: MediaPart;
-  /** The room last opened on the map or picked in Lights or Climate. */
-  picked: string | undefined;
   sheet: SheetPart;
   music: MusicPart;
   popup: PopupPart;
   rest = new RestPart(this);
   screen: ScreenPart;
   sky: SkyPart;
-  private clockTimer: ReturnType<typeof setInterval> | undefined;
-  private previewing: ReturnType<typeof setTimeout> | undefined;
-  /** Lights that are being dimmed, and the level the plan shows them at, whatever Home Assistant says meanwhile. */
-  private preview: { ids: readonly string[]; level: number } | undefined;
+  private readonly refresh = new Interval(10000, () => {
+    this.screen.findMenu(); // kiosk mode may hide the menu without a resize
+    this.media.ready();
+    if (this.hass) this.update(this.hass);
+  });
+  readonly #lightPreview = new LightPreview();
 
   constructor() {
     super();
@@ -120,41 +125,33 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.built = false;
     this.resetData();
     this.music.reset();
-    this.room = undefined;
-    this.picked = undefined;
+    this.#selection.reset(this.home.floors, this.config.floor);
     this.media.reset();
     this.clean.reset();
     this.climate.reset();
     this.lights.reset();
-    this.pickFloor(this.config.floor);
+    this.buildRobots();
   }
 
-  private pickFloor(id?: string) {
-    const { floors } = this.home;
-    this.floor = floors.find((floor) => floor.id === id) ?? floors[0]!;
+  private buildRobots() {
     this.robots = this.floor ? devicesOf(this.home, 'vacuum').filter((v) => floorOf(this.home, v) === this.floor).map((v) => new RobotPart(this, v)) : [];
   }
 
   /** Shows another floor. */
   showFloor(id: string) {
-    if (this.floor.id === id) return;
+    if (this.floor?.id === id) return;
     this.confirm.clear();
     this.overlay.close({ atOnce: true });
     this.robots.forEach((robot) => robot.reset());
-    this.pickFloor(id);
-    this.room = undefined;
+    this.#selection.selectFloor(id);
+    this.buildRobots();
     this.built = false;
     this.redraw();
   }
 
-  /** The floor that a room is drawn on. */
-  private floorWith(room: string | undefined) {
-    return this.home.floors.find(({ rooms }) => rooms.some(({ id }) => id === room));
-  }
-
   /** The room is on the floor that shows, or on none: then it is in the lists of every floor. */
   isHere(room: string | undefined) {
-    return (this.floorWith(room) ?? this.floor) === this.floor;
+    return this.#selection.isHere(room);
   }
 
   /**
@@ -162,9 +159,9 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
    * thing to use there, where the panel is below the plan.
    */
   pick(room: string, control?: string) {
-    const floor = this.floorWith(room);
+    const floor = this.#selection.floorWith(room);
     if (floor) this.showFloor(floor.id);
-    this.picked = room;
+    this.#selection.pick(room);
     this.redraw();
     if (control && this.matches('.isport,.stacked')) reveal(this.shadowRoot, control);
   }
@@ -191,34 +188,29 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.tabs.connect();
     this.rest.photos.start();
     if (this.hass) this.redraw();
-    this.clockTimer = setInterval(() => {
-      this.screen.findMenu(); // kiosk mode can hide it later than the bar, and then nothing changes size
-      this.media.ready();
-      if (this.hass) this.update(this.hass);
-    }, 1e4);
+    this.refresh.start();
   }
 
   override stop(leaving: boolean) {
     this.screen.disconnect();
     this.tabs.disconnect();
     this.rest.photos.stop();
-    clearInterval(this.clockTimer);
+    this.refresh.stop();
     if (leaving) this.targets.flush();
     else this.targets.cancel();
     // When only the settings change, the window stays: they may have been changed in it.
     if (leaving || !homeStore.home) this.status.stop();
     this.confirm.clear();
     this.resetData();
-    clearInterval(this.header.timer ?? undefined);
-    clearInterval(this.side.progressTimer ?? undefined);
-    this.header.timer = this.side.progressTimer = null;
+    this.header.stop();
+    this.side.stop();
   }
   resetData() {
     this.sheet.meters.stop();
     this.sheet.lights.reset();
+    this.lights.letGo();
     this.overlay.close({ atOnce: true });
-    clearTimeout(this.previewing);
-    this.preview = undefined;
+    this.#lightPreview.reset();
     this.glow.live = false;
     this.feed.close();
     this.climate.close();
@@ -244,17 +236,15 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
   }
 
   private planOf(hass: MapHass | undefined) {
-    const { preview } = this;
-    const shown = hass && preview ? atLevel(hass, preview.ids, preview.level) : hass;
+    const shown = this.#lightPreview.apply(hass);
     return new PlanModel(shown, this.home, this.floor, this.portrait, this.room);
   }
 
   /** Opens a room's sheet, on its floor; nothing closes it. */
   showRoom(id: string | undefined) {
-    const floor = this.floorWith(id);
+    const floor = this.#selection.floorWith(id);
     if (floor) this.showFloor(floor.id);
-    this.room = this.floor.rooms.find((room) => room.id === id);
-    this.picked = id;
+    this.#selection.showRoom(id);
     this.redraw();
   }
 
@@ -270,17 +260,14 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
    * music, or a room's sheet. False when nothing is open.
    */
   closeTop() {
-    if (this.status.isOpen) this.status.back();
-    else if (this.popup.panel) this.popup.close();
-    else if (this.overlay.shown) this.overlay.back();
-    else if (this.media.opened) this.media.close();
-    else if (this.room) this.showRoom(undefined);
-    else return false;
+    const close = topLayer(this);
+    if (!close) return false;
+    close();
     return true;
   }
 
   /** Something lies over the tab or its side panel, for closeTop. */
-  get isOpen() { return !!(this.status.isOpen || this.popup.panel || this.overlay.shown || this.media.opened || this.room); }
+  get isOpen() { return !!topLayer(this); }
 
   /** The tabs are one map: what it shows, the side panel and what a tap on a room does change. */
   showTab(tab: string) {
@@ -289,7 +276,7 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     this.media.close();
     this.shadowRoot.getElementById('root')?.scrollTo({ top: 0 }); // on a phone the panel may cover the plan
     if (tab === 'chores') this.clean.start(this.room);
-    this.room = undefined;
+    this.#selection.closeSheet();
     this.tabs.mark();
     if (!this.hass) return;
     this.redraw();
@@ -301,8 +288,14 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
     return this.planOf(hass).signature(this.music.speakers(), close, this.lights.showing) + this.climate.signature() + this.clean.signature();
   }
 
-  /** How much a heater draws is in the name of its badge, and changes too often to draw the map for it. */
-  override quietUpdate() { drawKind(this.shadowRoot, this.model, 'heater'); }
+  /**
+   * How much a heater draws is in the name of its badge, and changes too often to draw the map for it. What is opened over the map looks at more
+   * than the map does, and decides by itself whether to draw.
+   */
+  override quietUpdate() {
+    drawKind(this.shadowRoot, this.model, 'heater');
+    this.media.setHass(this.hass);
+  }
 
   /** The page for this floor. It is drawn once, and then its parts draw what is in it. */
   private build() {
@@ -371,18 +364,15 @@ export class HomeMap extends BaseCard<{ floor?: string }, MapHass> {
 
   /** Shows some lights at another level on the plan, while a bar is held anywhere. `null`: it was let go. */
   previewLights(ids: readonly string[] | null, level = 0) {
-    clearTimeout(this.previewing);
     if (!ids || !this.hass) {
-      // What it showed stays until Home Assistant has had a chance to say the same.
-      this.previewing = setTimeout(() => {
-        this.preview = undefined;
+      this.#lightPreview.release(() => {
         this.glow.live = false;
         this.redraw();
-      }, 800);
+      });
       return;
     }
     this.glow.live = true;
-    this.preview = { ids, level };
+    this.#lightPreview.show(ids, level);
     this.currentModel = this.planOf(this.hass);
     this.drawPlan();
     this.sky.draw();

@@ -149,7 +149,7 @@ rain, snow and fog are all round it, and stay out of the rooms. A room that is
 - **Curtains and blinds** with a place on the plan stop all of it as far as they are closed: the sun, daylight and moonlight on the way in,
   and the lamps on the way out.
 
-Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still.
+Nothing has to be set. A home without a weather entity has a clear sky. A device that asks for less motion shows the same weather, standing still, and so does a screen with [Less motion](#the-heart) switched on.
 
 With no room selected, the side panel begins with the home's buttons (`actions`), followed by [music and films](#music-and-films) and weather.
 A running script shows **Stop**. Holding Enter cannot confirm a command. Press again after releasing the key.
@@ -161,6 +161,7 @@ goes for every button with two taps: a switch, a script, a robot or a washer. On
 in a home with several.
 
 The temperature is marked **At home** for a local reading or **Forecast** for the weather service. The forecast lists wind and precipitation units.
+If the forecast subscription fails, the card asks again after 1, 4 and 16 seconds and then once a minute, while the same feed is open.
 The weather card shows the weather now, for the next eight hours and for the next five days. An hour has its wind below the temperature,
 and then its rain or snow. A day has its wind at the end of its row. The arrow points the way the wind blows, the speed is in the unit of the line at the top,
 and strong wind, from 15 m/s, is amber. What the forecast doesn't say is left out.
@@ -172,7 +173,8 @@ gate closed, no siren sounds, and an alarm system is disarmed or armed without a
 connection may stand open. While one of them is open, moves or doesn't answer the greeting leaves that out. A siren that sounds is a warning, on every tab.
 The headline says the one thing that matters most right now. Below it a line takes turns with the rest: guest mode while
 it is on, how warm it is, the lamps, the music, and what heats for hours. A headline about a warning has up to two lines, on a small screen in the place
-of that one, and a tap on it opens all warnings. So does [the heart](#the-heart), the button at the top right.
+of that one, and a tap on it opens all warnings. So does [the heart](#the-heart), the button at the top right. On an upright phone the worst warning and its
+place come before the clock, which gets smaller, and how many more there are is only on the button.
 
 **Official weather warnings** are among the warnings when `weather_warnings` in the [settings](settings.md#home) names an entity that has
 them: "Severe gale or storm · orange warning from 18:00". The list behind the button has the rest of what the weather service says.
@@ -213,20 +215,38 @@ dialog.
 
 A lock that is jammed or doesn't answer is a warning. So is an alarm system that waits for its code or doesn't answer: it comes before an open door. One
 that went off is a danger, with the red banner that smoke, gas and leaks have. These remain visible while editing settings, including during review.
-Of two dangers the headline names both.
+Of two dangers the headline names both. A detector in danger or offline always says its room, also when it is the only one of its kind. Without a room in the
+settings it says none.
 For administrators a small gear on the heart or warning button indicates access to settings.
 The button at the top right shows the number of warnings, or a heart with how many things need attention in [Home health](#home-health). It opens
 a window over the map with
 
-- the warnings, each of which leads to its room or device
+- the warnings, each of which leads to its room or device, in [groups](#how-warnings-are-grouped) with the number in each
 - all of Home health. Below a warning it leaves itself out when there is nothing to look at, so that nobody reads it as an all-clear
 - **All devices:** every device of the settings in a list over the plan, by room, with what each says and what can be done there. The rooms with a warning come
   first. It has the devices of every floor, and also the ones that are in no room and not on the plan. Lights and thermostats have lists of their own
 - **Photos on this screen,** in a home that has set some: a switch for [photos when nobody uses the screen](#photos-when-nobody-uses-the-screen)
+- **Less motion:** a switch that lets weather, glows and everything else on this screen stand still. Everybody has it, and each screen remembers its own.
+  It goes for every card there but a room panel. On a device that asks for less motion it is on already
 - for administrators, **Settings**: [the settings of the home](#home-settings), in the same window. It stays open after a save, while the map behind it
   shows what changed. What was saved last can still be undone after a look at the map.
 
 Neither needs a dashboard of its own.
+
+#### How warnings are grouped
+
+| Group | What is in it |
+|---|---|
+| **Danger** | Smoke, carbon monoxide, gas, a leak, an alarm system that went off, or what a private module calls `danger`. The red banner has these too |
+| **Needs attention** | What somebody has to do something about soon: an alarm that waits for its code, a jammed lock, an open door, a robot that is stuck, an orange or red weather warning |
+| **Not answering** | A detector, lock, sensor, thermostat or alarm system that is offline. Nobody knows how it is: that is no danger, and it isn't fine either |
+| **Reminders** | What can wait, such as a finished load or a yellow weather warning |
+
+- The first warning is always the one in the headline. **Not answering** therefore comes before **Needs attention** when the headline is about something silent.
+- A group without a warning isn't there, and every warning is in one group and counted once. Two devices in the settings with the same entity and name count as one.
+- The number on the button is all of them. Its name for a screen reader also says how many are a danger.
+- What Home health finds, such as low batteries, is below the warnings and not among them.
+- A screen reader hears a danger when it begins or changes, not each time something else in the home does.
 
 ### Music and films
 
@@ -234,6 +254,7 @@ While a track is playing or paused, **Move to** transfers its queue. An offline 
 **Film lights** and **Break lights** change lighting independently of the playback buttons.
 After a change of player or a refresh, the latest request decides what was played recently.
 If the library cannot answer, the card can try again on a later update.
+Switching accounts or changing administrator access clears the open library's search and folders.
 
 One card in the side panel on Home. While nothing plays, it has the last song with a button to go on, and what was played or
 added last, one tap each. When space is tight, the library and film shortcuts wrap below the recent covers. Their buttons grow
@@ -276,7 +297,7 @@ there, unless `home.separate_lights` has their name.
 `more_lights` and its lamps on the plan. They also move with the room's bar and count in "3 of 5 on". To take one out, such as an aquarium or a
 Christmas tree, tell your LLM, or open the room on the page `/home-cards` and switch it off under
 [Lights that go with its power button](#home-settings). It stays in the room's list with a button of its own, marked
-**On its own**. In the settings it is [`lights_apart`](settings.md#roomsroom). A room with none left has no power button, and says that each light is on its own.
+**On its own**. Restoring one lamp from an excluded group keeps the others independent. In the settings it is [`lights_apart`](settings.md#roomsroom). A room with none left has no power button, and says that each light is on its own.
 
 A lamp that is drawn in another room and is in this room's group goes with both. Where rooms share one `light`, each lamp goes with the
 room that it is drawn in.
@@ -314,6 +335,8 @@ dim its room, and everything else steps aside so you see the light change. Its i
 one lamp, and holding one opens its menu. **Dim**, **Warm** and **Bright** are for every light that is on. The same button, ✕,
 Escape or a tap beside the list goes back to the plan. **All off** is always in the panel, and is for the whole home.
 
+A room with lights that don't answer says how many beside its level: "4 lights · off · 1 unavailable". **Offline** means that none of them answers.
+
 ### Climate
 
 The rooms take the colour of their temperature, or of their humidity, and it shows through furniture and TVs. A room without a
@@ -341,8 +364,10 @@ and so does Escape. A room on another floor brings that floor along.
 
 ### Chores
 
-Both the moving robot and the dock on Home lead to the robot. Mode changes take effect immediately. Rooms are picked for the next start.
+Both the moving robot and the dock on Home lead to the robot. The rooms that you pick wait for the button that starts, right below them. **How to clean** is
+apart from that: the robot has another mode as soon as you tap it.
 Use **Clear** to remove a selection. The start button keeps its scope during confirmation.
+The program of an idle appliance is at hand. What is set less often, such as the temperature, is in one line below it, which opens with a tap.
 An appliance has only the buttons that are right for what it does, on every card. While it runs or waits to start these are **Pause** and **Stop**, and
 **Resume** and **Stop** while it is paused. **Power** is there while it is off, ready or finished. When it needs you or has an error, **Start** and **Power** take a
 second tap, as **Stop** always does. While it is offline it has none, unless its switch says that it is off. The plan says the same as Chores: "Paused" or
@@ -366,14 +391,22 @@ robot doesn't clean shows the appliance in it. Hold an appliance's marker to mar
 Two tabs that a home picks and fills with its own devices. They are only there when [`home.tabs`](settings.md#home) lists them: in
 [Settings](#home-settings) under **General → Home Map → Tabs of the Home Map** they have a tick, as every tab has.
 
-- **On Security** are the locks, the doors to the outside and the detectors, without any setting. Everything else says so with
-  [`tab`](settings.md#devices): an alarm system, a garage door, a window, a camera.
+- **On Security** are the locks, cameras, doors to the outside and detectors, without any setting. Everything else says so with
+  [`tab`](settings.md#devices): an alarm system, a garage door, a window.
+- Tap a [camera](tabs.md#cameras) badge or **Live view** to watch over the plan. **More** opens Home Assistant’s details. Close the overlay to stop viewing.
+  The Security tab also draws [what a camera sees](tabs.md#cameras), brighter while it detects motion or a person.
 - **On Energy** is what says so: a meter, solar panels, a battery, a charger, a boiler.
-- **The side panel** lists them, also those that are in no room. What there is a warning about comes first. One with facts, buttons or something to set has a section of its own.
+- **Security begins with a few counts** of what is on the tab: "1 unlocked, 1 locked", "4 clear, 1 unavailable". The group with the worst in it is first. A
+  device that doesn't answer is counted as unavailable, never as locked, closed or clear. [What counts as what](tabs.md#the-counts-on-security).
+- **The side panel** lists them, also those that are in no room. What there is a warning about comes first, and on Security then what is open or unlocked. One with facts, buttons or something to set has a section of its own.
 - **On the plan** only the badges of these devices show, and the lamps step back. A tap on a room opens it, as on Home.
 - **An empty tab** says what belongs there, and gives an administrator a request to copy for an LLM.
 
-The cards show what each device says. They don't work out what uses the energy, or whether a home is safe: [a home's own module](tabs.md#a-module-that-puts-things-together) can.
+- **Energy begins with Now** in a home that has said [what its power readings are](tabs.md#say-what-each-reading-is): what the home uses, whether the grid takes or gives, the
+  solar panels and the battery, and what single things use. Two bars show what comes in and what goes out while all of it is known. A reading that is missing is said, and nothing
+  is worked out from it then. The list below doesn't repeat what is said there.
+
+The cards show what each device says. Whether a home is safe they don't know: [a home's own module](tabs.md#a-module-that-puts-things-together) may.
 [tabs.md](tabs.md) is the guide for whoever builds on these tabs. Warnings show on every tab, also in a home without Security.
 
 ### The robot on the plan
@@ -386,6 +419,23 @@ new reading arrives. Any other robot says at its dock that it cleans, goes home 
 A robot that says which rooms its map has is compared with the settings. When they no longer fit, a warning leads to the
 page `/home-cards`, which says what to match again. A room that its map doesn't have can't be picked. With
 [`map_id`](floor-plan.md#a-robot-that-says-where-it-is) in the settings, another map is noticed too.
+
+### Tabs that don't fit
+
+The tabs are in the order of [`home.tabs`](settings.md#home), and after them the [collections](tabs.md#collections) with `map: true`.
+
+1. While all of them fit with their names, all of them show.
+2. Then each gets only as much room as its name needs.
+3. Then the last ones go behind **More**, as few as it takes. The names of the others stay.
+
+The menu behind **More** stays on the screen: it opens on the side with more room, scrolls where it is longer than that, and goes along when a phone is turned.
+
+The open tab always shows, also when it is one from **More**. A name that is too long for the bar is cut short there, in letters that can still be read, and **More** has it whole. Put the tabs that you use most first. Links, Back and reloading a page lead to any tab, wherever it is.
+
+### Tapping small things on the plan
+
+A button on the plan takes a tap up to 44 pixels across, although it looks smaller. Where two are close, each has its half of the space between them, and a room's
+name keeps all of its own place.
 
 ### Phones, folding screens, tablets and large screens
 
@@ -433,6 +483,8 @@ are one lamp.
 
 ## Room panel
 
+Smoke, carbon monoxide and gas alerts remain visible even when the home has no rooms.
+
 `custom:room-panel-card` is designed for a small landscape screen. The legacy `custom:living-room-panel-card` name still works.
 
 | Option | What it does |
@@ -452,7 +504,8 @@ page: home
 hide: [films, photos]
 ```
 
-It is laid out for 667 × 375 and scales with the space it gets. A long list of lamps scrolls within the Lights page so the readings stay legible. Where its buttons would be too small for a finger, as on a lower
+It is laid out for 667 × 375 and scales with the space it gets, also down to 480 × 272. A button takes a tap on at least 44 × 44 pixels there too, except for five
+in a row under a song, which share what there is. The light tile shows as many lamps as fit, and the Lights page has them all. A long list of lamps scrolls within the Lights page so the readings stay legible. Where its buttons would be too small for a finger, as on a lower
 screen or below Home Assistant's own header, it keeps the climate, the light, the curtains and the first buttons at a good size. The scenes, the other
 buttons and the player or the humidity are behind **More** then. Hide the header on the panel to have all of it on one page. The two views link to each other by their paths `home` and `music` on
 the same dashboard, or by `home.pages.panel_home` and `panel_music`.
@@ -480,6 +533,8 @@ there are two of them, one for Monday to Friday and one for Saturday and Sunday,
 What happens then is up to [its automation](../home-assistant/README.md#a-wake-up-alarm). What has a helper in the settings can be changed beside
 the time: whether the alarm opens the curtains, whether it raises the lights, how bright they get and how long that takes. New in 2.7.0.
 
+When the header is full the date goes first, and only as a whole. On the lowest screens, from 260 pixels, nothing is below the edge.
+
 The home's buttons with `room-panel` in `show` are here, and the menu for films if the home has one. A button with `rooms` is only on
 the panels of those rooms. The rest is the same on every panel that doesn't `hide` it: the films, the player, the weather and the warnings.
 
@@ -488,7 +543,7 @@ the panels of those rooms. The rest is the same on every panel that doesn't `hid
 **New in v3.3.0.** Show a slideshow with the clock, date and available weather when a screen is idle.
 Without [`home.photos`](settings.md#homephotos), screens keep their usual behaviour.
 
-1. Open **Settings → General → Photos when nobody uses the screen**. Enter the media browser folder ID
+1. Open **Settings → General → Idle photos**. Enter the media browser folder ID
    for an album or folder. Use the folder's `media_content_id`, for example `media-source://media_source/local/wall`
    in the [townhouse](../config/townhouse/settings.json). Choose a delay in minutes (default 5) and save.
 2. **Room panels** show the photos automatically. To exclude a panel, add `photos` to its [`hide` list](#room-panel).
@@ -504,6 +559,7 @@ A room panel returns to its configured page.
 **If photos don't appear**, check the following.
 
 - A configured `home.guest_mode` switch must report `off`. An unavailable switch keeps photos hidden.
+- Switching viewers, access rights, connections or folders clears both photos and reloads the album.
 - Playback on the main music player, an active film or a warning needing attention interrupts the slideshow.
   A finished-load reminder alone does not interrupt it.
 - Close the heart menu on the map. Finish any Movie night preset edits on the room panel.
@@ -539,6 +595,7 @@ With several TVs it is the one in `films.tv`, or the only one in the room for fi
   them back. Restarting Home Assistant or reloading scenes clears what was saved.
 - **Follow** switches whether the lights follow the player. It shows once the lights are set. Film turns it on. Choosing
   Intermission by hand turns it off. Turning the TV off restores the lights either way.
+- **The lights now** says how bright each group is at the moment. That is not what a preset would make of them.
 - **Edit presets** changes the levels, if there is a helper that keeps them. Each group needs its own ID.
   If the two presets together exceed the helper’s limit, the draft stays open and shows the size it needs.
 
@@ -550,6 +607,7 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 With the module `plex`, the menu says what there is to watch while no film is on:
 
 - **Continue watching:** up to six that somebody is in the middle of, or whose next episode is waiting. An episode has its series and number below its picture. Without any, the row isn't there. New in 3.2.0.
+- Each viewer has a separate shelf. Without a viewer ID the browser keeps no posters or titles across reloads.
 - **New to watch:** six posters, the newest films and series in turn. A series is there once, however many of its episodes are new, and not when it is
   in the row above. Plex doesn't tell Home Assistant when something was added.
 
@@ -569,6 +627,11 @@ controls take the place of the posters. New in 3.1.0. Up to 3.3.0 it took two ta
   The browser keeps the last list with small copies of the pictures, without any address or key. The menu shows them at once and asks for news when they are older than five minutes.
 - **The pictures** come through Home Assistant, which has them only in full size: up to 2 MB each. Each browser loads one once and makes a small copy of about 15 KB. One that doesn't load leaves its title.
 - **On a wall panel** both have the place of the drawing until the lights are set, with the first three to continue.
+
+A newer poster tap supersedes an earlier start still waiting for a response.
+Closing the menu lets the selected film continue starting. Changing accounts, permissions, connections
+or the resolved home stops further playback and lighting commands from the pending browser operation.
+An unrelated room change keeps preset edits open. If the levels helper or lamp groups change, cancel and reopen before saving.
 
 Another app can have a shelf too, with [a module](devices.md#writing-a-private-module).
 
@@ -604,7 +667,8 @@ Administrators can open **Settings** behind [the heart](#the-heart) or visit `/h
 Keep this dashboard even if you always use the map. It [stores the settings](../config/README.md#where-it-lives)
 and lets you repair them if the map cannot render.
 
-- **New home** — [start with one room](setup.md#by-hand-start-with-one-room) or draft settings from all areas.
+- **New home** — [start with one room](setup.md#by-hand-start-with-one-room) or
+  [draft settings from all areas](setup.md#draft-from-all-areas) and go through what is still to be decided.
 - **With an LLM** — open **Ask an LLM**, review the request and select **Copy this for an LLM**.
   Add your goal and share it with an assistant connected to Home Assistant.
 - **By hand** — [find a setting](#find-and-preview-a-setting), preview changes and [review the draft](#save-and-recover).
@@ -640,7 +704,12 @@ Expand the report below the plan for details. It also identifies items missing f
 
 **Your home** shows the live floor plan. Tap a room to edit it, switch floors or choose **List** for rooms off the plan.
 Select **Edit floor plan** to [move items](#the-floor-plan-by-hand). On a phone, use the bottom bar and **More**
-for the tools shown beside the plan on wider screens. **Add** creates a room, device or button.
+for the tools shown beside the plan on wider screens. **Add** begins a new room, device, button or collection, puts a lamp, furniture, a door, a
+window, a wall or a floor on the plan, sets up Movie night, and makes a dashboard.
+
+**To change an order,** drag the handle beside a room, device, button, collection, tab or floor to its place. Near the edge the list scrolls along, and
+Escape puts it back. With a keyboard use the up and down arrows on the handle. Or tap a handle, and then the one whose place it should have.
+While you search a list there are no handles.
 
 **Find a setting** searches names, hints, headings, fields and advanced tools. Press **/** to search and Escape to clear.
 Back keeps your query. Saving or leaving Settings clears it. Search by the name of a room, lamp, device, button or collection, or try these shortcuts.
@@ -649,7 +718,7 @@ Back keeps your query. Saving or leaving Settings clears it. Search by the name 
 |---|---|
 | clock | **General → Language & time** |
 | power button | **Rooms → Lights & scenes** |
-| photos | **General → Photos when nobody uses the screen** |
+| photos | **General → Idle photos** |
 | JSON | **Advanced → JSON editor** |
 
 Search results let you link lamps to room power and change the clock, language, main room and outside reading.
@@ -709,7 +778,10 @@ is known by its state and its buttons. A plug, a helper or something that presse
 The plan looks as on the Home Map, and what is on it can be dragged with a finger or a mouse. The arrow keys, and the buttons with an arrow, move what
 is picked by 6 cm. **Look closer** enlarges the plan around the selection up to 3.2 times. Drag empty floor or scroll with two fingers on a trackpad to pan.
 Turn on **Pan floor plan** to drag anywhere, even over furniture or lamps. Turn it off to move items again. The zoom number shows all of
-the plan again. **Undo** takes back a step at a time, and **Redo** brings it back. The light stays on as it is while something is dragged, and follows when it is let go. Nothing counts until it is saved.
+the plan again. **Undo** takes back a step at a time, and **Redo** brings it back.
+On a phone **Larger drawing** folds away what can be set, and the enlarged drawing gets that room. The list to pick from, the handles, Undo and Redo stay.
+What is too small for a finger, or lies below something else, is in the list below the plan, with its room: lamps and devices, furniture, rooms, doors and windows. What is
+picked stays picked while you look closer, or change another part of the plan and come back. The light stays on as it is while something is dragged, and follows when it is let go. Nothing counts until it is saved.
 
 | Part | What can be done there |
 |---|---|
@@ -730,11 +802,13 @@ Home Assistant writes the entire dashboard at once. For simultaneous editors on 
 
 A confirmed deletion clears the browser copy. During an outage, the cards show the last working copy with a notice if available.
 
+- Changing viewers or losing administrator access closes the editor and clears its drafts and undo history.
 - **Back** returns to the previous selection or page. When leaving an unsaved draft, choose **Keep editing** or **Discard**.
   The same prompt applies to Cancel, Escape and Close.
+- **Cancel, Review and Save** stay in sight on every screen. What they are about scrolls above them, a mistake first.
 - **Review** expands automatically for removals and changes to confirmation requirements. Expand long values for details.
 - **If a save fails**, the draft stays open. If somebody saved first, choose **Take in their changes** to merge edits.
-  Resolve overlapping changes. The merge identifies buttons by their targets and treats the whole list as one change if targets repeat.
+  Resolve overlapping changes. This includes changes to a room being removed and edits to the same translation or plural form. The merge identifies buttons by their targets and treats the whole list as one change if targets repeat.
 - **After saving a room**, check the suggested card and dashboards. **Undo** restores the previous version until you leave,
   save again or someone else saves. There is no undo for the first save.
 

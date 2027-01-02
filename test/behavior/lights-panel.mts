@@ -2,7 +2,16 @@ import assert from 'node:assert/strict';
 import { fitsPhone, inNoTime, swipe } from './common.mts';
 import type { Behavior } from './common.mts';
 
-export const lightsPanel: Behavior[] = [
+export const lightsPanel: Behavior[] = [{
+  name: 'the window of a lamp is called after it, and after a bulb while that is picked', scenario: 'adjust-bulbs',
+  async check(page) {
+    const name = () => page.locator('dialog.adjust').getAttribute('aria-label');
+    const lamp = await name(), bulb = page.locator('.bulbs button[aria-pressed=false]:enabled').first(), its = await bulb.getAttribute('aria-label');
+    assert.ok(lamp);
+    await bulb.click();
+    assert.equal(await name(), its);
+  },
+}, 
   fitsPhone('now'),
   {
     name: 'lamp buttons stay finger sized in a crowded room', scenario: 'now',

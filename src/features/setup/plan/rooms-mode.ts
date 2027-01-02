@@ -20,7 +20,7 @@ const RADIATOR = 1;
 export class RoomsMode extends Mode {
   readonly id = 'rooms';
   readonly name = 'Rooms';
-  readonly about = 'Tap a room to move its walls and corners. Its name can be dragged at once.';
+  readonly about = 'Tap a room to move its walls. Drag its name to move that.';
   /** The room whose walls can be moved. */
   private chosen = '';
   override get room() { return this.chosen; }
@@ -100,6 +100,11 @@ export class RoomsMode extends Mode {
     const { name, value } = field;
     if (name === 'together') this.together = 'checked' in field && field.checked;
     else if (name === 'draw' && value) this.draw(value);
+    else if (name === 'pick') {
+      this.chosen = value;
+      this.picked = '';
+      this.plan.fields.clear();
+    }
     else return false;
     return true;
   }
@@ -188,14 +193,20 @@ export class RoomsMode extends Mode {
             : ''}</div>`;
   }
 
+  override list() {
+    const { draft, hass } = this.plan;
+    return this.listHtml(Object.keys(this.floor.rooms).map((id) => [id, roomName(draft, hass.areas, id)]), this.room);
+  }
+
   html() {
     const { shape, plan: { draft: settings, hass } } = this;
     const drawn = new Set(settings.plan!.floors.flatMap(({ rooms }) => Object.keys(rooms)));
     const others = roomNames(settings, hass.areas).filter(({ id }) => !drawn.has(id));
     return html`<section aria-live="polite">${shape ? this.pickedHtml(shape) : html`<p>${say(this.about)}</p>`}</section>
+      ${this.list()}
       <div class="room">${others.length ? html`<label>${say('Draw a room')}<select name="draw">${optionHtml('', say('Choose one'), true)}${
         others.map(({ id, name }) => optionHtml(id, name, false))}</select></label>
         <p class="hint">${say('It starts as 3 by 3 metres. Drag its walls to where they are.')}</p>`
-        : html`<p class="hint">${say('Every room is on the plan. A new one is made under “Rooms” in the settings, and then drawn here.')}</p>`}</div>`;
+        : html`<p class="hint">${say('Every room is drawn. Add new ones under “Rooms” first.')}</p>`}</div>`;
   }
 }

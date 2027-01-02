@@ -13,17 +13,17 @@
 <div class="k">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>Smoke detector offline</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.smoke_upstairs">More</button></div></div>
+<button class="btn quiet" aria-label="More about Smoke detector" data-act="more" data-e="binary_sensor.smoke_upstairs">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:water-boiler"></ha-icon>Boiler · No readings</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.boiler_power">More</button></div></div>
+<button class="btn quiet" aria-label="More about Boiler" data-act="more" data-e="sensor.boiler_power">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Sweeps · Cleaning</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="vacuum.upstairs">More</button></div></div></div></section>
+<button class="btn quiet" aria-label="More about Sweeps" data-act="more" data-e="vacuum.upstairs">More</button></div></div></div></section>
 <section class="dev-room warns" aria-label="Kitchen">
 <h3>Kitchen</h3>
 <div class="sec">
@@ -31,34 +31,34 @@
 <div class="k">
 <ha-icon icon="mdi:cat"></ha-icon>Cat feeder · Bowl is empty</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.feeder_scale">More</button></div></div>
+<button class="btn quiet" aria-label="More about Cat feeder" data-act="more" data-e="sensor.feeder_scale">More</button></div></div>
 <div class="facts">
 <div>Last meal 07:30</div></div>
 <div class="btns">
-<button class="btn" data-act="press" data-button="feed" data-id="feeder"><span class="taps" data-other="Tap again"><span>Feed now</span></span></button></div></div>
+<button class="btn" aria-label="Cat feeder: Feed now" data-act="press" data-button="feed" data-id="feeder"><span class="taps" data-other="Tap again"><span>Feed now</span></span></button></div></div>
 <div class="sec">
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Dusty · Docked</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="vacuum.downstairs">More</button></div></div>
+<button class="btn quiet" aria-label="More about Dusty" data-act="more" data-e="vacuum.downstairs">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:dishwasher"></ha-icon>Dishwasher · 48 min left</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.dishwasher_status">More</button></div></div>
+<button class="btn quiet" aria-label="More about Dishwasher" data-act="more" data-e="sensor.dishwasher_status">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:speaker-play"></ha-icon>Kitchen · Morning Song</div>
 <div class="btns">
-<button class="btn on" aria-label="Play or pause" data-act="spk" data-e="media_player.kitchen">
+<button class="btn on" aria-label="Kitchen: Play or pause" data-act="spk" data-e="media_player.kitchen">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn quiet" data-act="more" data-e="media_player.kitchen">More</button></div></div>
+<button class="btn quiet" aria-label="More about Kitchen" data-act="more" data-e="media_player.kitchen">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:meter-gas-outline"></ha-icon>No gas detected</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div></section>
+<button class="btn quiet" aria-label="More about Gas detector" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div></section>
 <section class="dev-room" aria-label="Living room">
 <h3>Living room</h3>
 <div class="sec">
@@ -66,12 +66,12 @@
 <div class="k">
 <ha-icon icon="mdi:television"></ha-icon>TV · Off</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="media_player.living_room_tv">More</button></div></div>
+<button class="btn quiet" aria-label="More about TV" data-act="more" data-e="media_player.living_room_tv">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:window-closed"></ha-icon>Living room window · Closed</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.living_room_window">More</button></div></div></div></section>
+<button class="btn quiet" aria-label="More about Living room window" data-act="more" data-e="binary_sensor.living_room_window">More</button></div></div></div></section>
 <section class="dev-room" aria-label="Hall">
 <h3>Hall</h3>
 <div class="sec">
@@ -79,7 +79,7 @@
 <div class="k">
 <ha-icon icon="mdi:lock"></ha-icon>Front door · Locked</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="lock.front">More</button></div></div>
+<button class="btn quiet" aria-label="More about Front door" data-act="more" data-e="lock.front">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:door-closed"></ha-icon>Front door is closed</div></div>
@@ -87,12 +87,12 @@
 <div class="k">
 <ha-icon icon="mdi:smoke-detector-variant"></ha-icon>No smoke detected</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.smoke_downstairs">More</button></div></div>
+<button class="btn quiet" aria-label="More about Smoke detector" data-act="more" data-e="binary_sensor.smoke_downstairs">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:shield-home"></ha-icon>House alarm · Disarmed</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="alarm_control_panel.house">More</button></div></div></div></section>
+<button class="btn quiet" aria-label="More about House alarm" data-act="more" data-e="alarm_control_panel.house">More</button></div></div></div></section>
 <section class="dev-room" aria-label="Garage">
 <h3>Garage</h3>
 <div class="sec">
@@ -100,29 +100,34 @@
 <div class="k">
 <ha-icon icon="mdi:tumble-dryer"></ha-icon>Dryer · Cooling down</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.dryer_plug_power">More</button></div></div>
+<button class="btn quiet" aria-label="More about Dryer" data-act="more" data-e="sensor.dryer_plug_power">More</button></div></div>
+<div class="kv">
+<div class="k">
+<ha-icon icon="mdi:cctv"></ha-icon>Driveway · Ready</div>
+<div class="btns">
+<button class="btn quiet" aria-label="More about Driveway" data-act="more" data-e="camera.driveway">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:lock-open-variant"></ha-icon>Side door · Unlocked</div>
 <div class="btns">
-<button class="btn" data-act="lock" data-e="lock.garage_side">Lock</button>
-<button class="btn quiet" data-act="more" data-e="lock.garage_side">More</button></div></div>
+<button class="btn" aria-label="Side door: Lock" data-act="lock" data-e="lock.garage_side">Lock</button>
+<button class="btn quiet" aria-label="More about Side door" data-act="more" data-e="lock.garage_side">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:molecule-co"></ha-icon>No carbon monoxide detected</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.garage_co">More</button></div></div>
+<button class="btn quiet" aria-label="More about Carbon monoxide detector" data-act="more" data-e="binary_sensor.garage_co">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:garage"></ha-icon>Garage door · Closed</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="cover.garage_door">More</button></div></div></div>
+<button class="btn quiet" aria-label="More about Garage door" data-act="more" data-e="cover.garage_door">More</button></div></div></div>
 <div class="sec">
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:ev-station"></ha-icon>Car charger · Charging</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.car_charger_status">More</button></div></div>
+<button class="btn quiet" aria-label="More about Car charger" data-act="more" data-e="sensor.car_charger_status">More</button></div></div>
 <div class="facts">
 <div>Power 3.6 kW</div>
 <div>Full at 12:40 PM</div></div>
@@ -130,20 +135,20 @@
 <div class="k">
 <ha-icon icon="mdi:power"></ha-icon>Charging</div>
 <div class="btns">
-<button class="btn on" aria-checked="true" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
+<button class="btn on" aria-checked="true" aria-label="Car charger · Charging · On" data-act="set" data-id="car-charger" data-set="charging" data-to="off" role="switch"><span class="taps" data-other="Tap again"><span>On</span></span></button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Limit</div>
 <div class="btns step">
-<button class="btn round" aria-label="Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
+<button class="btn round" aria-label="Car charger · Limit: Lower" data-act="set" data-id="car-charger" data-set="limit" data-to="14">
 <ha-icon icon="mdi:minus"></ha-icon></button>
-<button class="btn quiet" aria-label="Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
+<button class="btn quiet" aria-label="Car charger · Limit · 16 A" data-act="more" data-e="number.car_charger_limit">
 <output>16 A</output></button>
-<button class="btn round" aria-label="Limit: Higher" data-act="set" data-id="car-charger" data-set="limit" data-to="18">
+<button class="btn round" aria-label="Car charger · Limit: Higher" data-act="set" data-id="car-charger" data-set="limit" data-to="18">
 <ha-icon icon="mdi:plus"></ha-icon></button></div></div>
 <label class="kv"><span class="k">
 <ha-icon icon="mdi:format-list-bulleted"></ha-icon>Mode</span>
-<select data-id="car-charger" data-set="mode">
+<select aria-label="Car charger · Mode" data-id="car-charger" data-set="mode">
 <option value="fast">Fast</option>
 <option selected="" value="solar_only">Solar only</option>
 <option value="off_peak">Off peak</option></select></label></div></section>
@@ -154,9 +159,9 @@
 <div class="k">
 <ha-icon icon="mdi:speaker"></ha-icon>Bedroom · Nothing playing</div>
 <div class="btns">
-<button class="btn" aria-label="Play or pause" data-act="spk" data-e="media_player.bedroom">
+<button class="btn" aria-label="Bedroom: Play or pause" data-act="spk" data-e="media_player.bedroom">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="btn quiet" data-act="more" data-e="media_player.bedroom">More</button></div></div>
+<button class="btn quiet" aria-label="More about Bedroom" data-act="more" data-e="media_player.bedroom">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:door-open"></ha-icon>Closet is open</div></div>
@@ -164,11 +169,11 @@
 <div class="k">
 <ha-icon icon="mdi:blinds-open"></ha-icon><span class="how-open"><span>Blind</span><span class="minis"><span class="mini" style="--p:70%"><i></i></span></span></span></div>
 <div class="btns">
-<button class="btn" aria-label="Open" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.open_cover">
+<button class="btn" aria-label="Blind: Open" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.open_cover">
 <ha-icon icon="mdi:arrow-up"></ha-icon></button>
-<button class="btn" aria-label="Stop" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.stop_cover">
+<button class="btn" aria-label="Blind: Stop" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn" aria-label="Close" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.close_cover">
+<button class="btn" aria-label="Blind: Close" data-act="svc" data-e="cover.bedroom_blind" data-s="cover.close_cover">
 <ha-icon icon="mdi:arrow-down"></ha-icon></button></div></div></div></section>
 <section class="dev-room" aria-label="Study">
 <h3>Study</h3>
@@ -177,16 +182,16 @@
 <div class="k">
 <ha-icon icon="mdi:television"></ha-icon>Study TV · Playing</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="media_player.study_tv">More</button></div></div>
+<button class="btn quiet" aria-label="More about Study TV" data-act="more" data-e="media_player.study_tv">More</button></div></div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:blinds"></ha-icon><span class="how-open"><span>Study blind</span><span class="minis"><span class="mini" style="--p:0%"><i></i></span></span></span></div>
 <div class="btns">
-<button class="btn" aria-label="Open" data-act="svc" data-e="cover.study_blind" data-s="cover.open_cover">
+<button class="btn" aria-label="Study blind: Open" data-act="svc" data-e="cover.study_blind" data-s="cover.open_cover">
 <ha-icon icon="mdi:arrow-up"></ha-icon></button>
-<button class="btn" aria-label="Stop" data-act="svc" data-e="cover.study_blind" data-s="cover.stop_cover">
+<button class="btn" aria-label="Study blind: Stop" data-act="svc" data-e="cover.study_blind" data-s="cover.stop_cover">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn" aria-label="Close" data-act="svc" data-e="cover.study_blind" data-s="cover.close_cover">
+<button class="btn" aria-label="Study blind: Close" data-act="svc" data-e="cover.study_blind" data-s="cover.close_cover">
 <ha-icon icon="mdi:arrow-down"></ha-icon></button></div></div></div></section>
 <section class="dev-room" aria-label="Bathroom">
 <h3>Bathroom</h3>
@@ -195,7 +200,7 @@
 <div class="k">
 <ha-icon icon="mdi:water-check-outline"></ha-icon>No water leak</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.bathroom_leak">More</button></div></div></div></section>
+<button class="btn quiet" aria-label="More about Leak detector" data-act="more" data-e="binary_sensor.bathroom_leak">More</button></div></div></div></section>
 <section class="dev-room" aria-label="Garden">
 <h3>Garden</h3>
 <div class="sec">
@@ -203,7 +208,7 @@
 <div class="k">
 <ha-icon icon="mdi:robot-mower"></ha-icon>Mower · Mowing</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="lawn_mower.garden">More</button></div></div>
+<button class="btn quiet" aria-label="More about Mower" data-act="more" data-e="lawn_mower.garden">More</button></div></div>
 <div class="facts">
 <div>Battery 81.4%</div></div></div></section>
 <section class="dev-room" aria-label="The whole home">
@@ -213,12 +218,7 @@
 <div class="k">
 <ha-icon icon="mdi:home-lightning-bolt"></ha-icon>House · Taking 1.10 kW</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.grid_power">More</button></div></div>
-<div class="facts">
-<div>Solar panels 4.20 kW</div>
-<div>Battery takes 800 W</div>
-<div>The house uses 4.50 kW</div>
-<div>Of that the car 3.60 kW</div></div></div></section></div></ha-card>
+<button class="btn quiet" aria-label="More about House" data-act="more" data-e="sensor.grid_power">More</button></div></div></div></section></div></ha-card>
 <div class="toast" role="status"></div>
 
 ## Buttons
@@ -270,70 +270,73 @@
 [15] data-e=sensor.dryer_plug_power data-act=more "More"
   tap 1: more-info sensor.dryer_plug_power
   tap 2: more-info sensor.dryer_plug_power
-[16] data-e=lock.garage_side data-act=lock "Lock"
+[16] data-e=camera.driveway data-act=more "More"
+  tap 1: more-info camera.driveway
+  tap 2: more-info camera.driveway
+[17] data-e=lock.garage_side data-act=lock "Lock"
   tap 1: call lock.lock {"entity_id":"lock.garage_side"}; toast "Locking…"
   tap 2: call lock.lock {"entity_id":"lock.garage_side"}; toast "Locking…"
-[17] data-e=lock.garage_side data-act=more "More"
+[18] data-e=lock.garage_side data-act=more "More"
   tap 1: more-info lock.garage_side
   tap 2: more-info lock.garage_side
-[18] data-e=binary_sensor.garage_co data-act=more "More"
+[19] data-e=binary_sensor.garage_co data-act=more "More"
   tap 1: more-info binary_sensor.garage_co
   tap 2: more-info binary_sensor.garage_co
-[19] data-e=cover.garage_door data-act=more "More"
+[20] data-e=cover.garage_door data-act=more "More"
   tap 1: more-info cover.garage_door
   tap 2: more-info cover.garage_door
-[20] data-e=sensor.car_charger_status data-act=more "More"
+[21] data-e=sensor.car_charger_status data-act=more "More"
   tap 1: more-info sensor.car_charger_status
   tap 2: more-info sensor.car_charger_status
-[21] data-act=set data-id=car-charger data-set=charging data-to=off "On"
+[22] data-act=set data-id=car-charger data-set=charging data-to=off "On"
   tap 1: button text "Tap again"; button class "btn warn"
   tap 2: call switch.turn_off {"entity_id":"switch.car_charger"}; button text "Off"; button class "btn"
-[22] data-act=set data-id=car-charger data-set=limit data-to=14 ""
+[23] data-act=set data-id=car-charger data-set=limit data-to=14 ""
   tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":14}
   tap 2: call number.set_value {"entity_id":"number.car_charger_limit","value":12}
-[23] data-e=number.car_charger_limit data-act=more "16 A"
+[24] data-e=number.car_charger_limit data-act=more "16 A"
   tap 1: more-info number.car_charger_limit
   tap 2: more-info number.car_charger_limit
-[24] data-act=set data-id=car-charger data-set=limit data-to=18 ""
+[25] data-act=set data-id=car-charger data-set=limit data-to=18 ""
   tap 1: call number.set_value {"entity_id":"number.car_charger_limit","value":18}
   tap 2: call number.set_value {"entity_id":"number.car_charger_limit","value":20}
-[25] data-id=car-charger data-set=mode "FastSolar onlyOff peak"
+[26] data-id=car-charger data-set=mode "FastSolar onlyOff peak"
   tap 1: picked off_peak; call select.select_option {"entity_id":"select.car_charger_mode","option":"off_peak"}
   tap 2: picked solar_only; call select.select_option {"entity_id":"select.car_charger_mode","option":"solar_only"}
-[26] data-e=media_player.bedroom data-act=spk ""
+[27] data-e=media_player.bedroom data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.bedroom"}
   tap 2: call media_player.media_play_pause {"entity_id":"media_player.bedroom"}
-[27] data-e=media_player.bedroom data-act=more "More"
+[28] data-e=media_player.bedroom data-act=more "More"
   tap 1: more-info media_player.bedroom
   tap 2: more-info media_player.bedroom
-[28] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
+[29] data-e=cover.bedroom_blind data-act=svc data-s=cover.open_cover ""
   tap 1: call cover.open_cover {"entity_id":"cover.bedroom_blind"}
   tap 2: call cover.open_cover {"entity_id":"cover.bedroom_blind"}
-[29] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
+[30] data-e=cover.bedroom_blind data-act=svc data-s=cover.stop_cover ""
   tap 1: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}
   tap 2: call cover.stop_cover {"entity_id":"cover.bedroom_blind"}
-[30] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
+[31] data-e=cover.bedroom_blind data-act=svc data-s=cover.close_cover ""
   tap 1: call cover.close_cover {"entity_id":"cover.bedroom_blind"}
   tap 2: call cover.close_cover {"entity_id":"cover.bedroom_blind"}
-[31] data-e=media_player.study_tv data-act=more "More"
+[32] data-e=media_player.study_tv data-act=more "More"
   tap 1: more-info media_player.study_tv
   tap 2: more-info media_player.study_tv
-[32] data-e=cover.study_blind data-act=svc data-s=cover.open_cover ""
+[33] data-e=cover.study_blind data-act=svc data-s=cover.open_cover ""
   tap 1: call cover.open_cover {"entity_id":"cover.study_blind"}
   tap 2: call cover.open_cover {"entity_id":"cover.study_blind"}
-[33] data-e=cover.study_blind data-act=svc data-s=cover.stop_cover ""
+[34] data-e=cover.study_blind data-act=svc data-s=cover.stop_cover ""
   tap 1: call cover.stop_cover {"entity_id":"cover.study_blind"}
   tap 2: call cover.stop_cover {"entity_id":"cover.study_blind"}
-[34] data-e=cover.study_blind data-act=svc data-s=cover.close_cover ""
+[35] data-e=cover.study_blind data-act=svc data-s=cover.close_cover ""
   tap 1: call cover.close_cover {"entity_id":"cover.study_blind"}
   tap 2: call cover.close_cover {"entity_id":"cover.study_blind"}
-[35] data-e=binary_sensor.bathroom_leak data-act=more "More"
+[36] data-e=binary_sensor.bathroom_leak data-act=more "More"
   tap 1: more-info binary_sensor.bathroom_leak
   tap 2: more-info binary_sensor.bathroom_leak
-[36] data-e=lawn_mower.garden data-act=more "More"
+[37] data-e=lawn_mower.garden data-act=more "More"
   tap 1: more-info lawn_mower.garden
   tap 2: more-info lawn_mower.garden
-[37] data-e=sensor.grid_power data-act=more "More"
+[38] data-e=sensor.grid_power data-act=more "More"
   tap 1: more-info sensor.grid_power
   tap 2: more-info sensor.grid_power
 
@@ -455,3 +458,4 @@ p{margin:0;font-size:14px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }
+:host([still]) *,:host([still]) ::before,:host([still]) ::after{animation:none!important;transition:none!important}

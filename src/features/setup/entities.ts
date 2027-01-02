@@ -2,7 +2,7 @@
 
 import { areaOf, isMissing, stateObj } from '../../core/ha.ts';
 import { numberText, say } from '../../core/say.ts';
-import { humanize } from '../../core/text.ts';
+import { compareNames, humanize } from '../../core/text.ts';
 import { durationText } from '../../core/time.ts';
 import { html } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
@@ -34,7 +34,7 @@ export function describeEntity(hass: SetupHass, id: string) {
 }
 
 export const byEntityName = (hass: SetupHass, ids: readonly string[]) =>
-  [...ids].sort((a, b) => entityName(hass, a).localeCompare(entityName(hass, b), undefined, { numeric: true }));
+  [...ids].sort((a, b) => compareNames(entityName(hass, a), entityName(hass, b)));
 
 /** Whether every word of a search is in an entity's name, its ID or its area's name. */
 export function found(hass: SetupHass, id: string, query: string) {

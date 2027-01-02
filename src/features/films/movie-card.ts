@@ -1,5 +1,6 @@
 import { BaseCard } from '../../ui/base-card.ts';
-import { attrOf, fields, isMissing, stateOf } from '../../core/ha.ts';
+import { homeStore } from '../../home/store.ts';
+import { attrOf, fields, isMissing, stateOf, viewerId } from '../../core/ha.ts';
 import type { HassServices, HassStates } from '../../core/ha.ts';
 import type { HassWebSocket } from '../../core/history.ts';
 import { clamp } from '../../core/num.ts';
@@ -70,6 +71,12 @@ export class Movie extends BaseCard<object, MovieHass> {
   pending = false;
   draft: Levels | null = null;
   original = '';
+  private viewer: string | undefined;
+  private editing: Films | undefined;
+  private get incompatible() {
+    const key = (films: Films) => JSON.stringify([films.levels, films.lamps.map(({ id, lights }) => [id, [...lights].sort()]).sort()]);
+    return !!this.editing && (!this.films || key(this.editing) !== key(this.films));
+  }
   tab: Preset = 'film';
   message = '';
   private shelf = new FilmShelf(() => { if (this.isConnected) this.redraw(); });
@@ -106,8 +113,15 @@ export class Movie extends BaseCard<object, MovieHass> {
   private get setup() { return filmSetup(this.home); }
   override get unsaved() { return !!this.draft; }
   override reset() {
-    this.draft = null;
-    this.pending = false;
+    const viewer = viewerId(this.hass);
+    if (this.viewer !== viewer || !this.films) {
+      this.draft = null;
+      this.editing = undefined;
+      this.pending = false;
+      this.message = '';
+    }
+    this.viewer = viewer;
+    if (this.draft && this.incompatible) this.message = say('Settings changed elsewhere. Cancel and reopen to load them.');
     this.shelf.reset();
   }
   override signature(h: HassStates | undefined) {
@@ -130,11 +144,12 @@ export class Movie extends BaseCard<object, MovieHass> {
   }
   override stop() {
     clearInterval(this.timer);
+    this.shelf.reset();
     for (const end of this.ends.splice(0)) end();
   }
   override afterRender() {
     clearInterval(this.timer);
-    if (this.playerId) starter.done();
+    if (this.playerId) starter.shows(this.hass, this.playerId);
     if (!this.isConnected || !this.shadowRoot.querySelector('progress')) return;
     this.tick();
     if (isRunning(this.hass, this.playerId)) this.timer = setInterval(() => this.tick(), 1000);
@@ -161,13 +176,19 @@ export class Movie extends BaseCard<object, MovieHass> {
     if (a === 'edit' && settings) {
       this.original = stateOf(this.hass, settings);
       if (isMissing(this.original)) return this.toast(say('Preset levels are unavailable'));
+      this.editing = this.films;
       this.draft = this.levelsFrom(this.original);
       this.message = '';
       this.redraw();
       return;
     }
-    if (this.draft && settings) {
-      if (a === 'cancel') this.draft = null;
+    if (this.draft) {
+      if (a === 'cancel') {
+        this.draft = null;
+        this.editing = undefined;
+        return this.redraw();
+      }
+      if (!settings || this.incompatible) return;
       if (a === 'film' || a === 'intermission') this.tab = a;
       if (a === 'save') {
         if (this.original !== stateOf(this.hass, settings)) {
@@ -183,7 +204,9 @@ export class Movie extends BaseCard<object, MovieHass> {
         }
         this.pending = true;
         this.redraw();
+        const draft = this.draft;
         const ok = await this.call('input_text', 'set_value', { entity_id: settings, value });
+        if (draft !== this.draft) return;
         this.pending = false;
         if (ok) this.draft = null;
         else this.message = say('Could not save. Try again.');
@@ -221,9 +244,10 @@ export class Movie extends BaseCard<object, MovieHass> {
     if (!hass || !item || settles || item.media_content_id === starter.starting(hass) || !canStart(hass, setup, item)) return;
     const wantsLights = () => this.startLights === 'on' && this.lights.on !== 'film' && canSet(this.lights, 'film');
     const byScript = !!scriptStart(hass, setup, item), { title } = item;
-    const started = await starter.start(hass, setup, item, wantsLights() ? this.films.script : undefined);
+    const signal = homeStore.operationSignal;
+    const started = await starter.start(hass, setup, item, wantsLights() ? this.films.script : undefined, signal);
     // Something else was tapped meanwhile, or the home has other settings by now.
-    if (started === undefined || !this.home.films) return;
+    if (started === undefined || signal.aborted || !this.home.films) return;
     this.toast(started ? say('{title} starts on {tv}', { title, tv: filmTv(this.home)?.name ?? say('TV') }) : say('Could not start {title}', { title }));
     // The home's own script for starting has seen to the lights as well.
     if (started && !byScript && wantsLights()) await this.set('film');
@@ -250,7 +274,7 @@ export class Movie extends BaseCard<object, MovieHass> {
   override render() {
     const { films } = this;
     if (!films) return html`<main><article>${say('This home has no settings for films')}</article></main>`;
-    return html`<main><article>${this.draft ? this.editor(films.lamps, this.draft[this.tab]) : this.menu(films)}</article></main>`;
+    return html`<main><article>${this.draft ? this.editor(this.editing!.lamps, this.draft[this.tab]) : this.menu(films)}</article></main>`;
   }
 
   /** The two presets, a bar for each group of lamps. */
@@ -264,7 +288,8 @@ export class Movie extends BaseCard<object, MovieHass> {
     return html`<header><h2>${say('Preset brightness')}</h2><span>${say('0% turns a light off')}</span></header>
       <nav class="pick pair">${tabs}</nav>
       <fieldset ?inert=${this.pending}>${bars}</fieldset>
-      <nav class="btns pair"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="save" ?disabled=${this.pending}>${
+      <nav class="btns pair"><button class="btn" data-a="cancel">${say('Cancel')}</button><button class="btn go" data-a="save" ?disabled=${
+        this.pending || this.incompatible}>${
         say(this.pending ? 'Saving…' : 'Save both')}</button></nav>
       <footer role="status">${this.message || say('Saving updates both presets without changing the lights.')}</footer>`;
   }
@@ -282,8 +307,10 @@ export class Movie extends BaseCard<object, MovieHass> {
   /** The home's drawing of the room, its lamps glowing as they do, or a bar for each group. */
   private picture({ artwork, lamps }: Films, levels: (number | null)[]) {
     if (!artwork) {
-      return html`<div class="bars">${lamps.map(({ name, icon = 'mdi:lightbulb' }, i) =>
-        html`<span>${haIcon(icon)}${name}<i style="--p:${levels[i] ?? 0}%"></i></span>`)}</div>`;
+      return html`<div class="bars"><small>${say('The lights now')}</small>${lamps.map(({ name, icon = 'mdi:lightbulb' }, i) => {
+        const level = levels[i];
+        return html`<span>${haIcon(icon)}${name}<i style="--p:${level ?? 0}%"></i><b>${level == null ? '–' : level ? percent(level) : say('Off')}</b></span>`;
+      })}</div>`;
     }
     const vars = lamps.map(({ id }, i) => {
       const part = (levels[i] ?? 0) / 100;
@@ -325,9 +352,11 @@ export class Movie extends BaseCard<object, MovieHass> {
     ${filmCss}
     ${shelfCss}
     .bars{display:grid;gap:${px(10)};margin-top:${px(16)}}
-    .bars span{display:grid;grid-template-columns:${px(24)} minmax(${px(80)},auto) 1fr;align-items:center;gap:${px(12)};font-size:${TYPE.words};
+    .bars span{display:grid;grid-template-columns:${px(24)} minmax(${px(80)},auto) 1fr minmax(${px(38)},auto);align-items:center;
+        gap:${px(12)};font-size:${TYPE.words};
         --mdc-icon-size:${px(20)}}
     .bars ha-icon{color:${SOFT}}
+    .bars b{font-size:${TYPE.small};font-weight:600;text-align:right}
     .bars i{height:${px(8)};border-radius:${px(4)};background:linear-gradient(90deg,#ffb95e var(--p),#ffffff24 var(--p))}
     .row[role=switch]{display:flex;align-items:center;justify-content:space-between;min-height:${px(44)};font-size:${TYPE.words};--mdc-icon-size:${px(34)}}
     .row[aria-checked=true] ha-icon{color:${SKY}}

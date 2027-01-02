@@ -2,7 +2,7 @@
 
 import { buttonCss } from '../../ui/button.ts';
 import { selectorCss } from '../../ui/selector.ts';
-import { BLINK, cardCss, dangerCss, headerCss, listCss, LOOSE, px, screenCss, sheetCss, toastCss, u } from '../../ui/styles.ts';
+import { BLINK, CARD, cardCss, dangerCss, headerCss, listCss, LOOSE, PANEL, px, screenCss, sheetCss, toastCss, u } from '../../ui/styles.ts';
 
 export const pageCss = [
   // Page
@@ -25,13 +25,24 @@ export const pageCss = [
   .head .sum .s2{font-size:calc(clamp(13px,1.6vmin,17px)*var(--calm));animation:sfade .7s ease}
   .head button.s1{align-self:start;max-width:100%;text-align:left;white-space:normal;line-height:inherit}
   button.s1 span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  button.s1 .short,:host(.compact) button.s1 .whole{display:none}
+  :host(.compact) button.s1 .short{display:-webkit-box}
+  :host(.compact) .head button.s1 span{-webkit-line-clamp:3}
   #alc{position:relative}
   #alc .gear{position:absolute;right:-3px;bottom:-2px;display:grid;padding:2px;border-radius:50%;background:#14243b;color:#dceeff}
   #alc .gear ha-icon{--mdc-icon-size:14px}
   .head .chips{flex:1 1 0;display:flex;justify-content:flex-end}
   .head .chips .btn{font-size:calc(${px(15)}*var(--calm))}
   .panels{flex:none;flex-wrap:nowrap}
-  .panels>button{gap:${px(8)};min-width:${px(44)};padding:0 clamp(12px,1.2vw,20px)}
+  .panels>button{flex:1 1 auto;gap:${px(8)};min-width:${px(44)};padding:0 clamp(12px,1.2vw,20px)}
+  .panels>button[hidden]{display:none}
+  .more-tabs{position:fixed;inset:auto;box-sizing:border-box;margin:0;padding:${px(6)};overflow:hidden auto;overscroll-behavior:contain;
+    color:inherit;${CARD};background:${PANEL}}
+  .more-tabs::backdrop{background:#04081466}
+  .more-tabs .pick{background:none;box-shadow:none}
+  .more-tabs .pick>button{justify-content:flex-start;min-width:min(100%,${px(180)});min-height:max(48px,${px(48)});padding:${px(6)} ${px(16)};
+    text-align:left;white-space:normal}
+  .more-tabs span{min-width:0;overflow-wrap:anywhere}
   .low,.menu{display:none}
   :host(.stuck) .menu{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 -6px 0 -5px;border-radius:50%;--mdc-icon-size:24px}
   .menu:active{background:#ffffff18}

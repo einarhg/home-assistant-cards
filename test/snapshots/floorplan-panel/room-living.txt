@@ -34,7 +34,9 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
@@ -484,7 +486,10 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet open">
 <div id="sh-head" class="sh-head">
@@ -501,7 +506,7 @@
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
 <button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div></div>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="All lights · Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span></div></div>
 <div class="scn" aria-label="Scenes" role="group">
 <button class="btn" data-e="scene.demo_living_room_chill_2" data-light="scene">Chill</button>
 <button class="btn" data-e="scene.demo_living_room_energize" data-light="scene">Energize</button>
@@ -540,9 +545,9 @@
 <div class="k">
 <ha-icon icon="mdi:speaker"></ha-icon>Lounge · Nothing playing</div>
 <div class="btns">
-<button class="btn" aria-label="Play or pause" data-act="spk" data-e="media_player.demo_lounge_audio">
+<button class="btn" aria-label="Lounge: Play or pause" data-act="spk" data-e="media_player.demo_lounge_audio">
 <ha-icon icon="mdi:play"></ha-icon></button>
-<button class="btn quiet" data-act="more" data-e="media_player.demo_lounge_audio">More</button></div></div></div>
+<button class="btn quiet" aria-label="More about Lounge" data-act="more" data-e="media_player.demo_lounge_audio">More</button></div></div></div>
 <div class="sec">
 <button class="btn" data-act="cleanroom" data-id="12" data-robot="robot">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room</button></div></div></div>
@@ -560,7 +565,7 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">Living room lights off</div>
 [1] data-act=close ""
-  tap 1: html -60 +5 5bc27d29
+  tap 1: html -60 +5 6bd7c26b
     - <polygon id="fl-1" class="floor occ sel" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     + <polygon id="fl-1" class="floor occ" data-room="1" points="330,390 620,390 620,780 330,780"></polygon>
     - <div id="rc1" class="rchip occ sel" data-room="1" role="button" style="left:37.109%;top:77.292%" tabindex="0">
@@ -616,7 +621,7 @@
     - <div id="toast" class="toast" role="status"></div>
     + <div id="toast" class="toast on" role="status">The vacuum was asked to clean the living room</div>
 [16] slide data-n=all data-light=bar "All lights 51%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -20 +20 92895b97
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7","light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2","light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3","light.demo_hue_color_lamp_3","light.demo_tv_backlight","light.demo_lava_lamp"],"brightness_pct":67}; button text "All lights 67%"; html -20 +20 5c1d5a95
     - <div id="plan" class="plan" style="width: 939px; height: 704.25px;">
     + <div id="plan" class="plan live" style="width: 939px; height: 704.25px;">
     - <image id="lm0" class="lm" height="960" opacity="0" preserveAspectRatio="none" width="1280" x="0.5" y="0.5"></image>

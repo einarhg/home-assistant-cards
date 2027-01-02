@@ -37,6 +37,13 @@ export function say<T extends Exclude<Text, Counted>>(text: T, ...[values]: Fill
   return fill(wordsFor(text), values);
 }
 
+/** What `make` says without the home's own words: for a text that leaves the home. */
+export function saidPlainly<T>(make: () => T): T {
+  const before = page;
+  page = { ...before, own: {} };
+  try { return make(); } finally { page = before; }
+}
+
 /** The parts of a text that is filled in with more than words, such as a link. For a template: ${sayParts('Read {guide}.', { guide: link })}. */
 export function sayParts<T extends Exclude<Text, Counted>>(text: T, values: Readonly<Record<Holes<T>, unknown>>): unknown[] {
   const given: Readonly<Record<string, unknown>> = values;

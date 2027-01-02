@@ -34,7 +34,9 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button aria-current="page" data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
@@ -504,15 +506,18 @@
 <circle cx="32" cy="32" fill="none" r="26" stroke="#4ade80" stroke-dasharray="163.4 163.4" stroke-linecap="round" stroke-width="6" transform="rotate(-90 32 32)"></circle>
 <text fill="#fff" font-size="15" font-weight="600" text-anchor="middle" x="32" y="37">100</text>
 <text fill="#fff" font-size="7" opacity=".7" text-anchor="middle" x="32" y="47">%</text></svg></div>
-<div class="cl-what"><span>Tap rooms on the map</span></div><small>Mode changes immediately</small>
+<div class="cl-job">
+<div class="cl-what"><span>Tap rooms on the map</span></div>
+<div class="cl-go">
+<button class="btn large go" data-cl="go">
+<ha-icon icon="mdi:play"></ha-icon>Clean everywhere</button></div></div>
+<div class="cl-how">
+<div><b>How to clean</b><small>Mode changes immediately</small></div>
 <div class="pick" aria-label="How to clean" role="group">
 <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep">Vacuum</button>
 <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Mop">Mop</button>
 <button aria-pressed="false" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Mop">Both</button>
-<button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div>
-<div class="cl-go">
-<button class="btn large go" data-cl="go">
-<ha-icon icon="mdi:play"></ha-icon>Clean everywhere</button></div>
+<button aria-pressed="true" data-cl="mode" data-e="select.demo_robot_sweep_mop_type" data-v="Sweep Before Mopping">Vac → mop</button></div></div>
 <div class="cl-more">
 <button class="btn" data-cl="settings">
 <ha-icon icon="mdi:tune-variant"></ha-icon>Settings</button>
@@ -521,7 +526,7 @@
 <button class="btn" data-cl="parts">
 <ha-icon icon="mdi:wrench"></ha-icon>Upkeep</button></div></div>
 <div id="chore-wash" class="cl">
-<dashboard-laundry-panel></dashboard-laundry-panel></div>
+<dashboard-laundry-panel lang="en"></dashboard-laundry-panel></div>
 <div id="device-tab" class="card rc dt"></div>
 <div id="media-deck" class="card"></div>
 <div id="media-film"></div></div></div></div>
@@ -533,7 +538,10 @@
 <button data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button aria-current="page" data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>
@@ -543,7 +551,7 @@
 <button class="btn round x" aria-label="Close" data-act="wclose">
 <ha-icon icon="mdi:close"></ha-icon></button>
 <div id="wbox" class="wbox">
-<dashboard-robot-panel embedded=""></dashboard-robot-panel></div></div></div>
+<dashboard-robot-panel embedded="" lang="en"></dashboard-robot-panel></div></div></div>
 <div id="sky" class="sky"></div>
 <div id="toast" class="toast" role="status"></div>
 

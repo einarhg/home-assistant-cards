@@ -9,6 +9,7 @@ import type { FloorSettings, Settings } from '../../../home/settings.ts';
 import { html, svg } from '../../../ui/html.ts';
 import type { Html } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
+import { optionHtml } from '../../../ui/option.ts';
 import type { Fields } from '../fields/fields.ts';
 import type { FormField } from '../form.ts';
 import type { SetupHass } from '../inventory.ts';
@@ -68,6 +69,21 @@ export abstract class Mode {
   handles(): readonly Handle[] { return []; }
   /** What is drawn over the plan. `size`: how large a mark is. */
   svg(_size: number): Html | '' { return ''; }
+  /** What was picked is still there: something else may have been changed meanwhile. */
+  get isPicked() { return this.handles().some(({ key }) => key === this.picked); }
+
+  /** Everything of this kind in a list, for what is too small for a finger or lies below something else. `options`: the key and the name of each. */
+  protected listHtml(options: readonly (readonly [key: string, name: string])[], picked = this.picked) {
+    const names = options.map(([, name]) => name);
+    // Two of a name are told apart by their number, as they are in the list.
+    const nameOf = (name: string, i: number) => (names.indexOf(name) === names.lastIndexOf(name) ? name
+      : `${name} (${names.slice(0, i + 1).filter((one) => one === name).length})`);
+    return options.length ? html`<div class="room"><label>${say('Or pick it from the list')}<select name="pick">${
+      optionHtml('', say('Choose one'), !options.some(([key]) => key === picked))}${
+      options.map(([key, name], i) => optionHtml(key, nameOf(name, i), key === picked))}</select></label></div>` : '';
+  }
+  /** What can be picked here, as a list, for a drawing that has all the room. */
+  list(): Html | '' { return ''; }
   /** What is asked below the plan. */
   abstract html(size: number): Html;
   act(_data: DOMStringMap): boolean { return false; }

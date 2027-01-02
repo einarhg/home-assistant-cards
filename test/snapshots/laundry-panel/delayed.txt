@@ -25,8 +25,9 @@
 <div class="vt" data-a="info" data-e="sensor.demo_washing_machine_operation_state" role="button" tabindex="0">
 <div class="sub">Laundry · 3 cycles</div>
 <div class="big" style="color:#9aa6c0">Delayed start</div>
-<div class="sub">Drum clean 70°</div></div></div><span class="lbl">Program</span>
-<select data-sel="select.demo_washing_machine_selected_program" data-w="washer" disabled="">
+<div class="sub">Drum clean 70°</div></div></div>
+<label class="lbl" for="pick-select.demo_washing_machine_selected_program">Program</label>
+<select id="pick-select.demo_washing_machine_selected_program" aria-label="Washer: Program" data-sel="select.demo_washing_machine_selected_program" data-w="washer" disabled="">
 <option value="laundrycare_washer_program_automatic30_auto30_auto30">Auto 30°</option>
 <option value="laundrycare_washer_program_cotton_cotton_cotton">Cotton</option>
 <option value="laundrycare_washer_program_darkwash_darkwash_darkwash">Dark wash</option>
@@ -45,14 +46,18 @@
 <option value="laundrycare_washer_program_super153045_super1530_super1530">Super 15-45 min</option>
 <option value="laundrycare_washer_program_waterproofidos_waterproofidos_waterproofidos">Waterproof</option>
 <option value="laundrycare_washer_program_wool_wool_wool">Wool</option></select>
+<details class="finer">
+<summary>Temperature 70°C (fixed) · Spin 1200 rpm</summary>
 <div class="grid2">
-<div><span class="lbl">Temperature</span>
-<select data-sel="select.demo_washing_machine_washing_temperature" data-w="washer" disabled="">
+<div>
+<label class="lbl" for="pick-select.demo_washing_machine_washing_temperature">Temperature</label>
+<select id="pick-select.demo_washing_machine_washing_temperature" aria-label="Washer: Temperature" data-sel="select.demo_washing_machine_washing_temperature" data-w="washer" disabled="">
 <option disabled="" selected="" value="">70°C (fixed)</option></select></div>
-<div><span class="lbl">Spin</span>
-<select data-sel="select.demo_washing_machine_spin_speed" data-w="washer" disabled="">
+<div>
+<label class="lbl" for="pick-select.demo_washing_machine_spin_speed">Spin</label>
+<select id="pick-select.demo_washing_machine_spin_speed" aria-label="Washer: Spin" data-sel="select.demo_washing_machine_spin_speed" data-w="washer" disabled="">
 <option value="rpm1000">1000 rpm</option>
-<option selected="" value="rpm1200">1200 rpm</option></select></div></div><span class="note">Settings are locked while it is running</span>
+<option selected="" value="rpm1200">1200 rpm</option></select></div></div></details><span class="note">Settings are locked while it is running</span>
 <div class="wctl">
 <button class="btn" data-a="wpause" data-w="washer">
 <ha-icon icon="mdi:pause"></ha-icon>Pause</button>

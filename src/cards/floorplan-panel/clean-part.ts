@@ -199,8 +199,7 @@ export class CleanPart {
     const here = vacuum && state?.cleaning ? card.roomOf(vacuum) : undefined;
     this.markRooms(this.open && here ? this.zoneOf[here.id] : undefined);
     if (!this.open) return;
-    const appliances = devicesOf(card.home, 'appliance');
-    if (appliances.length) this.washers ??= createLaundryPanel(appliances);
+    if (devicesOf(card.home, 'appliance').length) this.washers ??= createLaundryPanel();
     if (this.washers) this.washers.hass = card.hass;
     card.fill('chore-wash', html`${this.washers}`);
     card.fill('chore-vac', vacuum && state ? this.vacuumHtml(vacuum, state, busy, here) : nothing);
@@ -259,9 +258,9 @@ export class CleanPart {
         ${batteryRing(robot.battery, robot.charging)}</div>
       ${late ? html`<div class="cl-what busy" role="status"><span>${say('No reaction yet')}</span>
         <button class="btn quiet" data-cl="details">${say('Details')}</button></div>` : ''}
-      ${what ? html`<div class="cl-what${waiting ? '' : ' busy'}"><span>${what}</span>${clear}</div>` : ''}
+      <div class="cl-job">${what ? html`<div class="cl-what${waiting ? '' : ' busy'}"><span>${what}</span>${clear}</div>` : ''}
+        <div class="cl-go">${this.buttonsHtml(vacuum, robot, start)}</div></div>
       ${waiting ? this.modeHtml(vacuum) : ''}
-      <div class="cl-go">${this.buttonsHtml(vacuum, robot, start)}</div>
       ${this.moreHtml(vacuum)}`;
   }
 
@@ -283,7 +282,7 @@ export class CleanPart {
     ];
   }
 
-  /** How to clean: vacuum, mop or both. */
+  /** How to clean: vacuum, mop or both. The robot has it at once, unlike the rooms above, which wait for the button that starts. */
   private modeHtml(vacuum: Vacuum) {
     const mode = moduleOf(vacuum).choices(this.card.hass, vacuum).find(({ how }) => how);
     if (!mode?.options.length) return '';
@@ -292,7 +291,8 @@ export class CleanPart {
       const on = value === current;
       return html`<button aria-pressed=${on} data-cl="mode" data-e=${mode.id} data-v=${value}>${label}</button>`;
     });
-    return html`<small>${say('Mode changes immediately')}</small><div class="pick" role="group" aria-label=${say('How to clean')}>${options}</div>`;
+    return html`<div class="cl-how"><div><b>${say('How to clean')}</b><small>${say('Mode changes immediately')}</small></div>
+      <div class="pick" role="group" aria-label=${say('How to clean')}>${options}</div></div>`;
   }
 
   /** Its settings, dock and upkeep, as far as it has them. */

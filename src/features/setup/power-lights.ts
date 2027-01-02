@@ -20,9 +20,12 @@ export function lampsOfRoom(hass: HassStates & Pick<Surroundings, 'areas'>, sett
 
 /** The lights that the button leaves alone, after a lamp was taken out or put back (`goes`). */
 export function apartWith(hass: HassStates, apart: readonly string[], lights: readonly string[], goes: boolean) {
-  const bulbs = lightMembers(hass, lights);
-  const others = apart.filter((id) => !lightMembers(hass, [id]).some((bulb) => bulbs.includes(bulb)));
-  return goes ? others : [...others, ...lights];
+  const bulbs = new Set(lightMembers(hass, lights));
+  const others = apart.flatMap((id) => {
+    const members = lightMembers(hass, [id]);
+    return members.some((member) => bulbs.has(member)) ? members.filter((member) => !bulbs.has(member)) : [id];
+  });
+  return [...new Set(goes ? others : [...others, ...lights])];
 }
 
 /** A tick for each lamp. A room with one lamp has nothing to choose, unless it is taken out and may come back. */
@@ -36,7 +39,7 @@ export function powerLightsHtml(hass: HassStates, { lamps, apart }: LightRow) {
         <span>${lamp.name}</span><small>${say(na ? 'Offline' : on ? 'On' : 'Off')}</small></label>`;
     })}
     ${lamps.length ? '' : html`<p class="note">${say('No light goes with it now, so the room has no power button. Each light has its own.')}</p>`}
-    <p>${say('One that you switch off here keeps a button of its own, such as an aquarium or a Christmas tree.')}</p></fieldset>`;
+    <p>${say('Lights you turn off here keep a button of their own.')}</p></fieldset>`;
 }
 
 export const powerLightsCss = `

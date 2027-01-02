@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import type { Settings } from '../../config/load.mts';
+import { roomlessDetectors } from '../fixtures/room-panel.mts';
 import { CAST } from '../states.mts';
-import { fitsPanel, fitsPhone, inNoTime, rollingTap, setState, SMOKE } from './common.mts';
+import { fitsPanel, fitsPhone, inNoTime, leaveHolding, rollingTap, setState, SMOKE } from './common.mts';
 import type { Behavior } from './common.mts';
 
 export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'movie', 'movie-shelf', 'movie-shelf-lights', 'music-playing', 'music-stop', 'music-plex', 'townhouse-bedroom', 'bedroom', 'bedroom-busy', 'covers', 'alarm', 'alarm-simple'].map(fitsPanel),
@@ -198,6 +199,16 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     const player = { kind: 'player', id: 'speaker', name: 'Speaker', entity: 'media_player.demo_lounge_audio' };
     await show({ version: 2, rooms: {}, devices: [player] });
     await page.getByText('This home has no rooms in its settings').click();
+    for (const detector of roomlessDetectors) {
+      await show({ version: 2, rooms: {}, devices: [player, detector] });
+      await setState(page, SMOKE, 'on');
+      await page.locator('.danger[role=alert]').waitFor();
+      await show({ version: 2, rooms: { den: { name: 'Den' } }, devices: [player, detector] });
+      await show({ version: 2, rooms: {}, devices: [player, detector] });
+      await page.locator('.danger').waitFor();
+      await setState(page, SMOKE, 'off');
+      assert.equal(await page.locator('.danger').count(), 0);
+    }
     await show(await page.evaluate(() => window.settings), { page: 'music' });
     await page.locator('.pl.page .pl-t').click();
     await show(undefined);
@@ -389,6 +400,7 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     }, { id, state, attributes });
     await page.locator('[data-a=edit]').click();
     await page.locator('[data-group=floor]').press('End');
+    await page.evaluate(() => window.changeHome({ 'rooms.kitchen.name': 'Galley' }));
     await set('sun.sun', 'above_horizon', { elevation: 30 }); // another sky, so the page is drawn again
     assert.equal(await page.locator('[data-group=floor] .lvb-v').textContent(), '100%');
     await set(SMOKE, 'on');
@@ -396,20 +408,55 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     assert.deepEqual(await page.evaluate(() => window.calls), []);
   },
 }, {
+  name: 'a dial that leaves the page while it is held sets nothing when it is back', scenario: 'home-now',
+  async check(page) {
+    await leaveHolding(page, '.hit', 'there');
+    await page.waitForTimeout(700); // a target is sent after a moment
+    assert.deepEqual(await page.evaluate(() => window.calls), []);
+  },
+}, {
+  name: 'the sky stays while the pages change, and a page that comes back is the one that was there, with what is new', scenario: 'home-busy',
+  async check(page) {
+    await page.evaluate(() => window.changeHome({ 'home.background_style': 'abstract' }));
+    await page.locator('.weather-sky canvas,.weather-sky .gliding').first().waitFor({ state: 'attached' });
+    const parts = await page.evaluateHandle(() => {
+      const { root } = window.testCard();
+      return { sky: root.querySelector('.weather-sky'), picture: root.querySelector('.weather-sky')!.querySelector('canvas,.gliding'), bar: root.querySelector('#lsl') };
+    });
+    await page.locator('.lamps').click();
+    await page.locator('.lgrid').waitFor();
+    assert.equal(await page.locator('#lsl').count(), 0);
+    await page.evaluate(() => {
+      const { card } = window.testCard(), { hass } = card;
+      card.hass = { ...hass, states: Object.fromEntries(Object.entries(hass.states).map(([id, state]) => [id, id.startsWith('light.') && state ? { ...state, state: 'off' } : state])) };
+    });
+    await page.locator('.back').click();
+    await page.locator('#lsl').waitFor();
+    assert.deepEqual(await parts.evaluate(({ sky, picture, bar }) => {
+      const { root } = window.testCard();
+      return [sky === root.querySelector('.weather-sky'), !!picture?.isConnected, bar === root.querySelector('#lsl')];
+    }), [true, true, true]);
+    assert.equal(await page.locator('#lsl .lvb-v').textContent(), 'Off');
+  },
+}, {
   name: 'a drag cannot suppress a smoke alert', scenario: 'home-phone',
   async check(page) {
     const box = (await page.locator('#lsl').boundingBox())!;
     await page.mouse.move(box.x+30,box.y+10);
     await page.mouse.down();
+    assert.equal(await page.locator('#lsl.drag').count(), 1);
     await page.evaluate(() => {
       const {card} = window.testCard();
+      const bar = card.shadowRoot!.querySelector('#lsl')!;
       card.remove();
+      if (bar.classList.contains('drag')) throw new Error('Disconnected panel retained its slider drag');
       document.body.append(card);
       const h = card.hass;
       card.hass = {...h,states:{...h.states,'binary_sensor.demo_smoke_detector_smoke':{state:'on'}}};
     });
     await page.mouse.up();
     assert.equal(await page.locator('.danger').count(),1);
+    assert.deepEqual(await page.evaluate(() => window.calls), []);
   },
 }, {
   name: 'a mistake in the settings leaves the panel as it is, and the page says so until it is mended', scenario: 'home-now',
@@ -464,8 +511,15 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     await page.setViewportSize({ width: 667, height: 319 });
     await more.waitFor();
     assert.deepEqual(await small(), []);
-    const cut = () => page.locator('.root button').evaluateAll((all) => all.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)
-      .map((el) => el.textContent!.trim()));
+    // The place around a small button that takes a tap too is nothing that somebody sees.
+    const cut = () => page.locator('.root button').evaluateAll((all) => {
+      const only = document.createElement('style');
+      only.textContent = 'button::before{content:none!important}';
+      (all[0]!.getRootNode() as ShadowRoot).append(only);
+      const found = all.filter((el) => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent!.trim());
+      only.remove();
+      return found;
+    });
     assert.deepEqual(await cut(), [], 'what is in a button fits in it');
     assert.equal(await page.locator('.root').evaluate((el) => el.scrollHeight > el.clientHeight + 1), false, 'nothing is cut off');
     const kept = await page.locator('.root .act button').evaluateAll((all) => all.map((el) => el.querySelector('span')!.textContent));
@@ -511,10 +565,13 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
 }, {
   name: 'a page opened while Home Assistant is silent, or its settings have a mistake, has the home from before, private modules too', scenario: 'home-now',
   async check(page) {
-    const states = await page.evaluate(async () => {
+    const user = { id: 'resident', is_admin: false };
+    const states = await page.evaluate(async (user) => {
+      const { card } = window.testCard();
+      card.hass = { ...card.hass, user };
       await window.changeHome({ modules: { own: 'export default () => ({});' } });
       return window.testCard().card.hass.states;
-    });
+    }, user);
     const settings = await page.evaluate(() => window.settings) as Settings;
     const buttons = await page.locator('button').count();
     assert.ok(buttons > 5);
@@ -522,14 +579,14 @@ export const roomPanel: Behavior[] = [...['home-now', 'home-busy', 'lights', 'mo
     slip.rooms.living!.light = 'kitchen';
     for (const answer of [null, slip]) {
       await page.goto(page.url());
-      await page.evaluate(({ states, answer }) => {
+      await page.evaluate(({ states, answer, user }) => {
         window.settings = answer;
-        const hass = window.makeHass(states);
+        const hass = window.makeHass(states, { user });
         const card = document.createElement('room-panel-card') as ReturnType<typeof window.testCard>['card'];
         card.hass = answer ? hass : { ...hass, callWS: () => Promise.reject(new Error('timeout')) };
         card.setConfig({ page: 'home' });
         document.body.append(card);
-      }, { states, answer });
+      }, { states, answer, user });
       await page.waitForFunction((count) => document.body.firstElementChild?.shadowRoot?.querySelectorAll('button').length === count, buttons, { timeout: 5000 });
       const notice = page.locator('.home-cards-notice span');
       assert.match(await notice.textContent() ?? '', answer ? /mistake/ : /last working settings/);

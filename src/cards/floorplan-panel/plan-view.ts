@@ -17,6 +17,7 @@ import type { Html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { nameHtml } from '../../ui/room-name.ts';
 import { badgesHtml } from './badges.ts';
+import { cameraCones } from './camera-cones.ts';
 import type { PlanModel } from './model.ts';
 
 type Door = Floor['doors'][number];
@@ -154,4 +155,5 @@ function overlayHtml(model: PlanModel, only: Overlay) {
 }
 
 export const planHtml = (model: PlanModel, over: Overlay = 'all') =>
-  html`${drawingsHtml(model)}<div class="over" id="over">${overlayHtml(model, over)}</div>`;
+  html`${drawingsHtml(model)}${over === 'all' ? drawing(model, 'camera-cones', cameraCones(model)) : nothing}
+    <div class="over" id="over">${overlayHtml(model, over)}</div>`;

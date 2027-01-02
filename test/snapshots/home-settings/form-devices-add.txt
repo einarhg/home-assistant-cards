@@ -104,6 +104,8 @@
 <ha-icon icon="mdi:speaker"></ha-icon>Speaker</button>
 <button class="btn" data-do="kind" data-kind="tv">
 <ha-icon icon="mdi:television"></ha-icon>TV</button>
+<button class="btn" data-do="kind" data-kind="camera">
+<ha-icon icon="mdi:cctv"></ha-icon>Camera</button>
 <button class="btn" data-do="kind" data-kind="lock">
 <ha-icon icon="mdi:lock"></ha-icon>Lock</button>
 <button class="btn" data-do="kind" data-kind="door">
@@ -126,57 +128,96 @@
 <ha-icon icon="mdi:devices"></ha-icon>Anything else</button></div></div>
 <div class="picker-list" style="--rows:13">
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="0">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Robot vacuum <small>Robot vacuum · Entry · Docked</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Robot vacuum, 1 of 13" data-n="0" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="1">
 <ha-icon icon="mdi:washing-machine"></ha-icon><span>Washer <small>Washer · Laundry · Inactive</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Washer, 2 of 13" data-n="1" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="2">
 <ha-icon icon="mdi:speaker"></ha-icon><span>Lounge <small>Speaker · Living room · Idle</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Lounge, 3 of 13" data-n="2" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="3">
 <ha-icon icon="mdi:speaker"></ha-icon><span>Study <small>Speaker · Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Study, 4 of 13" data-n="3" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="4">
 <ha-icon icon="mdi:television"></ha-icon><span>TV <small>Speaker · Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move TV, 5 of 13" data-n="4" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="5">
 <ha-icon icon="mdi:television"></ha-icon><span>TV <small>TV · Living room · Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move TV, 6 of 13" data-n="5" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="6">
 <ha-icon icon="mdi:lock"></ha-icon><span>Front door <small>Lock · Entry · Unlocked</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Front door, 7 of 13" data-n="6" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="7">
 <ha-icon icon="mdi:door"></ha-icon><span>Front door <small>Sensor of a door · Entry · Off</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Front door, 8 of 13" data-n="7" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="8">
 <ha-icon icon="mdi:smoke-detector"></ha-icon><span>Smoke detector <small>Smoke detector · Hallway · Off</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Smoke detector, 9 of 13" data-n="8" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="9">
 <ha-icon icon="mdi:curtains"></ha-icon><span>Left curtain <small>Curtain or blind · Bedroom · Open</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Left curtain, 10 of 13" data-n="9" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="10">
 <ha-icon icon="mdi:curtains"></ha-icon><span>Right curtain <small>Curtain or blind · Bedroom · Open</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Right curtain, 11 of 13" data-n="10" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="11">
 <ha-icon icon="mdi:hot-tub"></ha-icon><span>Hot tub <small>Hot tub or water heater · Balcony · Not in Home Assistant</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move Hot tub, 12 of 13" data-n="11" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section>
 <section>
+<div class="entry" data-sorts="devices">
 <button class="row" aria-expanded="false" data-do="open" data-n="12">
 <ha-icon icon="mdi:account"></ha-icon><span>person <small>Person · Home</small></span>
-<ha-icon icon="mdi:chevron-down"></ha-icon></button></section></div></div></div>
+<ha-icon icon="mdi:chevron-down"></ha-icon></button>
+<button class="sort" aria-label="Move person, 13 of 13" data-n="12" data-sort="devices" title="Drag it to its place, or use the arrow keys">
+<ha-icon icon="mdi:drag"></ha-icon></button></div></section></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
@@ -194,12 +235,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>

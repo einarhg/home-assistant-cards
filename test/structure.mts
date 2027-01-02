@@ -3,6 +3,7 @@
 // longer needed fails the test too, so the list can only get shorter.
 import { readFileSync, readdirSync } from 'node:fs';
 import { posix } from 'node:path';
+import ts from 'typescript';
 
 /** A folder may import the ones before it, and itself. */
 const LAYERS = ['core', 'home', 'ui', 'devices', 'features', 'cards'];
@@ -28,18 +29,60 @@ const ENTRY = 'home-cards.ts';
 
 export interface Source { path: string; text: string }
 
-const importsOf = ({ path, text }: Source) => [...text.matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)]
-  .map((match) => posix.normalize(posix.join(posix.dirname(path), match[1]!)));
+/** Check layer boundaries for every dependency, and cycles only for eager runtime imports. */
+export function importsOf({ path, text }: Source) {
+  const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest);
+  const edges: { target: string; runtime: boolean }[] = [];
+  function add(specifier: ts.Expression | undefined, runtime: boolean) {
+    if (!specifier || !ts.isStringLiteralLike(specifier) || !specifier.text.startsWith('.')) return;
+    edges.push({ target: posix.normalize(posix.join(posix.dirname(path), specifier.text)), runtime });
+  }
+  function visit(node: ts.Node) {
+    if (ts.isImportDeclaration(node)) {
+      const clause = node.importClause, names = clause?.namedBindings;
+      const types = names && ts.isNamedImports(names) && names.elements.length && names.elements.every((item) => item.isTypeOnly);
+      add(node.moduleSpecifier, !clause?.isTypeOnly && (!!clause?.name || !types));
+    } else if (ts.isExportDeclaration(node)) {
+      const names = node.exportClause;
+      const types = names && ts.isNamedExports(names) && names.elements.length && names.elements.every((item) => item.isTypeOnly);
+      add(node.moduleSpecifier, !node.isTypeOnly && !types);
+    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) add(node.arguments[0], false);
+    else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) add(node.argument.literal, false);
+    ts.forEachChild(node, visit);
+  }
+  visit(file);
+  return edges;
+}
+
+function cycles(graph: Map<string, string[]>) {
+  const done = new Set<string>(), stack: string[] = [], found: string[] = [];
+  function visit(path: string) {
+    if (done.has(path)) return;
+    const start = stack.indexOf(path);
+    if (start >= 0) {
+      found.push('runtime import cycle: ' + [...stack.slice(start), path].join(' -> '));
+      return;
+    }
+    stack.push(path);
+    for (const target of graph.get(path) ?? []) visit(target);
+    stack.pop();
+    done.add(path);
+  }
+  for (const path of graph.keys()) visit(path);
+  return found;
+}
 
 /** Every broken rule, as "file: what is wrong". Paths start in src/. */
 export function problems(sources: Source[]) {
-  const out: string[] = [];
+  const out: string[] = [], graph = new Map<string, string[]>();
   for (const source of sources) {
     const { path, text } = source;
     const [layer = '', folder] = path.split('/');
+    const edges = importsOf(source);
+    graph.set(path, edges.filter(({ runtime }) => runtime).map(({ target }) => target));
     if (path === ENTRY) continue;
     if (!LAYERS.includes(layer)) out.push(`${path}: is in no layer`);
-    for (const target of importsOf(source)) {
+    for (const { target } of edges) {
       const [theirs = '', other] = target.split('/');
       if (LAYERS.indexOf(theirs) > LAYERS.indexOf(layer)) out.push(`${path}: ${layer} must not import ${target}`);
       else if (theirs === layer && APART.includes(layer) && other !== folder && !SHARED.has(target)) {
@@ -61,7 +104,7 @@ export function problems(sources: Source[]) {
     if (lines.length > LONGEST + 1) out.push(`${path}: is longer than ${LONGEST} lines`);
     lines.forEach((line, i) => { if (line.length > WIDEST) out.push(`${path}: line ${i + 1} is longer than ${WIDEST} characters`); });
   }
-  return [...new Set(out)];
+  return [...new Set([...out, ...cycles(graph)])];
 }
 
 /** The project's own source files. */

@@ -2,6 +2,7 @@
 
 import { artworkCss, FURNITURE_LINE } from '../../features/floorplan/artwork-styles.ts';
 import { BULBS_APART } from '../../features/floorplan/lamp-shape.ts';
+import { REACHES } from '../../features/floorplan/reach.ts';
 import { applianceMotionCss } from '../../devices/appliance/index.ts';
 import { breath, breathing, endless, LARGE } from '../../ui/beat.ts';
 import { splitCss } from '../../ui/room-name.ts';
@@ -29,6 +30,7 @@ export const planCss = [
   '.plan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}',
   '.plan>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}',
   '.plan>svg:not(.map){pointer-events:none}',
+  '.camera-cone{opacity:.4;transition:opacity .6s}.camera-cone.act{opacity:1}',
   '.over{position:absolute;inset:0;pointer-events:none;isolation:isolate}',
   // Below the rooms' names, unless it needs somebody
   '.over>:is(.bd:not(.bad,.warn),.spk){z-index:-1}',
@@ -128,6 +130,9 @@ export const fixturesCss = [
   `.bd{width:${k(40)};height:${k(40)};border-radius:${k(13)};display:flex;align-items:center;justify-content:center;
     cursor:pointer;${LABEL};color:${TEXT};
     transition:background .5s,border-color .5s}`,
+  // A small button takes a tap beside it, as far as label-fit.ts has found room.
+  '.over>[data-reach]::before{content:"";position:absolute}',
+  ...REACHES.map((far) => `[data-reach="${far}"]::before{inset:-${far}px}`),
   `.bd ha-icon{--mdc-icon-size:${k(21)}}`,
   `.bd.good{color:${GOOD}}`,
   '.bd.warn{color:#ffb347;border-color:rgba(255,179,71,.6)}',

@@ -2,7 +2,7 @@
 
 import { attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { HassState, HassStates } from '../../core/ha.ts';
-import { cap } from '../../core/text.ts';
+import { cap, compareNames } from '../../core/text.ts';
 import { lampState, lampTarget } from '../../devices/light/lamps.ts';
 import { brightnessPct, canBlink, hasColor, hasColorTemp, lightMembers, showsColor } from '../../devices/light/lights.ts';
 import { nameOf } from '../../devices/light/scenes.ts';
@@ -26,7 +26,7 @@ function shortNames(names: readonly string[]) {
 export function bulbsOf(hass: HassStates | undefined, lights: readonly string[]): Bulb[] {
   const ids = lightMembers(hass, lights).filter((id) => stateObj(hass, id));
   if (!hass || ids.length < 2) return [];
-  const bulbs = ids.map((id) => ({ id, full: nameOf(hass, id) })).sort((a, b) => a.full.localeCompare(b.full, undefined, { numeric: true }));
+  const bulbs = ids.map((id) => ({ id, full: nameOf(hass, id) })).sort((a, b) => compareNames(a.full, b.full));
   const names = shortNames(bulbs.map(({ full }) => full));
   return bulbs.map((bulb, n) => ({ ...bulb, name: names[n]! }));
 }

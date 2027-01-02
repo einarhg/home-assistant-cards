@@ -22,8 +22,8 @@
 <button class="pl-art pic" aria-label="Open the player" data-act="nav" data-path="music" style="background-image:url(&quot;http://cards.test/api/media_player_proxy/media_player.demo_lounge_audio?token=test&quot;)">
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-act="nav" data-path="music">
-<div class="pl-t">Play That Funky Music</div>
-<div class="pl-s">Wild Cherry · Wild Cherry</div></div>
+<div class="pl-t" title="Play That Funky Music">Play That Funky Music</div>
+<div class="pl-s" title="Wild Cherry · Wild Cherry">Wild Cherry · Wild Cherry</div></div>
 <button class="btn round go large" aria-label="Pause" data-pl="pp">
 <svg class="mi" aria-hidden="true" viewBox="0 0 24 24">
 <rect class="f" height="14" rx="1.2" width="3.6" x="6.5" y="5"></rect>

@@ -150,7 +150,15 @@ export class RoomEditor implements SetupForm {
 
   startFrom(source: Settings, keep?: Keep): Conflict[] {
     const { id, original, room } = this, theirs = source.rooms[id], path = `rooms.${id}`;
-    if (id) {
+    if (id && this.leaving) {
+      // Compare the whole effect of removal, including new links and edits to the drawing.
+      const removed = (value: Settings) => differences(value, withoutRoom(value, id));
+      const changed = theirs && !same(removed(this.source), removed(source));
+      if (changed && !keep) return [{ path, mine: undefined, theirs }];
+      this.leaving = !!theirs && !(changed && keep === 'theirs');
+      this.original = theirs ?? {};
+      this.room = { ...this.original };
+    } else if (id) {
       const { settings, conflicts } = theirs ? merge(withoutApart(original), withoutApart(room), withoutApart(theirs), keep, path)
         : { settings: keep === 'mine' ? room : {}, conflicts: this.changed ? [{ path, mine: room, theirs }] : [] };
       if (conflicts.length && !keep) return conflicts;
@@ -166,8 +174,9 @@ export class RoomEditor implements SetupForm {
   /** The ticks that were changed here, on top of the ones there are now. Each light is a choice of its own. */
   private tickAgain(now: string[] | undefined, had: string[] = [], has: string[] = []) {
     if (now) this.room = { ...this.room, lights_apart: now };
-    this.goes(had.filter((id) => !has.includes(id)), true);
-    this.goes(has.filter((id) => !had.includes(id)), false);
+    const before = lightMembers(this.hass, had), after = lightMembers(this.hass, has);
+    this.goes(before.filter((id) => !after.includes(id)), true);
+    this.goes(after.filter((id) => !before.includes(id)), false);
   }
 
   /** What the room has when nothing is picked. */
@@ -218,7 +227,7 @@ export class RoomEditor implements SetupForm {
     const { room, id, hass } = this;
     return html`<div class="room"><div class="gone"><strong>${say('{name} goes from the settings',
       { name: room.name ?? hass.areas?.[room.area ?? '']?.name ?? id })}</strong>
-      <p>${say('Also from the plan, with its lamps there. Nothing changes in Home Assistant, and its devices stay in the settings.')}</p>
+      <p>${say('Also removes it from the plan. Its devices stay.')}</p>
       <button class="btn" data-do="leave">${say('Keep the room')}</button></div></div>`;
   }
 

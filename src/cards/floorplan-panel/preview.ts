@@ -6,6 +6,7 @@ import type { Picture } from '../../features/setup/preview.ts';
 import { draw, html } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import { NAVY, SKY, TEXT } from '../../ui/styles.ts';
+import { still } from '../../ui/still.ts';
 import { GlowPart } from './glow-part.ts';
 import { LabelFit } from './label-fit.ts';
 import { MapPart } from './map-part.ts';
@@ -31,6 +32,7 @@ const css = `${planCss}${fixturesCss}${liveCss}
   .over .rchip{max-width:80%}
   .plan.still *{pointer-events:none;cursor:default}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  :host([still]) *{animation:none!important;transition:none!important}
 `;
 
 export class PlanPreview extends HTMLElement {
@@ -40,7 +42,9 @@ export class PlanPreview extends HTMLElement {
   readonly glow: GlowPart;
   private fit: LabelFit;
   private current?: Picture;
-  private observer = new ResizeObserver(() => this.size());
+  /** In the next frame: what is in it can give it another size at once, which a browser reports as an error. */
+  private observer = new ResizeObserver(() => { cancelAnimationFrame(this.frame); this.frame = requestAnimationFrame(() => this.size()); });
+  private frame = 0;
   get hass() { return this.model.hass; }
   get floor() { return this.model.floor; }
   get home() { return this.model.home; }
@@ -61,7 +65,7 @@ export class PlanPreview extends HTMLElement {
   }
 
   connectedCallback() { this.observer.observe(this); }
-  disconnectedCallback() { this.observer.disconnect(); this.map.reset(); }
+  disconnectedCallback() { this.observer.disconnect(); cancelAnimationFrame(this.frame); this.map.reset(); }
 
   private pick(event: Event) {
     if (!(event.target instanceof Element)) return;
@@ -90,6 +94,7 @@ export class PlanPreview extends HTMLElement {
     // The same plan with something in another place is only changed: a picture of the light that is built anew is empty until it has loaded.
     const same = !!current && floor.id === current.floor.id && room?.id === current.room?.id && !!open === !!current.open;
     this.current = picture;
+    this.toggleAttribute('still', still(this));
     this.model = new PlanModel(readOnly, home, floor, false);
     const { view } = floor;
     if (changed) {

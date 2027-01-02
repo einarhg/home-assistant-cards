@@ -6,13 +6,16 @@ import { say } from '../../core/say.ts';
 import { isWaiting, markEmptied } from '../../devices/appliance/index.ts';
 import { coverCall, coverName, coverPosition } from '../../devices/cover.ts';
 import { runAction } from '../../features/actions/actions.ts';
+import { cameraView } from '../../features/camera/view.ts';
 import { controlFilm } from '../../features/films/player.ts';
 import { toggleLamp } from '../../features/lights/controls.ts';
 import { actionsOn, devicesOf } from '../../home/home.ts';
 import type { Tab } from '../../home/settings.ts';
 import { bindHold } from '../../ui/hold.ts';
 import { openMenu } from '../../ui/menu.ts';
+import { deviceAsks, lessMotion } from '../../ui/still.ts';
 import type { HomeMap } from './card.ts';
+import { backToMap } from './overlay-part.ts';
 import { nameEdge, slidePanel } from './page.ts';
 
 type Control = HTMLElement | SVGElement;
@@ -58,6 +61,7 @@ export function wireActions(card: HomeMap) {
   const actions: Record<string, (el: Control, value: string) => unknown> = {
     overlay: (_el, name) => overlays[name]?.(),
     tab: (_el, tab) => card.tabs.open(tab as Tab),
+    moretabs: (el) => card.tabs.openMore(el),
     cl: (el, value) => card.clean.action(el, value),
     media: (_el, what) => (what === 'film' ? card.media.toggleFilm() : card.media.close()),
     recent: (el, index) => { if (el instanceof HTMLElement) card.media.play(Number(index), el); },
@@ -81,6 +85,10 @@ export function wireActions(card: HomeMap) {
         card.rest.toggle();
         return card.status.draw();
       }
+      if (what === 'motion') {
+        if (!deviceAsks()) lessMotion.toggle();
+        return card.redraw();
+      }
       card.status.close();
       if (what === 'devices') card.overlay.open(card.deviceTab.overlay);
     },
@@ -89,6 +97,15 @@ export function wireActions(card: HomeMap) {
       card.showRoom(id);
       const heater = devicesOf(card.home, 'heater').find((h) => h.room?.id === id && h.manual_reset);
       if (heater) card.sheet.meters.open(heater);
+    },
+    camera: (_el, id) => {
+      const camera = devicesOf(card.home, 'camera').find(device => device.id === id);
+      if (!camera) return;
+      root.getElementById('root')?.scrollTo({ top: 0 });
+      const view = cameraView(camera, () => card.hass, () => card.overlay.draw());
+      card.overlay.open({
+        name: 'over-camera', title: () => camera.name, html: () => view.html(backToMap()), closed: view.close,
+      });
     },
     heater: (_el, id) => {
       const heater = devicesOf(card.home, 'heater').find((h) => h.id === id && h.manual_reset);

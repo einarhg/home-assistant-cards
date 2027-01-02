@@ -1,5 +1,6 @@
 // One photo after the other, in no order, and none twice before all of them were there. It goes on until it is stopped.
 
+import { viewerScope } from '../../core/ha.ts';
 import { KeptList } from '../../core/kept-list.ts';
 import type { MediaItem } from '../../core/media.ts';
 import { MINUTE } from '../../core/time.ts';
@@ -15,11 +16,13 @@ const CUT = 0.3;
 interface Slide { id: string; image: HTMLImageElement; fills: boolean }
 
 /** Loaded, and ready to show at once. */
-async function load(hass: PhotoHass, photo: MediaItem) {
+async function load(hass: PhotoHass, photo: MediaItem, current: () => boolean) {
+  const url = await photoUrl(hass, photo);
+  if (!current()) return;
   const image = new Image();
   image.alt = '';
   image.draggable = false;
-  image.src = await photoUrl(hass, photo);
+  image.src = url;
   await image.decode();
   return image;
 }
@@ -39,6 +42,9 @@ export class Slideshow {
   private turning = false;
   private failed = 0;
   private revision = 0;
+  private connection: unknown;
+  private viewer = '';
+  private folder = '';
 
   /** `changed` runs with each new photo, and when there is none any more. `frame`: what they are shown in. */
   constructor(frame: HTMLElement, changed: () => void) {
@@ -52,13 +58,24 @@ export class Slideshow {
 
   /** Goes with every update while photos should show. */
   run(hass: PhotoHass & { connection?: unknown }, folder: string) {
+    const connection = hass.connection ?? hass.callWS, viewer = viewerScope(hass);
+    if (connection !== this.connection || viewer !== this.viewer || folder !== this.folder) {
+      this.stop();
+      this.list.reset();
+      this.seen.clear();
+      this.connection = connection;
+      this.viewer = viewer;
+      this.folder = folder;
+    }
     this.hass = hass;
     this.running = true;
-    this.list.connect([hass.connection ?? hass.callWS, folder], () => openFolder(hass, folder).then(({ photos }) => photos));
+    this.list.connect([connection, viewer, folder], () => openFolder(hass, folder).then(({ photos }) => photos));
     this.begin();
   }
 
+  /** Which photos there are, and which of them were there, stays for the next time with the same viewer and folder. */
   stop() {
+    if (!this.running) return;
     this.revision++;
     this.running = this.turning = false;
     clearTimeout(this.timer);
@@ -99,8 +116,8 @@ export class Slideshow {
     const photo = document.hidden ? undefined : this.next();
     if (photo && photo.media_content_id !== this.slides[this.top]?.id) {
       try {
-        const image = await load(this.hass!, photo);
-        if (revision !== this.revision) return;
+        const image = await load(this.hass!, photo, () => revision === this.revision);
+        if (!image || revision !== this.revision) return;
         this.put(photo.media_content_id, image);
         this.failed = 0;
       } catch {
@@ -109,7 +126,7 @@ export class Slideshow {
         wait = Math.min(EACH, 1000 * 2 ** this.failed++);
       }
     }
-    this.timer = setTimeout(() => void this.turn(), wait);
+    if (revision === this.revision) this.timer = setTimeout(() => void this.turn(), wait);
   }
 
   private put(id: string, image: HTMLImageElement) {

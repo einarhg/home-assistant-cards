@@ -28,6 +28,16 @@ function readVersion(tag: string): Version | undefined {
   return major === undefined ? undefined : { major: Number(major), minor: Number(minor), patch: Number(patch), test: test === undefined ? undefined : Number(test) };
 }
 
+/** The publication checks use the same grammar as the local release command. */
+export function releaseKind(tag: string, tested: string, built: string, target: string, main: string) {
+  const version = readVersion(tag);
+  if (!version) throw new Error('Invalid release tag');
+  if (!tested || tested !== built || built !== target) throw new Error('The tag and checkout must point to the tested commit');
+  if (version.test !== undefined) return '--prerelease';
+  if (main !== built) throw new Error('Only the current tip of main can be published');
+  return '--latest';
+}
+
 /** The newest version among these tags that isn't a test. */
 function newestOf(tags: readonly string[]) {
   const versions = tags.flatMap((tag) => readVersion(tag) ?? []).filter(({ test }) => test === undefined);

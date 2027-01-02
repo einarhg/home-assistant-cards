@@ -114,3 +114,29 @@ test('a Home Assistant without that list keeps working', async () => {
   update.connect({ subscribeMessage: () => Promise.reject(new Error('unknown command')) });
   await new Promise((resolve) => { setImmediate(resolve); });
 });
+
+test('a check of newer cards that began with another connection reloads nothing', async (t) => {
+  const answer = Promise.withResolvers<boolean>();
+  let reloads = 0, asked = 0;
+  t.mock.timers.enable({ apis: ['setInterval'] });
+  const update = new SelfUpdate({ own: OLD, watch() {}, untouched: () => UNTOUCHED, editing: () => false, broken: () => false, remember: () => true, remembered: () => null,
+    has: () => { asked++; return answer.promise; }, reload() { reloads++; } });
+  update.add({ unsaved: false });
+  const connection = () => {
+    let tell: (changes: unknown) => void = () => {};
+    return { subscribeMessage: (listener: typeof tell) => { tell = listener; return undefined; }, news: () => tell([{ change_type: 'updated', item: { url: NEW } }]) };
+  };
+  const one = connection(), two = connection();
+  const settle = () => new Promise<void>((resolve) => { setImmediate(resolve); });
+  update.connect(one);
+  one.news();
+  update.connect(two);
+  answer.resolve(true);
+  await settle();
+  t.mock.timers.tick(LOOK);
+  await settle();
+  assert.deepEqual([asked, reloads], [1, 0]);
+  two.news();
+  await settle();
+  assert.equal(reloads, 1, 'the newer connection says so itself');
+});

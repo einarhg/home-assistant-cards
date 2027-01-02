@@ -147,7 +147,7 @@ test('a button gets a name, a script and a place among the others, without touch
   assert.deepEqual(form.settings().actions![0], { name: 'Night', run: 'script.night', message: 'Sleep well', rooms: ['living'], confirm: true, show: ['room-panel'] });
   tick(form, 'actions/0/show', 'map', true);
   assert.ok(!('show' in form.settings().actions![0]!), 'on every screen is what it is without saying so');
-  form.act({ do: 'down', n: '0' });
+  form.act({ do: 'sort', at: 'actions', n: '0', to: '1' });
   assert.deepEqual(form.settings().actions!.map(({ name }) => name), ['Gate', 'Night']);
   form.act({ do: 'add' });
   assert.ok(form.lacks);
@@ -184,7 +184,7 @@ test('what is ignored of an entity can be made less, or nothing', () => {
   const set = example();
   set.home = { ...set.home, ignored_findings: ['light.tree', 'sensor.cell#battery'] };
   const form = new IgnoredForm(set, {});
-  assert.match(textOf(form.html()), /also hides what is new/);
+  assert.match(textOf(form.html()), /also hides new ones/);
   fill(form, '0', 'offline');
   assert.deepEqual(form.settings().home!.ignored_findings, ['light.tree#offline', 'sensor.cell#battery']);
   fill(form, '0', 'none');

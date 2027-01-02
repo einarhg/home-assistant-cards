@@ -182,7 +182,7 @@ test('the form shows each entity before and after, and what still uses the old o
   const text = textOf(form.html());
   assert.match(text, /nothing like these, so they go:.*?Pauses it <small>button\.old_washer_pause</s);
   assert.match(text, /sensor\.plug_power.*?Stays</s);
-  assert.match(text, /Only true of the old one, so it goes: [^<]*integrations/);
+  assert.match(text, /Only true of the old one, so it goes: [^<]*Integration entry/);
   await new Promise((done) => { setTimeout(done); });
   assert.deepEqual(asked, [{ type: 'search/related', item_type: 'device', item_id: 'Old washer' }], 'one question, about the old machine');
   assert.equal(drawn(), 1);

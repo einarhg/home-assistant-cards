@@ -42,6 +42,11 @@ private modules in its own installation. Share reusable improvements separately 
 | Larger buttons are squared off a little | Fully round they look like balloons |
 | Only a card's main button is all light blue. What is picked or on is a dark tint with an edge | When tabs, choices, rooms and buttons all had the same bright fill, nothing said where to look first |
 | Home on the map has no button for a robot | It is in Chores, a tap away, where the rooms and the way to clean are picked too |
+| The cards add up what a home uses, but only from readings that the home has said what they are, and only when it has said that they are all | Up to 3.5 each home had to write a module for it, and a sum with a hole in it or a charger counted twice looks as right as any other. Names, signs and units differ in every home, so nothing is guessed |
+| A first draft by hand is a list of things to decide, and its answers are the draft itself | It was JSON below forty entity IDs, and on a phone the text began far below the screen. Kept beside the draft, answers would go apart from what a form or the JSON editor changes |
+| Tabs without room go behind More, and the others keep their names | Until 3.6.0 they shrank to symbols, all a tap away. With six tabs on a phone nobody knew what the symbols meant, and with a home's own tabs there is no end to them |
+| Warnings are grouped by urgency, and what doesn't answer is a group of its own | Nine warnings in one list hid the one that mattered. A silent smoke detector is no fire, and it isn't fine either |
+| Security counts what its devices say, and says no more | A glance has to be enough. "Secure" would be a promise that no card can keep: it only knows of the devices that somebody has listed |
 | Back closes what is open on the map, with never more than one entry in the browser's history for it | On a phone Back is how people close things. One entry for each thing that opens would get in the way of Home Assistant's own dialogs, which use the history too, and closing something by hand would leave empty steps. The one that stays is passed over |
 | A room's power button is for every light in the room, on every card, and a home says what it leaves alone | Each card had a set of its own: a lamp on a plug went off on one screen and stayed on on the next. Which lamp is an exception only the home knows |
 | Security and Energy are tabs that a home fills itself, and are off until it picks them | The project is a skeleton to build any home on, and other people's LLMs build it. They need a place that works on every screen, a contract and an example more than functions that fit one home |
@@ -57,7 +62,7 @@ private modules in its own installation. Share reusable improvements separately 
 
 - Kinds for devices that nobody has asked for. If several homes write the same module for
   [any other device](devices.md#any-other-device), it should become a kind.
-- What only a home can know about its safety and its energy: sums, prices, which car is at which charger, which windows count. Security and Energy have the place
+- What only a home can know about its safety and its energy: prices, which car is at which charger, which windows count, and which way a meter counts. Security and Energy have the place
   for it, and [the guide](tabs.md).
 - Languages that are written from right to left. The layout would need work, and nobody has asked for one.
 - A colour for a piece of furniture. It was tried. On the plan, colours say what the lamps do and how warm a room is.

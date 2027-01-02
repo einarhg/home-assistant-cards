@@ -85,6 +85,15 @@ test('a chart has room around its values, and a few round numbers in it', () => 
   assert.deepEqual(scaleOf([19.6, 22.4], 'temperature'), [20, 21, 22]);
   assert.deepEqual(scaleOf([19.95, 22.05], 'temperature'), [20, 20.5, 21, 21.5, 22]);
   assert.deepEqual(scaleOf([62, 74], 'temperature'), [65, 70]);
+  // A sensor that glitches, as 65535 or worse, makes no line for every degree: that froze the page.
+  assert.deepEqual(scaleOf([-5, 90], 'temperature'), [0, 20, 40, 60, 80]);
+  for (const high of [100, 65535, 1e9, 1e300]) {
+    for (const metric of ['temperature', 'humidity'] as const) {
+      const lines = scaleOf([-10, high], metric);
+      assert.ok(lines.length >= 2 && lines.length <= 7, `${lines.length} lines up to ${high}`);
+    }
+  }
+  assert.deepEqual(scaleOf([-Infinity, Infinity], 'temperature'), []);
   assert.deepEqual(scaleOf([-1, 6], 'temperature'), [0, 2, 4, 6]);
   assert.deepEqual(scaleOf([33, 47], 'humidity'), [35, 40, 45]);
   assert.deepEqual(scaleOf([68, 112], 'humidity'), [70, 80, 90, 100]);
@@ -364,4 +373,32 @@ test('device commands own their targets and translate the choices on screen', ()
   const hass = { states: { 'cover.one': { state: 'open' } } };
   assert.equal(coverButtonCall(hass, 'cover.invalid', ['cover.one']), undefined);
   assert.deepEqual(coverButtonCall(hass, 'cover.stop_cover', ['cover.one', 'cover.two']), ['cover', 'stop_cover', { entity_id: 'cover.one' }]);
+});
+
+test('forecast ownership follows permissions, account and entity removal on the same connection', async () => {
+  const callbacks: Array<(value: unknown) => void> = [];
+  let stops = 0;
+  const hass: ForecastHass & { user: { id: string; is_admin: boolean } } = {
+    user: { id: 'one', is_admin: true }, states: { a: state() },
+    connection: { subscribeMessage(send) {
+      callbacks.push(send);
+      return Promise.resolve(() => { stops++; });
+    } },
+  };
+  const feed = new ForecastFeed(['daily'], () => {});
+  feed.connect(hass, 'a');
+  callbacks[0]!({ forecast: [] });
+  hass.user.is_admin = false;
+  feed.connect(hass, 'a');
+  assert.deepEqual(feed.data, {});
+  hass.user.id = 'two';
+  feed.connect(hass, 'a');
+  callbacks[1]!({ forecast: [] });
+  assert.deepEqual(feed.data, {});
+  callbacks[2]!({ forecast: [] });
+  assert.deepEqual(feed.data.daily, []);
+  feed.connect({ ...hass, states: {} }, 'a');
+  assert.deepEqual(feed.data, {});
+  await Promise.resolve();
+  assert.equal(stops, 3);
 });

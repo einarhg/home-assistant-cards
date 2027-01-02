@@ -32,7 +32,9 @@
 <button aria-current="page" data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health" data-alert="" title="Home health">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b></button></div></div>
@@ -392,7 +394,7 @@
 <ellipse cx="39.5" cy="79.6" fill="#f2c14e" opacity=".9" rx="8" ry="5" transform="rotate(184 39.5 79.6)"></ellipse>
 <ellipse cx="39.5" cy="64.4" fill="#8be0a4" opacity=".9" rx="8" ry="5" transform="rotate(256 39.5 64.4)"></ellipse>
 <ellipse cx="54.0" cy="59.6" fill="#c28bf2" opacity=".9" rx="8" ry="5" transform="rotate(328 54.0 59.6)"></ellipse></g></svg></div>
-<div id="bd-robot" class="bd act" aria-label="Robot vacuum · Vacuuming + mopping" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
+<div id="bd-robot" class="bd act" aria-label="Robot vacuum · Cleaning · Vacuuming + mopping" data-dock="robot" data-kind="vacuum" role="button" style="left:27.344%;top:24.896%" tabindex="0">
 <ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span class="lbl">Cleaning</span></div>
 <div id="vdot-robot" class="vdot on" data-dock="robot" style="left: 48.102%; top: 60.083%;"><i class="nose"></i>
 <ha-icon icon="mdi:robot-vacuum"></ha-icon></div>
@@ -482,8 +484,8 @@
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.8333s"></i><i style="animation-delay:-1.2333s"></i><i style="animation-delay:-0.0667s"></i></span><span>Now playing · Lounge</span></div>
-<div class="pl-t">Play That Funky Music</div>
-<div class="pl-s">Wild Cherry · Wild Cherry</div></div></div>
+<div class="pl-t" title="Play That Funky Music">Play That Funky Music</div>
+<div class="pl-s" title="Wild Cherry · Wild Cherry">Wild Cherry · Wild Cherry</div></div></div>
 <div class="pl-prog">
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="300" aria-valuemin="0" aria-valuenow="130" aria-valuetext="2:10 of 5:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 43.33%;"></i></div>
 <div class="pl-times"><span class="pl-pos">2:10</span><span class="pl-dur">-2:50</span></div></div>
@@ -620,7 +622,10 @@
 <button aria-current="page" data-tab="climate">
 <ha-icon icon="mdi:thermometer"></ha-icon><span>Climate</span></button>
 <button data-tab="chores">
-<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button></nav>
+<ha-icon icon="mdi:robot-vacuum"></ha-icon><span>Chores</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>

@@ -9,7 +9,7 @@
 <div class="split">
 <div id="s-list" class="card list">
 <div class="ttl"><span>Lights<small>10 on</small></span>
-<button class="btn" aria-label="Turn off every light in the home" data-rooms="alloff">All home lights off</button></div>
+<button class="btn" data-rooms="alloff">All home lights off</button></div>
 <div class="rooms">
 <div class="lvb on" data-i="0" data-rooms="bar" style="--lc:255,236,186;--lp:100%"><b></b>
 <button class="btn round lvb-i on" aria-label="Kitchen lights off" data-i="0" data-rooms="switch" style="--c:rgb(var(--lc))">
@@ -62,7 +62,7 @@
 <button class="btn round lamp dis" aria-label="Desk strip is offline" data-i="5" data-n="2" data-rooms="lamp" disabled="" style="--c:rgb(255,200,97)" title="Desk strip">
 <ha-icon icon="mdi:led-strip-variant"></ha-icon></button>
 <button class="btn round lamp" aria-label="Lamp on" data-i="5" data-n="3" data-rooms="lamp" style="--c:rgb(255,200,97)" title="Lamp">
-<ha-icon icon="mdi:desk-lamp"></ha-icon></button></span></div>
+<ha-icon icon="mdi:desk-lamp"></ha-icon></button><small>1 unavailable</small></span></div>
 <div class="lvb" data-i="6" data-rooms="bar" style="--lc:255,200,140;--lp:0%"><b></b>
 <button class="btn round lvb-i" aria-label="Bedroom lights on" data-i="6" data-rooms="switch" style="--c:rgb(var(--lc))">
 <ha-icon icon="mdi:bed"></ha-icon></button><span class="lvb-n" aria-label="Bedroom brightness" aria-valuenow="0" role="slider" tabindex="0">Bedroom</span><span class="lvb-v">Off</span><span class="lvb-b">
@@ -93,7 +93,7 @@
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%"><b></b>
 <button class="lvb-i" aria-label="Toggle Living room lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="All lights · Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span><span class="lvb-v">51%</span>
 <button class="btn round quiet lvb-t" aria-label="Colour of Living room lights" data-light="adjust" data-n="all">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div>
 <div class="scn" aria-label="Scenes" role="group">
@@ -249,8 +249,8 @@
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">Living room lights off</div>
 [33] data-n=all data-light=adjust ""
-  tap 1: html -0 +52 2cdee050
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +52 969e2fed
+    + <dialog class="adjust" aria-label="Living room" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,182,74)">
     + <button class="btn round on" aria-label="Toggle Living room" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
@@ -289,56 +289,56 @@
 [42] data-n=0 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"]}
 [43] data-n=0 data-light=adjust ""
-  tap 1: html -0 +66 a9b421de
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +66 db68c94c
+    + <dialog class="adjust" aria-label="Ceiling" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,189,86)">
     + <button class="btn round on" aria-label="Toggle Ceiling" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [44] data-n=1 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_extended_color_light_5_2","light.demo_extended_color_light_1_2","light.demo_extended_color_light_6_2"]}
 [45] data-n=1 data-light=adjust ""
-  tap 1: html -0 +63 96a4aee5
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +63 41584635
+    + <dialog class="adjust" aria-label="Tri" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,179,68)">
     + <button class="btn round on" aria-label="Toggle Tri" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [46] data-n=2 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_filament_bulb_1","light.demo_hue_filament_bulb_2","light.demo_hue_filament_bulb_3"]}
 [47] data-n=2 data-light=adjust ""
-  tap 1: html -0 +50 923164e9
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +50 e4976b1d
+    + <dialog class="adjust" aria-label="Globe" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,147,40)">
     + <button class="btn round on" aria-label="Toggle Globe" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [48] data-n=3 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hue_color_lamp_3"]}
 [49] data-n=3 data-light=adjust ""
-  tap 1: html -0 +59 5c089cd1
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +59 2e7f724a
+    + <dialog class="adjust" aria-label="Floor lamp" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,138,18)">
     + <button class="btn round on" aria-label="Toggle Floor lamp" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [50] data-n=4 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_tv_backlight"]}
 [51] data-n=4 data-light=adjust ""
-  tap 1: html -0 +65 677ec724
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +65 528f9164
+    + <dialog class="adjust" aria-label="TV backlight" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,138,17)">
     + <button class="btn round on" aria-label="Toggle TV backlight" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [52] data-n=5 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_lava_lamp"]}
 [53] data-n=5 data-light=adjust ""
-  tap 1: html -0 +52 c63a6466
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +52 edec7b43
+    + <dialog class="adjust" aria-label="Lava lamp" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,179,68)">
     + <button class="btn round on" aria-label="Toggle Lava lamp" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [54] data-n=6 data-light=switch ""
   tap 1: call light.turn_off {"entity_id":["light.demo_hallway"]}
 [55] data-n=6 data-light=adjust ""
-  tap 1: html -0 +63 9ec1918a
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +63 ccc9960f
+    + <dialog class="adjust" aria-label="Hallway" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,179,68)">
     + <button class="btn round on" aria-label="Toggle Hallway" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
@@ -355,10 +355,10 @@
     - <div class="toast" role="status"></div>
     + <div class="toast on" role="status">Bright</div>
 [59] slide data-n=all data-light=bar "All lights 51%"
-  tap 1: slid; call light.turn_on {"entity_id":["light.demo_living_room"],"brightness_pct":67}; button text "All lights 67%"; html -3 +3 77e37273
+  tap 1: slid; call light.turn_on {"entity_id":["light.demo_living_room"],"brightness_pct":67}; button text "All lights 67%"; html -3 +3 d2a77311
     - <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,189,86;--lp:51%">
     + <div class="lvb on all" data-light="bar" data-n="all" style="--lc: 255,189,86; --lp: 67%;">
-    - <span class="lvb-n" aria-label="Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span>
+    - <span class="lvb-n" aria-label="All lights · Living room brightness" aria-valuenow="51" role="slider" tabindex="0">All lights</span>
     - <span class="lvb-v">51%</span>
 [60] slide data-n=0 data-light=bar "Ceiling 54%"
   tap 1: slid; call light.turn_on {"entity_id":["light.demo_extended_color_light_6","light.demo_extended_color_light_8","light.demo_extended_color_light_5","light.demo_extended_color_light_7"],"brightness_pct":67}; button text "Ceiling 67%"; html -3 +3 4f62df06

@@ -20,61 +20,68 @@ const place = {
   at_portrait: { name: 'Its place when the plan is turned', elsewhere: 'plan' },
   tab: {
     name: 'Tab of the Home Map', empty: 'The usual one', choices: { security: 'Security', energy: 'Energy' },
-    hint: 'It shows there besides its room, once the home has that tab. Locks, doors and detectors are on Security without a choice.',
+    hint: 'Also shows it on this tab, if the home has it.',
   },
 } as const satisfies LabelsOf<Pick<DeviceSettings['lock'], 'at' | 'at_portrait' | 'tab'>>;
 
 export const RECORD: LabelsOf<NonNullable<DeviceSettings['heater']['record']>> = {
   state: { name: 'What it is doing now', hint: 'A drop-down helper.' },
   since: { name: 'Since when', hint: 'A helper with a date and a time.' },
-  calendar: { name: 'Calendar with what it was doing before' },
+  calendar: { name: 'History calendar' },
 };
 
 /** What is asked of every device, and between that what only this kind has. */
 const device = <K extends Kind>(own: Own<K>) => ({ ...about, ...own, ...place }) as LabelsOf<DeviceSettings[K]>;
 
-const module: Label = { name: 'Device module', hint: 'What knows this brand. Without one the basics work.', empty: 'The basics' };
+const module: Label = { name: 'Device module', hint: 'Adds support for this brand.', empty: 'The basics' };
 const parameters: Label = { name: 'Parameters', rare: true, when: d => !!d.module || !!d.parameters,
   inside: { id: { name: 'ID' }, value: { name: 'Parameter value' } } };
 const entities: Label = { name: 'Its other entities' };
+/** Power goes through it in both directions. */
+const isTwoWay: Label['when'] = ({ is }) => is === 'grid' || is === 'battery';
 const danger = (classes: string): Pick<Own<'smoke'>, 'entity'> => ({ entity: { name: 'Sensor', hint: 'It is on in danger.', classes: [classes] } });
 
 export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
   vacuum: device<'vacuum'>({
     entity: { name: 'Robot vacuum' }, module, parameters, entities,
     rooms: {
-      name: 'Its number for each room', hint: 'The robot’s app says which number a room has on its map. Leave out a room that it must not clean on its own.',
+      name: 'Its number for each room', hint: 'From the robot’s app. Leave out rooms it must not clean alone.',
     },
-    map_id: { name: 'Which of its maps these numbers are for', hint: 'The cards warn when the robot has made another map.', rare: true },
+    map_id: { name: 'Map for these numbers', hint: 'Warns when the robot makes a new map.', rare: true },
     map: {
       name: 'Where its own map lies on the plan', add: 'Set it up', rare: true,
-      hint: 'For a robot that says where it is. On the floor plan you can work this out by putting the robot where it stands.',
+      hint: 'For robots that report their position. Easiest to set on the floor plan.',
       inside: {
         matrix: { name: 'Its six numbers' },
-        dock_radius: { name: 'How close to the dock counts as being there', hint: 'In the robot’s own units. 300 without a choice.' },
+        dock_radius: { name: 'Dock radius', hint: 'In the robot’s units. Default: 300.' },
       } satisfies LabelsOf<NonNullable<DeviceSettings['vacuum']['map']>>,
     },
   }),
   appliance: device<'appliance'>({
-    type: { name: 'What it is', choices: { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' } },
-    entity: { name: 'What says what it is doing', hint: 'Its state, or its power in watts.' },
-    running_watts: { name: 'It runs above', hint: 'Only for a sensor in watts. 5 without a choice.', unit: 'W' },
+    type: { name: 'Device type', choices: { washer: 'Washer', dryer: 'Dryer', dishwasher: 'Dishwasher' } },
+    entity: { name: 'Operating status', hint: 'Its state, or its power in watts.' },
+    running_watts: { name: 'It runs above', hint: 'For power sensors. Default: 5.', unit: 'W' },
     module, parameters, entities,
-    problems: { name: 'Sensors that are on when something is wrong', add: 'Add a sensor' },
-    waiting: { name: 'Whether the finished load is still inside', hint: 'A helper that an automation turns on. A blueprint makes that automation.' },
+    problems: { name: 'Problem sensors', add: 'Add a sensor' },
+    waiting: { name: 'Finished load still inside', hint: 'A helper turned on by an automation. Made by a blueprint.' },
     config_entry: {
-      name: 'Its entry in Home Assistant’s integrations', hint: 'The cards load it anew when its lists of options are out of date.', rare: true,
+      name: 'Integration entry', hint: 'Reloaded when its options are out of date.', rare: true,
     },
   }),
   player: device<'player'>({
     entity: { name: 'Speaker' }, module: { ...module, empty: 'Without a library' },
-    main: { name: 'It is the main speaker', hint: 'That one is on the map and the room panels.' },
+    main: { name: 'It is the main speaker', hint: 'Shown on the map and room panels.' },
   }),
   tv: device<'tv'>({
     entity: { name: 'TV' },
-    also: { name: 'Other players that are the same TV', hint: 'It is on while any of them is.', add: 'Add a player' },
-    turn: { name: 'Which way its screen faces', hint: '0 is down the plan, and 90 to the left. With this it is drawn on the plan.', unit: '°' },
+    also: { name: 'Other players of this TV', hint: 'It is on while any of them is.', add: 'Add a player' },
+    turn: { name: 'Which way its screen faces', hint: '0 is down the plan, 90 is left.', unit: '°' },
     width: { name: 'Width of its screen', metres: true },
+  }),
+  camera: device<'camera'>({
+    entity: { name: 'Camera' }, motion: { name: 'Motion' }, person: { name: 'Person detection' },
+    direction: { name: 'Which way it looks', hint: '0 is up the plan, 90 is right. Empty draws no cone.', unit: '°' },
+    angle: { name: 'How wide it sees', hint: 'Default: 90.', unit: '°' }, range: { name: 'How far it sees', hint: 'Default: 4.', unit: 'm' },
   }),
   lock: device<'lock'>({ entity: { name: 'Lock' } }),
   door: device<'door'>({
@@ -90,7 +97,7 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     entity: { name: 'Curtain or blind' },
     line: { name: 'Where it hangs on the plan', elsewhere: 'plan' },
     colour: { name: 'Colour on the plan', empty: 'Linen' },
-    travel_seconds: { name: 'How long it takes to open', hint: 'Only for one that doesn’t say where it is on the way.', unit: 's' },
+    travel_seconds: { name: 'How long it takes to open', hint: 'If it doesn’t report its position while moving.', unit: 's' },
   }),
   heater: device<'heater'>({
     entity: { name: 'What turns it on' },
@@ -103,10 +110,10 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
     energy_month: { name: 'Energy this month' },
     current: { name: 'Current' },
     voltage: { name: 'Voltage' },
-    heating_watts: { name: 'It is heating above', hint: '200 without a choice.', unit: 'W' },
+    heating_watts: { name: 'It is heating above', hint: 'Default: 200.', unit: 'W' },
     record: {
       name: 'What it is doing', add: 'Set it up',
-      hint: 'Whether it is heating up, staying warm, cooling down or in use. An automation works that out, which a blueprint makes with these helpers.',
+      hint: 'Heating up, staying warm, cooling down or in use. Needs these helpers and an automation from a blueprint.',
       inside: RECORD,
     },
     use_temperature: { name: 'Temperature for use', unit: '°' },
@@ -114,21 +121,38 @@ export const DEVICE: { readonly [K in Kind]: LabelsOf<DeviceSettings[K]> } = {
   }),
   person: device<'person'>({ entity: { name: 'Person' } }),
   other: device<'other'>({
-    entity: { name: 'What says what it is doing' }, module, parameters,
-    entities: { name: 'Its facts and buttons', hint: 'Give each a name: “battery” shows as “Battery 62%”. A button, script or scene becomes a button.' },
-    controls: { name: 'What can be set on it', hint: 'A switch, a number or a choice, each with a name. A switch waits for a second tap.' },
-    report_minutes: { name: 'Reading valid for (minutes)', hint: 'Without news for longer, the cards say so and no longer show the reading.', rare: true },
+    entity: { name: 'Operating status', hint: 'The entity with its state.' }, module, parameters,
+    entities: { name: 'Its facts and buttons', hint: 'Name each one: “battery” shows as “Battery 62%”. Buttons, scripts and scenes can be pressed.' },
+    controls: { name: 'What can be set on it', hint: 'Switches, numbers and choices. Switches need a second tap.' },
+    report_minutes: { name: 'Reading valid for (minutes)', hint: 'Older readings are hidden.', rare: true },
+    flows: {
+      name: 'The power it measures', add: 'Add a reading', rare: true,
+      hint: 'Used by the Energy tab.',
+      inside: {
+        is: { name: 'What it is', choices: { grid: 'Grid', solar: 'Solar panels', battery: 'Battery', home: 'All that the home uses', load: 'One consumer' } },
+        entity: { name: 'Power sensor', hint: 'In W or kW, not kWh.', classes: ['power'] },
+        above_zero: {
+          name: 'Above 0 means', when: isTwoWay, empty: 'Power is taken',
+          hint: 'Taken means from the grid, or charging the battery.',
+          choices: { takes: 'Power is taken', gives: 'Power is given' },
+        },
+        other_way: { name: 'Sensor for the other direction', when: isTwoWay, hint: 'If each direction has its own sensor.', classes: ['power'] },
+        name: { name: 'Name', hint: 'If there are several.' },
+        apart: { name: 'The home’s meter doesn’t see it', when: ({ is }) => is === 'load', hint: 'Not counted as home consumption.' },
+      } satisfies LabelsOf<NonNullable<DeviceSettings['other']['flows']>[number]>,
+    },
   }),
 };
 
 /** What each kind is called where somebody adds a device. */
 export const KINDS: Readonly<Record<Kind, Word>> = {
-  vacuum: 'Robot vacuum', appliance: 'Washer, dryer or dishwasher', player: 'Speaker', tv: 'TV', lock: 'Lock', door: 'Sensor of a door',
+  vacuum: 'Robot vacuum', appliance: 'Washer, dryer or dishwasher', player: 'Speaker', tv: 'TV', camera: 'Camera', lock: 'Lock', door: 'Sensor of a door',
   cover: 'Curtain or blind', heater: 'Hot tub or water heater', smoke: 'Smoke detector', 'carbon-monoxide': 'Carbon monoxide detector',
   gas: 'Gas detector', leak: 'Leak detector', person: 'Person', other: 'Anything else',
 };
 export const DEVICE_ICONS: Readonly<Record<Kind, string>> = {
-  vacuum: 'mdi:robot-vacuum', appliance: 'mdi:washing-machine', player: 'mdi:speaker', tv: 'mdi:television', lock: 'mdi:lock', door: 'mdi:door',
+  vacuum: 'mdi:robot-vacuum', appliance: 'mdi:washing-machine', player: 'mdi:speaker', tv: 'mdi:television', camera: 'mdi:cctv',
+  lock: 'mdi:lock', door: 'mdi:door',
   cover: 'mdi:curtains', heater: 'mdi:hot-tub', smoke: 'mdi:smoke-detector', 'carbon-monoxide': 'mdi:molecule-co', gas: 'mdi:gas-cylinder',
   leak: 'mdi:water-alert', person: 'mdi:account', other: 'mdi:devices',
 };

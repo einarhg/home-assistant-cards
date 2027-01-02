@@ -36,7 +36,7 @@
 <div class="workbench">
 <div class="plan-box" style="--shape:1.3333">
 <div class="underlay" style="left:0%;top:0%;width:100%">
-<home-plan-preview style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
+<home-plan-preview still="" style="--ground: rgba(5,12,35,0.95);"></home-plan-preview></div>
 <svg class="plan" aria-label="Floor plan" role="group" viewBox="0 0 1280 960">
 <defs>
 <pattern id="metres" height="85" patternUnits="userSpaceOnUse" width="85">
@@ -110,6 +110,9 @@
 <circle class="reach" cx="450" cy="771" r="42.66666666666667"></circle>
 <circle cx="450" cy="771" r="16"></circle></g></svg></div>
 <div>
+<button class="btn quiet fold" aria-expanded="true" data-do="roomy">
+<ha-icon icon="mdi:chevron-up"></ha-icon>Larger drawing</button>
+<div class="inspector">
 <nav class="pick modes" aria-label="What to change">
 <button aria-pressed="false" data-do="mode" data-mode="things">Lamps and devices</button>
 <button aria-pressed="false" data-do="mode" data-mode="furniture">Furniture</button>
@@ -136,7 +139,7 @@
 <input name="plan/floors/0/rooms/living/windowless" type="checkbox"><span>No sunlight gets in</span></label></div>
 <div class="field">
 <label class="tick">
-<input name="plan/floors/0/rooms/living/joined" type="checkbox"><span>It is part of an open plan<small>The warmth of a radiator crosses into the other rooms that are.</small></span></label></div>
+<input name="plan/floors/0/rooms/living/joined" type="checkbox"><span>It is part of an open plan<small>Shares warmth with the other open rooms.</small></span></label></div>
 <div class="field">
 <label><span>Takes its colours for heat from</span>
 <select name="plan/floors/0/rooms/living/colours_from">
@@ -154,7 +157,20 @@
 <button class="btn" data-do="off-plan">Take it off the plan</button></nav>
 <p class="note">Its lamps go off the plan with it: Ceiling, Tri, Globe, Floor lamp, TV backlight, Lava lamp.</p></div></section>
 <div class="room">
-<p class="hint">Every room is on the plan. A new one is made under “Rooms” in the settings, and then drawn here.</p></div></div></div></div>
+<label>Or pick it from the list
+<select name="pick">
+<option value="">Choose one</option>
+<option value="kitchen">Kitchen</option>
+<option selected="" value="living">Living room</option>
+<option value="hallway">Hallway</option>
+<option value="entry">Entry</option>
+<option value="bathroom">Bathroom</option>
+<option value="office">Office</option>
+<option value="bedroom">Bedroom</option>
+<option value="laundry">Laundry</option>
+<option value="balcony">Balcony</option></select></label></div>
+<div class="room">
+<p class="hint">Every room is drawn. Add new ones under “Rooms” first.</p></div></div></div></div></div>
 <div class="save">
 <div class="check" role="status"></div><small>No changes</small>
 <nav class="btns">
@@ -172,12 +188,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>

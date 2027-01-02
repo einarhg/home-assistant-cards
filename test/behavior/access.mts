@@ -1,7 +1,7 @@
 // What can be seen can be used with a keyboard and a screen reader, and what can't be seen can't.
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
-import { enterOnButton, largerText } from './common.mts';
+import { enterOnButton, largerText, wholeAt400 } from './common.mts';
 import type { Behavior } from './common.mts';
 
 /** Goes through everything that Tab reaches from what has the focus now, one way and then the other. The outermost element in the card's page for each. */
@@ -29,6 +29,96 @@ const focused = (page: Page) => page.evaluate(() => {
 const calls = (page: Page) => page.evaluate(() => window.calls.splice(0));
 
 export const accessOnMap: Behavior[] = [
+  {
+    name: 'a button that asks for a second press waits longer for a key than for a finger', scenario: 'townhouse-energy',
+    async check(page) {
+      const charger = page.getByRole('switch', { name: /Charging/ }), armed = page.locator('[data-armed]');
+      await charger.click();
+      await armed.waitFor();
+      await armed.waitFor({ state: 'detached', timeout: 5000 });
+      await charger.focus();
+      await page.keyboard.press('Enter');
+      await armed.waitFor();
+      await page.waitForTimeout(4000);
+      assert.equal(await armed.count(), 1);
+      assert.deepEqual(await calls(page), []);
+      await page.keyboard.press('Enter');
+      assert.equal((await calls(page)).length, 1);
+    },
+  },
+  {
+    name: 'a symbol that is dimmed for a film can’t be reached with a key either, and can again after it', scenario: 'movie-night',
+    async check(page) {
+      const reach = () => page.locator('.over > :is(.bd,.spk)').evaluateAll((all) => all.map((el) => !(el as HTMLElement).inert));
+      assert.ok((await reach()).length && !(await reach()).includes(true));
+      await page.locator('[data-media=close]').click();
+      await page.waitForFunction(() => !window.testCard().root.querySelector('.over > :is(.bd,.spk)[inert]'));
+    },
+  },
+  {
+    name: 'the switch for less motion stops what moves by itself on this screen, for everybody, and leaves a room panel alone', scenario: 'phone-heart',
+    async check(page) {
+      const toggle = page.locator('[data-status=motion]'), kept = () => page.evaluate(() => localStorage.getItem('home-cards-less-motion'));
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = { ...card.hass, user: { id: 'resident', is_admin: false } };
+      });
+      await page.locator('#alc').click(); // for somebody else it starts over
+      assert.ok((await endless(page)).length);
+      assert.deepEqual([await toggle.getAttribute('aria-checked'), await kept()], ['false', null]);
+      await toggle.click();
+      try {
+        assert.deepEqual([await toggle.getAttribute('aria-checked'), await kept(), await endless(page)], ['true', 'on', []]);
+        await page.locator('[data-status=close]').click();
+        await page.locator('.head [data-tab=lights],.low [data-tab=lights]').locator('visible=true').click();
+        await page.locator('[data-overlay=lights]').click();
+        await page.locator('#overlay.open:not(.moving)').waitFor();
+        assert.deepEqual(await endless(page), []);
+        const follows = await page.evaluate(() => {
+          const { card } = window.testCard();
+          return ['room-panel-card', 'fancy-hero-card'].map((tag) => {
+            const other = document.createElement(tag) as typeof card;
+            other.setConfig({ room: 'living' });
+            document.body.append(other);
+            other.hass = card.hass;
+            const film = other.shadowRoot!.appendChild(document.createElement('movie-night-card')) as typeof card;
+            film.setConfig({});
+            film.hass = card.hass;
+            const follows = [other, film].map((one) => one.hasAttribute('still'));
+            other.remove();
+            return follows;
+          });
+        });
+        assert.deepEqual(follows, [[false, false], [true, true]]);
+      } finally {
+        if (await kept()) {
+          if (!await toggle.isVisible()) await page.evaluate(() => { window.testCard().root.getElementById('alc')!.click(); });
+          await toggle.click();
+        }
+      }
+      assert.equal(await kept(), null);
+      assert.ok((await endless(page)).length, 'it moves again');
+    },
+  },
+  {
+    name: 'on a device that asks for less motion the switch is on, and says why', scenario: 'phone-heart', still: true,
+    async check(page) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.evaluate(() => { const { card } = window.testCard() as { card: { redraw?(): void } }; card.redraw?.(); });
+      const toggle = page.locator('[data-status=motion]');
+      assert.deepEqual([await toggle.getAttribute('aria-checked'), await toggle.isDisabled()], ['true', true]);
+      assert.equal(await toggle.locator('small').textContent(), 'This device asks for it already');
+    },
+  },
+  {
+    name: 'the map says which language it is in', scenario: 'now',
+    async check(page) {
+      assert.equal(await page.evaluate(() => window.testCard().card.lang), 'en');
+      await page.evaluate(() => window.changeHome({ 'home.language': 'is' }));
+      await page.waitForFunction(() => window.testCard().card.lang === 'is');
+    },
+  },
+  wholeAt400('lights-rooms', '.tiles .lvb-n'), wholeAt400('climate-rooms', '.tiles .rd-n'), wholeAt400('room-living-cleaning', '#sum1'),
   ...([['lights', '[data-overlay=lights]'], ['climate', '[data-overlay=climate]'], ['home', '#rc-mu [data-pl=lib]']] as const).map(([tab, opener]): Behavior => ({
     name: `no key reaches the plan while something lies over it, and closing goes back to what opened it: ${tab}`, scenario: 'now',
     async check(page) {
@@ -105,14 +195,16 @@ export const accessOnMap: Behavior[] = [
     },
   },
   {
-    name: 'a warning in the headline has two lines, and a tap on it opens all of them', scenario: 'weather-warnings',
+    name: 'a warning in the headline has as many lines as it needs, and a tap on it opens all of them', scenario: 'weather-warnings',
     async check(page) {
       const size = page.viewportSize()!;
       await page.setViewportSize({ width: 375, height: 812 });
       const headline = page.locator('#sum1');
       assert.equal(await headline.evaluate((el) => el.localName), 'button');
-      const lines = await headline.locator('span').evaluate((el) => Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)));
-      assert.equal(lines, 2);
+      await headline.locator('.short').waitFor();
+      const { lines, isCut } = await headline.locator('.short').evaluate((el) =>
+        ({ lines: Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)), isCut: el.scrollHeight > el.clientHeight + 1 }));
+      assert.ok(lines >= 2 && lines <= 3 && !isCut, `${lines} lines, cut: ${isCut}`);
       assert.equal(await page.locator('#sum2:visible').count(), 0, 'the facts leave it the room');
       await headline.click();
       assert.match(await page.locator('dialog[open]').getAttribute('aria-label') ?? '', /^Warnings · \d+$/);

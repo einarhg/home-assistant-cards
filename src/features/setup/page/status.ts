@@ -36,7 +36,9 @@ export function found(hass: SetupHass, context?: { home: Home; settings: Setting
 /** What to tell an LLM about these settings. What only could be added it finds by itself. */
 export function requestFor(all: Found[]) {
   const { trouble } = homeStore;
-  return trouble.kind === 'wrong' ? changeRequest(trouble.problems, []) : changeRequest([], all.filter(({ matter }) => matter === 'repair'));
+  return trouble.kind === 'wrong' ? changeRequest(homeStore.settings, trouble.problems, [])
+    : changeRequest(homeStore.settings, [], all.filter(({ matter }) => matter === 'repair')
+      .map(({ heading, lines, told = lines }) => ({ title: heading, lines: told })));
 }
 
 type Found = ReturnType<typeof reportLines>[number];
@@ -100,7 +102,7 @@ export function totals({ rooms, devices, floors }: Home) {
 function foundHtml(hass: SetupHass, mayEdit: boolean, all: Found[], settings?: Settings) {
   const repair = partsHtml(hass, mayEdit, all, ['repair', 'away'], settings);
   return html`${mayEdit ? '' : html`<p>${totals(homeStore.home!).join(', ')}</p>`}${repair}
-    ${all.length ? '' : html`<p>${say('Everything in them is in Home Assistant. Nothing was found that is on no screen, apart from plain sensors.')}</p>`}`;
+    ${all.length ? '' : html`<p>${say('Nothing is missing. Only plain sensors are on no screen.')}</p>`}`;
 }
 /** Optional additions follow the settings tasks. */
 export const restHtml = (hass: SetupHass, mayEdit: boolean, all: Found[]) => partsHtml(hass, mayEdit, all, ['more']);
@@ -113,6 +115,7 @@ export function statusHtml(hass: SetupHass, mayEdit: boolean, all: Found[], sett
     const meanwhile = say(home ? 'Until this is right, open pages show the home as it was before:' : 'The cards wait until this is right:');
     return html`<p>${meanwhile}</p>${problemsHtml(trouble.problems)}`;
   }
+  if (trouble.kind === 'missing' && settings) return ''; // a first version is open
   if (trouble.kind === 'missing') return mayEdit ? firstStepsHtml() : html`<p>${say('This home has no settings yet')}.</p>`;
   return html`<p>${say(trouble.kind === 'loading' ? 'Reading the settings…' : 'Home Assistant didn’t answer.')}</p>`;
 }

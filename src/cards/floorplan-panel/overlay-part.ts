@@ -3,7 +3,7 @@
 
 import { say } from '../../core/say.ts';
 import { closeButton } from '../../ui/close.ts';
-import { still } from '../../ui/fly.ts';
+import { still } from '../../ui/still.ts';
 import { nothing } from '../../ui/html.ts';
 import type { Html } from '../../ui/html.ts';
 import { Motion } from '../../ui/motion.ts';
@@ -73,7 +73,7 @@ export class OverlayPart {
     this.cover(true);
     this.card.redraw();
     box.focus({ preventScroll: true });
-    if (overlay.move && !atOnce && !still()) {
+    if (overlay.move && !atOnce && !still(box)) {
       this.play(overlay.move(box, false), () => {
         this.settle();
         this.draw();
@@ -98,7 +98,7 @@ export class OverlayPart {
     box.classList.add('leaving');
     box.inert = true;
     stage.classList.replace('covered', 'landing');
-    if (still()) this.clear();
+    if (still(box)) this.clear();
     else {
       motion?.turnBack(); // it was still on its way in
       this.play(motion ?? shown.move?.(box, true) ?? fadeOut(box), () => this.clear());

@@ -45,6 +45,20 @@ const photoSvg = (n: number) => {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${sky}"/><circle cx="${w * 0.7}" cy="${h * 0.3}" r="110" fill="${sun}"/><path d="M0 ${h * 0.75}L${w * 0.35} ${h * 0.45}L${w * 0.6} ${h * 0.7}L${w * 0.8} ${h * 0.55}L${w} ${h * 0.72}V${h}H0Z" fill="${hills}"/></svg>`;
 };
 
+/** What Home Assistant would answer for a picture of a scenario. */
+export function pictureAt({ pathname: path, searchParams }: URL): { status?: number; contentType?: string; body: string } {
+  const svg = (body: string) => ({ contentType: 'image/svg+xml', body }), signed = searchParams.has('authSig');
+  if (path.startsWith('/api/plex_image_proxy/')) return signed ? svg(posterSvg(Number(/\d+$/.exec(path)))) : { status: 401, body: '' };
+  if (path.startsWith('/immich/')) {
+    const n = Number(path.split('/')[3]);
+    if (!signed || !path.endsWith('/preview/image/jpeg')) return { status: 401, body: '' };
+    return n === 4 ? { contentType: 'image/heic', body: 'no picture' } : svg(photoSvg(n));
+  }
+  if (path.startsWith('/api/image_proxy/')) return svg(MAP_SVG);
+  if (path.startsWith('/api/media_player_proxy/')) return svg(ART_SVG);
+  return { status: 404, body: '' };
+}
+
 /** Loads the page anew, so that nothing is left on it. */
 export const load = (page: Page) => page.goto(HARNESS);
 
@@ -58,24 +72,14 @@ export async function openPage(browser: Browser, cards: Buffer, { timezone, shar
     ...(timezone ? { timezoneId: timezone } : {}),
   });
   page.on('pageerror', (e) => problem(`page error: ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error') problem(`console error: ${m.text()}`); });
+  page.on('console', (m) => { if (m.type() === 'error') problem(`console error: ${m.text()} at ${m.location().url}:${m.location().lineNumber}`); });
   await page.route('**/*', (route) => {
-    const { origin, pathname: path, searchParams } = new URL(route.request().url());
-    if (origin !== new URL(HARNESS).origin) return route.abort();
+    const url = new URL(route.request().url()), { pathname: path } = url;
+    if (url.origin !== new URL(HARNESS).origin) return route.abort();
     if (path === '/harness.html') return route.fulfill({ contentType: 'text/html', body: html });
     if (path === '/harness.js') return route.fulfill({ contentType: 'text/javascript', body: script });
     if (path === '/card.js') return route.fulfill({ contentType: 'text/javascript', body: cards });
-    if (path.startsWith('/api/plex_image_proxy/')) {
-      return searchParams.has('authSig') ? route.fulfill({ contentType: 'image/svg+xml', body: posterSvg(Number(/\d+$/.exec(path))) }) : route.fulfill({ status: 401, body: '' });
-    }
-    if (path.startsWith('/immich/')) {
-      const n = Number(path.split('/')[3]);
-      if (!searchParams.has('authSig') || !path.endsWith('/preview/image/jpeg')) return route.fulfill({ status: 401, body: '' });
-      return n === 4 ? route.fulfill({ contentType: 'image/heic', body: 'no picture' }) : route.fulfill({ contentType: 'image/svg+xml', body: photoSvg(n) });
-    }
-    if (path.startsWith('/api/image_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: MAP_SVG });
-    if (path.startsWith('/api/media_player_proxy/')) return route.fulfill({ contentType: 'image/svg+xml', body: ART_SVG });
-    return route.fulfill({ status: 404, body: '' });
+    return route.fulfill(pictureAt(url));
   });
   await load(page);
   return page;

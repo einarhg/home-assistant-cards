@@ -23,7 +23,7 @@
 <div id="date" class="h2">Sunday, December 20</div></div>
 <div class="hsep"></div>
 <div id="sum" class="sum">
-<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span>Smoke detector offline · Landing (+1 more).</span></button>
+<button id="sum1" class="s1" aria-haspopup="dialog" data-alert=""><span class="whole">Smoke detector offline · Landing (+1 more).</span><span class="short">Smoke detector offline · Landing.</span></button>
 <div id="sum2" class="s2">71.3° inside · 39° outside</div></div>
 <nav class="pick panels snug" aria-label="Screens">
 <button aria-current="page" data-tab="home">
@@ -37,7 +37,9 @@
 <button data-tab="security">
 <ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
 <button data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn warn" aria-haspopup="dialog" aria-label="Warnings and Home health · 2 warnings" data-alert="" title="Warnings and Home health · 2 warnings">
 <ha-icon icon="mdi:alert-outline"></ha-icon><b id="al-n">2</b></button></div></div>
@@ -313,6 +315,13 @@
 <g id="dr-garden">
 <path class="swing" d="M420 805A90 90 0 0 1 510 715"></path>
 <path class="leaf" d="M420 805H510"></path></g></g></svg>
+<svg class="camera-cones" preserveAspectRatio="xMidYMid meet" viewBox="0 0 940 1000">
+<g transform="translate(0 0)">
+<radialGradient id="look-drive-camera" cx="676" cy="758" gradientUnits="userSpaceOnUse" r="425">
+<stop stop-color="#7dd3fc" stop-opacity=".6"></stop>
+<stop offset=".55" stop-color="#7dd3fc" stop-opacity=".3"></stop>
+<stop offset="1" stop-color="#7dd3fc" stop-opacity="0"></stop></radialGradient>
+<path id="cone-drive-camera" class="camera-cone" d="M676 758L919.8 1106.1L901.2 1118.4L882 1129.7L862.3 1140L842.1 1149.2L821.4 1157.4L800.3 1164.4L778.8 1170.4L757.1 1175.2L735.1 1178.9L713 1181.4L690.8 1182.7L668.6 1182.9L646.4 1182L624.2 1179.8L622.5 1179.6L670 805L667.7 805L665.1 805L662.5 805L659.8 805L657 805L654.1 805L651 805L647.8 805L644.3 805L643.1 805Z" data-on="security" fill="url(#look-drive-camera)"></path></g></svg>
 <div id="over" class="over">
 <div id="rc0" class="rchip sm" data-room="0" role="button" style="left:13.298%;top:34.000%" tabindex="0">
 <div class="n">
@@ -350,6 +359,8 @@
 <ha-icon icon="mdi:track-light"></ha-icon></div>
 <div id="fx4-0" class="fx na" data-fx="4-0" role="button" style="left: 9.574%; top: 86%; display: none; --lc: 255,200,97;" tabindex="0" title="Garden string">
 <ha-icon icon="mdi:string-lights"></ha-icon></div>
+<div id="bd-drive-camera" class="bd " aria-label="Driveway · Ready" data-camera="drive-camera" data-kind="camera" data-on="security" role="button" style="left:71.915%;top:75.800%" tabindex="0">
+<ha-icon icon="mdi:cctv"></ha-icon></div>
 <div id="bd-front-lock" class="bd good" aria-label="Front door · locked" data-kind="lock" data-more="lock.front" data-on="security" role="button" style="left:19.149%;top:9.000%" tabindex="0">
 <ha-icon icon="mdi:lock"></ha-icon></div>
 <div id="bd-garage-lock" class="bd warn" aria-label="Side door · unlocked" data-kind="lock" data-more="lock.garage_side" data-on="security" role="button" style="left:89.362%;top:62.000%" tabindex="0">
@@ -409,8 +420,8 @@
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span class="eq"><i style="animation-delay:-0s"></i><i style="animation-delay:-0.4s"></i><i style="animation-delay:-0.8333s"></i><i style="animation-delay:-1.2333s"></i><i style="animation-delay:-0.0667s"></i></span><span>Now playing · Kitchen</span></div>
-<div class="pl-t">Morning Song</div>
-<div class="pl-s">The Examples</div></div></div>
+<div class="pl-t" title="Morning Song">Morning Song</div>
+<div class="pl-s" title="The Examples">The Examples</div></div></div>
 <div class="pl-prog off">
 <div class="pl-bar" aria-label="Position in the song" aria-valuemax="0" aria-valuemin="0" aria-valuenow="0" aria-valuetext="0:00 of 0:00" data-pl="seek" role="slider" tabindex="0"><i style="width: 0%;"></i></div>
 <div class="pl-times"><span class="pl-pos">0:00</span><span class="pl-dur"></span></div></div>
@@ -472,7 +483,10 @@
 <button data-tab="security">
 <ha-icon icon="mdi:shield-home-outline"></ha-icon><span>Security</span></button>
 <button data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet open">
 <div id="sh-head" class="sh-head">
@@ -489,7 +503,7 @@
 <div class="lamps">
 <div class="lvb on all" data-light="bar" data-n="all" style="--lc:255,200,97;--lp:100%"><b></b>
 <button class="lvb-i" aria-label="Toggle Kitchen lights" data-light="switch" data-n="all">
-<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="Kitchen brightness" aria-valuenow="100" role="slider" tabindex="0">All lights</span><span class="lvb-v">100%</span>
+<ha-icon icon="mdi:lightbulb-group"></ha-icon></button><span class="lvb-n" aria-label="All lights · Kitchen brightness" aria-valuenow="100" role="slider" tabindex="0">All lights</span><span class="lvb-v">100%</span>
 <button class="btn round quiet lvb-t" aria-label="Colour of Kitchen lights" data-light="adjust" data-n="all">
 <ha-icon icon="mdi:tune-variant"></ha-icon></button></div></div></div>
 <div class="sec">
@@ -498,33 +512,33 @@
 <div class="k">
 <ha-icon icon="mdi:dishwasher"></ha-icon>48 min left</div>
 <div class="btns">
-<button class="btn" data-wash="dishwasher">Details</button></div></div></div>
+<button class="btn" aria-label="Details about Dishwasher" data-wash="dishwasher">Details</button></div></div></div>
 <div class="sec">
 <div class="h">Cat feeder</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:cat"></ha-icon>Bowl is empty</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="sensor.feeder_scale">More</button></div></div>
+<button class="btn quiet" aria-label="More about Cat feeder" data-act="more" data-e="sensor.feeder_scale">More</button></div></div>
 <div class="facts">Last meal 07:30</div>
 <div class="btns">
-<button class="btn" data-act="press" data-button="feed" data-id="feeder"><span class="taps" data-other="Tap again"><span>Feed now</span></span></button></div></div>
+<button class="btn" aria-label="Cat feeder: Feed now" data-act="press" data-button="feed" data-id="feeder"><span class="taps" data-other="Tap again"><span>Feed now</span></span></button></div></div>
 <div class="sec">
 <div class="h">Music</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:speaker-play"></ha-icon>Kitchen · Morning Song</div>
 <div class="btns">
-<button class="btn on" aria-label="Play or pause" data-act="spk" data-e="media_player.kitchen">
+<button class="btn on" aria-label="Kitchen: Play or pause" data-act="spk" data-e="media_player.kitchen">
 <ha-icon icon="mdi:pause"></ha-icon></button>
-<button class="btn quiet" data-act="more" data-e="media_player.kitchen">More</button></div></div></div>
+<button class="btn quiet" aria-label="More about Kitchen" data-act="more" data-e="media_player.kitchen">More</button></div></div></div>
 <div class="sec">
 <div class="h">Detectors</div>
 <div class="kv">
 <div class="k">
 <ha-icon icon="mdi:meter-gas-outline"></ha-icon>No gas detected</div>
 <div class="btns">
-<button class="btn quiet" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div>
+<button class="btn quiet" aria-label="More about Gas detector" data-act="more" data-e="binary_sensor.kitchen_gas">More</button></div></div></div>
 <div class="sec">
 <button class="btn" data-act="cleanroom" data-id="kitchen" data-robot="robot-down">
 <ha-icon icon="mdi:robot-vacuum"></ha-icon>Vacuum this room · Dusty</button></div></div></div>
@@ -539,19 +553,19 @@
 
 ## Buttons
 [0] data-n=all data-light=adjust ""
-  tap 1: html -0 +10 e72d2b9f
-    + <dialog class="adjust" open="" tabindex="-1">
+  tap 1: html -0 +10 7c714a7a
+    + <dialog class="adjust" aria-label="Kitchen" open="" tabindex="-1">
     + <div class="ad-top" style="--g:rgb(255,200,97)">
     + <button class="btn round on" aria-label="Toggle Kitchen" data-light="power" style="--c:var(--g)">
     + <ha-icon icon="mdi:power"></ha-icon></button>
 [1] data-e=sensor.feeder_scale data-act=more "More"
   tap 1: more-info sensor.feeder_scale
 [2] data-act=press data-button=feed data-id=feeder "Feed now"
-  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 70cf4a80
-    - <button class="btn" data-act="press" data-button="feed" data-id="feeder">
+  tap 1: button text "Tap again"; button class "btn warn"; html -3 +3 ca397e63
+    - <button class="btn" aria-label="Cat feeder: Feed now" data-act="press" data-button="feed" data-id="feeder">
     - <span class="taps" data-other="Tap again">
     - <span>Feed now</span></span></button></div></div>
-    + <button class="btn warn" aria-label="Tap again: Feed now" data-act="press" data-armed="" data-button="feed" data-id="feeder">
+    + <button class="btn warn" aria-label="Tap again: Cat feeder: Feed now" data-act="press" data-armed="" data-button="feed" data-id="feeder">
 [3] data-e=media_player.kitchen data-act=spk ""
   tap 1: call media_player.media_play_pause {"entity_id":"media_player.kitchen"}
 [4] data-e=media_player.kitchen data-act=more "More"

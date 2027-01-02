@@ -72,6 +72,18 @@ export const homeSettings: Behavior[] = [
     },
   },
   {
+    name: 'a home without a floor plan draws its first one from the overview', scenario: 'fine',
+    async check(page) {
+      await page.evaluate(() => {
+        const { devices } = window.settings as { devices: object[] };
+        const doors = devices.flatMap((device, n) => ('opening' in device ? [[`devices.${n}.opening`, null]] : []));
+        return window.changeHome({ plan: null, ...Object.fromEntries(doors) });
+      });
+      await page.locator('.map-tools [data-a=draw]').click();
+      await page.locator('article.canvas').waitFor();
+    },
+  },
+  {
     name: 'a home without settings is sent to an LLM first, with the sentence for it', scenario: 'missing',
     async check(page) {
       await seeCopies(page);
@@ -280,7 +292,7 @@ export const homeSettings: Behavior[] = [
       assert.match(await saved.textContent() ?? '', says);
       assert.equal(await saved.locator('.preview').count(), tag ? 1 : 0);
       assert.equal(await saved.locator('[data-a=undo]').count(), 0, 'there was nothing before');
-      assert.match(await saved.textContent() ?? '', /nothing to undo/);
+      assert.match(await saved.textContent() ?? '', /your first settings/);
       if (!tag) return;
       assert.equal(await saved.locator('code').textContent(), `type: custom:${tag}`);
       const preview = page.locator(`.preview ${tag}`);
@@ -492,6 +504,45 @@ export const homeSettings: Behavior[] = [
       assert.ok(await copy.evaluate((el) => window.testCard().root.activeElement === el));
     },
   },
+  ...([{ id: 'one', is_admin: false }, { id: 'two', is_admin: true }, { id: 'two', is_admin: false }].map((user): Behavior => ({
+    name: 'mounted editor discards private state for ' + JSON.stringify(user), scenario: 'fine',
+    async check(page) {
+      await page.evaluate(() => {
+        const { card } = window.testCard();
+        card.hass = window.makeHass(card.hass.states, { user: { id: 'one', is_admin: true } });
+      });
+      await advanced(page);
+      await page.locator('[data-a=edit]').click();
+      await putText(page.locator('textarea'), '{"draft":"Private draft"}');
+      await page.evaluate((user) => {
+        const { card } = window.testCard();
+        card.hass = window.makeHass(card.hass.states, { user });
+      }, user);
+      await page.locator('[data-a=save]').waitFor({ state: 'detached' });
+      assert.equal(await page.locator('textarea').count(), 0);
+      assert.equal(await page.evaluate(() => (window.testCard().card as unknown as { unsaved: boolean }).unsaved), false);
+    },
+  }))),
+  ...(['mine', 'theirs'] as const).map((keep): Behavior => ({
+    name: 'concurrent text changes preserve other labels and resolve shared keys ' + keep, scenario: 'fine',
+    async check(page) {
+      await keepSaved(page);
+      await page.locator('[data-a=texts]').click();
+      await page.locator('[type=search]').fill('configured');
+      await page.locator('.text textarea').first().fill('Mine');
+      await page.locator('[type=search]').fill('Bedroom');
+      await page.evaluate(() => window.changeHome({ texts: { en: { Configured: 'Theirs', Lights: 'Lamps' } } }));
+      assert.ok(await page.locator('[data-a=save]').isDisabled());
+      await page.locator('[data-a=merge]').click();
+      await page.locator('[data-keep=' + keep + ']').click();
+      if (keep === 'mine') {
+        await keepSaved(page);
+        await page.locator('[data-a=save]').click();
+        await page.locator('.saved').waitFor();
+      }
+      assert.deepEqual(await ownTexts(page), { en: { Configured: keep === 'mine' ? 'Mine' : 'Theirs', Lights: 'Lamps' } });
+    },
+  })),
   {
     name: 'a text is found by what the screen says, and its correction shows as soon as it is saved', scenario: 'fine',
     async check(page) {
@@ -616,6 +667,8 @@ export const homeSettings: Behavior[] = [
   {
     name: 'what somebody types survives updates from Home Assistant', scenario: 'phone-draft',
     async check(page) {
+      await page.locator('.first-draft .advanced summary').click();
+      await page.locator('.first-draft [data-a=edit]').click();
       await page.locator('textarea').fill('{"version": 2');
       await page.evaluate(() => {
         const { card } = window.testCard();

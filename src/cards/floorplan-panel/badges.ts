@@ -3,6 +3,7 @@
 
 import { isMissing, stateObj, stateOf } from '../../core/ha.ts';
 import { say } from '../../core/say.ts';
+import { readCamera } from '../../devices/camera.ts';
 import { isUnderWay, isWaiting, readAppliance, runningBadge, wordsOf } from '../../devices/appliance/index.ts';
 import { coverLook, coverPosition } from '../../devices/cover.ts';
 import { DETECTORS, isDetector, readDetector, wordsOf as detectorWords } from '../../devices/detector.ts';
@@ -50,6 +51,7 @@ export function badgesHtml(model: PlanModel) {
       haIcon('mdi:speaker')}<i class="ring"></i><i class="ring r2"></i><span class="st"></span></div>`;
   };
   return [
+    model.placed('camera').map(device => badge(device, readCamera(model.hass, device).icon, { 'data-camera': device.id })),
     model.placed('lock').map((device) => badge(device, 'mdi:lock')),
     model.placed('appliance').map((machine) => badge(machine, machine.icon ?? wordsOf(machine).icon, { 'data-wash': machine.id })),
     model.placed('vacuum').map(robot),
@@ -75,6 +77,11 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
   door(root, hass, { entity, opening }) {
     if (opening) root.getElementById('dr-' + opening)?.classList.toggle('door-open', stateOf(hass, entity) === 'on');
   },
+  camera(root, hass, device) {
+    const { active, quiet, says } = readCamera(hass, device);
+    toned(root, device, active ? 'act' : quiet ? '' : 'warn', says);
+    root.getElementById('cone-' + device.id)?.classList.toggle('act', active);
+  },
   lock(root, hass, device) {
     const { tone, icon, word } = readLock(hass, device);
     toned(root, device, tone, word)?.querySelector('ha-icon')?.setAttribute('icon', icon);
@@ -90,7 +97,7 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
   heater(root, hass, heater) {
     const { on, hot, word, short, power, attention } = readHeater(hass, heater);
     if (word) {
-      const label = toned(root, heater, attention ? 'warn' : hot ? 'hot' : '', [word, power].filter(Boolean).join(' · '))?.querySelector('.lbl');
+      const label = toned(root, heater, attention ? 'warn' : hot ? 'hot' : '', [short ?? word, power].filter(Boolean).join(' · '))?.querySelector('.lbl');
       // How much it draws is in its room.
       if (label) write(label, attention ? '!' : short ?? word);
       return;
@@ -109,8 +116,11 @@ const DRAW: { [K in Device['kind']]?: (root: ShadowRoot, hass: MapHass | undefin
   vacuum(root, hass, vacuum) {
     // At rest it is only a badge. What exactly it does, and its battery, are in the side panel and in Chores.
     const { cleaning, returning, error, text } = readVacuum(hass, vacuum);
-    const label = toned(root, vacuum, cleaning || returning ? 'act' : error ? 'bad' : '', text)?.querySelector('.lbl');
-    if (label) write(label, error ? say('Needs help') : cleaning ? say('Cleaning') : returning ? say('Going home') : '');
+    const shown = error ? say('Needs help') : cleaning ? say('Cleaning') : returning ? say('Going home') : '';
+    // What stands below it is in its name as it stands there, for whoever says it aloud.
+    const says = text.includes(shown) ? text : `${shown} · ${text}`;
+    const label = toned(root, vacuum, cleaning || returning ? 'act' : error ? 'bad' : '', says)?.querySelector('.lbl');
+    if (label) write(label, shown);
   },
   other(root, hass, device) {
     const { offline, tone, icon, says } = readOther(hass, device);

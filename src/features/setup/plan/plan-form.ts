@@ -2,7 +2,6 @@
 // up to its modes (mode.ts). Here are the plan itself, how closely it is looked at, and the way back from each step.
 
 import { say } from '../../../core/say.ts';
-import { readHome } from '../../../home/home.ts';
 import type { Floor, Home } from '../../../home/home.ts';
 import type { Point } from '../../../home/plan.ts';
 import type { Settings } from '../../../home/settings.ts';
@@ -10,6 +9,7 @@ import { pictureHtml } from '../preview.ts';
 import { guard, html, svg } from '../../../ui/html.ts';
 import { haIcon } from '../../../ui/icon.ts';
 import { floorName } from '../fields/words.ts';
+import { draftHome } from '../draft-home.ts';
 import { DraftForm } from '../form.ts';
 import type { FormField, Keep } from '../form.ts';
 import type { SetupHass } from '../inventory.ts';
@@ -25,6 +25,8 @@ import { WallsMode } from './walls-mode.ts';
 
 /** How closely the plan can be looked at, and how many steps back there are. */
 const ZOOMS = [1, 1.5, 2.2, 3.2], STEPS = 60;
+/** How high an enlarged drawing is for its width, where it has the place of what can be set. */
+const HIGH = 1.1;
 
 export class PlanForm extends DraftForm implements PlanWork, Dragged {
   readonly title = say('Floor plan');
@@ -39,6 +41,8 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   private begun: Settings | undefined;
   private zoom = 0;
   private hand = false;
+  /** On a phone: the drawing is higher, and of what is below it only the list to pick from is left. */
+  private roomy = false;
   private centre: Point | undefined;
   private readonly modes: readonly Mode[];
   private mode: Mode;
@@ -61,7 +65,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
   get markSize() { return Math.max(this.shown.w, this.shown.h) / 24; }
   get moving() { return this.drags.moving; }
   private get homeNow(): Home | undefined {
-    if (this.read?.of !== this.draft) this.read = { of: this.draft, home: readHome(this.draft, { areas: this.hass.areas }).home ?? this.read?.home };
+    if (this.read?.of !== this.draft) this.read = { of: this.draft, home: draftHome(this.draft, { areas: this.hass.areas }) ?? this.read?.home };
     return this.read.home;
   }
   get home() { return this.homeNow!; }
@@ -106,18 +110,19 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
       ? say('A lamp needs a name.') : '';
   }
 
+  /** Another part of the plan. What was picked there before is still picked, if it is still there. */
   private open(id: string) {
-    this.mode.clear();
     this.fields.clear();
     this.mode = this.modes.find((mode) => mode.id === id) ?? this.mode;
+    if (this.mode.picked && !this.mode.isPicked) this.mode.clear();
   }
 
   override input(field: FormField) {
     this.begun = undefined;
     if (!this.homeNow?.floors.length) this.first.input(field);
     else if (!this.mode.input(field)) super.input(field);
-    else if (field.name === 'pick' && this.mode instanceof ThingsMode && this.mode.picked) {
-      const item = this.handles().find(handle => handle.key === this.mode.picked);
+    else if (field.name === 'pick' && (this.mode.picked || this.mode.room)) {
+      const { mode } = this, item = this.handles().find(({ key }) => key === mode.picked || key === `label ${mode.room}`);
       if (item) {
         this.centre = item.at;
         if (typeof window !== 'undefined' && window.innerWidth < 480) this.zoom ||= 1;
@@ -150,6 +155,11 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
       case 'redo': return this.undo(true);
       case 'fit': return this.fit();
       case 'pan': this.hand = !this.hand; return;
+      case 'roomy':
+        this.roomy = !this.roomy;
+        // All of the plan is as wide as the screen already: more height only helps whoever looks closer.
+        if (this.roomy && !this.zoom) this.act({ do: 'closer' });
+        return;
       case 'nudge': {
         const handle = this.handles().find((one) => one.key === key), [x = 0, y = 0] = way.split(',').map(Number);
         return handle && this.nudge(handle, [x, y]);
@@ -198,13 +208,18 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     this.refresh?.();
   };
 
-  private middleOf({ view: { x, y, w, h } }: Floor): Point {
-    const wide = w / ZOOMS[this.zoom]! / 2, high = h / ZOOMS[this.zoom]! / 2, [cx, cy] = this.centre ?? [x + w / 2, y + h / 2];
+  private middleOf({ view }: Floor): Point {
+    const { x, y, w, h } = view, { w: across, h: down } = this.sizeOf(view), wide = across / 2, high = Math.min(h, down) / 2;
+    const [cx, cy] = this.centre ?? [x + w / 2, y + h / 2];
     return [Math.max(x + wide, Math.min(x + w - wide, cx)), Math.max(y + high, Math.min(y + h - high, cy))];
+  }
+  private sizeOf({ w, h }: Floor['view']) {
+    const across = w / ZOOMS[this.zoom]!;
+    return { w: across, h: across * (this.roomy && this.enlarged ? Math.max(HIGH, h / w) : h / w) };
   }
   /** The part of the plan that shows now. */
   private viewOf(floor: Floor) {
-    const w = floor.view.w / ZOOMS[this.zoom]!, h = floor.view.h / ZOOMS[this.zoom]!, [cx, cy] = this.middleOf(floor);
+    const { w, h } = this.sizeOf(floor.view), [cx, cy] = this.middleOf(floor);
     return { x: cx - w / 2, y: cy - h / 2, w, h };
   }
 
@@ -246,16 +261,19 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     const { homeNow: home, mode, modes } = this;
     if (!home) return html`<p>${say('First mend the mistakes in the settings.')}</p>`;
     if (!home.floors.length) {
-      return html`<p>${say('This home has no floor plan. An LLM can draw one with you from a picture, and measures as it goes.')}</p>
-        <p>${say('Or draw it by hand: how large is the home, from outer wall to outer wall?')}</p>${this.first.html(say('Draw the outer walls'))}`;
+      return html`<p>${say('No floor plan yet. An LLM can draw one from a picture.')}</p>
+        <p>${say('Or draw it yourself. How large is the home, wall to wall?')}</p>${this.first.html(say('Draw the outer walls'))}`;
     }
     const floor = home.floors[this.floor] ?? home.floors[0]!, size = this.markSize;
     const floors = this.draft.plan!.floors.map((one, n) => html`<button data-do="floor" data-floor=${n} aria-pressed=${n === this.floor}>${
       floorName(one)}</button>`);
     return html`<div class="plan-top">${floors.length > 1 ? html`<nav class="pick">${floors}</nav>` : ''}${this.barHtml()}</div>
-      <div class="workbench">${this.drawing(floor, size)}<div>
-        <nav class="pick modes" aria-label=${say('What to change')}>${modes.map(({ id, name }) =>
-          html`<button data-do="mode" data-mode=${id} aria-pressed=${id === mode.id}>${say(name)}</button>`)}</nav>
-        ${mode.html(size)}</div></div>`;
+      <div class=${`workbench${this.roomy ? ' roomy' : ''}`}>${this.drawing(floor, size)}<div>
+        <button class="btn quiet fold" data-do="roomy" aria-expanded=${!this.roomy}>${haIcon(`mdi:chevron-${this.roomy ? 'down' : 'up'}`)}${
+          say(this.roomy ? 'Show what can be set' : 'Larger drawing')}</button>
+        ${this.roomy ? html`<div class="only-list">${mode.list()}</div>` : ''}<div class="inspector"><nav class="pick modes"
+          aria-label=${say('What to change')}>${
+          modes.map(({ id, name }) => html`<button data-do="mode" data-mode=${id} aria-pressed=${id === mode.id}>${say(name)}</button>`)}</nav>
+        ${mode.html(size)}</div></div></div>`;
   }
 }

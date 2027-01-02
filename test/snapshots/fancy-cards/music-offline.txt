@@ -11,7 +11,7 @@
 <ha-icon icon="mdi:music"></ha-icon></button>
 <div class="pl-tt" data-pl="info" role="button" tabindex="0">
 <div class="pl-k"><span>Music · Lounge</span></div>
-<div class="pl-t">Offline</div>
+<div class="pl-t" title="Offline">Offline</div>
 <div class="pl-s">&nbsp;</div></div></div>
 <div class="pl-ctl">
 <button class="btn round quiet" aria-label="Shuffle" aria-pressed="false" data-pl="shuf" disabled="">
@@ -124,3 +124,4 @@
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important}
 }
+:host([still]) *,:host([still]) ::before,:host([still]) ::after{animation:none!important;transition:none!important}

@@ -7,7 +7,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { checkExit } from '../check.mts';
 import { gitProblems, uncommitted } from '../../tools/git.mts';
-import { makeTag, newest, nextVersion, notesSince, passed, released, repositoryOf } from '../../tools/release.mts';
+import { makeTag, newest, nextVersion, notesSince, passed, released, releaseKind, repositoryOf } from '../../tools/release.mts';
+
+test('only the tested tag can be published, and stable releases must still be on main', () => {
+  const check = (tag: string, target = 'tested', main = 'tested') => releaseKind(tag, 'tested', 'tested', target, main);
+  assert.equal(check('v3.2.1'), '--latest');
+  assert.equal(check('v3.2.1-test.1', 'tested', 'other'), '--prerelease');
+  for (const tag of ['v', 'version', 'v2', 'v1.0.0-beta', 'v1.0.0-test.x']) assert.throws(() => check(tag), /Invalid/);
+  for (const tag of ['v3.2.1', 'v3.2.1-test.1']) assert.throws(() => check(tag, 'moved'), /tested commit/);
+  assert.throws(() => check('v3.2.1', 'tested', 'moved'), /main/);
+  assert.throws(() => releaseKind('v3.2.1', 'tested', 'other', 'tested', 'tested'), /tested commit/);
+});
 
 test('versions count up from the newest one, by number and not by spelling', () => {
   const names = (tags: string[]) => (['patch', 'minor', 'major', 'test'] as const).map((step) => nextVersion(tags, step));

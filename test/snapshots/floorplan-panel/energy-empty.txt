@@ -30,7 +30,9 @@
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button aria-current="page" data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
 <div id="chips" class="chips">
 <button id="alc" class="btn round" aria-haspopup="dialog" aria-label="Home health · Settings" data-alert="" title="Home health · Settings">
 <ha-icon icon="mdi:heart-pulse"></ha-icon><b id="al-n"></b><span class="gear">
@@ -480,7 +482,10 @@
 <button data-tab="home">
 <ha-icon icon="mdi:floor-plan"></ha-icon><span>Home</span></button>
 <button aria-current="page" data-tab="energy">
-<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button></nav>
+<ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>Energy</span></button>
+<button aria-haspopup="dialog" data-moretabs="" hidden="">
+<ha-icon icon="mdi:dots-horizontal"></ha-icon><span>More</span></button></nav>
+<dialog class="more-tabs" aria-label="More screens"></dialog>
 <div id="danger" class="danger banner" role="alert"></div>
 <div id="sheet" class="sheet" inert="">
 <div id="sh-head" class="sh-head"></div>

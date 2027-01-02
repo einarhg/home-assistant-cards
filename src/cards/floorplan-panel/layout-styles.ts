@@ -1,6 +1,6 @@
 // How the page fits phones, unfolded phones and tall screens.
 
-import { BOTTOM_EDGE, CORNER, EDGE, FAINT, frost, LOOSE, px, SHADE, TOP_EDGE, TRAY, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
+import { BOTTOM_EDGE, CORNER, EDGE, FAINT, frost, LOOSE, px, SHADE, TOP_EDGE, TRAY, TYPE, k, pageHeight, u, withoutBlur } from '../../ui/styles.ts';
 import { LOWEST_PLAN, PANEL_PEEK } from './layout.ts';
 
 export const layoutCss = [
@@ -11,11 +11,13 @@ export const layoutCss = [
   `:host(.compact) .head{gap:10px;--u:4px}
   :host(.compact) .head :is(.hsep,.clock .h2){display:none}
   :host(.compact) .head .h1{font-size:calc(28px*var(--steady))}
+  :host(.compact) .head:has(button.s1) .h1{font-size:calc(17px*var(--steady));letter-spacing:0}
   :host(.compact) .head .sum .s2{font-size:calc(12.5px*var(--calm))}
   :host(:is(.compact,.medium)) .head button.s1~.s2{display:none}
   :host(.compact) .fx,:host(:is(.compact,.narrow)) .spk .st{display:none!important}
   :host(.compact) .rchip{padding:4px}
   :host(.compact) .head .sum .s2{white-space:normal;line-height:1.12;max-height:2.24em}
+  @media(max-width:325px){:host(.compact) .head div.s1{white-space:normal;line-height:1.12;max-height:2.24em}}
   :host(.compact) .rchip .n{font-size:max(13px,${k(18)})}
   :host(.compact) .rchip .v{font-size:max(12px,${k(16)})}
   :host(.compact) #over.small .rchip .n{font-size:max(12px,${k(18)})}
@@ -30,11 +32,7 @@ export const layoutCss = [
     font-size:min(12px,calc(5.8vw/var(--text,1)));white-space:nowrap}
   .panels.snug>button{gap:${px(5)};padding:0 ${px(8)}}
   :host(.narrow) .low.snug>button{flex:1 1 auto;min-width:44px;padding:0 1px}
-  .panels.signs>button:not([aria-current]){flex:1 1 ${px(44)};min-width:44px;padding:0}
-  .panels.signs>button:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  .panels.signs>[aria-current]{flex:1 0 auto}
-  :host(.narrow) .low.signs>[aria-current]{flex:1 1 auto;min-width:0;padding:0 5px}
-  .low.signs>[aria-current] span{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:calc(1em*var(--fit,1))}
+  .low.snug>[aria-current] span{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:max(min(1em,calc(.85*${TYPE.small})),calc(1em*var(--fit,1)))}
   :host(.narrow) .sheet{bottom:calc(var(--low) + var(--edge))}
   :host(.narrow) .toast{bottom:calc(var(--low) + 16px + ${BOTTOM_EDGE})}
   :host(.compact:not(.isport)) .main{flex-direction:column}
@@ -71,7 +69,8 @@ export const layoutCss = [
 `,
   // Let the browser pan the entire card, including the gutters and header.
   `#rc-act{display:flex;flex-flow:row wrap;gap:${px(10)}}
-  #rc-act .btn{flex:1 1 ${px(80)};min-width:min-content}
+  #rc-act .btn{flex:1 1 ${px(80)}}
+  #rc-act .btn,#rc-act .btn span,#rc-act .taps::after{min-width:min-content;overflow-wrap:break-word}
   :host(.v2:is(.medium,.compact,.isport)){height:${pageHeight('100dvh')}}
   :host(.v2:is(.medium,.compact,.isport)) .root{padding-top:0;overflow:auto;overscroll-behavior-y:contain;
     touch-action:pan-y pinch-zoom;scrollbar-width:none;--edge:calc(var(--u)*2.2)}

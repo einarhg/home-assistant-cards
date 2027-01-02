@@ -80,7 +80,7 @@
 <div class="scroll">
 <div class="room">
 <h3>Ask an LLM about Washer</h3>
-<p>This is all that is copied, and nothing is sent. Add what you want at the end, where you paste it.</p>
+<p>This is all that is copied. Nothing is sent.</p>
 <pre class="ask all">Help me change the settings of my home cards. They are in my Home Assistant, in the dashboard home-cards under the key home_cards. Follow https://github.com/einarhg/home-assistant-cards/blob/main/docs/devices.md, and ask me before you change anything. The cards are version main. It is about this device: - Washer, Siemens Washer Operation State In the settings: - {"id":"washer","kind":"appliance","type":"washer","name":"Washer","room":"laundry","entity":"sensor.demo_washing_machine_operation_state","module":"home-connect","entities":{"power_state":"sensor.demo_washing_machine_power_state","power":"switch.demo_washing_machine_power","active_program":"sensor.demo_washing_machine_active_program","program":"select.demo_washing_machine_selected_program","progress":"sensor.demo_washing_machine_program_progress","time_left":"sensor.demo_washing_machine_remaining_program_time","finished":"binary_sensor.demo_washing_machine_program_finished","temperature":"select.demo_washing_machine_washing_temperature","spin":"select.demo_washing_machine_spin_speed","spin_now":"sensor.demo_washing_machine_spin_speed","start":"button.demo_washing_machine_start","pause":"button.demo_washing_machine_pause","stop":"button.demo_washing_machine_abort","cycles":"sensor.demo_washing_machine_completed_count"},"problems":["binary_sensor.demo_washing_machine_fatal_error","binary_sensor.demo_washing_machine_pump_error","binary_sensor.demo_washing_machine_water_level_high","binary_sensor.demo_washing_machine_door_open_alarm"],"waiting":"input_boolean.demo_laundry_waiting"} What it has in Home Assistant, and says now: - sensor.demo_washing_machine_operation_state · (a text) What I want: </pre>
 <nav class="btns">
 <button class="btn" data-do="asked">Back</button>
@@ -102,12 +102,33 @@
 <button class="row" data-a="visit" data-task="menu">
 <ha-icon icon="mdi:dots-horizontal"></ha-icon>More</button></nav>
 <dialog class="create" aria-label="Add">
+<div class="adds">
+<section>
+<h3>Home</h3>
 <button class="row" data-a="visit" data-task="room">
-<ha-icon icon="mdi:sofa-outline"></ha-icon>Add room</button>
+<ha-icon icon="mdi:sofa-outline"></ha-icon><span>Add room</span></button>
 <button class="row" data-a="visit" data-task="new-device">
-<ha-icon icon="mdi:devices"></ha-icon>Add a device</button>
+<ha-icon icon="mdi:devices"></ha-icon><span>Add a device</span></button></section>
+<section>
+<h3>Floor plan</h3>
+<button class="row" data-a="visit" data-task="new-lamp">
+<ha-icon icon="mdi:ceiling-light-outline"></ha-icon><span>Put a lamp on the plan</span></button>
+<button class="row" data-a="visit" data-task="new-furniture">
+<ha-icon icon="mdi:table-furniture"></ha-icon><span>Add furniture</span></button>
+<button class="row" data-a="visit" data-task="new-opening">
+<ha-icon icon="mdi:door"></ha-icon><span>Add a door, a window or a wall</span></button>
+<button class="row" data-a="visit" data-task="new-floor">
+<ha-icon icon="mdi:layers-plus"></ha-icon><span>Add a floor</span></button></section>
+<section>
+<h3>Screens</h3>
 <button class="row" data-a="visit" data-task="new-button">
-<ha-icon icon="mdi:gesture-tap-button"></ha-icon>Add a button</button>
+<ha-icon icon="mdi:gesture-tap-button"></ha-icon><span>Add a button</span></button>
+<button class="row" data-a="visit" data-task="new-collection">
+<ha-icon icon="mdi:view-grid-plus-outline"></ha-icon><span>Add a collection</span></button>
+<button class="row" data-a="visit" data-task="new-films">
+<ha-icon icon="mdi:movie-open-outline"></ha-icon><span>Set up Movie night</span></button>
+<button class="row" data-a="visit" data-task="new-dashboard">
+<ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>Make a dashboard</span></button></section></div>
 <button class="btn quiet" data-a="hide-create">Cancel</button></dialog>
 <dialog class="compare" aria-label="Changes to review"></dialog></article></main>
 <div class="toast" role="status"></div>

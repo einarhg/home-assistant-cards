@@ -1,13 +1,16 @@
 // What the sensors and thermostats of the rooms said in the last day, week or month, and its averages.
 
+import { viewerId } from '../../core/ha.ts';
 import type { HassStates } from '../../core/ha.ts';
-import { HistoryRequest, hourlyAverages, joined, statesAt } from '../../core/history.ts';
+import { HistoryRequest, joined } from '../../core/history.ts';
 import type { HassWebSocket, HistoryOptions, HistoryResult } from '../../core/history.ts';
 import type { Word } from '../../core/languages.ts';
 import { HOUR } from '../../core/time.ts';
 import { spellsOf } from '../../devices/climate/spells.ts';
 import type { Spell } from '../../devices/climate/spells.ts';
 import type { Room } from '../../home/home.ts';
+import { requestEarlier } from './earlier.ts';
+import type { Earlier } from './earlier.ts';
 
 const DAY = 24 * HOUR;
 
@@ -50,7 +53,7 @@ export function averages(history: HistoryResult, id: string, parts: number) {
 export const climateSensors = (rooms: readonly Room[]) =>
   [...new Set(rooms.flatMap(({ temperature, humidity, valve }) => [temperature, humidity, valve]).filter((id): id is string => !!id))];
 
-type Hass = HassStates & HassWebSocket;
+type Hass = HassStates & HassWebSocket & { connection?: object | undefined; user?: { id?: string; is_admin?: boolean } };
 
 /** The last day of some entities. The first answer has all of it, the later ones only what is new. */
 class DayRequest {
@@ -93,11 +96,13 @@ export class ClimateHistory {
   /** They come later than the sensors: a thermostat's target is an attribute, and each reading has all of those. */
   private thermostats = new DayRequest({ no_attributes: false });
   /** What came before the last day. */
-  private earlier: { sensors?: HistoryResult; thermostats?: HistoryResult } = {};
+  private earlier: Earlier = {};
   // At most two completed answers for the current rooms, one for each longer period.
   private cache = new Map<Period, { at: number; sensors: HistoryResult; thermostats: HistoryResult }>();
   /** Only the newest question about it counts, and none after it was closed. */
-  private asked = 0;
+  private unsubscribe: (() => void) | undefined;
+  private connection: object | undefined;
+  private viewer = '';
   private hass: Hass | undefined;
   private ids: { sensors: string[]; thermostats: string[] } = { sensors: [], thermostats: [] };
   private shown: string | undefined;
@@ -110,7 +115,8 @@ export class ClimateHistory {
   /** Goes as far back as this from now on. The last day shows at once, and the rest when it is there. */
   show(period: Period) {
     if (period === this.period) return;
-    this.asked++;
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
     this.period = period;
     this.earlier = {};
     this.askEarlier();
@@ -119,11 +125,27 @@ export class ClimateHistory {
 
   /** Loads the history of these rooms, and what is new every five minutes. Goes with every update. */
   connect(hass: Hass | undefined, rooms: readonly Room[]) {
-    this.hass = hass;
+    if (!hass?.callWS) {
+      this.close();
+      return;
+    }
+    const connection = hass.connection ?? hass.callWS;
+    const viewer = JSON.stringify([viewerId(hass), hass.user?.is_admin]);
+    if (this.connection !== connection || this.viewer !== viewer) {
+      const period = this.period;
+      this.forget();
+      this.period = period;
+      this.connection = connection;
+      this.viewer = viewer;
+    }
     const ids = { sensors: climateSensors(rooms), thermostats: rooms.flatMap(({ climate, temperature }) => (climate && temperature ? [climate] : [])) };
     const shown = [...ids.sensors, ...ids.thermostats].join();
-    if (!hass?.callWS || this.shown === shown) return;
+    if (this.shown === shown) {
+      this.hass = hass;
+      return;
+    }
     this.close();
+    this.hass = hass;
     if (shown !== [...this.ids.sensors, ...this.ids.thermostats].join()) {
       this.dropEarlier();
       this.history = undefined;
@@ -145,15 +167,19 @@ export class ClimateHistory {
   /** Stops loading. What it has stays until there is something newer. */
   close() {
     clearInterval(this.timer);
+    this.hass = undefined;
     this.sensors.cancel();
     this.thermostats.cancel();
-    this.asked++;
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
     this.shown = undefined;
   }
 
   /** Stops, and forgets what it has: the home is another one now. */
   forget() {
     this.close();
+    this.connection = undefined;
+    this.viewer = '';
     this.sensors.day = this.thermostats.day = this.history = undefined;
     this.spells = {};
     this.period = 'day';
@@ -167,9 +193,9 @@ export class ClimateHistory {
 
   /** Loads what came before the last day, and again once it is an hour old: until then there is nothing new. */
   private askEarlier() {
-    const { hass, period, ids } = this;
+    const { hass, connection, period, ids } = this;
     const now = Date.now();
-    if (!hass || !this.shown || period === 'day') return;
+    if (!hass || !connection || !this.shown || period === 'day') return;
     const cached = this.cache.get(period);
     if (cached && now >= cached.at && now - cached.at < HOUR) {
       this.earlier = cached;
@@ -178,27 +204,15 @@ export class ClimateHistory {
     this.cache.delete(period);
     const answer: ClimateHistory['earlier'] = {};
     const { length, every } = PERIODS[period];
-    const [start, end] = [now - length, now - DAY];
-    const nth = ++this.asked;
-    const wanted = () => nth === this.asked;
+    this.unsubscribe?.();
     const got = (what: ClimateHistory['earlier']) => {
-      if (!wanted()) return;
       Object.assign(answer, what);
       this.earlier = { ...this.earlier, ...what };
       const { sensors, thermostats } = answer;
       if (sensors && thermostats) this.cache.set(period, { at: now, sensors, thermostats });
       this.join();
     };
-    // Each one stands for the time around it.
-    const times = Array.from({ length: Math.ceil((end - start) / every) }, (_, i) => end - (i + 0.5) * every);
-    const thermostats = async () => {
-      const r = await statesAt(hass, ids.thermostats, times, wanted);
-      const around = Object.entries(r).map(([id, samples]) => [id, samples.map((sample) => ({ ...sample, at: sample.at - every / 2 }))]);
-      got({ thermostats: { start, end: now, r: Object.fromEntries(around) } });
-    };
-    // Where it can't be loaded, there is the last day.
-    void hourlyAverages(hass, ids.sensors, start, now).then((sensors) => got({ sensors }), () => undefined);
-    void thermostats().catch(() => undefined);
+    this.unsubscribe = requestEarlier(hass, connection, this.viewer, ids, now, length, every, got);
   }
 
   /** Puts the last day and what came before it together. */

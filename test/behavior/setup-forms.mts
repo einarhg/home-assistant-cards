@@ -411,7 +411,7 @@ export const setupForms: Behavior[] = [
       assert.equal(await page.locator('.adding [data-do=found]').count(), 0);
       await find.fill('solar');
       await page.locator('[data-do=found]').click();
-      assert.match(await page.locator('.part .note').first().innerText(), /Only the list of all devices has it/);
+      assert.match(await page.locator('.part .note').first().innerText(), /Not on the map yet/);
       await save(page);
       const added = (await saved(page)).devices.at(-1)!;
       assert.deepEqual(added, { id: 'solar-array', name: 'Solar array', kind: 'other', tab: 'energy', entity: 'sensor.demo_solar_power', entities: { today: 'sensor.demo_solar_today' } });

@@ -2,13 +2,14 @@
 // map. The map starts over when the settings change, and the window stays: they may have been changed in it.
 
 import { say } from '../../core/say.ts';
-import { warnings } from '../../features/warnings/warnings.ts';
+import { byUrgency, warnings } from '../../features/warnings/warnings.ts';
 import type { Warning } from '../../features/warnings/warnings.ts';
 import { closeButton } from '../../ui/close.ts';
 import { attributes, draw, html, nothing } from '../../ui/html.ts';
 import { haIcon } from '../../ui/icon.ts';
 import type { HomeMap } from './card.ts';
 import type { MapHass } from './model.ts';
+import { motionSwitch } from './motion-switch.ts';
 import { statusCss } from './status-styles.ts';
 
 /** A warning, and where a tap on it leads. */
@@ -167,10 +168,11 @@ export class StatusPart {
     this.health.belowWarnings = items.length > 0;
     draw(html`<style>${statusCss}</style>
       <header>${items.length ? '' : haIcon('mdi:heart-pulse')}<span>${title}</span>${closeButton({ 'data-status': 'close' })}</header>
-      <div class="inside"><div class="warning-list">${items.map(warningHtml)}</div>${this.health}</div>
+      <div class="inside"><div class="warning-list">${byUrgency(items).map(({ title, items }) =>
+        html`<h3>${title}<b>${items.length}</b></h3>${items.map(warningHtml)}`)}</div>${this.health}</div>
       ${home.devices.some(({ kind }) => kind !== 'person') ? html`<button class="li to-devices" data-status="devices">${haIcon('mdi:devices')}<span>${
         say('All devices')}</span>${haIcon('mdi:chevron-right')}</button>` : ''}
-      ${this.card.rest.switchHtml()}
+      ${this.card.rest.switchHtml()}${motionSwitch()}
       ${hass?.user?.is_admin ? html`<button class="li to-settings" data-status="settings">${haIcon('mdi:cog-outline')}<span>${
         say('Settings')}</span>${haIcon('mdi:chevron-right')}</button>` : ''}`, dialog);
   }

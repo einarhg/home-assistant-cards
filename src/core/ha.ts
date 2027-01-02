@@ -2,6 +2,19 @@
 
 import type { Word } from './languages.ts';
 
+/** A stable account on a shared browser, when the host provides one. */
+export function viewerId(hass: object | undefined) {
+  const user = hass && 'user' in hass ? hass.user : undefined;
+  return user && typeof user === 'object' && 'id' in user && typeof user.id === 'string' && user.id ? user.id : undefined;
+}
+
+/** Snapshot the viewer even when the host updates its user object in place. */
+export function viewerScope(hass: object | undefined) {
+  const user = hass && 'user' in hass ? hass.user : undefined;
+  const admin = !!user && typeof user === 'object' && 'is_admin' in user && user.is_admin === true;
+  return JSON.stringify([viewerId(hass), admin]);
+}
+
 export interface HassState {
   entity_id?: string;
   state: string;
@@ -49,7 +62,14 @@ export interface HassRegistry {
 export interface HassConnection {
   subscribeMessage?(listener: (message: unknown) => void, query: { type: string } & Record<string, unknown>):
     PromiseLike<(() => void) | undefined> | (() => void) | undefined;
+  addEventListener?(event: 'ready', listener: () => void): void;
+  removeEventListener?(event: 'ready', listener: () => void): void;
   subscribeEvents?(listener: (event: unknown) => void, type: string): PromiseLike<unknown>;
+}
+
+/** A subscription can already be gone when the server receives the unsubscribe request. */
+export function stopSubscription(unsubscribe: (() => unknown) | undefined) {
+  try { void Promise.resolve(unsubscribe?.()).catch(() => {}); } catch { /* connection already closed */ }
 }
 
 export type ServiceData = Record<string, unknown>;
@@ -154,6 +174,17 @@ export const navigate = (path: string) => {
  */
 export const callService = (hass: HassServices | null | undefined, domain: string, service: string, data?: ServiceData | null) =>
   hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {})).then(() => true, () => false) : Promise.resolve(false);
+/**
+ * How a command went. `refused`: Home Assistant did nothing with it, because it was wrong. `forbidden`: this account may not. `unknown`: no answer came,
+ * or something failed on the way, and it may have been done all the same. Then it is never sent again by itself. `why`: what it said about that.
+ */
+export interface Outcome { is: 'accepted' | 'refused' | 'forbidden' | 'unknown'; why: string }
+/** Home Assistant says these before it gives a command to anything. */
+const REFUSALS: unknown[] = ['invalid_format', 'not_found', 'service_validation_error'];
+function outcomeOf(error: unknown): Outcome {
+  const { code, message } = fields(error);
+  return { is: code === 'unauthorized' ? 'forbidden' : REFUSALS.includes(code) ? 'refused' : 'unknown', why: String(message ?? '') };
+}
 /** The same for what may well be refused, and is then tried again: nobody hears of it. */
-export const tryService = (hass: Partial<HassServices> | null | undefined, domain: string, service: string, data: ServiceData) =>
-  Promise.resolve().then(() => hass!.callService!(domain, service, data, undefined, false)).then(() => true, () => false);
+export const tryService = (hass: Partial<HassServices> | null | undefined, domain: string, service: string, data: ServiceData): Promise<Outcome> =>
+  Promise.resolve().then(() => hass!.callService!(domain, service, data, undefined, false)).then((): Outcome => ({ is: 'accepted', why: '' }), outcomeOf);

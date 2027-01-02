@@ -19,7 +19,7 @@ export function apart(settings: unknown) {
 
 /** What `source` gives, with the modules from their boxes, and what is wrong with it. An empty box is a module less. */
 export function together(source: () => unknown, codes: Record<string, string>, hass: Hass | undefined):
-{ settings?: unknown; problems: Problem[] } {
+{ settings?: unknown; problems: Problem[]; warnings?: Problem[] } {
   try {
     const settings = source();
     if (isRecord(settings) && Object.keys(codes).length && (settings.modules === undefined || isRecord(settings.modules))) {
@@ -27,8 +27,9 @@ export function together(source: () => unknown, codes: Record<string, string>, h
       delete settings.modules;
       if (all.length) settings.modules = Object.fromEntries(all);
     }
-    const { errors } = inspectCandidate(settings, { areas: hass?.areas, timeZone: hass?.config?.time_zone });
-    return { settings, problems: errors };
+    const { errors, warnings } = inspectCandidate(settings, { areas: hass?.areas, timeZone: hass?.config?.time_zone });
+    const meters = warnings.filter(({ code }) => code === 'duplicate_meter');
+    return { settings, problems: errors, ...(meters.length && { warnings: meters }) };
   } catch (error) {
     const why = error instanceof Error ? error.message : String(error);
     return { problems: [{ path: '', code: 'not_json', message: say('isn’t JSON: {why}', { why }) }] };

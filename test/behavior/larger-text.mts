@@ -49,12 +49,16 @@ const has = (page: Page, ...layouts: string[]) => page.waitForFunction((names) =
 export const largerTextOnMap: Behavior[] = [{
   name: 'the buttons under the plan share a row, and their icons keep their shape', scenario: 'phone',
   async check(page) {
+    await page.evaluate(() => window.changeHome({ actions: ['Goodnight', 'Downstairs', 'Guests'].map((name, n) =>
+      ({ id: `a${n}`, name, icon: 'mdi:door-open', run: 'script.demo_goodnight', confirm: true })) }));
     for (const width of [360, 390, UNFOLDED.width]) {
       await page.setViewportSize({ width, height: 844 });
       const boxes = (selector: string) => page.locator(selector).evaluateAll((all) => all.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
       const rows = new Set((await boxes('#rc-act button')).map(({ y }) => y));
       assert.ok(rows.size <= (width < 400 ? 2 : 1), `${rows.size} rows at ${width}`);
       for (const icon of await boxes('#rc-act ha-icon')) assert.equal(icon.width, icon.height);
+      const lines = await page.locator('#rc-act .taps>span').evaluateAll((all) => all.map((el) => (el as HTMLElement).offsetHeight / parseFloat(getComputedStyle(el).fontSize)));
+      assert.ok(lines.length && lines.every((high) => high < 2), `no word is broken at ${width}: ${lines.join()}`);
     }
   },
 }, {
@@ -169,7 +173,7 @@ export const largerTextOnMap: Behavior[] = [{
         // With their boxes all badges are there as well, and two that stand on each other may have nowhere to go.
         else assert.deepEqual((await collisions(page)).filter((pair) => /^rc\d+ rc/.test(pair)), [], `${layout}, ${tab}`);
       }
-      assert.deepEqual(await tooWide(page, '.low button'), [], 'the tabs along the bottom edge are whole');
+      assert.deepEqual(await tooWide(page, '.low button:not([hidden])'), [], 'the tabs along the bottom edge are whole');
       // A room picked for the robot is marked, and its name stays where it was. With a box it gets a check mark.
       const room = page.locator('.rchip', { hasText: 'Wohnzimmer' });
       const before = await room.boundingBox();

@@ -1,7 +1,10 @@
 // A player at rest: what it played last, with a button to go on, and what was played lately, one tap each.
 
-import { pictureUrl } from '../../core/ha.ts';
+import { pictureUrl, viewerId, viewerScope } from '../../core/ha.ts';
+import { MINUTE } from '../../core/time.ts';
 import { KeptList } from '../../core/kept-list.ts';
+import { sharedBy } from '../../core/shared-work.ts';
+import type { Share } from '../../core/shared-work.ts';
 import type { MediaItem } from '../../core/media.ts';
 import { say } from '../../core/say.ts';
 import { cssUrl } from '../../core/text.ts';
@@ -13,25 +16,55 @@ import { haIcon } from '../../ui/icon.ts';
 import { EDGE, px, SOFT } from '../../ui/styles.ts';
 import { ICONS } from './icons.ts';
 
-/** What was played or added last, asked for once and again after `forget()`. */
+type Library = Pick<PlayerModule, 'recent'>;
+interface Read { connection: unknown; result: Promise<MediaItem[]> }
+/** Only pending work is shared. A player can use a different private module in another home. */
+const reads = sharedBy<Read>();
+
 export class RecentMusic {
   private list: KeptList<MediaItem>;
+  private read: Share<Read> | undefined;
+  private connection: unknown;
+  private source = '';
+  private library: Library | undefined;
 
   constructor(changed: () => void) {
-    this.list = new KeptList(changed);
+    this.list = new KeptList(changed, { keep: 5 * MINUTE });
   }
 
   get items() { return this.list.items; }
 
   /** Goes with every update. */
-  connect(hass: LibraryHass | undefined, library: Pick<PlayerModule, 'recent'> | undefined, player: string) {
+  connect(hass: LibraryHass | undefined, library: Library | undefined, player: string) {
     const connection = hass && 'connection' in hass ? hass.connection : hass?.callWS;
-    this.list.connect([connection, player], library && hass?.callWS && (() => library.recent(hass, player)));
+    const source = JSON.stringify([viewerScope(hass), player]);
+    if (this.connection !== connection || this.source !== source || this.library !== library) this.reset();
+    this.connection = connection;
+    this.source = source;
+    this.library = library;
+    this.list.connect([connection, source, library], library && hass?.callWS && (() => {
+      this.read?.drop();
+      if (!viewerId(hass)) return library.recent(hass, player);
+      this.read = reads(library).join(source, ({ over }) => {
+        const result = library.recent(hass, player);
+        result.then(over, over);
+        return { connection, result };
+      }, (read) => read.connection === connection);
+      return this.read.work.result;
+    }));
   }
 
   /** Something was played: the next update asks again. */
-  forget() { this.list.forget(); }
-  reset() { this.list.reset(); }
+  forget() {
+    this.read?.drop();
+    this.list.forget();
+  }
+  reset() {
+    this.read?.leave();
+    this.connection = this.library = undefined;
+    this.source = '';
+    this.list.reset();
+  }
 }
 
 /** How many recent covers to show. */

@@ -7,6 +7,7 @@ import { momentText } from '../../core/time.ts';
 import type { When } from '../../core/time.ts';
 import { alarmTone, isAlarmPanel, isSiren } from './alarm-panel.ts';
 import { contactIcon, isContact } from './contact.ts';
+import { flowsInSettings } from './flows.ts';
 import type { Hass, Other, OtherModule, Tone } from './types.ts';
 
 /** Home Assistant's own words for being at work and for being in trouble, whatever the kind of entity. */
@@ -73,6 +74,8 @@ export const general: OtherModule = {
       icon: String(attrOf(hass, entity, 'icon') ?? contactIcon(hass, entity) ?? ICONS[domainOf(entity)] ?? 'mdi:shape-outline'),
     };
   },
+
+  flows: (hass, device) => flowsInSettings(hass, device),
 
   // Nobody knows here what a button sets off, so each waits for a second tap.
   buttons: (_hass, { entities = {} }) => Object.entries(entities).filter(([, id]) => PRESS[domainOf(id)])

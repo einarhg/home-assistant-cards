@@ -1,7 +1,8 @@
 // A tile for each room over the plan, in two columns that follow the plan. A room's label on the plan opens into its tile: the tile
 // grows out of it, and its name and reading go along. On the way back the tile closes into the label.
 
-import { between, copyWords, EASE, still } from '../../ui/fly.ts';
+import { between, copyWords, EASE } from '../../ui/fly.ts';
+import { still } from '../../ui/still.ts';
 import { Motion } from '../../ui/motion.ts';
 import type { Span } from '../../ui/motion.ts';
 import type { HomeMap } from './card.ts';
@@ -42,7 +43,7 @@ export class RoomTiles {
     if (!tile) return;
     bringInto(tile.closest('.tiles')!, tile);
     bringInto(shadowRoot.getElementById('root')!, tile, shadowRoot.querySelector('.head')!.getBoundingClientRect().bottom);
-    if (!from || still()) return;
+    if (!from || still(shadowRoot)) return;
     const fade = (el: Element, from = 0) => el.animate([{ opacity: 0 }, { opacity: 0, offset: from }, { opacity: 1 }], REARRANGING);
     all().filter((other) => other !== tile).forEach((other) => fade(other));
     const look = { zIndex: 1 };
