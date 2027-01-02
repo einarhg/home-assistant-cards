@@ -157,6 +157,9 @@ dark screen stops. Collect browser and device logs during the always-on tablet t
 
 ### Accessibility coverage
 
+**Room panels aren't part of accessibility reviews,** by the owner's decision. They are made for a fixed screen on a wall
+that nobody sets up for themselves. Reviews cover the Home Map, Settings and the cards that people open on their own devices.
+
 The January 2027 review covered Home Map, Settings and the small cards. It excluded the fixed room panel
 from keyboard, screen reader, zoom and large-text checks. Short TalkBack and NVDA trials found no issues.
 **WCAG 1.4.12 remains partial.** Wider spacing truncates song titles and headlines earlier. Verify access

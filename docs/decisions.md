@@ -15,7 +15,8 @@ The licence is AGPL-3.0: anybody may use the cards, companies too, but whoever p
   The JSON editor exposes the complete document. Every editor works on the same draft.
 - Give devices stable IDs so rooms can have any number of each kind. Start integration-specific work
   in a [private module](devices.md#private-or-a-pull-request). Store its source in settings for backup
-  and deployment. A private repository can supply shared source for larger installations.
+  and deployment. Never load it from files in Home Assistant's `www` folder: those can be read without logging in.
+  A private repository can supply shared source for larger installations.
 - Modules return structured data. The cards own rendering so new devices inherit the same controls,
   accessibility and translations. Add a [device kind](devices.md#a-new-kind-of-device) when devices
   share a contract the existing kinds cannot express.
@@ -26,6 +27,9 @@ The licence is AGPL-3.0: anybody may use the cards, companies too, but whoever p
 
 ## Interaction
 
+- The Home Map is the one screen for the whole home. The pages Overview and Robot vacuum went in 2.0.0: they showed what
+  the map shows, and each had to be kept up beside it. A home without a floor plan has the
+  [small cards](cards.md#pages-and-small-cards).
 - Keep Home health and Settings inside Home Map so kiosk users can return without the Home Assistant bar.
   Share one browser history entry across map overlays to avoid empty Back steps.
 - Use [shared controls](architecture.md#how-it-looks). Reserve the brightest fill for the primary action.
@@ -44,9 +48,12 @@ The licence is AGPL-3.0: anybody may use the cards, companies too, but whoever p
 - Describe the [floor plan](floor-plan.md) with coordinates and dimensions. A model can place objects from
   a measured drawing and a homeowner can adjust them on the grid. Scale furniture to its footprint.
   Keep room labels inside their walls and reserve colour for lighting, climate and interactive controls.
+- On a small screen split a room's name or make it smaller before it goes over a wall. An icon never stands in for it:
+  whoever has the text larger needs to read it.
 - Let wind decide how rain and snow fall on the map, but never up the screen: people take that for a mistake.
 - Use lit-html templates to escape values and preserve focus and input across updates. The shared card
   base owns the Home Assistant lifecycle.
+- Keep glows slow, and their steps as fine as they are. With half as many steps they looked as if they stuttered.
 - Share animation timing and respect reduced motion per screen. Let slower screens disable
   [glass blur](cards.md#slow-screens) independently of the household background.
 

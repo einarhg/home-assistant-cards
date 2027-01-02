@@ -1,6 +1,7 @@
 # Rules for changing this project
 
-Keep household choices in settings. Share reusable code across homes.
+Keep household choices in settings. Share reusable code across homes. Keeping that true, and keeping the code in
+good order through every change, matters more than being done quickly.
 Start with the [project overview](README.md) and read the guides relevant to the change.
 
 | You are about to | Read |
