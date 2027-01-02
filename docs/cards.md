@@ -734,7 +734,7 @@ compare before and after or undo an individual change. **Save** writes the whole
 
 | Form | What it does |
 |---|---|
-| **Rooms** | Pick an area to suggest lights and a thermostat. Manual choices survive area changes. Clear a sensor to use the area default. Edit scenes, [alarms](#room-panel) and room order. Renaming preserves the ID. Removing a room also removes its plan geometry, lamps and references in buttons and robots |
+| **Rooms** | Pick an area to suggest lights and a thermostat. Manual choices survive area changes. Clear a sensor to use the area default. Drag the handles beside rooms to reorder them in lists. Open a room to edit its scenes or [alarm](#room-panel). Renaming preserves the ID. Removing a room also removes its plan geometry, lamps and references in buttons and robots |
 | **Devices** | **Add a device** suggests a room, module and entities. Search by manufacturer, integration, class or unit. **Fill in what Home Assistant has** finds more entities. For a replacement, use [Replaced by another one](#another-machine-in-the-place-of-one) |
 | **Floor plan** | [The plan to drag things on](#the-floor-plan-by-hand) |
 | **Buttons** | What each button says and runs, its icon and colour, on which screens and [room panels](settings.md#actions) it is, whether it needs a second tap, and their order. One that is hidden everywhere says so |

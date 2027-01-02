@@ -30,7 +30,7 @@ import { setupRequest } from './llm.ts';
 import { Order } from './order.ts';
 import { Refresh } from './refresh.ts';
 import { changesHtml, impliedHtml, saveHtml } from './review.ts';
-import { roomsHtml } from './rooms-page.ts';
+import { RoomsForm } from './rooms-page.ts';
 import { CSS } from './styles.ts';
 import { focusEditor } from '../topics.ts';
 import { navigation } from './navigation.ts';
@@ -49,7 +49,11 @@ export class HomeSettings extends Editing {
     saving: () => this.saving, changed: () => this.changed,
     show: (step) => {
       this.close();
-      if (step) { this.form = 'rooms'; this.first.active = 'rooms'; }
+      if (step) {
+        this.edits.begin(homeStore.settings);
+        this.form = new RoomsForm(this.source, this.hass ?? {});
+        this.first.active = 'rooms';
+      }
     },
     keep: (step) => {
       if (step !== 1 || !this.firstVersion) return undefined;
@@ -223,7 +227,7 @@ export class HomeSettings extends Editing {
     if (a === 'level') this.first.overview.floor = action.index;
     if (a === 'view') this.first.overview.list = action.list;
     if (a === 'rooms') this.first.roomTopic = input.topic;
-    const next = navigation(action, input, this.form === 'rooms', this.first.roomTopic);
+    const next = navigation(action, input, this.form instanceof RoomsForm, this.first.roomTopic);
     const { target } = next;
     if (action.kind === 'launch') {
       if (!this.mayEdit) return;
@@ -272,7 +276,6 @@ export class HomeSettings extends Editing {
       }
       case 'copy-setup': return this.copy(this.beside.setupText(action.index));
       case 'copy-card': return this.copy(`type: custom:${this.saved?.card?.tag ?? ''}`);
-      case 'rooms': this.form = 'rooms'; break;
       case 'draft': {
         if (!this.firstVersion) {
           this.firstVersion = new FirstVersion(this.hass ?? {});
@@ -308,7 +311,7 @@ export class HomeSettings extends Editing {
       default:
     }
     this.redraw();
-    if (form || a === 'rooms' || this.unsaved && ['texts', 'edit', 'draft', 'dashboard'].includes(a ?? '')) {
+    if (form || this.unsaved && ['texts', 'edit', 'draft', 'dashboard'].includes(a ?? '')) {
       this.scrollTop = 0;
       this.shadowRoot.querySelector('.body')?.scrollTo(0, 0);
       this.shadowRoot.querySelector('.scroll')?.scrollTo(0, 0);
@@ -335,9 +338,8 @@ export class HomeSettings extends Editing {
       <div class="save">${this.refusal.html(this.stale)}${box}${saveHtml(canSave, { review: this.reviewable })}</div>`;
   }
 
-  /** The rooms to pick one from, or the open form with what it changes. */
-  private formPage(form: SetupForm | 'rooms') {
-    if (form === 'rooms') return roomsHtml(this.first.context?.home ?? homeStore.home);
+  /** The open form with what it changes. */
+  private formPage(form: SetupForm) {
     const { box, canSave } = this.checked(), settings = form.settings(), from = this.from as Settings | undefined;
     const changes = this.pending ? this.pendingChanges() : !form.changed ? html`<small>${say('No changes')}</small>` : form.review?.() ?? (!from ? ''
       : changesHtml(differences(from, settings), changesInWords(from, settings, this.hass ?? {}), form));
@@ -361,7 +363,7 @@ export class HomeSettings extends Editing {
 
   override render() {
     const { home, trouble } = homeStore;
-    const title = this.saving ? say('Saving…') : this.form ? this.opened?.title ?? say('Rooms') : this.beside.planning ? say('Make a dashboard')
+    const title = this.saving ? say('Saving…') : this.form ? this.form.title : this.beside.planning ? say('Make a dashboard')
       : this.texts ? say('Texts') : this.editor.text !== null ? say('JSON editor') : '';
     const state = this.pending ? say('Draft')
       : trouble.kind === 'wrong' ? sayCount(trouble.problems.length, '{n} mistake|{n} mistakes') : home ? say('Configured') : '';

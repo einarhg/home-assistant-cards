@@ -11,12 +11,13 @@ import { ButtonsForm } from '../buttons-form.ts';
 import { CollectionsForm } from '../collections-form.ts';
 import { DevicesForm } from '../devices-form.ts';
 import type { SetupForm } from '../form.ts';
-import { FilmsForm, HomeForm, OrderForm } from '../home-form.ts';
+import { FilmsForm, HomeForm } from '../home-form.ts';
 import { IgnoredForm } from '../ignored-form.ts';
 import type { SetupHass } from '../inventory.ts';
 import type { PlanPictures } from '../plan/mode.ts';
 import { PlanForm } from '../plan/plan-form.ts';
 import { ReplaceForm } from '../replace-form.ts';
+import { RoomsForm } from './rooms-page.ts';
 import { RoomEditor } from '../room-editor.ts';
 import type { Home } from '../../../home/home.ts';
 import type { Settings } from '../../../home/settings.ts';
@@ -28,7 +29,7 @@ export function formFor(task: string | undefined, settings: Settings, hass: Setu
   pictures?: PlanPictures): SetupForm | undefined {
   switch (task) {
     case 'room': { const form = new RoomEditor(settings, room, hass); form.sections.selected = topic ?? ''; return form; }
-    case 'order': return new OrderForm(settings, hass);
+    case 'rooms': return new RoomsForm(settings, hass);
     case 'devices': return new DevicesForm(settings, hass, entity);
     case 'buttons': return new ButtonsForm(settings, hass);
     case 'collections': return new CollectionsForm(settings, hass);

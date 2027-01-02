@@ -85,7 +85,7 @@ export const topicCss = `
   .row:is([data-do=topic],[data-do=open],[data-a=room])>*{position:relative}
   .room.part[hidden]{display:none}
   .entry{display:flex;align-items:center;gap:4px;border-top:1px solid ${EDGE}}
-  .listed .entry>.row[data-do=open]:not(.btn){flex:1;min-width:0;border-top:0}
+  .listed .entry>.row:is([data-do=open],[data-room]):not(.btn){flex:1;min-width:0;border-top:0}
   .topic>.row,.listed .row:is([data-a],[data-do=open]){display:flex;align-items:center;width:100%;text-align:left;gap:${px(10)};
     min-height:max(44px,${px(60)});padding:${px(10)};font-size:${TYPE.words};font-weight:550;border-top:1px solid ${EDGE}}
   .row:is([data-do=topic],[data-do=open],[data-a=room])>span{flex:1;min-width:0;overflow-wrap:anywhere}

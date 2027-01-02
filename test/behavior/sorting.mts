@@ -41,10 +41,12 @@ export const sorting: Behavior[] = [
     async check(page) {
       await keepSaved(page);
       await page.locator('.task-list [data-a=rooms],.task-list [data-task=rooms]').first().click();
-      await page.locator('[data-a=order]').click();
       assert.equal(await noArrows(page), 0);
       const before = await names(page, 'rooms');
       assert.ok(before.length > 5);
+      await page.locator('.listed [data-room]').first().click();
+      await page.locator('header [data-a=parent]').click();
+      assert.deepEqual(await names(page, 'rooms'), before, 'room details and sorting share the same list');
       await drag(page, 'rooms', 0, 2, async () => {
         assert.equal(await page.locator('.held').count(), 1, 'it goes along');
         assert.deepEqual(await handles(page, 'rooms').evaluateAll((all) => all.map((el) => el.getAttribute('data-n'))), before.map((_, i) => String(i)), 'nothing has changed yet');
@@ -167,7 +169,6 @@ export const sorting: Behavior[] = [
     async check(page) {
       await resize(page, 390, 500);
       await page.locator('.dock [data-task=rooms]').or(page.locator('.task-list [data-a=rooms]')).first().click();
-      await page.locator('[data-a=order]').click();
       const before = await names(page, 'rooms'), [x, y] = await middle(page, 'rooms', 0), last = before.length - 1;
       await page.mouse.move(x, y);
       await page.mouse.down();
@@ -176,7 +177,7 @@ export const sorting: Behavior[] = [
       await page.mouse.up();
       assert.deepEqual(await names(page, 'rooms'), before);
       assert.ok(await isStill(page));
-      assert.match(await page.locator('header h2').innerText(), /Order of the rooms/, 'and the form is still open');
+      assert.match(await page.locator('header h2').innerText(), /^Rooms$/, 'and the form is still open');
       const { y: top, height } = await page.locator('.save').boundingBox() as { y: number; height: number };
       assert.ok(height > 0);
       await page.mouse.move(x, y);
@@ -196,7 +197,6 @@ export const sorting: Behavior[] = [
     async check(page) {
       await resize(page, 390, 844);
       await page.locator('.dock [data-task=rooms]').click();
-      await page.locator('[data-a=order]').click();
       const before = await names(page, 'rooms'), [x, y] = await middle(page, 'rooms', 1), [, to] = await middle(page, 'rooms', 3);
       const client = await page.context().newCDPSession(page);
       const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y?: number) => client.send('Input.dispatchTouchEvent', { type, touchPoints: y === undefined ? [] : [{ x, y }] });

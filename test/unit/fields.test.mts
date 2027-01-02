@@ -13,7 +13,8 @@ import { SETTINGS } from '../../src/features/setup/fields/plan-labels.ts';
 import { ROOM } from '../../src/features/setup/fields/room-labels.ts';
 import { changedPlaces, placeName } from '../../src/features/setup/fields/words.ts';
 import type { FormField, SetupForm } from '../../src/features/setup/form.ts';
-import { FilmsForm, HomeForm, OrderForm } from '../../src/features/setup/home-form.ts';
+import { FilmsForm, HomeForm } from '../../src/features/setup/home-form.ts';
+import { RoomsForm } from '../../src/features/setup/page/rooms-page.ts';
 import type { SetupHass } from '../../src/features/setup/inventory.ts';
 import { differences } from '../../src/features/setup/merge.ts';
 import { withoutRoom } from '../../src/features/setup/take-out.ts';
@@ -321,7 +322,7 @@ test('the home has its language and its rooms their order', () => {
   type(home, 'home/clock', '12');
   type(home, 'home/outside', '');
   assert.deepEqual([home.settings().home!.language, home.settings().home!.clock, home.settings().home!.outside], ['is', '12', undefined]);
-  const order = new OrderForm(example(), {}), [first, second] = Object.keys(example().rooms);
+  const order = new RoomsForm(example(), {}), [first, second] = Object.keys(example().rooms);
   order.act({ do: 'sort', at: 'rooms', n: '0', to: '1' });
   assert.deepEqual(Object.keys(order.settings().rooms).slice(0, 2), [second, first]);
   assert.ok(order.changed);

@@ -35,9 +35,7 @@ test('room details inherit the topic and return path only when opened from rooms
   const direct = navigation(action, input, false, 'lights');
   assert.equal(direct.target.topic, 'general');
   assert.equal(direct.fromRooms, false);
-  const order = navigation(pageAction({ a: 'order' })!, {}, true);
-  assert.equal(order.active, 'rooms');
-  assert.equal(order.fromRooms, true);
+  assert.equal(pageAction({ a: 'order' }), undefined);
 });
 
 test('opening a form selects the requested list entry or floor without changing the input', () => {

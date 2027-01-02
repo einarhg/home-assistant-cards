@@ -95,7 +95,7 @@ export default {
       states: { 'light.demo_kitchen': s('on'), 'climate.demo': s('heat') }, hass: HASS, prep: [{ click: '[data-a=room]' }] },
     { name: 'form-background', about: 'The four skies on a phone, with the classic one selected by default.', viewport: 'phone', states, hass: HASS,
       prep: [{ click: '[data-a=background]' }] },
-    { name: 'rooms', about: 'The rooms to pick one from, on a phone.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=rooms]' }] },
+    { name: 'rooms', about: 'Pick a room or drag its handle to reorder the list, on a phone.', viewport: 'phone', states, hass: HASS, prep: [{ click: '[data-a=rooms]' }] },
     { name: 'form-room', about: 'Everything that a bedroom can have, with the lights to pick from open.', viewport: 'phone', states, hass: HASS,
       prep: [{ click: '[data-a=rooms]' }, { click: '[data-room=bedroom]' }, { click: '[data-topic=lights]' }, { click: '[data-do=f-open][data-at="rooms/bedroom/light"]' }] },
     { name: 'form-devices', about: 'The devices, with the fields of the washer.', viewport: 'phone', states, hass: HASS, prep: [{ click: '.task-list [data-a=devices]' }, { click: '[data-do=open][data-n="1"]' }] },

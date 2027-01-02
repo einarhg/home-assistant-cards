@@ -3,7 +3,7 @@ import type { Action } from './action.ts';
 
 export function navigation(action: Action, input: DOMStringMap, inRooms: boolean, roomTopic?: string) {
   const { a } = action;
-  const child = a === 'room' || a === 'order';
+  const child = a === 'room';
   const target: DOMStringMap = { ...input, a };
   if (inRooms && a === 'room' && roomTopic) target.topic = roomTopic;
   return {

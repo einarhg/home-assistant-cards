@@ -37,8 +37,8 @@ export abstract class Editing extends BaseCard<object, Hass> {
   /** Counts how often their list was to be drawn again. */
   protected listed = 0;
   protected saving = false;
-  /** A form for a part of the settings, or the list of rooms to pick one from. */
-  protected form: SetupForm | 'rooms' | null = null;
+  /** A form for a part of the settings. */
+  protected form: SetupForm | null = null;
   /** The form was picked in the list of rooms, and Back goes there. */
   protected fromRooms = false;
   /** Why the last save was refused, until the next one. */
@@ -59,7 +59,7 @@ export abstract class Editing extends BaseCard<object, Hass> {
   }
   override get unsaved() { return !!this.pending || this.editor.text !== null || !!this.texts || !!this.form || this.beside.planning; }
   /** The open form. */
-  protected get opened() { return this.form === 'rooms' ? null : this.form; }
+  protected get opened() { return this.form; }
   /** Closing what is open would lose something. */
   protected get changed() {
     const { opened, texts, editor: { text } } = this;
@@ -152,7 +152,9 @@ export abstract class Editing extends BaseCard<object, Hass> {
     const messages = problems.length ? problems : warnings ?? [];
     // Only whoever sees the settings themselves wants to hear about their format.
     const fine = () => (texts || opened || this.pending ? '' : say('The format has no mistakes'));
-    const nameOf = opened ? (path: string) => jump(destination(opened, pathOf(path)), placeName(opened.settings(), this.hass?.areas, pathOf(path))) : undefined;
+    const nameOf = opened
+      ? (path: string) => jump(destination(opened, pathOf(path)), placeName(opened.settings(), this.hass?.areas, pathOf(path)))
+      : undefined;
     return {
       canSave: !this.saving && !this.stale && !problems.length
         && (this.pending ? differences(this.from, this.read().settings).length > 0 : texts?.changed !== false && opened?.changed !== false),

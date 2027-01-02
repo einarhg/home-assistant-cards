@@ -3,7 +3,7 @@ import { entity, id } from '../../../home/rules.ts';
 import type { Problem } from '../../../home/rules.ts';
 import { ADDS } from './add.ts';
 
-const pages = ['rooms', 'room', 'order', 'devices', 'buttons', 'collections', 'home', 'films', 'background',
+const pages = ['rooms', 'room', 'devices', 'buttons', 'collections', 'home', 'films', 'background',
   'replace', 'ignored', 'plan', 'draft', 'edit', 'texts', 'dashboard'] as const;
 const destinations = ['overview', 'search', 'request', 'menu'] as const;
 const buttons = ['create', 'hide-create', 'review', 'resume', 'apply', 'done', 'clear-query', 'undo', 'ask',

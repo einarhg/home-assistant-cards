@@ -41,11 +41,11 @@ export const formCss = `
   .listed{display:grid;grid-template-columns:minmax(0,1fr);gap:${px(12)};margin-top:${px(16)}}
   .listed .btn.wide{width:100%}
   .listed:has(>[data-a=room][data-room]){gap:0}
-  .listed>[data-a=room].btn,.listed>[data-a=order]{margin-bottom:10px}
+  .listed:has(>.entry>[data-room]){gap:0}
+  .listed>p{margin:0 0 10px}
+  .listed>[data-a=room].btn{margin-bottom:10px}
   @container editor (min-width:480px){
-    .listed:has(>[data-a=order]){grid-template-columns:minmax(0,max-content) minmax(0,1fr);column-gap:10px}
-    .listed>:is([data-a=order],[data-do=add],[data-a=room].btn){justify-self:start;max-width:100%;overflow-wrap:anywhere}
-    .listed>[data-room]{grid-column:1/-1}
+    .listed>:is([data-do=add],[data-a=room].btn){justify-self:start;max-width:100%;overflow-wrap:anywhere}
   }
   .listed .btn.wide>span{flex:1}
   .listed .room{margin:${px(10)} 0 ${px(16)}}
@@ -55,8 +55,6 @@ export const formCss = `
   .picker-list .part>nav.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));
     border-top:1px solid ${EDGE};padding-top:16px}
   .picker-list .part>nav.btns>.btn{min-width:0;overflow-wrap:anywhere;padding-inline:10px}
-  .rows.order{gap:0}
-  .rows.order>div{align-items:center;padding-left:4px;border-top:1px solid ${EDGE}}
   ${sortingCss}
   .adding .listed{margin:0}
   .save :is(.changes,.check){margin:0}

@@ -1,4 +1,4 @@
-// The forms for the home as a whole: its languages, weather and tabs, the order of its rooms, and the lights for films.
+// The forms for the home as a whole: its languages, weather and tabs, and the lights for films.
 
 import { filmPreview } from './preview.ts';
 import type { Phase } from './preview.ts';
@@ -9,10 +9,8 @@ import { html } from '../../ui/html.ts';
 import { GUIDE } from '../../ui/trouble.ts';
 import { withIds } from './draft.ts';
 import { DraftForm } from './form.ts';
-import { sorted, sortHandle } from './sorting.ts';
 import { builtIns } from './descriptors.ts';
 import { valueAt } from './fields/paths.ts';
-import { roomNames } from './fields/words.ts';
 
 export class HomeForm extends DraftForm {
   readonly title = say('General');
@@ -28,22 +26,6 @@ export class HomeForm extends DraftForm {
     if (base && !builtIns(valueAt(this.draft, field.name)).some(({ id }) => id === base)) this.fields.set(`${at}/base`, undefined);
   }
   html() { return this.sections.html(homeTopics(this.draft), ({ keys }) => this.fields.html('home', { only: keys })); }
-}
-
-export class OrderForm extends DraftForm {
-  readonly title = say('Order of the rooms');
-
-  override act({ do: what, n, to }: DOMStringMap) {
-    if (what !== 'sort') return;
-    const rooms = sorted(Object.entries(this.draft.rooms), Number(n), Number(to));
-    this.draft = { ...this.draft, rooms: Object.fromEntries(rooms) };
-  }
-
-  html() {
-    const rooms = roomNames(this.draft, this.hass.areas);
-    return html`<p>${say('In this order the rooms are in every list.')}</p><div class="room"><div class="rows order">${rooms.map(({ name }, n) =>
-      html`<div data-sorts="rooms"><span>${name}</span>${sortHandle('rooms', n, rooms.length, name)}</div>`)}</div></div>`;
-  }
 }
 
 export class FilmsForm extends DraftForm {
