@@ -35,19 +35,28 @@ function keeper(save: (keep: () => void, pages: Record<string, unknown>[], confi
     if (name === 'config') { if (!configs.has(path)) throw { code: 'config_not_found' }; return configs.get(path); }
     return null;
   };
-  return { ask, sent, pages, deleted: () => sent.filter((one) => one.startsWith('dashboards/delete')) };
+  return { ask, sent, pages, configs, deleted: () => sent.filter((one) => one.startsWith('dashboards/delete')) };
 }
 const makes = (ask: Parameters<typeof makeDashboard>[0]) => makeDashboard(ask, planDashboard(exampleHome()));
 
-test('it is made at an address of its own, and nothing is left of one that Home Assistant refused to fill', async () => {
+test('it is made at an address of its own, and one that Home Assistant refused to fill stays, with its address and the reason', async () => {
   const good = keeper(), made = await makes(good.ask);
   assert.deepEqual([made.id, made.path, good.sent], ['made', '/home-map-3/home', ['dashboards/list', 'dashboards/create', 'config/save']]);
   const refused = { code: 'home_assistant_error', message: 'No room' };
   const bad = keeper(() => { throw refused; });
-  await assert.rejects(makes(bad.ask), (error) => error === refused);
-  assert.deepEqual(bad.deleted(), ['dashboards/delete made']);
-  const stuck = keeper(() => { throw refused; }, { 'dashboards/delete': () => { throw new Error('another one'); } });
-  await assert.rejects(makes(stuck.ask), (error) => error === refused, 'the first mistake is the one to tell');
+  await assert.rejects(makes(bad.ask), /No room.*\/home-map-3/);
+  assert.deepEqual(bad.deleted(), []);
+  // Somebody fills it right after the last look at it.
+  const mine = { views: [{ title: 'Mine' }] }, filled = keeper(() => { throw refused; });
+  let looked = false;
+  const ask = async (message: Message) => {
+    try { return await filled.ask(message); } finally {
+      if (message.type === 'lovelace/config') { looked = true; filled.configs.set(String(message.url_path), mine); }
+    }
+  };
+  await assert.rejects(makes(ask), /\/home-map-3/);
+  if (!looked) filled.configs.set('home-map-3', mine);
+  assert.deepEqual([filled.deleted(), filled.configs.get('home-map-3'), filled.pages.length], [[], mine, 3]);
 });
 
 test('a dashboard that was saved although the answer got lost is there, and one that nobody can tell about stays', async () => {
@@ -58,6 +67,7 @@ test('a dashboard that was saved although the answer got lost is there, and one 
     empty: keeper(lost),
     'somebody else’s by now': keeper((_, pages, configs) => { configs.set(String(pages.at(-1)!.url_path), { views: [{ title: 'Mine' }] }); throw { code: 'home_assistant_error' }; }),
     renamed: keeper((_, pages) => { pages.at(-1)!.title = 'Ours'; throw { code: 'home_assistant_error' }; }),
+    'without a list': keeper(() => { throw { code: 'home_assistant_error' }; }, { 'dashboards/list': (() => { let n = 0; return () => { if (n++) throw { code: 'config_not_found' }; return [{ url_path: 'home-map' }, { url_path: 'home-map-2' }]; }; })() }),
     unreadable: keeper(() => { throw { code: 'home_assistant_error' }; }, { config: () => { throw new Error('no'); } }),
     'without an ID': keeper(undefined, { 'dashboards/create': () => ({}) }),
   };
