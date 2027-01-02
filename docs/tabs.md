@@ -87,7 +87,7 @@ export default ({ base, stateOf, isMissing }) => ({
 - **`wattsOf(hass, id)`** gives a power in watts, whatever unit the sensor has, and nothing for a reading that is missing or that is an energy.
   **`powerText(watts)`** writes it. [All helpers](devices.md#writing-a-private-module).
 - **`flows(hass, device)`** gives the [readings for **Now**](#say-what-each-reading-is), where a module knows better than `flows` in the settings. It answers a list of
-  `{ is, watts, name, apart, why }`, with `watts` in the direction of the table below or `null`, and then `why`: `missing`, `stale` or `no power`. New in 3.6.0.
+  `{ is, watts, name, apart, why }`, with `watts` in the direction of the table below or `null`, and then `why`: `missing`, `stale` or `no power`.
 - Every entity it reads has to be in `entities` or `flows`: the screen follows only those.
 
 ### A pull request
@@ -170,7 +170,7 @@ instead of in `entities`. Remove settings specific to `other`.
 ### Say what each reading is
 
 With `flows` a device says what its power sensors stand for. Then the tab begins with **Now**: what the home uses, the grid, the sun and the battery in words, and what
-single things use. Without any the tab is only the list of devices. This is new in 3.6.0.
+single things use. Without any the tab is only the list of devices.
 
 ```json
 {

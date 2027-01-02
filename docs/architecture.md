@@ -4,7 +4,7 @@ For project changes, start with [AGENTS.md](../AGENTS.md). For a single home, us
 [customization workflow](setup.md#customize-an-installed-home).
 
 [Import rules](#folders-and-imports) · [Card lifecycle](#inside-a-card) · [Templates](#drawing) · [Shared styles](#how-it-looks) ·
-[Existing helpers](#it-probably-exists-already) · [Adding a feature](#how-to-add-something) · [Known exceptions](#known-exceptions)
+[Existing helpers](#it-probably-exists-already) · [Adding a feature](#how-to-add-something)
 
 ## From settings to screen
 
@@ -45,7 +45,7 @@ A device kind with little to know is one file, such as `devices/cover.ts`. The s
 Cards pass choices such as brightness in percent, white in kelvin or a player action to typed command builders.
 Only devices translate these into service names and payloads. `devices/action.ts` resolves the command and confirmation key for a home’s buttons.
 The structure test reads TypeScript syntax to enforce layer boundaries, including type and lazy imports.
-It checks eager runtime imports and re-exports for cycles.
+It checks eager runtime imports and re-exports for cycles. Keep `test/structure-exceptions.json` empty.
 
 The shared device contracts are in `devices/facts.ts` and what no machine may be sent is in `devices/strays.ts`.
 `home/modules.ts` loads private modules for each resolved configuration. The store binds that registry to
@@ -492,7 +492,3 @@ The current viewer, administrator status and connection own the pending film lis
 preloader share a request for the same film setup. Resetting a menu releases its interest and clears
 its interaction timer. A menu that is put back has the last posters at once. The final consumer leaving prevents the pending result from replacing posters.
 The browser poster key includes the viewer, privilege and playback configuration.
-
-## Known exceptions
-
-There are none, and none should come. `test/structure-exceptions.json` would list the files that break a rule the tests can check.

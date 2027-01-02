@@ -51,8 +51,7 @@ visual zoom and one command per emulated tap and key press. The room form also h
 in the browser suite. Browser emulation cannot confirm how a screen reader speaks or how a device handles gestures.
 
 Open the generated file locally on the device under test. It has the Lights card, the Home Map and the settings of a made-up home, with square
-icon placeholders. Lights answer a command as real ones do. It blocks network connections and logs commands below the card. The room panel
-isn't in it: [it is for a fixed screen](engineering-quality.md#what-comes-next).
+icon placeholders. Lights answer a command as real ones do. It blocks network connections and logs commands below the card. The fixture omits the room panel. Check it separately on its target hardware.
 
 1. At 400% desktop zoom from 1280 CSS pixels, check that each page fits without horizontal scrolling.
    Tab through the controls. Focus must be visible. On Lights, Arrow Left on the Kitchen slider should log one command at 98%.
@@ -178,8 +177,7 @@ with its own copy of the inputs and a fresh card. Groups with long waits start e
 ### Other browsers
 
 `npm run test:behavior -- --webkit` does the behaviour checks in Safari's engine, the one on iPhones and iPads. Do it when
-you change how a card is laid out or takes a touch. It needs `npx playwright install webkit` once. A test can't drag with a
-finger there, so those that do are skipped. Don't go by Playwright's `tap()` in it: unlike an iPhone, it sends no click to a
+you change how a card is laid out or takes a touch. It needs `npx playwright install webkit` once. The WebKit suite skips touch drags. Verify affected gestures on a physical device. Don't go by Playwright's `tap()` in it: unlike an iPhone, it sends no click to a
 card that listens on its shadow root.
 
 `npm run test:behavior -- --firefox` does them in the Firefox installed on your computer, in an empty profile. Do it when you change
