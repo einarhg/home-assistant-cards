@@ -9,7 +9,7 @@ import { unitsOf } from '../core/units.ts';
 import type { UnitSource, Units } from '../core/units.ts';
 import { geometry } from './plan.ts';
 import type { Point } from './plan.ts';
-import { BACKGROUND_STYLES, settings as rules, TABS } from './settings.ts';
+import { BACKGROUND_STYLES, PLAN_DEFAULTS, settings as rules, TABS } from './settings.ts';
 import type { ActionSettings, BackgroundStyle, DeviceSettings, DeviceTab, FloorSettings, RoomSettings, Screen, Settings, Tab } from './settings.ts';
 import { checkExtensions } from './extensions.ts';
 import type { Code } from './diagnostics.ts';
@@ -275,7 +275,7 @@ export function readHome(value: unknown, { areas, timeZone, shows }: Surrounding
   const placed = new Set<string>();
   const floors = (set.plan?.floors ?? []).map((f, i): Floor => {
     const path = `plan.floors[${i}]`;
-    const { north = 0, units_per_metre: unitsPerMetre = 85, cell = 8 } = set.plan!;
+    const { north = PLAN_DEFAULTS.north, units_per_metre: unitsPerMetre = PLAN_DEFAULTS.units_per_metre, cell = PLAN_DEFAULTS.cell } = set.plan!;
     const [, , width, height] = f.view;
     if (width <= 0 || height <= 0) problem('plan_size', path + '.view', say('width and height must be above 0'));
     else if (Math.ceil(width / cell) * Math.ceil(height / cell) > 500000) problem('plan_size', 'plan.cell', say('is too small for a plan of this size'));

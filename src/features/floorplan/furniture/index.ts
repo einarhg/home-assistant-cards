@@ -1,5 +1,6 @@
 // Furniture on the plan: which symbols there are, and how they lie on, under and beside each other.
 
+import { PLAN_DEFAULTS } from '../../../home/settings.ts';
 import type { Floor } from '../../../home/home.ts';
 import { turned } from '../../../home/plan.ts';
 import type { Point } from '../../../home/plan.ts';
@@ -103,7 +104,7 @@ export const outlinesSvg = (items: Floor['furniture'], unitsPerMetre: number) =>
  * The light and the colour of the room show through furniture. So what is below a piece is left out where the piece stands: rugs and shadows
  * below all of it, chairs and worktops below the rest.
  */
-export function furnitureSvg(items: Floor['furniture'], unitsPerMetre = 85) {
+export function furnitureSvg(items: Floor['furniture'], unitsPerMetre: number = PLAN_DEFAULTS.units_per_metre) {
   const pieces = piecesOf(items, unitsPerMetre);
   if (!pieces.length) return '';
   const all = (level: number, what: 'body' | 'whole') => pieces.filter((piece) => piece.level === level).map((piece) => piece[what]).join('');

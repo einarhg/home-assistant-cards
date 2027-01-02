@@ -287,10 +287,12 @@ const floor = object({
   artwork: maybe(about('Your own SVG drawing, in plan coordinates. docs/floor-plan.md says which layers and names it may use', drawing)),
 });
 
+export const PLAN_DEFAULTS = { north: 0, units_per_metre: 85, cell: 8 } as const;
+
 const plan = object({
   north: maybe(about('Degrees clockwise from the top of the plan to north', number)),
-  units_per_metre: maybe(about('How long a metre is on the plan. 85 unless set', positive)),
-  cell: maybe(about('Size of a square in the light calculation. 8 unless set. Smaller is finer and slower', positive)),
+  units_per_metre: maybe(about(`How long a metre is on the plan. ${PLAN_DEFAULTS.units_per_metre} unless set`, positive)),
+  cell: maybe(about(`Size of a square in the light calculation. ${PLAN_DEFAULTS.cell} unless set. Smaller is finer and slower`, positive)),
   floors: about('From the lowest to the highest', list(floor, 1)),
 });
 

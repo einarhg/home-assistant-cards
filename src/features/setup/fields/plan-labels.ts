@@ -1,5 +1,6 @@
 // What the settings of the floor plan are called, and of the whole of the settings.
 
+import { PLAN_DEFAULTS } from '../../../home/settings.ts';
 import type { FloorSettings, Settings } from '../../../home/settings.ts';
 import { DEVICE } from './device-labels.ts';
 import { ACTION, FILMS, HOME } from './home-labels.ts';
@@ -89,9 +90,11 @@ const FLOOR: LabelsOf<FloorSettings> = {
   furniture: { name: 'Furniture', elsewhere: 'plan', inside: FURNITURE },
 };
 const PLAN: LabelsOf<Plan> = {
-  north: { name: 'Which way is north', hint: 'Degrees clockwise from the top. Sets where the sun shines in.', unit: '°' },
-  units_per_metre: { name: 'Plan units in a metre', hint: '85 without a choice.', rare: true },
-  cell: { name: 'How fine the light is worked out', hint: 'Default: 8. Less is finer and slower.', rare: true },
+  north: { name: 'Which way is north', defaultNumber: PLAN_DEFAULTS.north,
+    hint: 'Degrees clockwise from the top. Sets where the sun shines in.', unit: '°' },
+  units_per_metre: { name: 'Plan units in a metre', defaultNumber: PLAN_DEFAULTS.units_per_metre, rare: true },
+  cell: { name: 'How fine the light is worked out', defaultNumber: PLAN_DEFAULTS.cell,
+    hint: 'Smaller values give finer detail but take longer to calculate.', rare: true },
   floors: { name: 'Floors', elsewhere: 'form', inside: FLOOR },
 };
 

@@ -1,5 +1,5 @@
 # home-settings / plan-floors
-# The floor and the whole plan, in a home with two floors.
+# The floor and the whole plan, with numeric defaults in empty fields.
 
 ## HTML
 <style></style>
@@ -90,18 +90,17 @@
 <div class="room">
 <div class="field">
 <label><span>Which way is north</span><span class="unit">
-<input aria-describedby="hint-plan/north" autocomplete="off" inputmode="decimal" name="plan/north"><span>°</span></span></label>
+<input aria-describedby="hint-plan/north" autocomplete="off" inputmode="decimal" name="plan/north" placeholder="0"><span>°</span></span></label>
 <p id="hint-plan/north" class="hint">Degrees clockwise from the top. Sets where the sun shines in.</p></div>
 <details>
 <summary>More</summary>
 <div class="field">
 <label><span>Plan units in a metre</span>
-<input aria-describedby="hint-plan/units_per_metre" autocomplete="off" inputmode="decimal" name="plan/units_per_metre"></label>
-<p id="hint-plan/units_per_metre" class="hint">85 without a choice.</p></div>
+<input autocomplete="off" inputmode="decimal" name="plan/units_per_metre" placeholder="85"></label></div>
 <div class="field">
 <label><span>How fine the light is worked out</span>
-<input aria-describedby="hint-plan/cell" autocomplete="off" inputmode="decimal" name="plan/cell"></label>
-<p id="hint-plan/cell" class="hint">Default: 8. Less is finer and slower.</p></div></details>
+<input aria-describedby="hint-plan/cell" autocomplete="off" inputmode="decimal" name="plan/cell" placeholder="8"></label>
+<p id="hint-plan/cell" class="hint">Smaller values give finer detail but take longer to calculate.</p></div></details>
 <p class="hint">The floors, the highest first:</p>
 <div class="rows order">
 <div data-sorts="plan/floors"><span>Upstairs</span>

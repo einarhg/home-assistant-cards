@@ -130,7 +130,7 @@ export default {
       prep: [{ click: '[data-a=plan]' }, { click: '[data-mode=rooms]' }, { click: '.floor[data-key=living]' }] },
     { name: 'plan-walls', about: 'A door that is picked, on a phone.', viewport: 'phone', states, hass: HASS,
       prep: [{ click: '[data-a=plan]' }, { click: '[data-mode=walls]' }, { click: '.grip.opening' }] },
-    { name: 'plan-floors', about: 'The floor and the whole plan, in a home with two floors.', base: 'townhouse', states, hass: HASS,
+    { name: 'plan-floors', about: 'The floor and the whole plan, with numeric defaults in empty fields.', base: 'townhouse', states, hass: HASS,
       home: (set) => { for (const [id, room] of Object.entries(set.rooms)) room.name ??= id; },
       prep: [{ click: '[data-a=plan]' }, { click: '[data-mode=floor]' }, { click: '[data-do=floor][data-floor="1"]' }] },
     { name: 'plan-start', about: 'A home without a floor plan: an LLM first, or the outer walls by hand.', viewport: 'phone', states, hass: HASS,

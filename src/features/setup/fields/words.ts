@@ -1,6 +1,7 @@
 // The settings in the words of the people who live there: "Bedroom · Wake-up alarm · Time" for a place in them, and "Lamp by the door"
 // for an entity. For what changes and for what is wrong in a form.
 
+import { PLAN_DEFAULTS } from '../../../home/settings.ts';
 import { numberText, say, sayWord } from '../../../core/say.ts';
 import { usualName } from '../../../home/home.ts';
 import { isRecord } from '../../../home/rules.ts';
@@ -46,7 +47,8 @@ function namesOf(settings: Settings, areas: SetupHass['areas'], path: string) {
 export const placeName = (settings: Settings, areas: SetupHass['areas'], path: string) => namesOf(settings, areas, path).join(' · ') || say('The home');
 
 /** A length on the plan in metres. */
-export const metresText = (units: number, { plan }: Pick<Settings, 'plan'>) => numberText(Number((units / (plan?.units_per_metre ?? 85)).toFixed(2)));
+export const metresText = (units: number, { plan }: Pick<Settings, 'plan'>) =>
+  numberText(Number((units / (plan?.units_per_metre ?? PLAN_DEFAULTS.units_per_metre)).toFixed(2)));
 
 /** A value in words, or nothing where only the settings' own form says it: a list of corners, say. */
 export function valueWords(settings: Settings, hass: SetupHass, { rule, label }: { rule: Rule<unknown>; label?: Label | undefined },

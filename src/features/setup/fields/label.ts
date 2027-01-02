@@ -9,6 +9,8 @@ export interface Label {
   hint?: Word;
   /** What it is while nothing is chosen. */
   empty?: Word;
+  /** Shown in an empty numeric input without writing it to the draft. */
+  defaultNumber?: number;
   /** Few homes need it, so it is under More. */
   rare?: true;
   /**

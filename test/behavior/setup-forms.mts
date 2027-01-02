@@ -22,6 +22,22 @@ async function middleOf(one: Locator) {
 
 export const setupForms: Behavior[] = [
   {
+    name: 'the plan scale shows its default without changing the draft, including after clearing a custom scale', scenario: 'plan-floors',
+    async check(page) {
+      const scale = page.locator('[name="plan/units_per_metre"]');
+      await scale.locator('xpath=ancestor::details[1]').locator('summary').first().click();
+      const saveButton = page.locator('.save [data-a=save]');
+      assert.equal(await scale.getAttribute('placeholder'), '85');
+      assert.equal(await scale.inputValue(), '');
+      assert.ok(await saveButton.isDisabled());
+      await scale.fill('100');
+      assert.ok(await saveButton.isEnabled());
+      await scale.fill('');
+      assert.equal(await scale.inputValue(), '');
+      assert.ok(await saveButton.isDisabled());
+    },
+  },
+  {
     name: 'where a light strip takes a tap on the Home Map, the plan of the settings shows nothing', scenario: 'fine',
     async check(page) {
       const tap = page.locator('home-plan-preview .strip-tap').first();

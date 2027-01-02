@@ -1,5 +1,6 @@
 // The floors of the home: their names, their symbols, how they look, and which way is north. And the first floor of a home without a plan.
 
+import { PLAN_DEFAULTS } from '../../../home/settings.ts';
 import { decimalNumber } from '../../../core/num.ts';
 import { say } from '../../../core/say.ts';
 import type { FloorSettings, Settings } from '../../../home/settings.ts';
@@ -39,7 +40,7 @@ export class FirstFloor {
   }
   /** Nothing while the size makes no sense. */
   make(settings: Settings): Settings | undefined {
-    const { size } = this, { floors = [], units_per_metre: units = 85 } = settings.plan ?? {};
+    const { size } = this, { floors = [], units_per_metre: units = PLAN_DEFAULTS.units_per_metre } = settings.plan ?? {};
     if (!size) return undefined;
     const name = say(floors.length ? 'Upper floor' : 'Ground floor'), id = idFrom(name, new Set(floors.map((floor) => floor.id)), 'floor');
     return { ...settings, plan: { ...settings.plan, floors: [...floors, newFloor(id, name, size, units)] } };

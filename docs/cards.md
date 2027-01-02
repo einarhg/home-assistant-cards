@@ -789,7 +789,7 @@ picked stays picked while you look closer, or change another part of the plan an
 | **Furniture** | Add a piece and drag it. The one that is picked has a handle at each corner that resizes it, while the corner across stays where it is, and one in front of it that turns it. It says how large it is or how far it is turned meanwhile, and rests at each eighth of a turn. The arrow keys work on the handles too, a tap on the one in front is a quarter turn, and below the plan are fields for the exact width, depth and turn |
 | **Rooms** | Draw a room, drag its corners or a whole wall, and its name. A wall takes along the rooms on both sides, the walls that end at it, and its doors and windows, unless you untick that. The size is there in metres |
 | **Walls and doors** | Add and drag walls, railings, doors, windows and doorways. A door or a window stays on a wall wherever it is dragged |
-| **Floors** | Names, symbols, colours, which way is north, and more floors |
+| **Floors** | Names, symbols, colours, which way is north, and more floors. Empty fields show the defaults for north, plan scale and lighting detail. Clear a value to restore its default |
 
 A home without a plan starts with how large it is, and gets its outer walls. [An LLM is still better at a whole plan](floor-plan.md): it measures in a picture.
 

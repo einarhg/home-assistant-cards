@@ -1,6 +1,7 @@
 // A form for any part of the settings, made from its rules and its labels: a field for each setting, and what happens when one is used.
 // It keeps nothing of the settings. Whoever has it gets each change as the whole of the settings with that one thing different.
 
+import { PLAN_DEFAULTS } from '../../../home/settings.ts';
 import { say } from '../../../core/say.ts';
 import { decimalNumber } from '../../../core/num.ts';
 import { isRecord } from '../../../home/rules.ts';
@@ -95,9 +96,10 @@ export class Fields {
 
   aboutOf({ at, rule, label, value }: Place): About {
     const wrong: Problem[] = [];
+    const empty = label.defaultNumber === undefined ? (label.empty ? say(label.empty) : '') : numbersText([label.defaultNumber]);
     if (value !== undefined && !['fields', 'list', 'names'].includes(rule.sort.is)) rule.check(value, '', wrong);
     return {
-      at, name: say(label.name), hint: label.hint ? say(label.hint) : '', empty: label.empty ? say(label.empty) : '', wrong: wrong[0]?.message ?? '',
+      at, name: say(label.name), hint: label.hint ? say(label.hint) : '', empty, wrong: wrong[0]?.message ?? '',
       lacks: !rule.optional && (value === undefined || value === '' || Array.isArray(value) && !value.length),
     };
   }
@@ -202,7 +204,7 @@ export class Fields {
     if (!value.trim()) return undefined;
     if (sort.is === 'number') {
       const n = decimalNumber(value);
-      return n === undefined ? value : label.metres ? Math.round(n * (this.settings.plan?.units_per_metre ?? 85)) : n;
+      return n === undefined ? value : label.metres ? Math.round(n * (this.settings.plan?.units_per_metre ?? PLAN_DEFAULTS.units_per_metre)) : n;
     }
     if (sort.is === 'numbers') {
       const all = value.trim().split(/\s/.test(value.trim()) ? /[\s;]+/ : /[;,]/).map(decimalNumber);

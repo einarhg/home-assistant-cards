@@ -1,6 +1,7 @@
 // The floor plan to change by hand: whatever is on it can be dragged, and nothing counts until it is saved. What is dragged and asked for is
 // up to its modes (mode.ts). Here are the plan itself, how closely it is looked at, and the way back from each step.
 
+import { PLAN_DEFAULTS } from '../../../home/settings.ts';
 import { say } from '../../../core/say.ts';
 import type { Floor, Home } from '../../../home/home.ts';
 import type { Point } from '../../../home/plan.ts';
@@ -59,7 +60,7 @@ export class PlanForm extends DraftForm implements PlanWork, Dragged {
     if (this.draft.plan && !this.draft.plan.floors.some(({ rooms }) => Object.keys(rooms).length)) this.open('rooms');
   }
 
-  get unitsPerMetre() { return this.draft.plan?.units_per_metre ?? 85; }
+  get unitsPerMetre() { return this.draft.plan?.units_per_metre ?? PLAN_DEFAULTS.units_per_metre; }
   get shown() { return this.viewOf(this.home.floors[this.floor] ?? this.home.floors[0]!); }
   /** As large on a phone as on a wide screen, seen from the finger, and however closely somebody looks. */
   get markSize() { return Math.max(this.shown.w, this.shown.h) / 24; }

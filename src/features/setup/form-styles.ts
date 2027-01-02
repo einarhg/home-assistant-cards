@@ -55,6 +55,8 @@ export const formCss = `
   .picker-list .part>nav.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));
     border-top:1px solid ${EDGE};padding-top:16px}
   .picker-list .part>nav.btns>.btn{min-width:0;overflow-wrap:anywhere;padding-inline:10px}
+  .rows.order{gap:0}
+  .rows.order>div{align-items:center;padding-left:4px;border-top:1px solid ${EDGE}}
   ${sortingCss}
   .adding .listed{margin:0}
   .save :is(.changes,.check){margin:0}
