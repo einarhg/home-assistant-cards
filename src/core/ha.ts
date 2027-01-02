@@ -175,15 +175,16 @@ export const navigate = (path: string) => {
 export const callService = (hass: HassServices | null | undefined, domain: string, service: string, data?: ServiceData | null) =>
   hass ? Promise.resolve().then(() => hass.callService(domain, service, data || {})).then(() => true, () => false) : Promise.resolve(false);
 /**
- * How a command went. `refused`: Home Assistant answered that it failed, so nothing came of it. `forbidden`: this account may not. `unknown`: no
- * answer came, such as when the connection was lost, and it may have been done all the same. Then it is never sent again by itself.
+ * How a command went. `refused`: Home Assistant did nothing with it, because it was wrong. `forbidden`: this account may not. `unknown`: no answer came,
+ * or something failed on the way, and it may have been done all the same. Then it is never sent again by itself. `why`: what it said about that.
  */
-export type Outcome = 'accepted' | 'refused' | 'forbidden' | 'unknown';
-/** Only Home Assistant's own answers have a word as their code. */
+export interface Outcome { is: 'accepted' | 'refused' | 'forbidden' | 'unknown'; why: string }
+/** Home Assistant says these before it gives a command to anything. */
+const REFUSALS: unknown[] = ['invalid_format', 'not_found', 'service_validation_error'];
 function outcomeOf(error: unknown): Outcome {
-  const { code } = fields(error);
-  return code === 'unauthorized' ? 'forbidden' : typeof code === 'string' && code !== 'timeout' ? 'refused' : 'unknown';
+  const { code, message } = fields(error);
+  return { is: code === 'unauthorized' ? 'forbidden' : REFUSALS.includes(code) ? 'refused' : 'unknown', why: String(message ?? '') };
 }
 /** The same for what may well be refused, and is then tried again: nobody hears of it. */
 export const tryService = (hass: Partial<HassServices> | null | undefined, domain: string, service: string, data: ServiceData): Promise<Outcome> =>
-  Promise.resolve().then(() => hass!.callService!(domain, service, data, undefined, false)).then(() => 'accepted' as const, outcomeOf);
+  Promise.resolve().then(() => hass!.callService!(domain, service, data, undefined, false)).then((): Outcome => ({ is: 'accepted', why: '' }), outcomeOf);

@@ -307,7 +307,9 @@ when a part looks different from the others on its screen, and `readable` in `re
 | Know what needs attention in the home | `HealthWatch` in `features/health/watch.ts` |
 | Run a request or a subscription once for all who want the same at that moment | `SharedWork` in `core/shared-work.ts`, with `sharedBy` for one of each connection or module. The key says for whom: put the viewer in it (`viewerScope`) |
 | Let what is picked last on a player win over a start that takes longer | `send` and `takeTurn` in `features/music/turns.ts` |
-| Know how a command went: accepted, refused, forbidden, or unknown because no answer came | `tryService` in `core/ha.ts`. What is unknown is never sent again by itself |
+| Say a text that leaves the home without the home's own words | `saidPlainly` in `core/say.ts` |
+| Know whether a player shows what was started | `isSame` in `features/films/same-film.ts` |
+| Know how a command went: accepted, refused, forbidden, or unknown because no answer came or something failed on the way | `tryService` in `core/ha.ts`. What is unknown is never sent again by itself |
 | Know whether the order of names in the settings is on the screen | `isOrdered` in `home/order.ts` |
 | Say where something is in the settings without a name that somebody wrote | `plainPath`, `problemLine` in `features/setup/plain-path.ts` |
 | Load history or a forecast | `HistoryRequest`, `ForecastFeed`, `daysOf` for the days of a forecast by the hour, and `ClimateHistory` for a day, week or month of the rooms' sensors and thermostats |

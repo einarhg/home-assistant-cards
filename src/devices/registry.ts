@@ -26,7 +26,7 @@ const formOf = (value: unknown) => (Array.isArray(value) ? 'a list' : value === 
 
 /** What is wrong with an answer, going by what the base says to the same question. These may always say nothing: a call, a track, a map. */
 function wrongWith(name: string, answer: unknown, like: unknown) {
-  if (['call', 'track', 'layout'].includes(name) && [answer, like].some((value) => formOf(value) === 'nothing')) return undefined;
+  if (['call', 'track', 'layout', 'has'].includes(name) && [answer, like].some((value) => formOf(value) === 'nothing')) return undefined;
   if (formOf(answer) !== formOf(like)) return `${name}() gives ${formOf(answer)}, expected ${formOf(like)}`;
   if (name !== 'read' || !isRecord(answer) || !isRecord(like)) return undefined;
   const field = Object.keys(like).find((key) => like[key] !== undefined && answer[key] === undefined);

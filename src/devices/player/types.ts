@@ -52,6 +52,13 @@ export interface FilmModule {
    * app, and the button that looks for its player.
    */
   inScript?(hass: LibraryHass | undefined): { source: string; search?: string | undefined };
+  /**
+   * Whether `play` failed because the app is still starting up, and surely started nothing. `why`: what Home Assistant says. Only then the cards
+   * send it again. Without this a start is sent once.
+   */
+  isWaking?(why: string): boolean;
+  /** Whether a player that says this has that item, as far as its IDs tell. Nothing when they don't. */
+  has?(item: ShelfItem, attributes: Readonly<Record<string, unknown>>): boolean | undefined;
   /** Starts something from the shelf on the TV for films, never on another one. Nothing while that can't be done. */
   play?(hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfItem): Call | undefined;
 }

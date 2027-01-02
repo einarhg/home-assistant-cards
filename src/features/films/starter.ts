@@ -2,13 +2,15 @@
 // sees to it where there is one: a wall panel goes dark some seconds after the tap, and the page stops with it. Without one the page does the same
 // itself. It goes on when the menu closes, so there is one for the whole page.
 
-import { attrOf, stateObj, stateOf, tryService } from '../../core/ha.ts';
-import type { HassConnection, HassState, HassStates } from '../../core/ha.ts';
+import { stateObj, stateOf, tryService } from '../../core/ha.ts';
+import type { HassConnection, HassState } from '../../core/ha.ts';
 import { LiveStates } from '../../core/live-states.ts';
 import type { Call } from '../../devices/facts.ts';
 import { filmModule, filmPlayers, scriptStart } from '../../devices/player/film.ts';
 import { runs } from '../../devices/player/player.ts';
 import type { FilmSetup, LibraryHass, ShelfItem } from '../../devices/player/types.ts';
+import { homeStore } from '../../home/store.ts';
+import { isSame } from './same-film.ts';
 
 /** How often it looks how far the TV is, when it asks for the same again, and when it gives up. A TV that was off took 26 s, once. */
 const LOOK = 500, AGAIN = 3000, PATIENCE = 90_000;
@@ -30,13 +32,11 @@ function nextStep(hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfIt
     return call && { call, starts: true, again: app === 'ready' };
   } catch { return undefined; } // the home's own module: Home settings says why
 }
-const plain = (text: unknown) => (typeof text === 'string' ? text.toLowerCase().replace(/ \(\d{4}\)$/, '').trim() : '');
-/** Whether a player that runs has this. One that doesn't say what it plays may. */
-function isIt(hass: HassStates, player: string, { title, series }: ShelfItem) {
-  const said = [attrOf(hass, player, 'media_title'), attrOf(hass, player, 'media_series_title')].map(plain).filter(Boolean);
-  const wanted = [title, series].map(plain).filter(Boolean);
-  return !said.length || said.some((one) => wanted.some((name) => name === one || name.startsWith(`${one} - `) || name.endsWith(` - ${one}`)));
+function isWaking(setup: FilmSetup, why: string) {
+  try { return filmModule(setup).isWaking?.(why) === true; } catch { return false; }
 }
+/** What a player says of what it plays, and not of how far it is. */
+const WHAT = ['media_content_id', 'media_title', 'media_series_title', 'media_season', 'media_episode'];
 /** Whether it can be started from here at all. */
 export const canStart = (hass: LibraryHass | undefined, setup: FilmSetup, item: ShelfItem) => !!nextStep(hass, setup, item);
 
@@ -46,8 +46,8 @@ class Starter {
   /** What the players said when it was tapped. */
   private before: Record<string, HassState | undefined> = {};
   private run = 0;
-  /** What was sent to the TV and has no answer yet, and whether a player shows it already. */
-  private sent: ShelfItem | undefined;
+  /** What was sent to the TV and has no answer yet, also once its poster no longer waits, and whether a player shows it already. */
+  private sent: { item: ShelfItem; setup: FilmSetup } | undefined;
   private there = false;
   private release: (() => void) | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -84,8 +84,8 @@ class Starter {
    * no longer waits, and the start goes on to its end. Anything else takes its place.
    */
   shows(hass: StartHass | undefined, player: string) {
-    if (!this.id) return;
-    if (!hass || !this.sent || !isIt(hass, player, this.sent)) return this.done();
+    if (!this.id && !this.sent) return;
+    if (!hass || !this.sent || !isSame(hass, this.sent.setup, player, this.sent.item)) return this.done();
     this.there = true;
     this.begins(undefined);
   }
@@ -106,7 +106,8 @@ class Starter {
    * the home's own script for starting runs then (`scriptStart`).
    */
   async start(hass: StartHass, setup: FilmSetup, item: ShelfItem, lights?: string, signal?: AbortSignal): Promise<boolean | undefined> {
-    if (signal?.aborted) return;
+    // A card that still has a connection that is gone starts nothing, and ends nobody else's start.
+    if (signal?.aborted || homeStore.isRetired(hass)) return;
     this.release?.();
     this.sent = undefined;
     this.there = false;
@@ -124,7 +125,10 @@ class Starter {
       this.begins(item.media_content_id, hass.connection);
       if (run !== this.run) return;
       const calls = scriptStart(hass, setup, item, lights);
+      const another = () => this.playing(setup, live).some((id) => !isSame(live, setup, id, item));
       started = calls ? await this.byScript(hass, setup, calls, live, run) : await this.byPage(hass, setup, item, live, run);
+      // No card may have been there to see that somebody chose something else meanwhile.
+      if (!calls && started && run === this.run && another()) this.done();
     } catch (error) {
       cancel();
       throw error;
@@ -139,7 +143,7 @@ class Starter {
   }
 
   private async byScript(hass: StartHass, { script, player }: FilmSetup, calls: readonly Call[], live: LiveStates, run: number) {
-    for (const call of calls) if (run !== this.run || await tryService(hass, ...call) !== 'accepted') return false;
+    for (const call of calls) if (run !== this.run || (await tryService(hass, ...call)).is !== 'accepted') return false;
     const until = Date.now() + SCRIPT_ENDS;
     // It says that it runs before Home Assistant answers the call, so one that is off is through.
     for (let n = 0; n * LOOK < SCRIPT_ENDS && Date.now() < until && run === this.run && (!n || stateOf(live, script) === 'on'); n++) {
@@ -161,14 +165,15 @@ class Starter {
         if (call[2].entity_id === setup.tv && told.has(key) && key !== last) break;
         told.add(last = key);
         next = n + AGAIN / LOOK;
-        if (starts) this.sent = item;
-        const outcome = await tryService(hass, ...call);
-        if (run !== this.run || outcome === 'forbidden') break;
+        if (starts) this.sent = { item, setup };
+        const { is, why } = await tryService(hass, ...call);
+        if (run !== this.run || is === 'forbidden') break;
         if (starts) {
-          started = outcome === 'accepted' || this.there;
+          started = is === 'accepted' || this.there;
+          const wakes = again && is === 'unknown' && isWaking(setup, why);
           // Nobody knows whether it came through. The TV says so in a while, and a second one could start it over.
-          if (!started && outcome === 'unknown') started = await this.appears(setup, item, live, run);
-          if (started || outcome === 'unknown' || !again) break;
+          if (!started && is === 'unknown' && !wakes) started = await this.appears(setup, item, live, run);
+          if (started || !wakes) break;
           this.sent = undefined;
         }
       }
@@ -177,11 +182,18 @@ class Starter {
     return started;
   }
 
+  /** The players on which something runs that wasn't there before. The TV itself only says which app it shows. */
+  private playing(setup: FilmSetup, live: LiveStates) {
+    const what = (state: HassState | undefined) => JSON.stringify(WHAT.map((name) => state?.attributes?.[name]));
+    const before = { states: this.before };
+    return filmPlayers(setup).filter((id): id is string => !!id && id !== setup.tv && runs(stateOf(live, id))
+      && !(runs(stateOf(before, id)) && what(before.states[id]) === what(live.states[id])));
+  }
+
   /** Waits for a player to show it. */
   private async appears(setup: FilmSetup, item: ShelfItem, live: LiveStates, run: number) {
     for (let n = 0; n * LOOK < SHOWS && run === this.run; n++) {
-      if (this.there || filmPlayers(setup).some((id) => !!id && id !== setup.tv && runs(stateOf(live, id)) && isIt(live, id, item)
-        && !(runs(stateOf({ states: this.before }, id)) && isIt({ states: this.before }, id, item)))) return true;
+      if (this.there || this.playing(setup, live).some((id) => isSame(live, setup, id, item))) return true;
       await new Promise((go) => { setTimeout(go, LOOK); });
     }
     return false;

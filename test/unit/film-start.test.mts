@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { TestContext } from 'node:test';
 import { LiveStates } from '../../src/core/live-states.ts';
-import { HomeStore } from '../../src/home/store.ts';
+import { isSame } from '../../src/features/films/same-film.ts';
+import { HomeStore, homeStore } from '../../src/home/store.ts';
 import type { FilmSetup, LibraryHass } from '../../src/devices/player/types.ts';
 import { canStart, starter } from '../../src/features/films/starter.ts';
 import { APP, CAST, PLEX, SCAN, TV, tvApp } from '../states.mts';
@@ -151,8 +152,9 @@ test('the same film in a home that was opened anew is a start of its own, and th
 
 test('without an app that can be opened it starts through Cast, and a refusal there is final', async (t) => {
   const states = { ...tvApp('HDMI 1'), [TV]: { state: 'on', attributes: { source: 'HDMI 1', source_list: ['HDMI 1'], supported_features: 24505 } } };
-  const { hass, calls, settled } = made(t, states, 1), started = starter.start(hass, setup, film(6));
+  const { hass, calls, settled, wait } = made(t, states, 1), started = starter.start(hass, setup, film(6));
   await settled();
+  await wait(21);
   assert.deepEqual([await started, calls], [false, ['play_media plex://demo/6']]);
   for (const tv of [{ state: 'unavailable' }, { state: 'off', attributes: { supported_features: 0 } }]) assert.deepEqual(canStart({ ...hass, states: { ...states, [TV]: tv } } as never, setup, film(6)), true);
 });
@@ -231,7 +233,7 @@ function playing(t: TestContext, ...answers: unknown[]) {
 const runsWith = (title: string) => ({ [PLEX]: { state: 'playing', attributes: { media_title: title } } });
 
 test('a start whose answer got lost is never sent again, and counts once the player shows it', async (t) => {
-  for (const lost of [3, { code: 3, message: 'Connection lost' }, { error: { code: 3 } }, { code: 'timeout' }, new Error('lost')]) {
+  for (const lost of [{ code: 'unknown_error', message: 'The player closed the connection' }, { code: 'home_assistant_error' }, 3, { code: 3, message: 'Connection lost' }, { error: { code: 3 } }, { code: 'timeout' }, new Error('lost')]) {
     for (const comes of [true, false]) {
       const { hass, calls, now, settled, wait } = playing(t, lost), started = starter.start(hass, setup, film(1));
       await settled();
@@ -245,10 +247,13 @@ test('a start whose answer got lost is never sent again, and counts once the pla
   }
 });
 
-test('an account that may not start anything isn’t asked again', async (t) => {
-  const { hass, calls, settled } = playing(t, { code: 'unauthorized', message: 'Unauthorized' }), started = starter.start(hass, setup, film(1));
-  await settled();
-  assert.deepEqual([await started, calls, starter.starting(hass)], [false, ['play_media'], undefined]);
+test('a command that Home Assistant did nothing with fails at once, and isn’t sent again', async (t) => {
+  for (const code of ['unauthorized', 'service_validation_error', 'not_found']) {
+    const { hass, calls, settled } = playing(t, { code, message: 'No' }), started = starter.start(hass, setup, film(1));
+    await settled();
+    assert.deepEqual([await started, calls, starter.starting(hass)], [false, ['play_media'], undefined], code);
+    t.mock.timers.reset();
+  }
 });
 
 test('a player that shows the film before Home Assistant accepts it only ends the waiting. Anything else ends the start', async (t) => {
@@ -269,4 +274,48 @@ test('a player that shows the film before Home Assistant accepts it only ends th
   owner.abort();
   reply.resolve();
   assert.equal(await started, undefined, 'another viewer by now');
+});
+
+test('a film that takes the place of the started one before the answer ends the start, whether or not a card sees it', async (t) => {
+  for (const seen of [true, false]) {
+    const reply = Promise.withResolvers<void>();
+    const { hass, now, settled } = playing(t, reply.promise), started = starter.start(hass, setup, film(1));
+    await settled();
+    for (const title of ['Film 1', 'Film 2']) {
+      now(runsWith(title));
+      if (seen) starter.shows({ ...hass, states: { ...hass.states, ...runsWith(title) } } as never, PLEX);
+    }
+    reply.resolve();
+    assert.equal(await started, undefined, `seen ${seen}`);
+    t.mock.timers.reset();
+  }
+});
+
+test('the same series isn’t the same episode, and an ID says more than a name', () => {
+  const is = (item: object, attributes: object, module?: string) =>
+    isSame({ states: { [PLEX]: { state: 'playing', attributes } } } as never, { player: PLEX, ...(module && { module }) }, PLEX, item as never);
+  const third = { title: 'Harbour - S01E03 - Low water', series: 'Harbour', season: 1, episode: 3, media_content_id: 'plex://demo/11?resume=1', media_content_type: 'episode' };
+  const shows = (media_episode: unknown, more: object = {}) => ({ media_series_title: 'Harbour', media_season: '01', media_episode, ...more });
+  assert.deepEqual([is(third, shows(3)), is(third, shows('4')), is(third, shows(4, { media_title: 'Low water' }))], [true, false, false]);
+  assert.equal(is(third, { media_series_title: 'Harbour', media_title: 'High water' }), false, 'without numbers its name tells');
+  assert.equal(is(third, { media_series_title: 'Harbour', media_title: 'Low water' }), true);
+  assert.equal(is(third, {}), true, 'a player that says nothing may have it');
+  const whole = { title: 'Harbour (2024)', media_content_id: 'plex://demo/33', media_content_type: 'show' };
+  assert.equal(is(whole, shows(4, { media_title: 'High water', media_content_id: '90' }), 'plex'), true, 'any episode of the series that was started');
+  assert.equal(is(film(1), { media_title: 'Film 1', media_content_id: 2 }, 'plex'), false);
+  assert.equal(is(film(1), { media_title: 'Ein Film', media_content_id: 1 }, 'plex'), true);
+});
+
+test('a card with a connection that is gone starts no film, and doesn’t end the start of another card', async (t) => {
+  const reply = Promise.withResolvers<void>(), old = playing(t);
+  t.mock.timers.reset();
+  const { hass, calls, settled } = playing(t, reply.promise);
+  homeStore.connect({ ...old.hass, callWS: async () => ({}) } as never);
+  homeStore.connect({ ...hass, callWS: async () => ({}) } as never);
+  const started = starter.start(hass, setup, film(1));
+  await settled();
+  assert.equal(await starter.start({ ...old.hass, callWS: async () => ({}) } as never, setup, film(2)), undefined);
+  reply.resolve();
+  assert.deepEqual([await started, calls, old.calls], [true, ['play_media'], []]);
+  starter.done();
 });

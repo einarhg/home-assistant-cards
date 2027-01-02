@@ -246,6 +246,9 @@ export default ({ base, numberOf }) => ({
   time passes, and draw when its answer is another one. What is saved can't import anything: [modules that share code](#many-modules-that-share-code) are put together first.
 - **Its words** show as it gives them, so write them in the language of the home. `humanize` knows the usual ones in the language of
   the page.
+- **A start is sent once.** An app that turns everything down while it starts up needs `isWaking`: it gets what Home Assistant says about the failure, and
+  answers `true` only if that surely started nothing. Then the cards try again for a minute and a half. With `has` the module can compare the ID of an item with what
+  a player says it plays. Without it the cards go by the episode's number and the title. [Plex](../src/devices/player/plex.ts) has both.
 - **Its lists are checked** before they are kept: `open`, `recent` and `search` of a player, and `shelf` of what plays films. An answer that is no list puts
   the module aside, like any other mistake. In a list, an item without a `title`, a `media_content_id` and a `media_content_type` as text is left out. A request
   that fails is tried again later.

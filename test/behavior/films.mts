@@ -168,7 +168,7 @@ export const filmShelf: Behavior[] = [
     async check(page) {
       await page.evaluate(() => {
         const { card } = window.testCard();
-        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject({ code: 'home_assistant_error', message: 'No' }); } } as never;
+        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject({ code: 'service_validation_error', message: 'No' }); } } as never;
       });
       await page.locator('button.poster').nth(2).click();
       await page.waitForFunction(() => window.calls.length && !window.testCard().root.querySelector('[aria-busy=true]'));
@@ -217,7 +217,7 @@ export const filmShelf: Behavior[] = [
       await setState(page, START_LIGHTS, 'on');
       await page.evaluate(() => {
         const { card } = window.testCard();
-        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject({ code: 'home_assistant_error', message: 'No' }); } } as never;
+        card.hass = { ...card.hass, callService: (domain: string) => { window.calls.push(domain); return Promise.reject({ code: 'service_validation_error', message: 'No' }); } } as never;
       });
       assert.deepEqual(await start(5), ['media_player']);
     },
