@@ -179,8 +179,8 @@ presentation. Keep conditions, defaults, validation, names and identities in the
 ### Home
 
 **Rooms** shows the icon, light and thermostat availability and any “not on the plan” note.
-Keep **Add room**, **Order of the rooms** for two or more rooms, a handle to drag for
-all lists, and Cancel. A room and its order page each have their own draft.
+Keep **Add room**, a handle beside each of two or more rooms to drag it to its place in all lists,
+Cancel and Save. Opening a room keeps a new order in the draft.
 
 | Section | Contents |
 |---|---|
