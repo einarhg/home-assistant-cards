@@ -1,7 +1,10 @@
 # Decisions
 
 Homeowners can customize the dashboard with an [LLM](setup.md#set-up-the-whole-home) or
-[by hand](cards.md#home-settings). Neither path requires a fork or a release.
+[by hand](cards.md#home-settings). Neither path requires a fork or a release. The LLM comes first in the guides and on the
+settings page, because rooms, devices, a floor plan and helpers are much work by hand. By hand has to work well too.
+
+The licence is AGPL-3.0: anybody may use the cards, companies too, but whoever passes them on shares the source.
 
 ## Configuration and extensions
 
@@ -32,6 +35,7 @@ Homeowners can customize the dashboard with an [LLM](setup.md#set-up-the-whole-h
 - Define room power once across cards. Only the household decides which lights stay independent.
   Require confirmation before cleaning the whole home and wait for the robot to report progress.
   A successful service call confirms dispatch only. Allow 45 seconds for slow polling.
+- Keep robot controls in Chores. Home on the map has no button for a robot.
 - A poster starts playback in one tap. Keep [idle photos](cards.md#photos-when-nobody-uses-the-screen)
   optional per map browser because phones and wall tablets can share a dashboard.
 
@@ -40,6 +44,7 @@ Homeowners can customize the dashboard with an [LLM](setup.md#set-up-the-whole-h
 - Describe the [floor plan](floor-plan.md) with coordinates and dimensions. A model can place objects from
   a measured drawing and a homeowner can adjust them on the grid. Scale furniture to its footprint.
   Keep room labels inside their walls and reserve colour for lighting, climate and interactive controls.
+- Let wind decide how rain and snow fall on the map, but never up the screen: people take that for a mistake.
 - Use lit-html templates to escape values and preserve focus and input across updates. The shared card
   base owns the Home Assistant lifecycle.
 - Share animation timing and respect reduced motion per screen. Let slower screens disable
@@ -49,7 +54,7 @@ Homeowners can customize the dashboard with an [LLM](setup.md#set-up-the-whole-h
 
 - Enable [Security and Energy](tabs.md) per home. Let the household define coverage, meter direction
   and exclusions. Only sum complete, non-overlapping readings. Report observed states and distinguish
-  an unavailable detector from an active alarm.
+  an unavailable detector from an active alarm. Never say that a home is secure: the cards know only the devices listed.
 - Keep hot tub phase detection in the automation so it runs continuously. Use average power and outside
   temperature together because heat loss varies with weather. Calendar entries preserve history and allow
   corrections.
@@ -57,4 +62,11 @@ Homeowners can customize the dashboard with an [LLM](setup.md#set-up-the-whole-h
 ## Current limits
 
 The dashboard represents one home. Right-to-left layouts are unsupported. The floor plan editor uses
-geometry and does not display an image underlay.
+geometry and does not display an image underlay. An LLM measures in a picture better.
+
+Left out on purpose:
+
+- Device kinds that nobody has asked for. When several homes write the same module for
+  [any other device](devices.md#any-other-device), it should become a kind.
+- A colour for a piece of furniture. Only a curtain or a blind can have one.
+- An integration in Python in place of the helpers and blueprints. Think again if the Home Assistant side outgrows them.

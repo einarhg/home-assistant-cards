@@ -152,14 +152,42 @@ every two seconds and a page opened or closed each minute. Neither run completed
 | Errors on the page | none | none |
 
 The cause is unknown. Device logs were not reviewed. Stable desktop replay cannot rule out a device-specific
-leak. Collect browser and device logs during the always-on tablet test.
+leak. The owner ended these trials and accepts this limit of the panel: its screen goes dark between uses, and a page on a
+dark screen stops. Collect browser and device logs during the always-on tablet test.
 
 ### Accessibility coverage
 
 The January 2027 review covered Home Map, Settings and the small cards. It excluded the fixed room panel
 from keyboard, screen reader, zoom and large-text checks. Short TalkBack and NVDA trials found no issues.
 **WCAG 1.4.12 remains partial.** Wider spacing truncates song titles and headlines earlier. Verify access
-to the complete text in the song details and expanded headline.
+to the complete text in the song details and expanded headline. The owner leaves it so: a second line for titles would
+change how the player looks.
+
+Home Assistant has the page around the cards: its title, its navigation and signing in. There is no audio or video with
+content of its own, and nothing goes by how a device is moved.
+
+| Criteria | How they are met |
+|---|---|
+| 1.1.1, 1.3.1, 4.1.2 Names, structure, roles | `test/accessibility.mts` and `test/spoken.mts`. Charts are sliders that say their values |
+| 1.3.2, 2.4.3 Order | Tab order looked through on every screen, and back to what opened a window in `behavior/access.mts` |
+| 1.3.3, 1.4.1 More than shape, place or colour | States have a word or another symbol. What is picked has an edge (`behavior/readable.mts`) |
+| 1.3.4, 1.4.4, 1.4.10 Turning, larger text, 400% zoom | `behavior/larger-text.mts`, and `wholeAt400` in `behavior/access.mts` |
+| 1.3.5 Fields about the user | There are none |
+| 1.4.3, 1.4.11 Contrast | Words in `behavior/readable.mts`. Symbols and edges of fields were measured once. Symbols dimmed for a film can't be used then |
+| 1.4.5 Pictures of text | None, except what a film's poster or an album's cover has on it |
+| 1.4.12 Wider letters and lines | **Partly.** Nothing overlaps. Long song titles and the headline are cut sooner. The headline opens in full, and a song's title is in its details. Two lines for a title would change how the player looks: left as it is |
+| 1.4.13 What shows on hover | Only the browser's own tips, and the reading of a chart, which the keyboard gives too |
+| 2.1.1, 2.1.2, 2.1.4 Keyboard | Every control was reached and left again. No shortcut is a single letter |
+| 2.2.1 Time | A second press may take 20 seconds with a keyboard or a screen reader, and 3 with a finger. After that it starts again, and nothing is lost |
+| 2.2.2, 2.3.1 Movement | Everybody can switch what moves off on their screen, with **Less motion** behind the heart of the Home Map, or ask their device for it. Nothing flashes three times a second |
+| 2.4.6, 2.4.7, 2.4.11 Headings, focus | Focus is seen on every control, and nothing covers it |
+| 2.5.1, 2.5.2, 2.5.7 Gestures, letting go, dragging | Levels take a tap, lists two taps or arrow keys, the plan has buttons to move things. A press counts when it is let go |
+| 2.5.3 Name as it stands there | `test/spoken.mts` |
+| 2.5.8 Size | 24 pixels, or that much room around it |
+| 3.1.2 Language | Each card says its own, which may be another one than Home Assistant's |
+| 3.2.1, 3.2.2, 3.2.4, 3.3.7 No surprises | Nothing happens on focus. Settings wait for Save, and keep what was entered |
+| 3.3.1 to 3.3.4 Mistakes | Each stands beside its field in words. Changes are reviewed before saving, and can be undone |
+| 4.1.3 Messages | Toasts, results and alerts are announced |
 
 ## Shared resources
 
