@@ -100,6 +100,8 @@ const { scenarios, problems } = await everyScenario(process.argv.slice(2), PAGES
     const names = [...textsIn([settings, config]), ...textsIn([around, states]).filter((text) => !isTranslated(text))].flatMap(wordsIn);
     const known = new Set([...names, ...ENGLISH, ...(card === 'home-settings' || prep?.some(({ click }) => click === '.to-settings') ? SETTINGS : [])]);
     for (const { text, place } of await draw(id!, { [id!]: madeUp })) {
+      // A request for an LLM never has the words of the home, which the made-up ones are. test/unit/plain-path.test.mts looks at those.
+      if (/^(pre|p)\.ask/.test(place)) continue;
       // An ID or a place in the settings, such as rooms.kitchen.light, says what it is.
       const words = wordsIn(text.replace(/\S*[._[]\w\S*/g, ' ')).filter((word) => !known.has(word));
       if (words.length) problem(`“${text.slice(0, 120)}” (${place}) doesn't go through say(): ${words.join(' ')}`);

@@ -37,7 +37,8 @@ export function found(hass: SetupHass, context?: { home: Home; settings: Setting
 export function requestFor(all: Found[]) {
   const { trouble } = homeStore;
   return trouble.kind === 'wrong' ? changeRequest(homeStore.settings, trouble.problems, [])
-    : changeRequest(homeStore.settings, [], all.filter(({ matter }) => matter === 'repair').map(({ title, lines, told = lines }) => ({ title, lines: told })));
+    : changeRequest(homeStore.settings, [], all.filter(({ matter }) => matter === 'repair')
+      .map(({ heading, lines, told = lines }) => ({ title: heading, lines: told })));
 }
 
 type Found = ReturnType<typeof reportLines>[number];

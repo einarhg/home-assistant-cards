@@ -1,7 +1,7 @@
 // Where something is in the settings, without the names that somebody made up: "rooms.office.clmate" is "rooms[2][1]", the second field of the third
 // room. An LLM that can read the settings finds it, and nobody reads anything in the request.
 
-import { say } from '../../core/say.ts';
+import { saidPlainly, say } from '../../core/say.ts';
 import type { Problem, Rule } from '../../home/rules.ts';
 import { isRecord } from '../../home/rules.ts';
 import { settings as root } from '../../home/settings.ts';
@@ -48,4 +48,4 @@ export function plainPath(path: string, settings: unknown) {
 
 /** A mistake by its place and its name, which docs/settings.md has a remedy for. What stands there isn't said: whoever mends it can read it. */
 export const problemLine = ({ path, code }: Pick<Problem, 'path' | 'code'>, settings: unknown) =>
-  `${plainPath(path, settings) || say('settings')} [${code}]`;
+  `${plainPath(path, settings) || saidPlainly(() => say('settings'))} [${code}]`;

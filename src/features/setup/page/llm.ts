@@ -1,6 +1,7 @@
-// The first way to set up a home and to change it: somebody tells an LLM that can reach their Home Assistant. These are the words for it.
+// The first way to set up a home and to change it: somebody tells an LLM that can reach their Home Assistant. These are the words for it: those of
+// the cards, never the home's own, which may say anything.
 
-import { say, sayParts } from '../../../core/say.ts';
+import { saidPlainly, say, sayParts } from '../../../core/say.ts';
 import type { Problem } from '../../../home/rules.ts';
 import { problemLine } from '../plain-path.ts';
 import { SETTINGS_KEY, SETTINGS_PAGE } from '../../../home/store.ts';
@@ -11,7 +12,7 @@ import type { DeviceTab } from '../../../home/settings.ts';
 import { DEVICES_GUIDE, GUIDE, PROJECT, TABS_GUIDE, VERSION } from '../../../ui/trouble.ts';
 
 /** What to tell it for a home without settings. It shows on the page. */
-export const setupRequest = () => say('Set up the cards from {link} in my Home Assistant. Follow docs/setup.md.', { link: PROJECT });
+export const setupRequest = () => saidPlainly(() => say('Set up the cards from {link} in my Home Assistant. Follow docs/setup.md.', { link: PROJECT }));
 
 /** How each request about the settings begins: where they are, and the guide that it is to follow. */
 const openingOf = (guide: string) => [
@@ -25,21 +26,23 @@ const partText = ({ title, lines }: { title: string; lines: readonly string[] })
 
 /** What to tell it for a change, with what the page found. The preview and clipboard share the same wording. */
 export function changeRequest(settings: unknown, problems: readonly Problem[], report: readonly { title: string; lines: readonly string[] }[]) {
-  const found = [
-    ...(problems.length ? [{ title: say('Mistakes'), lines: problems.map((one) => problemLine(one, settings)) }] : []), ...report,
-  ].map(partText);
-  return [
-    ...openingOf(`${GUIDE}#changing-it-later`),
-    ...(found.length ? ['', say('This is what their page says now:'), '', found.join('\n\n')] : []), '', say('What I want:') + ' ',
-  ].join('\n');
+  return saidPlainly(() => {
+    const found = [
+      ...(problems.length ? [{ title: say('Mistakes'), lines: problems.map((one) => problemLine(one, settings)) }] : []), ...report,
+    ].map(partText);
+    return [
+      ...openingOf(`${GUIDE}#changing-it-later`),
+      ...(found.length ? ['', say('This is what their page says now:'), '', found.join('\n\n')] : []), '', say('What I want:') + ' ',
+    ].join('\n');
+  });
 }
 
 /** What to tell it to fill a tab of the Home Map with what the home has. */
-export const tabRequest = (tab: DeviceTab) => [
+export const tabRequest = (tab: DeviceTab) => saidPlainly(() => [
   ...openingOf(TABS_GUIDE), '',
   `${say('What I want:')} ${say(tab === 'security' ? 'fill the tab Security of the Home Map with what my home has.'
     : 'fill the tab Energy of the Home Map with what my home has.')}`,
-].join('\n');
+].join('\n'));
 
 /** What to tell it about one device: what the page knows of it, in parts. */
 export const deviceRequest = (parts: readonly { title: string; lines: readonly string[] }[]) =>

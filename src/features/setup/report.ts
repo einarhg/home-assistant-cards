@@ -3,7 +3,7 @@
 
 import { areaOf, attrOf, stateObj, stateOf } from '../../core/ha.ts';
 import type { Word } from '../../core/languages.ts';
-import { say } from '../../core/say.ts';
+import { saidPlainly, say } from '../../core/say.ts';
 import { humanize } from '../../core/text.ts';
 import { ownNames } from '../../devices/facts.ts';
 import { lightMembers } from '../../devices/light/lights.ts';
@@ -173,12 +173,12 @@ const namedLines = (entities: Named[]) => ({ entities, lines: entities.map(({ en
 export type Remedy = { devices: { entity: string; name: string }[] } | { machines: { id: string; name: string }[] } | { form: 'plan' };
 
 interface Part {
-  title: string; matter: Matter; lines: string[]; told?: string[] | undefined; entities?: Named[] | undefined; remedy?: Remedy | undefined;
+  title: string; heading: string; matter: Matter; lines: string[]; told?: string[] | undefined; entities?: Named[] | undefined; remedy?: Remedy | undefined;
 }
 
 /**
  * The report as short paragraphs, each a heading and its lines, what needs somebody first. Empty ones are left out. `entities`: what the lines
- * are about, for a screen that says it in other words. `told`: the lines for an LLM, without a name or a text that somebody wrote.
+ * are about, for a screen that says it in other words. `told` and `heading`: the lines and the title for an LLM, without a name or a text that somebody wrote.
  */
 export function reportLines(r: SetupReport): Part[] {
   const [players, readings] = [r.leftOut.filter(({ as }) => as.kind === 'player'), r.leftOut.filter(({ as }) => as.kind !== 'player')];
@@ -237,5 +237,6 @@ export function reportLines(r: SetupReport): Part[] {
     { title: 'Players of no type. Many are only a window into another one', ...offered(players.map(({ device, as }) => ({ as, line: label(device) }))) },
     { title: 'Switches on no screen. One can be a button in actions, or a light of a room', lines: r.switches },
   ];
-  return parts.filter(({ lines }) => lines.length).map(({ title, matter = 'more', ...found }) => ({ title: say(title), matter, ...found }));
+  return parts.filter(({ lines }) => lines.length).map(({ title, matter = 'more', ...found }) =>
+    ({ title: say(title), heading: saidPlainly(() => say(title)), matter, ...found }));
 }
