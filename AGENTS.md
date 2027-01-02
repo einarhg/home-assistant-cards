@@ -1,9 +1,7 @@
 # Rules for changing this project
 
-These cards work in any home. What is special about one home is a setting, never code. Keeping that true,
-and keeping the code in good order through every change, matters more than being done quickly.
-
-[README.md](README.md) says what the project is. Read what fits the work before you start:
+Keep household choices in settings. Share reusable code across homes.
+Start with the [project overview](README.md) and read the guides relevant to the change.
 
 | You are about to | Read |
 |---|---|
@@ -14,6 +12,7 @@ and keeping the code in good order through every change, matters more than being
 | Change settings, rooms or the floor plan | [config/README.md](config/README.md), [docs/settings.md](docs/settings.md) |
 | Change what a card does | [docs/cards.md](docs/cards.md) |
 | Put a text on the screen, or change one | [languages/README.md](languages/README.md) |
+| Change Home health or Settings UI | [Menu checks](docs/menu-design.md), [Editor checks](docs/settings-design.md) |
 | Test or release | [docs/development.md](docs/development.md) |
 | Question why something is built this way | [docs/decisions.md](docs/decisions.md) |
 
@@ -25,17 +24,12 @@ The repository change, commit and push instructions apply to requested project d
 
 ## 1. Decide where it belongs
 
-Before writing anything, ask these in order. The first yes decides.
+Separate each request into three parts.
 
-1. **Would it make sense in a home with other rooms and other brands?** Then it is a *component*: general code in
-   `src/`, named after what it does. Whatever differs between homes is a setting.
-2. **Is it how one brand or integration behaves?** Status words, program codes, units, odd attributes. Then it belongs
-   in that brand's *device module*.
-3. **Is it only true in this home?** Rooms, names, entity IDs, positions, levels, which buttons there are. Then it is a
-   *setting* of that home. Never in code, comments, tests or docs. If only code can say it, it is a [private
-   module](docs/devices.md#private-or-a-pull-request), which is in the settings too.
-
-Most requests are a mix. Take them apart:
+- **Component** — shared behaviour in `src/`, named for its purpose.
+- **Device module** — integration-specific states, codes, units and attributes.
+- **Household settings** — rooms, entities, names, positions, levels and buttons. If a home needs custom code,
+  use a [private module](docs/devices.md#private-or-a-pull-request) in its settings.
 
 | Asked for | Component | Device module | Setting |
 |---|---|---|---|
@@ -76,9 +70,7 @@ lives in the home's settings, never in this repository. Nothing about a home bec
   room, brand or home it was first made for.
 - **One job for each file.** When a file passes about 400 lines, or describing it takes an "and", split it before you
   add to it.
-- **The [known exceptions](docs/architecture.md#known-exceptions) only get fewer.** Never add one, and don't build on
-  one. If your change touches one, fix it first. If that is far bigger than the request, leave it as it is and tell the
-  owner.
+- **Keep structural exceptions at zero.** Fix violations at their source. Never add a waiver or build on a violation.
 - **Moving and changing are separate commits.** Moving or renaming code leaves every snapshot as it was.
 - **Take out what you replace,** in the same change: the old setting, branch, style, test and text.
 - **Keep element names (`custom:<tag>`) and the names of settings.** Every home's dashboards and settings refer to them.
@@ -91,11 +83,8 @@ A change is done when all of this is true:
 - It sits where [rule 1](#1-decide-where-it-belongs) puts it, and the owner knows what became general.
 - Without the device or setting, its part of the screen is hidden and everything else works.
 - `npm test` passes, and there is a test for what is new.
-- Keep each test run's full stdout and stderr in a log under `test/out/`. Check the test command's exit status and
-  read only the summary and the log excerpts needed to diagnose failures. Keep the full log on disk.
-- Before `npm run test:update`, list the changed snapshots and review every one. Compare each `.new` candidate with
-  its baseline using `git diff --no-index`, or use `git diff -- <path>` for changes already in tracked snapshots.
-  Read the diffs one file or a few files at a time and check that every change is intended.
+- Follow the [test logging](docs/development.md#tests) and [snapshot review](docs/development.md#review-snapshots) steps.
+  Review every changed snapshot before running `npm run test:update`.
 - The docs say what is true now, in the same commit:
 
 | You changed | Update |

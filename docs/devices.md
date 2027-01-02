@@ -77,7 +77,7 @@ doing:
   within its bounds, a choice is a list, and a switch waits for a second tap. Nothing else can be set, also not what `entities` names. A lock or an alarm system can't be here.
 - **What only tells when something happens,** such as `event.front_doorbell`, says when that was: "Ring at 12:04".
 - **A reading that gets too old:** with `report_minutes` it counts for so many minutes. After that the device says "No news for 3 h", and on Security the home no longer says
-  that all is quiet. Home Assistant tells the cards only about changes, so allow for how long the value may stand still. A warning stays. New in 3.1.0.
+  that all is quiet. Home Assistant tells the cards only about changes, so allow for how long the value may stand still. A warning stays.
 - **When it reports an error,** that is a warning on the Home Map and on the small greeting card.
 - **A car** or an electric bike is one device, known by where it is or how far it went. The first draft takes none of its locks, thermostats or
   sensors for those of the room.
@@ -289,7 +289,7 @@ one it replaces in `config/local/backups/`. **To delete it,** take out the file,
 
 ### Many modules that share code
 
-The official way for a home with more than a few modules, or whose modules need the same code. It takes this repository. New in 3.1.0. Here
+Use a local checkout when you have several modules or they share code. Here
 the modules are files that you write, and Home Assistant still gets each as one text. Homes with 2.32.0 or later can use them.
 
 1. **Get what the home has, and start the folder:**
@@ -354,7 +354,7 @@ config/local/
 ### Optional contracts
 
 See the [townhouse](../config/townhouse/settings.json) and its [dryer](../config/townhouse/modules/old-dryer.js).
-New in 2.32.0. `home.adapters` describes private code by `id` and `kind`. An optional `base` names a built-in of the same kind.
+`home.adapters` describes private code by `id` and `kind`. An optional `base` names a built-in of the same kind.
 A distinct private ID lets another machine keep using the original implementation. Existing source strings work without a contract.
 
 List private entity roles with `id`, `domain` and optional `required`. For appliances, robots and generic devices,

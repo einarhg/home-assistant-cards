@@ -48,7 +48,7 @@ A small wall panel has a weak graphics chip, and drawing is most of its work. Al
 panel that nobody touches draws fifteen times a second, or thirty in the rain and while music plays, and not sixty. If one is still slow, try these in this order:
 
 1. **Plain glass:** `glass: plain` on the card. Nothing behind its buttons and cards is blurred any more, and they are nearly solid. It
-   takes any card, and the cards that open within it have it too. `glass: frosted`, or no such line, is the usual look. New in 3.4.0.
+   takes any card, and the cards that open within it have it too. `glass: frosted`, or no such line, is the usual look.
 2. **Less motion** in the settings of the device, for example **Remove animations** on Android and **Reduce Motion** on an iPad. The weather stands
    still then, and the glows are steady.
 3. **A calmer [background](#background-style)** for the whole home. On the map only `ribbons` has no moving weather, on the other pages `classic`
@@ -531,7 +531,7 @@ If the time was saved but the switch failed, the panel says so. With `weekend`
 there are two of them, one for Monday to Friday and one for Saturday and Sunday, and each switch says its days and whether it is on. It rings while it is on, also when no screen is.
 
 What happens then is up to [its automation](../home-assistant/README.md#a-wake-up-alarm). What has a helper in the settings can be changed beside
-the time: whether the alarm opens the curtains, whether it raises the lights, how bright they get and how long that takes. New in 2.7.0.
+the time: whether the alarm opens the curtains, whether it raises the lights, how bright they get and how long that takes.
 
 When the header is full the date goes first, and only as a whole. On the lowest screens, from 260 pixels, nothing is below the edge.
 
@@ -540,7 +540,7 @@ the panels of those rooms. The rest is the same on every panel that doesn't `hid
 
 ## Photos when nobody uses the screen
 
-**New in v3.3.0.** Show a slideshow with the clock, date and available weather when a screen is idle.
+Show a slideshow with the clock, date and available weather when a screen is idle.
 Without [`home.photos`](settings.md#homephotos), screens keep their usual behaviour.
 
 1. Open **Settings → General → Idle photos**. Enter the media browser folder ID
@@ -606,20 +606,20 @@ Without `films.artwork` the levels are drawn as bars. An SVG drawing there can u
 
 With the module `plex`, the menu says what there is to watch while no film is on:
 
-- **Continue watching:** up to six that somebody is in the middle of, or whose next episode is waiting. An episode has its series and number below its picture. Without any, the row isn't there. New in 3.2.0.
+- **Continue watching:** up to six that somebody is in the middle of, or whose next episode is waiting. An episode has its series and number below its picture. Without any, the row isn't there.
 - Each viewer has a separate shelf. Without a viewer ID the browser keeps no posters or titles across reloads.
 - **New to watch:** six posters, the newest films and series in turn. A series is there once, however many of its episodes are new, and not when it is
   in the row above. Plex doesn't tell Home Assistant when something was added.
 
 A tap on one starts it on the TV, where it was left. The poster says so until the film shows: another tap on it does nothing, and one on another poster starts that instead. When the film shows, its
-controls take the place of the posters. New in 3.1.0. Up to 3.3.0 it took two taps.
+controls take the place of the posters.
 
 - **Automatic film lights:** with a toggle helper as [`films.start_lights`](settings.md#films) the menu has a switch beside the posters. While it is on, what is started here also gets the lights for a film, as
-  **Film lights** would set them, once Home Assistant has accepted it. It counts for every screen. With a lamp that is offline the film starts and the lights stay as they are. New in 3.4.0.
+  **Film lights** would set them, once Home Assistant has accepted it. It counts for every screen. With a lamp that is offline the film starts and the lights stay as they are.
 - **It starts in the TV's own Plex app,** if `films.player` is the player of that app and Home Assistant can switch the TV to Plex. The TV is turned on first if it is off, and the app opened. That took
   5 seconds on one TV with the app in memory, and up to half a minute from off. It goes on when the menu closes, not when the page does or the screen goes dark: a wall panel
-  needs [a script in Home Assistant](../home-assistant/README.md#films) for it, as [`films.start_script`](settings.md#films) (new in 3.5.0). If somebody turns the TV off or switches it to something else
-  meanwhile, that counts. So lights that [follow the player](../home-assistant/README.md#films) follow a film from here too. New in 3.4.0. The app has to let other devices control it: where its own settings have **Advertise as player**, that has to be on.
+  needs [a script in Home Assistant](../home-assistant/README.md#films) for it, as [`films.start_script`](settings.md#films). If somebody turns the TV off or switches it to something else
+  meanwhile, that counts. So lights that [follow the player](../home-assistant/README.md#films) follow a film from here too. The app has to let other devices control it: where its own settings have **Advertise as player**, that has to be on.
 - **To turn the TV on,** Home Assistant needs its own way to wake it, such as an automation with the trigger of LG's integration and a signal over the network.
 - **Otherwise it starts through Cast,** where the TV has its Cast player under [`also`](settings.md#kind-tv). Any Cast player can show the library, but only the one of the TV for films gets a film.
   When nothing can start it, the menu says to turn the TV on. A film in the Cast player is on for the cards, and Stop closes the app. Lights don't follow it. With several TVs and none of them [`films.tv`](settings.md#films), nothing can be started.
@@ -843,7 +843,7 @@ These work on any dashboard.
 | `custom:fancy-rooms-card` | Room tiles with their lights. A tap switches the lights that go with the room's power button | |
 | `custom:fancy-vacuum-card` | A robot: start, or stop and go home | `device` |
 | `custom:fancy-music-card` | A player, with the music library | `device`, `name` |
-| `custom:fancy-devices-card` | Every device by room, what needs a look first, with what can be done there. New in 2.29.0 | `name`, optional [`collection` ID](tabs.md#collections) |
+| `custom:fancy-devices-card` | Every device by room, what needs a look first, with what can be done there. | `name`, optional [`collection` ID](tabs.md#collections) |
 
 A card with `device` set accepts only an ID of the right kind. Leave it out to use the default. Home Assistant's list of cards has these with **Fancy** in
 front of their names.

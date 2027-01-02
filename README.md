@@ -53,7 +53,7 @@ For movie night, [tap a poster](docs/cards.md#new-to-watch) to start or resume a
 
 ## Photo frame
 
-**New in v3.3.0** · A [room panel](docs/cards.md#room-panel) can show the thermostat, lights and music while you use it, then display a favourite photo with the time and weather. The first tap brings back the controls without activating them.
+A [room panel](docs/cards.md#room-panel) can show the thermostat, lights and music while you use it, then display a favourite photo with the time and weather. The first tap brings back the controls without activating them.
 
 ![The same wall panel in use and idle, showing room controls and a mountain fjord at sunset](docs/pictures/photo-frame.webp)
 
